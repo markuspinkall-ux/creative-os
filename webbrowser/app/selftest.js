@@ -355,7 +355,8 @@ async function neueFunktionen({ Win, store, check, result, dir, getPasswords }) 
     await sleep(300);
     const alt = hinten.wc;
     const schlaeft = w.sleepTab(hinten);
-    await sleep(300);
+    for (let i = 0; i < 30 && !alt.isDestroyed(); i += 1) await sleep(100);   // Schließen läuft im Hintergrund
+    result.schlaf = { schlaeft, sleeping: hinten.sleeping, zu: alt.isDestroyed() };
     check('Tab schläft (Speicher frei)', schlaeft && hinten.sleeping && alt.isDestroyed());
     w.activate(hinten);
     await waitLoad(hinten.wc);
