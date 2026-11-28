@@ -1,0 +1,793 @@
+#!/usr/bin/python3
+"""M3U8 Grabber – TV-Streams im Netz finden, nach Sprache geordnet.
+
+Quellen (unter „Quellen“ frei erweiterbar):
+  * Senderlisten (M3U/M3U8): voreingestellt iptv-org und Free-TV – öffentliche Sammlungen frei
+    empfangbarer Sender mit Name, Logo und Sprache bzw. Land.
+  * Webseiten: der Grabber durchsucht jede eingetragene Seite samt Unterseiten (gleiche Domain),
+    eingebetteter Player (iframes) und Skripte nach .m3u8-Adressen und M3U-Listen. Sendername aus
+    dem Seitentitel, Sprache aus der Seite (lang-Angabe).
+Links lassen sich kopieren, Listen als M3U speichern und Streams auf Erreichbarkeit prüfen.
+Ob ein gefundener Stream genutzt werden darf, hängt vom Anbieter ab – der Grabber zeigt nur, was
+die Seiten öffentlich ausliefern.
+
+Persönliche App (nicht Teil von Gibeon OS) – Installation: siehe install.sh.
+
+  m3u8-grabber               App starten
+  m3u8-grabber --selftest    kurze Prüfung (ohne Netz)
+"""
+
+import concurrent.futures
+import html
+import json
+import os
+import re
+import sys
+import threading
+import time
+import urllib.request
+from pathlib import Path
+from urllib.parse import urljoin, urlparse
+
+from PySide6.QtCore import QObject, Qt, QTimer, Signal
+from PySide6.QtGui import QGuiApplication, QIcon
+from PySide6.QtWidgets import (
+    QAbstractItemView, QApplication, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
+    QListWidget, QListWidgetItem, QMainWindow, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
+)
+try:  # Graphit-Dialoge von Gibeon OS
+    from creative_dialogs import QFileDialog  # noqa: F811
+except ImportError:
+    pass
+try:  # Design und Akzentfarbe von Gibeon OS
+    from creative_look import install as _look_install
+    _look_install()
+except ImportError:
+    pass
+
+APP = "M3U8 Grabber"
+DEFAULT_SOURCES = [
+    {"url": "https://iptv-org.github.io/iptv/index.language.m3u", "name": "iptv-org (nach Sprache)"},
+    {"url": "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8", "name": "Free-TV (nach Land)"},
+]
+CACHE_DIR = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "m3u8-grabber"
+CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "m3u8-grabber.json"
+MAX_AGE = 12 * 3600
+MAX_PAGES = 80            # Unterseiten je Webseite
+MAX_BYTES = 3 * 1024 * 1024
+M3U8_RE = re.compile(r"""https?:(?:\\?/){2}[^\s"'<>()]+?\.(?:m3u8|m3u)(?![\w.])(?:\?[^\s"'<>\\]*)?""", re.I)
+LINK_RE = re.compile(r"""(?:href|src|data-src)\s*=\s*["']([^"'#]+)["']""", re.I)
+TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.I | re.S)
+OG_RE = re.compile(r"""<meta[^>]+property=["']og:(?:title|site_name)["'][^>]+content=["']([^"']+)""", re.I)
+LANG_RE = re.compile(r"""<html[^>]*\blang=["']([a-zA-Z]{2,3})""", re.I)
+SKIP_EXT = (".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg", ".css", ".ico", ".pdf", ".zip", ".mp3", ".mp4",
+            ".woff", ".woff2", ".ttf", ".ts", ".xml")
+LANG_CODES = {"de": "Deutsch", "en": "Englisch", "fr": "Französisch", "es": "Spanisch", "it": "Italienisch",
+              "tr": "Türkisch", "ar": "Arabisch", "ru": "Russisch", "pl": "Polnisch", "pt": "Portugiesisch",
+              "nl": "Niederländisch", "el": "Griechisch", "hr": "Kroatisch", "sr": "Serbisch", "bs": "Bosnisch",
+              "sq": "Albanisch", "ro": "Rumänisch", "hu": "Ungarisch", "cs": "Tschechisch", "sk": "Slowakisch",
+              "uk": "Ukrainisch", "fa": "Persisch", "zh": "Chinesisch", "ja": "Japanisch", "ko": "Koreanisch",
+              "hi": "Hindi", "sv": "Schwedisch", "no": "Norwegisch", "da": "Dänisch", "fi": "Finnisch"}
+# Free-TV ordnet nach Ländern – Hauptsprache des Landes
+COUNTRY_LANG = {"Germany": "Deutsch", "Austria": "Deutsch", "Switzerland": "Deutsch", "Liechtenstein": "Deutsch",
+                "France": "Französisch", "Belgium": "Französisch", "Italy": "Italienisch", "Spain": "Spanisch",
+                "Mexico": "Spanisch", "Argentina": "Spanisch", "Turkey": "Türkisch", "Poland": "Polnisch",
+                "Russia": "Russisch", "Portugal": "Portugiesisch", "Brazil": "Portugiesisch",
+                "Netherlands": "Niederländisch", "Greece": "Griechisch", "Croatia": "Kroatisch", "Serbia": "Serbisch",
+                "Albania": "Albanisch", "Romania": "Rumänisch", "Hungary": "Ungarisch",
+                "Czech Republic": "Tschechisch", "Slovakia": "Slowakisch", "Ukraine": "Ukrainisch",
+                "United Kingdom": "Englisch", "UK": "Englisch", "USA": "Englisch", "United States": "Englisch",
+                "Canada": "Englisch", "Australia": "Englisch", "Ireland": "Englisch", "Sweden": "Schwedisch",
+                "Norway": "Norwegisch", "Denmark": "Dänisch", "Finland": "Finnisch", "Japan": "Japanisch",
+                "China": "Chinesisch", "South Korea": "Koreanisch", "India": "Hindi", "Iran": "Persisch"}
+UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) M3U8-Grabber/1.0"}
+ATTR = re.compile(r'([\w-]+)="([^"]*)"')
+ALL = "Alle Sprachen"
+
+# Sprachnamen aus iptv-org (Englisch) → Deutsch; unbekannte bleiben, wie sie sind
+DE = {
+    "German": "Deutsch", "English": "Englisch", "French": "Französisch", "Spanish": "Spanisch",
+    "Italian": "Italienisch", "Turkish": "Türkisch", "Arabic": "Arabisch", "Russian": "Russisch",
+    "Polish": "Polnisch", "Portuguese": "Portugiesisch", "Dutch": "Niederländisch", "Greek": "Griechisch",
+    "Croatian": "Kroatisch", "Serbian": "Serbisch", "Bosnian": "Bosnisch", "Albanian": "Albanisch",
+    "Romanian": "Rumänisch", "Hungarian": "Ungarisch", "Czech": "Tschechisch", "Slovak": "Slowakisch",
+    "Slovenian": "Slowenisch", "Bulgarian": "Bulgarisch", "Ukrainian": "Ukrainisch", "Persian": "Persisch",
+    "Kurdish": "Kurdisch", "Chinese": "Chinesisch", "Japanese": "Japanisch", "Korean": "Koreanisch",
+    "Hindi": "Hindi", "Urdu": "Urdu", "Swedish": "Schwedisch", "Norwegian": "Norwegisch", "Danish": "Dänisch",
+    "Finnish": "Finnisch", "Icelandic": "Isländisch", "Hebrew": "Hebräisch", "Vietnamese": "Vietnamesisch",
+    "Thai": "Thailändisch", "Indonesian": "Indonesisch", "Malay": "Malaiisch", "Tamil": "Tamil",
+    "Bengali": "Bengalisch", "Macedonian": "Mazedonisch", "Lithuanian": "Litauisch", "Latvian": "Lettisch",
+    "Estonian": "Estnisch", "Catalan": "Katalanisch", "Basque": "Baskisch", "Galician": "Galicisch",
+    "Armenian": "Armenisch", "Georgian": "Georgisch", "Azerbaijani": "Aserbaidschanisch", "Kazakh": "Kasachisch",
+    "Filipino": "Filipino", "Tagalog": "Tagalog", "Swahili": "Suaheli", "Luxembourgish": "Luxemburgisch",
+    "Undefined": "Ohne Angabe",
+}
+
+
+def language_de(name):
+    name = (name or "").strip()
+    if name in COUNTRY_LANG:
+        return COUNTRY_LANG[name]
+    if name.lower()[:2] in LANG_CODES and len(name) <= 3:
+        return LANG_CODES[name.lower()[:2]]
+    return DE.get(name, name or "Ohne Angabe")
+
+
+def load_sources():
+    try:
+        data = json.loads(CONFIG.read_text(encoding="utf-8"))
+        if isinstance(data, list) and all(isinstance(x, dict) and x.get("url") for x in data):
+            return data
+    except (OSError, ValueError):
+        pass
+    return [dict(x) for x in DEFAULT_SOURCES]
+
+
+def save_sources(sources):
+    CONFIG.parent.mkdir(parents=True, exist_ok=True)
+    CONFIG.write_text(json.dumps(sources, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def fetch(url, limit=MAX_BYTES, timeout=20):
+    req = urllib.request.Request(url, headers={**UA, "Accept": "*/*"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        ctype = resp.headers.get("Content-Type", "")
+        return resp.read(limit).decode("utf-8", "replace"), ctype, resp.geturl()
+
+
+def is_playlist_text(text):
+    head = text.lstrip()[:200]
+    return head.startswith("#EXTM3U") and "#EXT-X-" not in text[:2000]
+
+
+def clean_title(text):
+    text = html.unescape(re.sub(r"\s+", " ", text or "")).strip()
+    for sep in (" | ", " - ", " – ", " — ", " :: "):
+        if sep in text:
+            text = text.split(sep)[0].strip()
+    return text[:80]
+
+
+def page_info(page):
+    """(Sendername, Sprache) aus einer HTML-Seite."""
+    og = OG_RE.search(page)
+    title = TITLE_RE.search(page)
+    name = clean_title(og.group(1) if og else (title.group(1) if title else ""))
+    lang = LANG_RE.search(page)
+    return name, (LANG_CODES.get(lang.group(1).lower()[:2], "Ohne Angabe") if lang else "Ohne Angabe")
+
+
+def find_streams(page, base):
+    """.m3u8-Adressen in HTML/Skript (auch mit \\/ maskiert) – absolute Adressen."""
+    found = []
+    for m in M3U8_RE.finditer(page):
+        url = html.unescape(m.group(0).replace("\\/", "/"))
+        if url not in found:
+            found.append(url)
+    return found
+
+
+def find_links(page, base):
+    links = []
+    for m in LINK_RE.finditer(page):
+        href = html.unescape(m.group(1).strip())
+        if href.startswith(("javascript:", "mailto:", "tel:", "data:")):
+            continue
+        url = urljoin(base, href)
+        if url.startswith(("http://", "https://")) and url not in links:
+            links.append(url)
+    return links
+
+
+def scan_site(start, emit, stop=lambda: False, max_pages=MAX_PAGES):
+    """Webseite samt Unterseiten (gleiche Domain), iframes und Skripte nach Streams durchsuchen.
+    emit(kanal) wird für jeden Fund aufgerufen. Gibt die Zahl der gelesenen Seiten zurück."""
+    host = urlparse(start).netloc.lower().removeprefix("www.")
+    queue, seen, pages, found = [(start, 0, None)], set(), 0, set()
+    while queue and pages < max_pages and not stop():
+        url, depth, ctx = queue.pop(0)
+        key = url.split("#")[0]
+        if key in seen or key.lower().split("?")[0].endswith(SKIP_EXT):
+            continue
+        seen.add(key)
+        try:
+            text, ctype, final = fetch(url)
+        except Exception:  # noqa: BLE001
+            continue
+        pages += 1
+        if is_playlist_text(text):                         # verlinkte M3U-Senderliste
+            for c in parse(text):
+                if c["url"] not in found:
+                    found.add(c["url"])
+                    c["source"] = host
+                    emit(c)
+            continue
+        is_html = "html" in ctype or "<html" in text[:2000].lower()
+        name, lang = page_info(text) if is_html else (ctx or ("", "Ohne Angabe"))
+        if not name and ctx:
+            name, lang = ctx
+        for s in find_streams(text, final):
+            if s not in found:
+                found.add(s)
+                emit({"name": name or urlparse(final).netloc, "language": lang, "url": s, "logo": "", "tvg": "",
+                      "options": [f"#EXTVLCOPT:http-referrer={final}"], "source": host})
+        if not is_html:
+            continue
+        for link in find_links(text, final):
+            low = link.lower().split("?")[0]
+            same = urlparse(link).netloc.lower().removeprefix("www.") == host
+            if low.endswith((".m3u", ".m3u8")):
+                queue.insert(0, (link, depth + 1, (name, lang)))
+            elif low.endswith(".js") or "/embed" in low or "player" in low:
+                if depth < 3:                               # Skripte und eingebettete Player (auch fremde)
+                    queue.insert(0, (link, depth + 1, (name, lang)))
+            elif same and depth < 3:
+                queue.append((link, depth + 1, None))
+    return pages
+
+
+def parse(text):
+    """iptv-org-Liste → Sender: name, url, language, logo, tvg, options (#EXTVLCOPT-Zeilen)."""
+    out, pending, opts = [], None, []
+    for raw in text.splitlines():
+        line = raw.strip()
+        if line.startswith("#EXTINF"):
+            attrs = dict(ATTR.findall(line))
+            rest = ATTR.sub("", line)
+            pending = {"name": rest.split(",", 1)[1].strip() if "," in rest else attrs.get("tvg-name", ""),
+                       "language": language_de(attrs.get("group-title", "")), "logo": attrs.get("tvg-logo", ""),
+                       "tvg": attrs.get("tvg-id", "")}
+            opts = []
+        elif line.startswith("#EXTVLCOPT") and pending is not None:
+            opts.append(line)
+        elif line and not line.startswith("#") and pending is not None:
+            pending["url"] = line
+            pending["options"] = opts
+            pending["name"] = pending["name"] or line.rsplit("/", 1)[-1]
+            pending.setdefault("source", "")
+            out.append(pending)
+            pending, opts = None, []
+    return out
+
+
+def to_m3u(channels):
+    lines = ["#EXTM3U"]
+    for c in channels:
+        lines.append(f'#EXTINF:-1 tvg-id="{c["tvg"]}" tvg-logo="{c["logo"]}" group-title="{c["language"]}",{c["name"]}')
+        lines.extend(c.get("options", []))
+        lines.append(c["url"])
+    return "\n".join(lines) + "\n"
+
+
+def check_stream(url, timeout=8):
+    """Antwortet der Stream? (erste Bytes laden, nicht die ganze Datei)"""
+    try:
+        req = urllib.request.Request(url, headers={**UA, "Range": "bytes=0-2047"})
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.status < 400 and bool(resp.read(2048))
+    except Exception:  # noqa: BLE001
+        return False
+
+
+class Worker(QObject):
+    found = Signal(object)             # Liste neuer Sender
+    progress = Signal(str)
+    finished = Signal(str)             # Zusammenfassung
+    checked = Signal(str, bool)        # Adresse, erreichbar
+    checkDone = Signal()
+
+    def __init__(self):
+        super().__init__()
+        self._stop = False
+        self.busy = False
+
+    def stop(self):
+        self._stop = True
+
+    def run(self, sources, force=False):
+        """Alle Quellen: Senderlisten laden, Webseiten durchsuchen."""
+        if self.busy:
+            return
+        self.busy, self._stop = True, False
+
+        def one(src):
+            url = src["url"]
+            host = urlparse(url).netloc.lower().removeprefix("www.")
+            cache = CACHE_DIR / (re.sub(r"[^\w.-]", "_", url)[-120:] + ".txt")
+            try:
+                if not force and cache.is_file() and time.time() - cache.stat().st_mtime < MAX_AGE:
+                    text = cache.read_text(encoding="utf-8")
+                else:
+                    text, _ctype, _final = fetch(url, limit=60 * 1024 * 1024, timeout=60)
+                    if is_playlist_text(text):
+                        cache.parent.mkdir(parents=True, exist_ok=True)
+                        cache.write_text(text, encoding="utf-8")
+                if is_playlist_text(text):
+                    chans = parse(text)
+                    for c in chans:
+                        c["source"] = src.get("name") or host
+                    self.found.emit(chans)
+                    return f"{src.get('name') or host}: {len(chans)}"
+            except Exception as exc:  # noqa: BLE001
+                return f"{src.get('name') or host}: nicht erreichbar ({type(exc).__name__})"
+            # keine Liste → Webseite durchsuchen
+            self.progress.emit(f"Durchsuche {host} …")
+            hits = []
+            batch = []
+
+            def emit(c):
+                hits.append(c)
+                batch.append(c)
+                if len(batch) >= 5:
+                    self.found.emit(list(batch))
+                    batch.clear()
+            pages = scan_site(url, emit, stop=lambda: self._stop)
+            if batch:
+                self.found.emit(list(batch))
+            return f"{host}: {len(hits)} Streams auf {pages} Seiten"
+
+        def go():
+            try:
+                with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+                    results = list(pool.map(one, sources))
+                self.finished.emit(" · ".join(results))
+            finally:
+                self.busy = False
+        threading.Thread(target=go, daemon=True).start()
+
+    def check(self, urls):
+        def run():
+            with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
+                for url, ok in zip(urls, pool.map(check_stream, urls)):
+                    self.checked.emit(url, ok)
+            self.checkDone.emit()
+        threading.Thread(target=run, daemon=True).start()
+
+
+STYLE = """
+    QWidget { background:#12151b; color:#dce6ff; font-family:Arial; font-size:13px; }
+    QLabel#title { font-size:22px; font-weight:700; }
+    QLabel#muted { color:rgba(220,230,255,0.6); }
+    QFrame#panel { background:#1c2029; border:1px solid rgba(255,255,255,0.08); border-radius:14px; }
+    QFrame#panel QListWidget, QFrame#panel QTableWidget, QFrame#panel QLabel { background:transparent; }
+    QLineEdit { background:#232836; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:8px 10px; }
+    QLineEdit:focus { border-color:#8fb3ff; }
+    QListWidget { border:none; outline:0; }
+    QListWidget::item { border-radius:8px; padding:7px 8px; }
+    QListWidget::item:selected { background:rgba(143,179,255,0.22); color:#dce6ff; }
+    QTableWidget { border:none; outline:0; gridline-color:transparent; }
+    QTableWidget::item { padding:4px 6px; }
+    QTableWidget::item:selected { background:rgba(143,179,255,0.18); color:#dce6ff; }
+    QHeaderView::section { background:transparent; color:rgba(220,230,255,0.6); border:none; padding:6px; font-weight:700; }
+    QPushButton { background:rgba(255,255,255,0.06); border:none; border-radius:10px; padding:8px 14px; font-weight:700; }
+    QPushButton:hover { background:rgba(255,255,255,0.11); }
+    QPushButton:disabled { color:rgba(220,230,255,0.35); }
+    QPushButton#primary { background:#8fb3ff; color:#12151b; }
+    QPushButton#copy { padding:5px 10px; font-size:12px; }
+    QScrollBar:vertical { background:transparent; width:8px; }
+    QScrollBar::handle:vertical { background:rgba(255,255,255,0.18); border-radius:4px; min-height:30px; }
+    QScrollBar::add-line, QScrollBar::sub-line { height:0; }
+"""
+
+
+class Window(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle(APP)
+        self.resize(1180, 760)
+        self.setStyleSheet(STYLE)
+        self.channels, self.shown, self.status_of = [], [], {}
+        self.known = set()
+        self.sources = load_sources()
+        self.worker = Worker()
+        self.worker.found.connect(self.on_found)
+        self.worker.finished.connect(self.on_finished)
+        self.worker.checked.connect(self.on_checked)
+        self.worker.checkDone.connect(lambda: self.check_btn.setEnabled(True))
+
+        root = QWidget()
+        self.setCentralWidget(root)
+        outer = QVBoxLayout(root)
+        outer.setContentsMargins(22, 18, 22, 18)
+        outer.setSpacing(12)
+
+        head = QHBoxLayout()
+        title = QLabel(APP)
+        title.setObjectName("title")
+        head.addWidget(title)
+        self.info = QLabel("Senderliste wird geladen …")
+        self.info.setObjectName("muted")
+        head.addWidget(self.info, 1)
+        self.sources_btn = QPushButton("Quellen …")
+        self.sources_btn.setToolTip("Senderlisten und Webseiten, die durchsucht werden")
+        self.sources_btn.clicked.connect(self.toggle_sources)
+        head.addWidget(self.sources_btn)
+        self.reload_btn = QPushButton("Suchen")
+        self.reload_btn.setObjectName("primary")
+        self.reload_btn.setToolTip("Alle Quellen neu laden und alle Webseiten durchsuchen")
+        self.reload_btn.clicked.connect(lambda: self.load(True))
+        head.addWidget(self.reload_btn)
+        outer.addLayout(head)
+        self.worker.progress.connect(self.info.setText)
+
+        # Quellen: Senderlisten und Webseiten
+        self.src_panel = QFrame()
+        self.src_panel.setObjectName("panel")
+        sv = QVBoxLayout(self.src_panel)
+        sv.setContentsMargins(14, 12, 14, 12)
+        lab = QLabel("Quellen – M3U-Senderlisten werden geladen, alle anderen Adressen als Webseite samt "
+                     "Unterseiten, eingebetteter Player und Skripte nach .m3u8-Streams durchsucht.")
+        lab.setObjectName("muted")
+        lab.setWordWrap(True)
+        sv.addWidget(lab)
+        self.src_list = QListWidget()
+        self.src_list.setMaximumHeight(96)
+        sv.addWidget(self.src_list)
+        addrow = QHBoxLayout()
+        self.src_field = QLineEdit()
+        self.src_field.setPlaceholderText("Webseite oder M3U-Liste, z. B. https://www.beispiel-tv.de")
+        self.src_field.returnPressed.connect(self.add_source)
+        addrow.addWidget(self.src_field, 1)
+        b = QPushButton("Hinzufügen")
+        b.setObjectName("primary")
+        b.clicked.connect(self.add_source)
+        addrow.addWidget(b)
+        b = QPushButton("Entfernen")
+        b.clicked.connect(self.remove_source)
+        addrow.addWidget(b)
+        b = QPushButton("Nur diese durchsuchen")
+        b.clicked.connect(self.scan_selected)
+        addrow.addWidget(b)
+        sv.addLayout(addrow)
+        self.src_panel.hide()
+        outer.addWidget(self.src_panel)
+        self.fill_sources()
+
+        body = QHBoxLayout()
+        body.setSpacing(14)
+        outer.addLayout(body, 1)
+
+        # Sprachen
+        left = QFrame()
+        left.setObjectName("panel")
+        left.setFixedWidth(250)
+        lv = QVBoxLayout(left)
+        lv.setContentsMargins(10, 12, 10, 12)
+        self.lang_filter = QLineEdit()
+        self.lang_filter.setPlaceholderText("Sprache suchen")
+        self.lang_filter.textChanged.connect(self.fill_languages)
+        lv.addWidget(self.lang_filter)
+        self.languages = QListWidget()
+        self.languages.currentItemChanged.connect(lambda *_: self.fill_table())
+        lv.addWidget(self.languages, 1)
+        body.addWidget(left)
+
+        # Sender
+        right = QFrame()
+        right.setObjectName("panel")
+        rv = QVBoxLayout(right)
+        rv.setContentsMargins(14, 12, 14, 12)
+        bar = QHBoxLayout()
+        self.search = QLineEdit()
+        self.search.setPlaceholderText("Sender suchen (Name oder Adresse)")
+        self.search.textChanged.connect(self.fill_table)
+        bar.addWidget(self.search, 1)
+        self.check_btn = QPushButton("Erreichbarkeit prüfen")
+        self.check_btn.setToolTip("Prüft die angezeigten Sender (höchstens 500) – nicht erreichbare werden markiert")
+        self.check_btn.clicked.connect(self.check_shown)
+        bar.addWidget(self.check_btn)
+        self.only_ok = QPushButton("Nur erreichbare")
+        self.only_ok.setCheckable(True)
+        self.only_ok.toggled.connect(self.fill_table)
+        bar.addWidget(self.only_ok)
+        self.save_btn = QPushButton("M3U herunterladen")
+        self.save_btn.setObjectName("primary")
+        self.save_btn.clicked.connect(self.save_m3u)
+        bar.addWidget(self.save_btn)
+        rv.addLayout(bar)
+
+        self.table = QTableWidget(0, 5)
+        self.table.setHorizontalHeaderLabels(["Sender", "Sprache", "Quelle", "Link", ""])
+        self.table.verticalHeader().setVisible(False)
+        self.table.setShowGrid(False)
+        self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.table.setWordWrap(False)
+        hh = self.table.horizontalHeader()
+        hh.setSectionResizeMode(0, QHeaderView.ResizeMode.Interactive)
+        hh.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
+        hh.setSectionResizeMode(2, QHeaderView.ResizeMode.Interactive)
+        hh.setSectionResizeMode(3, QHeaderView.ResizeMode.Stretch)
+        hh.setSectionResizeMode(4, QHeaderView.ResizeMode.Fixed)
+        self.table.setColumnWidth(4, 132)
+        self.table.setColumnWidth(2, 150)
+        self.table.setColumnWidth(0, 300)
+        self.table.verticalHeader().setDefaultSectionSize(38)
+        self.table.cellDoubleClicked.connect(lambda row, _c: self.copy(self.shown[row]["url"]))
+        rv.addWidget(self.table, 1)
+        hint = QLabel("Doppelklick kopiert den Link. Ob ein Stream genutzt werden darf, entscheidet der Anbieter.")
+        hint.setObjectName("muted")
+        rv.addWidget(hint)
+        body.addWidget(right, 1)
+
+        self.load(False)
+
+    # ---- Quellen ---------------------------------------------------------------------------
+    def toggle_sources(self):
+        self.src_panel.setVisible(not self.src_panel.isVisible())
+        if self.src_panel.isVisible():
+            self.src_field.setFocus()
+
+    def fill_sources(self):
+        self.src_list.clear()
+        for src in self.sources:
+            item = QListWidgetItem(f'{src.get("name") or urlparse(src["url"]).netloc}   –   {src["url"]}')
+            item.setData(Qt.ItemDataRole.UserRole, src["url"])
+            self.src_list.addItem(item)
+
+    def add_source(self):
+        url = self.src_field.text().strip()
+        if not url:
+            return
+        if "://" not in url:
+            url = "https://" + url
+        if not any(s["url"] == url for s in self.sources):
+            self.sources.append({"url": url, "name": urlparse(url).netloc.removeprefix("www.")})
+            save_sources(self.sources)
+            self.fill_sources()
+        self.src_field.clear()
+        self.run([s for s in self.sources if s["url"] == url], True)
+
+    def remove_source(self):
+        item = self.src_list.currentItem()
+        if not item:
+            return
+        url = item.data(Qt.ItemDataRole.UserRole)
+        self.sources = [s for s in self.sources if s["url"] != url]
+        save_sources(self.sources)
+        self.fill_sources()
+
+    def scan_selected(self):
+        item = self.src_list.currentItem()
+        if item:
+            self.run([s for s in self.sources if s["url"] == item.data(Qt.ItemDataRole.UserRole)], True)
+
+    # ---- Laden und Durchsuchen ---------------------------------------------------------------
+    def load(self, force):
+        self.run(self.sources, force)
+
+    def run(self, sources, force):
+        if self.worker.busy or not sources:
+            return
+        self.reload_btn.setEnabled(False)
+        self.reload_btn.setText("Sucht …")
+        self.info.setText("Quellen werden geladen und durchsucht …")
+        self.worker.run(list(sources), force)
+
+    def on_found(self, chans):
+        new = [c for c in chans if c["url"] not in self.known]
+        for c in new:
+            self.known.add(c["url"])
+        if not new:
+            return
+        self.channels.extend(new)
+        if not hasattr(self, "_redraw"):
+            self._redraw = QTimer(self, singleShot=True, interval=500)
+            self._redraw.timeout.connect(self.fill_languages)
+        self._redraw.start()
+
+    def on_finished(self, summary):
+        self.reload_btn.setEnabled(True)
+        self.reload_btn.setText("Suchen")
+        langs = {c["language"] for c in self.channels}
+        self.info.setText(f"{len(self.channels)} Sender in {len(langs)} Sprachen   ({summary})")
+        self.info.setToolTip(summary)
+        self.fill_languages()
+
+    def on_loaded(self, text, error):
+        """Für die Prüfung: Senderliste direkt übernehmen."""
+        self.channels, self.known, self.status_of = [], set(), {}
+        self.on_found(parse(text) if text else [])
+        self.on_finished(error or "Prüfliste")
+
+    def fill_languages(self):
+        current = self.languages.currentItem().data(Qt.ItemDataRole.UserRole) if self.languages.currentItem() else "Deutsch"
+        counts = {}
+        for c in self.channels:
+            counts[c["language"]] = counts.get(c["language"], 0) + 1
+        needle = self.lang_filter.text().strip().casefold()
+        # Deutsch zuerst, dann nach Anzahl
+        order = sorted(counts, key=lambda lang: (lang != "Deutsch", -counts[lang], lang))
+        self.languages.blockSignals(True)
+        self.languages.clear()
+        entries = [(ALL, len(self.channels))] + [(lang, counts[lang]) for lang in order]
+        select = None
+        for lang, n in entries:
+            if needle and needle not in lang.casefold() and lang != ALL:
+                continue
+            item = QListWidgetItem(f"{lang}   ({n})")
+            item.setData(Qt.ItemDataRole.UserRole, lang)
+            self.languages.addItem(item)
+            if lang == current:
+                select = item
+        self.languages.blockSignals(False)
+        self.languages.setCurrentItem(select or self.languages.item(0))
+        self.fill_table()
+
+    def current_language(self):
+        item = self.languages.currentItem()
+        return item.data(Qt.ItemDataRole.UserRole) if item else ALL
+
+    def fill_table(self, *_):
+        lang = self.current_language()
+        terms = self.search.text().casefold().split()
+        only_ok = self.only_ok.isChecked()
+        seen = set()
+        shown = []
+        for c in self.channels:
+            if lang != ALL and c["language"] != lang:
+                continue
+            if lang == ALL and c["url"] in seen:          # mehrsprachige Sender nur einmal
+                continue
+            hay = f'{c["name"]} {c["url"]}'.casefold()
+            if not all(t in hay for t in terms):
+                continue
+            if only_ok and self.status_of.get(c["url"]) is not True:
+                continue
+            seen.add(c["url"])
+            shown.append(c)
+        self.shown = shown
+        self.table.setRowCount(0)
+        self.table.setRowCount(len(shown))
+        for row, c in enumerate(shown):
+            state = self.status_of.get(c["url"])
+            mark = "" if state is None else ("●  " if state else "○  ")
+            name = QTableWidgetItem(mark + c["name"])
+            name.setToolTip(c["name"] + ("" if state is None else (" – erreichbar" if state else " – nicht erreichbar")))
+            if state is False:
+                name.setForeground(Qt.GlobalColor.gray)
+            self.table.setItem(row, 0, name)
+            self.table.setItem(row, 1, QTableWidgetItem(c["language"]))
+            self.table.setItem(row, 2, QTableWidgetItem(c.get("source", "")))
+            link = QTableWidgetItem(c["url"])
+            link.setToolTip(c["url"])
+            self.table.setItem(row, 3, link)
+            btn = QPushButton("Link kopieren")
+            btn.setObjectName("copy")
+            btn.setFixedWidth(120)
+            btn.clicked.connect(lambda _=False, u=c["url"]: self.copy(u))
+            self.table.setCellWidget(row, 4, btn)
+        self.save_btn.setEnabled(bool(shown))
+        self.save_btn.setText(f"M3U herunterladen ({len(shown)})")
+
+    # ---- Aktionen --------------------------------------------------------------------------
+    def copy(self, url):
+        QGuiApplication.clipboard().setText(url)
+        self.info.setText(f"Link kopiert: {url}")
+
+    def check_shown(self):
+        urls = [c["url"] for c in self.shown[:500]]
+        if not urls:
+            return
+        self.check_btn.setEnabled(False)
+        self.info.setText(f"Prüfe {len(urls)} Sender …")
+        self.worker.check(urls)
+
+    def on_checked(self, url, ok):
+        self.status_of[url] = ok
+        if not hasattr(self, "_refresh"):
+            self._refresh = QTimer(self, singleShot=True, interval=400)
+            self._refresh.timeout.connect(self._after_check)
+        self._refresh.start()
+
+    def _after_check(self):
+        ok = sum(1 for v in self.status_of.values() if v)
+        self.info.setText(f"Geprüft: {len(self.status_of)} · erreichbar: {ok}")
+        self.fill_table()
+
+    def save_m3u(self):
+        if not self.shown:
+            return
+        lang = self.current_language()
+        name = re.sub(r"[^\w -]", "", "Sender" if lang == ALL else lang).strip() or "Sender"
+        folder = Path.home() / "Downloads"
+        start = str((folder if folder.is_dir() else Path.home()) / f"{name}.m3u")
+        path, _ = QFileDialog.getSaveFileName(self, "M3U speichern", start, "M3U-Senderliste (*.m3u *.m3u8)")
+        if not path:
+            return
+        if not path.lower().endswith((".m3u", ".m3u8")):
+            path += ".m3u"
+        Path(path).write_text(to_m3u(self.shown), encoding="utf-8")
+        self.info.setText(f"{len(self.shown)} Sender gespeichert: {path}")
+
+
+def selftest():
+    sample = """#EXTM3U
+#EXTINF:-1 tvg-id="DasErste.de" tvg-logo="https://x/a.png" group-title="German",Das Erste (720p)
+https://a/ard.m3u8
+#EXTINF:-1 tvg-id="X.tr" group-title="Turkish",TRT 1
+#EXTVLCOPT:http-referrer=https://trt.example/
+https://b/trt.m3u8
+#EXTINF:-1 group-title="Undefined",Ohne
+https://c/x.m3u8
+"""
+    ch = parse(sample)
+    assert [c["language"] for c in ch] == ["Deutsch", "Türkisch", "Ohne Angabe"], ch
+    assert ch[0]["name"] == "Das Erste (720p)" and ch[1]["options"]
+    text = to_m3u(ch)
+    assert text.startswith("#EXTM3U") and "#EXTVLCOPT:http-referrer" in text and parse(text)[1]["name"] == "TRT 1"
+    app = QApplication.instance() or QApplication(sys.argv)
+    w = Window()
+    w.on_loaded(sample, "")
+    assert w.current_language() == "Deutsch" and len(w.shown) == 1
+    w.languages.setCurrentRow(0)
+    assert len(w.shown) == 3
+    w.search.setText("trt")
+    assert len(w.shown) == 1 and w.table.cellWidget(0, 4) is not None
+    # Webseite durchsuchen (ohne Netz: Seiten aus dem Speicher)
+    pages = {
+        "https://tv.example/": '<html lang="de"><title>Kanal Eins | Live</title><a href="/live">Live</a>'
+                               '<a href="https://anders.example/x">fremd</a>',
+        "https://tv.example/live": '<html lang="de"><head><meta property="og:title" content="Kanal Eins Live"></head>'
+                                   '<script>var s="https:\\/\\/cdn.tv.example\\/hls\\/eins.m3u8?t=1";</script>'
+                                   '<iframe src="https://player.other.example/embed/2"></iframe>',
+        "https://player.other.example/embed/2": '<html lang="tr"><title>Kanal Zwei</title>'
+                                                '<video src="https://cdn2.example/zwei/index.m3u8"></video>',
+    }
+    global fetch
+    real = fetch
+    fetch = lambda url, **_k: (pages[url], "text/html", url) if url in pages else (_ for _ in ()).throw(OSError())  # noqa: E731
+    hits = []
+    scan_site("https://tv.example/", hits.append)
+    fetch = real
+    urls = {h["url"]: h for h in hits}
+    assert "https://cdn.tv.example/hls/eins.m3u8?t=1" in urls, urls
+    assert urls["https://cdn.tv.example/hls/eins.m3u8?t=1"]["name"] == "Kanal Eins Live"
+    assert urls["https://cdn.tv.example/hls/eins.m3u8?t=1"]["language"] == "Deutsch"
+    assert urls["https://cdn2.example/zwei/index.m3u8"]["language"] == "Türkisch"
+    assert len(hits) == 2
+    del app
+    print("M3U8 Grabber: Prüfung bestanden")
+    sys.stdout.flush()
+    os._exit(0)
+
+
+def main():
+    if "--selftest" in sys.argv:
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        os.environ["XDG_CACHE_HOME"] = "/tmp/m3u8-grabber-selftest"
+        selftest()
+    shot = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--screenshot=")), "")
+    if shot:                                    # Foto der Oberfläche mit Beispieldaten (CI)
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        app = QApplication(sys.argv)
+        w = Window()
+        w.worker.busy = True
+        lines = ["#EXTM3U"]
+        for lang, names in (("German", ["Das Erste HD", "ZDF HD", "3sat", "arte", "phoenix", "KiKA"]),
+                            ("Turkish", ["TRT 1", "TRT Haber"]), ("English", ["BBC News", "Bloomberg"])):
+            for n in names:
+                lines += [f'#EXTINF:-1 group-title="{lang}",{n}', f"https://streams.example/{n.replace(' ', '')}.m3u8"]
+        w.on_loaded("\n".join(lines), "")
+        w.status_of = {"https://streams.example/DasErsteHD.m3u8": True, "https://streams.example/3sat.m3u8": False}
+        w.fill_table()
+        w.src_panel.show()
+        w.show()
+        for _ in range(20):
+            app.processEvents()
+        w.grab().save(shot)
+        sys.stdout.flush()
+        os._exit(0)
+    app = QApplication(sys.argv)
+    app.setApplicationName(APP)
+    app.setDesktopFileName("m3u8-grabber")
+    app.setWindowIcon(QIcon.fromTheme("m3u8-grabber"))
+    w = Window()
+    w.show()
+    code = app.exec()
+    sys.stdout.flush()
+    os._exit(code)
+
+
+if __name__ == "__main__":
+    main()
