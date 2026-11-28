@@ -36,5 +36,5 @@ def test_karte_unter_quellcode_und_lizenzen():
 def test_datenschutz_unter_impressum():
     qml = (ROOT / "settings" / "creative_settings" / "qml" / "pages" / "SystemPage.qml").read_text(encoding="utf-8")
     assert qml.index('title: "Impressum"') < qml.index('title: "Datenschutz"')
-    for dienst in ("GitHub", "Flathub", "Wikipedia", "Ghostery", "Open-Meteo", "decapi.me", "BayLDA"):
+    for dienst in ("GitHub", "Flathub", "Wikipedia", "Chrome Web Store", "Open-Meteo", "decapi.me", "BayLDA"):
         assert dienst in qml

@@ -7,4 +7,4 @@
 - Firefox (falls jemand ihn nachinstalliert): dieselbe Startseite über `firefox-policies.json`.
 
 Brave ist seit November 2026 nicht mehr Teil von Gibeon OS – der Browser ist der eigene
-Browser (Electron, mit H.264, Werbeblocker und Lautstärke-Verstärker).
+Browser (Electron, mit H.264, Chrome-Erweiterungen und Lautstärke-Verstärker).

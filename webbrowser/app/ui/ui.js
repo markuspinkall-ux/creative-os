@@ -44,7 +44,7 @@ const P = {
   camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   sleep: '<path d="M9 5h6l-6 7h6M14 14h5l-5 6h5"/>',
   import: '<path d="M12 15V4M7 10l5 5 5-5"/><path d="M4 15v4h16v-4"/>',
-  shield: '<path d="M12 3l7 3v5c0 4.4-3 8.3-7 10-4-1.7-7-5.6-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+  puzzle: '<path d="M10 4.5a2 2 0 1 1 4 0V6h4v4h-1.5a2 2 0 1 0 0 4H18v5h-5v-1.5a2 2 0 1 0-4 0V19H5v-5h1.5a2 2 0 1 0 0-4H5V6h5z"/>',
 };
 const icon = (name, size = 18, fill = false) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="${fill ? 0 : 1.8}" stroke-linecap="round" stroke-linejoin="round">${P[name]}</svg>`;
@@ -70,7 +70,7 @@ const chrome = $('chrome');
 new ResizeObserver(() => api.cmd('chrome-height', chrome.offsetHeight)).observe(chrome);
 
 // ---- Schicht für Menüs ----
-const popups = ['suggest', 'menu', 'downloads', 'ctx', 'dialog', 'shield-panel', 'boost-panel'];
+const popups = ['suggest', 'menu', 'downloads', 'ctx', 'dialog', 'ext-panel', 'boost-panel'];
 function openLayer(id) {
   for (const p of popups) $(p).hidden = p !== id;
   $('layer').hidden = false;
@@ -217,7 +217,7 @@ function renderNav() {
   $('star').innerHTML = icon('star', 17, !!a.bookmarked);
   $('star').classList.toggle('on', !!a.bookmarked);
   $('star').hidden = !a.url;
-  renderShield(a.adblock);
+  renderExtensions();
   $('pip-btn').classList.toggle('show', !!a.hasVideo);
   $('reader-btn').classList.toggle('show', !!a.web);
   renderBoost(a);
@@ -227,45 +227,40 @@ function renderNav() {
   if (a.loading) { prog.className = 'loading'; } else if (prog.classList.contains('loading')) { prog.className = 'done'; }
 }
 
-// ---- Werbeblocker ----
-function renderShield(ab) {
-  const b = $('shield');
-  b.hidden = !ab || !ab.host;
-  if (!ab) return;
-  const on = ab.enabled && !ab.siteAllowed && ab.available;
-  b.classList.toggle('off', !on);
-  if (!b.querySelector('svg')) b.insertAdjacentHTML('afterbegin', icon('shield', 17));
-  $('shield-count').textContent = on && ab.blocked ? (ab.blocked > 99 ? '99+' : String(ab.blocked)) : '';
-  b.title = !ab.available ? (ab.loading ? 'Werbeblocker lädt die Filterliste …' : 'Werbeblocker nicht verfügbar')
-    : on ? `Werbeblocker: ${ab.blocked} blockiert` : 'Werbeblocker ist hier aus';
-  if (!$('shield-panel').hidden) renderShieldPanel();
+// ---- Chrome-Erweiterungen ----
+// Knöpfe der Erweiterungen zeichnet <browser-action-list> (electron-chrome-extensions) selbst.
+// Das Puzzle-Symbol öffnet die Liste der installierten Erweiterungen und den Chrome Web Store.
+$('ext-btn').innerHTML = icon('puzzle');
+function renderExtensions() {
+  const x = S.extensions;
+  $('ext-btn').hidden = !x;
+  $('ext-actions').hidden = !x || !x.list.length;
+  if (!$('ext-panel').hidden) renderExtPanel();
 }
-function renderShieldPanel() {
-  const ab = (S.active && S.active.adblock) || {};
-  const on = ab.enabled && !ab.siteAllowed;
-  const box = $('shield-panel');
-  box.innerHTML = `<h3>${icon('shield', 18)} Werbeblocker</h3>
-    ${!ab.available ? `<p>${esc(ab.loading ? 'Die Filterliste wird gerade geladen …' : (ab.error || 'Nicht verfügbar'))}</p>` : `
-    <div class="big">${on ? ab.blocked : '–'}</div>
-    <p>${on ? 'Werbungen und Tracker auf dieser Seite blockiert' : (ab.enabled ? `Auf ${esc(ab.host)} ausgeschaltet` : 'Werbeblocker ist überall aus')}</p>
-    ${ab.videoPortal && ab.enabled ? `<p class="hint">Auf YouTube und Twitch filtert der Werbeblocker das Netz nicht – Videos laden so schnell wie ohne. Videowerbung wird stattdessen direkt in der Seite übersprungen (Versuch). Auf Twitch steckt die Werbung im Stream: dort wird sie stumm geschaltet und abgedeckt.</p>` : ''}`}
-    ${ab.videoPortal ? `<div class="switchrow"><span>Videowerbung überspringen <small>(Versuch)</small></span>
-      <button class="switch${ab.videoAd ? ' on' : ''}" id="sw-video" aria-label="Videowerbung überspringen" ${ab.enabled ? '' : 'disabled'}></button></div>` : ''}
-    <div class="switchrow"><span>Auf <b>${esc(ab.host || 'dieser Seite')}</b> blockieren</span>
-      <button class="switch${!ab.siteAllowed ? ' on' : ''}" id="sw-site" aria-label="Auf dieser Seite blockieren" ${ab.enabled ? '' : 'disabled'}></button></div>
-    <div class="switchrow"><span>Werbeblocker überall</span>
-      <button class="switch${ab.enabled ? ' on' : ''}" id="sw-all" aria-label="Werbeblocker überall"></button></div>`;
-  $('sw-site').onclick = () => api.cmd('adblock-site', !ab.siteAllowed);
-  $('sw-all').onclick = () => api.cmd('adblock', !ab.enabled);
-  if ($('sw-video')) $('sw-video').onclick = () => api.cmd('adblock-video', !ab.videoAd);
+function renderExtPanel() {
+  const x = S.extensions || { list: [] };
+  const box = $('ext-panel');
+  box.innerHTML = `<h3>${icon('puzzle', 18)} Erweiterungen</h3>
+    ${x.list.length ? `<div class="ext-list">${x.list.map((e) => `<div class="ext-row">
+        <img src="crx://extension-icon/${esc(e.id)}/32/2" alt="" onerror="this.style.visibility='hidden'">
+        <span class="ext-name" title="${esc(e.name)} ${esc(e.version)}">${esc(e.name)}</span>
+        ${e.options ? `<button class="ext-opt" data-id="${esc(e.id)}" title="Optionen">Optionen</button>` : ''}
+        <button class="ext-del" data-id="${esc(e.id)}" title="Entfernen" aria-label="${esc(e.name)} entfernen">${icon('close', 15)}</button>
+      </div>`).join('')}</div>`
+    : '<p>Noch keine Erweiterungen installiert.</p>'}
+    <button id="ext-store" class="btn primary">${icon('plus', 16)} Erweiterungen im Chrome Web Store finden</button>
+    <p class="hint">Im Web Store auf „Hinzufügen“ klicken – die Erweiterung erscheint danach hier oben in der Leiste. Die meisten Erweiterungen laufen, einzelne Chrome-Funktionen fehlen aber noch.</p>`;
+  box.querySelectorAll('.ext-opt').forEach((b) => { b.onclick = () => { api.cmd('ext-options', b.dataset.id); closeLayer(); }; });
+  box.querySelectorAll('.ext-del').forEach((b) => { b.onclick = () => api.cmd('ext-remove', b.dataset.id); });
+  $('ext-store').onclick = () => { api.cmd('ext-store'); closeLayer(); };
 }
-$('shield').onclick = () => {
-  const box = $('shield-panel');
-  renderShieldPanel();
-  const r = $('shield').getBoundingClientRect();
+$('ext-btn').onclick = () => {
+  const box = $('ext-panel');
+  renderExtPanel();
+  const r = $('ext-btn').getBoundingClientRect();
   box.style.top = `${r.bottom + 8}px`;
-  box.style.left = `${Math.max(8, Math.min(r.right - 330, innerWidth - 338))}px`;
-  openLayer('shield-panel');
+  box.style.left = `${Math.max(8, Math.min(r.right - 340, innerWidth - 348))}px`;
+  openLayer('ext-panel');
 };
 
 // ---- Lautstärke-Verstärker ----
@@ -521,8 +516,9 @@ $('menu-btn').onclick = () => {
     '-',
     { label: 'Lesezeichen importieren …', icon: 'import', run: () => openImport() },
     { label: 'Passwörter …', icon: 'key', run: () => openPasswords() },
+    ...(S.extensions ? [{ label: 'Erweiterungen …', icon: 'puzzle', run: () => setTimeout(() => $('ext-btn').onclick(), 0) },
+      { label: 'Chrome Web Store öffnen', icon: 'plus', run: () => api.cmd('ext-store') }] : []),
     '-',
-    { label: 'Werbeblocker', check: !!S.settings.adblock, run: () => api.cmd('adblock', !S.settings.adblock) },
     { label: 'Gesponserte Abschnitte überspringen (YouTube)', check: !!S.settings.sponsorblock, run: () => api.cmd('set-setting', 'sponsorblock', !S.settings.sponsorblock) },
     { label: 'Dunkelmodus für helle Seiten', check: !!S.settings.darkPages, run: () => api.cmd('set-setting', 'darkPages', !S.settings.darkPages) },
     ...(S.settings.darkPages && a.web ? [{ label: `Dunkelmodus auf ${a.site || 'dieser Seite'}`, check: !a.darkSkipped, run: () => api.cmd('dark-site', !a.darkSkipped) }] : []),

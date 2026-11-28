@@ -28,7 +28,7 @@ jobs:
           [ -x node_modules/electron/dist/electron ] || node node_modules/electron/install.js
           ls node_modules/electron/dist | head
           /tmp/el/node_modules/electron/dist/electron --no-sandbox --version
-          node -e "for (const f of ['store.js','selftest.js','preload-ui.js','ui/ui.js','whatsapp/selftest.js','whatsapp/settings.js','whatsapp/wa-preload.js','discord/selftest.js','discord/dc-preload.js','preload-videoad.js','adblock.js','passwords.js','preload-pass.js','page-tools.js','import-bookmarks.js']) new Function(require('fs').readFileSync('webbrowser/app/'+f,'utf8').replace(/^'use strict';/,''))" 2>&1 | head -5 || true
+          node -e "for (const f of ['store.js','selftest.js','preload-ui.js','ui/ui.js','whatsapp/selftest.js','whatsapp/settings.js','whatsapp/wa-preload.js','discord/selftest.js','discord/dc-preload.js','extensions.js','passwords.js','preload-pass.js','page-tools.js','import-bookmarks.js']) new Function(require('fs').readFileSync('webbrowser/app/'+f,'utf8').replace(/^'use strict';/,''))" 2>&1 | head -5 || true
       - name: Lesezeichen-Import, Ordner und Passwörter (ohne Electron)
         run: node tests/browser_funktionen_test.js
       - name: Wie im Abbild verpacken (App als resources/app, ohne default_app.asar)
@@ -36,8 +36,14 @@ jobs:
           cp -a /tmp/el/node_modules/electron/dist /tmp/pkg
           rm -f /tmp/pkg/resources/default_app.asar
           cp -a webbrowser/app /tmp/pkg/resources/app
-          # Abhängigkeiten (Werbeblocker) genau wie im Abbild aus package-lock.json
-          (cd /tmp/pkg/resources/app && npm ci --omit=dev --no-audit --no-fund --ignore-scripts && npm ls --omit=dev --depth=0)
+          # Abhängigkeiten (Chrome-Erweiterungen) genau wie im Abbild aus package-lock.json.
+          # Fehlt die Sperrdatei noch (neue Abhängigkeit), wird sie hier erzeugt und abgelegt.
+          cd /tmp/pkg/resources/app
+          if [ -f package-lock.json ]; then npm ci --omit=dev --no-audit --no-fund --ignore-scripts
+          else npm install --omit=dev --no-audit --no-fund --ignore-scripts && mkdir -p $GITHUB_WORKSPACE/fotos && cp package-lock.json $GITHUB_WORKSPACE/fotos/package-lock.json; fi
+          npm ls --omit=dev --depth=0
+          ls node_modules/electron-chrome-extensions/dist node_modules/electron-chrome-web-store/dist
+          cd $GITHUB_WORKSPACE
           mkdir -p /tmp/browser && cp -a browser/startpage /tmp/browser/startpage
           ELECTRON_RUN_AS_NODE=1 /tmp/pkg/electron -e "console.log('Electron', process.versions.electron)"
       - name: H.264-Testvideo bauen

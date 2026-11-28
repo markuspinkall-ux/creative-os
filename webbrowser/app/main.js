@@ -21,7 +21,7 @@ const {
   safeStorage, Notification,
 } = require('electron');
 const { Store, ENGINES } = require('./store');
-const { AdBlock } = require('./adblock');
+const { Extensions, flattenItems, STORE_URL } = require('./extensions');
 const { Passwords } = require('./passwords');
 const importer = require('./import-bookmarks');
 const tools = require('./page-tools');
@@ -144,7 +144,7 @@ function boostScript(g) {
 }
 
 let store;
-let adblock;
+let extensions = null;   // Chrome-Erweiterungen (nur normale Sitzung)
 let passwords;
 const readerPages = new Map();      // creative://lesen/<n> → HTML der Leseansicht
 let nextReaderId = 1;
@@ -196,6 +196,32 @@ const ERRORS = {
   '-202': 'Das Sicherheitszertifikat der Seite stammt von keiner vertrauenswürdigen Stelle.',
 };
 
+// ---- Chrome-Erweiterungen -----------------------------------------------------------------------
+// Erweiterungen öffnen Tabs und Fenster über diese Haken – sie landen in unseren Browserfenstern.
+function setupExtensions(ses) {
+  const winOfBase = (bw) => [...windows].find((w) => w.win === bw) || null;
+  const tabOf = (wc) => { for (const w of windows) { const t = w.tabs.find((x) => x.wc === wc); if (t) return t; } return null; };
+  const normalWin = (id) => [...windows].find((w) => !w.isPrivate && !w.appMode && w.win.id === id)
+    || [...windows].find((w) => !w.isPrivate && !w.appMode && w.win.isFocused())
+    || [...windows].find((w) => !w.isPrivate && !w.appMode);
+  const x = new Extensions(ses, app.getPath('userData'), {
+    createTab: (d) => {
+      const w = normalWin(d.windowId) || new Win({ urls: [] });
+      const t = w.addTab(d.url || START_URL, { background: d.active === false });
+      return [t.wc, w.win];
+    },
+    selectTab: (wc) => { const t = tabOf(wc); if (t) { t.win.activate(t); t.win.win.focus(); } },
+    removeTab: (wc) => { const t = tabOf(wc); if (t) t.win.closeTab(t); },
+    createWindow: (d) => {
+      const urls = d.url ? [].concat(d.url) : null;
+      return new Win({ urls }).win;
+    },
+    removeWindow: (bw) => { const w = winOfBase(bw); if (w) w.win.close(); },
+    changed: () => broadcast(),
+  });
+  return x;
+}
+
 // ---- Sitzungen (normal / privat) ----------------------------------------------------------------
 const preparedSessions = new WeakSet();
 
@@ -203,11 +229,8 @@ function prepareSession(ses, isPrivate) {
   if (preparedSessions.has(ses)) return;
   preparedSessions.add(ses);
   ses.setUserAgent(cleanUserAgent(ses.getUserAgent()));
-  adblock.attach(ses);
-  // Videowerbung auf YouTube/Twitch: früh und synchron in der Seite (wie Brave) – siehe preload-videoad.js
-  try {
-    ses.registerPreloadScript({ type: 'frame', id: 'creative-videoad', filePath: path.join(APP_DIR, 'preload-videoad.js') });
-  } catch (e) { console.error('Browser: Videowerbung-Preload:', e.message); }
+  // Chrome-Erweiterungen aus dem Chrome Web Store – nur im normalen Browser (nicht privat, keine Web-App)
+  if (!isPrivate && !APP_URL && !extensions) extensions = setupExtensions(ses);
   // Passwörter ausfüllen und speichern (nur in normalen Fenstern) – siehe preload-pass.js
   if (!isPrivate) {
     try {
@@ -357,7 +380,9 @@ class Win {
     });
     if (b.maximized && !SELFTEST) this.win.maximize();
     this.ui = new WebContentsView({
-      webPreferences: { preload: path.join(APP_DIR, 'preload-ui.js'), contextIsolation: true, sandbox: true },
+      // Ohne Sandbox, damit preload-ui.js die Erweiterungsknöpfe (electron-chrome-extensions) laden kann.
+      // Hier läuft nur die eigene Oberfläche (ui/index.html), nie eine Webseite; contextIsolation bleibt an.
+      webPreferences: { preload: path.join(APP_DIR, 'preload-ui.js'), contextIsolation: true, sandbox: false },
     });
     this.ui.setBackgroundColor('#00000000');
     this.win.contentView.addChildView(this.ui);
@@ -438,6 +463,7 @@ class Win {
     this.tabs.splice(at, 0, tab);
     this.win.contentView.addChildView(view, 0);   // unter der Oberfläche
     this.wire(tab);
+    if (this.extOn()) extensions.addTab(tab.wc, this.win);
     if (!webContents) tab.wc.loadURL(url).catch(() => {});
     else tab.url = tab.wc.getURL() || url;
     if (!background || !this.active) this.activate(tab);
@@ -461,11 +487,6 @@ class Win {
       upd();
     });
     wc.on('did-start-loading', () => { tab.loading = true; tab.crashed = false; upd(); });
-    wc.on('did-start-navigation', (e, url, isInPlace, isMainFrame) => {
-      const main = e && e.isMainFrame !== undefined ? e.isMainFrame : isMainFrame;
-      const same = e && e.isSameDocument !== undefined ? e.isSameDocument : isInPlace;
-      if (main && !same) adblock.resetCount(wc.id);   // Zähler gilt pro Seite
-    });
     wc.on('did-stop-loading', () => {
       tab.loading = false; upd(); tab.win.applyBoost(tab);
       wc.executeJavaScript(tools.HAS_VIDEO_SCRIPT).then((v) => { if (tab.hasVideo !== !!v) { tab.hasVideo = !!v; upd(); } }).catch(() => {});
@@ -530,6 +551,7 @@ class Win {
     tab.win = this;
     this.tabs.push(tab);
     this.win.contentView.addChildView(tab.view, 0);
+    if (this.extOn() && !tab.sleeping) extensions.moveTab(tab.wc, this.win);
     this.activate(tab);
   }
 
@@ -568,8 +590,12 @@ class Win {
     if (!tab.sleeping) {
       try { this.win.contentView.removeChildView(tab.view); } catch (_) { /* Fenster schon zu */ }
     }
+    if (this.extOn()) extensions.removeTab(tab.wc);
     if (!tab.wc.isDestroyed()) (tab.wc.close ? tab.wc.close() : tab.wc.destroy());
   }
+
+  // Gehören die Tabs dieses Fensters zur Sitzung mit Erweiterungen?
+  extOn() { return !!(extensions && extensions.available && this.ses === extensions.ses && !this.appMode); }
 
   // ---- Tabs schlafen legen: lange nicht benutzte Tabs geben ihren Speicher frei ----------------
   sleepTab(tab) {
@@ -578,6 +604,7 @@ class Win {
     tab.url = tab.wc.getURL() || tab.url;
     tab.sleeping = true;
     try { this.win.contentView.removeChildView(tab.view); } catch (_) { /* schon weg */ }
+    if (this.extOn()) extensions.removeTab(tab.wc);
     tab.wc.close ? tab.wc.close() : tab.wc.destroy();
     this.pushState();
     return true;
@@ -594,6 +621,7 @@ class Win {
     this.win.contentView.addChildView(view, 0);
     view.setVisible(false);
     this.wire(tab);
+    if (this.extOn()) extensions.addTab(tab.wc, this.win);
     tab.wc.loadURL(tab.url).catch(() => {});
     return tab;
   }
@@ -689,6 +717,7 @@ class Win {
     if (tab.sleeping) this.wake(tab);
     tab.lastActive = Date.now();
     this.active = tab;
+    if (this.extOn()) extensions.selectTab(tab.wc);
     this.layout();
     this.setTitle();
     this.pushState();
@@ -762,17 +791,17 @@ class Win {
           loading: a.loading, secure: a.url.startsWith('https://'),
           zoom: wc ? Math.round(100 * 1.2 ** wc.getZoomLevel()) : 100,
           bookmarked: store.isBookmarked(a.url),
-          adblock: adblock.info(wc),
           boost: a.boost || 1, audible: a.audible, hasVideo: !!a.hasVideo,
           web: /^https?:/.test(a.url), site: siteOf(a.url),
           darkSkipped: (store.settings.darkSkip || []).includes(siteOf(a.url)),
         } : null,
         bookmarks: store.data.bookmarks,
         settings: { engine: store.settings.engine, bookmarksBar: store.settings.bookmarksBar,
-          restoreSession: store.settings.restoreSession, adblock: store.settings.adblock !== false,
+          restoreSession: store.settings.restoreSession,
           sleepTabs: !!store.settings.sleepTabs, darkPages: !!store.settings.darkPages,
           sponsorblock: !!store.settings.sponsorblock, passwords: store.settings.passwords !== false,
           importDone: !!store.settings.importDone },
+        extensions: this.extOn() ? { list: extensions.list(), store: STORE_URL } : null,
         engines: Object.entries(ENGINES).map(([id, e]) => ({ id, name: e.name })),
         downloads: downloads.filter((d) => this.isPrivate || !d.private).slice(0, 30).map((d) => ({
           id: d.id, name: d.name, received: d.received, total: d.total, state: d.state, paused: d.paused })),
@@ -855,8 +884,12 @@ class Win {
       add('print', 'Drucken …');
       sep();
     }
+    // Einträge der Chrome-Erweiterungen
+    const extItems = this.extOn() ? flattenItems(extensions.contextItems(tab.wc, p)) : [];
+    extItems.forEach((it, i) => add(`ext:${i}`, it.label, it.enabled));
+    if (extItems.length) sep();
     add('inspect', 'Untersuchen');
-    this.menuParams = { tab, p };
+    this.menuParams = { tab, p, extItems };
     this.send('context-menu', { x: p.x, y: p.y + (this.fullscreen ? 0 : this.chromeH), items });
   }
 
@@ -866,6 +899,7 @@ class Win {
     const { tab, p } = m;
     const wc = tab.wc;
     if (id.startsWith('spell:')) return wc.replaceMisspelling(id.slice(6));
+    if (id.startsWith('ext:')) { const it = (m.extItems || [])[Number(id.slice(4))]; if (it) it.run(); return; }
     switch (id) {
       case 'learn': return this.ses.addWordToSpellCheckerDictionary(p.misspelledWord);
       case 'link-tab': return this.addTab(p.linkURL, { background: true });
@@ -1016,9 +1050,13 @@ class Win {
       case 'zoom': this.zoom(arg1); break;
       case 'boost': this.setBoost(a, arg1); break;
       case 'tear-off': this.tearOff(this.tabById(arg1)); break;
-      case 'adblock': adblock.setEnabled(!!arg1); if (wc) wc.reload(); break;
-      case 'adblock-site': if (wc) { adblock.setAllowed(adblock.info(wc).host, !!arg1); wc.reload(); } break;
-      case 'adblock-video': adblock.setVideoAd(!!arg1); if (wc) wc.reload(); break;
+      case 'ext-store': this.addTab(STORE_URL); break;
+      case 'ext-options': {
+        const e = this.extOn() && extensions.list().find((x) => x.id === arg1);
+        if (e && e.options) this.addTab(e.options);
+        break;
+      }
+      case 'ext-remove': if (this.extOn()) extensions.remove(String(arg1)).then(() => broadcast()); break;
       case 'new-window': new Win({}); break;
       case 'new-private': new Win({ isPrivate: true }); break;
       case 'devtools': if (wc) wc.toggleDevTools(); break;
@@ -1092,7 +1130,6 @@ ipcMain.on('cmd', (e, cmd, a1, a2) => {
   if (w) w.command(cmd, a1, a2);
 });
 // Preload fragt beim Seitenstart synchron: Videowerbung hier überspringen?
-ipcMain.on('creative-videoad', (e, host) => { e.returnValue = !!(adblock && adblock.videoAdFor(host)); });
 ipcMain.handle('suggest', (_e, text) => store.suggest(text));
 // Passwörter: Ursprung immer aus dem Absender-Rahmen, nie aus den Angaben der Seite
 const senderOrigin = (e) => Passwords.origin((e.senderFrame && e.senderFrame.url) || e.sender.getURL());
@@ -1139,12 +1176,11 @@ if (!single) {
 
   app.whenReady().then(() => {
     store = new Store(app.getPath('userData'));
-    adblock = new AdBlock(app.getPath('userData'), store, () => broadcast());
     passwords = new Passwords(app.getPath('userData'), safeStorage);
     setLook(readLook());
     watchLook();
     app.userAgentFallback = cleanUserAgent(app.userAgentFallback);
-    if (SELFTEST) { require('./selftest').run({ Win, windows, store, START_URL, arg, setLook, lookFor, adblock, downloads, getPasswords: () => passwords }); return; }
+    if (SELFTEST) { require('./selftest').run({ Win, windows, store, START_URL, arg, setLook, lookFor, getExtensions: () => extensions, downloads, getPasswords: () => passwords }); return; }
     if (APP_URL) { new Win({ urls: [APP_URL], appMode: true }); return; }
     const urls = process.argv.slice(1).filter((x) => /^(https?|file|creative):/i.test(x));
     if (process.argv.includes('--privat')) { new Win({ isPrivate: true, urls }); return; }

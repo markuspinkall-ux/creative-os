@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: http: data: creative:; style-src 'self' 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: http: data: creative: crx:; style-src 'self' 'unsafe-inline'">
 <title>Browser</title>
 <link rel="stylesheet" href="ui.css">
 </head>
@@ -23,9 +23,10 @@
       <input id="address" type="text" spellcheck="false" autocomplete="off" aria-label="Adresse oder Suche"
              placeholder="Suchen oder Adresse eingeben">
       <button id="zoom-badge" title="Zoom zurücksetzen (Strg+0)"></button>
-      <button id="shield" class="icon small" title="Werbeblocker" aria-label="Werbeblocker"><span id="shield-count"></span></button>
       <button id="star" class="icon small" title="Lesezeichen (Strg+D)" aria-label="Lesezeichen"></button>
     </div>
+    <browser-action-list id="ext-actions" alignment="bottom left" hidden></browser-action-list>
+    <button id="ext-btn" class="icon" title="Erweiterungen" aria-label="Erweiterungen" hidden></button>
     <button id="pip-btn" class="icon" title="Bild im Bild" aria-label="Bild im Bild"></button>
     <button id="reader-btn" class="icon" title="Leseansicht" aria-label="Leseansicht"></button>
     <button id="boost-btn" class="icon" title="Lautstärke-Verstärker" aria-label="Lautstärke-Verstärker"><span id="boost-badge"></span></button>
@@ -67,7 +68,7 @@
   <div id="menu" class="popup" hidden role="menu"></div>
   <div id="downloads" class="popup" hidden></div>
   <div id="ctx" class="popup" hidden role="menu"></div>
-  <div id="shield-panel" class="popup" hidden></div>
+  <div id="ext-panel" class="popup" hidden></div>
   <div id="boost-panel" class="popup" hidden></div>
   <div id="dialog" class="popup" hidden></div>
 </div>
