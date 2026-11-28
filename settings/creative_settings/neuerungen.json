@@ -23,7 +23,8 @@
     ],
     "behoben": [
       "Writer speichert neue Dokumente wieder als Word-Dokument (.docx) statt als Webseite (.html). Die nötige Word-Unterstützung fehlte im System; Writer bringt sie jetzt selbst mit. Ältere .html-Dokumente lassen sich weiter öffnen und über „Speichern unter“ als .docx sichern.",
-      "Browser: Wird ein Tab auf einen anderen Monitor gezogen, zeigt das neue Fenster jetzt auch die Lesezeichenleiste (und die übrigen Einstellungen) an."
+      "Browser: Wird ein Tab auf einen anderen Monitor gezogen, zeigt das neue Fenster jetzt auch die Lesezeichenleiste (und die übrigen Einstellungen) an.",
+      "KI-Bildgenerator: Die Einrichtung brach auf Grafikkarten mit 12 GB mit „CUDA out of memory“ ab. Bildteil und Textmodell werden jetzt nacheinander in getrennten Schritten verkleinert, sodass der Grafikspeicher dazwischen ganz frei wird. Eine abgebrochene Einrichtung macht dort weiter, wo sie stehen geblieben ist. Auch beim Malen sind Text- und Bildteil jetzt nie gleichzeitig auf der Grafikkarte."
     ]
   },
   {
