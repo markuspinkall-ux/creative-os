@@ -103,7 +103,8 @@ Item {
             id: channels
             anchors.top: cats.bottom
             anchors.topMargin: 12
-            anchors.bottom: parent.bottom
+            anchors.bottom: listTools.visible ? listTools.top : parent.bottom
+            anchors.bottomMargin: listTools.visible ? 8 : 0
             width: parent.width
             clip: true
             model: iptv
@@ -119,27 +120,72 @@ Item {
                 required property string group
                 required property string url
                 required property int number
+                required property string key
                 readonly property bool current: root.active && root.mediaPlayer.source.toString() === url
+                readonly property bool tools: rowHover.hovered || numEdit.visible
 
                 width: ListView.view.width
                 height: 42
                 radius: Theme.radiusRow
                 color: current ? Qt.rgba(143 / 255, 179 / 255, 255 / 255, 0.12)
                                : (chMouse.containsMouse ? Theme.hover : "transparent")
-                Text {
-                    id: num
-                    x: 12
-                    width: 34
+                HoverHandler { id: rowHover }
+                MouseArea {
+                    id: chMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.host.playFrom(iptv, ch.index)
+                }
+                // Sendeplatz: Klick auf die Nummer → neue Nummer eintippen
+                Rectangle {
+                    id: numBox
+                    x: 6
+                    width: 40
+                    height: 28
+                    radius: 7
                     anchors.verticalCenter: parent.verticalCenter
-                    text: ch.number
-                    color: ch.current ? Theme.accent : Theme.text
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 12
-                    font.bold: true
+                    color: numMouse.containsMouse ? Theme.tint(0.1) : "transparent"
+                    Text {
+                        anchors.centerIn: parent
+                        visible: !numEdit.visible
+                        text: ch.number
+                        color: ch.current ? Theme.accent : Theme.text
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 12
+                        font.bold: true
+                    }
+                    MouseArea {
+                        id: numMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.IBeamCursor
+                        onClicked: { numEdit.text = ch.number; numEdit.visible = true; numEdit.selectAll(); numEdit.forceActiveFocus() }
+                    }
+                    TextField {
+                        id: numEdit
+                        anchors.fill: parent
+                        visible: false
+                        padding: 0
+                        horizontalAlignment: TextInput.AlignHCenter
+                        validator: IntValidator { bottom: 1; top: 99999 }
+                        color: Theme.text
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 12
+                        font.bold: true
+                        background: Rectangle { radius: 7; color: Theme.ground; border.color: Theme.accent; border.width: 1 }
+                        onAccepted: { if (text.length) iptv.moveChannel(ch.key, parseInt(text)); visible = false }
+                        onActiveFocusChanged: if (!activeFocus) visible = false
+                        Keys.onEscapePressed: visible = false
+                        Accessible.name: "Neuer Sendeplatz für " + ch.name
+                    }
+                    Accessible.role: Accessible.Button
+                    Accessible.name: "Sendeplatz " + ch.number + " ändern"
                 }
                 Text {
-                    anchors.left: num.right
-                    anchors.right: grp.left
+                    anchors.left: numBox.right
+                    anchors.leftMargin: 6
+                    anchors.right: ch.tools ? tools.left : grp.left
                     anchors.rightMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
                     text: ch.name
@@ -151,6 +197,7 @@ Item {
                 }
                 Text {
                     id: grp
+                    visible: !ch.tools
                     anchors.right: parent.right
                     anchors.rightMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
@@ -161,16 +208,66 @@ Item {
                     font.family: Theme.fontFamily
                     font.pixelSize: 11
                 }
-                MouseArea {
-                    id: chMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.host.playFrom(iptv, ch.index)
+                // Beim Darüberfahren: nach oben, nach unten, löschen
+                Row {
+                    id: tools
+                    visible: ch.tools
+                    anchors.right: parent.right
+                    anchors.rightMargin: 6
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 2
+                    Repeater {
+                        model: [
+                            { t: "▲", tip: "Einen Platz nach oben", run: () => iptv.moveBy(ch.key, -1) },
+                            { t: "▼", tip: "Einen Platz nach unten", run: () => iptv.moveBy(ch.key, 1) },
+                            { t: "×", tip: "Sender löschen", run: () => iptv.removeChannel(ch.key) }
+                        ]
+                        delegate: Rectangle {
+                            required property var modelData
+                            width: 26
+                            height: 26
+                            radius: 7
+                            color: toolMouse.containsMouse ? Theme.tint(0.14) : "transparent"
+                            Text {
+                                anchors.centerIn: parent
+                                text: parent.modelData.t
+                                color: Theme.text
+                                font.family: Theme.fontFamily
+                                font.pixelSize: parent.modelData.t === "×" ? 16 : 11
+                            }
+                            MouseArea {
+                                id: toolMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: parent.modelData.run()
+                            }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: modelData.tip + " (" + ch.name + ")"
+                        }
+                    }
                 }
                 Accessible.role: Accessible.ListItem
                 Accessible.name: "Sender " + ch.number + " " + ch.name
                 Accessible.onPressAction: root.host.playFrom(iptv, ch.index)
+            }
+        }
+
+        // Gelöschte Sender zurückholen, eigene Reihenfolge zurücksetzen
+        Row {
+            id: listTools
+            anchors.bottom: parent.bottom
+            visible: iptv.hiddenCount > 0 || iptv.customOrder
+            spacing: 6
+            CButton {
+                visible: iptv.hiddenCount > 0
+                text: iptv.hiddenCount + " gelöschte wiederherstellen"
+                onClicked: iptv.restoreChannels()
+            }
+            CButton {
+                visible: iptv.customOrder
+                text: "Reihenfolge zurücksetzen"
+                onClicked: iptv.resetOrder()
             }
         }
 
@@ -341,7 +438,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 4
                         Text {
-                            text: "Meine Senderlisten (M3U)"
+                            text: "Meine Senderlisten (M3U) – alle in einer Senderliste"
                             color: Theme.text
                             font.family: Theme.fontFamily
                             font.pixelSize: 13
@@ -350,7 +447,7 @@ Item {
                         Text {
                             width: parent.width
                             elide: Text.ElideRight
-                            text: iptv.sourceName + " · " + iptv.status
+                            text: iptv.status
                             color: Theme.text
                             font.family: Theme.fontFamily
                             font.pixelSize: 12
@@ -388,7 +485,7 @@ Item {
                         delegate: Rectangle {
                             id: listChip
                             required property var modelData
-                            readonly property bool current: modelData.current
+                            readonly property bool current: false
                             width: listRow.implicitWidth + 22
                             height: 32
                             radius: 16
@@ -397,8 +494,7 @@ Item {
                                 id: listMouse
                                 anchors.fill: parent
                                 hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: iptv.selectList(listChip.modelData.source)
+                                cursorShape: Qt.ArrowCursor
                             }
                             Row {
                                 id: listRow
@@ -417,7 +513,8 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: Math.min(implicitWidth, 220)
                                     elide: Text.ElideRight
-                                    text: listChip.modelData.name
+                                    text: listChip.modelData.name + (listChip.modelData.loading ? " · lädt …"
+                                          : (listChip.modelData.error ? " · " + listChip.modelData.error : " · " + listChip.modelData.count))
                                     color: listChip.current ? Theme.accentText : Theme.text
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 12
@@ -469,7 +566,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width - 230
                         elide: Text.ElideRight
-                        text: "„" + removeConfirm.name + "“ aus „Meine Senderlisten“ entfernen?"
+                        text: "„" + removeConfirm.name + "“ entfernen? Ihre Sender verschwinden aus der Senderliste."
                         color: Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: 13
@@ -522,7 +619,7 @@ Item {
                 Text {
                     width: parent.width
                     wrapMode: Text.WordWrap
-                    text: "Tipp: M3U-Dateien (.m3u, .m3u8) kannst du auch einfach hierher ziehen."
+                    text: "Alle Listen ergeben eine gemeinsame Senderliste – doppelte Sender werden nur einmal übernommen. Sendeplatz ändern: auf die Nummer klicken oder ▲ ▼. Sender löschen: ×. M3U-Dateien (.m3u, .m3u8) kannst du auch einfach hierher ziehen."
                     color: Theme.textMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: 11

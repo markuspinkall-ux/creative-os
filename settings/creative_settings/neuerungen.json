@@ -20,7 +20,8 @@
       "Player › IPTV: Auch einfache M3U-Listen ohne #EXTINF-Angaben, Gruppen per #EXTGRP und Listen aus Windows-Programmen (Umlaute) werden richtig gelesen.",
       "Browser: Ein einzelnes Wort oder eine Frage in der Adressleiste wird jetzt mit Google gesucht (vorher Brave Search). Wer selbst eine andere Suchmaschine gewählt hat, behält sie.",
       "Browser: Der eingebaute Werbeblocker ist entfernt – wer weiter Werbung blocken möchte, installiert einfach eine Werbeblocker-Erweiterung aus dem Chrome Web Store (z. B. uBlock Origin Lite).",
-      "Taskleiste: Die App-Symbole sehen jetzt aus wie die Symbole im Systemtray – schlichtes, einfarbiges Zeichen ohne runde Fläche dahinter. Im Startmenü bleiben die runden Symbole."
+      "Taskleiste: Die App-Symbole sehen jetzt aus wie die Symbole im Systemtray – schlichtes, einfarbiges Zeichen ohne runde Fläche dahinter. Im Startmenü bleiben die runden Symbole.",
+      "Player › IPTV: Alle eingetragenen M3U-Listen ergeben jetzt eine gemeinsame Senderliste. Doppelte Sender (gleicher Name oder gleiche Adresse) werden nur einmal übernommen. Sendeplätze lassen sich ändern – auf die Nummer klicken und den neuen Platz eintippen oder mit ▲ ▼ verschieben –, und Sender, die dich nicht interessieren, löschst du mit ×. Reihenfolge und gelöschte Sender bleiben auch nach dem Aktualisieren erhalten; „gelöschte wiederherstellen“ und „Reihenfolge zurücksetzen“ holen alles zurück."
     ],
     "behoben": [
       "Writer speichert neue Dokumente wieder als Word-Dokument (.docx) statt als Webseite (.html). Die nötige Word-Unterstützung fehlte im System; Writer bringt sie jetzt selbst mit. Ältere .html-Dokumente lassen sich weiter öffnen und über „Speichern unter“ als .docx sichern.",
