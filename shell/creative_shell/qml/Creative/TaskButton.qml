@@ -28,31 +28,22 @@ Item {
         color: mouse.pressed ? Theme.pressed : ((mouse.containsMouse || root.active) ? Theme.hover : "transparent")
     }
 
-    // eigene Gibeon-Symbole: runde Fläche wie die App-Symbole (schlicht, wie Android-Apps)
-    Rectangle {
-        anchors.centerIn: parent
-        visible: root.icon.length > 0
-        width: 30
-        height: 30
-        radius: 15
-        color: Theme.light ? "#d6dce6" : "#10131a"
-    }
+    // Symbole im Stil des Systemtrays: nur das einfarbige Zeichen, ohne runde Fläche
+    // (im Startmenü bleiben die runden Symbole)
     SvgIcon {
         anchors.centerIn: parent
         visible: root.icon.length > 0
         name: root.icon
-        size: 17
+        size: 20
     }
-
-    // Graphit-Kachel aus dem Gibeon-Symbolthema (wie im Startmenü)
     Image {
         anchors.centerIn: parent
         visible: root.icon.length === 0
-        width: 32
-        height: 32
-        sourceSize.width: 64
-        sourceSize.height: 64
-        source: root.icon.length === 0 ? iconFiles.app(root.themeIcon) : ""
+        width: 22
+        height: 22
+        sourceSize.width: 44
+        sourceSize.height: 44
+        source: root.icon.length === 0 ? iconFiles.flat(root.themeIcon) : ""
         asynchronous: true
         smooth: true
     }

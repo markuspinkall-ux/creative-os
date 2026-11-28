@@ -228,6 +228,44 @@ def render_icon(icon_id, edge):
     return pixmap
 
 
+# Runde Fläche samt Glanz der Gibeon-Symbole (r = 29 im 64er-Raster)
+_ROUND_PLATE = re.compile(r'<circle\b(?=[^>]*\bcx="32")(?=[^>]*\bcy="32")(?=[^>]*\br="29")[^>]*?/?>(?:\s*</circle>)?', re.I)
+_FLAT_CACHE = {}
+
+
+def flat_svg(path):
+    """Gibeon-Symbol ohne runde Fläche (Tray-Stil) als SVG-Datei im Zwischenspeicher – sonst None.
+
+    Die Fläche fällt weg, das Zeichen wird auf die volle Größe gezogen (wie die Tray-Symbole).
+    Nur für runde 64er-Symbole; alles andere (fremde Logos, Android-Apps) bleibt wie es ist."""
+    if not path or not path.endswith(".svg"):
+        return None
+    try:
+        mtime = os.path.getmtime(path)
+    except OSError:
+        return None
+    key = (path, mtime)
+    if key in _FLAT_CACHE:
+        return _FLAT_CACHE[key]
+    result = None
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+        if re.search(r'viewBox="\s*0\s+0\s+64\s+64', text) and _ROUND_PLATE.search(text):
+            text = _ROUND_PLATE.sub("", text)
+            text = re.sub(r'viewBox="\s*0\s+0\s+64\s+64\s*"', 'viewBox="10 10 44 44"', text, count=1)
+            digest = hashlib.sha1(f"{path}:{mtime}:flach".encode()).hexdigest()[:16]
+            cache = Path(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache")) / "gibeon-icons"
+            cache.mkdir(parents=True, exist_ok=True)
+            target = cache / f"{digest}-flach.svg"
+            if not target.exists():
+                target.write_text(text, encoding="utf-8")
+            result = str(target)
+    except OSError:
+        result = None
+    _FLAT_CACHE[key] = result
+    return result
+
+
 class IconFiles(QObject):
     """Symbole als PNG-Dateien statt über einen Python-Bildlieferanten.
 
@@ -260,6 +298,35 @@ class IconFiles(QObject):
         """App-Symbol für Startmenü, Taskleiste und Ablage: fremde Symbole rund wie die eigenen."""
         icon_id = icon_id or FALLBACK
         return self._file(icon_id, wants_circle(icon_id))
+
+    @Slot(str, result=str)
+    def flat(self, icon_id):
+        """App-Symbol im Tray-Stil für die Taskleiste: Gibeon-Symbole ohne runde Fläche (nur das
+        einfarbige Zeichen), fremde Symbole so, wie sie sind – wie im Systemtray."""
+        icon_id = icon_id or FALLBACK
+        source = creative_icon(icon_id)
+        if not source:
+            stem = os.path.splitext(os.path.basename(icon_id))[0]
+            own = os.path.join(SYSTEM_GIBEON_DIR, stem + ".svg")
+            source = own if stem.startswith(("creative-", "gibeon-")) and os.path.exists(own) else None
+        glyph = flat_svg(source) if source else None
+        if not glyph:
+            return self._file(icon_id, False)
+        cached = self._urls.get("flach:" + glyph)
+        if cached:
+            return cached
+        name = hashlib.sha1(f"flach:{glyph}".encode("utf-8", "replace")).hexdigest()[:20] + ".png"
+        path = self._dir / name
+        if not path.exists():
+            tmp = path.with_suffix(".tmp.png")
+            pix = QIcon(glyph).pixmap(QSize(self.EDGE, self.EDGE))
+            if not pix.isNull() and pix.save(str(tmp), "PNG"):
+                os.replace(tmp, path)
+            else:
+                return self._file(icon_id, False)
+        url = QUrl.fromLocalFile(str(path)).toString()
+        self._urls["flach:" + glyph] = url
+        return url
 
     def _file(self, icon_id, circle):
         key = ("rund:" if circle else "") + icon_id
