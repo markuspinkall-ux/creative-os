@@ -14,6 +14,12 @@ Item {
     property var mediaPlayer
     property alias videoOutput: video
     readonly property bool active: host.queueModel === iptv
+    // EPG des laufenden Senders (wird jede Minute aufgefrischt)
+    property var epgNow: ({})
+    function updateEpg() { epgNow = active ? iptv.epgFor(mediaPlayer.source.toString()) : ({}) }
+    onActiveChanged: updateEpg()
+    Connections { target: iptv; function onEpgChanged() { root.updateEpg() } }
+    Connections { target: root.mediaPlayer; function onSourceChanged() { root.updateEpg() } }
 
     // ---- Senderliste ------------------------------------------------------------------
     Item {
@@ -121,11 +127,14 @@ Item {
                 required property string url
                 required property int number
                 required property string key
+                required property string now
+                required property string next
+                required property real progress
                 readonly property bool current: root.active && root.mediaPlayer.source.toString() === url
                 readonly property bool tools: rowHover.hovered || numEdit.visible
 
                 width: ListView.view.width
-                height: 42
+                height: ch.now.length > 0 ? 54 : 42
                 radius: Theme.radiusRow
                 color: current ? Qt.rgba(143 / 255, 179 / 255, 255 / 255, 0.12)
                                : (chMouse.containsMouse ? Theme.hover : "transparent")
@@ -182,18 +191,45 @@ Item {
                     Accessible.role: Accessible.Button
                     Accessible.name: "Sendeplatz " + ch.number + " ändern"
                 }
-                Text {
+                Column {
                     anchors.left: numBox.right
                     anchors.leftMargin: 6
                     anchors.right: ch.tools ? tools.left : grp.left
                     anchors.rightMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
-                    text: ch.name
-                    elide: Text.ElideRight
-                    color: Theme.text
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 13
-                    font.bold: ch.current
+                    spacing: 2
+                    Text {
+                        width: parent.width
+                        text: ch.name
+                        elide: Text.ElideRight
+                        color: Theme.text
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 13
+                        font.bold: ch.current
+                    }
+                    // EPG: was gerade läuft
+                    Text {
+                        visible: ch.now.length > 0
+                        width: parent.width
+                        text: ch.now
+                        elide: Text.ElideRight
+                        color: Theme.textMuted
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 11
+                    }
+                    Rectangle {
+                        visible: ch.now.length > 0 && ch.progress >= 0
+                        width: parent.width
+                        height: 2
+                        radius: 1
+                        color: Theme.tint(0.12)
+                        Rectangle {
+                            width: parent.width * Math.max(0, ch.progress)
+                            height: parent.height
+                            radius: 1
+                            color: Theme.accent
+                        }
+                    }
                 }
                 Text {
                     id: grp
@@ -248,7 +284,10 @@ Item {
                     }
                 }
                 Accessible.role: Accessible.ListItem
-                Accessible.name: "Sender " + ch.number + " " + ch.name
+                Accessible.name: "Sender " + ch.number + " " + ch.name + (ch.now ? ", jetzt: " + ch.now : "")
+                ToolTip.visible: rowHover.hovered && ch.next.length > 0 && !ch.tools
+                ToolTip.delay: 600
+                ToolTip.text: "Danach: " + ch.next
                 Accessible.onPressAction: root.host.playFrom(iptv, ch.index)
             }
         }
@@ -354,7 +393,7 @@ Item {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                height: 66
+                height: root.epgNow.now ? 86 : 66
                 visible: root.active
                 color: Qt.rgba(11 / 255, 13 / 255, 17 / 255, 0.75)
                 Column {
@@ -367,6 +406,16 @@ Item {
                         font.family: Theme.fontFamily
                         font.pixelSize: 16
                         font.bold: true
+                    }
+                    Text {
+                        visible: text.length > 0
+                        width: screen.width - 36
+                        elide: Text.ElideRight
+                        text: root.epgNow.now ? "Jetzt" + (root.epgNow.nowTime ? " " + root.epgNow.nowTime : "") + ": " + root.epgNow.now
+                                                + (root.epgNow.next ? "   ·   " + root.epgNow.nextTime + " " + root.epgNow.next : "") : ""
+                        color: Theme.text
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 13
                     }
                     Text {
                         text: root.mediaPlayer.mediaStatus === MediaPlayer.LoadingMedia
@@ -458,7 +507,17 @@ Item {
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 8
-                        CButton { text: "Aktualisieren"; enabled: !iptv.loading; onClicked: iptv.reload() }
+                        CButton { text: "Aktualisieren"; enabled: !iptv.loading; onClicked: { iptv.reload(); iptv.refreshEpg() } }
+                        CButton {
+                            text: "EPG"
+                            onClicked: {
+                                epgEdit.visible = !epgEdit.visible
+                                epgField.text = iptv.epgUrl
+                                if (epgEdit.visible)
+                                    epgField.forceActiveFocus()
+                            }
+                            Accessible.name: "Programmführer (EPG) einstellen"
+                        }
                         CButton {
                             text: "Adresse eintragen"
                             onClicked: {
@@ -614,6 +673,87 @@ Item {
                         }
                     }
                     CButton { text: "Abbrechen"; onClicked: sourceEdit.visible = false }
+                }
+
+                // EPG-Adresse (XMLTV) für Sender, die nicht öffentlich-rechtlich sind
+                Column {
+                    id: epgEdit
+                    visible: false
+                    width: parent.width
+                    spacing: 6
+                    Text {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        text: "Programm für ARD, ZDF und die Dritten kommt automatisch. Für andere Sender kannst du hier einen "
+                              + "Programmführer im XMLTV-Format eintragen (Adresse oder Datei, auch .xml.gz) – Listen, die selbst "
+                              + "einen mitbringen (url-tvg), werden ebenfalls genutzt."
+                        color: Theme.textMuted
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 11
+                    }
+                    Row {
+                        width: parent.width
+                        spacing: 8
+                        TextField {
+                            GibeonT.ContextMenu.menu: CTextMenu {}
+                            id: epgField
+                            width: parent.width - 220
+                            height: 36
+                            leftPadding: 12
+                            placeholderText: "https://…/epg.xml.gz"
+                            placeholderTextColor: Theme.textMuted
+                            color: Theme.text
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 13
+                            selectByMouse: true
+                            background: Rectangle { radius: 10; color: Theme.ground; border.color: Theme.accent; border.width: 1 }
+                            Keys.onReturnPressed: epgApply.clicked()
+                            Accessible.name: "Adresse des Programmführers"
+                        }
+                        CButton {
+                            id: epgApply
+                            text: "Übernehmen"
+                            primary: true
+                            onClicked: { iptv.setEpgUrl(epgField.text); epgEdit.visible = false }
+                        }
+                        CButton { text: "Abbrechen"; onClicked: epgEdit.visible = false }
+                    }
+                }
+
+                // Gibeon TV: diese Senderliste als App für Android/Fire TV
+                Item {
+                    width: parent.width
+                    height: 40
+                    Column {
+                        anchors.left: parent.left
+                        anchors.right: tvButton.left
+                        anchors.rightMargin: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 2
+                        Text {
+                            text: "Gibeon TV für Android und Fire TV"
+                            color: Theme.text
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 13
+                            font.bold: true
+                        }
+                        Text {
+                            width: parent.width
+                            elide: Text.ElideRight
+                            text: "Baut die App mit genau dieser Senderliste (nur diesen Sendern) als GibeonTV.apk in deinen persönlichen Ordner."
+                            color: Theme.textMuted
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 11
+                        }
+                    }
+                    CButton {
+                        id: tvButton
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: iptv.apkBusy ? "Wird gebaut …" : "Gibeon TV APK bauen"
+                        enabled: !iptv.apkBusy && iptv.total > 0
+                        onClicked: iptv.buildTvApk()
+                    }
                 }
 
                 Text {

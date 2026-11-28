@@ -14,6 +14,10 @@ data class Channel(
     var url: String,
     val color: Int,
     val custom: Boolean = false,
+    /** Kennung bei der Zapp-Schnittstelle („Jetzt läuft“) – auch für Sender aus der PC-Liste. */
+    val zapp: String? = null,
+    /** Sender aus der Senderliste des Gibeon-OS-Players (assets/playlist.m3u). */
+    val fromPc: Boolean = false,
 )
 
 /**
@@ -22,8 +26,15 @@ data class Channel(
  * Reihenfolge, Favoriten, Ausblenden und Gruppenzuordnung gelten für alle Sender.
  */
 class ChannelStore(private val context: Context) {
-    private val prefs: SharedPreferences = context.getSharedPreferences("orbit_tv2", Context.MODE_PRIVATE)
-    private val all: MutableList<Channel> = (loadBuiltin() + loadCustom()).toMutableList()
+    private val prefs: SharedPreferences = context.getSharedPreferences("orbit_tv2", Context.MODE_PRIVATE)   // Name bleibt: gespeicherte Sender behalten
+    /** Vom Player in Gibeon OS mitgegebene Senderliste (nur in selbst erstellten APKs). */
+    private val pcList: String? = runCatching {
+        context.assets.open(PC_PLAYLIST).bufferedReader(Charsets.UTF_8).use { it.readText() }
+    }.getOrNull()?.takeIf { it.contains("#EXTINF") || it.contains("://") }
+    /** Mit Senderliste vom PC gibt es genau diese Sender – keine eingebauten, keine eigenen. */
+    val pcMode: Boolean get() = pcList != null
+    private val all: MutableList<Channel> =
+        (pcList?.let { parsePlaylist(it) } ?: (loadBuiltin() + loadCustom())).toMutableList()
 
     val favorites: MutableSet<String> = prefs.getStringSet("favoriten", emptySet())!!.toMutableSet()
     val hidden: MutableSet<String> = prefs.getStringSet("ausgeblendet", emptySet())!!.toMutableSet()
@@ -36,6 +47,43 @@ class ChannelStore(private val context: Context) {
 
     init {
         for (ch in all) groupOf.optString(ch.id).takeIf { it.isNotBlank() }?.let { ch.group = it }
+        // Neue Senderliste vom PC: deren Reihenfolge (Sendeplätze) übernehmen
+        val stamp = pcList?.hashCode()?.toString() ?: ""
+        if (prefs.getString("pc_liste", "") != stamp) {
+            if (pcList != null) {
+                order.clear()
+                order.addAll(all.map { it.id })
+                saveOrder()
+            }
+            prefs.edit().putString("pc_liste", stamp).apply()
+        }
+    }
+
+    /** M3U aus dem Player: Name, Gruppe, Adresse, Zapp-Kennung; Reihenfolge = Sendeplätze. */
+    private fun parsePlaylist(text: String): List<Channel> {
+        val out = mutableListOf<Channel>()
+        val seen = HashSet<String>()
+        var name = ""
+        var group = ""
+        var key = ""
+        var zapp: String? = null
+        for (raw in text.lines()) {
+            val line = raw.trim()
+            if (line.startsWith("#EXTINF")) {
+                val attrs = ATTR.findAll(line).associate { it.groupValues[1] to it.groupValues[2] }
+                name = line.replace(ATTR, "").substringAfter(",", "").trim().ifBlank { attrs["tvg-name"].orEmpty() }
+                group = attrs["group-title"].orEmpty()
+                key = attrs["gibeon-key"].orEmpty()
+                zapp = attrs["zapp-id"]?.takeIf { it.isNotBlank() }
+            } else if (line.isNotEmpty() && !line.startsWith("#") && line.contains("://")) {
+                val title = name.ifBlank { "Sender ${out.size + 1}" }
+                val id = "pc:" + key.ifBlank { title.lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), "") }
+                if (seen.add(id)) out += Channel(id, title, group.ifBlank { GROUP_PC }, line, colorFor(title),
+                    zapp = zapp, fromPc = true)
+                name = ""; group = ""; key = ""; zapp = null
+            }
+        }
+        return out
     }
 
     private fun loadBuiltin(): List<Channel> {
@@ -179,7 +227,7 @@ class ChannelStore(private val context: Context) {
         val text = httpGet("$ZAPP_API/channelInfoList") ?: return false
         val obj = runCatching { JSONObject(text) }.getOrNull() ?: return false
         val urls = JSONObject()
-        for (ch in all.filter { !it.custom }) {
+        for (ch in all.filter { !it.custom && !it.fromPc }) {
             val url = obj.optJSONObject(ch.id)?.optString("streamUrl")
             if (!url.isNullOrBlank()) {
                 ch.url = url
@@ -194,11 +242,12 @@ class ChannelStore(private val context: Context) {
 
     /** „Jetzt läuft“ für öffentlich-rechtliche Sender (5 Minuten zwischengespeichert). */
     fun nowPlaying(ch: Channel): String? {
-        if (ch.custom) return null
+        val zappId = ch.zapp ?: if (ch.custom || ch.fromPc) null else ch.id
+        if (zappId == null) return null
         synchronized(nowCache) {
             nowCache[ch.id]?.let { (t, v) -> if (System.currentTimeMillis() - t < 300_000) return v }
         }
-        val text = httpGet("$ZAPP_API/shows/${ch.id}")
+        val text = httpGet("$ZAPP_API/shows/$zappId")
         val show = text?.let { runCatching { JSONObject(it).getJSONArray("shows").getJSONObject(0) }.getOrNull() }
         val title = show?.optString("title")?.takeIf { it.isNotBlank() }
         val sub = show?.optString("subtitle")?.takeIf { it.isNotBlank() && it != "null" }
@@ -214,6 +263,9 @@ class ChannelStore(private val context: Context) {
         const val GROUP_FAV = "Favoriten"
         const val GROUP_OWN = "Eigene"
         const val GROUP_HIDDEN = "Ausgeblendet"
+        const val GROUP_PC = "Vom PC"
+        const val PC_PLAYLIST = "playlist.m3u"
+        private val ATTR = Regex("([\\w-]+)=\"([^\"]*)\"")
         val FIXED = listOf("ARD", "ZDF", "Dritte", GROUP_OWN)
         private const val ZAPP_API = "https://api.zapp.mediathekview.de/v1"
 
@@ -232,7 +284,7 @@ class ChannelStore(private val context: Context) {
                 c.connectTimeout = 6000
                 c.readTimeout = 6000
                 c.instanceFollowRedirects = false
-                c.setRequestProperty("User-Agent", "OrbitTV/2.0 (Fire TV)")
+                c.setRequestProperty("User-Agent", "GibeonTV/2.1 (Fire TV)")
                 try {
                     val code = c.responseCode
                     if (code in 300..399) {
