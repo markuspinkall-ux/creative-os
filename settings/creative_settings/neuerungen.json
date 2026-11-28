@@ -19,7 +19,8 @@
       "Autostart: Programme, die beim Anmelden starten, öffnen jetzt minimiert. Steam, Discord, Telegram, Signal, Element, Nextcloud und KeePassXC starten direkt unsichtbar im Tray; bei allen anderen werden die Startfenster gleich in die Taskleiste gelegt. Später selbst geöffnete Fenster bleiben ganz normal offen.",
       "Player › IPTV: Auch einfache M3U-Listen ohne #EXTINF-Angaben, Gruppen per #EXTGRP und Listen aus Windows-Programmen (Umlaute) werden richtig gelesen.",
       "Browser: Ein einzelnes Wort oder eine Frage in der Adressleiste wird jetzt mit Google gesucht (vorher Brave Search). Wer selbst eine andere Suchmaschine gewählt hat, behält sie.",
-      "Browser: Der eingebaute Werbeblocker ist entfernt – wer weiter Werbung blocken möchte, installiert einfach eine Werbeblocker-Erweiterung aus dem Chrome Web Store (z. B. uBlock Origin Lite)."
+      "Browser: Der eingebaute Werbeblocker ist entfernt – wer weiter Werbung blocken möchte, installiert einfach eine Werbeblocker-Erweiterung aus dem Chrome Web Store (z. B. uBlock Origin Lite).",
+      "Taskleiste: Die App-Symbole sehen jetzt aus wie die Symbole im Systemtray – schlichtes, einfarbiges Zeichen ohne runde Fläche dahinter. Im Startmenü bleiben die runden Symbole."
     ],
     "behoben": [
       "Writer speichert neue Dokumente wieder als Word-Dokument (.docx) statt als Webseite (.html). Die nötige Word-Unterstützung fehlte im System; Writer bringt sie jetzt selbst mit. Ältere .html-Dokumente lassen sich weiter öffnen und über „Speichern unter“ als .docx sichern.",
