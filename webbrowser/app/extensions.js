@@ -31,6 +31,7 @@ class Extensions {
     this.hooks = hooks;
     this.path = path.join(userData, 'Extensions');
     this.ext = null;
+    this.quiet = false;
     this.ready = Promise.resolve(false);
     const L = load();
     if (!L) return;
@@ -39,7 +40,8 @@ class Extensions {
         session: ses,
         createTab: async (details) => hooks.createTab(details),
         selectTab: (wc) => hooks.selectTab(wc),
-        removeTab: (wc) => hooks.removeTab(wc),
+        // Die Bibliothek ruft das auch auf, wenn wir selbst einen Tab abmelden – dann nichts schließen
+        removeTab: (wc) => { if (!this.quiet) hooks.removeTab(wc); },
         createWindow: async (details) => hooks.createWindow(details),
         removeWindow: (win) => hooks.removeWindow(win),
       });
@@ -114,7 +116,10 @@ class Extensions {
 
   addTab(wc, win) { this.safe((x) => x.addTab(wc, win)); }
   selectTab(wc) { this.safe((x) => x.selectTab(wc)); }
-  removeTab(wc) { this.safe((x) => { if (!wc.isDestroyed()) x.removeTab(wc); }); }
+  removeTab(wc) {
+    this.quiet = true;
+    try { this.safe((x) => { if (!wc.isDestroyed()) x.removeTab(wc); }); } finally { this.quiet = false; }
+  }
   // Tab wandert in ein anderes Fenster
   moveTab(wc, win) { this.removeTab(wc); this.addTab(wc, win); }
 
