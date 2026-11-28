@@ -20,7 +20,7 @@ class Settings(QObject):
     def __init__(self, parent=None):
         super().__init__(parent)
         self._data = {"iptvSource": DEFAULT_IPTV, "volume": 0.7, "lastChannel": "", "navOpen": False,
-                      "iptvLists": []}
+                      "iptvLists": [], "iptvOrder": [], "iptvHidden": []}
         try:
             with _path().open(encoding="utf-8") as fh:
                 stored = json.load(fh)
@@ -54,4 +54,7 @@ class Settings(QObject):
     volume = Property(float, lambda self: float(self._data["volume"]), _setter("volume"), notify=changed)
     lastChannel = Property(str, lambda self: self._data["lastChannel"], _setter("lastChannel"), notify=changed)
     iptvLists = Property("QVariantList", lambda self: list(self._data["iptvLists"]), _setter("iptvLists"), notify=changed)
+    # Gemeinsame Senderliste: eigene Reihenfolge und gelöschte Sender (Sender-Kennungen)
+    iptvOrder = Property("QVariantList", lambda self: list(self._data["iptvOrder"]), _setter("iptvOrder"), notify=changed)
+    iptvHidden = Property("QVariantList", lambda self: list(self._data["iptvHidden"]), _setter("iptvHidden"), notify=changed)
     navOpen = Property(bool, lambda self: bool(self._data["navOpen"]), _setter("navOpen"), notify=changed)

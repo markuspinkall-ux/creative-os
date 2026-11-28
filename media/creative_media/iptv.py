@@ -2,7 +2,8 @@
 
 Wie im Team Eleven Media Player 1.4.0: voreingestellte deutsche Senderliste,
 Suche, Kategorien, Aktualisieren. Dazu „Meine Senderlisten“: beliebig viele
-Quellen – Internetadressen oder M3U-Dateien vom eigenen Rechner (Knopf
+Quellen, die zu einer gemeinsamen Senderliste zusammengeführt werden (doppelte
+Sender nur einmal, Sendeplätze frei sortierbar, Sender löschbar). Quellen – Internetadressen oder M3U-Dateien vom eigenen Rechner (Knopf
 „M3U-Datei laden …“ mit dem Gibeon-Dateiwähler, Hineinziehen oder Doppelklick im Dateimanager). Geladene
 Dateien werden in den Player kopiert, damit sie auch nach dem Verschieben oder
 Löschen des Originals bleiben. Jede Liste wird zwischengespeichert, damit sie
@@ -28,7 +29,7 @@ from PySide6.QtCore import (
     Slot,
 )
 
-NAME, GROUP, LOGO, URL, NUMBER = range(Qt.ItemDataRole.UserRole + 1, Qt.ItemDataRole.UserRole + 6)
+NAME, GROUP, LOGO, URL, NUMBER, KEY = range(Qt.ItemDataRole.UserRole + 1, Qt.ItemDataRole.UserRole + 7)
 ALL = "Alle"
 ATTR = re.compile(r'([\w-]+)="([^"]*)"')
 STREAM_SCHEMES = ("http://", "https://", "rtmp://", "rtmps://", "rtsp://", "rtp://", "udp://", "mms://", "srt://")
@@ -172,16 +173,72 @@ def copy_into_library(path, target_dir=None):
     return target
 
 
+def channel_key(name):
+    """Kennung eines Senders über alle Listen hinweg: Name ohne Groß-/Kleinschreibung,
+    Leer- und Sonderzeichen („Das Erste HD“ = „das-erste hd“)."""
+    return re.sub(r"[\W_]+", "", (name or "").casefold())
+
+
+def url_key(url):
+    return (url or "").strip().rstrip("/").casefold()
+
+
+def merge_playlist(per_list, order=(), hidden=()):
+    """Eine Senderliste aus allen M3U-Listen.
+
+    per_list: Sender je Liste in der Reihenfolge der Listen. Doppelte Sender (gleicher Name
+    oder gleiche Adresse) kommen nur einmal vor – der erste gewinnt. order: gespeicherte
+    Reihenfolge (Sender-Kennungen); neue Sender kommen hinten dazu. hidden: gelöschte Sender.
+    Gibt die Sender mit fortlaufendem Sendeplatz (number) und Kennung (key) zurück.
+    """
+    merged, names, urls = {}, set(), set()
+    for channels in per_list:
+        for ch in channels:
+            key, uk = channel_key(ch["name"]), url_key(ch["url"])
+            if not key or key in names or uk in urls:
+                continue
+            names.add(key)
+            urls.add(uk)
+            merged[key] = dict(ch, key=key)
+    hidden = set(hidden)
+    result, placed = [], set()
+    for key in order:
+        if key in merged and key not in placed and key not in hidden:
+            result.append(merged[key])
+            placed.add(key)
+    for key, ch in merged.items():
+        if key not in placed and key not in hidden:
+            result.append(ch)
+    for n, ch in enumerate(result, 1):
+        ch["number"] = n
+    return result
+
+
+def moved(keys, key, position):
+    """Reihenfolge mit dem Sender „key“ auf Sendeplatz „position“ (ab 1)."""
+    if key not in keys:
+        return list(keys)
+    rest = [k for k in keys if k != key]
+    position = max(1, min(int(position), len(rest) + 1))
+    return rest[:position - 1] + [key] + rest[position - 1:]
+
+
 class IptvModel(QAbstractListModel):
+    """Alle Senderlisten zu einer Liste zusammengeführt: ohne doppelte Sender, eigene
+    Reihenfolge (Sendeplätze) und gelöschte Sender werden gespeichert."""
+
     changed = Signal()
     loaded = Signal(object, str)
 
     def __init__(self, settings, parent=None):
         super().__init__(parent)
         self._settings = settings
+        self._per = {}                                  # Quelle → Sender
         self._all, self._shown = [], []
         self._filter, self._category = "", ALL
-        self._loading, self._status = False, ""
+        self._pending = set()                           # Quellen, die gerade laden
+        self._errors = {}
+        self._status = ""
         self._generation = 0
         self.loaded.connect(self._on_loaded)
         from .settings import DEFAULT_IPTV
@@ -196,80 +253,140 @@ class IptvModel(QAbstractListModel):
                 old.replace(cache_file(settings.iptvSource))
             except OSError:
                 pass
-        self._apply()
-        self._load_cached_or_reload()
+        self._load_all(force=False)
 
-    def _source(self):
-        return self._settings.iptvSource
-
-    def _load_cached_or_reload(self):
-        source = self._source()
-        cached = cache_file(source)
-        fresh = False
-        if local_path(source) is None and cached.exists():
-            try:
-                self._all = parse_m3u(read_local(cached))
-                fresh = time.time() - cached.stat().st_mtime <= 86400
-                self._status = "Liste ist aktuell" if fresh else "Gespeicherte Liste"
-            except OSError:
-                self._all = []
-        else:
-            self._all = []
-        self._apply()
-        if not fresh:
-            self.reload()
+    def _sources(self):
+        return [item["source"] for item in self._settings.iptvLists]
 
     # ---- Laden ------------------------------------------------------------------
+    def _load_all(self, force):
+        """Dateien sofort lesen, Internetlisten aus dem Zwischenspeicher – veraltete neu laden."""
+        self._generation += 1
+        stale = []
+        for source in self._sources():
+            path = local_path(source)
+            if path is not None:
+                try:
+                    self._per[source] = parse_m3u(read_local(path))
+                    self._errors.pop(source, None)
+                except OSError:
+                    self._per[source] = []
+                    self._errors[source] = "Datei nicht gefunden"
+                continue
+            cached = cache_file(source)
+            fresh = False
+            if cached.exists():
+                try:
+                    self._per[source] = parse_m3u(read_local(cached))
+                    fresh = time.time() - cached.stat().st_mtime <= 86400
+                except OSError:
+                    pass
+            if force or not fresh:
+                stale.append(source)
+        for source in list(self._per):
+            if source not in self._sources():
+                del self._per[source]
+        self._merge()
+        for source in stale:
+            self._pending.add(source)
+            threading.Thread(target=self._download, args=(source, self._generation), daemon=True).start()
+        self._update_status()
+
     @Slot()
     def reload(self):
-        self._generation += 1
-        self._loading = True
-        self._status = "Senderliste wird geladen …"
-        self.changed.emit()
-        threading.Thread(target=self._download, args=(self._source(), self._generation), daemon=True).start()
+        self._load_all(force=True)
 
     def _download(self, source, generation):
         try:
-            path = local_path(source)
-            if path is not None:
-                if not path.exists():
-                    self.loaded.emit((generation, None), "Die M3U-Datei wurde nicht gefunden.")
-                    return
-                text = read_local(path)
-            else:
-                req = urllib.request.Request(source, headers={"User-Agent": "GibeonPlayer/0.2"})
-                with urllib.request.urlopen(req, timeout=20) as resp:
-                    text = decode(resp.read(MAX_BYTES))
+            req = urllib.request.Request(source, headers={"User-Agent": "GibeonPlayer/0.2"})
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                text = decode(resp.read(MAX_BYTES))
             channels = parse_m3u(text)
             if not channels:
-                self.loaded.emit((generation, None), "In dieser Liste wurden keine Sender gefunden.")
+                self.loaded.emit((generation, source, None), "keine Sender gefunden")
                 return
-            if path is None:
-                cached = cache_file(source)
-                cached.parent.mkdir(parents=True, exist_ok=True)
-                cached.write_text(text, encoding="utf-8")
-            self.loaded.emit((generation, channels), "")
+            cached = cache_file(source)
+            cached.parent.mkdir(parents=True, exist_ok=True)
+            cached.write_text(text, encoding="utf-8")
+            self.loaded.emit((generation, source, channels), "")
         except Exception as exc:  # Netzwerkfehler sollen nie den Player stören
-            self.loaded.emit((generation, None), f"Senderliste konnte nicht geladen werden ({type(exc).__name__}).")
+            self.loaded.emit((generation, source, None), f"nicht erreichbar ({type(exc).__name__})")
 
     def _on_loaded(self, result, error):
-        generation, channels = result
-        if generation != self._generation:
-            return                                      # inzwischen andere Liste gewählt
-        self._loading = False
+        generation, source, channels = result
+        self._pending.discard(source)
+        if source not in self._sources():
+            self._update_status()
+            return                                      # Liste inzwischen entfernt
         if channels is not None:
-            self._all = channels
-            self._status = "Liste ist aktuell"
-            self._apply()
+            self._per[source] = channels
+            self._errors.pop(source, None)
+            self._merge()
+        elif generation == self._generation:
+            self._errors[source] = error
+        self._update_status()
+
+    def _update_status(self):
+        n_lists = len(self._settings.iptvLists)
+        if self._pending:
+            self._status = "Senderlisten werden geladen …"
         else:
-            self._status = error
-            self.changed.emit()
+            self._status = f"{len(self._all)} Sender aus {n_lists} {'Liste' if n_lists == 1 else 'Listen'}"
+            names = {i["source"]: i["name"] for i in self._settings.iptvLists}
+            bad = [names.get(src, list_name(src)) for src in self._errors if src in names]
+            if bad:
+                self._status += " · nicht geladen: " + ", ".join(bad)
+        self.changed.emit()
+
+    # ---- Zusammenführen -----------------------------------------------------------
+    def _merge(self):
+        per_list = [self._per.get(src, []) for src in self._sources()]
+        self._all = merge_playlist(per_list, self._settings.iptvOrder, self._settings.iptvHidden)
+        self._apply()
+
+    def _save_order(self, keys):
+        self._settings.iptvOrder = keys
+        self._merge()
+
+    @Slot(str, int)
+    def moveChannel(self, key, position):
+        """Sender auf einen anderen Sendeplatz (ab 1) setzen."""
+        self._save_order(moved([c["key"] for c in self._all], key, position))
+
+    @Slot(str, int)
+    def moveBy(self, key, step):
+        pos = next((c["number"] for c in self._all if c["key"] == key), 0)
+        if pos:
+            self.moveChannel(key, pos + step)
+
+    @Slot(str)
+    def removeChannel(self, key):
+        """Sender aus der Senderliste löschen (bleibt gelöscht, auch nach dem Aktualisieren)."""
+        hidden = list(self._settings.iptvHidden)
+        if key and key not in hidden:
+            hidden.append(key)
+            self._settings.iptvHidden = hidden
+            self._merge()
+            self._update_status()
+
+    @Slot()
+    def restoreChannels(self):
+        self._settings.iptvHidden = []
+        self._merge()
+        self._update_status()
+
+    @Slot()
+    def resetOrder(self):
+        self._save_order([])
+        self._update_status()
 
     # ---- Meine Senderlisten -----------------------------------------------------
     def _lists(self):
-        current = self._source()
-        return [{"name": item["name"], "source": item["source"], "current": item["source"] == current,
-                 "isFile": local_path(item["source"]) is not None} for item in self._settings.iptvLists]
+        return [{"name": item["name"], "source": item["source"],
+                 "isFile": local_path(item["source"]) is not None,
+                 "count": len(self._per.get(item["source"], [])),
+                 "error": self._errors.get(item["source"], ""),
+                 "loading": item["source"] in self._pending} for item in self._settings.iptvLists]
 
     def _add_list(self, source, name=""):
         lists = [dict(item) for item in self._settings.iptvLists]
@@ -279,16 +396,12 @@ class IptvModel(QAbstractListModel):
 
     @Slot(str)
     def selectList(self, source):
-        if source and source != self._source():
-            self._category = ALL
-            self._settings.iptvSource = source
-            self._load_cached_or_reload()
-        elif source:
-            self.reload()
+        """Früher: Liste wechseln. Heute sind alle Listen zusammengeführt – lädt neu."""
+        self.reload()
 
     @Slot(str)
     def setSource(self, source):
-        """Internetadresse (oder Dateipfad) eintragen – landet in „Meine Senderlisten“."""
+        """Internetadresse (oder Dateipfad) eintragen – kommt zur gemeinsamen Senderliste dazu."""
         source = source.strip()
         if not source:
             return
@@ -299,7 +412,7 @@ class IptvModel(QAbstractListModel):
         if "://" not in source:
             source = "https://" + source
         self._add_list(source)
-        self.selectList(source)
+        self._load_all(force=False)
 
     @Slot(str, result=str)
     def importFile(self, path_or_url):
@@ -324,14 +437,16 @@ class IptvModel(QAbstractListModel):
         except OSError:
             stored = path                                # notfalls direkt vom Original lesen
         source = str(stored)
+        before = len(self._all)
         self._add_list(source, list_name(path.name))
-        self._settings.iptvSource = source
+        self._per[source] = channels
         self._category = ALL
-        self._all = channels
-        self._generation += 1
-        self._loading = False
-        self._status = f"{len(channels)} Sender aus „{path.name}“ geladen"
-        self._apply()
+        self._merge()
+        self._update_status()
+        added = len(self._all) - before
+        self._status = (f"„{path.name}“: {added} neue Sender übernommen"
+                        + (f", {len(channels) - added} doppelte übersprungen" if len(channels) > added else ""))
+        self.changed.emit()
         return ""
 
     @Slot(str)
@@ -351,10 +466,9 @@ class IptvModel(QAbstractListModel):
         if not lists:
             lists = [{"name": DEFAULT_LIST_NAME, "source": self._default}]
         self._settings.iptvLists = lists
-        if source == self._source():
-            self.selectList(lists[0]["source"])
-        else:
-            self.changed.emit()
+        self._per.pop(source, None)
+        self._errors.pop(source, None)
+        self._load_all(force=False)
 
     @Slot(str, str)
     def renameList(self, source, name):
@@ -399,14 +513,14 @@ class IptvModel(QAbstractListModel):
 
     def roleNames(self):
         return {NAME: QByteArray(b"name"), GROUP: QByteArray(b"group"), LOGO: QByteArray(b"logo"),
-                URL: QByteArray(b"url"), NUMBER: QByteArray(b"number")}
+                URL: QByteArray(b"url"), NUMBER: QByteArray(b"number"), KEY: QByteArray(b"key")}
 
     def data(self, index, role=Qt.ItemDataRole.DisplayRole):
         if not index.isValid() or not 0 <= index.row() < len(self._shown):
             return None
         c = self._shown[index.row()]
         return {NAME: c["name"], Qt.ItemDataRole.DisplayRole: c["name"], GROUP: c["group"],
-                LOGO: c["logo"], URL: c["url"], NUMBER: c["number"]}.get(role)
+                LOGO: c["logo"], URL: c["url"], NUMBER: c["number"], KEY: c["key"]}.get(role)
 
     @Slot(int, result="QVariantMap")
     def get(self, row):
@@ -424,9 +538,8 @@ class IptvModel(QAbstractListModel):
     categories = Property("QVariantList", _categories, notify=changed)
     count = Property(int, lambda self: len(self._shown), notify=changed)
     total = Property(int, lambda self: len(self._all), notify=changed)
-    loading = Property(bool, lambda self: self._loading, notify=changed)
+    hiddenCount = Property(int, lambda self: len(self._settings.iptvHidden), notify=changed)
+    customOrder = Property(bool, lambda self: bool(self._settings.iptvOrder), notify=changed)
+    loading = Property(bool, lambda self: bool(self._pending), notify=changed)
     status = Property(str, lambda self: self._status, notify=changed)
     lists = Property("QVariantList", _lists, notify=changed)
-    sourceName = Property(str, lambda self: next((i["name"] for i in self._settings.iptvLists
-                                                  if i["source"] == self._source()),
-                                                 list_name(self._source())), notify=changed)

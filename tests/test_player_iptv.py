@@ -117,5 +117,36 @@ class CopyTest(unittest.TestCase):
         self.assertNotEqual(iptv.cache_file("https://a/1.m3u"), iptv.cache_file("https://a/2.m3u"))
 
 
+
+class GemeinsameSenderliste(unittest.TestCase):
+    A = [{"name": "Das Erste HD", "group": "ÖR", "logo": "", "url": "https://a/ard.m3u8"},
+         {"name": "ZDF", "group": "ÖR", "logo": "", "url": "https://a/zdf.m3u8"}]
+    B = [{"name": "das erste hd", "group": "", "logo": "", "url": "https://b/ard2.m3u8"},   # gleicher Name
+         {"name": "ZDF neo", "group": "", "logo": "", "url": "https://a/zdf.m3u8/"},       # gleiche Adresse
+         {"name": "Arte", "group": "Kultur", "logo": "", "url": "https://b/arte.m3u8"}]
+
+    def test_zusammengefuehrt_ohne_duplikate(self):
+        out = iptv.merge_playlist([self.A, self.B])
+        self.assertEqual([c["name"] for c in out], ["Das Erste HD", "ZDF", "Arte"])
+        self.assertEqual([c["number"] for c in out], [1, 2, 3])
+        self.assertEqual(out[0]["url"], "https://a/ard.m3u8")           # erste Liste gewinnt
+
+    def test_reihenfolge_und_geloeschte(self):
+        keys = [c["key"] for c in iptv.merge_playlist([self.A, self.B])]
+        order = iptv.moved(keys, iptv.channel_key("Arte"), 1)
+        out = iptv.merge_playlist([self.A, self.B], order, [iptv.channel_key("ZDF")])
+        self.assertEqual([c["name"] for c in out], ["Arte", "Das Erste HD"])
+        self.assertEqual(out[0]["number"], 1)
+        # neue Sender einer später geladenen Liste kommen hinten dazu
+        neu = [{"name": "3sat", "group": "", "logo": "", "url": "https://c/3sat.m3u8"}]
+        out = iptv.merge_playlist([self.A, self.B, neu], order, [])
+        self.assertEqual([c["name"] for c in out], ["Arte", "Das Erste HD", "ZDF", "3sat"])
+
+    def test_verschieben_grenzen(self):
+        self.assertEqual(iptv.moved(["a", "b", "c"], "a", 99), ["b", "c", "a"])
+        self.assertEqual(iptv.moved(["a", "b", "c"], "c", 0), ["c", "a", "b"])
+        self.assertEqual(iptv.moved(["a", "b"], "x", 1), ["a", "b"])
+
+
 if __name__ == "__main__":
     unittest.main()
