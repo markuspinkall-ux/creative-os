@@ -22,5 +22,5 @@ jobs:
             rm -rf /root && ln -s var/roothome /root && ls -la / | grep root
             mkdir -p /usr/lib/creative-browser/electron/resources && cp -a /src /usr/lib/creative-browser/electron/resources/app
             $cmd
-            echo OK: Werbeblocker installiert
+            echo OK: Erweiterungs-Bibliotheken installiert
           "

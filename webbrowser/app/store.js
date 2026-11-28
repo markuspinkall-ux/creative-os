@@ -15,7 +15,7 @@ const ENGINES = {
 
 const DEFAULTS = () => ({
   version: 1,
-  settings: { engine: 'google', engineChosen: false, restoreSession: true, bookmarksBar: true, adblock: true, adblockAllow: [],
+  settings: { engine: 'google', engineChosen: false, restoreSession: true, bookmarksBar: true,
     sleepTabs: true, sleepMinutes: 30, darkPages: false, darkSkip: [], sponsorblock: true, passwords: true,
     importDone: false },
   bookmarks: [
@@ -46,6 +46,8 @@ class Store {
     // Suche per Adressleiste geht an Google, solange niemand selbst eine Suchmaschine gewählt hat
     // (früher war Brave Search voreingestellt).
     if (!this.data.settings.engineChosen && this.data.settings.engine === 'brave') this.data.settings.engine = 'google';
+    // Werbeblocker gibt es nicht mehr (Chrome-Erweiterungen stattdessen) – alte Schalter aufräumen
+    for (const k of ['adblock', 'adblockAllow', 'adblockVideo', 'videoAd']) delete this.data.settings[k];
     this.timer = null;
   }
 

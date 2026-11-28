@@ -47,7 +47,7 @@ const VIDEO_JS = `(() => new Promise((resolve) => {
   }, 5000);
 }))()`;
 
-async function run({ Win, windows, store, START_URL, arg, setLook, lookFor, adblock, downloads = [], getPasswords = () => null }) {
+async function run({ Win, windows, store, START_URL, arg, setLook, lookFor, getExtensions = () => null, downloads = [], getPasswords = () => null }) {
   const dir = arg('creative-selftest');
   setTimeout(() => { console.log('Browser: Prüfung hängt – Abbruch'); app.exit(2); }, 240000).unref?.();
   fs.mkdirSync(dir, { recursive: true });
@@ -153,80 +153,55 @@ async function run({ Win, windows, store, START_URL, arg, setLook, lookFor, adbl
     setLook(lookFor('graphit', 'blau'));
     await sleep(300);
 
-    // Werbeblocker mit einer Testseite auf einem eigenen kleinen Webserver
-    if (process.argv.includes('--creative-online')) {
-      const ok = await within(adblock.ready, 60000, false);
-      check('Werbeblocker geladen', ok === true);
+    // Chrome-Erweiterungen: kleine Test-Erweiterung laden (Knopf in der Leiste, Inhaltsskript, Kontextmenü)
+    {
+      const ext = getExtensions();
+      check('Erweiterungen verfügbar', !!(ext && ext.available));
+      check('Chrome Web Store eingerichtet', ext ? (await within(ext.ready, 20000, false)) === true : false);
+      const xdir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'gibeon-ext-'));
+      fs.writeFileSync(path.join(xdir, 'manifest.json'), JSON.stringify({
+        manifest_version: 3, name: 'Gibeon Test', version: '1.0', description: 'Prüfung',
+        action: { default_title: 'Gibeon Test', default_popup: 'popup.html' },
+        content_scripts: [{ matches: ['<all_urls>'], js: ['inhalt.js'], run_at: 'document_end' }],
+      }));
+      fs.writeFileSync(path.join(xdir, 'popup.html'), '<!doctype html><meta charset="utf-8"><body style="width:200px">Hallo</body>');
+      fs.writeFileSync(path.join(xdir, 'inhalt.js'), "document.documentElement.dataset.gibeonExt = 'ja';");
+      let loaded = null;
+      try { loaded = await (win.ses.extensions || win.ses).loadExtension(xdir); } catch (e) { result.extError = e.message; }
+      check('Test-Erweiterung geladen', !!loaded);
+      await sleep(800);
+      check('Erweiterung in der Liste', !!(ext && ext.list().some((e) => e.name === 'Gibeon Test')));
       const http = require('http');
-      const page = `<!doctype html><title>Werbetest</title><body>
-        <p id="inhalt">Inhalt</p>
-        <ins class="adsbygoogle" data-ad-client="ca-pub-1234" data-ad-slot="5678" style="display:block;width:300px;height:250px;background:red">Werbung</ins>
-        <div id="ad-banner" data-ad-cls="banner" style="width:300px;height:90px;background:red">Werbung</div>
-        <script src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" onerror="window.__blocked=1" onload="window.__loaded=1"></script>
-        <video id="clip" src="/clip.webm" preload="auto" muted></video>
-        </body>`;
-      const server = http.createServer((q, r) => {
-        if (q.url.startsWith('/clip')) { r.writeHead(200, { 'content-type': 'video/webm' }); r.end(Buffer.alloc(2048)); return; }
-        r.writeHead(200, { 'content-type': 'text/html' }); r.end(page);
-      });
+      const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end('<!doctype html><title>Erweiterungstest</title><p>Test</p>'); });
       await new Promise((r) => server.listen(0, '127.0.0.1', r));
-      // Echter Hostname (über /etc/hosts): Ghostery wendet Ausblend-Regeln nicht auf IP-Adressen an
-      const host = process.env.CREATIVE_WERBETEST_HOST || '127.0.0.1';
-      const url = `http://${host}:${server.address().port}/`;
-      const t = win.addTab(url);
+      const t = win.addTab(`http://127.0.0.1:${server.address().port}/`);
       await waitLoad(t.wc, 20000);
-      await sleep(2500);
-      const res = await within(t.wc.executeJavaScript(`({ blocked: window.__blocked || 0, loaded: window.__loaded || 0,
-        ins: document.querySelector('ins.adsbygoogle').offsetHeight, banner: document.getElementById('ad-banner').offsetHeight,
-        inhalt: document.getElementById('inhalt').offsetHeight })`), 5000, {});
-      result.adblock = { ...res, count: adblock.count(t.wc.id) };
-      check('Werbeskript blockiert', res.blocked === 1 && !res.loaded);
-      check('Werbeflächen ausgeblendet', res.ins === 0 && res.banner === 0 && res.inhalt > 0);
-      check('Zähler zählt', adblock.count(t.wc.id) >= 1);
-      // Videodaten gehen ohne Filterprüfung durch (schnellerer Start bei YouTube & Co.)
-      const { isMediaFast } = require('./adblock');
-      check('Videodaten ungeprüft durchgelassen', adblock.fastPassed >= 1
-        && isMediaFast('https://rr1---sn-abc.googlevideo.com/videoplayback?id=1')
-        && !isMediaFast('https://www.youtube.com/pagead/adview?ai=1'));
-      result.adblockSchnell = adblock.fastPassed;
-      await shot(win, dir, '9-werbeblocker');
-      await within(win.ui.webContents.executeJavaScript("document.getElementById('shield').click()"), 5000);
+      await sleep(1500);
+      const ran = await within(t.wc.executeJavaScript('document.documentElement.dataset.gibeonExt || ""'), 5000, '');
+      check('Inhaltsskript der Erweiterung läuft', ran === 'ja');
+      const ui = await within(win.ui.webContents.executeJavaScript(`({
+        defined: !!customElements.get('browser-action-list'),
+        buttons: (document.getElementById('ext-actions').shadowRoot || { querySelectorAll: () => [] }).querySelectorAll('.action').length,
+        listVisible: !document.getElementById('ext-actions').hidden,
+        btnVisible: !document.getElementById('ext-btn').hidden })`), 5000, {});
+      result.erweiterungen = ui;
+      check('Erweiterungsleiste in der Oberfläche', ui.defined && ui.listVisible && ui.btnVisible);
+      check('Knopf der Erweiterung in der Leiste', ui.buttons >= 1);
+      await within(win.ui.webContents.executeJavaScript("document.getElementById('ext-btn').click()"), 5000);
       await sleep(500);
-      await shot(win, dir, '9-werbeblocker-panel');
+      const panel = await within(win.ui.webContents.executeJavaScript("document.getElementById('ext-panel').innerText"), 5000, '');
+      check('Erweiterungsfeld zeigt Erweiterung und Web Store', /Gibeon Test/.test(panel) && /Chrome Web Store/.test(panel));
+      await shot(win, dir, '9-erweiterungen');
       await within(win.ui.webContents.executeJavaScript("document.getElementById('backdrop').dispatchEvent(new MouseEvent('mousedown'))"), 5000);
-      win.command('adblock-site', true);                  // auf dieser Seite erlauben
+      check('Kein Werbeblocker mehr', !fs.existsSync(path.join(__dirname, 'adblock.js')) && !('adblock' in store.settings));
+      if (loaded) (win.ses.extensions || win.ses).removeExtension(loaded.id);
       await sleep(400);
-      await waitLoad(t.wc, 20000);
-      await sleep(2500);
-      const res2 = await within(t.wc.executeJavaScript('({ blocked: window.__blocked || 0, loaded: window.__loaded || 0 })'), 5000, {});
-      result.adblockErlaubt = res2;
-      check('Seite erlauben lässt Werbung durch', res2.loaded === 1 && !res2.blocked);
-      win.command('adblock-site', false);
-      // Videoportale (YouTube, Twitch): Blocker von Haus aus aus, im Schild wieder einschaltbar
-      const { isVideoPortal } = require('./adblock');
-      check('Videoportale erkannt', isVideoPortal('youtube.com') && isVideoPortal('m.youtube.com') && isVideoPortal('youtu.be')
-        && isVideoPortal('twitch.tv') && isVideoPortal('player.twitch.tv') && !isVideoPortal('example.org') && !isVideoPortal('notyoutube.com'));
-      check('Blocker auf YouTube und Twitch aus', adblock.isAllowedHost('www.youtube.com'.replace(/^www\./, '')) && adblock.isAllowedHost('twitch.tv'));
-      check('Allgemeine Seiten weiter geblockt', !adblock.isAllowedHost('example.org') && !adblock.isAllowedHost(host));
-      adblock.setAllowed('youtube.com', false);         // im Schild auf YouTube wieder einschalten
-      check('Auf YouTube wieder einschaltbar', !adblock.isAllowedHost('youtube.com') && adblock.isAllowedHost('twitch.tv'));
-      adblock.setAllowed('youtube.com', true);
-      check('und wieder aus', adblock.isAllowedHost('youtube.com'));
-      // Ausblenden/Seiten-Skripte werden auf Videoportalen nicht eingespielt
-      let injected = 0;
-      const fakeEvent = (u) => ({ sender: { getURL: () => u, insertCSS: () => { injected += 1; }, executeJavaScript: () => { injected += 1; } }, frameId: 1, processId: 1 });
-      await adblock.blocker.onInjectCosmeticFilters(fakeEvent('https://www.youtube.com/watch?v=x'), 'https://www.youtube.com/watch?v=x');
-      await adblock.blocker.onInjectCosmeticFilters(fakeEvent('https://example.org/'), 'https://www.youtube-nocookie.com/embed/x');
-      check('Keine Seiten-Skripte auf YouTube (auch eingebettet)', injected === 0);
-      // Videowerbung (Versuch): nur auf YouTube/Twitch, abschaltbar, folgt dem Hauptschalter
-      check('Videowerbung-Skript nur auf Videoportalen', adblock.videoAdFor('www.youtube.com') && adblock.videoAdFor('twitch.tv')
-        && !adblock.videoAdFor('example.org'));
-      adblock.setVideoAd(false);
-      check('Videowerbung-Skript abschaltbar', !adblock.videoAdFor('youtube.com'));
-      adblock.setVideoAd(true);
+      check('Erweiterung entfernt', !!(ext && !ext.list().some((e) => e.name === 'Gibeon Test')));
       server.close();
       win.closeTab(t);
+    }
 
+    if (process.argv.includes('--creative-online')) {
       // Echte Seiten – nur zur Info, nicht entscheidend (CI-Netz, Cookie-Banner …)
       result.online = {};
       for (const [name, url, wait] of [
@@ -247,10 +222,6 @@ async function run({ Win, windows, store, START_URL, arg, setLook, lookFor, adbl
               adData: !!(window.ytInitialPlayerResponse && (ytInitialPlayerResponse.adPlacements || ytInitialPlayerResponse.playerAds)),
               adShowing: !!document.querySelector('.ad-showing') } : { video: false, host: location.hostname,
               hooked: !!(Object.getOwnPropertyDescriptor(window, 'ytInitialPlayerResponse') || {}).get }; })()`), 10000, { timeout: true });
-          if (name === 'youtube' && /youtube\.com$/.test(result.online[name].host || '')) {
-            check('Videowerbung-Skript läuft früh auf YouTube', result.online[name].hooked === true);
-            check('Keine Werbedaten im YouTube-Player', !result.online[name].adData);
-          }
         } catch (e) { result.online[name] = { error: e.message }; }
         await shot(win, dir, `4-${name}`);
       }

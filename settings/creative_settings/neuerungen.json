@@ -12,12 +12,14 @@
       "Player › IPTV: „Meine Senderlisten“ – beliebig viele Listen (Dateien und Internetadressen) speichern und per Klick zwischen ihnen wechseln; × entfernt eine Liste wieder. Jede Liste wird einzeln zwischengespeichert und ist beim nächsten Start sofort da.",
       "M3U-Dateien lassen sich auch in die IPTV-Ansicht ziehen oder im Dateimanager per Doppelklick öffnen – sie landen dann direkt unter „Meine Senderlisten“.",
       "Rechtsklick auf eine Datei – in Dateien und auf dem Schreibtisch: „Öffnen mit …“ zeigt die passenden Apps zuerst und auf Wunsch alle installierten Apps. Mit „Immer mit dieser App öffnen“ wird die gewählte App zur Standard-App für diesen Dateityp.",
-      "3D Studio öffnet ein Bild jetzt auch direkt, z. B. aus dem KI-Bildgenerator oder per „Öffnen mit …“."
+      "3D Studio öffnet ein Bild jetzt auch direkt, z. B. aus dem KI-Bildgenerator oder per „Öffnen mit …“.",
+      "Browser: Chrome-Erweiterungen – über das Puzzle-Symbol neben der Adresszeile (oder Menü › „Chrome Web Store öffnen“) geht es direkt in den Chrome Web Store. Dort auf „Hinzufügen“ klicken, kurz bestätigen, und die Erweiterung erscheint mit ihrem Knopf in der Leiste. Im Puzzle-Feld lassen sich installierte Erweiterungen öffnen (Optionen) und wieder entfernen; Updates holt der Browser selbst. Die meisten Erweiterungen laufen, einzelne Chrome-Funktionen fehlen noch."
     ],
     "verbessert": [
       "Autostart: Programme, die beim Anmelden starten, öffnen jetzt minimiert. Steam, Discord, Telegram, Signal, Element, Nextcloud und KeePassXC starten direkt unsichtbar im Tray; bei allen anderen werden die Startfenster gleich in die Taskleiste gelegt. Später selbst geöffnete Fenster bleiben ganz normal offen.",
       "Player › IPTV: Auch einfache M3U-Listen ohne #EXTINF-Angaben, Gruppen per #EXTGRP und Listen aus Windows-Programmen (Umlaute) werden richtig gelesen.",
-      "Browser: Ein einzelnes Wort oder eine Frage in der Adressleiste wird jetzt mit Google gesucht (vorher Brave Search). Wer selbst eine andere Suchmaschine gewählt hat, behält sie."
+      "Browser: Ein einzelnes Wort oder eine Frage in der Adressleiste wird jetzt mit Google gesucht (vorher Brave Search). Wer selbst eine andere Suchmaschine gewählt hat, behält sie.",
+      "Browser: Der eingebaute Werbeblocker ist entfernt – wer weiter Werbung blocken möchte, installiert einfach eine Werbeblocker-Erweiterung aus dem Chrome Web Store (z. B. uBlock Origin Lite)."
     ],
     "behoben": [
       "Writer speichert neue Dokumente wieder als Word-Dokument (.docx) statt als Webseite (.html). Die nötige Word-Unterstützung fehlte im System; Writer bringt sie jetzt selbst mit. Ältere .html-Dokumente lassen sich weiter öffnen und über „Speichern unter“ als .docx sichern.",

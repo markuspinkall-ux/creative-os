@@ -12,3 +12,12 @@ contextBridge.exposeInMainWorld('creative', {
     if (allowed.includes(channel)) ipcRenderer.on(channel, (_e, payload) => fn(payload));
   },
 });
+
+// Knöpfe der Chrome-Erweiterungen (<browser-action-list> in der Leiste) – nur im normalen Fenster
+if (!/[?&](privat|app)=1/.test(location.search)) {
+  try {
+    require('electron-chrome-extensions/browser-action').injectBrowserAction();
+  } catch (e) {
+    console.error('Browser: Erweiterungsknöpfe nicht verfügbar:', e.message);
+  }
+}
