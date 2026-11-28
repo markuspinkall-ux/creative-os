@@ -6,7 +6,7 @@ A=de.orbitos.tv/.MainActivity
 foto() { adb exec-out screencap -p > "fotos/$1.png"; }
 key() { adb shell input keyevent "$@"; sleep 1; }
 adb shell wm density 320 && sleep 3
-adb install -r OrbitTV.apk
+adb install -r GibeonTV.apk
 adb shell am start -n $A
 sleep 15
 foto tv-1-start
@@ -40,3 +40,11 @@ sleep 2
 foto tv-9-zurueck
 adb logcat -d -s AndroidRuntime:E ExoPlayerImplInternal:E > fotos/log.txt || true
 adb shell pidof de.orbitos.tv && echo "App läuft noch" || echo "APP ABGESTÜRZT"
+# Gibeon TV mit Senderliste vom PC (wie aus dem Player erstellt) über die installierte App spielen
+if [ -f GibeonTV-PC.apk ]; then
+  adb install -r GibeonTV-PC.apk && echo "PC-Version installiert" || echo "PC-VERSION NICHT INSTALLIERBAR"
+  adb shell am force-stop de.orbitos.tv
+  adb shell am start -n $A; sleep 12
+  foto tv-10-pc-liste
+  adb shell pidof de.orbitos.tv && echo "PC-Version läuft" || echo "PC-VERSION ABGESTÜRZT"
+fi

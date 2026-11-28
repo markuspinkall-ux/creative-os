@@ -29,6 +29,7 @@ except ImportError:
     core.Property = lambda *a, **k: None
     core.QAbstractListModel = object
     core.QObject = object
+    core.QTimer = object
     core.QByteArray = bytes
     core.QModelIndex = object
     core.Qt = _Qt
@@ -146,6 +147,113 @@ class GemeinsameSenderliste(unittest.TestCase):
         self.assertEqual(iptv.moved(["a", "b", "c"], "a", 99), ["b", "c", "a"])
         self.assertEqual(iptv.moved(["a", "b", "c"], "c", 0), ["c", "a", "b"])
         self.assertEqual(iptv.moved(["a", "b"], "x", 1), ["a", "b"])
+
+
+
+class Programmfuehrer(unittest.TestCase):
+    def test_zapp_zuordnung(self):
+        from creative_media import epg
+        self.assertEqual(epg.zapp_id("Das Erste HD"), "das_erste")
+        self.assertEqual(epg.zapp_id("Irgendwas", "DasErste.de"), "das_erste")
+        self.assertEqual(epg.zapp_id("ZDFneo HD"), "zdf_neo")
+        self.assertEqual(epg.zapp_id("BR Fernsehen Süd HD"), "br_sued")
+        self.assertEqual(epg.zapp_id("WDR HD Köln"), "wdr")
+        self.assertEqual(epg.zapp_id("3sat"), "dreisat")
+        self.assertEqual(epg.zapp_id("ARD-alpha"), "ard_alpha")
+        self.assertEqual(epg.zapp_id("DF1 HD"), "")
+
+    def test_zapp_ids_wie_in_gibeon_tv(self):
+        import json
+        from creative_media import epg
+        ids = {c["id"] for c in json.loads((Path(__file__).resolve().parents[1] / "gibeon-tv" / "app" / "src" / "main"
+                                            / "assets" / "channels.json").read_text(encoding="utf-8"))}
+        self.assertEqual(set(epg.ZAPP_ALIASES), ids)
+
+    def test_zapp_antwort_und_jetzt(self):
+        from creative_media import epg
+        data = b'{"shows":[{"title":"Tagesschau","subtitle":null,"startTime":"2026-11-28T19:00:00Z",'\
+               b'"endTime":"2026-11-28T19:15:00Z"},{"title":"Wetter","subtitle":"","startTime":"2026-11-28T19:15:00Z",'\
+               b'"endTime":"2026-11-28T19:20:00Z"}]}'
+        shows = epg.parse_zapp(data)
+        now, nxt = epg.current(shows, now=epg._parse_time("2026-11-28T19:05:00Z"))
+        self.assertEqual(now["title"], "Tagesschau")
+        self.assertEqual(nxt["title"], "Wetter")
+        self.assertEqual(epg.label(now), "Tagesschau")
+
+    def test_xmltv(self):
+        import io
+        from creative_media import epg
+        xml = b"""<?xml version="1.0"?><tv>
+          <channel id="DF1.de"><display-name>DF1 HD</display-name></channel>
+          <channel id="X.de"><display-name>Unwichtig</display-name></channel>
+          <programme start="20261128200000 +0100" stop="20261128210000 +0100" channel="DF1.de"><title>Film</title><sub-title>Teil 1</sub-title></programme>
+          <programme start="20261128210000 +0100" stop="20261128220000 +0100" channel="DF1.de"><title>Doku</title></programme>
+          <programme start="20261128200000 +0100" stop="20261128210000 +0100" channel="X.de"><title>Nein</title></programme>
+        </tv>"""
+        now = epg._parse_time("20261128203000 +0100")
+        progs, _names = epg.parse_xmltv(io.BytesIO(xml), {epg.norm("DF1 HD")}, now=now)
+        self.assertEqual(list(progs), ["DF1.de"])
+        cur, nxt = epg.current(progs["DF1.de"], now=now)
+        self.assertEqual(epg.label(cur), "Film – Teil 1")
+        self.assertEqual(nxt["title"], "Doku")
+
+    def test_epg_adresse_aus_m3u_kopf(self):
+        self.assertEqual(iptv.epg_urls('#EXTM3U url-tvg="https://a/epg.xml.gz,https://b/e.xml"\n'),
+                         ["https://a/epg.xml.gz", "https://b/e.xml"])
+        self.assertEqual(iptv.epg_urls("#EXTM3U\n"), [])
+        self.assertEqual(iptv.parse_m3u(EXTENDED)[0]["tvg"], "")
+
+
+class GibeonTvApk(unittest.TestCase):
+    def test_liste_und_signierte_apk(self):
+        try:
+            from cryptography import x509
+        except ImportError:
+            self.skipTest("cryptography fehlt")
+        import datetime
+        import struct
+        import zipfile
+        from cryptography.hazmat.primitives import hashes, serialization
+        from cryptography.hazmat.primitives.asymmetric import rsa
+        from cryptography.hazmat.primitives.serialization import pkcs12
+        from cryptography.x509.oid import NameOID
+        from creative_media import tvapk
+        chans = iptv.merge_playlist([[{"name": "Das Erste HD", "group": "ÖR", "logo": "", "url": "https://a/ard.m3u8",
+                                       "tvg": "DasErste.de"},
+                                      {"name": "DF1", "group": "Sport", "logo": "", "url": "https://a/df1.m3u8", "tvg": ""}]])
+        text = tvapk.playlist_for_tv(chans)
+        self.assertIn('zapp-id="das_erste"', text)
+        self.assertIn('gibeon-key="daserstehd"', text)
+        self.assertLess(text.index("Das Erste HD"), text.index("DF1"))
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+            name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "Test")])
+            cert = (x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(key.public_key())
+                    .serial_number(1).not_valid_before(datetime.datetime(2020, 1, 1))
+                    .not_valid_after(datetime.datetime(2050, 1, 1)).sign(key, hashes.SHA256()))
+            (d / tvapk.KEYSTORE_NAME).write_bytes(pkcs12.serialize_key_and_certificates(
+                b"t", key, cert, None, serialization.BestAvailableEncryption(tvapk.KEYSTORE_PASSWORD)))
+            with zipfile.ZipFile(d / tvapk.TEMPLATE_NAME, "w") as z:
+                z.writestr("AndroidManifest.xml", b"m" * 900, compress_type=zipfile.ZIP_DEFLATED)
+                z.writestr("resources.arsc", b"r" * 333, compress_type=zipfile.ZIP_STORED)
+                z.writestr("META-INF/CERT.RSA", b"alt")
+            out = tvapk.build(d / tvapk.TEMPLATE_NAME, text, d / "GibeonTV.apk")
+            data = Path(out).read_bytes()
+            z = zipfile.ZipFile(out)
+            self.assertNotIn("META-INF/CERT.RSA", z.namelist())
+            self.assertEqual(z.read(tvapk.PLAYLIST_ENTRY).decode(), text)
+            info = z.getinfo("resources.arsc")
+            nl, el = struct.unpack("<HH", data[info.header_offset + 26:info.header_offset + 30])
+            self.assertEqual((info.header_offset + 30 + nl + el) % 4, 0)       # ausgerichtet
+            eocd = data.rfind(b"PK\x05\x06")
+            cd = struct.unpack("<I", data[eocd + 16:eocd + 20])[0]
+            self.assertEqual(data[cd - 16:cd], tvapk.APK_SIG_BLOCK_MAGIC)
+            size = struct.unpack("<Q", data[cd - 24:cd - 16])[0]
+            start = cd - size - 8
+            end = bytearray(data[eocd:])
+            end[16:20] = struct.pack("<I", start)
+            self.assertIn(tvapk._chunked_digest([data[:start], data[cd:eocd], bytes(end)]), data[start:cd])
 
 
 if __name__ == "__main__":

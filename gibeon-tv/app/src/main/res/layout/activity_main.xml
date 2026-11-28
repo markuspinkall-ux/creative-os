@@ -51,7 +51,7 @@
                     android:layout_marginStart="12dp"
                     android:layout_weight="1"
                     android:letterSpacing="0.02"
-                    android:text="Orbit TV"
+                    android:text="Gibeon TV"
                     android:textColor="@color/text"
                     android:textSize="20sp"
                     android:textStyle="bold" />

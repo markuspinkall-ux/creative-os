@@ -25,11 +25,15 @@ from PySide6.QtCore import (
     QByteArray,
     QModelIndex,
     Qt,
+    QTimer,
     Signal,
     Slot,
 )
 
-NAME, GROUP, LOGO, URL, NUMBER, KEY = range(Qt.ItemDataRole.UserRole + 1, Qt.ItemDataRole.UserRole + 7)
+from . import epg
+
+NAME, GROUP, LOGO, URL, NUMBER, KEY, NOW, NEXT, PROGRESS = range(Qt.ItemDataRole.UserRole + 1,
+                                                                 Qt.ItemDataRole.UserRole + 10)
 ALL = "Alle"
 ATTR = re.compile(r'([\w-]+)="([^"]*)"')
 STREAM_SCHEMES = ("http://", "https://", "rtmp://", "rtmps://", "rtsp://", "rtp://", "udp://", "mms://", "srt://")
@@ -103,7 +107,7 @@ def parse_m3u(text):
             name = rest.split(",", 1)[1].strip() if "," in rest else ""
             pending = {"name": name or attrs.get("tvg-name", "").strip(),
                        "group": attrs.get("group-title", "").strip() or group,
-                       "logo": attrs.get("tvg-logo", "")}
+                       "logo": attrs.get("tvg-logo", ""), "tvg": attrs.get("tvg-id", "").strip()}
         elif line.startswith("#EXTGRP:"):
             group = line.split(":", 1)[1].strip()
             if pending is not None and not pending["group"]:
@@ -111,7 +115,7 @@ def parse_m3u(text):
         elif line.startswith("#"):
             continue
         elif line.lower().startswith(STREAM_SCHEMES):
-            ch = pending or {"name": _name_from_url(line), "group": group, "logo": ""}
+            ch = pending or {"name": _name_from_url(line), "group": group, "logo": "", "tvg": ""}
             ch["url"] = line
             channels.append(ch)
             pending = None
@@ -122,6 +126,17 @@ def parse_m3u(text):
         if not ch["name"]:
             ch["name"] = f"Sender {n}"
     return channels
+
+
+def epg_urls(text):
+    """Programmführer (XMLTV), den eine M3U-Liste im Kopf angibt: url-tvg="…" oder x-tvg-url="…"."""
+    for raw in text.splitlines()[:5]:
+        line = raw.strip().lstrip("\ufeff")
+        if line.startswith("#EXTM3U"):
+            attrs = dict(ATTR.findall(line))
+            urls = (attrs.get("url-tvg") or attrs.get("x-tvg-url") or "").replace(";", ",").split(",")
+            return [u.strip() for u in urls if u.strip().lower().startswith(("http://", "https://"))]
+    return []
 
 
 def list_name(source):
@@ -229,6 +244,8 @@ class IptvModel(QAbstractListModel):
 
     changed = Signal()
     loaded = Signal(object, str)
+    epgLoaded = Signal(object)
+    epgChanged = Signal()
 
     def __init__(self, settings, parent=None):
         super().__init__(parent)
@@ -240,7 +257,17 @@ class IptvModel(QAbstractListModel):
         self._errors = {}
         self._status = ""
         self._generation = 0
+        self._epg_heads = {}                            # Quelle → XMLTV-Adressen aus dem M3U-Kopf
+        self._shows = {}                                # Sender-Kennung → Sendungen
+        self._epg_busy, self._epg_at = False, 0.0
+        self._apk_busy = False
         self.loaded.connect(self._on_loaded)
+        self.epgLoaded.connect(self._on_epg)
+        self.apkDone.connect(self._on_apk)
+        self._epg_timer = QTimer(self)
+        self._epg_timer.setInterval(60_000)             # jede Minute: „läuft jetzt“ weiterrücken
+        self._epg_timer.timeout.connect(self._epg_tick)
+        self._epg_timer.start()
         from .settings import DEFAULT_IPTV
         self._default = DEFAULT_IPTV
         lists = normalize_lists(settings.iptvLists, settings.iptvSource, DEFAULT_IPTV)
@@ -254,6 +281,7 @@ class IptvModel(QAbstractListModel):
             except OSError:
                 pass
         self._load_all(force=False)
+        QTimer.singleShot(1500, self.refreshEpg)
 
     def _sources(self):
         return [item["source"] for item in self._settings.iptvLists]
@@ -267,7 +295,9 @@ class IptvModel(QAbstractListModel):
             path = local_path(source)
             if path is not None:
                 try:
-                    self._per[source] = parse_m3u(read_local(path))
+                    text = read_local(path)
+                    self._per[source] = parse_m3u(text)
+                    self._epg_heads[source] = epg_urls(text)
                     self._errors.pop(source, None)
                 except OSError:
                     self._per[source] = []
@@ -277,7 +307,9 @@ class IptvModel(QAbstractListModel):
             fresh = False
             if cached.exists():
                 try:
-                    self._per[source] = parse_m3u(read_local(cached))
+                    text = read_local(cached)
+                    self._per[source] = parse_m3u(text)
+                    self._epg_heads[source] = epg_urls(text)
                     fresh = time.time() - cached.stat().st_mtime <= 86400
                 except OSError:
                     pass
@@ -303,25 +335,29 @@ class IptvModel(QAbstractListModel):
                 text = decode(resp.read(MAX_BYTES))
             channels = parse_m3u(text)
             if not channels:
-                self.loaded.emit((generation, source, None), "keine Sender gefunden")
+                self.loaded.emit((generation, source, None, []), "keine Sender gefunden")
                 return
             cached = cache_file(source)
             cached.parent.mkdir(parents=True, exist_ok=True)
             cached.write_text(text, encoding="utf-8")
-            self.loaded.emit((generation, source, channels), "")
+            self.loaded.emit((generation, source, channels, epg_urls(text)), "")
         except Exception as exc:  # Netzwerkfehler sollen nie den Player stören
-            self.loaded.emit((generation, source, None), f"nicht erreichbar ({type(exc).__name__})")
+            self.loaded.emit((generation, source, None, []), f"nicht erreichbar ({type(exc).__name__})")
 
     def _on_loaded(self, result, error):
-        generation, source, channels = result
+        generation, source, channels, heads = result
         self._pending.discard(source)
         if source not in self._sources():
             self._update_status()
             return                                      # Liste inzwischen entfernt
         if channels is not None:
             self._per[source] = channels
+            self._epg_heads[source] = heads
             self._errors.pop(source, None)
             self._merge()
+            if heads:
+                self._epg_at = 0.0                      # neuer Programmführer → gleich laden
+                self.refreshEpg()
         elif generation == self._generation:
             self._errors[source] = error
         self._update_status()
@@ -380,6 +416,159 @@ class IptvModel(QAbstractListModel):
         self._save_order([])
         self._update_status()
 
+    # ---- EPG: was läuft gerade ----------------------------------------------------
+    def _epg_sources(self):
+        urls = []
+        for source in self._sources():
+            for u in self._epg_heads.get(source, []):
+                if u not in urls:
+                    urls.append(u)
+        own = (self._settings.iptvEpgUrl or "").strip()
+        if own and own not in urls:
+            urls.insert(0, own)
+        return urls
+
+    @Slot()
+    def refreshEpg(self):
+        """Programm im Hintergrund holen (Zapp für ARD/ZDF & Co., XMLTV für den Rest)."""
+        if self._epg_busy or not self._all:
+            return
+        self._epg_busy = True
+        self._epg_at = time.time()
+        wanted = [(c["key"], c["name"], c.get("tvg", "")) for c in self._all]
+        threading.Thread(target=self._epg_worker, args=(wanted, self._epg_sources()), daemon=True).start()
+
+    def _epg_worker(self, wanted, xmltv_urls):
+        result = {}
+        try:
+            # 1) XMLTV (eigene Adresse und M3U-Köpfe), 6 Stunden zwischengespeichert
+            if xmltv_urls:
+                by_id, by_name = {}, {}
+                want = set()
+                for _key, name, tvg in wanted:
+                    want.add(epg.norm(name))
+                    if tvg:
+                        want.add(epg.norm(tvg))
+                for url in xmltv_urls:
+                    try:
+                        progs, names = epg.parse_xmltv(self._xmltv_stream(url), want)
+                    except Exception:  # noqa: BLE001 – ein kaputter Programmführer stört die anderen nicht
+                        continue
+                    for cid, items in progs.items():
+                        by_id.setdefault(cid, items)
+                        for n in names.get(cid, ()):
+                            by_name.setdefault(n, items)
+                for key, name, tvg in wanted:
+                    items = (by_id.get(tvg) if tvg else None) or (by_name.get(epg.norm(tvg)) if tvg else None) \
+                        or by_name.get(epg.norm(name))
+                    if items:
+                        result[key] = items
+            # 2) Zapp für öffentlich-rechtliche Sender (genauer und ohne Einrichtung)
+            for key, name, tvg in wanted:
+                zid = epg.zapp_id(name, tvg)
+                if zid:
+                    try:
+                        shows = epg.fetch_zapp(zid)
+                    except Exception:  # noqa: BLE001
+                        continue
+                    if shows:
+                        result[key] = shows
+        finally:
+            self.epgLoaded.emit(result)
+
+    @staticmethod
+    def _xmltv_stream(url):
+        cached = cache_dir() / "epg" / (hashlib.sha1(url.encode()).hexdigest()[:16] + ".xml")
+        if cached.exists() and time.time() - cached.stat().st_mtime < 6 * 3600:
+            return cached.open("rb")
+        stream = epg.open_xmltv(url)
+        try:
+            cached.parent.mkdir(parents=True, exist_ok=True)
+            cached.write_bytes(stream.getvalue())
+        except OSError:
+            pass
+        return stream
+
+    def _on_epg(self, result):
+        self._epg_busy = False
+        if result:
+            self._shows.update(result)
+        self._epg_tick(fetch=False)
+
+    def _epg_tick(self, fetch=True):
+        if fetch and time.time() - self._epg_at > 300:
+            self.refreshEpg()
+        if self._shown:
+            self.dataChanged.emit(self.index(0, 0), self.index(len(self._shown) - 1, 0), [NOW, NEXT, PROGRESS])
+        self.epgChanged.emit()
+
+    def _now_next(self, key):
+        shows = self._shows.get(key)
+        return epg.current(shows) if shows else (None, None)
+
+    @Slot(str, result="QVariantMap")
+    def epgFor(self, url):
+        """Für die Anzeige im Bild: was läuft auf dem Sender mit dieser Adresse."""
+        ch = next((c for c in self._all if c["url"] == url), None)
+        if not ch:
+            return {}
+        now, nxt = self._now_next(ch["key"])
+        if not now and not nxt:
+            return {}
+        return {"now": epg.label(now), "nowTime": f"{epg.clock(now['start'])}–{epg.clock(now['end'])}"
+                if now and now["end"] else "", "next": epg.label(nxt),
+                "nextTime": epg.clock(nxt["start"]) if nxt else "", "progress": self._progress(now)}
+
+    @staticmethod
+    def _progress(now):
+        if not now or not now["end"] or now["end"] <= now["start"]:
+            return -1.0
+        return max(0.0, min(1.0, (time.time() - now["start"]) / (now["end"] - now["start"])))
+
+    @Slot(str)
+    def setEpgUrl(self, url):
+        url = url.strip()
+        if url and "://" not in url and not url.startswith("/"):
+            url = "https://" + url
+        self._settings.iptvEpgUrl = url
+        self._epg_at = 0.0
+        self.refreshEpg()
+        self.changed.emit()
+
+    # ---- Gibeon TV (Android / Fire TV) ------------------------------------------
+    @Slot()
+    def buildTvApk(self):
+        """Gibeon TV mit dieser Senderliste als APK in den persönlichen Ordner legen."""
+        if self._apk_busy:
+            return
+        from . import tvapk
+        template = tvapk.template_path()
+        if not template:
+            self._status = "Die Gibeon-TV-Vorlage fehlt im System – bitte das nächste Update abwarten."
+            self.changed.emit()
+            return
+        self._apk_busy = True
+        self._status = "Gibeon TV wird erstellt …"
+        self.changed.emit()
+        playlist = tvapk.playlist_for_tv(self._all)
+        threading.Thread(target=self._apk_worker, args=(template, playlist), daemon=True).start()
+
+    apkDone = Signal(str)
+
+    def _apk_worker(self, template, playlist):
+        from . import tvapk
+        try:
+            target = tvapk.build(template, playlist, tvapk.default_target())
+            msg = f"Gibeon TV mit {playlist.count('#EXTINF')} Sendern erstellt: {target}"
+        except Exception as exc:  # noqa: BLE001
+            msg = f"Gibeon TV konnte nicht erstellt werden ({type(exc).__name__}: {exc})"
+        self.apkDone.emit(msg)
+
+    def _on_apk(self, msg):
+        self._apk_busy = False
+        self._status = msg
+        self.changed.emit()
+
     # ---- Meine Senderlisten -----------------------------------------------------
     def _lists(self):
         return [{"name": item["name"], "source": item["source"],
@@ -421,9 +610,10 @@ class IptvModel(QAbstractListModel):
         try:
             if not path.is_file():
                 raise FileNotFoundError
-            channels = parse_m3u(read_local(path))
+            text = read_local(path)
+            channels = parse_m3u(text)
         except OSError:
-            channels = None
+            channels, text = None, ""
         if channels is None:
             self._status = "Die Datei konnte nicht gelesen werden."
             self.changed.emit()
@@ -440,6 +630,7 @@ class IptvModel(QAbstractListModel):
         before = len(self._all)
         self._add_list(source, list_name(path.name))
         self._per[source] = channels
+        self._epg_heads[source] = epg_urls(text)
         self._category = ALL
         self._merge()
         self._update_status()
@@ -513,12 +704,20 @@ class IptvModel(QAbstractListModel):
 
     def roleNames(self):
         return {NAME: QByteArray(b"name"), GROUP: QByteArray(b"group"), LOGO: QByteArray(b"logo"),
-                URL: QByteArray(b"url"), NUMBER: QByteArray(b"number"), KEY: QByteArray(b"key")}
+                URL: QByteArray(b"url"), NUMBER: QByteArray(b"number"), KEY: QByteArray(b"key"),
+                NOW: QByteArray(b"now"), NEXT: QByteArray(b"next"), PROGRESS: QByteArray(b"progress")}
 
     def data(self, index, role=Qt.ItemDataRole.DisplayRole):
         if not index.isValid() or not 0 <= index.row() < len(self._shown):
             return None
         c = self._shown[index.row()]
+        if role in (NOW, NEXT, PROGRESS):
+            now, nxt = self._now_next(c["key"])
+            if role == NOW:
+                return epg.label(now)
+            if role == NEXT:
+                return f"{epg.clock(nxt['start'])} {epg.label(nxt)}".strip() if nxt else ""
+            return self._progress(now)
         return {NAME: c["name"], Qt.ItemDataRole.DisplayRole: c["name"], GROUP: c["group"],
                 LOGO: c["logo"], URL: c["url"], NUMBER: c["number"], KEY: c["key"]}.get(role)
 
@@ -526,7 +725,9 @@ class IptvModel(QAbstractListModel):
     def get(self, row):
         if 0 <= row < len(self._shown):
             c = self._shown[row]
-            return {"title": f"{c['number']} · {c['name']}", "subtitle": c["group"] or "Live", "url": c["url"]}
+            now, _nxt = self._now_next(c["key"])
+            return {"title": f"{c['number']} · {c['name']}", "subtitle": epg.label(now) or c["group"] or "Live",
+                    "url": c["url"]}
         return {}
 
     @Slot(str, result=int)
@@ -543,3 +744,5 @@ class IptvModel(QAbstractListModel):
     loading = Property(bool, lambda self: bool(self._pending), notify=changed)
     status = Property(str, lambda self: self._status, notify=changed)
     lists = Property("QVariantList", _lists, notify=changed)
+    epgUrl = Property(str, lambda self: self._settings.iptvEpgUrl, notify=changed)
+    apkBusy = Property(bool, lambda self: self._apk_busy, notify=changed)

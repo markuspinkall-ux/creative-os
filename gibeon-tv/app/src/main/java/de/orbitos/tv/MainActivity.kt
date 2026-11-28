@@ -87,7 +87,7 @@ class MainActivity : Activity() {
         // Weiterleitungen von http auf https erlauben (viele Senderadressen leiten um)
         val http = androidx.media3.datasource.DefaultHttpDataSource.Factory()
             .setAllowCrossProtocolRedirects(true)
-            .setUserAgent("OrbitTV/2.0 (Fire TV)")
+            .setUserAgent("GibeonTV/2.1 (Fire TV)")
         val sources = androidx.media3.exoplayer.source.DefaultMediaSourceFactory(
             androidx.media3.datasource.DefaultDataSource.Factory(this, http))
         player = ExoPlayer.Builder(this).setMediaSourceFactory(sources).build()
@@ -447,7 +447,7 @@ class MainActivity : Activity() {
     private fun confirmDelete(ch: Channel) {
         AlertDialog.Builder(this, R.style.OrbitTV_Dialog)
             .setTitle("„${ch.name}“ löschen?")
-            .setMessage("Der Sender wird aus Orbit TV entfernt.")
+            .setMessage("Der Sender wird aus Gibeon TV entfernt.")
             .setPositiveButton("Löschen") { _, _ ->
                 if (current?.id == ch.id) { player.stop(); current = null }
                 store.delete(ch)

@@ -11,12 +11,13 @@ android {
         applicationId = "de.orbitos.tv"
         minSdk = 25
         targetSdk = 34
-        versionCode = (System.getenv("ORBIT_TV_VERSION_CODE") ?: "1").toInt()
-        versionName = System.getenv("ORBIT_TV_VERSION_NAME") ?: "1.0"
+        versionCode = (System.getenv("GIBEON_TV_VERSION_CODE") ?: "1").toInt()
+        versionName = System.getenv("GIBEON_TV_VERSION_NAME") ?: "1.0"
     }
 
     signingConfigs {
         create("orbit") {
+            // Schlüssel aus der Orbit-TV-Zeit bleibt – so lässt sich die neue App über die alte installieren
             storeFile = file("orbit-tv.keystore")
             storePassword = "orbittv"
             keyAlias = "orbittv"
