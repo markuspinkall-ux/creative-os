@@ -31,8 +31,10 @@ class ChannelStore(private val context: Context) {
     private val pcList: String? = runCatching {
         context.assets.open(PC_PLAYLIST).bufferedReader(Charsets.UTF_8).use { it.readText() }
     }.getOrNull()?.takeIf { it.contains("#EXTINF") || it.contains("://") }
+    /** Mit Senderliste vom PC gibt es genau diese Sender – keine eingebauten, keine eigenen. */
+    val pcMode: Boolean get() = pcList != null
     private val all: MutableList<Channel> =
-        ((pcList?.let { parsePlaylist(it) } ?: loadBuiltin()) + loadCustom()).toMutableList()
+        (pcList?.let { parsePlaylist(it) } ?: (loadBuiltin() + loadCustom())).toMutableList()
 
     val favorites: MutableSet<String> = prefs.getStringSet("favoriten", emptySet())!!.toMutableSet()
     val hidden: MutableSet<String> = prefs.getStringSet("ausgeblendet", emptySet())!!.toMutableSet()

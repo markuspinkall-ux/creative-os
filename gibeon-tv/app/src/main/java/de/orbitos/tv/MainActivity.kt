@@ -140,14 +140,14 @@ class MainActivity : Activity() {
         intent ?: return
         val name = intent.getStringExtra("neu_name")
         val url = intent.getStringExtra("neu_url")
-        if (name != null && url != null) {
+        if (name != null && url != null && !store.pcMode) {
             val ch = store.addCustom(name, url, intent.getStringExtra("neu_gruppe") ?: ChannelStore.GROUP_OWN)
             showGroup(ch.group, ch.id)
         }
         intent.getStringExtra("gruppe")?.let { if (it in store.groups()) showGroup(it, null) }
         intent.getStringExtra("sender")?.let { id -> store.byId(id)?.let { watch(it, group) } }
         intent.getStringExtra("optionen")?.let { id -> store.byId(id)?.let { options(it) } }
-        if (intent.getStringExtra("dialog") == "neu") editDialog(null)
+        if (intent.getStringExtra("dialog") == "neu" && canAdd()) editDialog(null)
         listOf("neu_name", "neu_url", "neu_gruppe", "gruppe", "sender", "optionen", "dialog").forEach { intent.removeExtra(it) }
     }
 
@@ -276,7 +276,7 @@ class MainActivity : Activity() {
         grid.post { grid.findViewHolderForAdapterPosition(pos)?.itemView?.requestFocus() }
     }
 
-    private fun canAdd() = group != ChannelStore.GROUP_FAV && group != ChannelStore.GROUP_HIDDEN
+    private fun canAdd() = !store.pcMode && group != ChannelStore.GROUP_FAV && group != ChannelStore.GROUP_HIDDEN
 
     /** Oben groß: der gewählte Sender – oder die Gruppe. */
     private fun updateHero(ch: Channel?) {
@@ -362,7 +362,7 @@ class MainActivity : Activity() {
             actions += "Bearbeiten …" to { editDialog(ch) }
             actions += "Löschen" to { confirmDelete(ch) }
         }
-        actions += "＋  Neuer Sender …" to { editDialog(null) }
+        if (!store.pcMode) actions += "＋  Neuer Sender …" to { editDialog(null) }
         actions += "Reihenfolge zurücksetzen" to { store.resetOrder(); showGroup(group, ch.id) }
         AlertDialog.Builder(this, R.style.OrbitTV_Dialog)
             .setTitle(ch.name)
@@ -544,7 +544,7 @@ class MainActivity : Activity() {
                 KeyEvent.KEYCODE_DPAD_UP -> if (inGrid && pos in 0 until COLUMNS) { selectedTab()?.requestFocus(); return true }
                 KeyEvent.KEYCODE_DPAD_DOWN -> if (focus?.parent === tabs) { focusGrid(0); return true }
                 KeyEvent.KEYCODE_MENU -> {
-                    if (inGrid) shown.getOrNull(pos)?.let { options(it) } ?: editDialog(null)
+                    if (inGrid) shown.getOrNull(pos)?.let { options(it) } ?: run { if (canAdd()) editDialog(null) }
                     else if (canAdd()) editDialog(null)
                     return true
                 }

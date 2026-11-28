@@ -16,7 +16,8 @@ Geht auf Fire-TV-Geräten mit Fire OS; die neuesten Sticks mit Vega OS können k
 
 **Mit der Senderliste vom PC:** Im Player von Gibeon OS (IPTV › „Gibeon TV erstellen“) entsteht
 `GibeonTV.apk` im persönlichen Ordner – dieselbe App, aber mit der gemeinsamen Senderliste des Players
-(Reihenfolge, gelöschte Sender, Gruppen) als `assets/playlist.m3u`. Signiert mit demselben Schlüssel,
+(Reihenfolge, gelöschte Sender, Gruppen) als `assets/playlist.m3u` – und nur diese Sender: die eingebaute
+ARD/ZDF-Liste und auf dem Gerät angelegte eigene Sender sind in dieser Fassung ausgeblendet (bleiben aber gespeichert). Signiert mit demselben Schlüssel,
 lässt sich also über Gibeon TV bzw. das alte Orbit TV installieren. „Jetzt läuft“ gibt es auch dort für
 ARD, ZDF und die Dritten.
 

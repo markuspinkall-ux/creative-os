@@ -740,7 +740,7 @@ Item {
                         Text {
                             width: parent.width
                             elide: Text.ElideRight
-                            text: "Erstellt die App mit genau dieser Senderliste als GibeonTV.apk in deinem persönlichen Ordner."
+                            text: "Baut die App mit genau dieser Senderliste (nur diesen Sendern) als GibeonTV.apk in deinen persönlichen Ordner."
                             color: Theme.textMuted
                             font.family: Theme.fontFamily
                             font.pixelSize: 11
@@ -750,7 +750,7 @@ Item {
                         id: tvButton
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        text: iptv.apkBusy ? "Wird erstellt …" : "Gibeon TV erstellen"
+                        text: iptv.apkBusy ? "Wird gebaut …" : "Gibeon TV APK bauen"
                         enabled: !iptv.apkBusy && iptv.total > 0
                         onClicked: iptv.buildTvApk()
                     }
