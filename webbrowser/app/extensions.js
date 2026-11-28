@@ -39,8 +39,8 @@ class Extensions {
       this.ext = new L.ElectronChromeExtensions({
         session: ses,
         createTab: async (details) => hooks.createTab(details),
-        selectTab: (wc) => hooks.selectTab(wc),
-        // Die Bibliothek ruft das auch auf, wenn wir selbst einen Tab abmelden – dann nichts schließen
+        selectTab: (wc) => { if (!this.quiet) hooks.selectTab(wc); },
+        // Die Bibliothek ruft die Haken auch auf, wenn wir selbst Tabs melden (quiet) – dann nichts tun
         removeTab: (wc) => { if (!this.quiet) hooks.removeTab(wc); },
         createWindow: async (details) => hooks.createWindow(details),
         removeWindow: (win) => hooks.removeWindow(win),
@@ -109,17 +109,17 @@ class Extensions {
     }
   }
 
+  // Eigene Meldungen an die Bibliothek: deren Rückrufe (Tab wählen/schließen) gelten dann nicht
   safe(fn) {
     if (!this.ext) return;
-    try { fn(this.ext); } catch (_) { /* Tab gehört zu einer anderen Sitzung oder ist schon zu */ }
+    const was = this.quiet;
+    this.quiet = true;
+    try { fn(this.ext); } catch (_) { /* Tab gehört zu einer anderen Sitzung oder ist schon zu */ } finally { this.quiet = was; }
   }
 
   addTab(wc, win) { this.safe((x) => x.addTab(wc, win)); }
   selectTab(wc) { this.safe((x) => x.selectTab(wc)); }
-  removeTab(wc) {
-    this.quiet = true;
-    try { this.safe((x) => { if (!wc.isDestroyed()) x.removeTab(wc); }); } finally { this.quiet = false; }
-  }
+  removeTab(wc) { this.safe((x) => { if (!wc.isDestroyed()) x.removeTab(wc); }); }
   // Tab wandert in ein anderes Fenster
   moveTab(wc, win) { this.removeTab(wc); this.addTab(wc, win); }
 
