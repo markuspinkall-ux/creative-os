@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=M3U8 Grabber
+GenericName=TV-Streams finden
+Comment=TV-Streams in Senderlisten und auf Webseiten finden, nach Sprache ordnen, Links kopieren, M3U speichern
+Exec=m3u8-grabber
+Icon=m3u8-grabber
+Terminal=false
+Categories=AudioVideo;Network;
+Keywords=IPTV;M3U;M3U8;Stream;Sender;TV;
+StartupWMClass=m3u8-grabber
