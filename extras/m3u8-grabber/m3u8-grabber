@@ -755,6 +755,27 @@ def main():
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
         os.environ["XDG_CACHE_HOME"] = "/tmp/m3u8-grabber-selftest"
         selftest()
+    shot = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--screenshot=")), "")
+    if shot:                                    # Foto der Oberfläche mit Beispieldaten (CI)
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        app = QApplication(sys.argv)
+        w = Window()
+        w.worker.busy = True
+        lines = ["#EXTM3U"]
+        for lang, names in (("German", ["Das Erste HD", "ZDF HD", "3sat", "arte", "phoenix", "KiKA"]),
+                            ("Turkish", ["TRT 1", "TRT Haber"]), ("English", ["BBC News", "Bloomberg"])):
+            for n in names:
+                lines += [f'#EXTINF:-1 group-title="{lang}",{n}', f"https://streams.example/{n.replace(' ', '')}.m3u8"]
+        w.on_loaded("\n".join(lines), "")
+        w.status_of = {"https://streams.example/DasErsteHD.m3u8": True, "https://streams.example/3sat.m3u8": False}
+        w.fill_table()
+        w.src_panel.show()
+        w.show()
+        for _ in range(20):
+            app.processEvents()
+        w.grab().save(shot)
+        sys.stdout.flush()
+        os._exit(0)
     app = QApplication(sys.argv)
     app.setApplicationName(APP)
     app.setDesktopFileName("m3u8-grabber")

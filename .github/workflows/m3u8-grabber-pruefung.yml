@@ -1,0 +1,24 @@
+name: M3U8 Grabber prüfen
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [extras/m3u8-grabber/**, tests/test_m3u8_grabber.py, .github/workflows/m3u8-grabber-pruefung.yml]
+  workflow_dispatch:
+jobs:
+  pruefen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Qt
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q libxkbcommon0 libegl1 libgl1 fonts-dejavu-core fonts-liberation
+          pip install -q PySide6 pytest
+      - name: Selbsttest, Installer und Foto
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          python3 -m pytest -q tests/test_m3u8_grabber.py
+          mkdir -p fotos
+          timeout 60 python3 extras/m3u8-grabber/m3u8-grabber --screenshot=fotos/grabber.png
+          for f in fotos/*.png; do n=$(basename "$f" .png); base64 -w 0 "$f" | fold -w 3000 | sed "s/^/PNG64:$n:/"; echo; done
