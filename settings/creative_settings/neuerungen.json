@@ -7,7 +7,8 @@
     ],
     "verbessert": [
       "KI-Apps (Bildgenerator, 3D Studio, Musikgenerator, Liedstudio): Vor dem Start wird geprüft, ob genug Grafikspeicher frei ist. Hält noch eine andere KI-Arbeit Speicher fest, fragt die App, ob sie beendet werden soll, und räumt den Platz frei. Reicht es trotzdem nicht, steht da, welche Programme den Speicher belegen.",
-      "Player › IPTV: Der Bereich rechts lässt sich jetzt scrollen, wenn das Fenster zu klein ist. „Meine Senderlisten“ ist kompakter: kleinere Listen-Kärtchen mit Senderzahl, Listen mit kryptischem Namen heißen „Liste 1“, „Liste 2“ …, und die Knöpfe überlappen den Titel nicht mehr. „Gibeon TV APK bauen“ steht jetzt gut sichtbar oben bei den Knöpfen."
+      "Player › IPTV: Der Bereich rechts lässt sich jetzt scrollen, wenn das Fenster zu klein ist. „Meine Senderlisten“ ist kompakter: kleinere Listen-Kärtchen mit Senderzahl, Listen mit kryptischem Namen heißen „Liste 1“, „Liste 2“ …, und die Knöpfe überlappen den Titel nicht mehr. „Gibeon TV APK bauen“ steht jetzt gut sichtbar oben bei den Knöpfen.",
+      "Player › IPTV: Sender lassen sich mit der Entf-Taste löschen – Sender anklicken (oder mit den Pfeiltasten wählen), Entf drücken und die Sicherheitsabfrage mit Enter oder per Klick auf „Löschen“ bestätigen; Esc bricht ab. Auch das × fragt jetzt vorher nach."
     ],
     "behoben": [
       "KI-Apps: Wer eine App während der Arbeit schließt, beendet jetzt auch die KI dahinter. Vorher lief sie unsichtbar weiter und hielt den Grafikspeicher fest – andere KI-Programme meldeten dann „zu wenig Grafikspeicher“."

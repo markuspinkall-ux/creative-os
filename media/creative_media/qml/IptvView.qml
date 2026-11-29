@@ -14,6 +14,12 @@ Item {
     property var mediaPlayer
     property alias videoOutput: video
     readonly property bool active: host.queueModel === iptv
+
+    function askDelete(key, name) {
+        deleteAsk.key = key
+        deleteAsk.title = "Sender „" + name + "“ löschen?"
+        deleteAsk.open()
+    }
     // EPG des laufenden Senders (wird jede Minute aufgefrischt)
     property var epgNow: ({})
     function updateEpg() { epgNow = active ? iptv.epgFor(mediaPlayer.source.toString()) : ({}) }
@@ -116,6 +122,16 @@ Item {
             model: iptv
             spacing: 2
             boundsBehavior: Flickable.StopAtBounds
+            currentIndex: -1
+            keyNavigationEnabled: true
+            // Entf löscht den ausgewählten Sender (mit Rückfrage), Enter spielt ihn
+            Keys.onDeletePressed: {
+                const item = channels.currentItem
+                if (item)
+                    root.askDelete(item.key, item.name)
+            }
+            Keys.onReturnPressed: if (currentIndex >= 0) root.host.playFrom(iptv, currentIndex)
+            Keys.onEnterPressed: if (currentIndex >= 0) root.host.playFrom(iptv, currentIndex)
             ScrollBar.vertical: ScrollBar {
                 contentItem: Rectangle { implicitWidth: 4; radius: 2; color: Theme.tint(0.2) }
             }
@@ -144,7 +160,20 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.host.playFrom(iptv, ch.index)
+                    onClicked: {
+                        channels.currentIndex = ch.index
+                        channels.forceActiveFocus()
+                        root.host.playFrom(iptv, ch.index)
+                    }
+                }
+                // Ausgewählt (für Entf und Pfeiltasten)
+                Rectangle {
+                    anchors.fill: parent
+                    radius: parent.radius
+                    color: "transparent"
+                    border.color: Theme.accent
+                    border.width: 1
+                    visible: ch.ListView.isCurrentItem && channels.activeFocus
                 }
                 // Sendeplatz: Klick auf die Nummer → neue Nummer eintippen
                 Rectangle {
@@ -256,7 +285,7 @@ Item {
                         model: [
                             { t: "▲", tip: "Einen Platz nach oben", run: () => iptv.moveBy(ch.key, -1) },
                             { t: "▼", tip: "Einen Platz nach unten", run: () => iptv.moveBy(ch.key, 1) },
-                            { t: "×", tip: "Sender löschen", run: () => iptv.removeChannel(ch.key) }
+                            { t: "×", tip: "Sender löschen", run: () => root.askDelete(ch.key, ch.name) }
                         ]
                         delegate: Rectangle {
                             required property var modelData
@@ -755,6 +784,23 @@ Item {
             }
         }
     }
+    }
+
+    // ---- Sender löschen (Entf oder ×): Rückfrage, Enter oder Klick bestätigt -------------
+    ConfirmDialog {
+        id: deleteAsk
+        objectName: "iptvDeleteAsk"
+        property string key: ""
+        danger: true
+        text: "Der Sender verschwindet aus deiner Senderliste – auch nach dem Aktualisieren. Unten unter „gelöschte wiederherstellen“ holst du ihn zurück."
+        confirmText: "Löschen"
+        onConfirmed: {
+            const row = channels.currentIndex
+            iptv.removeChannel(key)
+            channels.currentIndex = Math.min(row, channels.count - 1)
+            channels.forceActiveFocus()
+        }
+        onClosed: channels.forceActiveFocus()
     }
 
     // ---- M3U-Datei laden ----------------------------------------------------------------

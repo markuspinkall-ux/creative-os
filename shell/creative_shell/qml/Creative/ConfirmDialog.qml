@@ -27,6 +27,10 @@ Popup {
 
     contentItem: Column {
         spacing: 14
+        // Enter bestätigt, Esc bricht ab
+        focus: true
+        Keys.onReturnPressed: { dialog.close(); dialog.confirmed() }
+        Keys.onEnterPressed: { dialog.close(); dialog.confirmed() }
         Row {
             spacing: 12
             width: parent.width
