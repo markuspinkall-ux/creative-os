@@ -509,6 +509,17 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
 .hw li b{font-size:14px}
 .hw li span{color:var(--muted);font-size:14px;line-height:1.45}
 </style>
+<!-- sprachen --><link rel="alternate" hreflang="de" href="https://markuspinkall-ux.github.io/creative-os/"><link rel="alternate" hreflang="en" href="https://markuspinkall-ux.github.io/creative-os/en/"><link rel="alternate" hreflang="fr" href="https://markuspinkall-ux.github.io/creative-os/fr/"><link rel="alternate" hreflang="es" href="https://markuspinkall-ux.github.io/creative-os/es/"><link rel="alternate" hreflang="it" href="https://markuspinkall-ux.github.io/creative-os/it/">
+<style>
+.lang-switch{position:relative;flex:none}
+.lang-switch>button{display:flex;align-items:center;gap:6px;background:var(--hover);color:var(--text);border:0;border-radius:10px;padding:7px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.lang-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:150px;box-shadow:0 12px 30px rgba(0,0,0,.35);z-index:60}
+.lang-switch:hover .lang-menu,.lang-switch:focus-within .lang-menu{display:block}
+.lang-menu a{display:block;padding:8px 10px;border-radius:8px;text-decoration:none;font-size:14px}
+.lang-menu a:hover,.lang-menu a[aria-current]{background:var(--hover)}
+.lang-menu a[aria-current]{color:var(--accent);font-weight:700}
+</style>
+<!-- /sprachen -->
 </head>
 <body>
 
@@ -608,7 +619,7 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
       <a href="#anforderungen">Anforderungen</a>
       <a href="#faq">Fragen</a>
       <a href="forum/">Forum</a>
-    </nav>
+    </nav><!-- sprachen --><div class="lang-switch"><button type="button" aria-haspopup="true" aria-label="Sprache / Language"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>DE</button><div class="lang-menu"><a href="index.html" hreflang="de" data-lang="de" aria-current="true">Deutsch</a><a href="en/index.html" hreflang="en" data-lang="en">English</a><a href="fr/index.html" hreflang="fr" data-lang="fr">Français</a><a href="es/index.html" hreflang="es" data-lang="es">Español</a><a href="it/index.html" hreflang="it" data-lang="it">Italiano</a></div></div><!-- /sprachen -->
     <div class="design-switch" role="group" aria-label="Design der Webseite">
       <button type="button" data-design="graphit" aria-pressed="true" title="Graphit – dunkel"><svg class="i"><use href="#moon"/></svg><span>Graphit</span></button>
       <button type="button" data-design="porzellan" aria-pressed="false" title="Porzellan – hell"><svg class="i"><use href="#sun"/></svg><span>Porzellan</span></button>
@@ -1296,7 +1307,7 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
         <p>Zeigt das Bild einer Konsole oder Kamera, die per HDMI-Grabber angeschlossen ist.</p>
         <ul><li>Bild und Ton werden automatisch zugeordnet</li><li>Mit Aufnahme und Bildschirmfoto</li></ul>
         <span class="based">Selbst entwickelt</span></div>
-      <div class="app2"><div class="top"><span class="ai"><svg class="i"><use href="#globe"/></svg></span><div><b>Browser <span class="soon">NEU</span></b><span class="typ">Mit Werbeblocker</span></div></div>
+      <div class="app2"><div class="top"><span class="ai"><svg class="i"><use href="#globe"/></svg></span><div><b>Browser <span class="soon">NEU</span></b><span class="typ">Mit Chrome-Erweiterungen</span></div></div>
         <p>Übernimmt beim ersten Start die Lesezeichen aus Chrome, Edge oder Firefox, samt Ordnern.</p>
         <ul><li>Passwörter speichern und ausfüllen, verschlüsselt</li><li>Leseansicht, Seiten übersetzen, ganze Seite als Bild</li><li>Bild im Bild, Dunkelmodus für helle Seiten, SponsorBlock für YouTube</li><li>Unbenutzte Tabs schlafen und geben Speicher frei</li></ul>
         <span class="based">Basiert auf Electron (Chromium)</span></div>
@@ -1475,5 +1486,21 @@ document.querySelectorAll('.tab').forEach(function(t){
   apply(root.getAttribute("data-design")==="porzellan"?"porzellan":"graphit",false);
 })();
 </script>
+<!-- sprachen -->
+<script>
+/* Sprache: Auswahl merken; auf der deutschen Startseite beim ersten Besuch nach Browsersprache weiterleiten */
+(function(){
+  var here=document.documentElement.lang||"de", langs=["de","en","fr","es","it"];
+  document.querySelectorAll(".lang-menu a").forEach(function(a){a.addEventListener("click",function(){
+    try{localStorage.setItem("gibeon-sprache",a.getAttribute("data-lang"));}catch(e){}
+    a.href=a.getAttribute("href")+location.hash;});});
+  if(here!=="de")return;
+  var want=null;try{want=localStorage.getItem("gibeon-sprache");}catch(e){}
+  if(!want){var nav=(navigator.languages||[navigator.language||"de"]);
+    for(var i=0;i<nav.length&&!want;i++){var l=String(nav[i]).slice(0,2).toLowerCase();if(langs.indexOf(l)>=0)want=l;}}
+  if(want&&want!=="de"&&langs.indexOf(want)>0)location.replace(want+"/index.html"+location.hash);
+})();
+</script>
+<!-- /sprachen -->
 </body>
 </html>
