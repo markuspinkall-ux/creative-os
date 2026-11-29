@@ -203,7 +203,8 @@ def freistellen(pipeline, image):
             image = image.resize((int(image.width * scale), int(image.height * scale)), Image.Resampling.LANCZOS)
         import rembg
         if getattr(pipeline, "rembg_session", None) is None:
-            pipeline.rembg_session = rembg.new_session("u2net")
+            # Auf der CPU: onnxruntime gibt seinen Grafikspeicher sonst bis zum Ende nicht mehr her
+            pipeline.rembg_session = rembg.new_session("u2net", providers=["CPUExecutionProvider"])
         output = rembg.remove(image, session=pipeline.rembg_session)
     alpha = np.asarray(output)[:, :, 3]
     pts = np.argwhere(alpha > 0.8 * 255)
@@ -299,6 +300,26 @@ def load_pipeline():
     return TrellisImageTo3DPipeline.from_pretrained(MODEL)
 
 
+def gpu_only(pipeline, *names):
+    """Nur die genannten Teilmodelle in den Grafikspeicher, alle anderen in den Arbeitsspeicher.
+
+    TRELLIS legt sonst alle Teilmodelle (Bildmodell, zwei Flussmodelle, drei Decoder) gleichzeitig auf die
+    Karte – das sprengt 12 GB, sobald dazu noch der Desktop, ein Browser oder ein Spiel etwas belegt."""
+    import torch
+    for key, model in pipeline.models.items():
+        model.to("cuda" if key in names else "cpu")
+    torch.cuda.empty_cache()
+
+
+def staged(pipeline):
+    """Pipeline auf „Teilmodelle nacheinander“ umstellen (die Pipeline fragt ihr Gerät sonst beim ersten Modell ab)."""
+    import torch
+    cls = type(pipeline)
+    cls.device = property(lambda self: torch.device("cuda"))
+    pipeline.models.pop("slat_decoder_rf", None)      # wird nie gebraucht
+    gpu_only(pipeline)
+
+
 def prepare():
     progress(5, "Lade TRELLIS (≈ 3 GB) …")
     pipeline = load_pipeline()                 # lädt auch DINOv2 (torch.hub)
@@ -327,7 +348,7 @@ def generate(args):
 
     progress(2, "Lade TRELLIS in die Grafikkarte …")
     pipeline = load_pipeline()
-    pipeline.cuda()
+    staged(pipeline)
     gpu = torch.cuda.get_device_name(0)
     progress(15, f"KI bereit ({gpu})")
 
@@ -339,17 +360,22 @@ def generate(args):
 
     hook_sampler_progress([(20, 45, "Erzeuge die Grundform"), (45, 70, "Erzeuge Details und Farben")])
     with torch.no_grad():
+        gpu_only(pipeline, "image_cond_model")
         cond = pipeline.get_cond([prepared])
         torch.manual_seed(args.seed)
+        gpu_only(pipeline, "sparse_structure_flow_model", "sparse_structure_decoder")
         coords = pipeline.sample_sparse_structure(cond, 1, {"steps": settings["ss_steps"]})
+        gpu_only(pipeline, "slat_flow_model")
         slat = pipeline.sample_slat(cond, coords, {"steps": settings["slat_steps"]})
         progress(72, "Baue Netz und Farbwolke …")
-        outputs = pipeline.decode_slat(slat, ["mesh", "gaussian"])
+        gpu_only(pipeline, "slat_decoder_mesh")
+        mesh = pipeline.models["slat_decoder_mesh"](slat)
+        gpu_only(pipeline, "slat_decoder_gs")
+        gaussian = pipeline.models["slat_decoder_gs"](slat)
+        outputs = {"mesh": mesh, "gaussian": gaussian}
     del cond, coords, slat
     # Modelle aus dem Grafikspeicher, damit das Texturbacken auf 12 GB passt
-    for model in pipeline.models.values():
-        model.cpu()
-    torch.cuda.empty_cache()
+    gpu_only(pipeline)
 
     progress(78, "Backe die Textur (das dauert etwas) …")
     from trellis.utils import postprocessing_utils

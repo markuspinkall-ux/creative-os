@@ -24,7 +24,7 @@ NAMES = {
     "lieder": "KI-Liedstudio",
 }
 # Grob benötigter Grafikspeicher (MB) je App – mit Luft für Spitzen
-NEED_MB = {"bildgenerator": 9000, "3d": 10000, "musik": 8000, "lieder": 8500}
+NEED_MB = {"bildgenerator": 9000, "3d": 8000, "musik": 8000, "lieder": 8500}
 
 
 def _run(cmd, timeout=10):
