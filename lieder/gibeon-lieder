@@ -21,6 +21,10 @@ import time
 import wave
 from pathlib import Path
 
+try:  # Grafikspeicher freiräumen (Gibeon OS)
+    import gibeon_gpu
+except ImportError:
+    gibeon_gpu = None
 from PySide6.QtCore import QProcess, QProcessEnvironment, QStandardPaths, Qt, QTimer, QUrl
 from PySide6.QtGui import QDesktopServices, QIcon
 from PySide6.QtWidgets import (
@@ -480,6 +484,8 @@ class Studio(QMainWindow):
     def start_generate(self):
         if self.busy() or not ready():
             return
+        if gibeon_gpu and not gibeon_gpu.make_room(self, "lieder"):
+            return
         title = ls.safe_name(self.title.text())
         lyrics = ls.to_ace(self.lyrics.toPlainText())
         sung = ls.has_lyrics(self.lyrics.toPlainText())
@@ -501,7 +507,8 @@ class Studio(QMainWindow):
         env = QProcessEnvironment.systemEnvironment()
         env.insert("PYTHONUNBUFFERED", "1")
         self.proc.setProcessEnvironment(env)
-        podman = ["run", "--rm", "--security-opt", "label=disable", "--device", "nvidia.com/gpu=all",
+        podman = ["run", "--rm", *(gibeon_gpu.run_args("lieder") if gibeon_gpu else []),
+                "--security-opt", "label=disable", "--device", "nvidia.com/gpu=all",
                   "-e", "HF_HUB_OFFLINE=1", "-e", "TRANSFORMERS_OFFLINE=1",
                   "-v", f"{DATA / 'modelle'}:/cache", "-v", f"{self.work}:/out", *run_override(), IMAGE,
                   *args, "--out", "/out"]
@@ -581,6 +588,8 @@ class Studio(QMainWindow):
                 event.ignore()
                 return
             self.proc.kill()
+            if gibeon_gpu:
+                gibeon_gpu.stop("lieder")   # Container läuft sonst weiter und hält den Grafikspeicher
             self.proc.waitForFinished(2000)
         super().closeEvent(event)
 

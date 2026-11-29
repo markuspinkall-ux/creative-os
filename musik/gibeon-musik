@@ -22,6 +22,10 @@ import tempfile
 import time
 from pathlib import Path
 
+try:  # Grafikspeicher freiräumen (Gibeon OS)
+    import gibeon_gpu
+except ImportError:
+    gibeon_gpu = None
 from PySide6.QtCore import QProcess, QProcessEnvironment, QStandardPaths, Qt, QTimer, QUrl
 from PySide6.QtGui import QDesktopServices, QIcon
 from PySide6.QtWidgets import (
@@ -572,6 +576,9 @@ class Generator(QMainWindow):
             if not continuous and self.with_bed.isChecked() and bed:
                 self.jobs.append({"role": "bed", "args": ["--atmo", "--prompt", bed, "--seconds", "30", "--count", "1",
                                                           "--seed", str(seed), "--prefix", "teppich"]})
+        if gibeon_gpu and not gibeon_gpu.make_room(self, "musik"):
+            self.jobs = []
+            return
         self.progress.setValue(0)
         self.progress.show()
         self.status.setText("Starte die KI … (beim ersten Mal dauert das Laden am längsten)")
@@ -585,7 +592,8 @@ class Generator(QMainWindow):
         env = QProcessEnvironment.systemEnvironment()
         env.insert("PYTHONUNBUFFERED", "1")
         self.proc.setProcessEnvironment(env)
-        args = ["run", "--rm", "--security-opt", "label=disable", "--device", "nvidia.com/gpu=all",
+        args = ["run", "--rm", *(gibeon_gpu.run_args("musik") if gibeon_gpu else []),
+                "--security-opt", "label=disable", "--device", "nvidia.com/gpu=all",
                 "-e", "HF_HUB_OFFLINE=1", "-e", "TRANSFORMERS_OFFLINE=1",
                 "-v", f"{DATA / 'modelle'}:/cache", "-v", f"{self.work}:/out", *run_override(), IMAGE,
                 *self.job["args"], "--out", "/out"]
@@ -750,6 +758,8 @@ class Generator(QMainWindow):
                 event.ignore()
                 return
             self.proc.kill()
+            if gibeon_gpu:
+                gibeon_gpu.stop("musik")   # Container läuft sonst weiter und hält den Grafikspeicher
             self.proc.waitForFinished(2000)
         super().closeEvent(event)
 

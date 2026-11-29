@@ -21,6 +21,10 @@ import sys
 import time
 from pathlib import Path
 
+try:  # Grafikspeicher freiräumen (Gibeon OS)
+    import gibeon_gpu
+except ImportError:
+    gibeon_gpu = None
 from PySide6.QtCore import QProcess, QProcessEnvironment, QSize, QStandardPaths, Qt, QUrl, Signal
 from PySide6.QtGui import QDesktopServices, QIcon, QPixmap
 from PySide6.QtWidgets import (
@@ -395,6 +399,8 @@ class Generator(QMainWindow):
             return
         if not ready() or self.busy():
             return
+        if gibeon_gpu and not gibeon_gpu.make_room(self, "bildgenerator"):
+            return
         mode, style = self.modus.currentData(), self.stil.currentData()
         prompt = bp.build_prompt(text, mode, style)
         width, height = bp.size_for(mode, self.format.currentData())
@@ -403,7 +409,8 @@ class Generator(QMainWindow):
         self.work = WORK / time.strftime("%Y%m%d-%H%M%S")
         self.work.mkdir(parents=True, exist_ok=True)
         self.prefix = time.strftime("%Y-%m-%d %H.%M ") + bp.safe_stem(text)
-        args = ["run", "--rm", "--security-opt", "label=disable", "--device", "nvidia.com/gpu=all",
+        args = ["run", "--rm", *(gibeon_gpu.run_args("bildgenerator") if gibeon_gpu else []),
+                "--security-opt", "label=disable", "--device", "nvidia.com/gpu=all",
                 "-e", "HF_HUB_OFFLINE=1", "-e", "TRANSFORMERS_OFFLINE=1",
                 "-v", f"{DATA / 'modelle'}:/cache", "-v", f"{self.work}:/out", *run_override(), IMAGE,
                 "--prompt", prompt, "--count", str(self.anzahl.currentData()), "--seed", str(seed),
@@ -539,6 +546,8 @@ class Generator(QMainWindow):
                 event.ignore()
                 return
             self.proc.kill()
+            if gibeon_gpu:
+                gibeon_gpu.stop("bildgenerator")   # Container läuft sonst weiter und hält den Grafikspeicher
             self.proc.waitForFinished(2000)
         super().closeEvent(event)
 
