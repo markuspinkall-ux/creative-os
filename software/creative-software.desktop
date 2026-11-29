@@ -2,7 +2,9 @@
 Type=Application
 Name=Software
 GenericName=Softwareverwaltung
+GenericName[en]=Software management
 Comment=Apps von Flathub suchen, installieren und aktualisieren
+Comment[en]=Search, install and update apps from Flathub
 Exec=creative-software
 Icon=creative-store
 Terminal=false

@@ -3,6 +3,11 @@
 # Shell (Taskleiste, Startmenü, Schnellzugriff).
 export XDG_CURRENT_DESKTOP=Creative:KDE
 export XDG_SESSION_DESKTOP=creative
+# Sprache: eigene Wahl aus Systemsteuerung › System › Sprache (sonst die des Systems)
+case "$(cat "${XDG_CONFIG_HOME:-$HOME/.config}/gibeon/sprache" 2>/dev/null)" in
+    en) export LANG=en_GB.UTF-8 LANGUAGE=en_GB:en LC_MESSAGES=en_GB.UTF-8 ;;
+    de) export LANG=de_DE.UTF-8 LANGUAGE=de_DE:de LC_MESSAGES=de_DE.UTF-8 ;;
+esac
 # Tastatur: Belegung des Systems übernehmen (localectl), sonst Deutsch
 layout="$(localectl status 2>/dev/null | awk -F': *' '/X11 Layout/ {print $2; exit}')"
 export XKB_DEFAULT_LAYOUT="${layout:-de}"

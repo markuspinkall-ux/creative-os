@@ -1,8 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=3D-Ansicht
+Name[en]=3D Viewer
 GenericName=3D-Modelle ansehen
+GenericName[en]=View 3D models
 Comment=GLB- und glTF-Dateien ansehen – drehen, zoomen, durchblättern
+Comment[en]=View GLB and glTF files – rotate, zoom, browse
 Exec=creative-3dansicht %f
 Icon=creative-3dansicht
 Terminal=false

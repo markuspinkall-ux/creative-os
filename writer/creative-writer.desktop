@@ -2,7 +2,9 @@
 Type=Application
 Name=Writer
 GenericName=Textverarbeitung
+GenericName[en]=Word processor
 Comment=Dokumente wie in Word schreiben – mit Menüband, Word-Dateien, PDF und Rechtschreibprüfung
+Comment[en]=Write documents like in Word – with a ribbon, Word files, PDF and more
 Exec=creative-writer %f
 Icon=creative-writer
 Terminal=false

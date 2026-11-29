@@ -56,15 +56,15 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 2
                     Text {
-                        text: "Papierkorb"
+                        text: I18n.tr("Papierkorb")
                         color: Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: 14
                         font.bold: true
                     }
                     Text {
-                        text: trash.count === 0 ? "Leer"
-                              : (trash.count === 1 ? "1 Element" : trash.count + " Elemente")
+                        text: trash.count === 0 ? I18n.tr("Leer")
+                              : (trash.count === 1 ? "1 Element" : trash.count + I18n.tr(" Elemente"))
                         color: Theme.textMuted
                         font.family: Theme.fontFamily
                         font.pixelSize: 12
@@ -77,13 +77,13 @@ Item {
             MenuRow {
                 visible: !root.confirm
                 icon: "files"
-                label: "Papierkorb öffnen"
+                label: I18n.tr("Papierkorb öffnen")
                 onActivated: { shell.closePopups(); trash.open() }
             }
             MenuRow {
                 visible: !root.confirm
                 icon: "trash"
-                label: "Papierkorb leeren"
+                label: I18n.tr("Papierkorb leeren")
                 enabled: trash.full
                 onActivated: root.confirm = true
             }
@@ -99,8 +99,8 @@ Item {
                     x: 10
                     width: parent.width - 20
                     wrapMode: Text.WordWrap
-                    text: (trash.count === 1 ? "Das Element wird" : "Alle " + trash.count + " Elemente werden")
-                          + " endgültig gelöscht. Das kann nicht rückgängig gemacht werden."
+                    text: (trash.count === 1 ? I18n.tr("Das Element wird") : I18n.tr("Alle %1 Elemente werden").arg(trash.count))
+                          + I18n.tr(" endgültig gelöscht. Das kann nicht rückgängig gemacht werden.")
                     color: Theme.text
                     font.family: Theme.fontFamily
                     font.pixelSize: 13
@@ -110,9 +110,9 @@ Item {
                     anchors.right: parent.right
                     anchors.rightMargin: 6
                     spacing: 8
-                    CButton { text: "Abbrechen"; onClicked: root.confirm = false }
+                    CButton { text: I18n.tr("Abbrechen"); onClicked: root.confirm = false }
                     CButton {
-                        text: "Endgültig löschen"
+                        text: I18n.tr("Endgültig löschen")
                         primary: true
                         onClicked: { trash.empty(); shell.closePopups() }
                     }

@@ -39,18 +39,18 @@ Item {
                     Row {
                         spacing: 10; anchors.verticalCenter: parent.verticalCenter
                         SvgIcon { name: "bluetooth"; size: 20 }
-                        Text { text: "Bluetooth"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 16; font.bold: true }
+                        Text { text: I18n.tr("Bluetooth"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 16; font.bold: true }
                     }
                     CSwitch {
                         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                        label: "Bluetooth einschalten"; checked: bluetooth.powered
+                        label: I18n.tr("Bluetooth einschalten"); checked: bluetooth.powered
                         enabled: bluetooth.available && !bluetooth.busy
                         onToggled: (v) => bluetooth.setPowered(v)
                     }
                 }
                 Text {
                     width: parent.width; wrapMode: Text.WordWrap
-                    text: bluetooth.busy ? "Bluetooth wird aktualisiert …" : (!bluetooth.available ? "Kein Bluetooth-Adapter verfügbar. Bitte Adapter und Flugmodus prüfen." : (bluetooth.powered ? "Geräte verbinden oder neue Geräte koppeln." : "Bluetooth ist ausgeschaltet."))
+                    text: bluetooth.busy ? I18n.tr("Bluetooth wird aktualisiert …") : (!bluetooth.available ? I18n.tr("Kein Bluetooth-Adapter verfügbar. Bitte Adapter und Flugmodus prüfen.") : (bluetooth.powered ? I18n.tr("Geräte verbinden oder neue Geräte koppeln.") : I18n.tr("Bluetooth ist ausgeschaltet.")))
                     color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12
                 }
                 Text {
@@ -60,8 +60,8 @@ Item {
                 }
                 Row {
                     spacing: 8
-                    CButton { text: "Suchen"; enabled: bluetooth.powered && !bluetooth.busy; onClicked: bluetooth.scan() }
-                    CButton { text: "Koppeln …"; enabled: bluetooth.powered && !bluetooth.busy; onClicked: { bluetooth.pair(); shell.closePopups() } }
+                    CButton { text: I18n.tr("Suchen"); enabled: bluetooth.powered && !bluetooth.busy; onClicked: bluetooth.scan() }
+                    CButton { text: I18n.tr("Koppeln …"); enabled: bluetooth.powered && !bluetooth.busy; onClicked: { bluetooth.pair(); shell.closePopups() } }
                 }
                 Divider { width: parent.width }
                 Repeater {
@@ -76,12 +76,12 @@ Item {
                                 spacing: 8
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: modelData.connected ? "Verbunden" : (modelData.paired ? "Gekoppelt" : "Nicht gekoppelt")
+                                    text: modelData.connected ? I18n.tr("Verbunden") : (modelData.paired ? I18n.tr("Gekoppelt") : I18n.tr("Nicht gekoppelt"))
                                     color: modelData.connected ? Theme.ok : Theme.textMuted
                                     font.family: Theme.fontFamily; font.pixelSize: 11
                                 }
                                 CButton {
-                                    text: modelData.connected ? "Trennen" : (modelData.paired ? "Verbinden" : "Koppeln …")
+                                    text: modelData.connected ? I18n.tr("Trennen") : (modelData.paired ? I18n.tr("Verbinden") : I18n.tr("Koppeln …"))
                                     enabled: bluetooth.powered && !bluetooth.busy
                                     onClicked: {
                                         if (modelData.paired) bluetooth.setConnected(modelData.address, !modelData.connected)
@@ -95,7 +95,7 @@ Item {
                 Text {
                     visible: bluetooth.powered && bluetooth.devices.length === 0 && !bluetooth.busy
                     width: parent.width; wrapMode: Text.WordWrap
-                    text: "Keine Geräte gefunden. Versetze das Gerät in den Kopplungsmodus und klicke auf Suchen."
+                    text: I18n.tr("Keine Geräte gefunden. Versetze das Gerät in den Kopplungsmodus und klicke auf Suchen.")
                     color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12
                 }
             }

@@ -60,7 +60,7 @@ Item {
                     visible: trayApps.menu.length === 0 && trayApps.menuHasItems
                     leftPadding: 10
                     bottomPadding: 8
-                    text: "Wird geladen …"
+                    text: I18n.tr("Wird geladen …")
                     color: Theme.textMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: 13
@@ -130,7 +130,7 @@ Item {
                     Text {
                         x: 34
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Beenden"
+                        text: I18n.tr("Beenden")
                         color: Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: 13
@@ -143,7 +143,7 @@ Item {
                         onClicked: { trayApps.quit(trayApps.menuKey); shell.closePopups() }
                     }
                     Accessible.role: Accessible.MenuItem
-                    Accessible.name: "Beenden"
+                    Accessible.name: I18n.tr("Beenden")
                     Accessible.onPressAction: { trayApps.quit(trayApps.menuKey); shell.closePopups() }
                 }
             }

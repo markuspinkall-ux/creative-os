@@ -623,8 +623,8 @@ Item {
         id: feedRss
         source: rssWidget
         widgetKey: "rss"
-        title: "RSS-Nachrichten"
-        hint: "Eine Feed-Adresse pro Zeile"
+        title: I18n.tr("RSS-Nachrichten")
+        hint: I18n.tr("Eine Feed-Adresse pro Zeile")
         defaultY: 230
     }
 
@@ -632,8 +632,8 @@ Item {
         id: feedWeather
         source: weatherWidget
         widgetKey: "weather"
-        title: "Wetter"
-        hint: "Ort oder Postleitzahl"
+        title: I18n.tr("Wetter")
+        hint: I18n.tr("Ort oder Postleitzahl")
         defaultY: 430
         isWeather: true
     }
@@ -713,12 +713,12 @@ Item {
                     elide: Text.ElideRight
                 }
                 CButton {
-                    text: "Einstellen"
+                    text: I18n.tr("Einstellen")
                     onClicked: widgetEditor.edit(widget.source, widget.title, widget.hint, widget.isWeather)
                 }
                 IconButton {
                     icon: "refresh"
-                    label: "Aktualisieren"
+                    label: I18n.tr("Aktualisieren")
                     iconSize: 18
                     Layout.preferredWidth: 32
                     Layout.preferredHeight: 36
@@ -750,7 +750,7 @@ Item {
                     }
                 }
             }
-            Text { visible: widget.isWeather; text: "Wetterdaten: Open-Meteo"; color: Theme.textMuted }
+            Text { visible: widget.isWeather; text: I18n.tr("Wetterdaten: Open-Meteo"); color: Theme.textMuted }
         }
     }
 
@@ -835,7 +835,7 @@ Item {
         height: 168
         body: Canvas {
             id: face
-            Accessible.name: "Analoge Uhr"
+            Accessible.name: I18n.tr("Analoge Uhr")
             Timer { interval: 1000; running: true; repeat: true; onTriggered: face.requestPaint() }
             onPaint: {
                 const ctx = getContext("2d")
@@ -887,17 +887,17 @@ Item {
             spacing: 4
             RowLayout {
                 width: parent.width
-                Text { Layout.fillWidth: true; text: "Twitch-Favoriten"; color: Theme.text; font.bold: true }
+                Text { Layout.fillWidth: true; text: I18n.tr("Twitch-Favoriten"); color: Theme.text; font.bold: true }
                 IconButton {
                     icon: "refresh"; iconSize: 16; width: 28; height: 28
-                    label: "Twitch-Status aktualisieren"
+                    label: I18n.tr("Twitch-Status aktualisieren")
                     enabled: !widgetExtras.busy
                     onClicked: widgetExtras.refresh()
                 }
             }
             Text {
                 visible: widgetExtras.twitchRows.length === 0
-                text: widgetExtras.busy ? "Status wird geprüft …" : "Kanäle in Widgets hinzufügen."
+                text: widgetExtras.busy ? I18n.tr("Status wird geprüft …") : I18n.tr("Kanäle in Widgets hinzufügen.")
                 color: Theme.textMuted
                 width: parent.width
                 elide: Text.ElideRight
@@ -928,7 +928,7 @@ Item {
                         id: badge
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        text: streamRow.live ? "● LIVE" : streamRow.modelData.status === "offline" ? "Offline" : "Unbekannt"
+                        text: streamRow.live ? "● LIVE" : streamRow.modelData.status === "offline" ? I18n.tr("Offline") : I18n.tr("Unbekannt")
                         color: streamRow.live ? Theme.ok : Theme.textMuted
                         font.pixelSize: 11
                     }
@@ -965,10 +965,10 @@ Item {
             spacing: 4
             RowLayout {
                 width: parent.width
-                Text { Layout.fillWidth: true; text: "Gibeon OS – Entwickler"; color: Theme.text; font.bold: true }
+                Text { Layout.fillWidth: true; text: I18n.tr("Gibeon OS – Entwickler"); color: Theme.text; font.bold: true }
                 IconButton {
                     icon: "refresh"; iconSize: 16; width: 28; height: 28
-                    label: "Zahlen aktualisieren"
+                    label: I18n.tr("Zahlen aktualisieren")
                     enabled: !devStats.busy
                     onClicked: devStats.refresh()
                 }
@@ -993,12 +993,12 @@ Item {
             RowLayout {
                 visible: devStats.regionsSetup
                 width: parent.width
-                Text { Layout.fillWidth: true; text: "Regionen"; color: Theme.text; font.bold: true }
-                Text { text: "Installiert · aktiv " + devStats.regionsMonth; color: Theme.textMuted; font.pixelSize: 11 }
+                Text { Layout.fillWidth: true; text: I18n.tr("Regionen"); color: Theme.text; font.bold: true }
+                Text { text: I18n.tr("Installiert · aktiv ") + devStats.regionsMonth; color: Theme.textMuted; font.pixelSize: 11 }
             }
             Text {
                 visible: devStats.regionsSetup && devStats.regions.length === 0
-                text: devStats.busy ? "Wird geladen …" : "Noch keine Meldungen"
+                text: devStats.busy ? I18n.tr("Wird geladen …") : I18n.tr("Noch keine Meldungen")
                 color: Theme.textMuted
                 font.pixelSize: 12
             }
@@ -1027,12 +1027,12 @@ Item {
                 width: parent.width
                 Text {
                     Layout.fillWidth: true
-                    text: "Fehlermeldungen (" + devStats.reports.length + " offen)"
+                    text: I18n.tr("Fehlermeldungen (") + devStats.reports.length + I18n.tr(" offen)")
                     color: Theme.text
                     font.bold: true
                 }
                 Text {
-                    text: "Alle ansehen"
+                    text: I18n.tr("Alle ansehen")
                     color: Theme.accent
                     font.pixelSize: 12
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: devStats.openReports() }
@@ -1040,7 +1040,7 @@ Item {
             }
             Text {
                 visible: devStats.reports.length === 0
-                text: devStats.busy ? "Wird geladen …" : "Keine offenen Meldungen"
+                text: devStats.busy ? I18n.tr("Wird geladen …") : I18n.tr("Keine offenen Meldungen")
                 color: Theme.textMuted
                 font.pixelSize: 12
             }
@@ -1102,7 +1102,7 @@ Item {
         body: RowLayout {
             spacing: 14
             Accessible.role: Accessible.StaticText
-            Accessible.name: "Akku " + akku.percent + " Prozent, " + akku.statusText
+            Accessible.name: I18n.tr("Akku ") + akku.percent + I18n.tr(" Prozent, ") + akku.statusText
             readonly property color levelColor: akku.low ? Theme.flame
                                                 : (akku.charging || akku.full ? "#6fdcc0" : Theme.accent)
             Canvas {
@@ -1147,7 +1147,7 @@ Item {
                     spacing: 6
                     BatteryGlyph { level: akku.percent; charging: akku.charging; low: akku.low; Layout.preferredWidth: 26; Layout.preferredHeight: 13 }
                     Text {
-                        text: "Akku"
+                        text: I18n.tr("Akku")
                         color: Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: 15
@@ -1197,10 +1197,10 @@ Item {
             }
             RowLayout {
                 Layout.fillWidth: true
-                Text { Layout.fillWidth: true; text: "Notizen"; color: Theme.text; font.bold: true }
+                Text { Layout.fillWidth: true; text: I18n.tr("Notizen"); color: Theme.text; font.bold: true }
                 Text {
                     text: notesBody.error ? notesBody.error
-                        : saveTimer.running ? "Speichert …" : "Gespeichert"
+                        : saveTimer.running ? I18n.tr("Speichert …") : I18n.tr("Gespeichert")
                     color: notesBody.error ? Theme.flame : Theme.textMuted
                     font.pixelSize: 11
                     elide: Text.ElideLeft
@@ -1217,7 +1217,7 @@ Item {
                     id: notesArea
                     objectName: "notesArea"
                     text: widgetExtras.notesText
-                    placeholderText: "Hier tippen – alles wird automatisch gespeichert."
+                    placeholderText: I18n.tr("Hier tippen – alles wird automatisch gespeichert.")
                     placeholderTextColor: Theme.textMuted
                     color: Theme.text
                     selectionColor: Theme.accent
@@ -1225,7 +1225,7 @@ Item {
                     persistentSelection: true
                     wrapMode: TextEdit.Wrap
                     font.pixelSize: 14
-                    Accessible.name: "Notizen"
+                    Accessible.name: I18n.tr("Notizen")
                     background: Rectangle {
                         color: Theme.ground
                         radius: 12
@@ -1284,7 +1284,7 @@ Item {
 
         function edit(model, heading, hint, weather) {
             source = model
-            title = heading + " einstellen"
+            title = heading + I18n.tr(" einstellen")
             isWeather = weather
             field.placeholderText = hint
             field.text = model.value
@@ -1352,10 +1352,10 @@ Item {
 
             RowLayout {
                 Layout.fillWidth: true
-                CButton { text: "Einfügen"; enabled: field.canPaste; onClicked: { field.paste(); field.forceActiveFocus() } }
+                CButton { text: I18n.tr("Einfügen"); enabled: field.canPaste; onClicked: { field.paste(); field.forceActiveFocus() } }
                 Item { Layout.fillWidth: true }
-                CButton { text: "Abbrechen"; onClicked: widgetEditor.close() }
-                CButton { text: "Speichern"; primary: true; onClicked: widgetEditor.save() }
+                CButton { text: I18n.tr("Abbrechen"); onClicked: widgetEditor.close() }
+                CButton { text: I18n.tr("Speichern"); primary: true; onClicked: widgetEditor.save() }
             }
         }
     }
@@ -1711,7 +1711,7 @@ Item {
                 Keys.onEnterPressed: root.commitRename(model.path, text)
                 Keys.onEscapePressed: root.cancelRename()
                 onActiveFocusChanged: if (!activeFocus && editing) root.commitRename(model.path, text)
-                Accessible.name: "Neuer Name"
+                Accessible.name: I18n.tr("Neuer Name")
             }
             Rectangle {
                 visible: renameField.editing && root.renameError !== ""
@@ -1856,7 +1856,7 @@ Item {
             SvgIcon { anchors.verticalCenter: parent.verticalCenter; name: "plus"; size: 16 }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Ablage – Apps, Ordner und Dateien hierher ziehen"
+                text: I18n.tr("Ablage – Apps, Ordner und Dateien hierher ziehen")
                 color: Theme.text
                 font.family: Theme.fontFamily
                 font.pixelSize: 13
@@ -1929,7 +1929,7 @@ Item {
                             onClicked: shelf.remove(slot.modelData.key)
                         }
                         Accessible.role: Accessible.Button
-                        Accessible.name: "Von der Ablage entfernen"
+                        Accessible.name: I18n.tr("Von der Ablage entfernen")
                     }
                     // Name unter der Ablage beim Darüberfahren
                     Rectangle {
@@ -2056,14 +2056,14 @@ Item {
         property string key: ""
         property bool isApp: false
         entries: isApp ? [
-            { label: "Öffnen", icon: "open", act: "open" },
+            { label: I18n.tr("Öffnen"), icon: "open", act: "open" },
             { sep: true },
-            { label: "Von der Ablage entfernen", icon: "trash", act: "remove" }
+            { label: I18n.tr("Von der Ablage entfernen"), icon: "trash", act: "remove" }
         ] : [
-            { label: "Öffnen", icon: "open", act: "open" },
-            { label: "In Dateien zeigen", icon: "files", act: "files" },
+            { label: I18n.tr("Öffnen"), icon: "open", act: "open" },
+            { label: I18n.tr("In Dateien zeigen"), icon: "files", act: "files" },
             { sep: true },
-            { label: "Von der Ablage entfernen", icon: "trash", act: "remove" }
+            { label: I18n.tr("Von der Ablage entfernen"), icon: "trash", act: "remove" }
         ]
         onTriggered: (act) => {
             if (act === "open") shelf.open(key)
@@ -2074,8 +2074,8 @@ Item {
     DesktopMenu {
         id: shelfBgMenu
         entries: [
-            { label: "Ablage oben mittig anordnen", icon: "restore", act: "center" },
-            { label: "Ablage ausblenden", icon: "close", act: "hide" }
+            { label: I18n.tr("Ablage oben mittig anordnen"), icon: "restore", act: "center" },
+            { label: I18n.tr("Ablage ausblenden"), icon: "close", act: "hide" }
         ]
         onTriggered: (act) => {
             if (act === "center") {
@@ -2087,15 +2087,15 @@ Item {
     DesktopMenu {
         id: itemMenu
         entries: [
-            { label: "Öffnen", icon: "open", act: "open" }
-        ].concat(desktop.selectedFilePaths().length > 0 ? [{ label: "Öffnen mit …", icon: "open", act: "openwith" }] : []).concat([
-            { label: "In Dateien zeigen", icon: "files", act: "files" },
-            { label: "Zur Ablage hinzufügen", icon: "plus", act: "shelf" },
+            { label: I18n.tr("Öffnen"), icon: "open", act: "open" }
+        ].concat(desktop.selectedFilePaths().length > 0 ? [{ label: I18n.tr("Öffnen mit …"), icon: "open", act: "openwith" }] : []).concat([
+            { label: I18n.tr("In Dateien zeigen"), icon: "files", act: "files" },
+            { label: I18n.tr("Zur Ablage hinzufügen"), icon: "plus", act: "shelf" },
             { sep: true },
-            { label: "Kopieren", icon: "files", act: "copy" }
-        ].concat(desktop.selectedCount === 1 ? [{ label: "Umbenennen  ·  F2", icon: "rename", act: "rename" }] : []).concat([
-            { label: "Löschen (in den Papierkorb)  ·  Entf", icon: "trash", act: "trash" }
-        ]).concat(desktop.canPaste ? [{ label: "Einfügen", icon: "plus", act: "paste" }] : []))
+            { label: I18n.tr("Kopieren"), icon: "files", act: "copy" }
+        ].concat(desktop.selectedCount === 1 ? [{ label: I18n.tr("Umbenennen  ·  F2"), icon: "rename", act: "rename" }] : []).concat([
+            { label: I18n.tr("Löschen (in den Papierkorb)  ·  Entf"), icon: "trash", act: "trash" }
+        ]).concat(desktop.canPaste ? [{ label: I18n.tr("Einfügen"), icon: "plus", act: "paste" }] : []))
         onTriggered: (act) => {
             if (act === "shelf") desktop.selectedPaths().forEach(p => shelf.addPath(p))
             else if (act === "open") desktop.openSelected()
@@ -2109,14 +2109,14 @@ Item {
     }
     DesktopMenu {
         id: bgMenu
-        entries: (desktop.canPaste ? [{ label: "Einfügen", icon: "plus", act: "paste" }] : []).concat([
-            { label: "Neuer Ordner", icon: "folder-plus", act: "new" },
-            { label: "Schreibtisch in Dateien öffnen", icon: "files", act: "folder" },
+        entries: (desktop.canPaste ? [{ label: I18n.tr("Einfügen"), icon: "plus", act: "paste" }] : []).concat([
+            { label: I18n.tr("Neuer Ordner"), icon: "folder-plus", act: "new" },
+            { label: I18n.tr("Schreibtisch in Dateien öffnen"), icon: "files", act: "folder" },
             { sep: true },
-            { label: "Taskmanager", icon: "taskmanager", act: "taskmanager" },
+            { label: I18n.tr("Taskmanager"), icon: "taskmanager", act: "taskmanager" },
             { sep: true },
-            { label: "Widgets öffnen", icon: "settings", act: "widgets" },
-            { label: "Einstellungen", icon: "settings", act: "settings" }
+            { label: I18n.tr("Widgets öffnen"), icon: "settings", act: "widgets" },
+            { label: I18n.tr("Einstellungen"), icon: "settings", act: "settings" }
         ])
         onTriggered: (act) => {
             if (act === "paste") desktop.paste()

@@ -123,7 +123,7 @@ Item {
             screenName: root.screenName
         }
         Accessible.role: Accessible.Button
-        Accessible.name: "Schnellzugriff: WLAN, Lautstärke, Bluetooth, Helligkeit"
+        Accessible.name: I18n.tr("Schnellzugriff: WLAN, Lautstärke, Bluetooth, Helligkeit")
         Accessible.onPressAction: shell.toggleQuickPanel(root.screenName)
     }
 

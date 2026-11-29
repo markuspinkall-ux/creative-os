@@ -2,7 +2,9 @@
 Type=Application
 Name=Cut
 GenericName=Videoschnitt
+GenericName[en]=Video editing
 Comment=Videos schneiden – mit Übergängen, Looks, Titeln und Musik
+Comment[en]=Edit videos – with transitions, looks, titles and music
 Exec=creative-cut
 Icon=creative-cut
 Terminal=false

@@ -2,7 +2,9 @@
 Type=Application
 Name=Iso
 GenericName=Installations-ISO erstellen
+GenericName[en]=Create installation ISO
 Comment=Aus diesem System oder einer heruntergeladenen ISO eine Gibeon-OS-Installations-ISO machen
+Comment[en]=Create a Gibeon OS installation ISO from this system or a downloaded ISO
 Keywords=ISO;Abbild;Installation;Installer;Image;USB;Backup;
 Exec=creative-iso
 Icon=creative-iso

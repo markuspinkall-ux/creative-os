@@ -19,13 +19,24 @@ DISK_RE = re.compile(r"^/dev/(sd[a-z]+|nvme\d+n\d+|vd[a-z]+|mmcblk\d+|xvd[a-z]+)
 RESERVED_USERS = {"root", "bin", "daemon", "adm", "lp", "sync", "shutdown", "halt", "mail",
                   "operator", "games", "ftp", "nobody", "liveuser", "sddm", "wheel"}
 
+def N_(text):
+    """Markiert Texte für die Übersetzung (tools/i18n.py); übersetzt wird bei der Anzeige."""
+    return text
+
+
 KEYBOARDS = {  # Anzeige → (vconsole, X11-Layout)
     "Deutsch": ("de-nodeadkeys", "de(nodeadkeys)"),
     "Deutsch (Schweiz)": ("ch-de_nodeadkeys", "ch(de_nodeadkeys)"),
     "Österreich": ("de-nodeadkeys", "at(nodeadkeys)"),
     "Englisch (USA)": ("us", "us"),
     "Englisch (UK)": ("gb", "gb"),
+    "Französisch": ("fr-latin9", "fr(latin9)"),
+    "Spanisch": ("es", "es"),
+    "Italienisch": ("it", "it"),
 }
+# Sprache des neuen Systems (Installer-Auswahl) → Gebietsschema
+LOCALES = {"de": "de_DE.UTF-8", "en": "en_GB.UTF-8"}
+TIMEZONE_RE = re.compile(r"^[A-Za-z]+(/[A-Za-z_+-]+){0,2}$")
 
 FS_NAMES = {"ntfs": "Windows", "BitLocker": "Windows (BitLocker)", "vfat": "FAT", "exfat": "exFAT",
             "ext4": "Linux", "btrfs": "Linux", "xfs": "Linux", "crypto_LUKS": "verschlüsselt",
@@ -142,34 +153,38 @@ def validate(cfg, disks=None):
     """Gibt eine verständliche Fehlermeldung zurück oder "" wenn alles passt."""
     disk = cfg.get("disk", "")
     if not DISK_RE.match(disk or ""):
-        return "Bitte eine Festplatte auswählen."
+        return N_("Bitte eine Festplatte auswählen.")
     if disks is not None:
         match = next((d for d in disks if d["path"] == disk), None)
         if match is None:
-            return "Die gewählte Festplatte ist nicht mehr vorhanden."
+            return N_("Die gewählte Festplatte ist nicht mehr vorhanden.")
         if not match["eligible"]:
             return match["reason"]
     if not (cfg.get("fullName") or "").strip():
-        return "Bitte deinen Namen eintragen."
+        return N_("Bitte deinen Namen eintragen.")
     if any(c in cfg["fullName"] for c in ':\n"\\'):
-        return "Der Name darf keine Doppelpunkte, Anführungszeichen oder Zeilenumbrüche enthalten."
+        return N_("Der Name darf keine Doppelpunkte, Anführungszeichen oder Zeilenumbrüche enthalten.")
     user = cfg.get("userName", "")
     if not USERNAME_RE.match(user or ""):
-        return "Der Benutzername darf nur Kleinbuchstaben, Ziffern, - und _ enthalten und muss mit einem Buchstaben beginnen."
+        return N_("Der Benutzername darf nur Kleinbuchstaben, Ziffern, - und _ enthalten und muss mit einem Buchstaben beginnen.")
     if user in RESERVED_USERS:
         return f"Der Benutzername „{user}“ ist reserviert."
     pw = cfg.get("password", "")
     if len(pw) < 6:
-        return "Das Passwort muss mindestens 6 Zeichen haben."
+        return N_("Das Passwort muss mindestens 6 Zeichen haben.")
     if pw != cfg.get("password2", pw):
-        return "Die Passwörter stimmen nicht überein."
+        return N_("Die Passwörter stimmen nicht überein.")
     host = cfg.get("hostName", "creative-os")
     if not HOSTNAME_RE.match(host or ""):
-        return "Der Computername darf nur Buchstaben, Ziffern und - enthalten."
+        return N_("Der Computername darf nur Buchstaben, Ziffern und - enthalten.")
     if cfg.get("keyboard", "Deutsch") not in KEYBOARDS:
-        return "Unbekannte Tastaturbelegung."
+        return N_("Unbekannte Tastaturbelegung.")
+    if cfg.get("lang", "de") not in LOCALES:
+        return N_("Unbekannte Sprache.")
+    if not TIMEZONE_RE.match(cfg.get("timezone", "Europe/Berlin") or ""):
+        return N_("Unbekannte Zeitzone.")
     if cfg.get("variant", "amd") not in ("amd", "nvidia"):
-        return "Unbekannte Variante."
+        return N_("Unbekannte Variante.")
     return ""
 
 
@@ -182,7 +197,7 @@ def kickstart(cfg, password_hash, source_ref=None):
     vc, xl = KEYBOARDS[cfg.get("keyboard", "Deutsch")]
     gecos = cfg["fullName"].strip()
     return f"""# Gibeon OS – automatisch erzeugt von der Gibeon-Installation
-lang de_DE.UTF-8
+lang {LOCALES[cfg.get("lang", "de")]}
 keyboard --vckeymap={vc} --xlayouts='{xl}'
 timezone {cfg.get("timezone", "Europe/Berlin")} --utc
 network --bootproto=dhcp --activate --hostname={cfg.get("hostName", "creative-os")}
@@ -234,40 +249,40 @@ fi
 
 # Fortschritt aus den Zeilen von „anaconda --cmdline“ ablesen: (Schlüsselwort, Prozent, Text)
 STAGES = [
-    ("Starting installer", 2, "Installation wird vorbereitet"),
-    ("Checking storage", 4, "Festplatte wird geprüft"),
-    ("Configuring storage", 6, "Festplatte wird eingerichtet"),
-    ("Creating disklabel", 7, "Festplatte wird eingerichtet"),
-    ("Creating btrfs", 9, "Dateisystem wird angelegt"),
-    ("Creating efi", 9, "Startpartition wird angelegt"),
-    ("Running pre-installation", 11, "Installation wird vorbereitet"),
-    ("Starting package installation", 12, "Gibeon OS wird kopiert"),
-    ("Deployment starting", 14, "Gibeon OS wird kopiert"),
-    ("Pulling", 20, "Gibeon OS wird kopiert"),
-    ("Importing", 40, "Gibeon OS wird kopiert"),
-    ("Writing objects", 60, "Gibeon OS wird kopiert"),
-    ("Deployment complete", 75, "Gibeon OS ist kopiert"),
-    ("Configuring installed system", 78, "System wird eingerichtet"),
-    ("Creating users", 82, "Dein Benutzerkonto wird angelegt"),
-    ("Installing boot loader", 86, "Startmenü wird eingerichtet"),
-    ("Performing post-installation", 90, "Letzte Schritte"),
-    ("Running post-installation", 92, "Letzte Schritte"),
-    ("Storing configuration", 96, "Einstellungen werden gespeichert"),
-    ("Installation complete", 100, "Fertig"),
+    ("Starting installer", 2, N_("Installation wird vorbereitet")),
+    ("Checking storage", 4, N_("Festplatte wird geprüft")),
+    ("Configuring storage", 6, N_("Festplatte wird eingerichtet")),
+    ("Creating disklabel", 7, N_("Festplatte wird eingerichtet")),
+    ("Creating btrfs", 9, N_("Dateisystem wird angelegt")),
+    ("Creating efi", 9, N_("Startpartition wird angelegt")),
+    ("Running pre-installation", 11, N_("Installation wird vorbereitet")),
+    ("Starting package installation", 12, N_("Gibeon OS wird kopiert")),
+    ("Deployment starting", 14, N_("Gibeon OS wird kopiert")),
+    ("Pulling", 20, N_("Gibeon OS wird kopiert")),
+    ("Importing", 40, N_("Gibeon OS wird kopiert")),
+    ("Writing objects", 60, N_("Gibeon OS wird kopiert")),
+    ("Deployment complete", 75, N_("Gibeon OS ist kopiert")),
+    ("Configuring installed system", 78, N_("System wird eingerichtet")),
+    ("Creating users", 82, N_("Dein Benutzerkonto wird angelegt")),
+    ("Installing boot loader", 86, N_("Startmenü wird eingerichtet")),
+    ("Performing post-installation", 90, N_("Letzte Schritte")),
+    ("Running post-installation", 92, N_("Letzte Schritte")),
+    ("Storing configuration", 96, N_("Einstellungen werden gespeichert")),
+    ("Installation complete", 100, N_("Fertig")),
     # Anaconda spricht Deutsch, sobald der Kickstart „lang de_DE“ setzt
-    ("Speicher konfigurieren", 6, "Festplatte wird eingerichtet"),
-    ("Vor-Installations-Aufgaben", 11, "Installation wird vorbereitet"),
-    ("Installieren der Software", 12, "Gibeon OS wird kopiert"),
-    ("Deployment startet", 14, "Gibeon OS wird kopiert"),
-    ("Deployment abgeschlossen", 75, "Gibeon OS ist kopiert"),
-    ("Bootloader installieren", 78, "Startmenü wird eingerichtet"),
-    ("Post-Installationsaufgaben", 80, "System wird eingerichtet"),
-    ("Installiertes System konfigurieren", 82, "System wird eingerichtet"),
-    ("Erstelle Benutzer", 84, "Dein Benutzerkonto wird angelegt"),
-    ("erzeuge initramfs", 88, "Startdateien werden erzeugt"),
-    ("Speichere Kickstart", 92, "Einstellungen werden gespeichert"),
-    ("Post-Installationsskripte", 94, "Letzte Schritte"),
-    ("Fertig!", 100, "Fertig"),
+    ("Speicher konfigurieren", 6, N_("Festplatte wird eingerichtet")),
+    ("Vor-Installations-Aufgaben", 11, N_("Installation wird vorbereitet")),
+    ("Installieren der Software", 12, N_("Gibeon OS wird kopiert")),
+    ("Deployment startet", 14, N_("Gibeon OS wird kopiert")),
+    ("Deployment abgeschlossen", 75, N_("Gibeon OS ist kopiert")),
+    ("Bootloader installieren", 78, N_("Startmenü wird eingerichtet")),
+    ("Post-Installationsaufgaben", 80, N_("System wird eingerichtet")),
+    ("Installiertes System konfigurieren", 82, N_("System wird eingerichtet")),
+    ("Erstelle Benutzer", 84, N_("Dein Benutzerkonto wird angelegt")),
+    ("erzeuge initramfs", 88, N_("Startdateien werden erzeugt")),
+    ("Speichere Kickstart", 92, N_("Einstellungen werden gespeichert")),
+    ("Post-Installationsskripte", 94, N_("Letzte Schritte")),
+    ("Fertig!", 100, N_("Fertig")),
 ]
 
 

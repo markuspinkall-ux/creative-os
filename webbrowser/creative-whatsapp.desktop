@@ -2,7 +2,9 @@
 Type=Application
 Name=WhatsApp
 GenericName=Messenger
+GenericName[en]=Messenger
 Comment=Nachrichten schreiben – mit Benachrichtigungen, Zähler an der Taskleiste und Nicht stören
+Comment[en]=Write messages – with notifications and a counter on the taskbar
 Keywords=WhatsApp;Chat;Messenger;Nachrichten;
 Exec=creative-whatsapp
 Icon=creative-whatsapp

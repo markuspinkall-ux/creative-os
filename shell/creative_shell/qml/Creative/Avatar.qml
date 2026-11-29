@@ -40,5 +40,5 @@ Rectangle {
     }
 
     Accessible.role: Accessible.Graphic
-    Accessible.name: picture.status === Image.Ready ? "Profilbild" : "Kürzel " + initials
+    Accessible.name: picture.status === Image.Ready ? I18n.tr("Profilbild") : I18n.tr("Kürzel ") + initials
 }

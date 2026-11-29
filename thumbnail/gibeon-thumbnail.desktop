@@ -2,7 +2,9 @@
 Type=Application
 Name=Thumbnail Studio
 GenericName=YouTube-Thumbnails gestalten
+GenericName[en]=Design YouTube thumbnails
 Comment=YouTube-Thumbnails Schritt für Schritt gestalten – mit eigenen Vorlagen
+Comment[en]=Design YouTube thumbnails step by step – with your own templates
 Exec=gibeon-thumbnail
 Icon=gibeon-thumbnail
 Terminal=false

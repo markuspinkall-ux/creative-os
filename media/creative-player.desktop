@@ -2,7 +2,9 @@
 Type=Application
 Name=Player
 GenericName=Musik, Videos und Fernsehen
+GenericName[en]=Music, videos and TV
 Comment=Musik und Videos abspielen, Fernsehen über IPTV
+Comment[en]=Play music and videos, watch TV via IPTV
 Keywords=Musik;Video;Film;MP3;Fernsehen;TV;IPTV;Player;
 Exec=creative-player %F
 Icon=creative-player

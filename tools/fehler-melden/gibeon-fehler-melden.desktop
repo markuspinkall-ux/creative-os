@@ -1,7 +1,9 @@
 [Desktop Entry]
 Type=Application
 Name=Fehler melden
+Name[en]=Report a Problem
 Comment=Einen Fehler in Gibeon OS melden – die Meldung geht direkt an den Entwickler
+Comment[en]=Report a bug in Gibeon OS – the report goes straight to the developer
 Exec=gibeon-fehler-melden
 Icon=gibeon-fehler-melden
 Categories=System;Utility;

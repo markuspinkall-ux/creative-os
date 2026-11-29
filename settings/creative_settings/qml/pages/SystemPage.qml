@@ -96,6 +96,21 @@ SettingsPage {
     }
 
     Card {
+        title: I18n.tr("Sprache")
+        subtitle: I18n.tr("Sprache von Gibeon OS für dein Konto. Sie wechselt nach dem nächsten Abmelden und Anmelden.")
+        SettingRow {
+            label: "Deutsch / English"
+            hint: I18n.tr("Noch nicht übersetzte Programme bleiben vorerst auf Deutsch.")
+            last: true
+            Row {
+                spacing: 6
+                CButton { text: "Deutsch"; primary: system.language === "de"; onClicked: system.setLanguage("de") }
+                CButton { text: "English"; primary: system.language === "en"; onClicked: system.setLanguage("en") }
+            }
+        }
+    }
+
+    Card {
         title: "Gerätename"
         SettingRow {
             label: system.hostName

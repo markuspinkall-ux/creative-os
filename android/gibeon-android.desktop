@@ -1,8 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=Android-Apps
+Name[en]=Android Apps
 GenericName=Android-Apps auf dem PC
+GenericName[en]=Android apps on your PC
 Comment=Android-Apps und den Google Play Store auf Gibeon OS nutzen (mit Waydroid)
+Comment[en]=Use Android apps and the Google Play Store on Gibeon OS (with Waydroid)
 Keywords=Android;Apps;Play Store;Google Play;APK;Waydroid;Handy;Smartphone;
 Exec=gibeon-android
 Icon=gibeon-android

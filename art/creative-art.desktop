@@ -2,7 +2,9 @@
 Type=Application
 Name=Art
 GenericName=Bildbearbeitung
+GenericName[en]=Image editing
 Comment=Bilder zeichnen, retuschieren und mit Transparenz exportieren
+Comment[en]=Draw and retouch pictures and export them with transparency
 Exec=creative-art %f
 Icon=creative-art
 Terminal=false

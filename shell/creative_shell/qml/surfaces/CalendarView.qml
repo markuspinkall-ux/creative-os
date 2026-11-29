@@ -11,9 +11,9 @@ Item {
     property int month: today.getMonth()          // 0 = Januar
     property var picked: null                     // gewählter Tag (Date)
 
-    readonly property var monthNames: ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
-                                       "August", "September", "Oktober", "November", "Dezember"]
-    readonly property var dayNames: ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"]
+    readonly property var monthNames: [I18n.tr("Januar"), I18n.tr("Februar"), I18n.tr("März"), I18n.tr("April"), "Mai", I18n.tr("Juni"), I18n.tr("Juli"),
+                                       I18n.tr("August"), I18n.tr("September"), I18n.tr("Oktober"), I18n.tr("November"), I18n.tr("Dezember")]
+    readonly property var dayNames: [I18n.tr("Sonntag"), I18n.tr("Montag"), I18n.tr("Dienstag"), I18n.tr("Mittwoch"), I18n.tr("Donnerstag"), I18n.tr("Freitag"), I18n.tr("Samstag")]
 
     function reset() {
         today = new Date()
@@ -42,9 +42,9 @@ Item {
         const easter = new Date(y, em, ed)
         const rel = (n) => { const x = new Date(easter); x.setDate(x.getDate() + n); return x }
         const list = [
-            [new Date(y, 0, 1), "Neujahr"], [rel(-2), "Karfreitag"], [rel(1), "Ostermontag"],
-            [new Date(y, 4, 1), "Tag der Arbeit"], [rel(39), "Christi Himmelfahrt"], [rel(50), "Pfingstmontag"],
-            [new Date(y, 9, 3), "Tag der Deutschen Einheit"], [new Date(y, 11, 25), "1. Weihnachtstag"],
+            [new Date(y, 0, 1), I18n.tr("Neujahr")], [rel(-2), I18n.tr("Karfreitag")], [rel(1), I18n.tr("Ostermontag")],
+            [new Date(y, 4, 1), I18n.tr("Tag der Arbeit")], [rel(39), I18n.tr("Christi Himmelfahrt")], [rel(50), I18n.tr("Pfingstmontag")],
+            [new Date(y, 9, 3), I18n.tr("Tag der Deutschen Einheit")], [new Date(y, 11, 25), "1. Weihnachtstag"],
             [new Date(y, 11, 26), "2. Weihnachtstag"]
         ]
         const map = {}
@@ -83,7 +83,7 @@ Item {
             Text {
                 readonly property string h: cal.holidays(cal.today.getFullYear())[cal.key(cal.today)] || ""
                 visible: h.length > 0
-                text: "Heute: " + h
+                text: I18n.tr("Heute: ") + h
                 color: Theme.flame
                 font.family: Theme.fontFamily
                 font.pixelSize: 12
@@ -112,11 +112,11 @@ Item {
                     height: 28
                     radius: 8
                     color: tm.containsMouse ? Theme.hover : Theme.tint(0.06)
-                    Text { id: todayText; anchors.centerIn: parent; text: "Heute"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true }
+                    Text { id: todayText; anchors.centerIn: parent; text: I18n.tr("Heute"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true }
                     MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: cal.reset() }
                 }
-                IconButton { width: 28; height: 28; icon: "back"; iconSize: 14; label: "Voriger Monat"; onClicked: cal.step(-1) }
-                IconButton { width: 28; height: 28; icon: "forward"; iconSize: 14; label: "Nächster Monat"; onClicked: cal.step(1) }
+                IconButton { width: 28; height: 28; icon: "back"; iconSize: 14; label: I18n.tr("Voriger Monat"); onClicked: cal.step(-1) }
+                IconButton { width: 28; height: 28; icon: "forward"; iconSize: 14; label: I18n.tr("Nächster Monat"); onClicked: cal.step(1) }
             }
         }
 

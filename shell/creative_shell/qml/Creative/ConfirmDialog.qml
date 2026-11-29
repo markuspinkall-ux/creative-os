@@ -11,8 +11,8 @@ Popup {
 
     property string title: ""
     property string text: ""
-    property string confirmText: "OK"
-    property string cancelText: "Abbrechen"
+    property string confirmText: I18n.tr("OK")
+    property string cancelText: I18n.tr("Abbrechen")
     property bool danger: false
     signal confirmed()
 

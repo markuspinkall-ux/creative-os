@@ -2,7 +2,9 @@
 Type=Application
 Name=Claude
 GenericName=KI-Assistent
+GenericName[en]=AI assistant
 Comment=Claude und lokale Systemdiagnose
+Comment[en]=Claude and local system diagnostics
 Keywords=KI;AI;Assistent;Chat;
 Exec=creative-claude
 Icon=creative-claude

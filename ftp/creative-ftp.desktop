@@ -2,7 +2,9 @@
 Type=Application
 Name=FTP
 GenericName=Dateiübertragung
+GenericName[en]=File transfer
 Comment=Dateien über SFTP, FTPS und FTP übertragen – wie FileZilla
+Comment[en]=Transfer files via SFTP, FTPS and FTP – like FileZilla
 Exec=creative-ftp
 Icon=creative-ftp
 Terminal=false

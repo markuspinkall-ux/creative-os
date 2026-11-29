@@ -209,7 +209,7 @@ Item {
                 onClicked: nowplaying.raiseSource()
             }
             Accessible.role: Accessible.Button
-            Accessible.name: "Gerade läuft: " + nowplaying.artist + " – " + nowplaying.title
+            Accessible.name: I18n.tr("Gerade läuft: ") + nowplaying.artist + " – " + nowplaying.title
         }
 
         // Ganz rechts: Uhrzeit, Datum und Akku im Glasfeld – Klick öffnet den Kalender
@@ -273,7 +273,7 @@ Item {
                         low: akku.low
                     }
                     Accessible.role: Accessible.StaticText
-                    Accessible.name: "Akku " + akku.percent + " Prozent, " + akku.statusText
+                    Accessible.name: I18n.tr("Akku ") + akku.percent + I18n.tr(" Prozent, ") + akku.statusText
                 }
             }
             Timer {
@@ -285,11 +285,11 @@ Item {
                     const now = new Date()
                     clock.text = Qt.formatTime(now, "HH:mm")
                     // z. B. „Sa., 21. Nov.“
-                    date.text = now.toLocaleDateString(Qt.locale("de_DE"), "ddd, d. MMM")
+                    date.text = now.toLocaleDateString(I18n.locale, "ddd, d. MMM")
                 }
             }
             Accessible.role: Accessible.Button
-            Accessible.name: "Kalender – " + clock.text + ", " + date.text
+            Accessible.name: I18n.tr("Kalender – ") + clock.text + ", " + date.text
             Accessible.onPressAction: shell.toggleCalendar(root.screenName)
         }
 
@@ -322,7 +322,7 @@ Item {
                 screenName: root.screenName
             }
             Accessible.role: Accessible.Button
-            Accessible.name: "Schnellzugriff: WLAN, Lautstärke, Bluetooth, Helligkeit"
+            Accessible.name: I18n.tr("Schnellzugriff: WLAN, Lautstärke, Bluetooth, Helligkeit")
             Accessible.onPressAction: shell.toggleQuickPanel(root.screenName)
         }
 
@@ -358,7 +358,7 @@ Item {
                 }
             }
             Accessible.role: Accessible.Button
-            Accessible.name: trash.full ? "Papierkorb (" + trash.count + " Elemente)" : "Papierkorb (leer)"
+            Accessible.name: trash.full ? I18n.tr("Papierkorb (") + trash.count + I18n.tr(" Elemente)") : I18n.tr("Papierkorb (leer)")
             Accessible.onPressAction: trash.open()
         }
         Rectangle {

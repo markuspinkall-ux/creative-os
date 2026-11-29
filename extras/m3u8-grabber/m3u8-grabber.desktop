@@ -2,7 +2,9 @@
 Type=Application
 Name=M3U8 Grabber
 GenericName=TV-Streams finden
+GenericName[en]=Find TV streams
 Comment=TV-Streams in Senderlisten und auf Webseiten finden, nach Sprache ordnen, Links kopieren, M3U speichern
+Comment[en]=Find TV streams in channel lists and on websites, sort by language
 Exec=m3u8-grabber
 Icon=m3u8-grabber
 Terminal=false

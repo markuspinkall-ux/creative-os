@@ -1,8 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=Gibeon-Forum
+Name[en]=Gibeon Forum
 GenericName=Community und Hilfe
+GenericName[en]=Community and help
 Comment=Fragen stellen, Ideen teilen, Fehler melden – das Forum zu Gibeon OS
+Comment[en]=Ask questions, share ideas, report bugs – the Gibeon OS forum
 Keywords=Forum;Community;Hilfe;Support;Fragen;Gibeon;
 Exec=creative-webapp https://markuspinkall-ux.github.io/creative-os/forum/ forum
 Icon=gibeon-forum

@@ -16,8 +16,8 @@ Popup {
     id: picker
 
     property string mode: "open"
-    property string title: mode === "save" ? "Speichern unter" : mode === "folder" ? "Ordner wählen" : "Datei öffnen"
-    property string acceptText: mode === "save" ? "Speichern" : mode === "folder" ? "Diesen Ordner nehmen" : "Öffnen"
+    property string title: mode === "save" ? I18n.tr("Speichern unter") : mode === "folder" ? I18n.tr("Ordner wählen") : I18n.tr("Datei öffnen")
+    property string acceptText: mode === "save" ? I18n.tr("Speichern") : mode === "folder" ? I18n.tr("Diesen Ordner nehmen") : I18n.tr("Öffnen")
     property var nameFilters: []
     property url startFolder: ""
     property string fileName: ""                 // Vorschlag beim Speichern
@@ -28,13 +28,13 @@ Popup {
 
     readonly property url home: StandardPaths.writableLocation(StandardPaths.HomeLocation)
     readonly property var places: [
-        { name: "Persönlicher Ordner", icon: "home", url: home },
-        { name: "Bilder", icon: "pictures", url: StandardPaths.writableLocation(StandardPaths.PicturesLocation) },
-        { name: "Dokumente", icon: "files", url: StandardPaths.writableLocation(StandardPaths.DocumentsLocation) },
-        { name: "Downloads", icon: "download", url: StandardPaths.writableLocation(StandardPaths.DownloadLocation) },
-        { name: "Musik", icon: "music", url: StandardPaths.writableLocation(StandardPaths.MusicLocation) },
-        { name: "Videos", icon: "video", url: StandardPaths.writableLocation(StandardPaths.MoviesLocation) },
-        { name: "Schreibtisch", icon: "pc", url: StandardPaths.writableLocation(StandardPaths.DesktopLocation) }
+        { name: I18n.tr("Persönlicher Ordner"), icon: "home", url: home },
+        { name: I18n.tr("Bilder"), icon: "pictures", url: StandardPaths.writableLocation(StandardPaths.PicturesLocation) },
+        { name: I18n.tr("Dokumente"), icon: "files", url: StandardPaths.writableLocation(StandardPaths.DocumentsLocation) },
+        { name: I18n.tr("Downloads"), icon: "download", url: StandardPaths.writableLocation(StandardPaths.DownloadLocation) },
+        { name: I18n.tr("Musik"), icon: "music", url: StandardPaths.writableLocation(StandardPaths.MusicLocation) },
+        { name: I18n.tr("Videos"), icon: "video", url: StandardPaths.writableLocation(StandardPaths.MoviesLocation) },
+        { name: I18n.tr("Schreibtisch"), icon: "pc", url: StandardPaths.writableLocation(StandardPaths.DesktopLocation) }
     ]
     readonly property var imageTypes: ["png", "jpg", "jpeg", "webp", "bmp", "gif", "svg"]
 
@@ -136,7 +136,7 @@ Popup {
                 anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
                 icon: "close"
                 iconSize: 18
-                label: "Schließen"
+                label: I18n.tr("Schließen")
                 onClicked: picker.close()
             }
         }
@@ -150,7 +150,7 @@ Popup {
             Text {
                 leftPadding: 10
                 bottomPadding: 4
-                text: "ORTE"
+                text: I18n.tr("ORTE")
                 color: Theme.textMuted
                 font.family: Theme.fontFamily
                 font.pixelSize: 11
@@ -212,7 +212,7 @@ Popup {
                     iconSize: 16
                     width: 34
                     height: 34
-                    label: "Übergeordneter Ordner"
+                    label: I18n.tr("Übergeordneter Ordner")
                     onClicked: if (folders.parentFolder.toString().length) folders.folder = folders.parentFolder
                 }
                 Text {
@@ -322,7 +322,7 @@ Popup {
                         }
                     }
                     Accessible.role: Accessible.ListItem
-                    Accessible.name: (cell.fileIsDir ? "Ordner " : "Datei ") + cell.fileName
+                    Accessible.name: (cell.fileIsDir ? I18n.tr("Ordner ") : I18n.tr("Datei ")) + cell.fileName
                 }
             }
 
@@ -333,7 +333,7 @@ Popup {
                 SvgIcon { name: "files"; size: 34; anchors.horizontalCenter: parent.horizontalCenter; opacity: 0.5 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: picker.mode === "folder" ? "Keine Unterordner" : "Keine passenden Dateien in diesem Ordner"
+                    text: picker.mode === "folder" ? I18n.tr("Keine Unterordner") : I18n.tr("Keine passenden Dateien in diesem Ordner")
                     color: Theme.textMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: 13
@@ -356,7 +356,7 @@ Popup {
                 spacing: 10
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Dateiname"
+                    text: I18n.tr("Dateiname")
                     color: Theme.text
                     font.family: Theme.fontFamily
                     font.pixelSize: 13
@@ -383,11 +383,11 @@ Popup {
                 anchors { bottom: parent.bottom; bottomMargin: 22 }
                 width: parent.width - buttons.width - 50
                 elide: Text.ElideMiddle
-                text: picker.confirmOverwrite ? "Diese Datei gibt es schon – nochmal klicken zum Überschreiben."
-                    : picker.mode === "save" ? "Speichern in " + picker.pathText(folders.folder)
-                    : picker.mode === "folder" ? "Ordner: " + picker.pathText(picker.selected.toString().length ? picker.selected : folders.folder)
+                text: picker.confirmOverwrite ? I18n.tr("Diese Datei gibt es schon – nochmal klicken zum Überschreiben.")
+                    : picker.mode === "save" ? I18n.tr("Speichern in ") + picker.pathText(folders.folder)
+                    : picker.mode === "folder" ? I18n.tr("Ordner: ") + picker.pathText(picker.selected.toString().length ? picker.selected : folders.folder)
                     : picker.selected.toString().length ? picker.pathText(picker.selected)
-                    : "Datei anklicken – Doppelklick öffnet Ordner bzw. die Datei"
+                    : I18n.tr("Datei anklicken – Doppelklick öffnet Ordner bzw. die Datei")
                 color: picker.confirmOverwrite ? Theme.flame
                      : (picker.selected.toString().length || picker.mode !== "open") ? Theme.text : Theme.textMuted
                 font.family: Theme.fontFamily
@@ -397,9 +397,9 @@ Popup {
                 id: buttons
                 anchors { right: parent.right; rightMargin: 16; bottom: parent.bottom; bottomMargin: 14 }
                 spacing: 8
-                CButton { text: "Abbrechen"; onClicked: picker.close() }
+                CButton { text: I18n.tr("Abbrechen"); onClicked: picker.close() }
                 CButton {
-                    text: picker.confirmOverwrite ? "Überschreiben" : picker.acceptText
+                    text: picker.confirmOverwrite ? I18n.tr("Überschreiben") : picker.acceptText
                     primary: true
                     enabled: picker.canAccept()
                     onClicked: picker.choose()

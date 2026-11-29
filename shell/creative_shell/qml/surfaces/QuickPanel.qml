@@ -93,7 +93,7 @@ Item {
                     width: parent.width
                     spacing: 12
                     visible: root.sec === "volume"
-                    SectionTitle { text: "Systemlautstärke" }
+                    SectionTitle { text: I18n.tr("Systemlautstärke") }
                     Item {
                         width: parent.width
                         height: 32
@@ -105,7 +105,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 30; height: 30; iconSize: 17
                             icon: audioOutput.muted || audioOutput.value === 0 ? "volume-off" : "volume"
-                            label: audioOutput.muted ? "Ton einschalten" : "Ton stummschalten"
+                            label: audioOutput.muted ? I18n.tr("Ton einschalten") : I18n.tr("Ton stummschalten")
                             onClicked: audioOutput.toggleMute()
                         }
                         CSlider {
@@ -115,7 +115,7 @@ Item {
                             anchors.rightMargin: 8
                             anchors.verticalCenter: parent.verticalCenter
                             value: audioOutput.value
-                            Accessible.name: "Systemlautstärke"
+                            Accessible.name: I18n.tr("Systemlautstärke")
                             onMoved: audioOutput.setVolume(Math.round(value))
                         }
                         BodyText {
@@ -127,7 +127,7 @@ Item {
                     }
                     BodyText {
                         visible: !audioOutput.available
-                        text: "Kein Audioausgang verfügbar."
+                        text: I18n.tr("Kein Audioausgang verfügbar.")
                     }
                 }
                 Column {
@@ -138,11 +138,11 @@ Item {
                     Item {
                         width: parent.width
                         height: 24
-                        SectionTitle { anchors.verticalCenter: parent.verticalCenter; text: "WLAN" }
+                        SectionTitle { anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("WLAN") }
                         CSwitch {
                             anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
-                            label: "WLAN"
+                            label: I18n.tr("WLAN")
                             checked: network.wifiEnabled
                             onToggled: (value) => network.setWifiEnabled(value)
                         }
@@ -150,10 +150,10 @@ Item {
 
                     BodyText {
                         width: parent.width
-                        text: !network.available ? "NetworkManager ist nicht verfügbar"
-                            : network.connected ? "Verbunden mit " + network.ssid
-                            : network.wired ? "Kabelverbindung aktiv"
-                            : network.wifiEnabled ? "Nicht verbunden" : "WLAN ist ausgeschaltet"
+                        text: !network.available ? I18n.tr("NetworkManager ist nicht verfügbar")
+                            : network.connected ? I18n.tr("Verbunden mit ") + network.ssid
+                            : network.wired ? I18n.tr("Kabelverbindung aktiv")
+                            : network.wifiEnabled ? I18n.tr("Nicht verbunden") : I18n.tr("WLAN ist ausgeschaltet")
                     }
 
                     Column {
@@ -221,7 +221,7 @@ Item {
                                     }
                                 }
                                 Accessible.role: Accessible.Button
-                                Accessible.name: "WLAN " + modelData.ssid + (modelData.inUse ? ", verbunden" : "")
+                                Accessible.name: I18n.tr("WLAN ") + modelData.ssid + (modelData.inUse ? I18n.tr(", verbunden") : "")
                             }
                         }
                     }
@@ -233,7 +233,7 @@ Item {
                         width: parent.width
                         spacing: 8
 
-                        BodyText { width: parent.width; text: "Passwort für „" + passwordBox.ssid + "“" }
+                        BodyText { width: parent.width; text: I18n.tr("Passwort für „") + passwordBox.ssid + "“" }
                         TextField {
                             GibeonT.ContextMenu.menu: CTextMenu {}
                             id: password
@@ -247,13 +247,13 @@ Item {
                             background: Rectangle { radius: 10; color: Theme.ground; border.color: Theme.accent; border.width: 1 }
                             Keys.onReturnPressed: connectButton.clicked()
                             Keys.onEnterPressed: connectButton.clicked()
-                            Accessible.name: "WLAN-Passwort"
+                            Accessible.name: I18n.tr("WLAN-Passwort")
                         }
                         Row {
                             spacing: 8
                             CButton {
                                 id: connectButton
-                                text: "Verbinden"
+                                text: I18n.tr("Verbinden")
                                 primary: true
                                 enabled: password.text.length >= 8 && !network.busy
                                 onClicked: {
@@ -265,7 +265,7 @@ Item {
                                 }
                             }
                             CButton {
-                                text: "Abbrechen"
+                                text: I18n.tr("Abbrechen")
                                 onClicked: { passwordBox.visible = false; password.text = "" }
                             }
                         }
@@ -284,11 +284,11 @@ Item {
                         width: parent.width
                         height: 24
                         visible: vpn.available
-                        SectionTitle { anchors.verticalCenter: parent.verticalCenter; text: "Proton VPN" }
+                        SectionTitle { anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Proton VPN") }
                         CSwitch {
                             anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
-                            label: "Proton VPN"
+                            label: I18n.tr("Proton VPN")
                             visible: vpn.servers.length > 0
                             enabled: !vpn.busy
                             checked: vpn.connected
@@ -299,21 +299,21 @@ Item {
                         width: parent.width
                         visible: vpn.available
                         text: vpn.message ? vpn.message
-                            : vpn.busy ? "Einen Moment …"
-                            : vpn.connected ? "Geschützt über " + vpn.activeCountry + ". Deine Verbindung läuft verschlüsselt über Proton."
-                            : vpn.servers.length > 0 ? "Aus – beim Einschalten: " + vpn.lastCountry
-                            : "Noch kein Server eingerichtet."
+                            : vpn.busy ? I18n.tr("Einen Moment …")
+                            : vpn.connected ? I18n.tr("Geschützt über ") + vpn.activeCountry + I18n.tr(". Deine Verbindung läuft verschlüsselt über Proton.")
+                            : vpn.servers.length > 0 ? I18n.tr("Aus – beim Einschalten: ") + vpn.lastCountry
+                            : I18n.tr("Noch kein Server eingerichtet.")
                     }
                     CButton {
                         visible: vpn.available
-                        text: vpn.servers.length > 0 ? "Server wählen …" : "VPN einrichten …"
+                        text: vpn.servers.length > 0 ? I18n.tr("Server wählen …") : I18n.tr("VPN einrichten …")
                         onClicked: { shell.closePopups(); vpn.openSettings() }
                     }
 
                     Divider { width: parent.width }
 
                     // ---------- Helligkeit ----------
-                    SectionTitle { text: "Helligkeit" }
+                    SectionTitle { text: I18n.tr("Helligkeit") }
 
                     Repeater {
                         model: brightness.displays
@@ -330,7 +330,7 @@ Item {
                                     width: parent.width - 24
                                     value: modelData.value
                                     onMoved: brightness.setValue(modelData.key, Math.round(value))
-                                    Accessible.name: "Helligkeit " + modelData.name
+                                    Accessible.name: I18n.tr("Helligkeit ") + modelData.name
                                 }
                             }
                         }
@@ -339,7 +339,7 @@ Item {
                     BodyText {
                         width: parent.width
                         visible: brightness.displays.length === 0
-                        text: "Keine regelbaren Bildschirme gefunden. Bei externen Monitoren muss im Monitor-Menü DDC/CI eingeschaltet sein."
+                        text: I18n.tr("Keine regelbaren Bildschirme gefunden. Bei externen Monitoren muss im Monitor-Menü DDC/CI eingeschaltet sein.")
                     }
 
                     Divider { width: parent.width }
@@ -349,11 +349,11 @@ Item {
                         width: parent.width
                         height: 24
                         visible: session.keepAwakeAvailable
-                        SectionTitle { anchors.verticalCenter: parent.verticalCenter; text: "Nicht sperren" }
+                        SectionTitle { anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Nicht sperren") }
                         CSwitch {
                             anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
-                            label: "Nicht sperren"
+                            label: I18n.tr("Nicht sperren")
                             checked: session.keepAwake
                             onToggled: (value) => session.setKeepAwake(value)
                         }
@@ -362,8 +362,8 @@ Item {
                         width: parent.width
                         visible: session.keepAwakeAvailable
                         text: session.keepAwake
-                              ? "Der PC wechselt nicht von selbst in den Anmeldebildschirm und der Bildschirm bleibt an – bis du dich abmeldest oder es wieder ausschaltest."
-                              : "Nach 10 Minuten ohne Eingabe wird gesperrt. Einschalten, damit das in dieser Sitzung nicht passiert (z. B. bei einem Film oder Download)."
+                              ? I18n.tr("Der PC wechselt nicht von selbst in den Anmeldebildschirm und der Bildschirm bleibt an – bis du dich abmeldest oder es wieder ausschaltest.")
+                              : I18n.tr("Nach 10 Minuten ohne Eingabe wird gesperrt. Einschalten, damit das in dieser Sitzung nicht passiert (z. B. bei einem Film oder Download).")
                     }
                 }
                 Column {
@@ -371,7 +371,7 @@ Item {
                     spacing: 12
                     visible: root.sec === "printer"
                     // ---------- Drucker ----------
-                    SectionTitle { text: "Drucker" }
+                    SectionTitle { text: I18n.tr("Drucker") }
 
                     Row {
                         spacing: 12
@@ -390,7 +390,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 3
                             Text {
-                                text: printers.available ? printers.name : "Drucker"
+                                text: printers.available ? printers.name : I18n.tr("Drucker")
                                 color: Theme.text
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 13
@@ -401,7 +401,7 @@ Item {
                     }
 
                     CButton {
-                        text: printers.available ? "Druckereinstellungen" : "Drucker hinzufügen"
+                        text: printers.available ? I18n.tr("Druckereinstellungen") : I18n.tr("Drucker hinzufügen")
                         onClicked: {
                             shell.closePopups()
                             printers.openSettings()
@@ -413,7 +413,7 @@ Item {
                     spacing: 12
                     visible: root.sec === "calendar"
                     // ---------- Kalender ----------
-                    SectionTitle { text: "Kalender" }
+                    SectionTitle { text: I18n.tr("Kalender") }
                     CalendarView {
                         id: calendar
                         width: parent.width

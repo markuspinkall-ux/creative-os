@@ -2,5 +2,6 @@
 Type=Application
 Name=Gibeon OS
 Comment=Der Gibeon-Desktop (Graphit)
+Comment[en]=The Gibeon desktop (Graphite)
 Exec=/usr/bin/creative-session
 DesktopNames=Creative;KDE

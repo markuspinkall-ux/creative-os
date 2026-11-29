@@ -63,16 +63,16 @@ Item {
                         SvgIcon { anchors.verticalCenter: parent.verticalCenter; name: "chat"; size: 20 }
                         Column {
                             anchors.verticalCenter: parent.verticalCenter; spacing: 2
-                            Text { text: "Messenger"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 16; font.bold: true }
+                            Text { text: I18n.tr("Messenger"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 16; font.bold: true }
                             Text {
-                                text: !messenger.connected ? "Dienst startet …" : (messenger.ready ? messenger.myId : "noch nicht eingerichtet")
+                                text: !messenger.connected ? I18n.tr("Dienst startet …") : (messenger.ready ? messenger.myId : I18n.tr("noch nicht eingerichtet"))
                                 color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12
                             }
                         }
                     }
                     CButton {
                         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                        text: messenger.ready ? "Öffnen" : "Einrichten"
+                        text: messenger.ready ? I18n.tr("Öffnen") : I18n.tr("Einrichten")
                         primary: !messenger.ready
                         onClicked: root.openChat("")
                     }
@@ -86,12 +86,12 @@ Item {
                         width: content.width; height: 92; radius: 12; color: Theme.subtle; border.color: Theme.hairline
                         Column {
                             x: 12; y: 10; width: parent.width - 24; spacing: 8
-                            Text { width: parent.width; elide: Text.ElideRight; text: "Anfrage von " + modelData.name; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true }
+                            Text { width: parent.width; elide: Text.ElideRight; text: I18n.tr("Anfrage von ") + modelData.name; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true }
                             Text { text: modelData.id; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
                             Row {
                                 spacing: 8
-                                CButton { height: 30; text: "Annehmen"; primary: true; onClicked: messenger.accept(modelData.id) }
-                                CButton { height: 30; text: "Ablehnen"; onClicked: messenger.decline(modelData.id) }
+                                CButton { height: 30; text: I18n.tr("Annehmen"); primary: true; onClicked: messenger.accept(modelData.id) }
+                                CButton { height: 30; text: I18n.tr("Ablehnen"); onClicked: messenger.decline(modelData.id) }
                             }
                         }
                     }
@@ -122,7 +122,7 @@ Item {
                 Text {
                     visible: messenger.ready && root.recent.length === 0 && messenger.requests.length === 0
                     width: parent.width; wrapMode: Text.WordWrap
-                    text: "Noch keine Chats. Öffne den Messenger und füge jemanden über seine Gibeon-ID hinzu."
+                    text: I18n.tr("Noch keine Chats. Öffne den Messenger und füge jemanden über seine Gibeon-ID hinzu.")
                     color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12
                 }
 
@@ -135,7 +135,7 @@ Item {
                         id: quick
                         x: 12; width: parent.width - 54; height: parent.height
                         placeholderTextColor: Theme.textMuted
-                        placeholderText: root.replyTo ? "Schnell an " + root.replyTo.name + " antworten" : ""
+                        placeholderText: root.replyTo ? I18n.tr("Schnell an ") + root.replyTo.name + I18n.tr(" antworten") : ""
                         color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13
                         background: Item {}
                         onAccepted: if (root.replyTo) { messenger.send(root.replyTo.id, text); text = "" }
@@ -146,13 +146,13 @@ Item {
                         Text { anchors.centerIn: parent; text: "➜"; color: Theme.accentText; font.pixelSize: 14; font.bold: true }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: quick.accepted() }
                         Accessible.role: Accessible.Button
-                        Accessible.name: "Senden"
+                        Accessible.name: I18n.tr("Senden")
                     }
                 }
                 Text {
                     visible: messenger.queued > 0
                     width: parent.width; wrapMode: Text.WordWrap
-                    text: messenger.queued === 1 ? "1 Nachricht wartet, bis der Empfänger online ist." : messenger.queued + " Nachrichten warten, bis die Empfänger online sind."
+                    text: messenger.queued === 1 ? I18n.tr("1 Nachricht wartet, bis der Empfänger online ist.") : messenger.queued + I18n.tr(" Nachrichten warten, bis die Empfänger online sind.")
                     color: Theme.flame; font.family: Theme.fontFamily; font.pixelSize: 12
                 }
 
@@ -160,16 +160,16 @@ Item {
                 Item {
                     visible: messenger.ready
                     width: parent.width; height: 30
-                    Text { anchors.verticalCenter: parent.verticalCenter; text: "Nicht stören"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13 }
+                    Text { anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Nicht stören"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13 }
                     CSwitch {
                         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                        label: "Nicht stören"; checked: messenger.dnd
+                        label: I18n.tr("Nicht stören"); checked: messenger.dnd
                         onToggled: (v) => messenger.setDnd(v)
                     }
                 }
                 Text {
                     width: parent.width; wrapMode: Text.WordWrap
-                    text: "Läuft immer im Hintergrund mit. Nachrichten gehen direkt von Rechner zu Rechner."
+                    text: I18n.tr("Läuft immer im Hintergrund mit. Nachrichten gehen direkt von Rechner zu Rechner.")
                     color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11
                 }
             }

@@ -12,22 +12,34 @@ ApplicationWindow {
     minimumHeight: 600
     visible: true
     visibility: installer.demo ? Window.Windowed : Window.Maximized
-    title: "Gibeon OS installieren"
+    title: I18n.tr("Gibeon OS installieren")
     color: Theme.ground
     font.family: Theme.fontFamily
 
     property int step: Math.min(startStep, 4)
     readonly property var steps: [
-        { title: "Willkommen", icon: "rocket" },
-        { title: "Festplatte", icon: "drive" },
-        { title: "Benutzer", icon: "lock" },
-        { title: "Überblick", icon: "list" },
-        { title: "Installieren", icon: "download" }
+        { title: I18n.tr("Willkommen"), icon: "rocket" },
+        { title: I18n.tr("Festplatte"), icon: "drive" },
+        { title: I18n.tr("Benutzer"), icon: "lock" },
+        { title: I18n.tr("Überblick"), icon: "list" },
+        { title: I18n.tr("Installieren"), icon: "download" }
     ]
 
     // Auswahl
     property string disk: ""
     property string keyboard: "Deutsch"
+    // Sprache des neuen Systems – die Installation selbst wechselt sofort mit
+    property string lang: "de"
+    readonly property var langs: [
+        { code: "de", name: "Deutsch", keyboard: "Deutsch", zone: "Europe/Berlin" },
+        { code: "en", name: "English", keyboard: "Englisch (UK)", zone: "Europe/London" }
+    ]
+    readonly property var langInfo: langs.filter(function (l) { return l.code === lang })[0] || langs[0]
+    function setLang(code) {
+        lang = code
+        I18n.override = code
+        keyboard = langInfo.keyboard
+    }
     property string fullName: ""
     property string userName: ""
     property bool userEdited: false
@@ -65,7 +77,8 @@ ApplicationWindow {
 
     function config() {
         return { disk: disk, keyboard: keyboard, fullName: fullName, userName: userName,
-                 password: password, password2: password2, hostName: hostName }
+                 password: password, password2: password2, hostName: hostName,
+                 lang: lang, timezone: langInfo.zone }
     }
 
     function canGoOn() {
@@ -80,7 +93,7 @@ ApplicationWindow {
         hint = ""
         if (step === 2) {
             var err = installer.check(config())
-            if (err.length > 0 && err.indexOf("Festplatte") < 0) { hint = err; return }
+            if (err.length > 0 && err.indexOf("Festplatte") < 0) { hint = I18n.tr(err); return }
         }
         if (step === 3) {
             installer.start(config())
@@ -164,8 +177,8 @@ ApplicationWindow {
                 }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
-                    Text { text: "Gibeon OS"; color: Theme.text; font.pixelSize: 16; font.bold: true }
-                    Text { text: "Installation"; color: Theme.textMuted; font.pixelSize: 12 }
+                    Text { text: I18n.tr("Gibeon OS"); color: Theme.text; font.pixelSize: 16; font.bold: true }
+                    Text { text: I18n.tr("Installation"); color: Theme.textMuted; font.pixelSize: 12 }
                 }
             }
 
@@ -211,8 +224,8 @@ ApplicationWindow {
                 anchors.bottom: parent.bottom; anchors.bottomMargin: 20
                 width: parent.width - 44
                 wrapMode: Text.WordWrap
-                text: installer.demo ? "Vorführung – es wird nichts installiert"
-                                     : "Ausgabe: " + (installer.variant === "nvidia" ? "NVIDIA-Grafik" : "AMD/Intel-Grafik")
+                text: installer.demo ? I18n.tr("Vorführung – es wird nichts installiert")
+                                     : I18n.tr("Ausgabe: ") + (installer.variant === "nvidia" ? "NVIDIA-Grafik" : "AMD/Intel-Grafik")
                 color: Theme.textMuted; font.pixelSize: 11
             }
         }
@@ -232,14 +245,45 @@ ApplicationWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width
                 spacing: 18
-                Text { text: "Willkommen bei Gibeon OS"; color: Theme.text; font.pixelSize: 30; font.bold: true }
+                Text { text: I18n.tr("Willkommen bei Gibeon OS"); color: Theme.text; font.pixelSize: 30; font.bold: true }
                 Text {
                     width: parent.width
                     wrapMode: Text.WordWrap
                     lineHeight: 1.3
-                    text: "Du kannst Gibeon OS jetzt fest auf deinem PC einrichten. Das dauert etwa 10 bis 20 Minuten " +
-                          "und klappt ohne Internet. Bis du auf „Jetzt installieren“ klickst, wird nichts verändert."
+                    text: I18n.tr("Du kannst Gibeon OS jetzt fest auf deinem PC einrichten. Das dauert etwa 10 bis 20 Minuten und klappt ohne Internet. Bis du auf „Jetzt installieren“ klickst, wird nichts verändert.")
                     color: Theme.text; font.pixelSize: 15
+                }
+                // Sprache wählen (Language · Langue · Idioma · Lingua)
+                Flow {
+                    width: parent.width
+                    spacing: 8
+                    Repeater {
+                        model: win.langs
+                        delegate: Rectangle {
+                            required property var modelData
+                            readonly property bool chosen: win.lang === modelData.code
+                            width: langLabel.implicitWidth + 32; height: 38; radius: 19
+                            color: chosen ? Theme.accent : (langMouse.containsMouse ? Theme.hover : Theme.raised)
+                            border.color: chosen ? Theme.accent : Theme.hairline
+                            Text {
+                                id: langLabel
+                                anchors.centerIn: parent
+                                text: modelData.name
+                                color: parent.chosen ? Theme.accentText : Theme.text
+                                font.pixelSize: 14; font.bold: true
+                            }
+                            MouseArea {
+                                id: langMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: win.setLang(modelData.code)
+                            }
+                            Accessible.role: Accessible.RadioButton
+                            Accessible.name: modelData.name
+                            Accessible.checked: chosen
+                        }
+                    }
                 }
                 Rectangle {
                     width: parent.width; height: 70; radius: 14
@@ -249,8 +293,8 @@ ApplicationWindow {
                         Text { text: "⌨"; color: Theme.accent; font.pixelSize: 22; anchors.verticalCenter: parent.verticalCenter }
                         Column {
                             anchors.verticalCenter: parent.verticalCenter
-                            Text { text: "Sprache: Deutsch"; color: Theme.text; font.pixelSize: 14; font.bold: true }
-                            Text { text: "Zeitzone: Europa/Berlin – beides lässt sich später ändern."; color: Theme.textMuted; font.pixelSize: 12 }
+                            Text { text: I18n.tr("Sprache: ") + win.langInfo.name; color: Theme.text; font.pixelSize: 14; font.bold: true }
+                            Text { text: I18n.tr("Zeitzone: ") + win.langInfo.zone + I18n.tr(" – alles lässt sich später ändern."); color: Theme.textMuted; font.pixelSize: 12 }
                         }
                     }
                     ComboBox {
@@ -278,7 +322,7 @@ ApplicationWindow {
                     }
                 }
                 Text {
-                    text: "Etwas Besonderes vor, z. B. neben Windows installieren? → Fedora-Installer öffnen"
+                    text: I18n.tr("Etwas Besonderes vor, z. B. neben Windows installieren? → Fedora-Installer öffnen")
                     color: Theme.accent; font.pixelSize: 12
                     visible: !installer.demo
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: installer.openExpert() }
@@ -290,10 +334,10 @@ ApplicationWindow {
                 visible: win.step === 1
                 width: parent.width
                 spacing: 8
-                Text { text: "Wohin soll Gibeon OS?"; color: Theme.text; font.pixelSize: 24; font.bold: true }
+                Text { text: I18n.tr("Wohin soll Gibeon OS?"); color: Theme.text; font.pixelSize: 24; font.bold: true }
                 Text {
                     width: parent.width; wrapMode: Text.WordWrap
-                    text: "Die gewählte Festplatte wird komplett für Gibeon OS genutzt – alles, was bisher darauf ist, wird gelöscht."
+                    text: I18n.tr("Die gewählte Festplatte wird komplett für Gibeon OS genutzt – alles, was bisher darauf ist, wird gelöscht.")
                     color: Theme.textMuted; font.pixelSize: 13
                 }
                 Item { width: 1; height: 8 }
@@ -317,7 +361,7 @@ ApplicationWindow {
                                 spacing: 3
                                 Text { text: modelData.model + " · " + modelData.sizeText; color: Theme.text; font.pixelSize: 14; font.bold: true }
                                 Text {
-                                    text: modelData.eligible ? (modelData.kind + " · bisher: " + modelData.previous) : modelData.reason
+                                    text: modelData.eligible ? (modelData.kind + I18n.tr(" · bisher: ") + modelData.previous) : modelData.reason
                                     color: modelData.eligible ? Theme.textMuted : Theme.flame; font.pixelSize: 12
                                 }
                             }
@@ -341,11 +385,11 @@ ApplicationWindow {
                 }
                 Text {
                     visible: installer.disks.length === 0
-                    text: "Keine Festplatte gefunden."
+                    text: I18n.tr("Keine Festplatte gefunden.")
                     color: Theme.flame; font.pixelSize: 13
                 }
                 Text {
-                    text: "↻ Liste aktualisieren"
+                    text: I18n.tr("↻ Liste aktualisieren")
                     color: Theme.accent; font.pixelSize: 12
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: installer.refreshDisks() }
                 }
@@ -356,21 +400,21 @@ ApplicationWindow {
                 visible: win.step === 2
                 width: parent.width
                 spacing: 10
-                Text { text: "Dein Benutzerkonto"; color: Theme.text; font.pixelSize: 24; font.bold: true }
-                Text { text: "Damit meldest du dich später an. Das Konto bekommt Administratorrechte."; color: Theme.textMuted; font.pixelSize: 13 }
+                Text { text: I18n.tr("Dein Benutzerkonto"); color: Theme.text; font.pixelSize: 24; font.bold: true }
+                Text { text: I18n.tr("Damit meldest du dich später an. Das Konto bekommt Administratorrechte."); color: Theme.textMuted; font.pixelSize: 13 }
                 Item { width: 1; height: 6 }
 
                 Row {
                     width: parent.width; spacing: 16
                     Field {
                         width: (parent.width - 16) / 2
-                        label: "Dein Name"; placeholder: "Markus Beispiel"
+                        label: I18n.tr("Dein Name"); placeholder: I18n.tr("Markus Beispiel")
                         text: win.fullName
                         onEdited: function(v) { win.fullName = v; if (!win.userEdited) win.userName = installer.suggestUser(v) }
                     }
                     Field {
                         width: (parent.width - 16) / 2
-                        label: "Benutzername"; placeholder: "markus"
+                        label: I18n.tr("Benutzername"); placeholder: "markus"
                         text: win.userName
                         onEdited: function(v) { win.userName = v; win.userEdited = true }
                     }
@@ -379,13 +423,13 @@ ApplicationWindow {
                     width: parent.width; spacing: 16
                     Field {
                         width: (parent.width - 16) / 2
-                        label: "Passwort"; echo: TextInput.Password
+                        label: I18n.tr("Passwort"); echo: TextInput.Password
                         text: win.password
                         onEdited: function(v) { win.password = v }
                     }
                     Field {
                         width: (parent.width - 16) / 2
-                        label: "Passwort wiederholen"; echo: TextInput.Password
+                        label: I18n.tr("Passwort wiederholen"); echo: TextInput.Password
                         text: win.password2
                         onEdited: function(v) { win.password2 = v }
                     }
@@ -403,14 +447,14 @@ ApplicationWindow {
                     }
                     Text {
                         text: win.password.length === 0 ? "" : (win.password !== win.password2 && win.password2.length > 0
-                              ? "Passwörter stimmen nicht überein" : ["", "schwach", "mittel", "gut"][parent.s])
+                              ? I18n.tr("Passwörter stimmen nicht überein") : ["", "schwach", "mittel", "gut"][parent.s])
                         color: win.password !== win.password2 && win.password2.length > 0 ? Theme.flame : Theme.textMuted
                         font.pixelSize: 12
                     }
                 }
                 Field {
                     width: (parent.width - 16) / 2
-                    label: "Name des Computers"
+                    label: I18n.tr("Name des Computers")
                     text: win.hostName
                     onEdited: function(v) { win.hostName = v }
                 }
@@ -421,8 +465,8 @@ ApplicationWindow {
                 visible: win.step === 3
                 width: parent.width
                 spacing: 10
-                Text { text: "Alles bereit"; color: Theme.text; font.pixelSize: 24; font.bold: true }
-                Text { text: "Bitte prüfe deine Auswahl. Erst mit „Jetzt installieren“ geht es los."; color: Theme.textMuted; font.pixelSize: 13 }
+                Text { text: I18n.tr("Alles bereit"); color: Theme.text; font.pixelSize: 24; font.bold: true }
+                Text { text: I18n.tr("Bitte prüfe deine Auswahl. Erst mit „Jetzt installieren“ geht es los."); color: Theme.textMuted; font.pixelSize: 13 }
                 Item { width: 1; height: 4 }
                 Rectangle {
                     width: parent.width; height: sumCol.implicitHeight + 24; radius: 14
@@ -433,18 +477,19 @@ ApplicationWindow {
                         spacing: 0
                         Repeater {
                             model: [
-                                ["Festplatte", win.chosenDisk ? win.chosenDisk.model + " · " + win.chosenDisk.sizeText + " (" + win.chosenDisk.path + ")" : "–"],
-                                ["Benutzer", win.fullName + " (" + win.userName + ")"],
-                                ["Computer", win.hostName],
-                                ["Tastatur", win.keyboard],
-                                ["Zeitzone", "Europa/Berlin"],
-                                ["Grafik", installer.variant === "nvidia" ? "NVIDIA-Treiber enthalten" : "AMD/Intel"]
+                                [I18n.tr("Sprache"), win.langInfo.name],
+                                [I18n.tr("Festplatte"), win.chosenDisk ? win.chosenDisk.model + " · " + win.chosenDisk.sizeText + " (" + win.chosenDisk.path + ")" : "–"],
+                                [I18n.tr("Benutzer"), win.fullName + " (" + win.userName + ")"],
+                                [I18n.tr("Computer"), win.hostName],
+                                [I18n.tr("Tastatur"), I18n.tr(win.keyboard)],
+                                [I18n.tr("Zeitzone"), win.langInfo.zone],
+                                [I18n.tr("Grafik"), installer.variant === "nvidia" ? I18n.tr("NVIDIA-Treiber enthalten") : "AMD/Intel"]
                             ]
                             delegate: Item {
                                 width: sumCol.width; height: 36
                                 Text { anchors.verticalCenter: parent.verticalCenter; text: modelData[0]; color: Theme.textMuted; font.pixelSize: 13 }
                                 Text { x: 130; anchors.verticalCenter: parent.verticalCenter; text: modelData[1]; color: Theme.text; font.pixelSize: 13; font.bold: true; elide: Text.ElideRight; width: parent.width - 130 }
-                                Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.hairline; visible: index < 5 }
+                                Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.hairline; visible: index < 6 }
                             }
                         }
                     }
@@ -459,14 +504,14 @@ ApplicationWindow {
                         CSwitch {
                             anchors.verticalCenter: parent.verticalCenter
                             checked: win.understood
-                            label: "Daten werden gelöscht"
+                            label: I18n.tr("Daten werden gelöscht")
                             onToggled: function(v) { win.understood = v }
                         }
                         Text {
                             width: parent.width - 60
                             anchors.verticalCenter: parent.verticalCenter
                             wrapMode: Text.WordWrap
-                            text: "Mir ist klar, dass alles auf " + (win.chosenDisk ? win.chosenDisk.model + " (" + win.chosenDisk.sizeText + ", bisher: " + win.chosenDisk.previous + ")" : "der Festplatte") + " gelöscht wird."
+                            text: I18n.tr("Mir ist klar, dass alles auf ") + (win.chosenDisk ? win.chosenDisk.model + " (" + win.chosenDisk.sizeText + I18n.tr(", bisher: ") + win.chosenDisk.previous + ")" : I18n.tr("der Festplatte")) + I18n.tr(" gelöscht wird.")
                             color: Theme.text; font.pixelSize: 13
                         }
                     }
@@ -486,15 +531,15 @@ ApplicationWindow {
                     Text { anchors.centerIn: parent; visible: installer.done || installer.error.length > 0; text: installer.done ? "✓" : "!"; color: Theme.accentText; font.pixelSize: 34; font.bold: true }
                 }
                 Text {
-                    text: installer.error.length > 0 ? "Das hat leider nicht geklappt"
-                          : (installer.done ? "Gibeon OS ist installiert!" : "Gibeon OS wird installiert …")
+                    text: installer.error.length > 0 ? I18n.tr("Das hat leider nicht geklappt")
+                          : (installer.done ? I18n.tr("Gibeon OS ist installiert!") : I18n.tr("Gibeon OS wird installiert …"))
                     color: Theme.text; font.pixelSize: 26; font.bold: true
                 }
                 Text {
                     width: parent.width; wrapMode: Text.WordWrap
-                    text: installer.error.length > 0 ? installer.error
-                          : (installer.done ? "Zieh den USB-Stick ab und starte neu. Danach meldest du dich als „" + win.userName + "“ an."
-                                            : installer.stage + " – du kannst nebenbei weiter ausprobieren.")
+                    text: installer.error.length > 0 ? I18n.tr(installer.error)
+                          : (installer.done ? I18n.tr("Zieh den USB-Stick ab und starte neu. Danach meldest du dich als „%1“ an.").arg(win.userName)
+                                            : I18n.tr(installer.stage) + I18n.tr(" – du kannst nebenbei weiter ausprobieren."))
                     color: installer.error.length > 0 ? Theme.flame : Theme.textMuted; font.pixelSize: 14
                 }
                 Item {
@@ -530,8 +575,8 @@ ApplicationWindow {
                 }
                 Row {
                     spacing: 10
-                    CSwitch { checked: win.logOpen; label: "Details"; onToggled: function(v) { win.logOpen = v } }
-                    Text { text: "Details anzeigen"; color: Theme.textMuted; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
+                    CSwitch { checked: win.logOpen; label: I18n.tr("Details"); onToggled: function(v) { win.logOpen = v } }
+                    Text { text: I18n.tr("Details anzeigen"); color: Theme.textMuted; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
                 }
             }
         }
@@ -557,12 +602,12 @@ ApplicationWindow {
                 spacing: 10
                 CButton {
                     visible: win.step === 0
-                    text: "Erst ausprobieren"
+                    text: I18n.tr("Erst ausprobieren")
                     onClicked: installer.quit()
                 }
                 CButton {
                     visible: win.step > 0 && win.step < 4
-                    text: "Zurück"
+                    text: I18n.tr("Zurück")
                     onClicked: win.back()
                 }
                 CButton {
@@ -570,18 +615,18 @@ ApplicationWindow {
                     primary: win.step !== 3
                     danger: win.step === 3
                     enabled: win.canGoOn()
-                    text: win.step === 3 ? "Jetzt installieren" : "Weiter"
+                    text: win.step === 3 ? I18n.tr("Jetzt installieren") : I18n.tr("Weiter")
                     onClicked: win.next()
                 }
                 CButton {
                     visible: win.step === 4 && installer.error.length > 0 && !installer.busy
-                    text: "Zurück zur Auswahl"
+                    text: I18n.tr("Zurück zur Auswahl")
                     onClicked: win.step = 3
                 }
                 CButton {
                     visible: win.step === 4 && installer.done
                     primary: true
-                    text: "Jetzt neu starten"
+                    text: I18n.tr("Jetzt neu starten")
                     onClicked: installer.reboot()
                 }
             }

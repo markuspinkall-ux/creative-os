@@ -12,7 +12,7 @@ ApplicationWindow {
     minimumWidth: 720
     minimumHeight: 480
     visible: true
-    title: messenger.chat && messenger.chatInfo.name ? messenger.chatInfo.name + " – Messenger" : "Messenger"
+    title: messenger.chat && messenger.chatInfo.name ? messenger.chatInfo.name + I18n.tr(" – Messenger") : I18n.tr("Messenger")
     color: Theme.ground
 
     property bool addOpen: false
@@ -51,8 +51,8 @@ ApplicationWindow {
         visible: !messenger.connected
         anchors.centerIn: parent; spacing: 10
         SvgIcon { anchors.horizontalCenter: parent.horizontalCenter; name: "chat"; size: 40 }
-        Text { anchors.horizontalCenter: parent.horizontalCenter; text: "Messenger startet …"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 18; font.bold: true }
-        Text { anchors.horizontalCenter: parent.horizontalCenter; text: "Der Hintergrunddienst wird verbunden."; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13 }
+        Text { anchors.horizontalCenter: parent.horizontalCenter; text: I18n.tr("Messenger startet …"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 18; font.bold: true }
+        Text { anchors.horizontalCenter: parent.horizontalCenter; text: I18n.tr("Der Hintergrunddienst wird verbunden."); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13 }
     }
 
     // ---- Erster Start: Name wählen --------------------------------------------------------
@@ -65,10 +65,10 @@ ApplicationWindow {
             id: setupCol
             x: 28; y: 28; width: parent.width - 56; spacing: 16
             SvgIcon { name: "chat"; size: 36 }
-            Text { text: "Willkommen im Messenger"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 22; font.bold: true }
+            Text { text: I18n.tr("Willkommen im Messenger"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 22; font.bold: true }
             Text {
                 width: parent.width; wrapMode: Text.WordWrap
-                text: "Schreib direkt mit anderen Gibeon-OS-Nutzern – ohne Telefonnummer, ohne Konto. Wähle den Namen, unter dem man dich findet."
+                text: I18n.tr("Schreib direkt mit anderen Gibeon-OS-Nutzern – ohne Telefonnummer, ohne Konto. Wähle den Namen, unter dem man dich findet.")
                 color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13
             }
             TextField {
@@ -76,7 +76,7 @@ ApplicationWindow {
                 id: nameField
                 width: parent.width; height: 44
                 placeholderTextColor: Theme.textMuted
-                placeholderText: "Dein Name"
+                placeholderText: I18n.tr("Dein Name")
                 color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 15
                 background: Rectangle { radius: 12; color: Theme.ground; border.color: nameField.activeFocus ? Theme.accent : Theme.hairline }
                 onAccepted: if (text.trim()) messenger.setup(text)
@@ -84,11 +84,11 @@ ApplicationWindow {
             }
             Text {
                 width: parent.width; wrapMode: Text.WordWrap
-                text: "Deine Gibeon-ID wird dein Name mit vier Ziffern, z. B. „" + (nameField.text.trim() ? nameField.text.trim().toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, "") : "markus") + ".gibeonos2801“. Sie gehört fest zu diesem Rechner."
+                text: I18n.tr("Deine Gibeon-ID wird dein Name mit vier Ziffern, z. B. „") + (nameField.text.trim() ? nameField.text.trim().toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, "") : "markus") + I18n.tr(".gibeonos2801“. Sie gehört fest zu diesem Rechner.")
                 color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12
             }
             Text { visible: messenger.error !== ""; width: parent.width; wrapMode: Text.WordWrap; text: messenger.error; color: Theme.flame; font.family: Theme.fontFamily; font.pixelSize: 12 }
-            CButton { text: "Los geht's"; primary: true; enabled: nameField.text.trim().length > 0; onClicked: messenger.setup(nameField.text) }
+            CButton { text: I18n.tr("Los geht's"); primary: true; enabled: nameField.text.trim().length > 0; onClicked: messenger.setup(nameField.text) }
         }
     }
 
@@ -113,14 +113,14 @@ ApplicationWindow {
                         Text { width: parent.width; elide: Text.ElideRight; text: messenger.myName; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 14; font.bold: true }
                         Text { width: parent.width; elide: Text.ElideRight; text: messenger.myId; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
                     }
-                    IconButton { anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter; width: 32; height: 32; iconSize: 16; icon: "copy"; label: "Gibeon-ID kopieren"; onClicked: messenger.copyId() }
+                    IconButton { anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter; width: 32; height: 32; iconSize: 16; icon: "copy"; label: I18n.tr("Gibeon-ID kopieren"); onClicked: messenger.copyId() }
                 }
                 CButton {
                     width: parent.width; height: 40
-                    text: messenger.requests.length > 0 ? "Kontakt hinzufügen · " + messenger.requests.length + " Anfrage" + (messenger.requests.length > 1 ? "n" : "") : "Kontakt hinzufügen"
+                    text: messenger.requests.length > 0 ? I18n.tr("Kontakt hinzufügen · ") + messenger.requests.length + (messenger.requests.length > 1 ? I18n.tr(" Anfragen") : I18n.tr(" Anfrage")) : I18n.tr("Kontakt hinzufügen")
                     onClicked: { messenger.clearError(); win.addOpen = true }
                 }
-                Text { text: "KONTAKTE"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true; leftPadding: 8; topPadding: 4 }
+                Text { text: I18n.tr("KONTAKTE"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true; leftPadding: 8; topPadding: 4 }
             }
             ListView {
                 anchors.top: sideTop.bottom; anchors.topMargin: 6
@@ -153,12 +153,12 @@ ApplicationWindow {
                     }
                     MouseArea { id: rowMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: messenger.openChat(modelData.id) }
                     Accessible.role: Accessible.Button
-                    Accessible.name: modelData.name + (modelData.unread > 0 ? ", " + modelData.unread + " ungelesen" : "")
+                    Accessible.name: modelData.name + (modelData.unread > 0 ? ", " + modelData.unread + I18n.tr(" ungelesen") : "")
                 }
                 Text {
                     visible: messenger.contacts.length === 0
                     width: parent.width; wrapMode: Text.WordWrap; topPadding: 12; leftPadding: 8
-                    text: "Noch keine Kontakte. Gib deine Gibeon-ID weiter oder füge jemanden über seine ID hinzu."
+                    text: I18n.tr("Noch keine Kontakte. Gib deine Gibeon-ID weiter oder füge jemanden über seine ID hinzu.")
                     color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12
                 }
             }
@@ -172,7 +172,7 @@ ApplicationWindow {
                 visible: !messenger.chat
                 anchors.centerIn: parent; spacing: 10
                 SvgIcon { anchors.horizontalCenter: parent.horizontalCenter; name: "chat"; size: 44; opacity: 0.6 }
-                Text { anchors.horizontalCenter: parent.horizontalCenter; text: "Wähle links einen Kontakt"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 14 }
+                Text { anchors.horizontalCenter: parent.horizontalCenter; text: I18n.tr("Wähle links einen Kontakt"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 14 }
             }
             Item {
                 visible: !!messenger.chat
@@ -185,7 +185,7 @@ ApplicationWindow {
                         x: 76; anchors.verticalCenter: parent.verticalCenter; spacing: 3
                         Text { text: messenger.chatInfo.name || ""; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 15; font.bold: true }
                         Text {
-                            text: (messenger.chatInfo.id || "") + " · " + (messenger.chatInfo.status === "outgoing" ? "Anfrage gesendet" : (messenger.chatInfo.online ? "online" : "offline – Nachrichten warten, bis ihr beide online seid"))
+                            text: (messenger.chatInfo.id || "") + " · " + (messenger.chatInfo.status === "outgoing" ? I18n.tr("Anfrage gesendet") : (messenger.chatInfo.online ? "online" : I18n.tr("offline – Nachrichten warten, bis ihr beide online seid")))
                             color: messenger.chatInfo.online ? Theme.ok : Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12
                         }
                     }
@@ -199,13 +199,13 @@ ApplicationWindow {
                             Row {
                                 id: lockRow; anchors.centerIn: parent; spacing: 6
                                 SvgIcon { anchors.verticalCenter: parent.verticalCenter; name: "lock"; size: 13 }
-                                Text { anchors.verticalCenter: parent.verticalCenter; text: "Verschlüsselt · " + (messenger.chatInfo.fingerprint || ""); color: Theme.ok; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true }
+                                Text { anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Verschlüsselt · ") + (messenger.chatInfo.fingerprint || ""); color: Theme.ok; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true }
                             }
                             ToolTip.visible: lockMouse.containsMouse
-                            ToolTip.text: "Direkte, Ende-zu-Ende-verschlüsselte Verbindung. Der Schlüssel dieses Kontakts ist gemerkt (Fingerabdruck)."
+                            ToolTip.text: I18n.tr("Direkte, Ende-zu-Ende-verschlüsselte Verbindung. Der Schlüssel dieses Kontakts ist gemerkt (Fingerabdruck).")
                             MouseArea { id: lockMouse; anchors.fill: parent; hoverEnabled: true }
                         }
-                        IconButton { width: 32; height: 32; iconSize: 16; icon: "trash"; label: "Kontakt entfernen"; onClicked: removeConfirm.open() }
+                        IconButton { width: 32; height: 32; iconSize: 16; icon: "trash"; label: I18n.tr("Kontakt entfernen"); onClicked: removeConfirm.open() }
                     }
                     Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.hairline }
                 }
@@ -254,7 +254,7 @@ ApplicationWindow {
                             width: parent.width - 52; height: 44
                             enabled: messenger.chatInfo.status === "accepted"
                             placeholderTextColor: Theme.textMuted
-                            placeholderText: messenger.chatInfo.status === "accepted" ? "Nachricht an " + (messenger.chatInfo.name || "") : "Erst schreiben, wenn die Anfrage angenommen ist"
+                            placeholderText: messenger.chatInfo.status === "accepted" ? I18n.tr("Nachricht an ") + (messenger.chatInfo.name || "") : I18n.tr("Erst schreiben, wenn die Anfrage angenommen ist")
                             color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 14
                             background: Rectangle { radius: 12; color: Theme.raised; border.color: input.activeFocus ? Theme.accent : Theme.hairline }
                             onAccepted: { messenger.send(messenger.chat, text); text = "" }
@@ -264,7 +264,7 @@ ApplicationWindow {
                             Text { anchors.centerIn: parent; text: "➜"; color: Theme.accentText; font.pixelSize: 18; font.bold: true }
                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; enabled: input.enabled; onClicked: { messenger.send(messenger.chat, input.text); input.text = "" } }
                             Accessible.role: Accessible.Button
-                            Accessible.name: "Senden"
+                            Accessible.name: I18n.tr("Senden")
                         }
                     }
                 }
@@ -275,9 +275,9 @@ ApplicationWindow {
     ConfirmDialog {
         id: removeConfirm
         danger: true
-        title: "Kontakt entfernen?"
-        text: (messenger.chatInfo.name || "") + " und der ganze Verlauf werden von diesem Rechner gelöscht."
-        confirmText: "Entfernen"
+        title: I18n.tr("Kontakt entfernen?")
+        text: (messenger.chatInfo.name || "") + I18n.tr(" und der ganze Verlauf werden von diesem Rechner gelöscht.")
+        confirmText: I18n.tr("Entfernen")
         onConfirmed: messenger.remove(messenger.chat)
     }
 
@@ -296,20 +296,20 @@ ApplicationWindow {
                 x: 28; y: 28; width: parent.width - 56; spacing: 16
                 Item {
                     width: parent.width; height: 32
-                    Text { anchors.verticalCenter: parent.verticalCenter; text: "Kontakt hinzufügen"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 20; font.bold: true }
-                    IconButton { anchors.right: parent.right; width: 32; height: 32; iconSize: 14; icon: "close"; label: "Schließen"; onClicked: win.addOpen = false }
+                    Text { anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Kontakt hinzufügen"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 20; font.bold: true }
+                    IconButton { anchors.right: parent.right; width: 32; height: 32; iconSize: 14; icon: "close"; label: I18n.tr("Schließen"); onClicked: win.addOpen = false }
                 }
                 Rectangle {
                     width: parent.width; height: myCol.implicitHeight + 32; radius: 14; color: Theme.raised
                     Column {
                         id: myCol; x: 16; y: 16; width: parent.width - 32; spacing: 6
-                        Text { text: "DEINE ORBIT-ID"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true }
+                        Text { text: I18n.tr("DEINE GIBEON-ID"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true }
                         Text { text: messenger.myId; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 20; font.bold: true }
-                        Text { width: parent.width; wrapMode: Text.WordWrap; text: "Gib sie weiter – nur Gibeon-OS-Nutzer können dich damit finden."; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
-                        CButton { id: copyBtn; text: "ID kopieren"; onClicked: { messenger.copyId(); text = "Kopiert" } }
+                        Text { width: parent.width; wrapMode: Text.WordWrap; text: I18n.tr("Gib sie weiter – nur Gibeon-OS-Nutzer können dich damit finden."); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                        CButton { id: copyBtn; text: I18n.tr("ID kopieren"); onClicked: { messenger.copyId(); text = I18n.tr("Kopiert") } }
                     }
                 }
-                Text { text: "Gibeon-ID der anderen Person"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 14; font.bold: true }
+                Text { text: I18n.tr("Gibeon-ID der anderen Person"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 14; font.bold: true }
                 Row {
                     width: parent.width; spacing: 10
                     TextField {
@@ -317,22 +317,22 @@ ApplicationWindow {
                         id: idField
                         width: parent.width - sendReq.width - 10; height: 44
                         placeholderTextColor: Theme.textMuted
-                        placeholderText: "z. B. jonas.gibeonos4417"
+                        placeholderText: I18n.tr("z. B. jonas.gibeonos4417")
                         color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 14
                         background: Rectangle { radius: 12; color: Theme.ground; border.color: idField.activeFocus ? Theme.accent : Theme.hairline }
                         onAccepted: sendReq.clicked()
                     }
                     CButton {
-                        id: sendReq; height: 44; text: "Anfrage senden"; primary: true; enabled: idField.text.trim().length > 0
+                        id: sendReq; height: 44; text: I18n.tr("Anfrage senden"); primary: true; enabled: idField.text.trim().length > 0
                         onClicked: { messenger.add(idField.text); idField.text = "" }
                     }
                 }
                 Text {
                     width: parent.width; wrapMode: Text.WordWrap
-                    text: messenger.error !== "" ? messenger.error : "Die Person sieht deine Anfrage und muss sie annehmen. Erst dann könnt ihr schreiben."
+                    text: messenger.error !== "" ? messenger.error : I18n.tr("Die Person sieht deine Anfrage und muss sie annehmen. Erst dann könnt ihr schreiben.")
                     color: messenger.error !== "" ? Theme.flame : Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12
                 }
-                Text { visible: messenger.requests.length > 0; text: "ANFRAGEN AN DICH"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true }
+                Text { visible: messenger.requests.length > 0; text: I18n.tr("ANFRAGEN AN DICH"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true }
                 Repeater {
                     model: messenger.requests
                     delegate: Rectangle {
@@ -346,8 +346,8 @@ ApplicationWindow {
                         }
                         Row {
                             anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; spacing: 8
-                            CButton { text: "Ablehnen"; onClicked: messenger.decline(modelData.id) }
-                            CButton { text: "Annehmen"; primary: true; onClicked: { messenger.accept(modelData.id); messenger.openChat(modelData.id); win.addOpen = false } }
+                            CButton { text: I18n.tr("Ablehnen"); onClicked: messenger.decline(modelData.id) }
+                            CButton { text: I18n.tr("Annehmen"); primary: true; onClicked: { messenger.accept(modelData.id); messenger.openChat(modelData.id); win.addOpen = false } }
                         }
                     }
                 }

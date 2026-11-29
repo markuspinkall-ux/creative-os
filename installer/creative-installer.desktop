@@ -1,7 +1,9 @@
 [Desktop Entry]
 Type=Application
 Name=Gibeon OS installieren
+Name[en]=Install Gibeon OS
 Comment=Gibeon OS fest auf diesem PC einrichten
+Comment[en]=Install Gibeon OS permanently on this PC
 Exec=creative-installer
 Icon=creative-installer
 Terminal=false

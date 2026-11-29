@@ -1,8 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=Dateien
+Name[en]=Files
 GenericName=Dateimanager
+GenericName[en]=File manager
 Comment=Ordner, Laufwerke und USB-Sticks öffnen
+Comment[en]=Open folders, drives and USB sticks
 Keywords=Dateien;Ordner;Explorer;Dateimanager;Laufwerk;USB;Papierkorb;
 Exec=creative-files %U
 Icon=creative-files

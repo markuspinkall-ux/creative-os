@@ -2,7 +2,9 @@
 Type=Application
 Name=Discord
 GenericName=Sprach- und Text-Chat
+GenericName[en]=Voice and text chat
 Comment=Discord im Gibeon-Look – mit Benachrichtigungen, Zähler an der Taskleiste und Bildschirm teilen
+Comment[en]=Discord in the Gibeon look – with notifications and a counter on the taskbar
 Keywords=Discord;Chat;Sprachchat;Server;Gaming;
 Exec=discord
 Icon=discord

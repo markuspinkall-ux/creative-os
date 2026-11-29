@@ -1,0 +1,59 @@
+"""Übersetzungen für Gibeon OS (Python-Seite; QML nutzt den Singleton „I18n“ im Modul Creative).
+
+    from gibeon_i18n import tr
+    label.setText(tr("Abbrechen"))
+    tr("{n} Sender", n=5)
+
+Quelle sind die deutschen Texte. Die Übersetzungen liegen als JSON (Deutsch → Übersetzung) in
+/usr/share/gibeon/i18n/<sprache>.json (im Projekt: i18n/). Fehlt eine Übersetzung, bleibt der
+deutsche Text stehen. Sprache = Systemsprache der Sitzung (GIBEON_LANG, LANGUAGE, LC_ALL,
+LC_MESSAGES, LANG): Deutsch bleibt Deutsch, jede andere Sprache bekommt Englisch.
+"""
+
+import json
+import os
+from pathlib import Path
+
+LANGS = {"de": "Deutsch", "en": "English"}      # Gibeon OS: Deutsch und Englisch
+LOCALES = {"de": "de_DE.UTF-8", "en": "en_GB.UTF-8"}
+DIRS = [Path(os.environ.get("GIBEON_I18N_DIR", "/usr/share/gibeon/i18n")),
+        Path(__file__).resolve().parent.parent / "i18n"]
+_cache = {}
+
+
+def lang():
+    for var in ("GIBEON_LANG", "LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"):
+        value = os.environ.get(var, "")
+        if not value or value in ("C", "POSIX") or value.startswith("C."):
+            continue
+        code = value.split(":")[0][:2].lower()
+        return code if code in LANGS else "en"
+    return "de"
+
+
+def table(code=None):
+    code = code or lang()
+    if code == "de":
+        return {}
+    if code not in _cache:
+        data = {}
+        for d in DIRS:
+            path = d / f"{code}.json"
+            if path.is_file():
+                try:
+                    data = json.loads(path.read_text(encoding="utf-8"))
+                    break
+                except (OSError, ValueError):
+                    pass
+        _cache[code] = data
+    return _cache[code]
+
+
+def tr(text, **values):
+    out = table().get(text) or text
+    return out.format(**values) if values else out
+
+
+def install_qml(engine):
+    """Für QML-Apps: dieselbe Sprache wie Python (auch wenn GIBEON_LANG gesetzt ist)."""
+    engine.rootContext().setContextProperty("gibeonLang", lang())

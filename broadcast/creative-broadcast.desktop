@@ -2,7 +2,9 @@
 Type=Application
 Name=Broadcast
 GenericName=Mikrofon und Kamera verbessern
+GenericName[en]=Improve microphone and camera
 Comment=Rauschfreies Mikrofon und virtueller Hintergrund für Discord, Teams, OBS und Co.
+Comment[en]=Noise-free microphone and virtual background for Discord, Teams and more
 Keywords=Rauschentfernung;Mikrofon;Kamera;Greenscreen;Hintergrund;Broadcast;Streaming;Webcam;
 Exec=creative-broadcast
 Icon=creative-broadcast

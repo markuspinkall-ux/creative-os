@@ -19,7 +19,7 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 8
         SvgIcon { name: "sparkle"; size: 18 }
-        Text { Layout.fillWidth: true; text: "KI-Helfer"; color: Theme.text; font.bold: true; font.family: Theme.fontFamily }
+        Text { Layout.fillWidth: true; text: I18n.tr("KI-Helfer"); color: Theme.text; font.bold: true; font.family: Theme.fontFamily }
         Rectangle {
             visible: card.ki.state === "bereit"
             implicitWidth: badge.implicitWidth + 14; implicitHeight: 20; radius: 10
@@ -27,7 +27,7 @@ ColumnLayout {
             Text {
                 id: badge
                 anchors.centerIn: parent
-                text: card.ki.busy ? "denkt …" : card.ki.loaded ? "● bereit" : "lokal"
+                text: card.ki.busy ? I18n.tr("denkt …") : card.ki.loaded ? I18n.tr("● bereit") : "lokal"
                 color: card.ki.loaded || card.ki.busy ? Theme.ok : Theme.textMuted
                 font.family: Theme.fontFamily; font.pixelSize: 11
             }
@@ -38,9 +38,9 @@ ColumnLayout {
         Layout.fillHeight: true
         visible: card.ki.state !== "laedt"
         text: card.ki.state !== "bereit"
-              ? "Frag mich alles – Allgemeinwissen, Erklärungen oder eine E-Mail. Läuft komplett auf deinem PC."
+              ? I18n.tr("Frag mich alles – Allgemeinwissen, Erklärungen oder eine E-Mail. Läuft komplett auf deinem PC.")
               : parent.lastAnswer.length ? parent.lastAnswer.replace(/[*#_`>]/g, "")
-              : "Was möchtest du wissen? Zum Beispiel: „Wer war der erste Bundeskanzler?“"
+              : I18n.tr("Was möchtest du wissen? Zum Beispiel: „Wer war der erste Bundeskanzler?“")
         color: parent.lastAnswer.length && card.ki.state === "bereit" ? Theme.text : Theme.textMuted
         font.family: Theme.fontFamily
         font.pixelSize: 13
@@ -54,7 +54,7 @@ ColumnLayout {
         Layout.fillHeight: true
         visible: card.ki.state === "laedt"
         spacing: 6
-        Text { text: "Wird eingerichtet …"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13 }
+        Text { text: I18n.tr("Wird eingerichtet …"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13 }
         Rectangle {
             Layout.fillWidth: true
             height: 6; radius: 3; color: Theme.tint(0.08)
@@ -76,7 +76,7 @@ ColumnLayout {
             anchors.left: parent.left
             anchors.leftMargin: 16
             anchors.verticalCenter: parent.verticalCenter
-            text: card.ki.state === "einrichten" ? "Einrichten …" : "Frag mich etwas …"
+            text: card.ki.state === "einrichten" ? I18n.tr("Einrichten …") : I18n.tr("Frag mich etwas …")
             color: card.ki.state === "einrichten" ? Theme.accent : Theme.textMuted
             font.family: Theme.fontFamily; font.pixelSize: 13
             font.bold: card.ki.state === "einrichten"
@@ -84,7 +84,7 @@ ColumnLayout {
         SvgIcon { anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; name: "send"; size: 16 }
         MouseArea { id: askMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: card.open() }
         Accessible.role: Accessible.Button
-        Accessible.name: "KI-Helfer öffnen"
+        Accessible.name: I18n.tr("KI-Helfer öffnen")
         Accessible.onPressAction: card.open()
     }
 }
