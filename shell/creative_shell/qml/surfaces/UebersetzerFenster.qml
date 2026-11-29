@@ -19,6 +19,7 @@ Window {
     flags: Qt.Dialog
 
     function openTranslator() {
+        if (input.text !== tl.input) input.text = tl.input
         show()
         raise()
         requestActivate()
@@ -171,6 +172,7 @@ Window {
                         selectByMouse: true
                         background: null
                         Accessible.name: I18n.tr("Text zum Übersetzen")
+                        Component.onCompleted: text = win.tl.input
                         onTextChanged: {
                             if (text.length > win.tl.maxChars) { remove(win.tl.maxChars, text.length); return }
                             if (text !== win.tl.input) win.tl.setInput(text)
