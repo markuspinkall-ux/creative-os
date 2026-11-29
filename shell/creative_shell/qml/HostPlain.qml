@@ -1,6 +1,7 @@
 // Fenster-Hülle für den Testmodus (--dev) oder X11: normale rahmenlose
 // Fenster, die Python an die richtige Stelle setzt.
 import QtQuick
+import Creative
 import QtQuick.Window
 
 Window {
@@ -18,7 +19,7 @@ Window {
     height: surfaceHeight
     visible: false
     color: "transparent"
-    title: placement === "bar" ? "Taskleiste" : (placement === "top" ? "Obere Leiste" : "Menü")
+    title: placement === "bar" ? I18n.tr("Taskleiste") : (placement === "top" ? I18n.tr("Obere Leiste") : I18n.tr("Menü"))
     flags: placement === "bar" || placement === "top"
         ? (Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus)
         : (Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool

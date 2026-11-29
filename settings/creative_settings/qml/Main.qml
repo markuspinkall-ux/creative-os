@@ -13,25 +13,25 @@ ApplicationWindow {
     minimumHeight: 560
     visible: true
     color: Theme.surface
-    title: current.name + " – Systemsteuerung"
+    title: current.name + I18n.tr(" – Systemsteuerung")
     font.family: Theme.fontFamily
 
     readonly property var pages: [
-        { key: "network", name: "Netzwerk", icon: "wifi", file: "NetworkPage.qml", words: "wlan internet lan kabel verbindung passwort" },
-        { key: "vpn", name: "VPN", icon: "shield", file: "VpnPage.qml", words: "proton vpn wireguard privat anonym verschlüsselt tunnel land server" },
-        { key: "displays", name: "Bildschirme", icon: "pc", file: "DisplaysPage.qml", words: "monitor auflösung skalierung hz anordnen hauptbildschirm" },
-        { key: "sound", name: "Ton", icon: "speaker", file: "SoundPage.qml", words: "lautstärke lautsprecher kopfhörer mikrofon audio sound" },
-        { key: "gpu", name: "Grafikkarte", icon: "gpu", file: "GpuPage.qml", words: "grafik gpu nvidia rtx geforce amd radeon intel beleuchtung rgb licht treiber temperatur vram" },
-        { key: "drives", name: "Laufwerke", icon: "drive", file: "DrivesPage.qml", words: "festplatte ssd m2 nvme formatieren einrichten partition laufwerk zustand smart" },
-        { key: "google-drive", name: "Google Drive", icon: "drive", file: "GoogleDrivePage.qml", words: "cloud google konto online speicher" },
-        { key: "cleanup", name: "Bereinigung", icon: "sparkle", file: "CleanupPage.qml", words: "bereinigen aufräumen ccleaner speicherplatz platz frei cache zwischenspeicher papierkorb müll temporär" },
-        { key: "backup", name: "Datensicherung", icon: "save", file: "BackupPage.qml", words: "sicherung backup sichern externe platte wiederherstellen" },
-        { key: "printers", name: "Drucker", icon: "printer", file: "PrintersPage.qml", words: "drucken testseite scanner" },
-        { key: "server", name: "Mein Server", icon: "server", file: "ServerPage.qml", words: "webserver webseite homepage php caddy festplatte" },
-        { key: "look", name: "Darstellung", icon: "palette", file: "LookPage.qml", words: "hintergrund hintergrundbild wallpaper bild" },
-        { key: "updates", name: "Software & Updates", icon: "refresh", file: "UpdatesPage.qml", words: "update aktualisieren version neustart" },
-        { key: "users", name: "Benutzerkonten", icon: "users", file: "UsersPage.qml", words: "benutzer konto konten anlegen hinzufügen löschen passwort administrator familie kinder" },
-        { key: "system", name: "System", icon: "info", file: "SystemPage.qml", words: "info gerätename prozessor ram grafik speicher konto profilbild avatar benutzer bild kürzel" }
+        { key: "network", name: I18n.tr("Netzwerk"), icon: "wifi", file: "NetworkPage.qml", words: I18n.tr("wlan internet lan kabel verbindung passwort") },
+        { key: "vpn", name: "VPN", icon: "shield", file: "VpnPage.qml", words: I18n.tr("proton vpn wireguard privat anonym verschlüsselt tunnel land server") },
+        { key: "displays", name: I18n.tr("Bildschirme"), icon: "pc", file: "DisplaysPage.qml", words: I18n.tr("monitor auflösung skalierung hz anordnen hauptbildschirm") },
+        { key: "sound", name: "Ton", icon: "speaker", file: "SoundPage.qml", words: I18n.tr("lautstärke lautsprecher kopfhörer mikrofon audio sound") },
+        { key: "gpu", name: I18n.tr("Grafikkarte"), icon: "gpu", file: "GpuPage.qml", words: I18n.tr("grafik gpu nvidia rtx geforce amd radeon intel beleuchtung rgb licht treiber temperatur vram") },
+        { key: "drives", name: I18n.tr("Laufwerke"), icon: "drive", file: "DrivesPage.qml", words: I18n.tr("festplatte ssd m2 nvme formatieren einrichten partition laufwerk zustand smart") },
+        { key: "google-drive", name: I18n.tr("Google Drive"), icon: "drive", file: "GoogleDrivePage.qml", words: I18n.tr("cloud google konto online speicher") },
+        { key: "cleanup", name: I18n.tr("Bereinigung"), icon: "sparkle", file: "CleanupPage.qml", words: I18n.tr("bereinigen aufräumen ccleaner speicherplatz platz frei cache zwischenspeicher papierkorb müll temporär") },
+        { key: "backup", name: I18n.tr("Datensicherung"), icon: "save", file: "BackupPage.qml", words: I18n.tr("sicherung backup sichern externe platte wiederherstellen") },
+        { key: "printers", name: I18n.tr("Drucker"), icon: "printer", file: "PrintersPage.qml", words: I18n.tr("drucken testseite scanner") },
+        { key: "server", name: I18n.tr("Mein Server"), icon: "server", file: "ServerPage.qml", words: I18n.tr("webserver webseite homepage php caddy festplatte") },
+        { key: "look", name: I18n.tr("Darstellung"), icon: "palette", file: "LookPage.qml", words: I18n.tr("hintergrund hintergrundbild wallpaper bild") },
+        { key: "updates", name: I18n.tr("Software & Updates"), icon: "refresh", file: "UpdatesPage.qml", words: I18n.tr("update aktualisieren version neustart") },
+        { key: "users", name: I18n.tr("Benutzerkonten"), icon: "users", file: "UsersPage.qml", words: I18n.tr("benutzer konto konten anlegen hinzufügen löschen passwort administrator familie kinder") },
+        { key: "system", name: I18n.tr("System"), icon: "info", file: "SystemPage.qml", words: I18n.tr("info gerätename prozessor ram grafik speicher konto profilbild avatar benutzer bild kürzel") }
     ]
     property var current: pages.find(p => p.key === startPage) || pages[0]
 
@@ -66,7 +66,7 @@ ApplicationWindow {
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
                     Text { text: session.userName; color: Theme.text; font.pixelSize: 14; font.bold: true }
-                    Text { text: "Dein Konto"; color: Theme.textMuted; font.pixelSize: 11 }
+                    Text { text: I18n.tr("Dein Konto"); color: Theme.textMuted; font.pixelSize: 11 }
                 }
             }
 
@@ -83,7 +83,7 @@ ApplicationWindow {
                     anchors.fill: parent
                     leftPadding: 34
                     color: Theme.text
-                    placeholderText: "Einstellung suchen"
+                    placeholderText: I18n.tr("Einstellung suchen")
                     placeholderTextColor: Theme.textMuted
                     font.pixelSize: 13
                     background: null
@@ -119,7 +119,7 @@ ApplicationWindow {
                 visible: win.shown.length === 0
                 leftPadding: 12
                 topPadding: 8
-                text: "Nichts gefunden"
+                text: I18n.tr("Nichts gefunden")
                 color: Theme.textMuted
                 font.pixelSize: 13
             }

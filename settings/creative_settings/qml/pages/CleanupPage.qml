@@ -8,8 +8,8 @@ SettingsPage {
     id: root
 
     PageHeader {
-        title: "Bereinigung"
-        subtitle: "Platz schaffen: Papierkorb, Zwischenspeicher und Reste aufräumen – deine Dateien bleiben unberührt"
+        title: I18n.tr("Bereinigung")
+        subtitle: I18n.tr("Platz schaffen: Papierkorb, Zwischenspeicher und Reste aufräumen – deine Dateien bleiben unberührt")
     }
 
     Card {
@@ -29,14 +29,14 @@ SettingsPage {
                 spacing: 4
                 Text {
                     width: parent.width
-                    text: cleanup.busy ? cleanup.phase : (cleanup.summary || "Erst analysieren – dann siehst du, wie viel Platz frei wird")
+                    text: cleanup.busy ? cleanup.phase : (cleanup.summary || I18n.tr("Erst analysieren – dann siehst du, wie viel Platz frei wird"))
                     color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 16; font.bold: true
                     elide: Text.ElideRight
                 }
                 Text {
                     width: parent.width
                     wrapMode: Text.WordWrap
-                    text: "Tipp: Browser und Spiele vorher schließen."
+                    text: I18n.tr("Tipp: Browser und Spiele vorher schließen.")
                     color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13
                 }
             }
@@ -52,7 +52,7 @@ SettingsPage {
     }
 
     Card {
-        title: "Was aufgeräumt wird"
+        title: I18n.tr("Was aufgeräumt wird")
         Repeater {
             id: rows
             model: cleanup.rows
@@ -77,7 +77,7 @@ SettingsPage {
                         anchors.verticalCenter: parent.verticalCenter
                         checked: modelData.checked
                         enabled: !cleanup.busy
-                        label: modelData.name + " bereinigen"
+                        label: modelData.name + I18n.tr(" bereinigen")
                         onToggled: (v) => cleanup.setChecked(modelData.key, v)
                     }
                 }

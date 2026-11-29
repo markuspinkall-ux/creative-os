@@ -112,7 +112,7 @@ ApplicationWindow {
                     width: parent.width
                     wrapMode: Text.WordWrap
                     text: network.wired ? I18n.tr("Du bist schon per Kabel verbunden – hier ist nichts zu tun.")
-                          : (network.connected ? I18n.tr("Verbunden mit „") + network.ssid + "“." : I18n.tr("Wähle dein WLAN aus."))
+                          : (network.connected ? I18n.tr("Verbunden mit „%1“.").arg(network.ssid) : I18n.tr("Wähle dein WLAN aus."))
                     color: Theme.text; font.pixelSize: 14
                 }
                 Text {

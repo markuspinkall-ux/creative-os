@@ -95,7 +95,7 @@ Item {
                 anchors.fill: parent
                 anchors.leftMargin: 36
                 anchors.rightMargin: 12
-                placeholderText: "Lieder, Künstler, Alben suchen"
+                placeholderText: I18n.tr("Lieder, Künstler, Alben suchen")
                 placeholderTextColor: Theme.textMuted
                 color: Theme.text
                 font.family: Theme.fontFamily
@@ -118,7 +118,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 6
             Repeater {
-                model: [["home", "Für dich"], ["charts", "Charts"], ["favs", "Favoriten"]]
+                model: [["home", I18n.tr("Für dich")], ["charts", I18n.tr("Charts")], ["favs", I18n.tr("Favoriten")]]
                 delegate: Rectangle {
                     required property var modelData
                     readonly property bool cur: root.tab === modelData[0] && !root.showPage
@@ -159,7 +159,7 @@ Item {
             height: 34
             radius: 17
             color: root.showPage ? Theme.accent : (wm.containsMouse ? Theme.tint(0.1) : Theme.tint(0.06))
-            Text { id: wl; anchors.centerIn: parent; text: root.showPage ? "Zurück zur Musik" : "Webseite (Anmelden)"; color: root.showPage ? Theme.accentText : Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true }
+            Text { id: wl; anchors.centerIn: parent; text: root.showPage ? I18n.tr("Zurück zur Musik") : I18n.tr("Webseite (Anmelden)"); color: root.showPage ? Theme.accentText : Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true }
             MouseArea { id: wm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.showPage = !root.showPage }
         }
         Divider { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom }
@@ -197,15 +197,15 @@ Item {
                     anchors.centerIn: parent
                     width: parent.width - 40
                     spacing: 10
-                    Text { width: parent.width; wrapMode: Text.WordWrap; text: "YouTube Music möchte einmal deine Zustimmung (Cookies) bzw. Anmeldung."; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 14; font.bold: true }
-                    Text { width: parent.width; wrapMode: Text.WordWrap; text: "Öffne die Webseite, bestätige dort – danach erscheinen hier deine Vorschläge."; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
-                    CButton { text: "Webseite öffnen"; primary: true; onClicked: root.showPage = true }
+                    Text { width: parent.width; wrapMode: Text.WordWrap; text: I18n.tr("YouTube Music möchte einmal deine Zustimmung (Cookies) bzw. Anmeldung."); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 14; font.bold: true }
+                    Text { width: parent.width; wrapMode: Text.WordWrap; text: I18n.tr("Öffne die Webseite, bestätige dort – danach erscheinen hier deine Vorschläge."); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                    CButton { text: I18n.tr("Webseite öffnen"); primary: true; onClicked: root.showPage = true }
                 }
             }
 
             Text {
                 visible: ytmusic.loading && root.tab !== "favs"
-                text: root.tab === "search" ? "Suche „" + ytmusic.query + "“ …" : "Vorschläge werden geladen …"
+                text: root.tab === "search" ? I18n.tr("Suche „%1“ …").arg(ytmusic.query) : I18n.tr("Vorschläge werden geladen …")
                 color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13
             }
 
@@ -236,14 +236,14 @@ Item {
                 width: parent.width
                 visible: root.tab === "search"
                 spacing: 4
-                Text { text: "Treffer für „" + ytmusic.query + "“"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 18; font.bold: true; bottomPadding: 6 }
+                Text { text: I18n.tr("Treffer für „%1“").arg(ytmusic.query); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 18; font.bold: true; bottomPadding: 6 }
                 Repeater {
                     model: root.tab === "search" ? ytmusic.results : []
                     delegate: ResultRow { required property var modelData; item: modelData }
                 }
                 Text {
                     visible: !ytmusic.loading && ytmusic.results.length === 0 && !ytmusic.needsConsent
-                    text: "Nichts gefunden."
+                    text: I18n.tr("Nichts gefunden.")
                     color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13
                 }
             }
@@ -253,7 +253,7 @@ Item {
                 width: parent.width
                 visible: root.tab === "favs"
                 spacing: 12
-                Text { text: "Favoriten"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 18; font.bold: true }
+                Text { text: I18n.tr("Favoriten"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 18; font.bold: true }
                 Flow {
                     width: parent.width
                     spacing: 14
@@ -264,7 +264,7 @@ Item {
                 }
                 Text {
                     visible: ytmusic.favoriteCount === 0
-                    text: "Noch keine Favoriten – tippe bei einem Lied auf das Herz."
+                    text: I18n.tr("Noch keine Favoriten – tippe bei einem Lied auf das Herz.")
                     color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13
                 }
             }
@@ -276,8 +276,8 @@ Item {
         anchors.centerIn: body
         visible: !webEngineAvailable
         spacing: 14
-        Text { anchors.horizontalCenter: parent.horizontalCenter; text: "YouTube Music öffnet sich in einem eigenen Fenster."; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 14 }
-        CButton { anchors.horizontalCenter: parent.horizontalCenter; text: "YouTube Music öffnen"; primary: true; onClicked: Qt.openUrlExternally(ytmusic.home) }
+        Text { anchors.horizontalCenter: parent.horizontalCenter; text: I18n.tr("YouTube Music öffnet sich in einem eigenen Fenster."); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 14 }
+        CButton { anchors.horizontalCenter: parent.horizontalCenter; text: I18n.tr("YouTube Music öffnen"); primary: true; onClicked: Qt.openUrlExternally(ytmusic.home) }
     }
 
     // ---- Wiedergabe: reines Musikstück ------------------------------------------------------------------
@@ -308,8 +308,8 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(300, root.width * 0.25)
             spacing: 3
-            Text { width: parent.width; elide: Text.ElideRight; text: ytmusic.adPlaying ? "Werbung" : ytmusic.nowTitle; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 14; font.bold: true }
-            Text { width: parent.width; elide: Text.ElideRight; text: ytmusic.adPlaying ? "Gleich geht es mit deiner Musik weiter" : ytmusic.nowArtist; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
+            Text { width: parent.width; elide: Text.ElideRight; text: ytmusic.adPlaying ? I18n.tr("Werbung") : ytmusic.nowTitle; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 14; font.bold: true }
+            Text { width: parent.width; elide: Text.ElideRight; text: ytmusic.adPlaying ? I18n.tr("Gleich geht es mit deiner Musik weiter") : ytmusic.nowArtist; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
         }
 
         Column {
@@ -319,16 +319,16 @@ Item {
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 8
-                IconButton { width: 40; height: 40; icon: "prev"; iconSize: 18; label: "Zurück"; enabled: !ytmusic.adPlaying; onClicked: ytmusic.send("prev") }
+                IconButton { width: 40; height: 40; icon: "prev"; iconSize: 18; label: I18n.tr("Zurück"); enabled: !ytmusic.adPlaying; onClicked: ytmusic.send("prev") }
                 Rectangle {
                     width: 46; height: 46; radius: 23
                     color: Theme.accent
                     SvgIcon { anchors.centerIn: parent; name: ytmusic.playing ? "pause-dark" : "play-dark"; size: 18 }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: ytmusic.send("toggle") }
                     Accessible.role: Accessible.Button
-                    Accessible.name: ytmusic.playing ? "Pause" : "Abspielen"
+                    Accessible.name: ytmusic.playing ? I18n.tr("Pause") : I18n.tr("Abspielen")
                 }
-                IconButton { width: 40; height: 40; icon: "next"; iconSize: 18; label: "Weiter"; enabled: !ytmusic.adPlaying; onClicked: ytmusic.send("next") }
+                IconButton { width: 40; height: 40; icon: "next"; iconSize: 18; label: I18n.tr("Weiter"); enabled: !ytmusic.adPlaying; onClicked: ytmusic.send("next") }
             }
             Row {
                 width: parent.width
@@ -366,16 +366,16 @@ Item {
                 width: adl.implicitWidth + 20; height: 26; radius: 13
                 anchors.verticalCenter: parent.verticalCenter
                 color: Qt.rgba(Theme.flame.r, Theme.flame.g, Theme.flame.b, 0.2)
-                Text { id: adl; anchors.centerIn: parent; text: "Werbung"; color: Theme.flame; font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true }
+                Text { id: adl; anchors.centerIn: parent; text: I18n.tr("Werbung"); color: Theme.flame; font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true }
             }
-            CButton { visible: ytmusic.canSkip; text: "Überspringen"; onClicked: ytmusic.send("skip") }
+            CButton { visible: ytmusic.canSkip; text: I18n.tr("Überspringen"); onClicked: ytmusic.send("skip") }
             IconButton {
                 width: 40; height: 40
                 visible: !ytmusic.adPlaying
                 icon: ytmusic.currentFavorite ? "heart-on" : "heart"
                 iconSize: 18
                 enabled: ytmusic.nowVideo.length > 0
-                label: ytmusic.currentFavorite ? "Aus den Favoriten entfernen" : "Zu den Favoriten"
+                label: ytmusic.currentFavorite ? I18n.tr("Aus den Favoriten entfernen") : I18n.tr("Zu den Favoriten")
                 onClicked: ytmusic.toggleCurrentFavorite()
             }
         }
@@ -426,7 +426,7 @@ Item {
             }
         }
         Accessible.role: Accessible.Button
-        Accessible.name: (item.title || "") + " abspielen"
+        Accessible.name: (item.title || "") + I18n.tr(" abspielen")
     }
 
     component ResultRow: Rectangle {
@@ -467,7 +467,7 @@ Item {
             visible: !!rr.item.videoId
             icon: rr.fav ? "heart-on" : "heart"
             iconSize: 16
-            label: rr.fav ? "Aus den Favoriten entfernen" : "Zu den Favoriten"
+            label: rr.fav ? I18n.tr("Aus den Favoriten entfernen") : I18n.tr("Zu den Favoriten")
             onClicked: ytmusic.toggleFavorite(rr.item)
         }
     }

@@ -64,21 +64,21 @@ Rectangle {
         anchors.margins: 20
         spacing: 10
         CButton {
-            text: "‹  Zurück zum Heft"
+            text: I18n.tr("‹  Zurück zum Heft")
             onClicked: reader.magazine.closeArticle()
         }
         Hint {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
-            text: reader.position >= 0 ? "Artikel " + (reader.position + 1) + " von " + reader.order.length : ""
+            text: reader.position >= 0 ? I18n.tr("Artikel ") + (reader.position + 1) + I18n.tr(" von ") + reader.order.length : ""
         }
         CButton {
-            text: reader.article.saved ? "★ Gemerkt" : "☆ Merken"
+            text: reader.article.saved ? I18n.tr("★ Gemerkt") : I18n.tr("☆ Merken")
             primary: !!reader.article.saved
             onClicked: reader.magazine.toggleSaved(reader.shownId)
         }
         CButton {
-            text: "Original öffnen"
+            text: I18n.tr("Original öffnen")
             onClicked: reader.magazine.openOriginal(reader.article.link || "")
         }
     }
@@ -123,7 +123,7 @@ Rectangle {
             }
             Hint {
                 Layout.fillWidth: true
-                text: [reader.article.author ? "Von " + reader.article.author : "", reader.article.date || ""]
+                text: [reader.article.author ? I18n.tr("Von ") + reader.article.author : "", reader.article.date || ""]
                       .filter(part => part.length > 0).join("  ·  ")
             }
             Rectangle {
@@ -157,7 +157,7 @@ Rectangle {
             }
             Hint {
                 visible: reader.loading
-                text: "Artikel wird geladen …"
+                text: I18n.tr("Artikel wird geladen …")
             }
 
             Repeater {
@@ -216,7 +216,7 @@ Rectangle {
                     anchors.fill: parent
                     anchors.margins: 14
                     text: reader.article.error
-                          || "Hier steht nur ein Teil des Artikels – zum Beispiel, weil die Seite ihn hinter einer Bezahlschranke zeigt. Den vollständigen Text liest du im Original."
+                          || I18n.tr("Hier steht nur ein Teil des Artikels – zum Beispiel, weil die Seite ihn hinter einer Bezahlschranke zeigt. Den vollständigen Text liest du im Original.")
                     color: Theme.text
                     font.pixelSize: 14
                     wrapMode: Text.WordWrap
@@ -241,7 +241,7 @@ Rectangle {
                     anchors.margins: 16
                     spacing: 6
                     Label {
-                        text: "QUELLE"
+                        text: I18n.tr("QUELLE")
                         color: Theme.flame
                         font.pixelSize: 12
                         font.bold: true
@@ -258,8 +258,8 @@ Rectangle {
                     }
                     Hint {
                         Layout.fillWidth: true
-                        text: [reader.article.author ? "Autor: " + reader.article.author : "",
-                               reader.article.date ? "Veröffentlicht: " + reader.article.date : ""]
+                        text: [reader.article.author ? I18n.tr("Autor: ") + reader.article.author : "",
+                               reader.article.date ? I18n.tr("Veröffentlicht: ") + reader.article.date : ""]
                               .filter(part => part.length > 0).join("  ·  ")
                     }
                     Hint {
@@ -271,12 +271,12 @@ Rectangle {
                         Layout.topMargin: 6
                         spacing: 10
                         CButton {
-                            text: "Original öffnen"
+                            text: I18n.tr("Original öffnen")
                             primary: true
                             onClicked: reader.magazine.openOriginal(reader.article.link || "")
                         }
                         CButton {
-                            text: "Zur Seite " + (reader.article.site || "")
+                            text: I18n.tr("Zur Seite ") + (reader.article.site || "")
                             onClicked: reader.magazine.openOriginal(reader.article.home || "")
                         }
                     }
@@ -287,13 +287,13 @@ Rectangle {
                 Layout.fillWidth: true
                 Layout.topMargin: 10
                 CButton {
-                    text: "‹  Vorheriger Artikel"
+                    text: I18n.tr("‹  Vorheriger Artikel")
                     enabled: reader.position > 0
                     onClicked: reader.step(-1)
                 }
                 Item { Layout.fillWidth: true }
                 CButton {
-                    text: "Nächster Artikel  ›"
+                    text: I18n.tr("Nächster Artikel  ›")
                     enabled: reader.position >= 0 && reader.position + 1 < reader.order.length
                     onClicked: reader.step(1)
                 }

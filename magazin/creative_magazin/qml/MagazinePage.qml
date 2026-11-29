@@ -100,7 +100,7 @@ Rectangle {
         anchors.bottomMargin: 14
         anchors.horizontalCenter: parent.horizontalCenter
         visible: root.kind === "contents" || root.kind === "teasers"
-        text: "Seite " + (root.number + 1)
+        text: I18n.tr("Seite ") + (root.number + 1)
         font.pixelSize: 11
     }
 
@@ -115,14 +115,14 @@ Rectangle {
                 ColumnLayout {
                     spacing: 0
                     Label {
-                        text: "CREATIVE"
+                        text: I18n.tr("CREATIVE")
                         color: Theme.accent
                         font.pixelSize: 15
                         font.bold: true
                         font.letterSpacing: 7
                     }
                     Label {
-                        text: "MAGAZIN"
+                        text: I18n.tr("MAGAZIN")
                         color: Theme.text
                         font.pixelSize: 48
                         font.bold: true
@@ -141,7 +141,7 @@ Rectangle {
                     }
                     Hint {
                         Layout.alignment: Qt.AlignRight
-                        text: root.articles.length + " Artikel"
+                        text: root.articles.length + I18n.tr(" Artikel")
                     }
                 }
             }
@@ -214,7 +214,7 @@ Rectangle {
             }
 
             Kicker {
-                text: "AUSSERDEM IN DIESER AUSGABE"
+                text: I18n.tr("AUSSERDEM IN DIESER AUSGABE")
                 color: Theme.textMuted
             }
 
@@ -276,7 +276,7 @@ Rectangle {
         ColumnLayout {
             spacing: 10
             Label {
-                text: "Inhalt"
+                text: I18n.tr("Inhalt")
                 color: Theme.text
                 font.pixelSize: 34
                 font.bold: true
@@ -448,7 +448,7 @@ Rectangle {
                                     Layout.leftMargin: 14
                                     Layout.rightMargin: 14
                                     Layout.bottomMargin: 12
-                                    text: (slot.a.saved ? "★ Gemerkt  ·  " : "") + (slot.a.date || "")
+                                    text: (slot.a.saved ? I18n.tr("★ Gemerkt  ·  ") : "") + (slot.a.date || "")
                                     font.pixelSize: 11
                                 }
                             }
@@ -477,15 +477,15 @@ Rectangle {
                                     border.color: Theme.hairline
                                 }
                                 MenuEntry {
-                                    text: "Lesen"
+                                    text: I18n.tr("Lesen")
                                     onTriggered: root.openArticle(slot.a.id)
                                 }
                                 MenuEntry {
-                                    text: slot.a.saved ? "Nicht mehr merken" : "Merken"
+                                    text: slot.a.saved ? I18n.tr("Nicht mehr merken") : I18n.tr("Merken")
                                     onTriggered: root.saveToggled(slot.a.id)
                                 }
                                 MenuEntry {
-                                    text: "Original im Browser öffnen"
+                                    text: I18n.tr("Original im Browser öffnen")
                                     onTriggered: root.originalRequested(slot.a.link)
                                 }
                                 MenuSeparator {
@@ -495,24 +495,24 @@ Rectangle {
                                     }
                                 }
                                 MenuEntry {
-                                    text: "Einordnen unter Tests"
+                                    text: I18n.tr("Einordnen unter Tests")
                                     enabled: slot.a.rubric !== "Tests"
-                                    onTriggered: root.rubricChosen(slot.a.id, "Tests")
+                                    onTriggered: root.rubricChosen(slot.a.id, I18n.tr("Tests"))
                                 }
                                 MenuEntry {
-                                    text: "Einordnen unter Reviews"
+                                    text: I18n.tr("Einordnen unter Reviews")
                                     enabled: slot.a.rubric !== "Reviews"
-                                    onTriggered: root.rubricChosen(slot.a.id, "Reviews")
+                                    onTriggered: root.rubricChosen(slot.a.id, I18n.tr("Reviews"))
                                 }
                                 MenuEntry {
-                                    text: "Einordnen unter News"
+                                    text: I18n.tr("Einordnen unter News")
                                     enabled: slot.a.rubric !== "News"
-                                    onTriggered: root.rubricChosen(slot.a.id, "News")
+                                    onTriggered: root.rubricChosen(slot.a.id, I18n.tr("News"))
                                 }
                                 MenuEntry {
-                                    text: "Einordnen unter Artikel"
+                                    text: I18n.tr("Einordnen unter Artikel")
                                     enabled: slot.a.rubric !== "Artikel"
-                                    onTriggered: root.rubricChosen(slot.a.id, "Artikel")
+                                    onTriggered: root.rubricChosen(slot.a.id, I18n.tr("Artikel"))
                                 }
                             }
                         }
@@ -532,8 +532,8 @@ Rectangle {
                 spacing: 14
                 Label {
                     Layout.alignment: Qt.AlignHCenter
-                    text: root.hasSources ? (root.loading ? "Die Ausgabe wird gedruckt …" : "Noch keine Artikel")
-                                          : "Willkommen bei Magazin"
+                    text: root.hasSources ? (root.loading ? I18n.tr("Die Ausgabe wird gedruckt …") : I18n.tr("Noch keine Artikel"))
+                                          : I18n.tr("Willkommen bei Magazin")
                     color: Theme.text
                     font.pixelSize: 26
                     font.bold: true
@@ -543,14 +543,14 @@ Rectangle {
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
                     text: root.hasSources
-                          ? "Sobald deine Seiten neue Artikel veröffentlichen, erscheinen sie hier – jeden Tag als neue Ausgabe."
-                          : "Füge deine Lieblingsseiten hinzu. Jeden Tag erscheint dann eine neue Ausgabe mit ihren Tests, Reviews, News und Artikeln."
+                          ? I18n.tr("Sobald deine Seiten neue Artikel veröffentlichen, erscheinen sie hier – jeden Tag als neue Ausgabe.")
+                          : I18n.tr("Füge deine Lieblingsseiten hinzu. Jeden Tag erscheint dann eine neue Ausgabe mit ihren Tests, Reviews, News und Artikeln.")
                 }
                 CButton {
                     Layout.alignment: Qt.AlignHCenter
                     visible: !root.hasSources
                     primary: true
-                    text: "Quellen hinzufügen"
+                    text: I18n.tr("Quellen hinzufügen")
                     onClicked: root.addSources()
                 }
             }

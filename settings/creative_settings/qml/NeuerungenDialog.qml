@@ -11,9 +11,9 @@ Popup {
     property string version: ""
 
     readonly property var groups: [
-        { key: "neu", label: "Neu", color: Theme.accent },
-        { key: "verbessert", label: "Verbessert", color: Theme.ok },
-        { key: "behoben", label: "Behoben", color: Theme.flame }
+        { key: "neu", label: I18n.tr("Neu"), color: Theme.accent },
+        { key: "verbessert", label: I18n.tr("Verbessert"), color: Theme.ok },
+        { key: "behoben", label: I18n.tr("Behoben"), color: Theme.flame }
     ]
 
     function count(key) {
@@ -56,7 +56,7 @@ Popup {
                 width: parent.width - 90 - 70
                 spacing: 4
                 Text {
-                    text: "Was ist neu in Gibeon OS"
+                    text: I18n.tr("Was ist neu in Gibeon OS")
                     color: Theme.text
                     font.family: Theme.fontFamily
                     font.pixelSize: 20
@@ -65,7 +65,7 @@ Popup {
                 Text {
                     width: parent.width
                     elide: Text.ElideRight
-                    text: dialog.version ? "Du nutzt Gibeon OS " + dialog.version : "Alle Neuerungen und Überarbeitungen"
+                    text: dialog.version ? I18n.tr("Du nutzt Gibeon OS ") + dialog.version : I18n.tr("Alle Neuerungen und Überarbeitungen")
                     color: Theme.textMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: 13
@@ -78,7 +78,7 @@ Popup {
                 icon: "close"
                 iconSize: 18
                 onClicked: dialog.close()
-                Accessible.name: "Schließen"
+                Accessible.name: I18n.tr("Schließen")
             }
             // Zusammenfassung
             Row {
@@ -169,7 +169,7 @@ Popup {
                             Text {
                                 id: latest
                                 anchors.centerIn: parent
-                                text: "Neueste"
+                                text: I18n.tr("Neueste")
                                 color: Theme.accentText
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 11
@@ -245,7 +245,7 @@ Popup {
             Text {
                 visible: dialog.entries.length === 0
                 anchors.centerIn: parent
-                text: "Keine Neuerungen gefunden."
+                text: I18n.tr("Keine Neuerungen gefunden.")
                 color: Theme.textMuted
                 font.family: Theme.fontFamily
                 font.pixelSize: 13

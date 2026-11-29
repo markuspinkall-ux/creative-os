@@ -31,7 +31,7 @@ Window {
     flags: Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
     visibility: Window.FullScreen
     color: "black"
-    title: "Shots – Auswahl"
+    title: I18n.tr("Shots – Auswahl")
 
     function windowAt(lx, ly) {
         const px = lx + gx, py = ly + gy
@@ -208,10 +208,10 @@ Window {
             spacing: 4
             Repeater {
                 model: [
-                    { m: "rect", icon: "rect-tool", tip: "Rechteck" },
-                    { m: "window", icon: "window-tool", tip: "Fenster" },
-                    { m: "screen", icon: "screen-tool", tip: "Vollbild" },
-                    { m: "free", icon: "freeform", tip: "Freihand" }
+                    { m: "rect", icon: "rect-tool", tip: I18n.tr("Rechteck") },
+                    { m: "window", icon: "window-tool", tip: I18n.tr("Fenster") },
+                    { m: "screen", icon: "screen-tool", tip: I18n.tr("Vollbild") },
+                    { m: "free", icon: "freeform", tip: I18n.tr("Freihand") }
                 ]
                 delegate: IconButton {
                     required property var modelData
@@ -237,15 +237,15 @@ Window {
                     anchors.centerIn: parent
                     spacing: 8
                     Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 13; height: 13; radius: 6.5; color: "#ff4d5e" }
-                    Text { anchors.verticalCenter: parent.verticalCenter; text: "Aufnehmen"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true }
+                    Text { anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Aufnehmen"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true }
                 }
                 MouseArea { id: rm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: shots.startRecording() }
                 Accessible.role: Accessible.Button
-                Accessible.name: "Video aufnehmen (R)"
+                Accessible.name: I18n.tr("Video aufnehmen (R)")
                 Accessible.onPressAction: shots.startRecording()
             }
             Rectangle { width: 1; height: 26; anchors.verticalCenter: parent.verticalCenter; color: Theme.hairline }
-            IconButton { width: 40; height: 40; icon: "close"; iconSize: 15; label: "Abbrechen (Esc)"; onClicked: shots.cancel() }
+            IconButton { width: 40; height: 40; icon: "close"; iconSize: 15; label: I18n.tr("Abbrechen (Esc)"); onClicked: shots.cancel() }
         }
     }
     // Kurzer Hinweis unter der Leiste
@@ -254,7 +254,7 @@ Window {
         anchors.top: bar.bottom
         anchors.topMargin: 10
         visible: !ov.dragging
-        text: ({ rect: "Ziehe einen Bereich auf", window: "Klicke auf ein Fenster", screen: "Klicke, um den ganzen Bildschirm aufzunehmen", free: "Zeichne die Form mit gedrückter Maustaste" })[shots.mode]
+        text: ({ rect: I18n.tr("Ziehe einen Bereich auf"), window: I18n.tr("Klicke auf ein Fenster"), screen: I18n.tr("Klicke, um den ganzen Bildschirm aufzunehmen"), free: I18n.tr("Zeichne die Form mit gedrückter Maustaste") })[shots.mode]
         color: "white"
         style: Text.Outline
         styleColor: Qt.rgba(0, 0, 0, 0.6)

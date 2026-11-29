@@ -149,7 +149,7 @@ Item {
             Item {
                 width: parent.width
                 height: 14
-                Text { text: "60 Sekunden"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
+                Text { text: I18n.tr("60 Sekunden"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
                 Text { anchors.right: parent.right; text: "0"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
             }
 

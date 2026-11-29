@@ -13,7 +13,7 @@ Window {
     minimumWidth: 720
     minimumHeight: 440
     visible: true
-    title: cam.cameraDevice && hasVideo ? "Capture – " + cam.cameraDevice.description : "Capture"
+    title: cam.cameraDevice && hasVideo ? I18n.tr("Capture – ") + cam.cameraDevice.description : I18n.tr("Capture")
     color: hasVideo && cam.active && cam.error === Camera.NoError ? "black" : Theme.surface
 
     // Nur echte Capture-Karten (z. B. Elgato, AVerMedia Live Gamer Mini) – keine Webcams und
@@ -49,7 +49,7 @@ Window {
             const key = f.resolution.width + "x" + f.resolution.height + "@" + fps
             if (seen[key]) continue
             seen[key] = true
-            out.push({ text: f.resolution.width + " × " + f.resolution.height + "  ·  " + fps + " Bilder/s", key: key,
+            out.push({ text: f.resolution.width + " × " + f.resolution.height + "  ·  " + fps + I18n.tr(" Bilder/s"), key: key,
                        w: f.resolution.width, h: f.resolution.height, fps: fps, fmt: f })
         }
         out.sort((a, b) => (b.w * b.h - a.w * a.h) || (b.fps - a.fps))
@@ -116,7 +116,7 @@ Window {
         if (fi >= 0) cam.cameraFormat = formats[fi].fmt
         applyAudio(dev)
         if (!audioOn && capture.savedAudio(capture.deviceKey(dev.id)) !== "none")
-            toast("Bitte die HDMI-Tonquelle unter Tonquelle auswählen")
+            toast(I18n.tr("Bitte die HDMI-Tonquelle unter Tonquelle auswählen"))
         cam.active = true
     }
 
@@ -177,7 +177,7 @@ Window {
         videoOutput: video
         imageCapture: ImageCapture {
             id: shot
-            onImageSaved: (id, path) => { win.lastFile = path; win.toast("Bildschirmfoto gespeichert") }
+            onImageSaved: (id, path) => { win.lastFile = path; win.toast(I18n.tr("Bildschirmfoto gespeichert")) }
         }
         recorder: MediaRecorder {
             id: rec
@@ -189,9 +189,9 @@ Window {
             }
             onRecorderStateChanged: if (recorderState === MediaRecorder.StoppedState && win.lastFile !== "") {
                 capture.stopAudioRec()
-                if (!capture.finishRecording(win.lastFile)) win.toast("Aufnahme gespeichert")
+                if (!capture.finishRecording(win.lastFile)) win.toast(I18n.tr("Aufnahme gespeichert"))
             }
-            onErrorOccurred: (err, text) => win.toast("Aufnahme nicht möglich: " + text)
+            onErrorOccurred: (err, text) => win.toast(I18n.tr("Aufnahme nicht möglich: ") + text)
         }
     }
     AudioInput { id: audioIn; volume: 1.0 }
@@ -234,7 +234,7 @@ Window {
         Text {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            text: !win.hasVideo ? "Keine Capture-Karte gefunden" : "Die Capture-Karte meldet sich nicht"
+            text: !win.hasVideo ? I18n.tr("Keine Capture-Karte gefunden") : I18n.tr("Die Capture-Karte meldet sich nicht")
             color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 20; font.bold: true
         }
         Text {
@@ -242,8 +242,8 @@ Window {
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
             text: !win.hasVideo
-                  ? "Steck die Capture-Karte ein (z. B. Elgato oder AVerMedia Live Gamer Mini) – sie erscheint hier automatisch. Webcams zeigt Capture nicht an. In einer VM muss sie unter „Geräte › USB“ durchgereicht werden."
-                  : (cam.errorString || "Vielleicht benutzt gerade ein anderes Programm (Studio, Discord …) die Karte.")
+                  ? I18n.tr("Steck die Capture-Karte ein (z. B. Elgato oder AVerMedia Live Gamer Mini) – sie erscheint hier automatisch. Webcams zeigt Capture nicht an. In einer VM muss sie unter „Geräte › USB“ durchgereicht werden.")
+                  : (cam.errorString || I18n.tr("Vielleicht benutzt gerade ein anderes Programm (Studio, Discord …) die Karte."))
             color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13
         }
     }
@@ -263,7 +263,7 @@ Window {
     Shortcut { sequences: ["F11", "F"]; onActivated: win.toggleFullscreen() }
     Shortcut { sequence: "Escape"; enabled: win.fullscreen; onActivated: win.visibility = Window.Windowed }
     Shortcut { sequence: "M"; onActivated: { audioOut.muted = !audioOut.muted; capture.set("muted", audioOut.muted); win.syncMonitor() } }
-    Shortcut { sequence: "Print"; onActivated: shot.captureToFile(capture.newFile("photo")) }
+    Shortcut { sequence: I18n.tr("Print"); onActivated: shot.captureToFile(capture.newFile("photo")) }
 
     // Aufnahme läuft: roter Punkt oben links
     Rectangle {
@@ -278,7 +278,7 @@ Window {
             id: recLabel
             x: 28
             anchors.verticalCenter: parent.verticalCenter
-            text: "REC  " + Math.floor(rec.duration / 60000) + ":" + ("0" + Math.floor(rec.duration / 1000) % 60).slice(-2)
+            text: I18n.tr("REC  ") + Math.floor(rec.duration / 60000) + ":" + ("0" + Math.floor(rec.duration / 1000) % 60).slice(-2)
             color: "white"; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true
         }
     }
@@ -323,21 +323,21 @@ Window {
             Dropdown {
                 id: videoBox
                 width: Math.min(230, barRow.selectorWidth)
-                placeholder: "Keine Capture-Karte"
+                placeholder: I18n.tr("Keine Capture-Karte")
                 enabled: win.hasVideo
                 model: win.cards.map(d => d.description)
                 currentIndex: Math.max(0, win.indexOfDev(win.cards, cam.cameraDevice))
                 onActivated: (i) => { const d = win.cards[i]; capture.set("video", capture.deviceKey(d.id)); capture.set("format", ""); win.applyDevice(d) }
-                Accessible.name: "Capture-Karte"
+                Accessible.name: I18n.tr("Capture-Karte")
             }
             Dropdown {
                 id: formatBox
                 width: Math.min(210, barRow.selectorWidth)
-                placeholder: "Auflösung"
+                placeholder: I18n.tr("Auflösung")
                 enabled: win.formats.length > 0
                 model: win.formats.map(f => f.text)
                 onActivated: (i) => { cam.cameraFormat = win.formats[i].fmt; capture.set("format", win.formats[i].key) }
-                Accessible.name: "Auflösung und Bildrate"
+                Accessible.name: I18n.tr("Auflösung und Bildrate")
             }
 
             Rectangle { width: 1; height: 30; anchors.verticalCenter: parent.verticalCenter; color: Theme.hairline }
@@ -345,33 +345,33 @@ Window {
             Dropdown {
                 id: audioBox
                 width: Math.min(200, barRow.selectorWidth)
-                model: ["Ton aus / Quelle wählen"].concat(win.audioSources.map(d => d.description))
+                model: [I18n.tr("Ton aus / Quelle wählen")].concat(win.audioSources.map(d => d.description))
                 currentIndex: win.audioOn ? Math.max(0, win.indexOfKey(win.audioSources, win.chosenAudio) + 1) : 0
                 onActivated: (i) => {
                     if (i === 0) { win.audioOn = false; capture.saveAudio(capture.deviceKey(cam.cameraDevice.id), "none") }
                     else { audioIn.device = win.audioSources[i - 1]; win.chosenAudio = capture.deviceKey(win.audioSources[i - 1].id); win.audioOn = true; capture.saveAudio(capture.deviceKey(cam.cameraDevice.id), capture.deviceKey(win.audioSources[i - 1].id)); echoCheck.restart() }
                     win.updateChannelSource()
                 }
-                Accessible.name: "Tonquelle"
+                Accessible.name: I18n.tr("Tonquelle")
             }
             Dropdown {
                 id: channelBox
                 width: 112
                 visible: win.audioOn && win.channelCount > 1
-                model: ["Alle Kanäle"].concat(Array.from({ length: win.channelCount }, (_, i) => "Kanal " + (i + 1)))
+                model: [I18n.tr("Alle Kanäle")].concat(Array.from({ length: win.channelCount }, (_, i) => I18n.tr("Kanal ") + (i + 1)))
                 currentIndex: win.monitorChannel
                 onActivated: (i) => {
                     win.monitorChannel = i
                     capture.saveChannel(win.monitorSource, i)
                     win.syncMonitor()
                 }
-                Accessible.name: "Wiedergabekanal"
+                Accessible.name: I18n.tr("Wiedergabekanal")
             }
             IconButton {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 40; height: 40; iconSize: 18
                 icon: audioOut.muted || !win.audioOn ? "volume-off" : "volume"
-                label: audioOut.muted ? "Ton einschalten" : "Stumm"
+                label: audioOut.muted ? I18n.tr("Ton einschalten") : I18n.tr("Stumm")
                 onClicked: { audioOut.muted = !audioOut.muted; capture.set("muted", audioOut.muted); win.syncMonitor() }
             }
             CSlider {
@@ -381,7 +381,7 @@ Window {
                 value: audioOut.volume
                 enabled: win.audioOn
                 onMoved: { audioOut.volume = value; capture.set("volume", value); monitorVolume.restart() }
-                Accessible.name: "Lautstärke"
+                Accessible.name: I18n.tr("Lautstärke")
             }
 
             Rectangle { width: 1; height: 30; anchors.verticalCenter: parent.verticalCenter; color: Theme.hairline }
@@ -390,7 +390,7 @@ Window {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 40; height: 40; iconSize: 18
                 icon: "screenshot"
-                label: "Bildschirmfoto (Druck)"
+                label: I18n.tr("Bildschirmfoto (Druck)")
                 enabled: cam.active
                 onClicked: shot.captureToFile(capture.newFile("photo"))
             }
@@ -427,13 +427,13 @@ Window {
                     }
                 }
                 Accessible.role: Accessible.Button
-                Accessible.name: parent.recording ? "Aufnahme beenden" : "Aufnahme starten"
+                Accessible.name: parent.recording ? I18n.tr("Aufnahme beenden") : I18n.tr("Aufnahme starten")
             }
             IconButton {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 40; height: 40; iconSize: 18
                 icon: win.fullscreen ? "restore" : "fullscreen"
-                label: win.fullscreen ? "Vollbild beenden" : "Vollbild (F11)"
+                label: win.fullscreen ? I18n.tr("Vollbild beenden") : I18n.tr("Vollbild (F11)")
                 onClicked: win.toggleFullscreen()
             }
         }

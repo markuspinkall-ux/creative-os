@@ -8,7 +8,7 @@ import Creative
 Popup {
     id: dlg
     property string title
-    property string okText: "OK"
+    property string okText: I18n.tr("OK")
     property var accept: function (name) { return "" }
 
     function ask(t, ok, initial, fn) {
@@ -80,7 +80,7 @@ Popup {
         Row {
             anchors.right: parent.right
             spacing: 8
-            CButton { text: "Abbrechen"; onClicked: dlg.close() }
+            CButton { text: I18n.tr("Abbrechen"); onClicked: dlg.close() }
             CButton { text: dlg.okText; primary: true; onClicked: dlg.submit() }
         }
     }

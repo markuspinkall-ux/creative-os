@@ -9,20 +9,20 @@ SettingsPage {
     property string asking: ""   // WLAN, für das gerade das Passwort abgefragt wird
 
     PageHeader {
-        title: "Netzwerk"
-        subtitle: network.wired ? "Mit Kabel verbunden" : (network.connected ? "Verbunden mit „" + network.ssid + "“" : "Nicht verbunden")
-        CButton { text: "Netzwerke suchen"; enabled: network.wifiEnabled; onClicked: network.rescan() }
+        title: I18n.tr("Netzwerk")
+        subtitle: network.wired ? I18n.tr("Mit Kabel verbunden") : (network.connected ? I18n.tr("Verbunden mit „%1“").arg(network.ssid) : I18n.tr("Nicht verbunden"))
+        CButton { text: I18n.tr("Netzwerke suchen"); enabled: network.wifiEnabled; onClicked: network.rescan() }
     }
 
     Message { text: network.available ? network.message : "Die Netzwerkverwaltung (NetworkManager) läuft nicht."; warning: !network.available || network.message.indexOf("nicht") >= 0 }
 
     Card {
-        title: "WLAN"
+        title: I18n.tr("WLAN")
         SettingRow {
-            label: "WLAN verwenden"
-            hint: network.wifiEnabled ? "Eingeschaltet" : "Ausgeschaltet – z. B. im Flugzeug"
+            label: I18n.tr("WLAN verwenden")
+            hint: network.wifiEnabled ? I18n.tr("Eingeschaltet") : I18n.tr("Ausgeschaltet – z. B. im Flugzeug")
             last: !network.wifiEnabled || network.networks.length === 0
-            CSwitch { checked: network.wifiEnabled; label: "WLAN"; onToggled: (v) => network.setWifiEnabled(v) }
+            CSwitch { checked: network.wifiEnabled; label: I18n.tr("WLAN"); onToggled: (v) => network.setWifiEnabled(v) }
         }
         Repeater {
             model: network.wifiEnabled ? network.networks : []
@@ -51,7 +51,7 @@ SettingsPage {
                         spacing: 2
                         Text { text: modelData.ssid; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: modelData.inUse }
                         Text {
-                            text: modelData.inUse ? "Verbunden" : (modelData.known ? "Gespeichert" : (modelData.secured ? "Geschützt" : "Offen"))
+                            text: modelData.inUse ? I18n.tr("Verbunden") : (modelData.known ? I18n.tr("Gespeichert") : (modelData.secured ? I18n.tr("Geschützt") : I18n.tr("Offen")))
                             color: Theme.textMuted
                             font.family: Theme.fontFamily
                             font.pixelSize: 11
@@ -72,7 +72,7 @@ SettingsPage {
                         anchors.rightMargin: 6
                         anchors.verticalCenter: parent.verticalCenter
                         visible: !modelData.inUse
-                        text: "Verbinden"
+                        text: I18n.tr("Verbinden")
                         enabled: !network.busy
                         onClicked: {
                             if (modelData.secured && !modelData.known) {
@@ -98,7 +98,7 @@ SettingsPage {
                         width: 260
                         height: 36
                         echoMode: TextInput.Password
-                        placeholderText: "WLAN-Passwort"
+                        placeholderText: I18n.tr("WLAN-Passwort")
                         placeholderTextColor: Theme.textMuted
                         color: Theme.text
                         font.family: Theme.fontFamily
@@ -107,18 +107,18 @@ SettingsPage {
                         background: Rectangle { radius: 10; color: Theme.ground; border.color: pw.activeFocus ? Theme.accent : Theme.hairline }
                         onAccepted: { network.connectTo(modelData.ssid, text); root.asking = "" }
                     }
-                    CButton { text: "Verbinden"; primary: true; onClicked: { network.connectTo(modelData.ssid, pw.text); root.asking = "" } }
-                    CButton { text: "Abbrechen"; onClicked: root.asking = "" }
+                    CButton { text: I18n.tr("Verbinden"); primary: true; onClicked: { network.connectTo(modelData.ssid, pw.text); root.asking = "" } }
+                    CButton { text: I18n.tr("Abbrechen"); onClicked: root.asking = "" }
                 }
             }
         }
     }
 
     Card {
-        title: "Kabel (LAN)"
+        title: I18n.tr("Kabel (LAN)")
         SettingRow {
-            label: network.wired ? "Verbunden" : "Kein Kabel eingesteckt"
-            hint: "Mit Kabel verbindet sich der PC automatisch – hier ist nichts einzustellen."
+            label: network.wired ? I18n.tr("Verbunden") : I18n.tr("Kein Kabel eingesteckt")
+            hint: I18n.tr("Mit Kabel verbindet sich der PC automatisch – hier ist nichts einzustellen.")
             last: true
             SvgIcon { name: "wired"; size: 20; opacity: network.wired ? 1 : 0.35 }
         }

@@ -12,7 +12,7 @@ ApplicationWindow {
     minimumWidth: 1000
     minimumHeight: 640
     visible: true
-    title: "Deck"
+    title: I18n.tr("Deck")
     color: Theme.ground
 
     readonly property var sel: deck.sel
@@ -84,7 +84,7 @@ ApplicationWindow {
                 anchors.verticalCenter: parent.verticalCenter
             }
             Text {
-                text: "Deck"
+                text: I18n.tr("Deck")
                 color: Theme.text
                 font.family: Theme.fontFamily
                 font.pixelSize: 18
@@ -113,10 +113,10 @@ ApplicationWindow {
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: deck.connected ? deck.deviceName + " verbunden"
-                        : deck.statusError ? "Problem mit dem Stream Deck"
-                        : !deck.daemonRunning ? "Dienst startet mit der nächsten Anmeldung"
-                        : "Kein Stream Deck angesteckt"
+                    text: deck.connected ? deck.deviceName + I18n.tr(" verbunden")
+                        : deck.statusError ? I18n.tr("Problem mit dem Stream Deck")
+                        : !deck.daemonRunning ? I18n.tr("Dienst startet mit der nächsten Anmeldung")
+                        : I18n.tr("Kein Stream Deck angesteckt")
                     color: Theme.text
                     font.family: Theme.fontFamily
                     font.pixelSize: 13
@@ -151,7 +151,7 @@ ApplicationWindow {
                     }
                 }
                 Chip {
-                    text: "+ Seite"
+                    text: I18n.tr("+ Seite")
                     onClicked: deck.setPage(deck.addPage(""))
                 }
             }
@@ -263,7 +263,7 @@ ApplicationWindow {
                                         onClicked: (mouse) => { if (mouse.button === Qt.RightButton) keyMenu.popup() }
                                     }
                                     Accessible.role: Accessible.Button
-                                    Accessible.name: "Taste " + (slot.index + 1) + (slot.modelData.text ? ": " + slot.modelData.text : "")
+                                    Accessible.name: I18n.tr("Taste ") + (slot.index + 1) + (slot.modelData.text ? ": " + slot.modelData.text : "")
                                 }
                             }
                         }
@@ -276,7 +276,7 @@ ApplicationWindow {
                 horizontalAlignment: Text.AlignHCenter
                 color: Theme.textMuted
                 font.pixelSize: 12
-                text: "Taste anklicken zum Einrichten · ziehen zum Tauschen · Doppelklick zum Ausprobieren · Rechtsklick für Kopieren/Einfügen"
+                text: I18n.tr("Taste anklicken zum Einrichten · ziehen zum Tauschen · Doppelklick zum Ausprobieren · Rechtsklick für Kopieren/Einfügen")
             }
 
             // Geräte-Einstellungen
@@ -300,20 +300,20 @@ ApplicationWindow {
                     RowLayout {
                         width: parent.width
                         spacing: 14
-                        Caption { text: "Helligkeit" }
+                        Caption { text: I18n.tr("Helligkeit") }
                         CSlider {
                             Layout.fillWidth: true
                             from: 5; to: 100
                             value: deck.brightness
                             onMoved: deck.setBrightness(Math.round(value))
-                            Accessible.name: "Helligkeit"
+                            Accessible.name: I18n.tr("Helligkeit")
                         }
                         Body { text: deck.brightness + " %"; Layout.preferredWidth: 44 }
                     }
                     Flow {
                         width: parent.width
                         spacing: 8
-                        Caption { text: "Tasten ausschalten nach"; height: 32; verticalAlignment: Text.AlignVCenter; rightPadding: 6 }
+                        Caption { text: I18n.tr("Tasten ausschalten nach"); height: 32; verticalAlignment: Text.AlignVCenter; rightPadding: 6 }
                         Repeater {
                             model: [{ t: "Nie", m: 0 }, { t: "5 Min.", m: 5 }, { t: "15 Min.", m: 15 }, { t: "30 Min.", m: 30 }, { t: "1 Std.", m: 60 }]
                             delegate: Chip { required property var modelData; text: modelData.t; active: deck.offMinutes === modelData.m; onClicked: deck.setOffMinutes(modelData.m) }
@@ -323,7 +323,7 @@ ApplicationWindow {
                         width: parent.width
                         spacing: 8
                         visible: !deck.connected
-                        Caption { text: "Vorschau für"; height: 32; verticalAlignment: Text.AlignVCenter; rightPadding: 6 }
+                        Caption { text: I18n.tr("Vorschau für"); height: 32; verticalAlignment: Text.AlignVCenter; rightPadding: 6 }
                         Repeater {
                             model: deck.models
                             delegate: Chip { required property string modelData; text: modelData; active: deck.deviceName === modelData; onClicked: deck.setPreviewModel(modelData) }
@@ -360,7 +360,7 @@ ApplicationWindow {
                         height: 36
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: "Taste " + (deck.selected + 1) + " · " + (deck.pageNames[deck.page] || "")
+                            text: I18n.tr("Taste ") + (deck.selected + 1) + " · " + (deck.pageNames[deck.page] || "")
                             color: Theme.text
                             font.family: Theme.fontFamily
                             font.pixelSize: 17
@@ -370,21 +370,21 @@ ApplicationWindow {
                             anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 6
-                            CButton { text: "Testen"; onClicked: deck.testKey() }
-                            CButton { text: "Leeren"; onClicked: deck.clearKey() }
+                            CButton { text: I18n.tr("Testen"); onClicked: deck.testKey() }
+                            CButton { text: I18n.tr("Leeren"); onClicked: deck.clearKey() }
                         }
                     }
 
-                    Caption { text: "BESCHRIFTUNG" }
+                    Caption { text: I18n.tr("BESCHRIFTUNG") }
                     Field {
                         id: textField
                         width: parent.width
-                        placeholderText: "z. B. Aufnahme"
+                        placeholderText: I18n.tr("z. B. Aufnahme")
                         text: win.sel.text || ""
                         onTextEdited: deck.setText(text)
                     }
 
-                    Caption { text: "SYMBOL" }
+                    Caption { text: I18n.tr("SYMBOL") }
                     Row {
                         spacing: 10
                         Rectangle {
@@ -403,22 +403,22 @@ ApplicationWindow {
                             anchors.verticalCenter: parent.verticalCenter
                             Row {
                                 spacing: 6
-                                CButton { text: "Symbol wählen"; onClicked: glyphPopup.open() }
-                                CButton { text: "Bild …"; onClicked: imagePicker.open() }
+                                CButton { text: I18n.tr("Symbol wählen"); onClicked: glyphPopup.open() }
+                                CButton { text: I18n.tr("Bild …"); onClicked: imagePicker.open() }
                             }
                             Row {
                                 spacing: 6
                                 CButton {
                                     visible: win.act.typ === "app" && (win.act.app || "") !== ""
-                                    text: "App-Symbol"
+                                    text: I18n.tr("App-Symbol")
                                     onClicked: deck.setSymbol("app:" + win.act.app)
                                 }
-                                CButton { text: "Ohne"; onClicked: deck.setSymbol("") }
+                                CButton { text: I18n.tr("Ohne"); onClicked: deck.setSymbol("") }
                             }
                         }
                     }
 
-                    Caption { text: "FARBE" }
+                    Caption { text: I18n.tr("FARBE") }
                     Row {
                         spacing: 8
                         Repeater {
@@ -431,14 +431,14 @@ ApplicationWindow {
                                 border.color: (win.sel.farbe || "") === modelData ? Theme.accent : Qt.rgba(1, 1, 1, 0.15)
                                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: deck.setColor(parent.modelData) }
                                 Accessible.role: Accessible.Button
-                                Accessible.name: "Farbe " + (modelData || "Standard")
+                                Accessible.name: I18n.tr("Farbe ") + (modelData || I18n.tr("Standard"))
                             }
                         }
                     }
 
                     Divider { width: parent.width }
 
-                    Caption { text: "AKTION" }
+                    Caption { text: I18n.tr("AKTION") }
                     Flow {
                         width: parent.width
                         spacing: 6
@@ -463,7 +463,7 @@ ApplicationWindow {
                         visible: win.act.typ === "app"
                         width: parent.width
                         spacing: 8
-                        Field { id: appSearch; width: parent.width; placeholderText: "Programm suchen …" }
+                        Field { id: appSearch; width: parent.width; placeholderText: I18n.tr("Programm suchen …") }
                         Rectangle {
                             width: parent.width
                             height: 240
@@ -501,14 +501,14 @@ ApplicationWindow {
                     Field {
                         visible: win.act.typ === "befehl"
                         width: parent.width
-                        placeholderText: "z. B. notify-send Hallo"
+                        placeholderText: I18n.tr("z. B. notify-send Hallo")
                         text: win.act.befehl || ""
                         onTextEdited: deck.setActionField("befehl", text)
                     }
                     Field {
                         visible: win.act.typ === "webseite"
                         width: parent.width
-                        placeholderText: "z. B. twitch.tv"
+                        placeholderText: I18n.tr("z. B. twitch.tv")
                         text: win.act.url || ""
                         onTextEdited: deck.setActionField("url", text)
                     }
@@ -525,8 +525,8 @@ ApplicationWindow {
                         activeFocusOnTab: true
                         Text {
                             anchors.centerIn: parent
-                            text: win.recording ? "Jetzt die Tasten drücken …"
-                                : (win.sel.tastenText || "Hier klicken und Tastenkürzel drücken")
+                            text: win.recording ? I18n.tr("Jetzt die Tasten drücken …")
+                                : (win.sel.tastenText || I18n.tr("Hier klicken und Tastenkürzel drücken"))
                             color: Theme.text
                             font.family: Theme.fontFamily
                             font.pixelSize: 14
@@ -562,7 +562,7 @@ ApplicationWindow {
                             color: Theme.text
                             font.family: Theme.fontFamily
                             font.pixelSize: 13
-                            placeholderText: "Dieser Text wird eingefügt, wo der Cursor steht"
+                            placeholderText: I18n.tr("Dieser Text wird eingefügt, wo der Cursor steht")
                             placeholderTextColor: Theme.textMuted
                             background: null
                             text: win.act.text || ""
@@ -576,11 +576,11 @@ ApplicationWindow {
                         spacing: 6
                         visible: ["medien", "lautstaerke", "obs", "studio", "helligkeit"].indexOf(win.act.typ) >= 0
                         Repeater {
-                            model: win.act.typ === "medien" ? [["play-pause", "Abspielen/Pause"], ["weiter", "Nächster Titel"], ["zurueck", "Voriger Titel"], ["stopp", "Stopp"]]
-                                 : win.act.typ === "lautstaerke" ? [["lauter", "Lauter"], ["leiser", "Leiser"], ["stumm", "Ton aus/an"]]
-                                 : win.act.typ === "obs" ? [["aufnahme", "Aufnahme"], ["stream", "Stream"], ["pause", "Aufnahme pausieren"], ["replay", "Replay speichern"], ["replay-an", "Replay-Puffer"], ["szene", "Szene wechseln"], ["stumm", "Quelle stumm"]]
-                                 : win.act.typ === "studio" ? [["live", "Live gehen"], ["aufnahme", "Aufnahme"], ["szene", "Szene wechseln"], ["naechste", "Nächste Szene"], ["mikrofon", "Mikrofon stumm"], ["desktop", "Desktop-Ton stumm"]]
-                                 : win.act.typ === "helligkeit" ? [["hoch", "Heller"], ["runter", "Dunkler"]] : []
+                            model: win.act.typ === "medien" ? [["play-pause", I18n.tr("Abspielen/Pause")], ["weiter", I18n.tr("Nächster Titel")], ["zurueck", I18n.tr("Voriger Titel")], ["stopp", I18n.tr("Stopp")]]
+                                 : win.act.typ === "lautstaerke" ? [["lauter", I18n.tr("Lauter")], ["leiser", I18n.tr("Leiser")], ["stumm", I18n.tr("Ton aus/an")]]
+                                 : win.act.typ === "obs" ? [["aufnahme", I18n.tr("Aufnahme")], ["stream", I18n.tr("Stream")], ["pause", I18n.tr("Aufnahme pausieren")], ["replay", I18n.tr("Replay speichern")], ["replay-an", I18n.tr("Replay-Puffer")], ["szene", I18n.tr("Szene wechseln")], ["stumm", I18n.tr("Quelle stumm")]]
+                                 : win.act.typ === "studio" ? [["live", I18n.tr("Live gehen")], ["aufnahme", I18n.tr("Aufnahme")], ["szene", I18n.tr("Szene wechseln")], ["naechste", I18n.tr("Nächste Szene")], ["mikrofon", I18n.tr("Mikrofon stumm")], ["desktop", I18n.tr("Desktop-Ton stumm")]]
+                                 : win.act.typ === "helligkeit" ? [["hoch", I18n.tr("Heller")], ["runter", I18n.tr("Dunkler")]] : []
                             delegate: Chip {
                                 required property var modelData
                                 text: modelData[1]
@@ -592,14 +592,14 @@ ApplicationWindow {
                     Field {
                         visible: win.act.typ === "studio" && win.act.was === "szene"
                         width: parent.width
-                        placeholderText: "Name der Szene wie in Studio (oder 1, 2, 3 …)"
+                        placeholderText: I18n.tr("Name der Szene wie in Studio (oder 1, 2, 3 …)")
                         text: win.act.name || ""
                         onTextEdited: deck.setActionField("name", text)
                     }
                     Field {
                         visible: win.act.typ === "obs" && (win.act.was === "szene" || win.act.was === "stumm")
                         width: parent.width
-                        placeholderText: win.act.was === "szene" ? "Name der Szene wie in OBS" : "Name der Quelle wie in OBS (z. B. Mikrofon/AUX)"
+                        placeholderText: win.act.was === "szene" ? I18n.tr("Name der Szene wie in OBS") : I18n.tr("Name der Quelle wie in OBS (z. B. Mikrofon/AUX)")
                         text: win.act.name || ""
                         onTextEdited: deck.setActionField("name", text)
                     }
@@ -619,14 +619,14 @@ ApplicationWindow {
                                 onClicked: deck.setTargetPage(index)
                             }
                         }
-                        Chip { text: "+ Neue Seite"; onClicked: deck.setTargetPage(deck.addPage(textField.text)) }
+                        Chip { text: I18n.tr("+ Neue Seite"); onClicked: deck.setTargetPage(deck.addPage(textField.text)) }
                     }
 
                     // --- Ton abspielen ---
                     Row {
                         visible: win.act.typ === "sound"
                         spacing: 8
-                        CButton { text: "Ton wählen …"; onClicked: soundPicker.open() }
+                        CButton { text: I18n.tr("Ton wählen …"); onClicked: soundPicker.open() }
                     }
 
                     // --- OBS-Verbindung ---
@@ -641,23 +641,23 @@ ApplicationWindow {
                             x: 12; y: 12
                             width: parent.width - 24
                             spacing: 8
-                            Caption { text: "VERBINDUNG ZU OBS" }
+                            Caption { text: I18n.tr("VERBINDUNG ZU OBS") }
                             Body {
                                 width: parent.width
                                 color: Theme.textMuted
                                 font.pixelSize: 12
-                                text: "In OBS: Werkzeuge › WebSocket-Servereinstellungen › „WebSocket-Server aktivieren“. Port und Passwort von dort hier eintragen."
+                                text: I18n.tr("In OBS: Werkzeuge › WebSocket-Servereinstellungen › „WebSocket-Server aktivieren“. Port und Passwort von dort hier eintragen.")
                             }
                             Row {
                                 spacing: 8
                                 Field { id: obsHost; width: 170; text: deck.obsHost; placeholderText: "localhost" }
                                 Field { id: obsPort; width: 80; text: String(deck.obsPort); inputMethodHints: Qt.ImhDigitsOnly }
                             }
-                            Field { id: obsPw; width: parent.width; text: deck.obsPassword; echoMode: TextInput.Password; placeholderText: "Passwort" }
+                            Field { id: obsPw; width: parent.width; text: deck.obsPassword; echoMode: TextInput.Password; placeholderText: I18n.tr("Passwort") }
                             Row {
                                 spacing: 8
-                                CButton { text: "Speichern"; primary: true; onClicked: deck.setObs(obsHost.text, parseInt(obsPort.text) || 4455, obsPw.text) }
-                                CButton { text: "Verbindung testen"; onClicked: { deck.setObs(obsHost.text, parseInt(obsPort.text) || 4455, obsPw.text); deck.testObs() } }
+                                CButton { text: I18n.tr("Speichern"); primary: true; onClicked: deck.setObs(obsHost.text, parseInt(obsPort.text) || 4455, obsPw.text) }
+                                CButton { text: I18n.tr("Verbindung testen"); onClicked: { deck.setObs(obsHost.text, parseInt(obsPort.text) || 4455, obsPw.text); deck.testObs() } }
                             }
                         }
                     }
@@ -669,16 +669,16 @@ ApplicationWindow {
     // ---- Rechtsklick auf eine Taste -----------------------------------------------------
     CMenu {
         id: keyMenu
-        CMenuItem { text: "Ausprobieren"; onTriggered: deck.testKey() }
-        CMenuItem { text: "Kopieren"; onTriggered: deck.copyKey() }
-        CMenuItem { text: "Einfügen"; onTriggered: deck.pasteKey() }
-        CMenuItem { text: "Leeren"; onTriggered: deck.clearKey() }
+        CMenuItem { text: I18n.tr("Ausprobieren"); onTriggered: deck.testKey() }
+        CMenuItem { text: I18n.tr("Kopieren"); onTriggered: deck.copyKey() }
+        CMenuItem { text: I18n.tr("Einfügen"); onTriggered: deck.pasteKey() }
+        CMenuItem { text: I18n.tr("Leeren"); onTriggered: deck.clearKey() }
         CMenuSeparator {}
         CMenuItem {
-            text: "Seite umbenennen"
+            text: I18n.tr("Seite umbenennen")
             onTriggered: { renameField.text = deck.pageNames[deck.page]; renamePopup.open() }
         }
-        CMenuItem { danger: true; text: "Seite löschen"; enabled: deck.pageNames.length > 1; onTriggered: removeDialog.open() }
+        CMenuItem { danger: true; text: I18n.tr("Seite löschen"); enabled: deck.pageNames.length > 1; onTriggered: removeDialog.open() }
     }
 
     Popup {
@@ -691,22 +691,22 @@ ApplicationWindow {
         Overlay.modal: Rectangle { color: Qt.rgba(0, 0, 0, 0.45) }
         contentItem: Column {
             spacing: 12
-            Text { text: "Seite umbenennen"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 16; font.bold: true }
+            Text { text: I18n.tr("Seite umbenennen"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 16; font.bold: true }
             Field { id: renameField; width: parent.width; onAccepted: { deck.renamePage(deck.page, text); renamePopup.close() } }
             Row {
                 anchors.right: parent.right
                 spacing: 8
-                CButton { text: "Abbrechen"; onClicked: renamePopup.close() }
-                CButton { text: "Umbenennen"; primary: true; onClicked: { deck.renamePage(deck.page, renameField.text); renamePopup.close() } }
+                CButton { text: I18n.tr("Abbrechen"); onClicked: renamePopup.close() }
+                CButton { text: I18n.tr("Umbenennen"); primary: true; onClicked: { deck.renamePage(deck.page, renameField.text); renamePopup.close() } }
             }
         }
     }
 
     ConfirmDialog {
         id: removeDialog
-        title: "Seite löschen?"
-        text: "Die Seite „" + (deck.pageNames[deck.page] || "") + "“ und alle ihre Tasten werden gelöscht."
-        confirmText: "Löschen"
+        title: I18n.tr("Seite löschen?")
+        text: I18n.tr("Die Seite „%1“ und alle ihre Tasten werden gelöscht.").arg((deck.pageNames[deck.page] || ""))
+        confirmText: I18n.tr("Löschen")
         danger: true
         onConfirmed: deck.removePage(deck.page)
     }
@@ -723,7 +723,7 @@ ApplicationWindow {
         Overlay.modal: Rectangle { color: Qt.rgba(0, 0, 0, 0.45) }
         contentItem: Column {
             spacing: 12
-            Text { text: "Symbol wählen"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 16; font.bold: true }
+            Text { text: I18n.tr("Symbol wählen"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 16; font.bold: true }
             GridView {
                 width: parent.width
                 height: parent.height - 40
@@ -748,7 +748,7 @@ ApplicationWindow {
     ImagePicker { id: imagePicker; onAccepted: (url) => deck.setImage(url.toString()) }
     FilePicker {
         id: soundPicker
-        title: "Ton wählen"
+        title: I18n.tr("Ton wählen")
         nameFilters: ["*.ogg", "*.oga", "*.wav", "*.mp3", "*.flac", "*.opus"]
         onAccepted: (url) => deck.setActionField("datei", decodeURIComponent(url.toString().replace("file://", "")))
     }

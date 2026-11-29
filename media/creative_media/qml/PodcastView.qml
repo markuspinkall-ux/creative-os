@@ -56,7 +56,7 @@ Item {
                 anchors.fill: parent
                 anchors.leftMargin: 36
                 anchors.rightMargin: 12
-                placeholderText: "Podcasts suchen – Name, Thema oder RSS-Adresse"
+                placeholderText: I18n.tr("Podcasts suchen – Name, Thema oder RSS-Adresse")
                 placeholderTextColor: Theme.textMuted
                 color: Theme.text
                 font.family: Theme.fontFamily
@@ -74,7 +74,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 6
             Repeater {
-                model: [["discover", "Entdecken"], ["following", "Abos"], ["offline", "Downloads"]]
+                model: [["discover", I18n.tr("Entdecken")], ["following", I18n.tr("Abos")], ["offline", I18n.tr("Downloads")]]
                 delegate: Rectangle {
                     required property var modelData
                     readonly property bool cur: root.tab === modelData[0] && !root.detail
@@ -126,7 +126,7 @@ Item {
             spacing: 14
 
             Text {
-                text: root.tab === "following" ? "Deine Abos" : (podcasts.heading || "Podcasts")
+                text: root.tab === "following" ? I18n.tr("Deine Abos") : (podcasts.heading || I18n.tr("Podcasts"))
                 color: Theme.text
                 font.family: Theme.fontFamily
                 font.pixelSize: 20
@@ -138,7 +138,7 @@ Item {
                 spacing: 6
                 visible: root.tab === "discover"
                 Repeater {
-                    model: ["Beliebt", "Nachrichten", "Wissen", "Comedy", "True Crime", "Gaming", "Sport", "Geschichte", "Technik", "Musik"]
+                    model: [I18n.tr("Beliebt"), I18n.tr("Nachrichten"), I18n.tr("Wissen"), I18n.tr("Comedy"), I18n.tr("True Crime"), I18n.tr("Gaming"), I18n.tr("Sport"), I18n.tr("Geschichte"), I18n.tr("Technik"), I18n.tr("Musik")]
                     delegate: Rectangle {
                         required property string modelData
                         width: ct.implicitWidth + 24
@@ -179,7 +179,7 @@ Item {
             }
             Text {
                 visible: root.tab === "following" && podcasts.following.length === 0
-                text: "Du folgst noch keinem Podcast. Öffne einen Podcast und tippe auf „Folgen“."
+                text: I18n.tr("Du folgst noch keinem Podcast. Öffne einen Podcast und tippe auf „Folgen“.")
                 color: Theme.textMuted
                 font.family: Theme.fontFamily
                 font.pixelSize: 13
@@ -221,7 +221,7 @@ Item {
                 SvgIcon { anchors.centerIn: parent; name: "chevron-left"; size: 14 }
                 MouseArea { id: bm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: podcasts.back() }
                 Accessible.role: Accessible.Button
-                Accessible.name: "Zurück"
+                Accessible.name: I18n.tr("Zurück")
             }
             Rectangle {
                 id: cover
@@ -242,7 +242,7 @@ Item {
                 spacing: 6
                 Text {
                     width: parent.width
-                    text: root.detail ? (podcasts.selected.title || "Podcast") : "Heruntergeladene Folgen"
+                    text: root.detail ? (podcasts.selected.title || I18n.tr("Podcast")) : I18n.tr("Heruntergeladene Folgen")
                     color: Theme.text
                     font.family: Theme.fontFamily
                     font.pixelSize: 22
@@ -263,13 +263,13 @@ Item {
                     spacing: 8
                     topPadding: 6
                     CButton {
-                        text: "Neueste abspielen"
+                        text: I18n.tr("Neueste abspielen")
                         primary: true
                         enabled: episodes.count > 0
                         onClicked: root.host.playPodcast(podcasts.playlist, 0)
                     }
                     CButton {
-                        text: podcasts.followed ? "Entfolgen" : "Folgen"
+                        text: podcasts.followed ? I18n.tr("Entfolgen") : I18n.tr("Folgen")
                         onClicked: podcasts.toggleFollow()
                     }
                 }
@@ -282,9 +282,9 @@ Item {
             anchors.topMargin: 14
             x: 24
             visible: text.length > 0
-            text: root.detail && podcasts.loading ? "Folgen werden geladen …"
+            text: root.detail && podcasts.loading ? I18n.tr("Folgen werden geladen …")
                   : root.detail ? podcasts.status
-                  : (podcasts.offline.length === 0 ? "Noch keine Folgen heruntergeladen." : "")
+                  : (podcasts.offline.length === 0 ? I18n.tr("Noch keine Folgen heruntergeladen.") : "")
             color: Theme.textMuted
             font.family: Theme.fontFamily
             font.pixelSize: 13
@@ -351,10 +351,10 @@ Item {
                         SvgIcon { anchors.centerIn: parent; name: "play-dark"; size: 13 }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.host.playPodcast(episodes.model, row.index) }
                         Accessible.role: Accessible.Button
-                        Accessible.name: "Abspielen"
+                        Accessible.name: I18n.tr("Abspielen")
                     }
                     CButton {
-                        text: row.downloading ? "Lädt …" : (row.downloaded ? "Löschen" : "Download")
+                        text: row.downloading ? I18n.tr("Lädt …") : (row.downloaded ? I18n.tr("Löschen") : I18n.tr("Download"))
                         enabled: !row.downloading
                         onClicked: row.downloaded ? podcasts.removeDownload(row.modelData.key) : podcasts.download(row.modelData)
                     }
@@ -397,6 +397,6 @@ Item {
             onClicked: podcasts.openShow(tile.show)
         }
         Accessible.role: Accessible.Button
-        Accessible.name: (show.title || "Podcast") + " öffnen"
+        Accessible.name: (show.title || I18n.tr("Podcast")) + I18n.tr(" öffnen")
     }
 }

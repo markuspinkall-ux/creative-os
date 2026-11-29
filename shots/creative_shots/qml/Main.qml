@@ -13,7 +13,7 @@ Window {
     minimumWidth: 640
     minimumHeight: 200
     visible: false
-    title: shots.hasImage && shots.savedName ? shots.savedName + " – Shots" : "Shots"
+    title: shots.hasImage && shots.savedName ? shots.savedName + I18n.tr(" – Shots") : I18n.tr("Shots")
     color: Theme.surface
 
     // ---- Zeichnen ----------------------------------------------------------------------------
@@ -103,11 +103,11 @@ Window {
                     anchors.centerIn: parent
                     spacing: 7
                     SvgIcon { anchors.verticalCenter: parent.verticalCenter; name: "plus-dark"; size: 15 }
-                    Text { anchors.verticalCenter: parent.verticalCenter; text: "Neu"; visible: !toolbar.compact; color: Theme.accentText; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true }
+                    Text { anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Neu"); visible: !toolbar.compact; color: Theme.accentText; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true }
                 }
                 MouseArea { id: nm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: shots.newCapture() }
                 Accessible.role: Accessible.Button
-                Accessible.name: "Neues Bildschirmfoto"
+                Accessible.name: I18n.tr("Neues Bildschirmfoto")
             }
 
             // Video: Desktop aufnehmen
@@ -122,11 +122,11 @@ Window {
                     anchors.centerIn: parent
                     spacing: 7
                     Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 12; height: 12; radius: 6; color: "#ff4d5e" }
-                    Text { anchors.verticalCenter: parent.verticalCenter; text: "Aufnehmen"; visible: !toolbar.compact; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true }
+                    Text { anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Aufnehmen"); visible: !toolbar.compact; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true }
                 }
                 MouseArea { id: rcm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: shots.startRecording() }
                 Accessible.role: Accessible.Button
-                Accessible.name: "Video vom Desktop aufnehmen"
+                Accessible.name: I18n.tr("Video vom Desktop aufnehmen")
                 Accessible.onPressAction: shots.startRecording()
             }
             // Ton mit aufnehmen
@@ -135,7 +135,7 @@ Window {
                 width: 38; height: 38
                 icon: shots.recordAudio ? "volume" : "volume-off"
                 iconSize: 16
-                label: shots.recordAudio ? "Ton wird mit aufgenommen (klicken: ohne Ton)" : "Ohne Ton (klicken: mit Ton)"
+                label: shots.recordAudio ? I18n.tr("Ton wird mit aufgenommen (klicken: ohne Ton)") : I18n.tr("Ohne Ton (klicken: mit Ton)")
                 active: shots.recordAudio
                 onClicked: shots.recordAudio = !shots.recordAudio
             }
@@ -152,17 +152,17 @@ Window {
                     spacing: 2
                     Repeater {
                         model: [
-                            { m: "rect", icon: "rect-tool", tip: "Rechteck" },
-                            { m: "window", icon: "window-tool", tip: "Fenster" },
-                            { m: "screen", icon: "screen-tool", tip: "Vollbild" },
-                            { m: "free", icon: "freeform", tip: "Freihand" }
+                            { m: "rect", icon: "rect-tool", tip: I18n.tr("Rechteck") },
+                            { m: "window", icon: "window-tool", tip: I18n.tr("Fenster") },
+                            { m: "screen", icon: "screen-tool", tip: I18n.tr("Vollbild") },
+                            { m: "free", icon: "freeform", tip: I18n.tr("Freihand") }
                         ]
                         delegate: IconButton {
                             required property var modelData
                             width: 32; height: 32
                             icon: modelData.icon
                             iconSize: 16
-                            label: "Modus: " + modelData.tip
+                            label: I18n.tr("Modus: ") + modelData.tip
                             active: shots.mode === modelData.m
                             onClicked: shots.mode = modelData.m
                         }
@@ -185,7 +185,7 @@ Window {
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         visible: !toolbar.compact || shots.delay > 0
-                        text: shots.delay ? shots.delay + " s" : "Sofort"
+                        text: shots.delay ? shots.delay + " s" : I18n.tr("Sofort")
                         color: Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: 12
@@ -203,7 +203,7 @@ Window {
                     contentItem: Column {
                         spacing: 1
                         Repeater {
-                            model: [{ d: 0, t: "Keine Verzögerung" }, { d: 3, t: "3 Sekunden" }, { d: 5, t: "5 Sekunden" }, { d: 10, t: "10 Sekunden" }]
+                            model: [{ d: 0, t: I18n.tr("Keine Verzögerung") }, { d: 3, t: "3 Sekunden" }, { d: 5, t: "5 Sekunden" }, { d: 10, t: "10 Sekunden" }]
                             delegate: Rectangle {
                                 required property var modelData
                                 width: 178; height: 34; radius: 8
@@ -244,12 +244,12 @@ Window {
             Item { width: 8; height: 1 }
             Repeater {
                 model: [
-                    { t: "pen", icon: "pen", tip: "Kugelschreiber" },
-                    { t: "marker", icon: "highlighter", tip: "Textmarker" },
-                    { t: "arrow", icon: "arrow-tool", tip: "Pfeil" },
-                    { t: "rect", icon: "rect-tool", tip: "Rechteck" },
-                    { t: "eraser", icon: "eraser", tip: "Radierer" },
-                    { t: "crop", icon: "crop", tip: "Zuschneiden" }
+                    { t: "pen", icon: "pen", tip: I18n.tr("Kugelschreiber") },
+                    { t: "marker", icon: "highlighter", tip: I18n.tr("Textmarker") },
+                    { t: "arrow", icon: "arrow-tool", tip: I18n.tr("Pfeil") },
+                    { t: "rect", icon: "rect-tool", tip: I18n.tr("Rechteck") },
+                    { t: "eraser", icon: "eraser", tip: I18n.tr("Radierer") },
+                    { t: "crop", icon: "crop", tip: I18n.tr("Zuschneiden") }
                 ]
                 delegate: IconButton {
                     required property var modelData
@@ -262,8 +262,8 @@ Window {
                 }
             }
             Item { width: 6; height: 1 }
-            IconButton { width: 38; height: 38; icon: "undo"; iconSize: 17; label: "Rückgängig (Strg+Z)"; opacity: win.strokes.length ? 1 : 0.4; onClicked: win.undo() }
-            IconButton { width: 38; height: 38; icon: "redo"; iconSize: 17; label: "Wiederholen (Strg+Y)"; opacity: win.redoStack.length ? 1 : 0.4; onClicked: win.redo() }
+            IconButton { width: 38; height: 38; icon: "undo"; iconSize: 17; label: I18n.tr("Rückgängig (Strg+Z)"); opacity: win.strokes.length ? 1 : 0.4; onClicked: win.undo() }
+            IconButton { width: 38; height: 38; icon: "redo"; iconSize: 17; label: I18n.tr("Wiederholen (Strg+Y)"); opacity: win.redoStack.length ? 1 : 0.4; onClicked: win.redo() }
         }
         }
 
@@ -275,11 +275,11 @@ Window {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 2
             visible: shots.hasImage
-            IconButton { width: 38; height: 38; icon: "copy"; iconSize: 17; label: "Kopieren (Strg+C)"; onClicked: shots.copy(win.strokes) }
-            IconButton { width: 38; height: 38; icon: "save"; iconSize: 17; label: "Speichern (Strg+S)"; onClicked: shots.save(win.strokes) }
+            IconButton { width: 38; height: 38; icon: "copy"; iconSize: 17; label: I18n.tr("Kopieren (Strg+C)"); onClicked: shots.copy(win.strokes) }
+            IconButton { width: 38; height: 38; icon: "save"; iconSize: 17; label: I18n.tr("Speichern (Strg+S)"); onClicked: shots.save(win.strokes) }
             IconButton {
                 id: moreBtn
-                width: 38; height: 38; icon: "more"; iconSize: 17; label: "Mehr"
+                width: 38; height: 38; icon: "more"; iconSize: 17; label: I18n.tr("Mehr")
                 onClicked: moreMenu.open()
                 Popup {
                     id: moreMenu
@@ -292,9 +292,9 @@ Window {
                         spacing: 1
                         Repeater {
                             model: [
-                                { t: "Speichern unter …", a: "saveas" },
-                                { t: "Ordner öffnen", a: "folder" },
-                                { t: "In Pictures öffnen", a: "pictures" }
+                                { t: I18n.tr("Speichern unter …"), a: "saveas" },
+                                { t: I18n.tr("Ordner öffnen"), a: "folder" },
+                                { t: I18n.tr("In Pictures öffnen"), a: "pictures" }
                             ]
                             delegate: Rectangle {
                                 required property var modelData
@@ -344,18 +344,18 @@ Window {
                     border.width: Qt.colorEqual(win.penColor, modelData) ? 3 : 1
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.penColor = modelData }
                     Accessible.role: Accessible.Button
-                    Accessible.name: "Farbe " + modelData
+                    Accessible.name: I18n.tr("Farbe ") + modelData
                 }
             }
             Item { width: 14; height: 1 }
-            Text { anchors.verticalCenter: parent.verticalCenter; text: "Stärke"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
+            Text { anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Stärke"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
             CSlider {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 140
                 from: 1; to: 16; stepSize: 1
                 value: win.penWidth
                 onMoved: win.penWidth = value
-                Accessible.name: "Strichstärke"
+                Accessible.name: I18n.tr("Strichstärke")
             }
         }
         Divider { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom }
@@ -377,14 +377,14 @@ Window {
             spacing: 8
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: "Wähle oben einen Modus und klicke auf „Neu“ – oder „Aufnehmen“ für ein Video."
+                text: I18n.tr("Wähle oben einen Modus und klicke auf „Neu“ – oder „Aufnehmen“ für ein Video.")
                 color: Theme.text
                 font.family: Theme.fontFamily
                 font.pixelSize: 14
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: "Oder jederzeit: Druck-Taste bzw. Win + Umschalt + S"
+                text: I18n.tr("Oder jederzeit: Druck-Taste bzw. Win + Umschalt + S")
                 color: Theme.textMuted
                 font.family: Theme.fontFamily
                 font.pixelSize: 12
@@ -395,7 +395,7 @@ Window {
                 visible: shots.lastVideo !== ""
                 spacing: 14
                 Text {
-                    text: "▶  " + shots.lastVideo + " ansehen"
+                    text: "▶  " + shots.lastVideo + I18n.tr(" ansehen")
                     color: Theme.accent
                     font.family: Theme.fontFamily
                     font.pixelSize: 13
@@ -403,7 +403,7 @@ Window {
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: shots.openLastVideo() }
                 }
                 Text {
-                    text: "Ordner öffnen"
+                    text: I18n.tr("Ordner öffnen")
                     color: Theme.accent
                     font.family: Theme.fontFamily
                     font.pixelSize: 13
@@ -534,16 +534,16 @@ Window {
                 width: hint.implicitWidth + 24; height: 36; radius: 12
                 color: Theme.raised
                 visible: !win.cropRect || win.cropRect.width < 3
-                Text { id: hint; anchors.centerIn: parent; text: "Ziehe den Bereich auf, der übrig bleiben soll"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                Text { id: hint; anchors.centerIn: parent; text: I18n.tr("Ziehe den Bereich auf, der übrig bleiben soll"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12 }
             }
             CButton {
                 visible: win.cropRect !== null && win.cropRect.width >= 3
-                text: "Abbrechen"
+                text: I18n.tr("Abbrechen")
                 onClicked: { win.cropRect = null; win.tool = "" }
             }
             CButton {
                 visible: win.cropRect !== null && win.cropRect.width >= 3
-                text: "Zuschneiden"
+                text: I18n.tr("Zuschneiden")
                 primary: true
                 onClicked: {
                     const r = win.cropRect
@@ -570,10 +570,10 @@ Window {
     FilePicker {
         id: saveDialog
         mode: "save"
-        title: "Bildschirmfoto speichern unter"
+        title: I18n.tr("Bildschirmfoto speichern unter")
         nameFilters: ["*.png", "*.jpg", "*.jpeg"]
         defaultSuffix: "png"
-        fileName: shots.savedName || ("Bildschirmfoto " + Qt.formatDateTime(new Date(), "yyyy-MM-dd HH.mm") + ".png")
+        fileName: shots.savedName || (I18n.tr("Bildschirmfoto ") + Qt.formatDateTime(new Date(), I18n.tr("yyyy-MM-dd HH.mm")) + ".png")
         startFolder: StandardPaths.writableLocation(StandardPaths.PicturesLocation)
         onAccepted: (url) => shots.saveAs(win.strokes, url.toString())
     }

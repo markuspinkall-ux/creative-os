@@ -9,7 +9,7 @@ SettingsPage {
     property bool renaming: false
 
     PageHeader {
-        title: "System"
+        title: I18n.tr("System")
         subtitle: system.info.os
     }
 
@@ -18,8 +18,8 @@ SettingsPage {
     // ---- Dein Konto: Profilbild mit Vorschau --------------------------------------------
     Card {
         id: accountCard
-        title: "Dein Konto"
-        subtitle: "Das Profilbild erscheint im Startmenü, auf dem Sperr- und dem Anmeldebildschirm."
+        title: I18n.tr("Dein Konto")
+        subtitle: I18n.tr("Das Profilbild erscheint im Startmenü, auf dem Sperr- und dem Anmeldebildschirm.")
         property string error: ""
         readonly property bool previewing: session.avatarPreview.length > 0
 
@@ -53,8 +53,8 @@ SettingsPage {
                 spacing: 6
                 Text { text: session.fullName; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 18; font.bold: true }
                 Text {
-                    text: accountCard.previewing ? "Vorschau – so sieht dein neues Profilbild aus."
-                          : session.avatar ? "Eigenes Profilbild" : "Kein Bild – es wird dein Kürzel „" + session.initials + "“ gezeigt."
+                    text: accountCard.previewing ? I18n.tr("Vorschau – so sieht dein neues Profilbild aus.")
+                          : session.avatar ? I18n.tr("Eigenes Profilbild") : I18n.tr("Kein Bild – es wird dein Kürzel „%1“ gezeigt.").arg(session.initials)
                     color: accountCard.previewing ? Theme.accent : Theme.textMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: 13
@@ -63,19 +63,19 @@ SettingsPage {
                 Row {
                     spacing: 8
                     visible: !accountCard.previewing
-                    CButton { text: session.avatar ? "Bild ändern …" : "Bild wählen …"; primary: !session.avatar; onClicked: avatarDialog.open() }
-                    CButton { text: "Bild entfernen"; visible: session.avatar.length > 0; onClicked: session.removeAvatar() }
+                    CButton { text: session.avatar ? I18n.tr("Bild ändern …") : I18n.tr("Bild wählen …"); primary: !session.avatar; onClicked: avatarDialog.open() }
+                    CButton { text: I18n.tr("Bild entfernen"); visible: session.avatar.length > 0; onClicked: session.removeAvatar() }
                 }
                 Row {
                     spacing: 8
                     visible: accountCard.previewing
                     CButton {
-                        text: "Übernehmen"
+                        text: I18n.tr("Übernehmen")
                         primary: true
                         onClicked: accountCard.error = session.applyAvatar()
                     }
-                    CButton { text: "Anderes Bild …"; onClicked: avatarDialog.open() }
-                    CButton { text: "Verwerfen"; onClicked: { session.discardAvatar(); accountCard.error = "" } }
+                    CButton { text: I18n.tr("Anderes Bild …"); onClicked: avatarDialog.open() }
+                    CButton { text: I18n.tr("Verwerfen"); onClicked: { session.discardAvatar(); accountCard.error = "" } }
                 }
                 Text {
                     visible: accountCard.error.length > 0
@@ -90,8 +90,8 @@ SettingsPage {
 
     ImagePicker {
         id: avatarDialog
-        title: "Profilbild wählen"
-        acceptText: "Als Profilbild nehmen"
+        title: I18n.tr("Profilbild wählen")
+        acceptText: I18n.tr("Als Profilbild nehmen")
         onAccepted: (url) => accountCard.error = session.previewAvatar(url.toString())
     }
 
@@ -99,7 +99,7 @@ SettingsPage {
         title: I18n.tr("Sprache")
         subtitle: I18n.tr("Sprache von Gibeon OS für dein Konto. Sie wechselt nach dem nächsten Abmelden und Anmelden.")
         SettingRow {
-            label: "Deutsch / English"
+            label: I18n.tr("Deutsch / English")
             hint: I18n.tr("Noch nicht übersetzte Programme bleiben vorerst auf Deutsch.")
             last: true
             Row {
@@ -111,12 +111,12 @@ SettingsPage {
     }
 
     Card {
-        title: "Gerätename"
+        title: I18n.tr("Gerätename")
         SettingRow {
             label: system.hostName
-            hint: "So heißt der PC im Netzwerk"
+            hint: I18n.tr("So heißt der PC im Netzwerk")
             last: !root.renaming
-            CButton { text: "Umbenennen"; visible: !root.renaming; onClicked: { root.renaming = true; nameField.text = system.hostName; nameField.forceActiveFocus(); nameField.selectAll() } }
+            CButton { text: I18n.tr("Umbenennen"); visible: !root.renaming; onClicked: { root.renaming = true; nameField.text = system.hostName; nameField.forceActiveFocus(); nameField.selectAll() } }
         }
         Column {
             visible: root.renaming
@@ -139,7 +139,7 @@ SettingsPage {
                 }
                 CButton {
                     id: saveBtn
-                    text: "Speichern"
+                    text: I18n.tr("Speichern")
                     primary: true
                     onClicked: {
                         const err = system.rename(nameField.text)
@@ -147,55 +147,55 @@ SettingsPage {
                         if (!err) root.renaming = false
                     }
                 }
-                CButton { text: "Abbrechen"; onClicked: { root.renaming = false; nameError.text = "" } }
+                CButton { text: I18n.tr("Abbrechen"); onClicked: { root.renaming = false; nameError.text = "" } }
             }
             Text { id: nameError; visible: text.length > 0; color: Theme.flame; font.family: Theme.fontFamily; font.pixelSize: 12 }
         }
     }
 
     Card {
-        title: "Game Launcher"
-        subtitle: "Steam-Spiele im Vollbild mit dem Controller starten und installieren – wie Big Picture. Zurück zum Desktop mit der ☰-Taste."
+        title: I18n.tr("Game Launcher")
+        subtitle: I18n.tr("Steam-Spiele im Vollbild mit dem Controller starten und installieren – wie Big Picture. Zurück zum Desktop mit der ☰-Taste.")
         visible: system.gameLauncherInstalled
         SettingRow {
-            label: "Beim Start öffnen"
-            hint: "Nach der Anmeldung öffnet sich der Game Launcher auf dem Hauptbildschirm."
+            label: I18n.tr("Beim Start öffnen")
+            hint: I18n.tr("Nach der Anmeldung öffnet sich der Game Launcher auf dem Hauptbildschirm.")
             CSwitch {
                 checked: system.gameLauncherAutostart
-                label: "Game Launcher beim Start öffnen"
+                label: I18n.tr("Game Launcher beim Start öffnen")
                 onToggled: (v) => system.setGameLauncherAutostart(v)
             }
         }
         SettingRow {
-            label: "Jetzt öffnen"
+            label: I18n.tr("Jetzt öffnen")
             last: true
-            CButton { text: "Game Launcher öffnen"; onClicked: system.openGameLauncher() }
+            CButton { text: I18n.tr("Game Launcher öffnen"); onClicked: system.openGameLauncher() }
         }
     }
 
     Card {
-        title: "Gerät"
-        SettingRow { label: "Prozessor"; Text { text: system.info.cpu; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true } }
-        SettingRow { label: "Arbeitsspeicher"; Text { text: system.info.ram; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true } }
+        title: I18n.tr("Gerät")
+        SettingRow { label: I18n.tr("Prozessor"); Text { text: system.info.cpu; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true } }
+        SettingRow { label: I18n.tr("Arbeitsspeicher"); Text { text: system.info.ram; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true } }
         SettingRow {
-            label: "Grafik"
+            label: I18n.tr("Grafik")
             Text { text: system.info.gpu; width: Math.min(implicitWidth, 520); elide: Text.ElideRight; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true }
         }
-        SettingRow { label: "Systemlaufwerk"; Text { text: system.info.disk; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true } }
-        SettingRow { label: "System"; Text { text: system.info.os; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true } }
-        SettingRow { label: "Kernel"; last: true; Text { text: system.info.kernel; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 } }
+        SettingRow { label: I18n.tr("Systemlaufwerk"); Text { text: system.info.disk; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true } }
+        SettingRow { label: I18n.tr("System"); Text { text: system.info.os; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true } }
+        SettingRow { label: I18n.tr("Kernel"); last: true; Text { text: system.info.kernel; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 } }
     }
 
     Card {
-        title: "Benutzerkonten"
+        title: I18n.tr("Benutzerkonten")
         Repeater {
             model: system.accounts
             delegate: SettingRow {
                 required property var modelData
                 label: modelData.name
-                hint: modelData.current ? "Aktuell angemeldet" : "Lokales Konto"
+                hint: modelData.current ? I18n.tr("Aktuell angemeldet") : I18n.tr("Lokales Konto")
                 CButton {
-                    text: "Konto löschen"
+                    text: I18n.tr("Konto löschen")
                     visible: !modelData.current
                     enabled: !system.accountBusy
                     onClicked: {
@@ -211,38 +211,38 @@ SettingsPage {
         id: deleteAccountDialog
         property var account
         danger: true
-        title: account ? "Konto „" + account.name + "“ löschen?" : "Konto löschen?"
-        text: "Die Person kann sich danach nicht mehr anmelden. Ihr persönlicher Ordner bleibt erhalten. "
-              + "Zum Bestätigen fragt das System gleich nach deinem Passwort."
-        confirmText: "Konto löschen"
+        title: account ? I18n.tr("Konto „%1“ löschen?").arg(account.name) : I18n.tr("Konto löschen?")
+        text: I18n.tr("Die Person kann sich danach nicht mehr anmelden. Ihr persönlicher Ordner bleibt erhalten. ")
+              + I18n.tr("Zum Bestätigen fragt das System gleich nach deinem Passwort.")
+        confirmText: I18n.tr("Konto löschen")
         onConfirmed: if (account) system.deleteAccount(account.uid, account.name)
     }
 
     // ---- Danke: worauf Gibeon OS aufbaut --------------------------------------------------
     Card {
-        title: "Über Gibeon OS"
-        subtitle: "Gibeon OS steht auf den Schultern großartiger Open-Source-Projekte. Danke an alle, die daran mitarbeiten!"
+        title: I18n.tr("Über Gibeon OS")
+        subtitle: I18n.tr("Gibeon OS steht auf den Schultern großartiger Open-Source-Projekte. Danke an alle, die daran mitarbeiten!")
         Repeater {
             id: credits
             model: [
-                { app: "Unterbau", base: "Fedora Kinoite (Fedora-Projekt)" },
-                { app: "Fenster, Anmeldung, Sitzung", base: "KDE Plasma: KWin, SDDM, KDE Frameworks" },
-                { app: "Oberflächen der Gibeon-Apps", base: "Qt und PySide (The Qt Company / Qt Project)" },
-                { app: "Software", base: "Flatpak und Flathub" },
-                { app: "Terminal", base: "Konsole (KDE)" },
-                { app: "Entpacken", base: "Ark (KDE)" },
-                { app: "Laufwerke", base: "UDisks, exfatprogs, ntfsprogs" },
-                { app: "Studio", base: "GStreamer (Aufnehmen, Mischen und Streamen)" },
-                { app: "Broadcast", base: "DeepFilterNet (Rauschfilter), Robust Video Matting (Freistellung), v4l2loopback" },
+                { app: I18n.tr("Unterbau"), base: I18n.tr("Fedora Kinoite (Fedora-Projekt)") },
+                { app: I18n.tr("Fenster, Anmeldung, Sitzung"), base: "KDE Plasma: KWin, SDDM, KDE Frameworks" },
+                { app: I18n.tr("Oberflächen der Gibeon-Apps"), base: I18n.tr("Qt und PySide (The Qt Company / Qt Project)") },
+                { app: I18n.tr("Software"), base: I18n.tr("Flatpak und Flathub") },
+                { app: I18n.tr("Terminal"), base: I18n.tr("Konsole (KDE)") },
+                { app: I18n.tr("Entpacken"), base: "Ark (KDE)" },
+                { app: I18n.tr("Laufwerke"), base: "UDisks, exfatprogs, ntfsprogs" },
+                { app: I18n.tr("Studio"), base: I18n.tr("GStreamer (Aufnehmen, Mischen und Streamen)") },
+                { app: I18n.tr("Broadcast"), base: I18n.tr("DeepFilterNet (Rauschfilter), Robust Video Matting (Freistellung), v4l2loopback") },
                 { app: "Iso", base: "bootc-image-builder, Lorax/mkksiso, Anaconda (Fedora-Installer)" },
-                { app: "Automatisches Zurückrollen", base: "greenboot" },
-                { app: "Bildschirmfoto-Dienst für Shots", base: "Spectacle (KDE)" },
-                { app: "Ton und Bild", base: "PipeWire, FFmpeg, Qt Multimedia" },
-                { app: "Licht von Grafikkarte und Mikrofon", base: "OpenRGB, QuadcastRGB (Ors1mer)" },
-                { app: "YouTube Music im Player", base: "Offizielle Webseite von YouTube Music, Qt WebEngine (Chromium)" },
-                { app: "Mein Server", base: "Caddy und PHP" },
-                { app: "Browser", base: "Electron (Chromium)" },
-                { app: "Spiele, Chat", base: "Steam, Discord Web (unverändert, Eigentum der jeweiligen Firmen)" }
+                { app: I18n.tr("Automatisches Zurückrollen"), base: "greenboot" },
+                { app: I18n.tr("Bildschirmfoto-Dienst für Shots"), base: I18n.tr("Spectacle (KDE)") },
+                { app: I18n.tr("Ton und Bild"), base: I18n.tr("PipeWire, FFmpeg, Qt Multimedia") },
+                { app: I18n.tr("Licht von Grafikkarte und Mikrofon"), base: I18n.tr("OpenRGB, QuadcastRGB (Ors1mer)") },
+                { app: I18n.tr("YouTube Music im Player"), base: I18n.tr("Offizielle Webseite von YouTube Music, Qt WebEngine (Chromium)") },
+                { app: I18n.tr("Mein Server"), base: I18n.tr("Caddy und PHP") },
+                { app: I18n.tr("Browser"), base: I18n.tr("Electron (Chromium)") },
+                { app: I18n.tr("Spiele, Chat"), base: I18n.tr("Steam, Discord Web (unverändert, Eigentum der jeweiligen Firmen)") }
             ]
             delegate: SettingRow {
                 required property var modelData
@@ -256,17 +256,17 @@ SettingsPage {
 
     // ---- Quellcode und Lizenzen -------------------------------------------------------------
     Card {
-        title: "Quellcode und Lizenzen"
+        title: I18n.tr("Quellcode und Lizenzen")
         SettingRow {
-            label: "Eigene Programme von Gibeon OS"
+            label: I18n.tr("Eigene Programme von Gibeon OS")
             hint: "© 2026 Markus Pinkall – freie Software unter der GPL-3.0. Du darfst sie nutzen, verändern und weitergeben; der Quellcode liegt auf GitHub."
-            CButton { text: "Öffnen"; onClicked: system.openUrl("https://github.com/markuspinkall-ux/creative-os") }
+            CButton { text: I18n.tr("Öffnen"); onClicked: system.openUrl("https://github.com/markuspinkall-ux/creative-os") }
         }
         SettingRow {
-            label: "Enthaltene Open-Source-Programme"
-            hint: "Behalten ihre eigenen Lizenzen (z. B. GPL, LGPL, MIT). Die Lizenztexte liegen unter /usr/share/licenses, die Quellen stellt das Fedora-Projekt bereit."
+            label: I18n.tr("Enthaltene Open-Source-Programme")
+            hint: I18n.tr("Behalten ihre eigenen Lizenzen (z. B. GPL, LGPL, MIT). Die Lizenztexte liegen unter /usr/share/licenses, die Quellen stellt das Fedora-Projekt bereit.")
             last: true
-            CButton { text: "Lizenzen ansehen"; onClicked: system.openUrl("file:///usr/share/licenses") }
+            CButton { text: I18n.tr("Lizenzen ansehen"); onClicked: system.openUrl("file:///usr/share/licenses") }
         }
     }
 
@@ -275,58 +275,58 @@ SettingsPage {
         id: impCard
         readonly property var imp: system.impressum || ({})
         visible: !!imp.name && !!imp.anschrift && !!imp.email
-        title: "Impressum"
-        subtitle: "Angaben nach § 5 Digitale-Dienste-Gesetz"
+        title: I18n.tr("Impressum")
+        subtitle: I18n.tr("Angaben nach § 5 Digitale-Dienste-Gesetz")
         SettingRow {
-            label: "Verantwortlich"
+            label: I18n.tr("Verantwortlich")
             hint: impCard.imp.name || ""
         }
         SettingRow {
-            label: "Anschrift"
+            label: I18n.tr("Anschrift")
             hint: impCard.imp.anschrift || ""
         }
         SettingRow {
-            label: "Kontakt"
+            label: I18n.tr("Kontakt")
             hint: impCard.imp.email || ""
             last: !(impCard.imp.web)
-            CButton { text: "E-Mail schreiben"; onClicked: system.openUrl("mailto:" + impCard.imp.email) }
+            CButton { text: I18n.tr("E-Mail schreiben"); onClicked: system.openUrl("mailto:" + impCard.imp.email) }
         }
         SettingRow {
             visible: !!impCard.imp.web
-            label: "Webseite"
+            label: I18n.tr("Webseite")
             hint: impCard.imp.web || ""
             last: true
-            CButton { text: "Öffnen"; onClicked: system.openUrl(impCard.imp.web) }
+            CButton { text: I18n.tr("Öffnen"); onClicked: system.openUrl(impCard.imp.web) }
         }
     }
 
     // ---- Datenschutz: was Gibeon OS wohin schickt ------------------------------------------------
     Card {
         id: dsCard
-        title: "Datenschutz"
-        subtitle: "Gibeon OS sammelt nichts über dich. Verbindungen nach außen entstehen nur, wenn du die jeweilige Funktion nutzt."
+        title: I18n.tr("Datenschutz")
+        subtitle: I18n.tr("Gibeon OS sammelt nichts über dich. Verbindungen nach außen entstehen nur, wenn du die jeweilige Funktion nutzt.")
         SettingRow {
-            label: "Land anonym mitteilen"
-            hint: "Freiwillig: Einmal im Monat wird nur dein Land" + (regionConsent.land ? " (" + regionConsent.land + ", aus der Zeitzone)" : "")
-                  + " an den Entwickler gemeldet, damit er sieht, wo Gibeon OS genutzt wird. Keine IP, kein Name, keine Kennung. Empfänger: Cloudflare (USA) im Auftrag des Entwicklers."
+            label: I18n.tr("Land anonym mitteilen")
+            hint: I18n.tr("Freiwillig: Einmal im Monat wird nur dein Land") + (regionConsent.land ? " (" + regionConsent.land + I18n.tr(", aus der Zeitzone)") : "")
+                  + I18n.tr(" an den Entwickler gemeldet, damit er sieht, wo Gibeon OS genutzt wird. Keine IP, kein Name, keine Kennung. Empfänger: Cloudflare (USA) im Auftrag des Entwicklers.")
             CSwitch {
                 checked: regionConsent.enabled
-                label: "Land anonym mitteilen"
+                label: I18n.tr("Land anonym mitteilen")
                 onToggled: (v) => regionConsent.setEnabled(v)
             }
         }
         Repeater {
             id: dsRows
             model: [
-                { t: "Keine Datensammlung", d: "Keine Telemetrie, keine Nutzungsstatistik, keine Absturzberichte, kein Konto. Der Entwickler von Gibeon OS erhält keine Daten von deinem Rechner – außer du schaltest oben „Land anonym mitteilen“ ein (dann nur das Land) oder meldest selbst einen Fehler." },
-                { t: "Updates und Software", d: "Updates kommen aus der GitHub Container Registry (GitHub Inc., USA), Apps von Flathub und den Fedora- und RPM-Fusion-Spiegeln. Diese Dienste sehen dabei deine IP-Adresse und was geladen wird." },
-                { t: "Nur auf deinem Rechner", d: "KI-Sprachmodell und Stimme, Broadcast (Rauschfilter, Freistellung), Sicherungen, Notizen, Fotos und Dokumente bleiben lokal." },
-                { t: "KI-Helfer", d: "Für Wissensfragen schickt er deine Suchbegriffe an die deutsche Wikipedia (Wikimedia Foundation, USA). Die Modelle lädt er einmalig von Hugging Face." },
-                { t: "Browser", d: "Was du aufrufst, sehen nur die jeweiligen Webseiten und deine gewählte Suchmaschine. Erweiterungen kommen aus dem Chrome Web Store (Google, USA); der Browser fragt dort regelmäßig nach Updates der installierten Erweiterungen. Erweiterungen selbst haben eigene Datenschutzerklärungen." },
-                { t: "Widgets und Apps, nur bei Nutzung", d: "Wetter: Open-Meteo (der eingegebene Ort). Twitch-Status: decapi.me. Player › Podcasts-Suche: Apple (iTunes-Suche). Player › YouTube Music: music.youtube.com. Game Launcher: Steam (Spielbilder). Magazin: die Seiten, deren Feeds du abonnierst. Mein Server: ident.me und icanhazip.com für deine öffentliche IP, DuckDNS falls eingerichtet." },
-                { t: "Messenger", d: "Nachrichten gehen direkt und verschlüsselt von Rechner zu Rechner, ohne Server dazwischen, und liegen nur auf euren beiden Rechnern. Um sich zu finden, melden sich die Rechner in einem verteilten Netz (HyperDHT) mit einem Schlüssel an; dabei sehen andere Teilnehmer und eure Kontakte die IP-Adresse." },
-                { t: "Web-Apps und Konten", d: "WhatsApp, Claude, Mail, YouTube Music, Proton VPN, Steam und Discord: Es gelten die Datenschutzerklärungen der jeweiligen Anbieter." },
-                { t: "Verantwortlich und Beschwerden", d: "Für Gibeon OS selbst: siehe Impressum. Für die genannten Dienste sind deren Anbieter verantwortlich. Beschwerden: Bayerisches Landesamt für Datenschutzaufsicht (BayLDA), Ansbach." }
+                { t: I18n.tr("Keine Datensammlung"), d: I18n.tr("Keine Telemetrie, keine Nutzungsstatistik, keine Absturzberichte, kein Konto. Der Entwickler von Gibeon OS erhält keine Daten von deinem Rechner – außer du schaltest oben „Land anonym mitteilen“ ein (dann nur das Land) oder meldest selbst einen Fehler.") },
+                { t: I18n.tr("Updates und Software"), d: I18n.tr("Updates kommen aus der GitHub Container Registry (GitHub Inc., USA), Apps von Flathub und den Fedora- und RPM-Fusion-Spiegeln. Diese Dienste sehen dabei deine IP-Adresse und was geladen wird.") },
+                { t: I18n.tr("Nur auf deinem Rechner"), d: I18n.tr("KI-Sprachmodell und Stimme, Broadcast (Rauschfilter, Freistellung), Sicherungen, Notizen, Fotos und Dokumente bleiben lokal.") },
+                { t: "KI-Helfer", d: I18n.tr("Für Wissensfragen schickt er deine Suchbegriffe an die deutsche Wikipedia (Wikimedia Foundation, USA). Die Modelle lädt er einmalig von Hugging Face.") },
+                { t: I18n.tr("Browser"), d: "Was du aufrufst, sehen nur die jeweiligen Webseiten und deine gewählte Suchmaschine. Erweiterungen kommen aus dem Chrome Web Store (Google, USA); der Browser fragt dort regelmäßig nach Updates der installierten Erweiterungen. Erweiterungen selbst haben eigene Datenschutzerklärungen." },
+                { t: I18n.tr("Widgets und Apps, nur bei Nutzung"), d: I18n.tr("Wetter: Open-Meteo (der eingegebene Ort). Twitch-Status: decapi.me. Player › Podcasts-Suche: Apple (iTunes-Suche). Player › YouTube Music: music.youtube.com. Game Launcher: Steam (Spielbilder). Magazin: die Seiten, deren Feeds du abonnierst. Mein Server: ident.me und icanhazip.com für deine öffentliche IP, DuckDNS falls eingerichtet.") },
+                { t: I18n.tr("Messenger"), d: "Nachrichten gehen direkt und verschlüsselt von Rechner zu Rechner, ohne Server dazwischen, und liegen nur auf euren beiden Rechnern. Um sich zu finden, melden sich die Rechner in einem verteilten Netz (HyperDHT) mit einem Schlüssel an; dabei sehen andere Teilnehmer und eure Kontakte die IP-Adresse." },
+                { t: I18n.tr("Web-Apps und Konten"), d: I18n.tr("WhatsApp, Claude, Mail, YouTube Music, Proton VPN, Steam und Discord: Es gelten die Datenschutzerklärungen der jeweiligen Anbieter.") },
+                { t: I18n.tr("Verantwortlich und Beschwerden"), d: I18n.tr("Für Gibeon OS selbst: siehe Impressum. Für die genannten Dienste sind deren Anbieter verantwortlich. Beschwerden: Bayerisches Landesamt für Datenschutzaufsicht (BayLDA), Ansbach.") }
             ]
             delegate: SettingRow {
                 required property var modelData

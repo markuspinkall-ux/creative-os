@@ -233,7 +233,7 @@ Item {
                         width: parent.width
                         spacing: 8
 
-                        BodyText { width: parent.width; text: I18n.tr("Passwort für „") + passwordBox.ssid + "“" }
+                        BodyText { width: parent.width; text: I18n.tr("Passwort für „%1“").arg(passwordBox.ssid) }
                         TextField {
                             GibeonT.ContextMenu.menu: CTextMenu {}
                             id: password

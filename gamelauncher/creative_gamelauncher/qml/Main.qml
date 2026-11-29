@@ -11,7 +11,7 @@ Window {
     width: 1920
     height: 1080
     visible: false
-    title: "Game Launcher"
+    title: I18n.tr("Game Launcher")
     color: Theme.ground
 
     // Maßstab: alles ist für 1920 × 1080 entworfen
@@ -22,7 +22,7 @@ Window {
     Settings {
         id: prefs
         location: StandardPaths.writableLocation(StandardPaths.ConfigLocation) + "/creative-os/gamelauncher-ansicht.conf"
-        category: "Ansicht"
+        category: I18n.tr("Ansicht")
         property string view: "kacheln"
     }
     readonly property bool listMode: prefs.view === "liste"
@@ -30,10 +30,10 @@ Window {
 
     // ---- Daten -----------------------------------------------------------------------------
     readonly property var tabs: [
-        { key: "recent", label: "Zuletzt gespielt" },
-        { key: "all", label: "Bibliothek" },
-        { key: "missing", label: "Nicht installiert" },
-        { key: "shop", label: "Steam-Shop" }
+        { key: "recent", label: I18n.tr("Zuletzt gespielt") },
+        { key: "all", label: I18n.tr("Bibliothek") },
+        { key: "missing", label: I18n.tr("Nicht installiert") },
+        { key: "shop", label: I18n.tr("Steam-Shop") }
     ]
     property int tab: 0
     readonly property string tabKey: tabs[tab].key
@@ -158,7 +158,7 @@ Window {
             anchors.verticalCenter: parent.verticalCenter
             spacing: win.px(12)
             SvgIcon { anchors.verticalCenter: parent.verticalCenter; name: "games"; size: win.px(32) }
-            Text { text: "Game Launcher"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: win.px(22); font.bold: true; anchors.verticalCenter: parent.verticalCenter }
+            Text { text: I18n.tr("Game Launcher"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: win.px(22); font.bold: true; anchors.verticalCenter: parent.verticalCenter }
         }
         Row {
             spacing: win.px(8)
@@ -207,7 +207,7 @@ Window {
                 spacing: win.px(8)
                 Rectangle { width: win.px(9); height: width; radius: width / 2; anchors.verticalCenter: parent.verticalCenter; color: launcher.pads > 0 ? Theme.ok : Theme.track }
                 Text {
-                    text: launcher.pads > 0 ? (launcher.pads > 1 ? launcher.pads + " Controller verbunden" : "Controller verbunden") : "Kein Controller"
+                    text: launcher.pads > 0 ? (launcher.pads > 1 ? launcher.pads + I18n.tr(" Controller verbunden") : I18n.tr("Controller verbunden")) : I18n.tr("Kein Controller")
                     color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: win.px(16)
                 }
             }
@@ -224,7 +224,7 @@ Window {
                     anchors.centerIn: parent
                     spacing: win.px(2)
                     Repeater {
-                        model: [{ k: "kacheln", t: "Kacheln" }, { k: "liste", t: "Liste" }]
+                        model: [{ k: "kacheln", t: I18n.tr("Kacheln") }, { k: "liste", t: I18n.tr("Liste") }]
                         delegate: Rectangle {
                             required property var modelData
                             readonly property bool on: prefs.view === modelData.k
@@ -235,7 +235,7 @@ Window {
                             Text { id: vText; anchors.centerIn: parent; text: parent.modelData.t; color: parent.on ? Theme.ground : Theme.text; font.family: Theme.fontFamily; font.pixelSize: win.px(15); font.bold: parent.on }
                             MouseArea { id: vMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: if (!parent.on) win.toggleView() }
                             Accessible.role: Accessible.Button
-                            Accessible.name: "Ansicht: " + modelData.t
+                            Accessible.name: I18n.tr("Ansicht: ") + modelData.t
                         }
                     }
                 }
@@ -253,11 +253,11 @@ Window {
                     anchors.centerIn: parent
                     spacing: win.px(8)
                     Hint { glyph: "☰"; anchors.verticalCenter: parent.verticalCenter }
-                    Text { text: "Zum Desktop"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: win.px(16); font.bold: true; anchors.verticalCenter: parent.verticalCenter }
+                    Text { text: I18n.tr("Zum Desktop"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: win.px(16); font.bold: true; anchors.verticalCenter: parent.verticalCenter }
                 }
                 MouseArea { id: deskMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Qt.quit() }
                 Accessible.role: Accessible.Button
-                Accessible.name: "Zum Desktop"
+                Accessible.name: I18n.tr("Zum Desktop")
             }
         }
     }
@@ -286,7 +286,7 @@ Window {
         }
         Text {
             width: parent.width
-            text: win.tabKey === "shop" ? "Neue Spiele finden" : (win.game ? win.game.name : "")
+            text: win.tabKey === "shop" ? I18n.tr("Neue Spiele finden") : (win.game ? win.game.name : "")
             color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: win.px(win.listMode ? 64 : 60); font.bold: true
             wrapMode: Text.Wrap; maximumLineCount: win.listMode ? 2 : 1; elide: Text.ElideRight
             lineHeight: 0.95
@@ -296,9 +296,9 @@ Window {
             Repeater {
                 model: {
                     const g = win.game
-                    if (win.tabKey === "shop") return ["Angebote, Neuheiten und deine Wunschliste – im Steam-Shop"]
+                    if (win.tabKey === "shop") return [I18n.tr("Angebote, Neuheiten und deine Wunschliste – im Steam-Shop")]
                     if (!g) return []
-                    return [g.playText, g.sizeText, g.installed ? "" : "Wird über Steam installiert"].filter(t => t && t.length)
+                    return [g.playText, g.sizeText, g.installed ? "" : I18n.tr("Wird über Steam installiert")].filter(t => t && t.length)
                 }
                 delegate: Text { required property string modelData; text: modelData; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: win.px(18) }
             }
@@ -318,16 +318,16 @@ Window {
                 glyph: "A"
                 label: {
                     const g = win.game
-                    if (win.tabKey === "shop") return "Shop öffnen"
+                    if (win.tabKey === "shop") return I18n.tr("Shop öffnen")
                     if (!g) return ""
-                    return g.installed ? (g.ready ? "Spielen" : "In Steam ansehen") : "Installieren"
+                    return g.installed ? (g.ready ? I18n.tr("Spielen") : I18n.tr("In Steam ansehen")) : I18n.tr("Installieren")
                 }
                 onActivated: win.primary()
             }
             BigButton {
                 visible: win.tabKey !== "shop"
                 glyph: "Y"
-                label: "Details"
+                label: I18n.tr("Details")
                 onActivated: if (win.game) launcher.details(win.game.appid)
             }
         }
@@ -345,7 +345,7 @@ Window {
             Text { text: win.tabs[win.tab].label; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: win.px(24); font.bold: true }
             Text {
                 anchors.baseline: parent.children[0].baseline
-                text: win.installedCount + " installiert · " + launcher.games.length + " in der Bibliothek"
+                text: win.installedCount + I18n.tr(" installiert · ") + launcher.games.length + I18n.tr(" in der Bibliothek")
                 color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: win.px(16)
             }
         }
@@ -427,7 +427,7 @@ Window {
                         Text {
                             id: badgeText
                             anchors.centerIn: parent
-                            text: tile.modelData.installed ? Math.round(tile.modelData.progress * 100) + " %" : "↓ Installieren"
+                            text: tile.modelData.installed ? Math.round(tile.modelData.progress * 100) + " %" : I18n.tr("↓ Installieren")
                             color: tile.modelData.installed ? Theme.accent : Theme.flame
                             font.family: Theme.fontFamily; font.pixelSize: win.px(16); font.bold: true
                         }
@@ -455,7 +455,7 @@ Window {
                     onClicked: tile.on ? win.primary() : (win.index = tile.index)
                 }
                 Accessible.role: Accessible.ListItem
-                Accessible.name: modelData.name + (modelData.installed ? "" : ", nicht installiert")
+                Accessible.name: modelData.name + (modelData.installed ? "" : I18n.tr(", nicht installiert"))
             }
             WheelHandler {
                 onWheel: (event) => win.move(event.angleDelta.y > 0 || event.angleDelta.x > 0 ? -1 : 1)
@@ -476,7 +476,7 @@ Window {
             Text { text: win.tabs[win.tab].label; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: win.px(24); font.bold: true }
             Text {
                 anchors.baseline: parent.children[0].baseline
-                text: win.shown.length + (win.shown.length === 1 ? " Spiel" : " Spiele")
+                text: win.shown.length + (win.shown.length === 1 ? I18n.tr(" Spiel") : I18n.tr(" Spiele"))
                 color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: win.px(16)
             }
         }
@@ -536,9 +536,9 @@ Window {
                         elide: Text.ElideRight
                         text: {
                             const g = row.modelData
-                            if (!g.installed) return [g.sizeText, "nicht installiert"].filter(t => t).join(" · ")
-                            if (!g.ready) return "Wird installiert · " + Math.round(g.progress * 100) + " %"
-                            return [g.lastText ? "Zuletzt " + g.lastText : "", g.playText, g.sizeText].filter(t => t).join(" · ")
+                            if (!g.installed) return [g.sizeText, I18n.tr("nicht installiert")].filter(t => t).join(" · ")
+                            if (!g.ready) return I18n.tr("Wird installiert · ") + Math.round(g.progress * 100) + " %"
+                            return [g.lastText ? I18n.tr("Zuletzt ") + g.lastText : "", g.playText, g.sizeText].filter(t => t).join(" · ")
                         }
                         color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: win.px(16)
                     }
@@ -555,7 +555,7 @@ Window {
                     Text {
                         id: rowBadgeText
                         anchors.centerIn: parent
-                        text: row.modelData.installed ? (row.modelData.ready ? "▶ Spielen" : Math.round(row.modelData.progress * 100) + " %") : "↓ Installieren"
+                        text: row.modelData.installed ? (row.modelData.ready ? I18n.tr("▶ Spielen") : Math.round(row.modelData.progress * 100) + " %") : I18n.tr("↓ Installieren")
                         color: row.on ? (Theme.light ? "#ffffff" : Theme.ground) : (row.modelData.installed ? Theme.text : Theme.flame)
                         font.family: Theme.fontFamily; font.pixelSize: win.px(15); font.bold: true
                     }
@@ -568,7 +568,7 @@ Window {
                     onClicked: row.on ? win.primary() : (win.index = row.index)
                 }
                 Accessible.role: Accessible.ListItem
-                Accessible.name: modelData.name + (modelData.installed ? "" : ", nicht installiert")
+                Accessible.name: modelData.name + (modelData.installed ? "" : I18n.tr(", nicht installiert"))
             }
             WheelHandler {
                 onWheel: (event) => win.move(event.angleDelta.y > 0 ? -1 : 1)
@@ -583,15 +583,15 @@ Window {
         visible: !launcher.loading && (win.tabKey !== "shop") && win.shown.length === 0
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: !launcher.steamInstalled ? "Steam ist nicht installiert"
-                  : !launcher.steamFound ? "Steam wurde noch nicht eingerichtet"
-                  : win.tabKey === "missing" ? "Alle Spiele sind installiert" : "Noch keine Spiele installiert"
+            text: !launcher.steamInstalled ? I18n.tr("Steam ist nicht installiert")
+                  : !launcher.steamFound ? I18n.tr("Steam wurde noch nicht eingerichtet")
+                  : win.tabKey === "missing" ? I18n.tr("Alle Spiele sind installiert") : I18n.tr("Noch keine Spiele installiert")
             color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: win.px(34); font.bold: true
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: !launcher.steamFound ? "Öffne Steam einmal und melde dich an – danach erscheinen hier deine Spiele."
-                  : "Im Bereich „Nicht installiert“ und im Steam-Shop findest du Spiele zum Installieren."
+            text: !launcher.steamFound ? I18n.tr("Öffne Steam einmal und melde dich an – danach erscheinen hier deine Spiele.")
+                  : I18n.tr("Im Bereich „Nicht installiert“ und im Steam-Shop findest du Spiele zum Installieren.")
             color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: win.px(18)
         }
         BigButton {
@@ -599,7 +599,7 @@ Window {
             visible: launcher.steamInstalled
             primary: true
             glyph: "A"
-            label: launcher.steamFound ? "Steam-Shop öffnen" : "Steam öffnen"
+            label: launcher.steamFound ? I18n.tr("Steam-Shop öffnen") : I18n.tr("Steam öffnen")
             onActivated: launcher.steamFound ? launcher.openStore() : launcher.openSteam()
         }
     }
@@ -613,11 +613,11 @@ Window {
         spacing: win.px(30)
         Repeater {
             model: [
-                { g: "A", t: win.tabKey === "shop" ? "Öffnen" : (win.game && !win.game.installed ? "Installieren" : "Spielen") },
-                { g: "Y", t: "Details" },
-                { g: "LB / RB", t: "Bereich wechseln" },
-                { g: "⧉", t: win.listMode ? "Kacheln" : "Liste" },
-                { g: "☰", t: "Desktop" }
+                { g: "A", t: win.tabKey === "shop" ? I18n.tr("Öffnen") : (win.game && !win.game.installed ? I18n.tr("Installieren") : I18n.tr("Spielen")) },
+                { g: "Y", t: I18n.tr("Details") },
+                { g: "LB / RB", t: I18n.tr("Bereich wechseln") },
+                { g: "⧉", t: win.listMode ? I18n.tr("Kacheln") : I18n.tr("Liste") },
+                { g: "☰", t: I18n.tr("Desktop") }
             ]
             delegate: Row {
                 required property var modelData

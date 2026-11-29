@@ -12,7 +12,7 @@ Window {
     minimumWidth: 760
     minimumHeight: 520
     visible: true
-    title: pics.viewing ? pics.currentName + " – Pictures" : "Pictures"
+    title: pics.viewing ? pics.currentName + I18n.tr(" – Pictures") : I18n.tr("Pictures")
     color: Theme.surface
 
     property bool fullscreen: false
@@ -44,7 +44,7 @@ Window {
                     color: Theme.accent
                     SvgIcon { anchors.centerIn: parent; name: "pictures"; size: 16 }
                 }
-                Text { anchors.verticalCenter: parent.verticalCenter; text: "Pictures"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 15; font.bold: true }
+                Text { anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Pictures"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 15; font.bold: true }
             }
 
             Column {
@@ -53,7 +53,7 @@ Window {
                 width: parent.width - 20
                 spacing: 2
                 Repeater {
-                    model: [{ key: "all", label: "Alle Fotos", icon: "pictures" }, { key: "favorites", label: "Favoriten", icon: "heart" }]
+                    model: [{ key: "all", label: I18n.tr("Alle Fotos"), icon: "pictures" }, { key: "favorites", label: I18n.tr("Favoriten"), icon: "heart" }]
                     delegate: NavRow {
                         required property var modelData
                         label: modelData.label
@@ -66,7 +66,7 @@ Window {
                     topPadding: 18
                     bottomPadding: 6
                     leftPadding: 14
-                    text: "Ordner"
+                    text: I18n.tr("Ordner")
                     color: Theme.textMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: 11
@@ -94,7 +94,7 @@ Window {
                 id: gTitle
                 x: 28
                 y: 18
-                text: pics.collection === "all" ? "Alle Fotos" : (pics.collection === "favorites" ? "Favoriten" : pics.collection.split("/").pop())
+                text: pics.collection === "all" ? I18n.tr("Alle Fotos") : (pics.collection === "favorites" ? I18n.tr("Favoriten") : pics.collection.split("/").pop())
                 color: Theme.text
                 font.family: Theme.fontFamily
                 font.pixelSize: 24
@@ -104,7 +104,7 @@ Window {
                 anchors.left: gTitle.left
                 anchors.top: gTitle.bottom
                 anchors.topMargin: 2
-                text: pics.scanning ? "Bilder werden gesucht …" : (pics.count === 1 ? "1 Bild" : pics.count + " Bilder")
+                text: pics.scanning ? I18n.tr("Bilder werden gesucht …") : (pics.count === 1 ? "1 Bild" : pics.count + I18n.tr(" Bilder"))
                 color: Theme.textMuted
                 font.family: Theme.fontFamily
                 font.pixelSize: 12
@@ -114,17 +114,17 @@ Window {
                 anchors.rightMargin: 22
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 6
-                Text { anchors.verticalCenter: parent.verticalCenter; text: "Größe"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                Text { anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Größe"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
                 CSlider {
                     id: thumbSize
                     anchors.verticalCenter: parent.verticalCenter
                     width: 120
                     from: 110; to: 280; stepSize: 10
                     value: 170
-                    Accessible.name: "Vorschaugröße"
+                    Accessible.name: I18n.tr("Vorschaugröße")
                 }
-                IconButton { width: 38; height: 38; icon: "refresh"; iconSize: 16; label: "Neu einlesen"; onClicked: pics.reload() }
-                IconButton { width: 38; height: 38; icon: "files"; iconSize: 16; label: "Ordner öffnen"; onClicked: pics.showInFolder() }
+                IconButton { width: 38; height: 38; icon: "refresh"; iconSize: 16; label: I18n.tr("Neu einlesen"); onClicked: pics.reload() }
+                IconButton { width: 38; height: 38; icon: "files"; iconSize: 16; label: I18n.tr("Ordner öffnen"); onClicked: pics.showInFolder() }
             }
         }
 
@@ -214,7 +214,7 @@ Window {
             SvgIcon { anchors.horizontalCenter: parent.horizontalCenter; name: pics.collection === "favorites" ? "heart" : "pictures"; size: 40 }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: pics.collection === "favorites" ? "Noch keine Favoriten – tippe beim Ansehen auf das Herz." : "Hier sind noch keine Bilder."
+                text: pics.collection === "favorites" ? I18n.tr("Noch keine Favoriten – tippe beim Ansehen auf das Herz.") : I18n.tr("Hier sind noch keine Bilder.")
                 color: Theme.textMuted
                 font.family: Theme.fontFamily
                 font.pixelSize: 14

@@ -15,7 +15,7 @@ Window {
     minimumWidth: 320
     minimumHeight: 520
     visible: true
-    title: "Taschenrechner"
+    title: I18n.tr("Taschenrechner")
     color: Theme.ground
 
     Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
@@ -45,7 +45,7 @@ Window {
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Taschenrechner"
+                    text: I18n.tr("Taschenrechner")
                     color: Theme.textMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: 13
@@ -59,7 +59,7 @@ Window {
                 icon: "clock"
                 iconSize: 16
                 active: win.showHistory
-                label: win.showHistory ? "Verlauf ausblenden" : "Verlauf zeigen"
+                label: win.showHistory ? I18n.tr("Verlauf ausblenden") : I18n.tr("Verlauf zeigen")
                 onClicked: win.showHistory = !win.showHistory
             }
         }
@@ -137,8 +137,8 @@ Window {
             }
             CMenu {
                 id: copyMenu
-                CMenuItem { text: "Kopieren"; onTriggered: { calc.copy(); toast.show("Ergebnis kopiert") } }
-                CMenuItem { text: "Einfügen"; onTriggered: calc.paste() }
+                CMenuItem { text: I18n.tr("Kopieren"); onTriggered: { calc.copy(); toast.show(I18n.tr("Ergebnis kopiert")) } }
+                CMenuItem { text: I18n.tr("Einfügen"); onTriggered: calc.paste() }
             }
         }
 
@@ -211,7 +211,7 @@ Window {
                         onClicked: win.hit(key.modelData.k)
                     }
                     Accessible.role: Accessible.Button
-                    Accessible.name: ({ "back": "Löschen", "C": "Alles löschen", "÷": "geteilt", "×": "mal", "−": "minus", "+": "plus", "=": "gleich", "±": "Vorzeichen", "()": "Klammer", "1/x": "Kehrwert", "x²": "Quadrat", "√": "Wurzel" })[key.modelData.k] || key.modelData.t
+                    Accessible.name: ({ "back": I18n.tr("Löschen"), "C": I18n.tr("Alles löschen"), "÷": "geteilt", "×": "mal", "−": "minus", "+": "plus", "=": "gleich", "±": I18n.tr("Vorzeichen"), "()": I18n.tr("Klammer"), "1/x": I18n.tr("Kehrwert"), "x²": I18n.tr("Quadrat"), "√": I18n.tr("Wurzel") })[key.modelData.k] || key.modelData.t
                     Accessible.onPressAction: win.hit(key.modelData.k)
                 }
             }
@@ -234,7 +234,7 @@ Window {
             id: hTitle
             x: 20
             y: 20
-            text: "Verlauf"
+            text: I18n.tr("Verlauf")
             color: Theme.text
             font.family: Theme.fontFamily
             font.pixelSize: 16
@@ -248,7 +248,7 @@ Window {
             icon: "trash"
             iconSize: 15
             visible: calc.history.length > 0
-            label: "Verlauf löschen"
+            label: I18n.tr("Verlauf löschen")
             onClicked: calc.clearHistory()
         }
 
@@ -308,7 +308,7 @@ Window {
                     onClicked: calc.useHistory(index)
                 }
                 Accessible.role: Accessible.ListItem
-                Accessible.name: modelData.expr + " gleich " + modelData.result
+                Accessible.name: modelData.expr + I18n.tr(" gleich ") + modelData.result
             }
         }
         Text {
@@ -317,7 +317,7 @@ Window {
             width: hList.width - 40
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
-            text: "Noch keine Rechnungen."
+            text: I18n.tr("Noch keine Rechnungen.")
             color: Theme.textMuted
             font.family: Theme.fontFamily
             font.pixelSize: 13
@@ -357,7 +357,7 @@ Window {
         focus: true
         Keys.onPressed: (e) => {
             const ctrl = e.modifiers & Qt.ControlModifier
-            if (ctrl && e.key === Qt.Key_C) { calc.copy(); toast.show("Ergebnis kopiert"); e.accepted = true; return }
+            if (ctrl && e.key === Qt.Key_C) { calc.copy(); toast.show(I18n.tr("Ergebnis kopiert")); e.accepted = true; return }
             if (ctrl && e.key === Qt.Key_V) { calc.paste(); e.accepted = true; return }
             if (ctrl && e.key === Qt.Key_H) { win.showHistory = !win.showHistory; e.accepted = true; return }
             const map = { "+": "+", "-": "−", "*": "×", "/": "÷", ":": "÷", "x": "×", "%": "%", ",": ",", ".": ",",

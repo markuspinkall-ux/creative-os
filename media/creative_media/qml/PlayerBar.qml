@@ -57,7 +57,7 @@ Rectangle {
             Text {
                 width: parent.width
                 elide: Text.ElideRight
-                text: bar.host.nowTitle.length > 0 ? bar.host.nowTitle : "Nichts ausgewählt"
+                text: bar.host.nowTitle.length > 0 ? bar.host.nowTitle : I18n.tr("Nichts ausgewählt")
                 color: Theme.text
                 font.family: Theme.fontFamily
                 font.pixelSize: 14
@@ -80,7 +80,7 @@ Rectangle {
             visible: bar.host.queueModel === ytmusic && bar.host.nowTitle.length > 0
             icon: ytmusic.currentFavorite ? "heart-on" : "heart"
             iconSize: 17
-            label: ytmusic.currentFavorite ? "Aus den Favoriten entfernen" : "Zu den Favoriten"
+            label: ytmusic.currentFavorite ? I18n.tr("Aus den Favoriten entfernen") : I18n.tr("Zu den Favoriten")
             onClicked: ytmusic.toggleCurrentFavorite()
         }
     }
@@ -100,7 +100,7 @@ Rectangle {
                 width: 34; height: 34
                 icon: bar.host.shuffle ? "shuffle-on" : "shuffle"
                 iconSize: 17
-                label: "Zufällige Wiedergabe"
+                label: I18n.tr("Zufällige Wiedergabe")
                 active: bar.host.shuffle
                 onClicked: bar.host.shuffle = !bar.host.shuffle
             }
@@ -109,7 +109,7 @@ Rectangle {
                 width: 38; height: 38
                 icon: "prev"
                 iconSize: 20
-                label: "Vorheriger Titel"
+                label: I18n.tr("Vorheriger Titel")
                 onClicked: bar.host.step(-1)
             }
             Rectangle {
@@ -129,7 +129,7 @@ Rectangle {
                     onClicked: bar.host.togglePlay()
                 }
                 Accessible.role: Accessible.Button
-                Accessible.name: bar.host.playing ? "Pause" : "Abspielen"
+                Accessible.name: bar.host.playing ? I18n.tr("Pause") : I18n.tr("Abspielen")
                 Accessible.onPressAction: bar.host.togglePlay()
             }
             IconButton {
@@ -137,7 +137,7 @@ Rectangle {
                 width: 38; height: 38
                 icon: "next"
                 iconSize: 20
-                label: "Nächster Titel"
+                label: I18n.tr("Nächster Titel")
                 onClicked: bar.host.step(1)
             }
             IconButton {
@@ -145,7 +145,7 @@ Rectangle {
                 width: 34; height: 34
                 icon: bar.host.repeat ? "repeat-on" : "repeat"
                 iconSize: 17
-                label: "Wiederholen"
+                label: I18n.tr("Wiederholen")
                 active: bar.host.repeat
                 onClicked: bar.host.repeat = !bar.host.repeat
             }
@@ -176,7 +176,7 @@ Rectangle {
                     when: !seek.pressed
                     value: bar.mediaPlayer.position
                 }
-                Accessible.name: "Position"
+                Accessible.name: I18n.tr("Position")
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
@@ -208,7 +208,7 @@ Rectangle {
             stepSize: 0.01
             value: settings.volume
             onMoved: settings.volume = value
-            Accessible.name: "Lautstärke"
+            Accessible.name: I18n.tr("Lautstärke")
         }
     }
 }

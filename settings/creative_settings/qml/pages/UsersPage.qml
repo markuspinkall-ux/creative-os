@@ -121,16 +121,16 @@ SettingsPage {
     }
 
     PageHeader {
-        title: "Benutzerkonten"
-        subtitle: "Wer diesen PC benutzt – jedes Konto hat eigene Dateien, Einstellungen und ein eigenes Passwort"
-        CButton { text: "Konto hinzufügen"; primary: true; enabled: !users.busy; onClicked: addPopup.openFresh() }
+        title: I18n.tr("Benutzerkonten")
+        subtitle: I18n.tr("Wer diesen PC benutzt – jedes Konto hat eigene Dateien, Einstellungen und ein eigenes Passwort")
+        CButton { text: I18n.tr("Konto hinzufügen"); primary: true; enabled: !users.busy; onClicked: addPopup.openFresh() }
     }
 
     Message { id: status; text: "" }
 
     Card {
-        title: "Konten auf diesem PC"
-        subtitle: "Änderungen brauchen das Passwort eines Administrators"
+        title: I18n.tr("Konten auf diesem PC")
+        subtitle: I18n.tr("Änderungen brauchen das Passwort eines Administrators")
         Repeater {
             model: users.accounts
             delegate: Item {
@@ -165,10 +165,10 @@ SettingsPage {
                             font.pixelSize: 15
                             font.bold: true
                         }
-                        Badge { visible: modelData.me; text: "Du"; anchors.verticalCenter: parent.verticalCenter }
-                        Badge { visible: modelData.admin; text: "Administrator"; tint: "#ffb07a"; anchors.verticalCenter: parent.verticalCenter }
+                        Badge { visible: modelData.me; text: I18n.tr("Du"); anchors.verticalCenter: parent.verticalCenter }
+                        Badge { visible: modelData.admin; text: I18n.tr("Administrator"); tint: "#ffb07a"; anchors.verticalCenter: parent.verticalCenter }
                         Badge { visible: modelData.active && !modelData.me; text: "angemeldet"; tint: "#6fdcc0"; anchors.verticalCenter: parent.verticalCenter }
-                        Badge { visible: modelData.nopassword; text: "ohne Passwort"; tint: "#c3a6ff"; anchors.verticalCenter: parent.verticalCenter }
+                        Badge { visible: modelData.nopassword; text: I18n.tr("ohne Passwort"); tint: "#c3a6ff"; anchors.verticalCenter: parent.verticalCenter }
                     }
                     Text {
                         text: modelData.login + "  ·  " + modelData.home
@@ -183,17 +183,17 @@ SettingsPage {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 8
                     CButton {
-                        text: modelData.nopassword ? "Passwort vergeben" : "Passwort ändern"
+                        text: modelData.nopassword ? I18n.tr("Passwort vergeben") : I18n.tr("Passwort ändern")
                         enabled: !users.busy
                         onClicked: passwordPopup.openFor(modelData)
                     }
                     CButton {
-                        text: modelData.admin ? "Zum Standardkonto" : "Zum Administrator"
+                        text: modelData.admin ? I18n.tr("Zum Standardkonto") : I18n.tr("Zum Administrator")
                         enabled: !users.busy && !(modelData.admin && (modelData.me || users.adminCount <= 1)) && !(modelData.nopassword && !modelData.admin)
                         onClicked: users.setAdmin(modelData.login, !modelData.admin)
                     }
                     CButton {
-                        text: "Löschen"
+                        text: I18n.tr("Löschen")
                         danger: true
                         enabled: !users.busy && !modelData.me
                         onClicked: deletePopup.openFor(modelData)
@@ -204,8 +204,8 @@ SettingsPage {
     }
 
     Message {
-        text: "Administratoren dürfen Programme installieren, Updates einspielen und Konten verwalten. "
-              + "Standardkonten können alles andere – gut für Kinder oder Gäste."
+        text: I18n.tr("Administratoren dürfen Programme installieren, Updates einspielen und Konten verwalten. ")
+              + I18n.tr("Standardkonten können alles andere – gut für Kinder oder Gäste.")
     }
 
     // ---- Konto hinzufügen ---------------------------------------------------------------
@@ -234,21 +234,21 @@ SettingsPage {
         contentItem: Column {
             spacing: 10
             Text {
-                text: "Neues Konto"
+                text: I18n.tr("Neues Konto")
                 color: Theme.text
                 font.family: Theme.fontFamily
                 font.pixelSize: 19
                 font.bold: true
             }
             Item { width: 1; height: 2 }
-            FieldLabel { text: "Name" }
+            FieldLabel { text: I18n.tr("Name") }
             Field {
                 id: nameField
                 width: parent.width
-                placeholder: "z. B. Anna Müller"
+                placeholder: I18n.tr("z. B. Anna Müller")
                 input.onTextEdited: if (!addPopup.loginTouched) loginField.text = users.suggest(nameField.text)
             }
-            FieldLabel { text: "Benutzername (zum Anmelden, klein geschrieben)" }
+            FieldLabel { text: I18n.tr("Benutzername (zum Anmelden, klein geschrieben)") }
             Field {
                 id: loginField
                 width: parent.width
@@ -259,27 +259,27 @@ SettingsPage {
             FieldLabel { visible: addPopup.loginHint !== ""; text: addPopup.loginHint; color: "#ff8a8e" }
             SwitchRow {
                 id: noPw
-                text: "Kein Passwort?"
-                hint: "Anmelden mit einem Klick – gut für Kinder oder einen Familien-PC"
+                text: I18n.tr("Kein Passwort?")
+                hint: I18n.tr("Anmelden mit einem Klick – gut für Kinder oder einen Familien-PC")
                 onToggled: value => { noPw.checked = value; if (value) adminSwitch.checked = false }
             }
-            FieldLabel { visible: !noPw.checked; text: "Passwort" }
-            Field { id: pw1; visible: !noPw.checked; width: parent.width; password: true; placeholder: "mindestens 4 Zeichen" }
+            FieldLabel { visible: !noPw.checked; text: I18n.tr("Passwort") }
+            Field { id: pw1; visible: !noPw.checked; width: parent.width; password: true; placeholder: I18n.tr("mindestens 4 Zeichen") }
             Field {
                 id: pw2
                 visible: !noPw.checked
                 width: parent.width
                 password: true
-                placeholder: "Passwort wiederholen"
+                placeholder: I18n.tr("Passwort wiederholen")
                 bad: pw2.text.length > 0 && pw2.text !== pw1.text
             }
-            FieldLabel { visible: !noPw.checked && pw2.text.length > 0 && pw2.text !== pw1.text; text: "Die Passwörter sind verschieden."; color: "#ff8a8e" }
+            FieldLabel { visible: !noPw.checked && pw2.text.length > 0 && pw2.text !== pw1.text; text: I18n.tr("Die Passwörter sind verschieden."); color: "#ff8a8e" }
             Item { width: 1; height: 2 }
             SwitchRow {
                 id: adminSwitch
-                text: "Administrator?"
-                hint: noPw.checked ? "Geht nur mit Passwort – Administratoren dürfen alles am PC ändern"
-                                   : "Darf Programme installieren, Updates einspielen und Konten verwalten"
+                text: I18n.tr("Administrator?")
+                hint: noPw.checked ? I18n.tr("Geht nur mit Passwort – Administratoren dürfen alles am PC ändern")
+                                   : I18n.tr("Darf Programme installieren, Updates einspielen und Konten verwalten")
                 enabledRow: !noPw.checked
                 onToggled: value => adminSwitch.checked = value
             }
@@ -287,9 +287,9 @@ SettingsPage {
             Row {
                 anchors.right: parent.right
                 spacing: 8
-                CButton { text: "Abbrechen"; onClicked: addPopup.close() }
+                CButton { text: I18n.tr("Abbrechen"); onClicked: addPopup.close() }
                 CButton {
-                    text: users.busy ? "Wird angelegt …" : "Konto anlegen"
+                    text: users.busy ? I18n.tr("Wird angelegt …") : I18n.tr("Konto anlegen")
                     primary: true
                     enabled: addPopup.ready && !users.busy
                     onClicked: users.add(nameField.text, loginField.text, noPw.checked ? "" : pw1.text,
@@ -315,20 +315,20 @@ SettingsPage {
         contentItem: Column {
             spacing: 10
             Text {
-                text: "Neues Passwort für " + (passwordPopup.account.name || "")
+                text: I18n.tr("Neues Passwort für ") + (passwordPopup.account.name || "")
                 color: Theme.text
                 font.family: Theme.fontFamily
                 font.pixelSize: 18
                 font.bold: true
             }
-            Field { id: np1; width: parent.width; password: true; placeholder: "Neues Passwort (mindestens 4 Zeichen)" }
-            Field { id: np2; width: parent.width; password: true; placeholder: "Wiederholen"; bad: np2.text.length > 0 && np2.text !== np1.text }
+            Field { id: np1; width: parent.width; password: true; placeholder: I18n.tr("Neues Passwort (mindestens 4 Zeichen)") }
+            Field { id: np2; width: parent.width; password: true; placeholder: I18n.tr("Wiederholen"); bad: np2.text.length > 0 && np2.text !== np1.text }
             Item { width: 1; height: 6 }
             Text {
                 visible: passwordPopup.account.admin === true
                 width: parent.width
                 wrapMode: Text.WordWrap
-                text: "Administratoren brauchen immer ein Passwort."
+                text: I18n.tr("Administratoren brauchen immer ein Passwort.")
                 color: Theme.textMuted
                 font.family: Theme.fontFamily
                 font.pixelSize: 12
@@ -338,13 +338,13 @@ SettingsPage {
                 spacing: 8
                 CButton {
                     visible: !passwordPopup.account.admin && !passwordPopup.account.nopassword
-                    text: "Ohne Passwort"
+                    text: I18n.tr("Ohne Passwort")
                     enabled: !users.busy
                     onClicked: users.setPassword(passwordPopup.account.login, "")
                 }
-                CButton { text: "Abbrechen"; onClicked: passwordPopup.close() }
+                CButton { text: I18n.tr("Abbrechen"); onClicked: passwordPopup.close() }
                 CButton {
-                    text: "Passwort ändern"
+                    text: I18n.tr("Passwort ändern")
                     primary: true
                     enabled: np1.text.length >= 4 && np1.text === np2.text && !users.busy
                     onClicked: users.setPassword(passwordPopup.account.login, np1.text)
@@ -371,7 +371,7 @@ SettingsPage {
             Text {
                 width: parent.width
                 wrapMode: Text.WordWrap
-                text: "Konto „" + (deletePopup.account.name || "") + "“ löschen?"
+                text: I18n.tr("Konto „%1“ löschen?").arg((deletePopup.account.name || ""))
                 color: Theme.text
                 font.family: Theme.fontFamily
                 font.pixelSize: 18
@@ -381,23 +381,23 @@ SettingsPage {
                 width: parent.width
                 wrapMode: Text.WordWrap
                 text: deletePopup.account.active
-                      ? "Das Konto ist gerade angemeldet. Bitte dort zuerst abmelden."
-                      : "Das Konto kann sich danach nicht mehr anmelden."
+                      ? I18n.tr("Das Konto ist gerade angemeldet. Bitte dort zuerst abmelden.")
+                      : I18n.tr("Das Konto kann sich danach nicht mehr anmelden.")
                 color: Theme.textMuted
                 font.family: Theme.fontFamily
                 font.pixelSize: 13
             }
             SwitchRow {
                 id: keepSwitch
-                text: "Persönliche Dateien behalten?"
-                hint: "Sie kommen in /var/home/geloeschte-konten"
+                text: I18n.tr("Persönliche Dateien behalten?")
+                hint: I18n.tr("Sie kommen in /var/home/geloeschte-konten")
                 onToggled: value => keepSwitch.checked = value
             }
             Text {
                 visible: !keepSwitch.checked
                 width: parent.width
                 wrapMode: Text.WordWrap
-                text: "Alle Dateien von " + (deletePopup.account.login || "") + " werden endgültig gelöscht."
+                text: I18n.tr("Alle Dateien von ") + (deletePopup.account.login || "") + I18n.tr(" werden endgültig gelöscht.")
                 color: "#ff8a8e"
                 font.family: Theme.fontFamily
                 font.pixelSize: 13
@@ -406,9 +406,9 @@ SettingsPage {
             Row {
                 anchors.right: parent.right
                 spacing: 8
-                CButton { text: "Abbrechen"; onClicked: deletePopup.close() }
+                CButton { text: I18n.tr("Abbrechen"); onClicked: deletePopup.close() }
                 CButton {
-                    text: "Konto löschen"
+                    text: I18n.tr("Konto löschen")
                     danger: true
                     enabled: !users.busy && !deletePopup.account.active
                     onClicked: users.remove(deletePopup.account.login, keepSwitch.checked)

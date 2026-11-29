@@ -35,11 +35,11 @@ Item {
             y: 16
             spacing: 8
             CButton {
-                text: "‹  Zur Liste"
+                text: I18n.tr("‹  Zur Liste")
                 onClicked: root.back()
             }
             CButton {
-                text: "Vollbild"
+                text: I18n.tr("Vollbild")
                 onClicked: root.fullscreenRequested()
             }
         }

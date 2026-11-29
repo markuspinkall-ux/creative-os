@@ -14,7 +14,7 @@ ApplicationWindow {
     minimumHeight: 520
     visible: true
     color: Theme.surface
-    title: (fm.page === "pc" ? "Dieser PC" : fm.page === "trash" ? "Papierkorb" : fm.crumbs[fm.crumbs.length - 1].name) + " – Dateien"
+    title: (fm.page === "pc" ? I18n.tr("Dieser PC") : fm.page === "trash" ? I18n.tr("Papierkorb") : fm.crumbs[fm.crumbs.length - 1].name) + I18n.tr(" – Dateien")
     font.family: Theme.fontFamily
 
     readonly property bool inFolder: fm.page === "folder"
@@ -26,15 +26,15 @@ ApplicationWindow {
     // ---- Aktionen --------------------------------------------------------------
     function newFolder() {
         if (inFolder)
-            nameDialog.ask("Neuer Ordner", "Anlegen", "Neuer Ordner", (n) => fm.newFolder(n))
+            nameDialog.ask(I18n.tr("Neuer Ordner"), I18n.tr("Anlegen"), I18n.tr("Neuer Ordner"), (n) => fm.newFolder(n))
     }
     function newTextFile() {
         if (inFolder)
-            nameDialog.ask("Neues Textdokument", "Anlegen", "Neues Dokument.txt", (n) => fm.newTextFile(n))
+            nameDialog.ask(I18n.tr("Neues Textdokument"), I18n.tr("Anlegen"), I18n.tr("Neues Dokument.txt"), (n) => fm.newTextFile(n))
     }
     function rename() {
         if (inFolder && fm.selectedCount === 1)
-            nameDialog.ask("Umbenennen", "Umbenennen", fm.selectedName, (n) => fm.renameSelected(n))
+            nameDialog.ask(I18n.tr("Umbenennen"), I18n.tr("Umbenennen"), fm.selectedName, (n) => fm.renameSelected(n))
     }
     function openWith() {
         const paths = fm.selectedFilePaths()
@@ -71,7 +71,7 @@ ApplicationWindow {
     Shortcut { sequences: ["Alt+Return"]; enabled: win.free; onActivated: win.properties() }
     Shortcut { sequences: ["Ctrl+Shift+N"]; enabled: win.free; onActivated: win.newFolder() }
     Shortcut { sequences: ["Alt+Left", "Back"]; enabled: win.free; onActivated: fm.back() }
-    Shortcut { sequences: ["Alt+Right", "Forward"]; enabled: win.free; onActivated: fm.forward() }
+    Shortcut { sequences: ["Alt+Right", I18n.tr("Forward")]; enabled: win.free; onActivated: fm.forward() }
     Shortcut { sequences: ["Alt+Up", "Backspace"]; enabled: win.free && (!search.activeFocus); onActivated: fm.up() }
     Shortcut { sequences: ["F5", "Ctrl+R"]; enabled: win.free; onActivated: fm.refresh() }
     Shortcut { sequences: ["Ctrl+F"]; enabled: win.free; onActivated: search.forceActiveFocus() }
@@ -91,9 +91,9 @@ ApplicationWindow {
                 x: 10
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 4
-                CToolButton { icon: "back"; tip: "Zurück (Alt+←)"; enabled: fm.canBack; onClicked: fm.back() }
+                CToolButton { icon: "back"; tip: I18n.tr("Zurück (Alt+←)"); enabled: fm.canBack; onClicked: fm.back() }
                 CToolButton { icon: "forward"; tip: "Vor (Alt+→)"; enabled: fm.canForward; onClicked: fm.forward() }
-                CToolButton { icon: "up"; tip: "Übergeordneter Ordner"; enabled: fm.canUp; onClicked: fm.up() }
+                CToolButton { icon: "up"; tip: I18n.tr("Übergeordneter Ordner"); enabled: fm.canUp; onClicked: fm.up() }
             }
 
             // Pfad als anklickbare Stationen
@@ -179,7 +179,7 @@ ApplicationWindow {
                     leftPadding: 34
                     rightPadding: 10
                     color: Theme.text
-                    placeholderText: inTrash ? "Papierkorb durchsuchen" : (fm.crumbs[fm.crumbs.length - 1].name + " durchsuchen")
+                    placeholderText: inTrash ? I18n.tr("Papierkorb durchsuchen") : (fm.crumbs[fm.crumbs.length - 1].name + I18n.tr(" durchsuchen"))
                     placeholderTextColor: Theme.textMuted
                     selectionColor: Theme.accent
                     selectedTextColor: Theme.accentText
@@ -208,18 +208,18 @@ ApplicationWindow {
                 CToolButton {
                     id: newBtn
                     icon: "plus-dark"
-                    text: "Neu"
+                    text: I18n.tr("Neu")
                     primary: true
                     enabled: inFolder
                     onClicked: newMenu.openAt(newBtn, 0, newBtn.height + 6)
                 }
                 Rectangle { width: 1; height: 22; color: Theme.tint(0.1); anchors.verticalCenter: parent.verticalCenter }
                 Item { width: 4; height: 1 }
-                CToolButton { icon: "cut"; text: "Ausschneiden"; enabled: inFolder && hasSel; onClicked: fm.cutSelection() }
-                CToolButton { icon: "copy"; text: "Kopieren"; enabled: inFolder && hasSel; onClicked: fm.copySelection() }
-                CToolButton { icon: "paste"; text: "Einfügen"; enabled: fm.canPaste && !fm.busy; onClicked: fm.paste() }
-                CToolButton { icon: "rename"; text: "Umbenennen"; enabled: inFolder && fm.selectedCount === 1; onClicked: win.rename() }
-                CToolButton { icon: "trash"; text: "Löschen"; enabled: inFolder && hasSel; onClicked: fm.trashSelection() }
+                CToolButton { icon: "cut"; text: I18n.tr("Ausschneiden"); enabled: inFolder && hasSel; onClicked: fm.cutSelection() }
+                CToolButton { icon: "copy"; text: I18n.tr("Kopieren"); enabled: inFolder && hasSel; onClicked: fm.copySelection() }
+                CToolButton { icon: "paste"; text: I18n.tr("Einfügen"); enabled: fm.canPaste && !fm.busy; onClicked: fm.paste() }
+                CToolButton { icon: "rename"; text: I18n.tr("Umbenennen"); enabled: inFolder && fm.selectedCount === 1; onClicked: win.rename() }
+                CToolButton { icon: "trash"; text: I18n.tr("Löschen"); enabled: inFolder && hasSel; onClicked: fm.trashSelection() }
             }
 
             Row {
@@ -227,8 +227,8 @@ ApplicationWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 4
                 visible: inTrash
-                CToolButton { icon: "restore"; text: "Wiederherstellen"; enabled: hasSel; onClicked: fm.restoreSelection() }
-                CToolButton { icon: "trash"; text: "Papierkorb leeren"; onClicked: win.emptyTrash() }
+                CToolButton { icon: "restore"; text: I18n.tr("Wiederherstellen"); enabled: hasSel; onClicked: fm.restoreSelection() }
+                CToolButton { icon: "trash"; text: I18n.tr("Papierkorb leeren"); onClicked: win.emptyTrash() }
             }
 
             CToolButton {
@@ -238,7 +238,7 @@ ApplicationWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: fm.page !== "pc"
                 icon: fm.view === "list" ? "grid" : "list"
-                text: fm.view === "list" ? "Kacheln" : "Liste"
+                text: fm.view === "list" ? I18n.tr("Kacheln") : I18n.tr("Liste")
                 color: Theme.tint(0.06)
                 onClicked: fm.view = (fm.view === "list" ? "tiles" : "list")
             }
@@ -311,7 +311,7 @@ ApplicationWindow {
                 }
                 CButton {
                     visible: fm.toastCanUndo
-                    text: "Rückgängig"
+                    text: I18n.tr("Rückgängig")
                     primary: true
                     implicitHeight: 30
                     anchors.verticalCenter: parent.verticalCenter
@@ -368,7 +368,7 @@ ApplicationWindow {
         Text {
             x: 16
             anchors.verticalCenter: parent.verticalCenter
-            text: fm.page === "pc" ? (fm.drives.length + (fm.drives.length === 1 ? " Laufwerk" : " Laufwerke")) : fm.status
+            text: fm.page === "pc" ? (fm.drives.length + (fm.drives.length === 1 ? I18n.tr(" Laufwerk") : I18n.tr(" Laufwerke"))) : fm.status
             color: Theme.text
             font.pixelSize: 12
         }
@@ -378,22 +378,22 @@ ApplicationWindow {
     function fileItemMenu() {
         const one = fm.selectedCount === 1
         return [
-            { label: "Öffnen", icon: "open", key: "Enter", act: "fm.openSelection()" },
-            { label: "Öffnen mit …", icon: "open", enabled: fm.selectedFilePaths().length > 0, act: "win.openWith()" },
+            { label: I18n.tr("Öffnen"), icon: "open", key: "Enter", act: "fm.openSelection()" },
+            { label: I18n.tr("Öffnen mit …"), icon: "open", enabled: fm.selectedFilePaths().length > 0, act: "win.openWith()" },
             { sep: true },
-            { label: "Ausschneiden", icon: "cut", key: "Strg+X", act: "fm.cutSelection()" },
-            { label: "Kopieren", icon: "copy", key: "Strg+C", act: "fm.copySelection()" },
+            { label: I18n.tr("Ausschneiden"), icon: "cut", key: I18n.tr("Strg+X"), act: "fm.cutSelection()" },
+            { label: I18n.tr("Kopieren"), icon: "copy", key: I18n.tr("Strg+C"), act: "fm.copySelection()" },
             { sep: true },
-            { label: "Umbenennen", icon: "rename", key: "F2", enabled: one, act: "win.rename()" },
-            { label: "In den Papierkorb", icon: "trash", key: "Entf", act: "fm.trashSelection()" },
+            { label: I18n.tr("Umbenennen"), icon: "rename", key: "F2", enabled: one, act: "win.rename()" },
+            { label: I18n.tr("In den Papierkorb"), icon: "trash", key: I18n.tr("Entf"), act: "fm.trashSelection()" },
             { sep: true },
-            { label: "Eigenschaften", icon: "info", key: "Alt+Enter", act: "win.properties()" }
+            { label: I18n.tr("Eigenschaften"), icon: "info", key: "Alt+Enter", act: "win.properties()" }
         ]
     }
     function trashItemMenu() {
         return [
-            { label: "Wiederherstellen", icon: "restore", key: "Enter", act: "fm.restoreSelection()" },
-            { label: "Eigenschaften", icon: "info", key: "Alt+Enter", act: "win.properties()" }
+            { label: I18n.tr("Wiederherstellen"), icon: "restore", key: "Enter", act: "fm.restoreSelection()" },
+            { label: I18n.tr("Eigenschaften"), icon: "info", key: "Alt+Enter", act: "win.properties()" }
         ]
     }
 
@@ -409,14 +409,14 @@ ApplicationWindow {
         id: bgMenu
         onTriggered: (act) => win.run(act)
         items: [
-            { label: "Neuer Ordner", icon: "folder-plus", key: "Strg+⇧+N", act: "win.newFolder()" },
-            { label: "Neues Textdokument", icon: "file-plus", act: "win.newTextFile()" },
+            { label: I18n.tr("Neuer Ordner"), icon: "folder-plus", key: I18n.tr("Strg+⇧+N"), act: "win.newFolder()" },
+            { label: I18n.tr("Neues Textdokument"), icon: "file-plus", act: "win.newTextFile()" },
             { sep: true },
-            { label: "Einfügen", icon: "paste", key: "Strg+V", enabled: fm.canPaste, act: "fm.paste()" },
-            { label: "Alles auswählen", icon: "select-all", key: "Strg+A", act: "fm.selectAll()" },
+            { label: I18n.tr("Einfügen"), icon: "paste", key: I18n.tr("Strg+V"), enabled: fm.canPaste, act: "fm.paste()" },
+            { label: I18n.tr("Alles auswählen"), icon: "select-all", key: I18n.tr("Strg+A"), act: "fm.selectAll()" },
             { sep: true },
-            { label: "Terminal hier öffnen", icon: "terminal", act: "fm.openTerminalHere()" },
-            { label: "Aktualisieren", icon: "refresh", key: "F5", act: "fm.refresh()" }
+            { label: I18n.tr("Terminal hier öffnen"), icon: "terminal", act: "fm.openTerminalHere()" },
+            { label: I18n.tr("Aktualisieren"), icon: "refresh", key: "F5", act: "fm.refresh()" }
         ]
     }
 
@@ -425,8 +425,8 @@ ApplicationWindow {
         onTriggered: (act) => win.run(act)
         width: 230
         items: [
-            { label: "Ordner", icon: "folder-plus", key: "Strg+⇧+N", act: "win.newFolder()" },
-            { label: "Textdokument", icon: "file-plus", act: "win.newTextFile()" }
+            { label: I18n.tr("Ordner"), icon: "folder-plus", key: I18n.tr("Strg+⇧+N"), act: "win.newFolder()" },
+            { label: I18n.tr("Textdokument"), icon: "file-plus", act: "win.newTextFile()" }
         ]
     }
 
@@ -454,9 +454,9 @@ ApplicationWindow {
     // vom Modul überdeckt, deshalb tat „Papierkorb leeren“ nichts)
     ConfirmDialog {
         id: confirmDialog
-        title: "Papierkorb leeren?"
-        text: "Alle Dateien im Papierkorb werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden."
-        confirmText: "Endgültig löschen"
+        title: I18n.tr("Papierkorb leeren?")
+        text: I18n.tr("Alle Dateien im Papierkorb werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden.")
+        confirmText: I18n.tr("Endgültig löschen")
         danger: true
         onConfirmed: fm.emptyTrash()
     }

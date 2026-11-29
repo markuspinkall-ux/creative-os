@@ -28,13 +28,13 @@ def test_impressum_datei_und_laden(tmp_path):
 
 def test_karte_unter_quellcode_und_lizenzen():
     qml = (ROOT / "settings" / "creative_settings" / "qml" / "pages" / "SystemPage.qml").read_text(encoding="utf-8")
-    assert qml.index('title: "Quellcode und Lizenzen"') < qml.index('title: "Impressum"')
+    assert qml.index('title: I18n.tr("Quellcode und Lizenzen")') < qml.index('title: I18n.tr("Impressum")')
     assert "visible: !!imp.name && !!imp.anschrift && !!imp.email" in qml
     assert "alle Rechte vorbehalten" not in qml
 
 
 def test_datenschutz_unter_impressum():
     qml = (ROOT / "settings" / "creative_settings" / "qml" / "pages" / "SystemPage.qml").read_text(encoding="utf-8")
-    assert qml.index('title: "Impressum"') < qml.index('title: "Datenschutz"')
+    assert qml.index('title: I18n.tr("Impressum")') < qml.index('title: I18n.tr("Datenschutz")')
     for dienst in ("GitHub", "Flathub", "Wikipedia", "Chrome Web Store", "Open-Meteo", "decapi.me", "BayLDA"):
         assert dienst in qml

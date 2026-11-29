@@ -42,7 +42,7 @@ Popup {
             Repeater {
                 model: [
                     ["Art", dlg.info.type], ["Ort", dlg.info.location],
-                    ["Größe", dlg.info.size], ["Geändert", dlg.info.changed]
+                    [I18n.tr("Größe"), dlg.info.size], [I18n.tr("Geändert"), dlg.info.changed]
                 ].filter(r => r[1])
                 delegate: Row {
                     spacing: 14
@@ -58,6 +58,6 @@ Popup {
                 }
             }
         }
-        CButton { anchors.right: parent.right; text: "Schließen"; primary: true; onClicked: dlg.close() }
+        CButton { anchors.right: parent.right; text: I18n.tr("Schließen"); primary: true; onClicked: dlg.close() }
     }
 }

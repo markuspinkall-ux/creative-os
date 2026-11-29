@@ -6,8 +6,8 @@ SettingsPage {
     readonly property var u: system.updates
 
     PageHeader {
-        title: "Software & Updates"
-        subtitle: u.version ? "Gibeon OS " + u.version : ""
+        title: I18n.tr("Software & Updates")
+        subtitle: u.version ? I18n.tr("Gibeon OS ") + u.version : ""
     }
 
     Card {
@@ -29,8 +29,8 @@ SettingsPage {
                 Text {
                     width: parent.width
                     wrapMode: Text.WordWrap
-                    text: u.state === "reboot" ? "Neustart erforderlich" : (u.state === "available" ? "Update verfügbar"
-                          : (u.state === "current" ? "Alles aktuell" : (u.state === "classic" ? "Updates" : "Updates")))
+                    text: u.state === "reboot" ? I18n.tr("Neustart erforderlich") : (u.state === "available" ? I18n.tr("Update verfügbar")
+                          : (u.state === "current" ? I18n.tr("Alles aktuell") : (u.state === "classic" ? I18n.tr("Updates") : I18n.tr("Updates"))))
                     color: Theme.text
                     font.family: Theme.fontFamily
                     font.pixelSize: 16
@@ -50,11 +50,11 @@ SettingsPage {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 8
-                CButton { visible: u.state === "reboot"; text: "Jetzt neu starten"; primary: true; onClicked: system.reboot() }
-                CButton { visible: u.state === "available"; text: "Herunterladen"; primary: true; enabled: !u.busy; onClicked: system.downloadUpdate() }
+                CButton { visible: u.state === "reboot"; text: I18n.tr("Jetzt neu starten"); primary: true; onClicked: system.reboot() }
+                CButton { visible: u.state === "available"; text: I18n.tr("Herunterladen"); primary: true; enabled: !u.busy; onClicked: system.downloadUpdate() }
                 CButton {
                     visible: u.state !== "reboot" && u.state !== "available"
-                    text: u.state === "classic" ? "Software öffnen" : (u.busy ? ((u.progressText || "").length ? "Bitte warten …" : "Suche …") : "Nach Updates suchen")
+                    text: u.state === "classic" ? I18n.tr("Software öffnen") : (u.busy ? ((u.progressText || "").length ? I18n.tr("Bitte warten …") : I18n.tr("Suche …")) : I18n.tr("Nach Updates suchen"))
                     enabled: !u.busy
                     primary: u.state === "classic"
                     onClicked: system.checkUpdates()
@@ -109,7 +109,7 @@ SettingsPage {
             Text {
                 width: parent.width
                 wrapMode: Text.WordWrap
-                text: "Du kannst dieses Fenster schließen – das Update lädt weiter. Im Terminal mitlesen:  creative-update --verfolgen"
+                text: I18n.tr("Du kannst dieses Fenster schließen – das Update lädt weiter. Im Terminal mitlesen:  creative-update --verfolgen")
                 color: Theme.textMuted
                 font.family: Theme.fontFamily
                 font.pixelSize: 11
@@ -120,18 +120,18 @@ SettingsPage {
     // Secure Boot: Treiber (Grafik, virtuelle Kamera) freischalten
     Card {
         visible: system.secureBoot.secureboot === true && system.secureBoot.enrolled !== true
-        title: "Treiber für Secure Boot freischalten"
-        subtitle: "Ohne Freischaltung laden NVIDIA-Treiber und die virtuelle Kamera nicht"
+        title: I18n.tr("Treiber für Secure Boot freischalten")
+        subtitle: I18n.tr("Ohne Freischaltung laden NVIDIA-Treiber und die virtuelle Kamera nicht")
         SettingRow {
-            label: system.secureBoot.pending ? "Vorgemerkt – jetzt neu starten" : "Einmalig bestätigen"
+            label: system.secureBoot.pending ? I18n.tr("Vorgemerkt – jetzt neu starten") : I18n.tr("Einmalig bestätigen")
             hint: system.secureBootMessage || (system.secureBoot.pending
-                  ? "Beim Neustart: „Enroll MOK“ › „Continue“ › „Yes“, Passwort creative, dann „Reboot“."
-                  : "Nach einem Klick fragt der PC beim nächsten Start einmal auf einem blauen Bildschirm nach (Passwort: creative).")
+                  ? I18n.tr("Beim Neustart: „Enroll MOK“ › „Continue“ › „Yes“, Passwort creative, dann „Reboot“.")
+                  : I18n.tr("Nach einem Klick fragt der PC beim nächsten Start einmal auf einem blauen Bildschirm nach (Passwort: creative)."))
             last: true
             Row {
                 spacing: 8
-                CButton { visible: !system.secureBoot.pending; text: "Freischalten"; primary: true; onClicked: system.enrollSecureBoot() }
-                CButton { visible: system.secureBoot.pending === true; text: "Jetzt neu starten"; primary: true; onClicked: system.reboot() }
+                CButton { visible: !system.secureBoot.pending; text: I18n.tr("Freischalten"); primary: true; onClicked: system.enrollSecureBoot() }
+                CButton { visible: system.secureBoot.pending === true; text: I18n.tr("Jetzt neu starten"); primary: true; onClicked: system.reboot() }
             }
         }
     }
@@ -140,8 +140,8 @@ SettingsPage {
     Card {
         visible: (u.rolledBack || "").length > 0
         SettingRow {
-            label: "Ein Update wurde automatisch zurückgenommen"
-            hint: "Am " + u.rolledBack + " ist eine neue Version nicht richtig gestartet. Gibeon OS ist von selbst zur letzten funktionierenden Version zurückgekehrt – deine Daten sind unberührt."
+            label: I18n.tr("Ein Update wurde automatisch zurückgenommen")
+            hint: I18n.tr("Am ") + u.rolledBack + I18n.tr(" ist eine neue Version nicht richtig gestartet. Gibeon OS ist von selbst zur letzten funktionierenden Version zurückgekehrt – deine Daten sind unberührt.")
             last: true
             Item { width: 1; height: 1 }
         }
@@ -149,20 +149,20 @@ SettingsPage {
 
     Card {
         visible: u.channel === "stabil" || u.channel === "test"
-        title: "Update-Kanal"
-        subtitle: "Welche Versionen dieser PC bekommt"
+        title: I18n.tr("Update-Kanal")
+        subtitle: I18n.tr("Welche Versionen dieser PC bekommt")
         SettingRow {
             readonly property string shown: u.wantChannel || u.pendingChannel || u.channel
-            label: (shown === "test" ? "Test – neue Versionen sofort" : "Stabil – nur geprüfte Versionen")
-            hint: u.wantChannel ? "Wechsel läuft – die passende Version wird geladen (Fortschritt oben)."
-                  : (u.pendingChannel ? "Gewechselt – aktiv nach dem nächsten Neustart. Ein Klick auf den anderen Kanal macht es rückgängig."
-                  : (shown === "test" ? "Du bekommst jede neue Version gleich nach dem Bauen und hilfst beim Testen."
-                                      : "Empfohlen. Neue Versionen kommen erst, wenn sie getestet und freigegeben sind."))
+            label: (shown === "test" ? I18n.tr("Test – neue Versionen sofort") : I18n.tr("Stabil – nur geprüfte Versionen"))
+            hint: u.wantChannel ? I18n.tr("Wechsel läuft – die passende Version wird geladen (Fortschritt oben).")
+                  : (u.pendingChannel ? I18n.tr("Gewechselt – aktiv nach dem nächsten Neustart. Ein Klick auf den anderen Kanal macht es rückgängig.")
+                  : (shown === "test" ? I18n.tr("Du bekommst jede neue Version gleich nach dem Bauen und hilfst beim Testen.")
+                                      : I18n.tr("Empfohlen. Neue Versionen kommen erst, wenn sie getestet und freigegeben sind.")))
             last: true
             Row {
                 spacing: 6
                 Repeater {
-                    model: [{ k: "stabil", t: "Stabil" }, { k: "test", t: "Test" }]
+                    model: [{ k: "stabil", t: I18n.tr("Stabil") }, { k: "test", t: "Test" }]
                     delegate: Rectangle {
                         required property var modelData
                         readonly property bool cur: (u.wantChannel || u.pendingChannel || u.channel) === modelData.k
@@ -189,7 +189,7 @@ SettingsPage {
                             onClicked: system.setChannel(modelData.k)
                         }
                         Accessible.role: Accessible.Button
-                        Accessible.name: "Update-Kanal " + modelData.t
+                        Accessible.name: I18n.tr("Update-Kanal ") + modelData.t
                     }
                 }
             }
@@ -197,27 +197,27 @@ SettingsPage {
     }
 
     Card {
-        title: "So funktionieren Updates"
-        SettingRow { label: "Automatisch im Hintergrund"; hint: "Gibeon OS lädt Updates selbst herunter, während du arbeitest."; Item { width: 1; height: 1 } }
-        SettingRow { label: "Aktiv nach dem nächsten Neustart"; hint: "Nichts ändert sich mitten in der Arbeit."; Item { width: 1; height: 1 } }
-        SettingRow { label: "Immer ein Weg zurück"; hint: "Startet eine neue Version nicht richtig, kehrt Gibeon OS von selbst zur letzten funktionierenden zurück."; Item { width: 1; height: 1 } }
+        title: I18n.tr("So funktionieren Updates")
+        SettingRow { label: I18n.tr("Automatisch im Hintergrund"); hint: I18n.tr("Gibeon OS lädt Updates selbst herunter, während du arbeitest."); Item { width: 1; height: 1 } }
+        SettingRow { label: I18n.tr("Aktiv nach dem nächsten Neustart"); hint: I18n.tr("Nichts ändert sich mitten in der Arbeit."); Item { width: 1; height: 1 } }
+        SettingRow { label: I18n.tr("Immer ein Weg zurück"); hint: I18n.tr("Startet eine neue Version nicht richtig, kehrt Gibeon OS von selbst zur letzten funktionierenden zurück."); Item { width: 1; height: 1 } }
         SettingRow {
-            label: "Was ist neu?"
-            hint: "Alle Neuerungen jeder freigegebenen Version"
-            CButton { text: "Neuerungen ansehen"; onClicked: news.open() }
+            label: I18n.tr("Was ist neu?")
+            hint: I18n.tr("Alle Neuerungen jeder freigegebenen Version")
+            CButton { text: I18n.tr("Neuerungen ansehen"); onClicked: news.open() }
         }
         SettingRow {
-            label: "Apps aktualisieren"
-            hint: "Apps aus „Software“ (Flathub) werden dort aktualisiert."
+            label: I18n.tr("Apps aktualisieren")
+            hint: I18n.tr("Apps aus „Software“ (Flathub) werden dort aktualisiert.")
             last: true
-            CButton { text: "Software öffnen"; onClicked: system.openSoftware() }
+            CButton { text: I18n.tr("Software öffnen"); onClicked: system.openSoftware() }
         }
     }
 
     NeuerungenDialog {
         id: news
         entries: system.changelog
-        version: (system.info.release ? system.info.release.replace("Gibeon OS ", "") + (u.version ? " (Stand " + u.version + ")" : "") : (u.version || ""))
+        version: (system.info.release ? system.info.release.replace(I18n.tr("Gibeon OS "), "") + (u.version ? I18n.tr(" (Stand ") + u.version + ")" : "") : (u.version || ""))
         Component.onCompleted: if (showNews) Qt.callLater(open)
     }
 }

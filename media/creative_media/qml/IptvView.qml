@@ -17,7 +17,7 @@ Item {
 
     function askDelete(key, name) {
         deleteAsk.key = key
-        deleteAsk.title = "Sender „" + name + "“ löschen?"
+        deleteAsk.title = I18n.tr("Sender „%1“ löschen?").arg(name)
         deleteAsk.open()
     }
     // EPG des laufenden Senders (wird jede Minute aufgefrischt)
@@ -38,7 +38,7 @@ Item {
 
         Text {
             id: heading
-            text: "IPTV"
+            text: I18n.tr("IPTV")
             color: Theme.text
             font.family: Theme.fontFamily
             font.pixelSize: 24
@@ -47,7 +47,7 @@ Item {
         Text {
             anchors.right: parent.right
             anchors.baseline: heading.baseline
-            text: iptv.total + " Sender"
+            text: iptv.total + I18n.tr(" Sender")
             color: Theme.text
             font.family: Theme.fontFamily
             font.pixelSize: 12
@@ -61,7 +61,7 @@ Item {
             width: parent.width
             height: 38
             leftPadding: 38
-            placeholderText: "Sender suchen"
+            placeholderText: I18n.tr("Sender suchen")
             placeholderTextColor: Theme.textMuted
             color: Theme.text
             font.family: Theme.fontFamily
@@ -70,7 +70,7 @@ Item {
             background: Rectangle { radius: 19; color: Theme.ground; border.color: search.activeFocus ? Theme.accent : Theme.hairline; border.width: 1 }
             SvgIcon { x: 14; anchors.verticalCenter: parent.verticalCenter; name: "search"; size: 15 }
             onTextChanged: iptv.filterText = text
-            Accessible.name: "Sender suchen"
+            Accessible.name: I18n.tr("Sender suchen")
         }
 
         Flow {
@@ -106,7 +106,7 @@ Item {
                         onClicked: iptv.category = chip.modelData
                     }
                     Accessible.role: Accessible.Button
-                    Accessible.name: "Kategorie " + modelData
+                    Accessible.name: I18n.tr("Kategorie ") + modelData
                 }
             }
         }
@@ -215,10 +215,10 @@ Item {
                         onAccepted: { if (text.length) iptv.moveChannel(ch.key, parseInt(text)); visible = false }
                         onActiveFocusChanged: if (!activeFocus) visible = false
                         Keys.onEscapePressed: visible = false
-                        Accessible.name: "Neuer Sendeplatz für " + ch.name
+                        Accessible.name: I18n.tr("Neuer Sendeplatz für ") + ch.name
                     }
                     Accessible.role: Accessible.Button
-                    Accessible.name: "Sendeplatz " + ch.number + " ändern"
+                    Accessible.name: I18n.tr("Sendeplatz ") + ch.number + I18n.tr(" ändern")
                 }
                 Column {
                     anchors.left: numBox.right
@@ -283,9 +283,9 @@ Item {
                     spacing: 2
                     Repeater {
                         model: [
-                            { t: "▲", tip: "Einen Platz nach oben", run: () => iptv.moveBy(ch.key, -1) },
-                            { t: "▼", tip: "Einen Platz nach unten", run: () => iptv.moveBy(ch.key, 1) },
-                            { t: "×", tip: "Sender löschen", run: () => root.askDelete(ch.key, ch.name) }
+                            { t: "▲", tip: I18n.tr("Einen Platz nach oben"), run: () => iptv.moveBy(ch.key, -1) },
+                            { t: "▼", tip: I18n.tr("Einen Platz nach unten"), run: () => iptv.moveBy(ch.key, 1) },
+                            { t: "×", tip: I18n.tr("Sender löschen"), run: () => root.askDelete(ch.key, ch.name) }
                         ]
                         delegate: Rectangle {
                             required property var modelData
@@ -313,10 +313,10 @@ Item {
                     }
                 }
                 Accessible.role: Accessible.ListItem
-                Accessible.name: "Sender " + ch.number + " " + ch.name + (ch.now ? ", jetzt: " + ch.now : "")
+                Accessible.name: I18n.tr("Sender ") + ch.number + " " + ch.name + (ch.now ? I18n.tr(", jetzt: ") + ch.now : "")
                 ToolTip.visible: rowHover.hovered && ch.next.length > 0 && !ch.tools
                 ToolTip.delay: 600
-                ToolTip.text: "Danach: " + ch.next
+                ToolTip.text: I18n.tr("Danach: ") + ch.next
                 Accessible.onPressAction: root.host.playFrom(iptv, ch.index)
             }
         }
@@ -329,12 +329,12 @@ Item {
             spacing: 6
             CButton {
                 visible: iptv.hiddenCount > 0
-                text: iptv.hiddenCount + " gelöschte wiederherstellen"
+                text: iptv.hiddenCount + I18n.tr(" gelöschte wiederherstellen")
                 onClicked: iptv.restoreChannels()
             }
             CButton {
                 visible: iptv.customOrder
-                text: "Reihenfolge zurücksetzen"
+                text: I18n.tr("Reihenfolge zurücksetzen")
                 onClicked: iptv.resetOrder()
             }
         }
@@ -345,7 +345,7 @@ Item {
             visible: channels.count === 0
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
-            text: iptv.loading ? "Senderliste wird geladen …" : (iptv.total === 0 ? iptv.status : "Kein Sender gefunden.")
+            text: iptv.loading ? I18n.tr("Senderliste wird geladen …") : (iptv.total === 0 ? iptv.status : I18n.tr("Kein Sender gefunden."))
             color: Theme.text
             font.family: Theme.fontFamily
             font.pixelSize: 13
@@ -406,7 +406,7 @@ Item {
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "Wähle links einen Sender aus"
+                    text: I18n.tr("Wähle links einen Sender aus")
                     color: Theme.text
                     font.family: Theme.fontFamily
                     font.pixelSize: 14
@@ -424,7 +424,7 @@ Item {
                 Text {
                     id: liveText
                     anchors.centerIn: parent
-                    text: "LIVE"
+                    text: I18n.tr("LIVE")
                     color: "white"
                     font.family: Theme.fontFamily
                     font.pixelSize: 11
@@ -454,7 +454,7 @@ Item {
                         visible: text.length > 0
                         width: screen.width - 36
                         elide: Text.ElideRight
-                        text: root.epgNow.now ? "Jetzt" + (root.epgNow.nowTime ? " " + root.epgNow.nowTime : "") + ": " + root.epgNow.now
+                        text: root.epgNow.now ? I18n.tr("Jetzt") + (root.epgNow.nowTime ? " " + root.epgNow.nowTime : "") + ": " + root.epgNow.now
                                                 + (root.epgNow.next ? "   ·   " + root.epgNow.nextTime + " " + root.epgNow.next : "") : ""
                         color: Theme.text
                         font.family: Theme.fontFamily
@@ -463,7 +463,7 @@ Item {
                     Text {
                         text: root.mediaPlayer.mediaStatus === MediaPlayer.LoadingMedia
                               || root.mediaPlayer.mediaStatus === MediaPlayer.BufferingMedia
-                              ? "Wird geladen …" : "Vollbild per Doppelklick · Esc beendet"
+                              ? I18n.tr("Wird geladen …") : I18n.tr("Vollbild per Doppelklick · Esc beendet")
                         color: Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: 12
@@ -483,10 +483,10 @@ Item {
 
             Row {
                 spacing: 8
-                CButton { text: "■  Stopp"; primary: root.active; enabled: root.active; onClicked: root.host.stopPlayback() }
-                CButton { text: "‹  Zurück"; enabled: root.active; onClicked: root.host.step(-1) }
-                CButton { text: "Weiter  ›"; enabled: root.active; onClicked: root.host.step(1) }
-                CButton { text: "Vollbild"; enabled: root.active; onClicked: root.host.setFullscreen(true) }
+                CButton { text: I18n.tr("■  Stopp"); primary: root.active; enabled: root.active; onClicked: root.host.stopPlayback() }
+                CButton { text: I18n.tr("‹  Zurück"); enabled: root.active; onClicked: root.host.step(-1) }
+                CButton { text: I18n.tr("Weiter  ›"); enabled: root.active; onClicked: root.host.step(1) }
+                CButton { text: I18n.tr("Vollbild"); enabled: root.active; onClicked: root.host.setFullscreen(true) }
             }
             Row {
                 anchors.right: parent.right
@@ -501,7 +501,7 @@ Item {
                     stepSize: 0.01
                     value: settings.volume
                     onMoved: settings.volume = value
-                    Accessible.name: "Lautstärke"
+                    Accessible.name: I18n.tr("Lautstärke")
                 }
             }
         }
@@ -527,7 +527,7 @@ Item {
                         width: parent.width
                         spacing: 4
                         Text {
-                            text: "Meine Senderlisten (M3U) – alle in einer Senderliste"
+                            text: I18n.tr("Meine Senderlisten (M3U) – alle in einer Senderliste")
                             color: Theme.text
                             font.family: Theme.fontFamily
                             font.pixelSize: 13
@@ -546,19 +546,19 @@ Item {
                         id: sourceButtons
                         width: parent.width
                         spacing: 8
-                        CButton { text: "Aktualisieren"; enabled: !iptv.loading; onClicked: { iptv.reload(); iptv.refreshEpg() } }
+                        CButton { text: I18n.tr("Aktualisieren"); enabled: !iptv.loading; onClicked: { iptv.reload(); iptv.refreshEpg() } }
                         CButton {
-                            text: "EPG"
+                            text: I18n.tr("EPG")
                             onClicked: {
                                 epgEdit.visible = !epgEdit.visible
                                 epgField.text = iptv.epgUrl
                                 if (epgEdit.visible)
                                     epgField.forceActiveFocus()
                             }
-                            Accessible.name: "Programmführer (EPG) einstellen"
+                            Accessible.name: I18n.tr("Programmführer (EPG) einstellen")
                         }
                         CButton {
-                            text: "Adresse eintragen"
+                            text: I18n.tr("Adresse eintragen")
                             onClicked: {
                                 sourceEdit.visible = !sourceEdit.visible
                                 sourceField.text = ""
@@ -567,15 +567,15 @@ Item {
                             }
                         }
                         CButton {
-                            text: "M3U-Datei laden …"
+                            text: I18n.tr("M3U-Datei laden …")
                             onClicked: m3uPicker.open()
                         }
                         CButton {
-                            text: iptv.apkBusy ? "Gibeon TV wird gebaut …" : "Gibeon TV APK bauen"
+                            text: iptv.apkBusy ? I18n.tr("Gibeon TV wird gebaut …") : I18n.tr("Gibeon TV APK bauen")
                             primary: true
                             enabled: !iptv.apkBusy && iptv.total > 0
                             onClicked: iptv.buildTvApk()
-                            Accessible.description: "Baut die Fire-TV- und Android-App mit genau dieser Senderliste als GibeonTV.apk in deinen persönlichen Ordner."
+                            Accessible.description: I18n.tr("Baut die Fire-TV- und Android-App mit genau dieser Senderliste als GibeonTV.apk in deinen persönlichen Ordner.")
                         }
                     }
                 }
@@ -607,7 +607,7 @@ Item {
                                 spacing: 5
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: listChip.modelData.isFile ? "Datei" : "Web"
+                                    text: listChip.modelData.isFile ? I18n.tr("Datei") : I18n.tr("Web")
                                     color: listChip.current ? Theme.accentText : Theme.textMuted
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 10
@@ -625,7 +625,7 @@ Item {
                                 }
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: listChip.modelData.loading ? "lädt …" : (listChip.modelData.error ? "Fehler" : listChip.modelData.count)
+                                    text: listChip.modelData.loading ? I18n.tr("lädt …") : (listChip.modelData.error ? I18n.tr("Fehler") : listChip.modelData.count)
                                     color: listChip.modelData.error ? "#ff8f8f" : Theme.textMuted
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 11
@@ -657,11 +657,11 @@ Item {
                                         }
                                     }
                                     Accessible.role: Accessible.Button
-                                    Accessible.name: "Senderliste " + listChip.modelData.name + " entfernen"
+                                    Accessible.name: I18n.tr("Senderliste ") + listChip.modelData.name + I18n.tr(" entfernen")
                                 }
                             }
                             Accessible.role: Accessible.Button
-                            Accessible.name: "Senderliste " + modelData.name
+                            Accessible.name: I18n.tr("Senderliste ") + modelData.name
                         }
                     }
                 }
@@ -678,20 +678,20 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width - 230
                         elide: Text.ElideRight
-                        text: "„" + removeConfirm.name + "“ entfernen? Ihre Sender verschwinden aus der Senderliste."
+                        text: I18n.tr("„%1“ entfernen? Ihre Sender verschwinden aus der Senderliste.").arg(removeConfirm.name)
                         color: Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: 13
                     }
                     CButton {
-                        text: "Entfernen"
+                        text: I18n.tr("Entfernen")
                         danger: true
                         onClicked: {
                             iptv.removeList(removeConfirm.source)
                             removeConfirm.visible = false
                         }
                     }
-                    CButton { text: "Abbrechen"; onClicked: removeConfirm.visible = false }
+                    CButton { text: I18n.tr("Abbrechen"); onClicked: removeConfirm.visible = false }
                 }
 
                 Row {
@@ -713,11 +713,11 @@ Item {
                         selectByMouse: true
                         background: Rectangle { radius: 10; color: Theme.ground; border.color: Theme.accent; border.width: 1 }
                         Keys.onReturnPressed: applySource.clicked()
-                        Accessible.name: "Adresse der Senderliste"
+                        Accessible.name: I18n.tr("Adresse der Senderliste")
                     }
                     CButton {
                         id: applySource
-                        text: "Hinzufügen"
+                        text: I18n.tr("Hinzufügen")
                         primary: true
                         enabled: sourceField.text.trim().length > 0
                         onClicked: {
@@ -725,7 +725,7 @@ Item {
                             sourceEdit.visible = false
                         }
                     }
-                    CButton { text: "Abbrechen"; onClicked: sourceEdit.visible = false }
+                    CButton { text: I18n.tr("Abbrechen"); onClicked: sourceEdit.visible = false }
                 }
 
                 // EPG-Adresse (XMLTV) für Sender, die nicht öffentlich-rechtlich sind
@@ -737,9 +737,7 @@ Item {
                     Text {
                         width: parent.width
                         wrapMode: Text.WordWrap
-                        text: "Programm für ARD, ZDF und die Dritten kommt automatisch. Für andere Sender kannst du hier einen "
-                              + "Programmführer im XMLTV-Format eintragen (Adresse oder Datei, auch .xml.gz) – Listen, die selbst "
-                              + "einen mitbringen (url-tvg), werden ebenfalls genutzt."
+                        text: I18n.tr("Programm für ARD, ZDF und die Dritten kommt automatisch. Für andere Sender kannst du hier einen Programmführer im XMLTV-Format eintragen (Adresse oder Datei, auch .xml.gz) – Listen, die selbst einen mitbringen (url-tvg), werden ebenfalls genutzt.")
                         color: Theme.textMuted
                         font.family: Theme.fontFamily
                         font.pixelSize: 11
@@ -761,22 +759,22 @@ Item {
                             selectByMouse: true
                             background: Rectangle { radius: 10; color: Theme.ground; border.color: Theme.accent; border.width: 1 }
                             Keys.onReturnPressed: epgApply.clicked()
-                            Accessible.name: "Adresse des Programmführers"
+                            Accessible.name: I18n.tr("Adresse des Programmführers")
                         }
                         CButton {
                             id: epgApply
-                            text: "Übernehmen"
+                            text: I18n.tr("Übernehmen")
                             primary: true
                             onClicked: { iptv.setEpgUrl(epgField.text); epgEdit.visible = false }
                         }
-                        CButton { text: "Abbrechen"; onClicked: epgEdit.visible = false }
+                        CButton { text: I18n.tr("Abbrechen"); onClicked: epgEdit.visible = false }
                     }
                 }
 
                 Text {
                     width: parent.width
                     wrapMode: Text.WordWrap
-                    text: "„Gibeon TV APK bauen“ legt die Fire-TV-/Android-App mit genau dieser Senderliste als GibeonTV.apk in deinen persönlichen Ordner. Alle Listen ergeben eine gemeinsame Senderliste – doppelte Sender werden nur einmal übernommen. Sendeplatz ändern: auf die Nummer klicken oder ▲ ▼. Sender löschen: ×. M3U-Dateien (.m3u, .m3u8) kannst du auch einfach hierher ziehen."
+                    text: I18n.tr("„Gibeon TV APK bauen“ legt die Fire-TV-/Android-App mit genau dieser Senderliste als GibeonTV.apk in deinen persönlichen Ordner. Alle Listen ergeben eine gemeinsame Senderliste – doppelte Sender werden nur einmal übernommen. Sendeplatz ändern: auf die Nummer klicken oder ▲ ▼. Sender löschen: ×. M3U-Dateien (.m3u, .m3u8) kannst du auch einfach hierher ziehen.")
                     color: Theme.textMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: 11
@@ -792,8 +790,8 @@ Item {
         objectName: "iptvDeleteAsk"
         property string key: ""
         danger: true
-        text: "Der Sender verschwindet aus deiner Senderliste – auch nach dem Aktualisieren. Unten unter „gelöschte wiederherstellen“ holst du ihn zurück."
-        confirmText: "Löschen"
+        text: I18n.tr("Der Sender verschwindet aus deiner Senderliste – auch nach dem Aktualisieren. Unten unter „gelöschte wiederherstellen“ holst du ihn zurück.")
+        confirmText: I18n.tr("Löschen")
         onConfirmed: {
             const row = channels.currentIndex
             iptv.removeChannel(key)
@@ -807,8 +805,8 @@ Item {
     FilePicker {
         id: m3uPicker
         mode: "open"
-        title: "M3U-Senderliste laden"
-        acceptText: "Laden"
+        title: I18n.tr("M3U-Senderliste laden")
+        acceptText: I18n.tr("Laden")
         nameFilters: ["*.m3u", "*.m3u8", "*.M3U", "*.M3U8"]
         startFolder: StandardPaths.writableLocation(StandardPaths.DownloadLocation)
         onAccepted: (url) => iptv.importFile(url.toString())
@@ -841,7 +839,7 @@ Item {
         border.width: 2
         Text {
             anchors.centerIn: parent
-            text: "M3U-Senderliste hier loslassen"
+            text: I18n.tr("M3U-Senderliste hier loslassen")
             color: Theme.text
             font.family: Theme.fontFamily
             font.pixelSize: 18

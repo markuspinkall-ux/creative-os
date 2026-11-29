@@ -6,8 +6,8 @@ SettingsPage {
     id: root
 
     PageHeader {
-        title: "Datensicherung"
-        subtitle: "Deine Dateien auf eine externe Platte sichern – nichts geht verloren"
+        title: I18n.tr("Datensicherung")
+        subtitle: I18n.tr("Deine Dateien auf eine externe Platte sichern – nichts geht verloren")
     }
 
     // ---- Status und Knopf -----------------------------------------------------------------
@@ -28,7 +28,7 @@ SettingsPage {
                 spacing: 4
                 Text {
                     width: parent.width
-                    text: backup.running ? "Sicherung läuft …" : (backup.target ? "Bereit zum Sichern" : (backup.targetLabel ? "Laufwerk „" + backup.targetLabel + "“ einstecken" : "Noch kein Ziel gewählt"))
+                    text: backup.running ? I18n.tr("Sicherung läuft …") : (backup.target ? I18n.tr("Bereit zum Sichern") : (backup.targetLabel ? I18n.tr("Laufwerk „%1“ einstecken").arg(backup.targetLabel) : I18n.tr("Noch kein Ziel gewählt")))
                     color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 16; font.bold: true
                     elide: Text.ElideRight
                 }
@@ -44,9 +44,9 @@ SettingsPage {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 8
-                CButton { visible: backup.target !== "" && !backup.running; text: "Gesicherte Dateien"; onClicked: backup.openBackup() }
-                CButton { visible: backup.running; text: "Abbrechen"; onClicked: backup.stop() }
-                CButton { visible: !backup.running; text: "Jetzt sichern"; primary: true; enabled: backup.target !== ""; onClicked: backup.start() }
+                CButton { visible: backup.target !== "" && !backup.running; text: I18n.tr("Gesicherte Dateien"); onClicked: backup.openBackup() }
+                CButton { visible: backup.running; text: I18n.tr("Abbrechen"); onClicked: backup.stop() }
+                CButton { visible: !backup.running; text: I18n.tr("Jetzt sichern"); primary: true; enabled: backup.target !== ""; onClicked: backup.start() }
             }
         }
         Column {
@@ -72,8 +72,8 @@ SettingsPage {
 
     // ---- Ziel ------------------------------------------------------------------------------
     Card {
-        title: "Wohin sichern?"
-        subtitle: "Externe Festplatte, USB-Stick oder eine zweite Platte im PC"
+        title: I18n.tr("Wohin sichern?")
+        subtitle: I18n.tr("Externe Festplatte, USB-Stick oder eine zweite Platte im PC")
         Repeater {
             model: backup.drives
             delegate: SettingRow {
@@ -83,7 +83,7 @@ SettingsPage {
                 hint: modelData.text
                 last: index === backup.drives.length - 1
                 CButton {
-                    text: backup.target === modelData.path ? "Ausgewählt" : "Als Ziel wählen"
+                    text: backup.target === modelData.path ? I18n.tr("Ausgewählt") : I18n.tr("Als Ziel wählen")
                     primary: backup.target === modelData.path
                     enabled: backup.target !== modelData.path && !backup.running
                     onClicked: backup.setTarget(modelData.path)
@@ -92,8 +92,8 @@ SettingsPage {
         }
         SettingRow {
             visible: backup.drives.length === 0
-            label: "Kein passendes Laufwerk gefunden"
-            hint: "Externe Platte einstecken – oder unter „Laufwerke“ eine zweite Platte einrichten."
+            label: I18n.tr("Kein passendes Laufwerk gefunden")
+            hint: I18n.tr("Externe Platte einstecken – oder unter „Laufwerke“ eine zweite Platte einrichten.")
             last: true
             Item { width: 1; height: 1 }
         }
@@ -101,23 +101,23 @@ SettingsPage {
 
     // ---- Automatisch ------------------------------------------------------------------------
     Card {
-        title: "Automatisch sichern"
+        title: I18n.tr("Automatisch sichern")
         SettingRow {
-            label: "Einmal am Tag sichern"
-            hint: "Sobald das Ziel-Laufwerk angeschlossen ist und die letzte Sicherung länger als einen Tag her ist. Du bekommst eine Meldung."
+            label: I18n.tr("Einmal am Tag sichern")
+            hint: I18n.tr("Sobald das Ziel-Laufwerk angeschlossen ist und die letzte Sicherung länger als einen Tag her ist. Du bekommst eine Meldung.")
             last: true
             CSwitch {
                 checked: backup.auto
-                label: "Automatisch sichern"
+                label: I18n.tr("Automatisch sichern")
                 onToggled: (v) => backup.setAuto(v)
             }
         }
     }
 
     Card {
-        title: "So funktioniert die Sicherung"
-        SettingRow { label: "Was gesichert wird"; hint: "Dein ganzer Benutzerordner: Dokumente, Bilder, Musik, Videos, Schreibtisch, Downloads und Einstellungen."; Item { width: 1; height: 1 } }
-        SettingRow { label: "Was ausgelassen wird"; hint: "Zwischenspeicher, Papierkorb und Steam-Spiele (die lassen sich jederzeit neu laden)."; Item { width: 1; height: 1 } }
-        SettingRow { label: "Nichts geht verloren"; hint: "Was du löschst oder änderst, landet bei der nächsten Sicherung im Ordner „Ältere Versionen“ auf dem Laufwerk."; last: true; Item { width: 1; height: 1 } }
+        title: I18n.tr("So funktioniert die Sicherung")
+        SettingRow { label: I18n.tr("Was gesichert wird"); hint: I18n.tr("Dein ganzer Benutzerordner: Dokumente, Bilder, Musik, Videos, Schreibtisch, Downloads und Einstellungen."); Item { width: 1; height: 1 } }
+        SettingRow { label: I18n.tr("Was ausgelassen wird"); hint: I18n.tr("Zwischenspeicher, Papierkorb und Steam-Spiele (die lassen sich jederzeit neu laden)."); Item { width: 1; height: 1 } }
+        SettingRow { label: I18n.tr("Nichts geht verloren"); hint: I18n.tr("Was du löschst oder änderst, landet bei der nächsten Sicherung im Ordner „Ältere Versionen“ auf dem Laufwerk."); last: true; Item { width: 1; height: 1 } }
     }
 }

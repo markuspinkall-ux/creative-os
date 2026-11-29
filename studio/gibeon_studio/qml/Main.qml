@@ -17,7 +17,7 @@ ApplicationWindow {
     minimumWidth: 1100
     minimumHeight: 700
     visible: true
-    title: "Studio"
+    title: I18n.tr("Studio")
     color: Theme.ground
 
     readonly property var st: studio.state
@@ -62,29 +62,29 @@ ApplicationWindow {
         id: sourceMenu
         property int pos: -1
         readonly property var it: pos >= 0 && pos < win.items.length ? win.items[pos] : null
-        CMenuItem { text: sourceMenu.it && sourceMenu.it.hidden ? "Einblenden" : "Ausblenden"; onTriggered: studio.setItem(sourceMenu.pos, "hidden", !(sourceMenu.it && sourceMenu.it.hidden)) }
-        CMenuItem { text: "Bildfüllend"; onTriggered: studio.fillItem(sourceMenu.pos) }
-        CMenuItem { text: "Nach vorne"; enabled: sourceMenu.pos < win.items.length - 1; onTriggered: studio.orderItem(sourceMenu.pos, 1) }
-        CMenuItem { text: "Nach hinten"; enabled: sourceMenu.pos > 0; onTriggered: studio.orderItem(sourceMenu.pos, -1) }
+        CMenuItem { text: sourceMenu.it && sourceMenu.it.hidden ? I18n.tr("Einblenden") : I18n.tr("Ausblenden"); onTriggered: studio.setItem(sourceMenu.pos, "hidden", !(sourceMenu.it && sourceMenu.it.hidden)) }
+        CMenuItem { text: I18n.tr("Bildfüllend"); onTriggered: studio.fillItem(sourceMenu.pos) }
+        CMenuItem { text: I18n.tr("Nach vorne"); enabled: sourceMenu.pos < win.items.length - 1; onTriggered: studio.orderItem(sourceMenu.pos, 1) }
+        CMenuItem { text: I18n.tr("Nach hinten"); enabled: sourceMenu.pos > 0; onTriggered: studio.orderItem(sourceMenu.pos, -1) }
         // Nur Capture-Karten (z. B. Konsole): Bild pur auf einem anderen Monitor – bei Kameras sinnlos
         Instantiator {
             model: sourceMenu.it && sourceMenu.it.kind === "capture" && Qt.application.screens.length > 1 ? Qt.application.screens : []
             delegate: CMenuItem {
                 required property var modelData
                 required property int index
-                text: "Spiel auf Monitor " + (index + 1) + " zeigen" + (modelData.model ? " (" + modelData.model + ")" : "")
+                text: I18n.tr("Spiel auf Monitor %1 zeigen").arg(index + 1) + (modelData.model ? " (" + modelData.model + ")" : "")
                 onTriggered: studio.projectItem(sourceMenu.pos, modelData.name)
             }
             onObjectAdded: (i, o) => sourceMenu.insertItem(4 + i, o)
             onObjectRemoved: (i, o) => sourceMenu.removeItem(o)
         }
         CMenuItem {
-            text: "Monitor-Anzeige beenden"
+            text: I18n.tr("Monitor-Anzeige beenden")
             visible: !!(st.projector && st.projector.screen)
             onTriggered: studio.stopProjector()
         }
         CMenuSeparator {}
-        CMenuItem { text: "Löschen"; danger: true; onTriggered: { studio.removeItem(sourceMenu.pos); win.selected = "" } }
+        CMenuItem { text: I18n.tr("Löschen"); danger: true; onTriggered: { studio.removeItem(sourceMenu.pos); win.selected = "" } }
     }
 
     // Monitor-Anzeige: nur Bild (und Ton) der Capture-Karte, ganz ohne Studio-Overlays
@@ -105,7 +105,7 @@ ApplicationWindow {
         height: target ? target.height : 720
         flags: Qt.Window | Qt.FramelessWindowHint
         color: "black"
-        title: "Studio – " + (p.label || "Capture-Karte")
+        title: I18n.tr("Studio – ") + (p.label || I18n.tr("Capture-Karte"))
         onVisibleChanged: if (visible) showFullScreen()
         onClosing: studio.stopProjector()
         ProjectorView { anchors.fill: parent }
@@ -199,12 +199,12 @@ ApplicationWindow {
                         id: srcCol
                         width: parent.width
                         spacing: 10
-                        Heading { text: "Quellen in „" + ((st.scenes || [])[st.scene] || {name: ""}).name + "“" }
+                        Heading { text: I18n.tr("Quellen in „%1“").arg(((st.scenes || [])[st.scene] || {name: ""}).name) }
                         Text {
                             Layout.fillWidth: true
                             wrapMode: Text.WordWrap
-                            text: win.items.length ? "In der Vorschau anklicken und ziehen. An den Ecken größer oder kleiner ziehen, Doppelklick füllt das Bild."
-                                                   : "Diese Szene ist noch leer – füge unten eine Quelle hinzu."
+                            text: win.items.length ? I18n.tr("In der Vorschau anklicken und ziehen. An den Ecken größer oder kleiner ziehen, Doppelklick füllt das Bild.")
+                                                   : I18n.tr("Diese Szene ist noch leer – füge unten eine Quelle hinzu.")
                             color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11
                         }
                         // vorne liegende Quellen stehen oben
@@ -222,11 +222,11 @@ ApplicationWindow {
                             columns: 2
                             columnSpacing: 6
                             rowSpacing: 6
-                            CButton { Layout.fillWidth: true; text: "+ Bildschirm"; onClicked: selectAt(studio.addSource("screen")) }
-                            CButton { Layout.fillWidth: true; text: "+ Kamera"; onClicked: selectAt(studio.addSource("camera")) }
-                            CButton { Layout.fillWidth: true; text: "+ Capture-Karte"; onClicked: selectAt(studio.addSource("capture")) }
-                            CButton { Layout.fillWidth: true; text: "+ Bild"; onClicked: imagePicker.open() }
-                            CButton { Layout.fillWidth: true; Layout.columnSpan: 2; text: "+ Browserquelle (Alerts, Spenden, Subs …)"; onClicked: selectAt(studio.addSource("browser")) }
+                            CButton { Layout.fillWidth: true; text: I18n.tr("+ Bildschirm"); onClicked: selectAt(studio.addSource("screen")) }
+                            CButton { Layout.fillWidth: true; text: I18n.tr("+ Kamera"); onClicked: selectAt(studio.addSource("camera")) }
+                            CButton { Layout.fillWidth: true; text: I18n.tr("+ Capture-Karte"); onClicked: selectAt(studio.addSource("capture")) }
+                            CButton { Layout.fillWidth: true; text: I18n.tr("+ Bild"); onClicked: imagePicker.open() }
+                            CButton { Layout.fillWidth: true; Layout.columnSpan: 2; text: I18n.tr("+ Browserquelle (Alerts, Spenden, Subs …)"); onClicked: selectAt(studio.addSource("browser")) }
                         }
                         // Elgato-Karten ohne Treiber: lieber klar sagen als still nichts zeigen
                         Repeater {
@@ -262,24 +262,24 @@ ApplicationWindow {
                                 enabled: !win.locked
                                 items: st.videoDevices || []
                                 current: win.selItem ? win.selItem.device : ""
-                                empty: "Keine Kamera gefunden"
+                                empty: I18n.tr("Keine Kamera gefunden")
                                 onChosen: (id) => { if (win.selIndex >= 0 && id !== win.selItem.device) studio.setItem(win.selIndex, "device", id) }
                             }
                             RowLayout {
                                 Layout.fillWidth: true
                                 visible: !!win.selItem && (win.selItem.kind === "camera" || win.selItem.kind === "capture")
-                                Text { text: "Abgerundete Ecken"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; Layout.fillWidth: true }
-                                CSwitch { checked: !!(win.selItem && win.selItem.round); label: "Abgerundete Ecken"; onToggled: (v) => studio.setItem(win.selIndex, "round", v) }
+                                Text { text: I18n.tr("Abgerundete Ecken"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; Layout.fillWidth: true }
+                                CSwitch { checked: !!(win.selItem && win.selItem.round); label: I18n.tr("Abgerundete Ecken"); onToggled: (v) => studio.setItem(win.selIndex, "round", v) }
                             }
                             RowLayout {
                                 Layout.fillWidth: true
                                 visible: !!win.selItem && (win.selItem.kind === "camera" || win.selItem.kind === "capture")
                                 Column {
                                     Layout.fillWidth: true
-                                    Text { text: "Grünen Hintergrund entfernen"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13 }
-                                    Text { text: "Für Greenscreen und die Gibeon Kamera"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
+                                    Text { text: I18n.tr("Grünen Hintergrund entfernen"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13 }
+                                    Text { text: I18n.tr("Für Greenscreen und die Gibeon Kamera"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
                                 }
-                                CSwitch { checked: !!(win.selItem && win.selItem.green); label: "Grünen Hintergrund entfernen"; onToggled: (v) => studio.setItem(win.selIndex, "green", v) }
+                                CSwitch { checked: !!(win.selItem && win.selItem.green); label: I18n.tr("Grünen Hintergrund entfernen"); onToggled: (v) => studio.setItem(win.selIndex, "green", v) }
                             }
                             // Grünschlüssel nachträglich verfeinern (live, ohne Neustart der Kamera)
                             ColumnLayout {
@@ -287,23 +287,23 @@ ApplicationWindow {
                                 visible: !!win.selItem && !!win.selItem.green && (win.selItem.kind === "camera" || win.selItem.kind === "capture")
                                 spacing: 2
                                 KeySlider {
-                                    title: "Toleranz"
-                                    hint: "Höher: mehr Grüntöne werden durchsichtig. Bleibt ein grüner Rand, etwas erhöhen."
+                                    title: I18n.tr("Toleranz")
+                                    hint: I18n.tr("Höher: mehr Grüntöne werden durchsichtig. Bleibt ein grüner Rand, etwas erhöhen.")
                                     from: 8; to: 70; stepSize: 1
                                     value: win.selItem ? win.selItem.keyTol : 24
                                     shown: Math.round(value)
                                     onMoved: (v) => studio.setItem(win.selIndex, "keyTol", v)
                                 }
                                 KeySlider {
-                                    title: "Weiche Kanten"
-                                    hint: "Glättet die Kante um dich herum. Zu hoch: Haare und Finger werden durchscheinend."
+                                    title: I18n.tr("Weiche Kanten")
+                                    hint: I18n.tr("Glättet die Kante um dich herum. Zu hoch: Haare und Finger werden durchscheinend.")
                                     from: 0; to: 32; stepSize: 1
                                     value: win.selItem ? win.selItem.keySoft : 3
                                     shown: Math.round(value)
                                     onMoved: (v) => studio.setItem(win.selIndex, "keySoft", v)
                                 }
                                 Text {
-                                    text: "Standard wiederherstellen"
+                                    text: I18n.tr("Standard wiederherstellen")
                                     color: Theme.accent
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 12
@@ -313,7 +313,7 @@ ApplicationWindow {
                             KeySlider {
                                 Layout.fillWidth: true
                                 visible: !!win.selItem
-                                title: "Deckkraft"
+                                title: I18n.tr("Deckkraft")
                                 hint: ""
                                 from: 5; to: 100; stepSize: 1
                                 value: win.selItem ? Math.round((win.selItem.opacity === undefined ? 1 : win.selItem.opacity) * 100) : 100
@@ -327,14 +327,14 @@ ApplicationWindow {
                                 spacing: 6
                                 Field {
                                     Layout.fillWidth: true
-                                    placeholderText: "Adresse, z. B. von StreamElements › Overlays › Alertbox"
+                                    placeholderText: I18n.tr("Adresse, z. B. von StreamElements › Overlays › Alertbox")
                                     text: win.selItem && win.selItem.kind === "browser" ? win.selItem.url : ""
                                     onEditingFinished: if (win.selItem && text.trim() !== win.selItem.url) studio.setItem(win.selIndex, "url", text)
                                 }
                                 RowLayout {
                                     Layout.fillWidth: true
                                     spacing: 6
-                                    Text { text: "Seite"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                                    Text { text: I18n.tr("Seite"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
                                     Field {
                                         Layout.fillWidth: true
                                         inputMethodHints: Qt.ImhDigitsOnly
@@ -352,16 +352,16 @@ ApplicationWindow {
                                 Text {
                                     Layout.fillWidth: true
                                     wrapMode: Text.WordWrap
-                                    text: "Hintergrund ist durchsichtig. In der Vorschau ziehen und an den Ecken skalieren. Töne der Seite (z. B. Alert-Sounds) kommen über den Desktop-Ton."
+                                    text: I18n.tr("Hintergrund ist durchsichtig. In der Vorschau ziehen und an den Ecken skalieren. Töne der Seite (z. B. Alert-Sounds) kommen über den Desktop-Ton.")
                                     color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11
                                 }
-                                CButton { Layout.fillWidth: true; text: "Seite neu laden"; onClicked: win.webReload++ }
+                                CButton { Layout.fillWidth: true; text: I18n.tr("Seite neu laden"); onClicked: win.webReload++ }
                             }
                             RowLayout {
                                 Layout.fillWidth: true
                                 spacing: 6
-                                CButton { Layout.fillWidth: true; text: "Bildfüllend"; onClicked: studio.fillItem(win.selIndex) }
-                                CButton { Layout.fillWidth: true; danger: true; text: "Entfernen"; onClicked: { studio.removeItem(win.selIndex); win.selected = "" } }
+                                CButton { Layout.fillWidth: true; text: I18n.tr("Bildfüllend"); onClicked: studio.fillItem(win.selIndex) }
+                                CButton { Layout.fillWidth: true; danger: true; text: I18n.tr("Entfernen"); onClicked: { studio.removeItem(win.selIndex); win.selected = "" } }
                             }
                         }
                     }
@@ -384,7 +384,7 @@ ApplicationWindow {
                     spacing: 8
                     RowLayout {
                         Layout.fillWidth: true
-                        Heading { text: "Umfrage"; Layout.fillWidth: true }
+                        Heading { text: I18n.tr("Umfrage"); Layout.fillWidth: true }
                         Badge {
                             visible: pollPane.running
                             text: Math.floor((pollPane.p.remaining || 0) / 60) + ":" + String((pollPane.p.remaining || 0) % 60).padStart(2, "0")
@@ -395,16 +395,16 @@ ApplicationWindow {
                     Text {
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
-                        text: pollPane.running ? (pollPane.p.question || "") + " · " + (pollPane.p.total || 0) + " Stimmen"
-                              : pollPane.p.phase === "ergebnis" ? "Ergebnis: " + (pollPane.p.total || 0) + " Stimmen"
-                              : "Frage stellen – der Chat stimmt mit !1, !2 … ab, das Ergebnis erscheint im Bild."
+                        text: pollPane.running ? (pollPane.p.question || "") + " · " + (pollPane.p.total || 0) + I18n.tr(" Stimmen")
+                              : pollPane.p.phase === "ergebnis" ? I18n.tr("Ergebnis: ") + (pollPane.p.total || 0) + I18n.tr(" Stimmen")
+                              : I18n.tr("Frage stellen – der Chat stimmt mit !1, !2 … ab, das Ergebnis erscheint im Bild.")
                         color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11
                     }
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 6
-                        CButton { Layout.fillWidth: true; primary: !pollPane.running; text: pollPane.running ? "Ansehen" : "Neue Umfrage …"; onClicked: pollDialog.open = true }
-                        CButton { visible: pollPane.running; text: "Beenden"; onClicked: studio.endPoll() }
+                        CButton { Layout.fillWidth: true; primary: !pollPane.running; text: pollPane.running ? I18n.tr("Ansehen") : I18n.tr("Neue Umfrage …"); onClicked: pollDialog.open = true }
+                        CButton { visible: pollPane.running; text: I18n.tr("Beenden"); onClicked: studio.endPoll() }
                     }
                 }
             }
@@ -426,14 +426,14 @@ ApplicationWindow {
                     id: titleField
                     property bool edited: false
                     Layout.fillWidth: true
-                    placeholderText: "Stream-Titel"
+                    placeholderText: I18n.tr("Stream-Titel")
                     onTextEdited: edited = true
                     onAccepted: applyBtn.clicked()
                 }
                 Field {
                     id: categoryField
                     Layout.preferredWidth: 220
-                    placeholderText: "Kategorie (Twitch)"
+                    placeholderText: I18n.tr("Kategorie (Twitch)")
                     visible: !!(acc.twitch && acc.twitch.connected)
                     onTextEdited: { win.categoryId = ""; catTimer.restart(); titleField.edited = true }
                     Timer { id: catTimer; interval: 300; onTriggered: studio.searchCategory(categoryField.text) }
@@ -482,15 +482,15 @@ ApplicationWindow {
                 CButton {
                     id: applyBtn
                     primary: true
-                    text: "Übernehmen"
+                    text: I18n.tr("Übernehmen")
                     enabled: (acc.twitch && acc.twitch.connected) || (acc.youtube && acc.youtube.connected)
                     onClicked: {
                         studio.applyTitle(titleField.text, win.categoryId, win.categoryName)
                         titleField.edited = false
                     }
                 }
-                AccountChip { service: "twitch"; label: "Twitch"; dotColor: "#9f7aea" }
-                AccountChip { service: "youtube"; label: "YouTube"; dotColor: "#ff4e45" }
+                AccountChip { service: "twitch"; label: I18n.tr("Twitch"); dotColor: "#9f7aea" }
+                AccountChip { service: "youtube"; label: I18n.tr("YouTube"); dotColor: "#ff4e45" }
             }
 
             // Vorschau
@@ -660,7 +660,7 @@ ApplicationWindow {
                     visible: win.items.some(i => i.kind === "screen") && !st.screenReady
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: st.screenAsking ? "Wähle im Fenster von KDE aus, was Studio zeigen soll." : "Noch kein Bildschirm gewählt."
+                        text: st.screenAsking ? I18n.tr("Wähle im Fenster von KDE aus, was Studio zeigen soll.") : I18n.tr("Noch kein Bildschirm gewählt.")
                         color: "#dce6ff"
                         font.family: Theme.fontFamily
                         font.pixelSize: 15
@@ -669,14 +669,14 @@ ApplicationWindow {
                         anchors.horizontalCenter: parent.horizontalCenter
                         visible: !st.screenAsking
                         primary: true
-                        text: "Bildschirm oder Fenster wählen"
+                        text: I18n.tr("Bildschirm oder Fenster wählen")
                         onClicked: studio.chooseScreen()
                     }
                 }
                 Row {
                     x: 14; y: 14
                     spacing: 8
-                    Badge { visible: !!st.live; text: "LIVE  " + st.liveTime; fill: win.redLive; pulse: true }
+                    Badge { visible: !!st.live; text: I18n.tr("LIVE  ") + st.liveTime; fill: win.redLive; pulse: true }
                     // Ampel je Ziel: kommt der Upload hinterher?
                     Repeater {
                         model: st.live ? (st.upload || []) : []
@@ -705,24 +705,24 @@ ApplicationWindow {
                                     }
                                 }
                                 Text {
-                                    text: upItem.modelData.label + (upItem.modelData.state === "gut" ? "  flüssig"
-                                          : upItem.modelData.state === "wackelig" ? "  wackelig" : "  Upload zu langsam")
+                                    text: upItem.modelData.label + (upItem.modelData.state === "gut" ? I18n.tr("  flüssig")
+                                          : upItem.modelData.state === "wackelig" ? I18n.tr("  wackelig") : I18n.tr("  Upload zu langsam"))
                                     color: "white"; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true
                                 }
                             }
                             ToolTip.visible: upHover.containsMouse
-                            ToolTip.text: modelData.state === "gut" ? "Der Upload kommt hinterher."
-                                : "Rückstau " + modelData.backlog.toFixed(1) + " s – deine Leitung schafft die Bitrate gerade nicht. Bitrate senken hilft."
+                            ToolTip.text: modelData.state === "gut" ? I18n.tr("Der Upload kommt hinterher.")
+                                : I18n.tr("Rückstau ") + modelData.backlog.toFixed(1) + I18n.tr(" s – deine Leitung schafft die Bitrate gerade nicht. Bitrate senken hilft.")
                             MouseArea { id: upHover; anchors.fill: parent; hoverEnabled: true }
                         }
                     }
-                    Badge { visible: !!st.recording; text: "● Aufnahme  " + st.recTime; fill: Qt.rgba(0.07, 0.08, 0.1, 0.78) }
+                    Badge { visible: !!st.recording; text: I18n.tr("● Aufnahme  ") + st.recTime; fill: Qt.rgba(0.07, 0.08, 0.1, 0.78) }
                 }
                 Text {
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
                     anchors.margins: 12
-                    text: (st.live ? (st.liveTargets || []).map(t => ({ twitch: "Twitch", youtube: "YouTube", kick: "Kick", tiktok: "TikTok" })[t] || "Eigener Server").join(" · ") + "  ·  " : "") + st.encoder
+                    text: (st.live ? (st.liveTargets || []).map(t => ({ twitch: I18n.tr("Twitch"), youtube: I18n.tr("YouTube"), kick: I18n.tr("Kick"), tiktok: I18n.tr("TikTok") })[t] || I18n.tr("Eigener Server")).join(" · ") + "  ·  " : "") + st.encoder
                     color: Qt.rgba(0.86, 0.9, 1, 0.55)
                     font.family: Theme.fontFamily
                     font.pixelSize: 11
@@ -744,7 +744,7 @@ ApplicationWindow {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 6
-                Text { text: "Szenen"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true; rightPadding: 4 }
+                Text { text: I18n.tr("Szenen"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true; rightPadding: 4 }
                 Repeater {
                     model: st.scenes || []
                     delegate: Rectangle {
@@ -795,16 +795,16 @@ ApplicationWindow {
                         }
                         CMenu {
                             id: sceneMenu
-                            CMenuItem { text: "Umbenennen"; onTriggered: win.renaming = chipScene.index }
-                            CMenuItem { text: "Duplizieren"; onTriggered: studio.duplicateScene(chipScene.index) }
-                            CMenuItem { text: "Löschen"; enabled: (st.scenes || []).length > 1; onTriggered: studio.removeScene(chipScene.index) }
+                            CMenuItem { text: I18n.tr("Umbenennen"); onTriggered: win.renaming = chipScene.index }
+                            CMenuItem { text: I18n.tr("Duplizieren"); onTriggered: studio.duplicateScene(chipScene.index) }
+                            CMenuItem { text: I18n.tr("Löschen"); enabled: (st.scenes || []).length > 1; onTriggered: studio.removeScene(chipScene.index) }
                         }
                     }
                 }
-                IconBtn { icon: "plus"; tip: "Neue Szene"; onClicked: { win.selected = ""; studio.addScene() } }
+                IconBtn { icon: "plus"; tip: I18n.tr("Neue Szene"); onClicked: { win.selected = ""; studio.addScene() } }
                 Item { Layout.fillWidth: true }
                 Text {
-                    text: "Strg+1 … 9 wechselt die Szene"
+                    text: I18n.tr("Strg+1 … 9 wechselt die Szene")
                     color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11
                 }
             }
@@ -813,9 +813,9 @@ ApplicationWindow {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 10
-                AudioStrip { slot: "mic"; label: "Mikrofon" }
-                AudioStrip { slot: "desktop"; label: "Desktop-Ton" }
-                AudioStrip { slot: "extra"; label: "Weitere Tonquelle" }
+                AudioStrip { slot: "mic"; label: I18n.tr("Mikrofon") }
+                AudioStrip { slot: "desktop"; label: I18n.tr("Desktop-Ton") }
+                AudioStrip { slot: "extra"; label: I18n.tr("Weitere Tonquelle") }
             }
         }
 
@@ -851,13 +851,13 @@ ApplicationWindow {
                             delegate: Pill {
                                 required property string modelData
                                 Layout.fillWidth: true
-                                text: modelData === "twitch" ? "Twitch" : modelData === "kick" ? "Kick" : "YouTube"
+                                text: modelData === "twitch" ? I18n.tr("Twitch") : modelData === "kick" ? I18n.tr("Kick") : "YouTube"
                                 dot: modelData === "twitch" ? "#9f7aea" : modelData === "kick" ? "#53fc18" : "#ff4e45"
                                 checked: win.chatTab === modelData
                                 onClicked: win.chatTab = modelData
                             }
                         }
-                        IconBtn { icon: "chevron-down"; tip: "Chat einklappen"; onClicked: studio.set("chat_open", false) }
+                        IconBtn { icon: "chevron-down"; tip: I18n.tr("Chat einklappen"); onClicked: studio.set("chat_open", false) }
                     }
 
                     Item {
@@ -907,21 +907,21 @@ ApplicationWindow {
                                     color: Theme.textMuted
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 13
-                                    text: win.chatTab === "kick" ? "Kick-Chat wird geladen …" : !parent.parent.parent.a.connected
-                                          ? "Melde dich bei " + (win.chatTab === "twitch" ? "Twitch" : "YouTube") + " an – dann erscheint hier dein Chat."
-                                          : (win.chatTab === "youtube" ? "Der YouTube-Chat erscheint, sobald deine Übertragung bereit ist." : "Chat wird geladen …")
+                                    text: win.chatTab === "kick" ? I18n.tr("Kick-Chat wird geladen …") : !parent.parent.parent.a.connected
+                                          ? I18n.tr("Melde dich bei ") + (win.chatTab === "twitch" ? I18n.tr("Twitch") : "YouTube") + I18n.tr(" an – dann erscheint hier dein Chat.")
+                                          : (win.chatTab === "youtube" ? I18n.tr("Der YouTube-Chat erscheint, sobald deine Übertragung bereit ist.") : I18n.tr("Chat wird geladen …"))
                                 }
                                 CButton {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     visible: !parent.parent.parent.a.connected
                                     primary: true
-                                    text: "Mit " + (win.chatTab === "twitch" ? "Twitch" : "YouTube") + " anmelden"
+                                    text: "Mit " + (win.chatTab === "twitch" ? I18n.tr("Twitch") : "YouTube") + I18n.tr(" anmelden")
                                     onClicked: studio.login(win.chatTab)
                                 }
                                 CButton {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     visible: parent.parent.parent.a.connected && win.chatTab === "youtube"
-                                    text: "Neu laden"
+                                    text: I18n.tr("Neu laden")
                                     onClicked: studio.reloadChannel("youtube")
                                 }
                             }
@@ -937,10 +937,10 @@ ApplicationWindow {
                         Field {
                             id: chatInput
                             Layout.fillWidth: true
-                            placeholderText: "Nachricht an den Chat"
+                            placeholderText: I18n.tr("Nachricht an den Chat")
                             onAccepted: { studio.sendChat(win.chatTab, text); text = "" }
                         }
-                        IconBtn { icon: "send"; tip: "Senden"; onClicked: { studio.sendChat(win.chatTab, chatInput.text); chatInput.text = "" } }
+                        IconBtn { icon: "send"; tip: I18n.tr("Senden"); onClicked: { studio.sendChat(win.chatTab, chatInput.text); chatInput.text = "" } }
                     }
                 }
                 RowLayout {
@@ -948,8 +948,8 @@ ApplicationWindow {
                     anchors.fill: parent
                     anchors.leftMargin: 14
                     anchors.rightMargin: 8
-                    Text { text: "Chat"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 14; font.bold: true; Layout.fillWidth: true }
-                    IconBtn { icon: "chevron-down"; turn: 180; tip: "Chat zeigen"; onClicked: studio.set("chat_open", true) }
+                    Text { text: I18n.tr("Chat"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 14; font.bold: true; Layout.fillWidth: true }
+                    IconBtn { icon: "chevron-down"; turn: 180; tip: I18n.tr("Chat zeigen"); onClicked: studio.set("chat_open", true) }
                 }
             }
 
@@ -971,16 +971,16 @@ ApplicationWindow {
                     width: parent.width
                     spacing: 10
 
-                    Heading { text: "Einstellungen" }
+                    Heading { text: I18n.tr("Einstellungen") }
                     Repeater {
                         model: [
-                            ["Live an", ["twitch", "youtube", "kick", "tiktok", "custom"].filter(k => cfg.targets && cfg.targets[k])
-                                         .map(k => ({ twitch: "Twitch", youtube: "YouTube", kick: "Kick", tiktok: "TikTok", custom: "Eigener Server" })[k]).join(", ") || "noch kein Ziel"],
-                            ["Bild", (st.canvasHeight === 2160 ? "4K" : st.canvasHeight + "p") + " · " + st.canvasFps + " Bilder/s"],
-                            ["Stream", (cfg.stream_res && cfg.stream_res !== "gleich" ? cfg.stream_res + "p" : "wie Bild") + (cfg.stream_fps === "30" && st.canvasFps > 30 ? " · 30 Bilder/s" : "") + " · " + ((cfg.kbps || 6000) / 1000).toFixed(1) + " Mbit/s"],
-                            ["Aufnahme", (cfg.format || "mp4").toUpperCase() + " · " + ({ normal: "Normal", hoch: "Hoch", "sehr-hoch": "Sehr hoch" })[cfg.rec_quality || "normal"] + (cfg.upscale && cfg.upscale !== "aus" ? " · danach 4K" : "")
-                                         + (({ kamera: " · Spiel + Kamera", spiel: " · nur Spiel" })[cfg.rec_inhalt || "alles"] || "")],
-                            ["Kodierer", cfg.encoder === "cpu" ? "Prozessor" : (st.encoder || "Automatisch")]
+                            [I18n.tr("Live an"), ["twitch", "youtube", "kick", "tiktok", "custom"].filter(k => cfg.targets && cfg.targets[k])
+                                         .map(k => ({ twitch: I18n.tr("Twitch"), youtube: "YouTube", kick: I18n.tr("Kick"), tiktok: "TikTok", custom: I18n.tr("Eigener Server") })[k]).join(", ") || I18n.tr("noch kein Ziel")],
+                            [I18n.tr("Bild"), (st.canvasHeight === 2160 ? "4K" : st.canvasHeight + "p") + " · " + st.canvasFps + I18n.tr(" Bilder/s")],
+                            [I18n.tr("Stream"), (cfg.stream_res && cfg.stream_res !== "gleich" ? cfg.stream_res + "p" : I18n.tr("wie Bild")) + (cfg.stream_fps === "30" && st.canvasFps > 30 ? I18n.tr(" · 30 Bilder/s") : "") + " · " + ((cfg.kbps || 6000) / 1000).toFixed(1) + I18n.tr(" Mbit/s")],
+                            [I18n.tr("Aufnahme"), (cfg.format || "mp4").toUpperCase() + " · " + ({ normal: I18n.tr("Normal"), hoch: I18n.tr("Hoch"), "sehr-hoch": I18n.tr("Sehr hoch") })[cfg.rec_quality || "normal"] + (cfg.upscale && cfg.upscale !== "aus" ? I18n.tr(" · danach 4K") : "")
+                                         + (({ kamera: I18n.tr(" · Spiel + Kamera"), spiel: I18n.tr(" · nur Spiel") })[cfg.rec_inhalt || "alles"] || "")],
+                            [I18n.tr("Kodierer"), cfg.encoder === "cpu" ? I18n.tr("Prozessor") : (st.encoder || I18n.tr("Automatisch"))]
                         ]
                         delegate: RowLayout {
                             required property var modelData
@@ -989,11 +989,11 @@ ApplicationWindow {
                             Text { text: modelData[1]; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12; Layout.fillWidth: true; elide: Text.ElideRight }
                         }
                     }
-                    CButton { Layout.fillWidth: true; text: "Einstellungen …"; onClicked: settingsDialog.open = true }
-                    CButton { Layout.fillWidth: true; text: "Plattformen einrichten …"; onClicked: { settingsDialog.tab = "ziele"; settingsDialog.open = true } }
-                    CButton { Layout.fillWidth: true; text: "Aufnahmen öffnen"; onClicked: studio.openRecordings() }
-                    CButton { Layout.fillWidth: true; text: "Aufnahme in 4K umwandeln …"; onClicked: videoPicker.open() }
-                    CButton { Layout.fillWidth: true; visible: studio.broadcastAvailable; text: "Broadcast (Mikrofon & Kamera) …"; onClicked: studio.openBroadcast() }
+                    CButton { Layout.fillWidth: true; text: I18n.tr("Einstellungen …"); onClicked: settingsDialog.open = true }
+                    CButton { Layout.fillWidth: true; text: I18n.tr("Plattformen einrichten …"); onClicked: { settingsDialog.tab = "ziele"; settingsDialog.open = true } }
+                    CButton { Layout.fillWidth: true; text: I18n.tr("Aufnahmen öffnen"); onClicked: studio.openRecordings() }
+                    CButton { Layout.fillWidth: true; text: I18n.tr("Aufnahme in 4K umwandeln …"); onClicked: videoPicker.open() }
+                    CButton { Layout.fillWidth: true; visible: studio.broadcastAvailable; text: I18n.tr("Broadcast (Mikrofon & Kamera) …"); onClicked: studio.openBroadcast() }
                     // laufendes Hochskalieren
                     Rectangle {
                         Layout.fillWidth: true
@@ -1008,8 +1008,8 @@ ApplicationWindow {
                             spacing: 6
                             RowLayout {
                                 Layout.fillWidth: true
-                                Text { text: "4K (" + ((st.upscaleJob || {}).art === "ki" ? "KI" : "schnell") + "): " + ((st.upscaleJob || {}).pct || 0) + " %" + (st.upscaleQueue ? "  · noch " + st.upscaleQueue + " in der Warteschlange" : ""); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12; Layout.fillWidth: true; elide: Text.ElideRight }
-                                IconBtn { width: 28; height: 28; icon: "close"; tip: "Abbrechen"; onClicked: studio.cancelUpscale() }
+                                Text { text: "4K (" + ((st.upscaleJob || {}).art === "ki" ? "KI" : "schnell") + "): " + ((st.upscaleJob || {}).pct || 0) + " %" + (st.upscaleQueue ? I18n.tr("  · noch ") + st.upscaleQueue + I18n.tr(" in der Warteschlange") : ""); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12; Layout.fillWidth: true; elide: Text.ElideRight }
+                                IconBtn { width: 28; height: 28; icon: "close"; tip: I18n.tr("Abbrechen"); onClicked: studio.cancelUpscale() }
                             }
                             Rectangle {
                                 Layout.fillWidth: true
@@ -1031,13 +1031,13 @@ ApplicationWindow {
                 spacing: 8
                 BigButton {
                     width: parent.width
-                    text: st.live ? "Live beenden  ·  " + st.liveTime : "Live gehen"
+                    text: st.live ? I18n.tr("Live beenden  ·  ") + st.liveTime : I18n.tr("Live gehen")
                     fill: win.redLive
                     onClicked: studio.toggleLive()
                 }
                 BigButton {
                     width: parent.width
-                    text: st.recording ? "Aufnahme stoppen  ·  " + st.recTime : "Aufnehmen"
+                    text: st.recording ? I18n.tr("Aufnahme stoppen  ·  ") + st.recTime : I18n.tr("Aufnehmen")
                     fill: st.recording ? Theme.tint(0.16) : Theme.tint(0.08)
                     textColor: Theme.text
                     onClicked: studio.toggleRecord()
@@ -1106,7 +1106,7 @@ ApplicationWindow {
     FilePicker {
         id: videoPicker
         mode: "open"
-        title: "Aufnahme in 4K umwandeln"
+        title: I18n.tr("Aufnahme in 4K umwandeln")
         nameFilters: ["*.mp4", "*.mkv", "*.mov"]
         startFolder: StandardPaths.writableLocation(StandardPaths.MoviesLocation) + "/Studio"
         onAccepted: (url) => studio.upscaleFile(url.toString())
@@ -1114,8 +1114,8 @@ ApplicationWindow {
 
     ImagePicker {
         id: imagePicker
-        title: "Bild für die Szene wählen"
-        acceptText: "Einfügen"
+        title: I18n.tr("Bild für die Szene wählen")
+        acceptText: I18n.tr("Einfügen")
         onAccepted: (url) => win.selectAt(studio.addImage(url.toString()))
     }
 
@@ -1136,11 +1136,11 @@ ApplicationWindow {
             anchors.centerIn: parent
             spacing: 10
             Column {
-                Text { text: appUpdate.phase === "ready" ? "Update geladen" : "Update verfügbar: Version " + appUpdate.version; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true }
-                Text { text: "Studio und Broadcast werden zusammen aktualisiert"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
+                Text { text: appUpdate.phase === "ready" ? I18n.tr("Update geladen") : I18n.tr("Update verfügbar: Version ") + appUpdate.version; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true }
+                Text { text: I18n.tr("Studio und Broadcast werden zusammen aktualisiert"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
             }
-            CButton { text: "Später"; onClicked: appUpdate.later() }
-            CButton { primary: true; text: appUpdate.phase === "ready" ? "Neu starten" : "Jetzt aktualisieren"; onClicked: updateDialog.open = true }
+            CButton { text: I18n.tr("Später"); onClicked: appUpdate.later() }
+            CButton { primary: true; text: appUpdate.phase === "ready" ? I18n.tr("Neu starten") : I18n.tr("Jetzt aktualisieren"); onClicked: updateDialog.open = true }
         }
     }
     Rectangle {
@@ -1165,17 +1165,17 @@ ApplicationWindow {
                 anchors.top: parent.top
                 anchors.margins: 20
                 spacing: 8
-                Heading { text: "Update auf Version " + appUpdate.version }
+                Heading { text: I18n.tr("Update auf Version ") + appUpdate.version }
                 Text {
-                    text: "Installiert: " + (appUpdate.currentVersion || "–") + " · Download " + appUpdate.sizeMb + " MB"
+                    text: I18n.tr("Installiert: ") + (appUpdate.currentVersion || "–") + I18n.tr(" · Download ") + appUpdate.sizeMb + I18n.tr(" MB")
                     color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12
                 }
-                Text { visible: appUpdate.studioNotes.length > 0; Layout.topMargin: 6; text: "Studio"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true }
+                Text { visible: appUpdate.studioNotes.length > 0; Layout.topMargin: 6; text: I18n.tr("Studio"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true }
                 Repeater {
                     model: appUpdate.studioNotes
                     delegate: Text { required property string modelData; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: "•  " + modelData; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12 }
                 }
-                Text { visible: appUpdate.broadcastNotes.length > 0; Layout.topMargin: 6; text: "Broadcast"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true }
+                Text { visible: appUpdate.broadcastNotes.length > 0; Layout.topMargin: 6; text: I18n.tr("Broadcast"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true }
                 Repeater {
                     model: appUpdate.broadcastNotes
                     delegate: Text { required property string modelData; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: "•  " + modelData; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12 }
@@ -1193,9 +1193,9 @@ ApplicationWindow {
                     wrapMode: Text.WordWrap
                     visible: text.length > 0
                     text: appUpdate.errorText !== "" ? appUpdate.errorText
-                          : appUpdate.phase === "loading" ? "Wird geladen … " + Math.round(appUpdate.progressValue * appUpdate.sizeMb) + " von " + appUpdate.sizeMb + " MB"
-                          : appUpdate.phase === "ready" ? "Fertig geladen – beim Neustart läuft die neue Version."
-                          : !appUpdate.writable ? "Der Ordner mit dem AppImage ist schreibgeschützt oder voll – lade das neue AppImage bitte von der Webseite."
+                          : appUpdate.phase === "loading" ? I18n.tr("Wird geladen … ") + Math.round(appUpdate.progressValue * appUpdate.sizeMb) + I18n.tr(" von ") + appUpdate.sizeMb + " MB"
+                          : appUpdate.phase === "ready" ? I18n.tr("Fertig geladen – beim Neustart läuft die neue Version.")
+                          : !appUpdate.writable ? I18n.tr("Der Ordner mit dem AppImage ist schreibgeschützt oder voll – lade das neue AppImage bitte von der Webseite.")
                           : ""
                     color: appUpdate.errorText !== "" ? win.redLive : Theme.textMuted
                     font.family: Theme.fontFamily; font.pixelSize: 11
@@ -1204,11 +1204,11 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     Layout.topMargin: 8
                     Item { Layout.fillWidth: true }
-                    CButton { text: appUpdate.phase === "loading" ? "Im Hintergrund" : "Abbrechen"; onClicked: updateDialog.open = false }
+                    CButton { text: appUpdate.phase === "loading" ? "Im Hintergrund" : I18n.tr("Abbrechen"); onClicked: updateDialog.open = false }
                     CButton {
                         primary: true
                         enabled: appUpdate.writable && appUpdate.phase !== "loading"
-                        text: appUpdate.phase === "ready" ? "Neu starten und fertig" : "Aktualisieren"
+                        text: appUpdate.phase === "ready" ? I18n.tr("Neu starten und fertig") : I18n.tr("Aktualisieren")
                         onClicked: appUpdate.phase === "ready" ? appUpdate.restart() : appUpdate.start()
                     }
                 }
@@ -1233,11 +1233,11 @@ ApplicationWindow {
                 anchors.centerIn: parent
                 width: parent.width - 48
                 spacing: 14
-                Text { text: "Bei " + (win.loginService === "twitch" ? "Twitch" : "YouTube") + " anmelden"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 18; font.bold: true }
+                Text { text: "Bei " + (win.loginService === "twitch" ? I18n.tr("Twitch") : "YouTube") + I18n.tr(" anmelden"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 18; font.bold: true }
                 Text {
                     width: parent.width
                     wrapMode: Text.WordWrap
-                    text: "Öffne die Seite unten (auch am Handy möglich), melde dich an und gib diesen Code ein:"
+                    text: I18n.tr("Öffne die Seite unten (auch am Handy möglich), melde dich an und gib diesen Code ein:")
                     color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13
                 }
                 Rectangle {
@@ -1247,10 +1247,10 @@ ApplicationWindow {
                 Text { text: win.loginUrl; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
                 Row {
                     spacing: 8
-                    CButton { primary: true; text: "Seite öffnen"; onClicked: studio.openUrl(win.loginUrl) }
-                    CButton { text: "Abbrechen"; onClicked: { studio.cancelLogin(win.loginService); win.loginService = "" } }
+                    CButton { primary: true; text: I18n.tr("Seite öffnen"); onClicked: studio.openUrl(win.loginUrl) }
+                    CButton { text: I18n.tr("Abbrechen"); onClicked: { studio.cancelLogin(win.loginService); win.loginService = "" } }
                 }
-                Text { width: parent.width; wrapMode: Text.WordWrap; text: "Studio wartet, bis du bestätigt hast. Dein Passwort sieht Studio nicht."; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
+                Text { width: parent.width; wrapMode: Text.WordWrap; text: I18n.tr("Studio wartet, bis du bestätigt hast. Dein Passwort sieht Studio nicht."); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
             }
         }
     }
@@ -1278,12 +1278,12 @@ ApplicationWindow {
                 spacing: 14
                 RowLayout {
                     Layout.fillWidth: true
-                    Text { text: "Einstellungen"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 18; font.bold: true; Layout.fillWidth: true }
-                    IconBtn { icon: "close"; tip: "Schließen"; onClicked: settingsDialog.open = false }
+                    Text { text: I18n.tr("Einstellungen"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 18; font.bold: true; Layout.fillWidth: true }
+                    IconBtn { icon: "close"; tip: I18n.tr("Schließen"); onClicked: settingsDialog.open = false }
                 }
                 Seg {
                     Layout.fillWidth: true
-                    options: [["bild", "Bild"], ["stream", "Stream"], ["ziele", "Plattformen"], ["aufnahme", "Aufnahme"]]
+                    options: [["bild", I18n.tr("Bild")], ["stream", I18n.tr("Stream")], ["ziele", I18n.tr("Plattformen")], ["aufnahme", I18n.tr("Aufnahme")]]
                     value: settingsDialog.tab
                     onPicked: (v) => settingsDialog.tab = v
                 }
@@ -1291,7 +1291,7 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     visible: win.locked
                     wrapMode: Text.WordWrap
-                    text: "Während Stream oder Aufnahme lassen sich nur manche Einstellungen ändern."
+                    text: I18n.tr("Während Stream oder Aufnahme lassen sich nur manche Einstellungen ändern.")
                     color: Theme.flame; font.family: Theme.fontFamily; font.pixelSize: 11
                 }
                 Flickable {
@@ -1309,7 +1309,7 @@ ApplicationWindow {
                             Layout.fillWidth: true
                             visible: settingsDialog.tab === "bild"
                             spacing: 10
-                            Label2 { text: "Auflösung" }
+                            Label2 { text: I18n.tr("Auflösung") }
                             Seg {
                                 Layout.fillWidth: true
                                 enabled: !win.locked
@@ -1317,7 +1317,7 @@ ApplicationWindow {
                                 value: String(st.canvasHeight || 1080)
                                 onPicked: (v) => studio.set("canvas", v + "p" + (st.canvasFps || 30))
                             }
-                            Label2 { text: "Bilder pro Sekunde" }
+                            Label2 { text: I18n.tr("Bilder pro Sekunde") }
                             Seg {
                                 Layout.fillWidth: true
                                 enabled: !win.locked
@@ -1329,14 +1329,14 @@ ApplicationWindow {
                                 Layout.fillWidth: true
                                 wrapMode: Text.WordWrap
                                 visible: (st.canvasHeight || 1080) >= 1440
-                                text: "1440p und 4K brauchen viel Leistung – am besten mit Grafikkarte. Für den Stream unten verkleinern."
+                                text: I18n.tr("1440p und 4K brauchen viel Leistung – am besten mit Grafikkarte. Für den Stream unten verkleinern.")
                                 color: Theme.flame; font.family: Theme.fontFamily; font.pixelSize: 11
                             }
-                            Label2 { text: "Kodierer" }
+                            Label2 { text: I18n.tr("Kodierer") }
                             Seg {
                                 Layout.fillWidth: true
                                 enabled: !win.locked
-                                options: [["auto", "Automatisch"], ["cpu", "Prozessor"]]
+                                options: [["auto", I18n.tr("Automatisch")], ["cpu", I18n.tr("Prozessor")]]
                                 value: cfg.encoder || "auto"
                                 onPicked: (v) => studio.set("encoder", v)
                             }
@@ -1345,23 +1345,23 @@ ApplicationWindow {
                             Layout.fillWidth: true
                             visible: settingsDialog.tab === "stream"
                             spacing: 10
-                            Label2 { text: "Stream-Ausgabe" }
+                            Label2 { text: I18n.tr("Stream-Ausgabe") }
                             Seg {
                                 Layout.fillWidth: true
                                 enabled: !st.live
-                                options: [["gleich", "Wie oben"], ["1080", "1080p"], ["936", "936p"], ["720", "720p"]]
+                                options: [["gleich", I18n.tr("Wie oben")], ["1080", "1080p"], ["936", "936p"], ["720", "720p"]]
                                 value: cfg.stream_res || "gleich"
                                 onPicked: (v) => studio.set("stream_res", v)
                             }
                             RowLayout {
                                 Layout.fillWidth: true
                                 visible: (st.canvasFps || 30) > 30
-                                Text { text: "Stream mit 30 Bildern/s (spart Bandbreite)"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12; Layout.fillWidth: true; wrapMode: Text.WordWrap }
-                                CSwitch { checked: cfg.stream_fps === "30"; enabled: !st.live; label: "Stream mit 30 Bildern/s"; onToggled: (v) => studio.set("stream_fps", v ? "30" : "gleich") }
+                                Text { text: I18n.tr("Stream mit 30 Bildern/s (spart Bandbreite)"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+                                CSwitch { checked: cfg.stream_fps === "30"; enabled: !st.live; label: I18n.tr("Stream mit 30 Bildern/s"); onToggled: (v) => studio.set("stream_fps", v ? "30" : "gleich") }
                             }
                             RowLayout {
                                 Layout.fillWidth: true
-                                Text { text: "Bitrate"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                                Text { text: I18n.tr("Bitrate"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
                                 CSlider {
                                     Layout.fillWidth: true
                                     from: 2500; to: 12000; stepSize: 500
@@ -1369,12 +1369,12 @@ ApplicationWindow {
                                     value: cfg.kbps || 6000
                                     onMoved: studio.set("kbps", value)
                                 }
-                                Text { text: ((cfg.kbps || 6000) / 1000).toFixed(1) + " Mbit/s"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                                Text { text: ((cfg.kbps || 6000) / 1000).toFixed(1) + I18n.tr(" Mbit/s"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12 }
                             }
                             Text {
                                 Layout.fillWidth: true
                                 wrapMode: Text.WordWrap
-                                text: "Alle Ziele bekommen dasselbe Bild – einmal kodiert. Twitch und Kick empfehlen bis 6 Mbit/s."
+                                text: I18n.tr("Alle Ziele bekommen dasselbe Bild – einmal kodiert. Twitch und Kick empfehlen bis 6 Mbit/s.")
                                 color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11
                             }
                         }
@@ -1382,11 +1382,11 @@ ApplicationWindow {
                             Layout.fillWidth: true
                             visible: settingsDialog.tab === "ziele"
                             spacing: 10
-                            TargetRow { key: "twitch"; label: "Twitch"; note: acc.twitch && acc.twitch.connected ? (acc.twitch.target ? acc.twitch.name : "kein Stream-Schlüssel") : (cfg.twitch_key ? "Stream-Schlüssel eingetragen" : "anmelden oder Schlüssel eintragen") }
+                            TargetRow { key: "twitch"; label: I18n.tr("Twitch"); note: acc.twitch && acc.twitch.connected ? (acc.twitch.target ? acc.twitch.name : I18n.tr("kein Stream-Schlüssel")) : (cfg.twitch_key ? I18n.tr("Stream-Schlüssel eingetragen") : I18n.tr("anmelden oder Schlüssel eintragen")) }
                             Field {
                                 Layout.fillWidth: true
                                 visible: cfg.targets && cfg.targets.twitch && !(acc.twitch && acc.twitch.connected)
-                                placeholderText: "Stream-Schlüssel (Twitch › Creator-Dashboard › Stream)"
+                                placeholderText: I18n.tr("Stream-Schlüssel (Twitch › Creator-Dashboard › Stream)")
                                 echoMode: TextInput.Password
                                 text: cfg.twitch_key || ""
                                 onEditingFinished: studio.set("twitch_key", text.trim())
@@ -1394,31 +1394,31 @@ ApplicationWindow {
                             Field {
                                 Layout.fillWidth: true
                                 visible: !(acc.twitch && acc.twitch.connected)
-                                placeholderText: "Twitch-Kanalname (für Umfragen im Chat)"
+                                placeholderText: I18n.tr("Twitch-Kanalname (für Umfragen im Chat)")
                                 text: cfg.twitch_channel || ""
                                 onEditingFinished: studio.set("twitch_channel", text.trim())
                             }
-                            TargetRow { key: "youtube"; label: "YouTube"; note: acc.youtube && acc.youtube.connected ? (acc.youtube.target ? acc.youtube.name : "keine Übertragung") : (cfg.youtube_key ? "Stream-Schlüssel eingetragen" : "anmelden oder Schlüssel eintragen") }
+                            TargetRow { key: "youtube"; label: I18n.tr("YouTube"); note: acc.youtube && acc.youtube.connected ? (acc.youtube.target ? acc.youtube.name : I18n.tr("keine Übertragung")) : (cfg.youtube_key ? I18n.tr("Stream-Schlüssel eingetragen") : I18n.tr("anmelden oder Schlüssel eintragen")) }
                             Field {
                                 Layout.fillWidth: true
                                 visible: cfg.targets && cfg.targets.youtube && !(acc.youtube && acc.youtube.connected)
-                                placeholderText: "Stream-Schlüssel (YouTube Studio › Livestream)"
+                                placeholderText: I18n.tr("Stream-Schlüssel (YouTube Studio › Livestream)")
                                 echoMode: TextInput.Password
                                 text: cfg.youtube_key || ""
                                 onEditingFinished: studio.set("youtube_key", text.trim())
                             }
-                            TargetRow { key: "kick"; label: "Kick"; note: cfg.kick_url ? "Stream-Schlüssel eingetragen" : "Server und Schlüssel eintragen" }
+                            TargetRow { key: "kick"; label: I18n.tr("Kick"); note: cfg.kick_url ? I18n.tr("Stream-Schlüssel eingetragen") : I18n.tr("Server und Schlüssel eintragen") }
                             Field {
                                 Layout.fillWidth: true
                                 visible: cfg.targets && cfg.targets.kick
-                                placeholderText: "Stream-URL (Kick › Einstellungen › Stream-Schlüssel)"
+                                placeholderText: I18n.tr("Stream-URL (Kick › Einstellungen › Stream-Schlüssel)")
                                 text: cfg.kick_url || ""
                                 onEditingFinished: studio.set("kick_url", text)
                             }
                             Field {
                                 Layout.fillWidth: true
                                 visible: cfg.targets && cfg.targets.kick
-                                placeholderText: "Stream-Schlüssel"
+                                placeholderText: I18n.tr("Stream-Schlüssel")
                                 echoMode: TextInput.Password
                                 text: cfg.kick_key || ""
                                 onEditingFinished: studio.set("kick_key", text)
@@ -1426,27 +1426,27 @@ ApplicationWindow {
                             Field {
                                 Layout.fillWidth: true
                                 visible: cfg.targets && cfg.targets.kick
-                                placeholderText: "Kanalname (für den Chat links)"
+                                placeholderText: I18n.tr("Kanalname (für den Chat links)")
                                 text: cfg.kick_channel || ""
                                 onEditingFinished: studio.set("kick_channel", text)
                             }
-                            TargetRow { key: "tiktok"; label: "TikTok"; note: cfg.tiktok_url ? "Stream-Schlüssel eingetragen" : "Server und Schlüssel eintragen" }
+                            TargetRow { key: "tiktok"; label: I18n.tr("TikTok"); note: cfg.tiktok_url ? I18n.tr("Stream-Schlüssel eingetragen") : I18n.tr("Server und Schlüssel eintragen") }
                             Field {
                                 Layout.fillWidth: true
                                 visible: cfg.targets && cfg.targets.tiktok
-                                placeholderText: "Server-URL (TikTok LIVE Producer)"
+                                placeholderText: I18n.tr("Server-URL (TikTok LIVE Producer)")
                                 text: cfg.tiktok_url || ""
                                 onEditingFinished: studio.set("tiktok_url", text)
                             }
                             Field {
                                 Layout.fillWidth: true
                                 visible: cfg.targets && cfg.targets.tiktok
-                                placeholderText: "Stream-Schlüssel"
+                                placeholderText: I18n.tr("Stream-Schlüssel")
                                 echoMode: TextInput.Password
                                 text: cfg.tiktok_key || ""
                                 onEditingFinished: studio.set("tiktok_key", text)
                             }
-                            TargetRow { key: "custom"; label: "Eigener Server"; note: "RTMP" }
+                            TargetRow { key: "custom"; label: I18n.tr("Eigener Server"); note: "RTMP" }
                             Field {
                                 Layout.fillWidth: true
                                 visible: cfg.targets && cfg.targets.custom
@@ -1457,7 +1457,7 @@ ApplicationWindow {
                             Field {
                                 Layout.fillWidth: true
                                 visible: cfg.targets && cfg.targets.custom
-                                placeholderText: "Stream-Schlüssel"
+                                placeholderText: I18n.tr("Stream-Schlüssel")
                                 echoMode: TextInput.Password
                                 text: cfg.custom_key || ""
                                 onEditingFinished: studio.set("custom_key", text)
@@ -1474,11 +1474,11 @@ ApplicationWindow {
                                 value: cfg.format || "mp4"
                                 onPicked: (v) => studio.set("format", v)
                             }
-                            Label2 { text: "Was aufgenommen wird" }
+                            Label2 { text: I18n.tr("Was aufgenommen wird") }
                             Seg {
                                 Layout.fillWidth: true
                                 enabled: !st.recording && !st.live
-                                options: [["alles", "Alles wie im Bild"], ["kamera", "Spiel + Kamera"], ["spiel", "Nur das Spiel"]]
+                                options: [["alles", I18n.tr("Alles wie im Bild")], ["kamera", I18n.tr("Spiel + Kamera")], ["spiel", I18n.tr("Nur das Spiel")]]
                                 value: cfg.rec_inhalt || "alles"
                                 onPicked: (v) => studio.set("rec_inhalt", v)
                             }
@@ -1486,25 +1486,25 @@ ApplicationWindow {
                                 Layout.fillWidth: true
                                 wrapMode: Text.WordWrap
                                 text: cfg.rec_inhalt === "spiel"
-                                      ? "Die Aufnahme zeigt nur Bildschirm und Capture-Karte – Kamera, Bilder, Browserquellen, Alerts und Umfragen bleiben draußen. Der Stream sieht weiter alles."
+                                      ? I18n.tr("Die Aufnahme zeigt nur Bildschirm und Capture-Karte – Kamera, Bilder, Browserquellen, Alerts und Umfragen bleiben draußen. Der Stream sieht weiter alles.")
                                       : cfg.rec_inhalt === "kamera"
-                                      ? "Die Aufnahme zeigt Spiel und Kamera – Bilder, Browserquellen, Alerts und Umfragen bleiben draußen. Der Stream sieht weiter alles."
-                                      : "Die Aufnahme sieht genau so aus wie die Vorschau."
+                                      ? I18n.tr("Die Aufnahme zeigt Spiel und Kamera – Bilder, Browserquellen, Alerts und Umfragen bleiben draußen. Der Stream sieht weiter alles.")
+                                      : I18n.tr("Die Aufnahme sieht genau so aus wie die Vorschau.")
                                 color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11
                             }
-                            Label2 { text: "Qualität · " + (st.recMbit || 12) + " Mbit/s" }
+                            Label2 { text: I18n.tr("Qualität · ") + (st.recMbit || 12) + I18n.tr(" Mbit/s") }
                             Seg {
                                 Layout.fillWidth: true
                                 enabled: !st.recording
-                                options: [["normal", "Normal"], ["hoch", "Hoch"], ["sehr-hoch", "Sehr hoch"]]
+                                options: [["normal", I18n.tr("Normal")], ["hoch", I18n.tr("Hoch")], ["sehr-hoch", I18n.tr("Sehr hoch")]]
                                 value: cfg.rec_quality || "normal"
                                 onPicked: (v) => studio.set("rec_quality", v)
                             }
-                            Label2 { text: "Danach auf 4K hochskalieren" }
+                            Label2 { text: I18n.tr("Danach auf 4K hochskalieren") }
                             Seg {
                                 Layout.fillWidth: true
                                 enabled: (st.canvasHeight || 1080) < 2160
-                                options: [["aus", "Aus"], ["schnell", "Schnell"], ["ki", "KI"]]
+                                options: [["aus", "Aus"], ["schnell", I18n.tr("Schnell")], ["ki", "KI"]]
                                 value: cfg.upscale || "aus"
                                 onPicked: (v) => studio.set("upscale", v)
                             }
@@ -1513,15 +1513,15 @@ ApplicationWindow {
                                 wrapMode: Text.WordWrap
                                 visible: cfg.upscale && cfg.upscale !== "aus"
                                 text: cfg.upscale === "ki"
-                                      ? (st.kiOk ? "KI macht das Bild deutlich schärfer (z. B. Capture-Karte in 1080p → 4K), dauert aber länger als die Aufnahme selbst."
-                                                 : "KI geht hier nicht (" + (st.kiWhy || "nur mit NVIDIA-Grafikkarte") + ") – Studio nimmt „Schnell“.")
-                                      : "Klassisch hochgerechnet – geht schnell, schärft aber nichts nach."
+                                      ? (st.kiOk ? I18n.tr("KI macht das Bild deutlich schärfer (z. B. Capture-Karte in 1080p → 4K), dauert aber länger als die Aufnahme selbst.")
+                                                 : I18n.tr("KI geht hier nicht (") + (st.kiWhy || I18n.tr("nur mit NVIDIA-Grafikkarte")) + I18n.tr(") – Studio nimmt „Schnell“."))
+                                      : I18n.tr("Klassisch hochgerechnet – geht schnell, schärft aber nichts nach.")
                                 color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11
                             }
                             Text {
                                 Layout.fillWidth: true
                                 wrapMode: Text.WordWrap
-                                text: "Gespeichert unter Videos › Studio"
+                                text: I18n.tr("Gespeichert unter Videos › Studio")
                                 color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11
                             }
                         }
@@ -1564,8 +1564,8 @@ ApplicationWindow {
                     spacing: 10
                     RowLayout {
                         Layout.fillWidth: true
-                        Text { text: "Umfrage"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 18; font.bold: true; Layout.fillWidth: true }
-                        IconBtn { icon: "close"; tip: "Schließen"; onClicked: pollDialog.open = false }
+                        Text { text: I18n.tr("Umfrage"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 18; font.bold: true; Layout.fillWidth: true }
+                        IconBtn { icon: "close"; tip: I18n.tr("Schließen"); onClicked: pollDialog.open = false }
                     }
 
                     // --- läuft gerade / Ergebnis ---
@@ -1589,14 +1589,14 @@ ApplicationWindow {
                             }
                         }
                         Text {
-                            text: pollDialog.running ? "Noch " + Math.floor(pollDialog.p.remaining / 60) + ":" + String(pollDialog.p.remaining % 60).padStart(2, "0") + " · " + pollDialog.p.total + " Stimmen · Kanal: " + (st.pollChannel || "–")
-                                                     : "Ergebnis · " + pollDialog.p.total + " Stimmen"
+                            text: pollDialog.running ? I18n.tr("Noch ") + Math.floor(pollDialog.p.remaining / 60) + ":" + String(pollDialog.p.remaining % 60).padStart(2, "0") + " · " + pollDialog.p.total + I18n.tr(" Stimmen · Kanal: ") + (st.pollChannel || "–")
+                                                     : I18n.tr("Ergebnis · ") + pollDialog.p.total + I18n.tr(" Stimmen")
                             color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12
                         }
                         RowLayout {
                             spacing: 8
-                            CButton { visible: pollDialog.running; text: "Jetzt beenden"; onClicked: studio.endPoll() }
-                            CButton { text: "Ausblenden"; onClicked: studio.hidePoll() }
+                            CButton { visible: pollDialog.running; text: I18n.tr("Jetzt beenden"); onClicked: studio.endPoll() }
+                            CButton { text: I18n.tr("Ausblenden"); onClicked: studio.hidePoll() }
                         }
                         Divider { Layout.fillWidth: true; Layout.topMargin: 4 }
                     }
@@ -1606,7 +1606,7 @@ ApplicationWindow {
                         Layout.fillWidth: true
                         visible: !pollDialog.running
                         spacing: 8
-                        Field { id: pollQuestion; Layout.fillWidth: true; placeholderText: "Frage, z. B. Welches Spiel als Nächstes?" }
+                        Field { id: pollQuestion; Layout.fillWidth: true; placeholderText: I18n.tr("Frage, z. B. Welches Spiel als Nächstes?") }
                         Repeater {
                             model: pollDialog.answers.length
                             delegate: RowLayout {
@@ -1616,12 +1616,12 @@ ApplicationWindow {
                                 Text { text: String(index + 1); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13; Layout.preferredWidth: 14 }
                                 Field {
                                     Layout.fillWidth: true
-                                    placeholderText: "Antwort " + (index + 1)
+                                    placeholderText: I18n.tr("Antwort ") + (index + 1)
                                     text: pollDialog.answers[index]
                                     onTextEdited: { const a = pollDialog.answers.slice(); a[index] = text; pollDialog.answers = a }
                                 }
                                 IconBtn {
-                                    width: 30; height: 30; icon: "close"; tip: "Antwort entfernen"
+                                    width: 30; height: 30; icon: "close"; tip: I18n.tr("Antwort entfernen")
                                     visible: pollDialog.answers.length > 2
                                     onClicked: { const a = pollDialog.answers.slice(); a.splice(index, 1); pollDialog.answers = a }
                                 }
@@ -1629,17 +1629,17 @@ ApplicationWindow {
                         }
                         CButton {
                             visible: pollDialog.answers.length < 5
-                            text: "+ Antwort"
+                            text: I18n.tr("+ Antwort")
                             onClicked: pollDialog.answers = pollDialog.answers.concat([""])
                         }
-                        Label2 { text: "Dauer" }
+                        Label2 { text: I18n.tr("Dauer") }
                         Seg {
                             Layout.fillWidth: true
                             options: [["30", "30 s"], ["60", "1 min"], ["120", "2 min"], ["300", "5 min"], ["600", "10 min"]]
                             value: String(pollDialog.duration)
                             onPicked: (v) => pollDialog.duration = parseInt(v)
                         }
-                        Label2 { text: "Ergebnis danach zeigen" }
+                        Label2 { text: I18n.tr("Ergebnis danach zeigen") }
                         Seg {
                             Layout.fillWidth: true
                             options: [["10", "10 s"], ["20", "20 s"], ["30", "30 s"], ["60", "1 min"]]
@@ -1651,23 +1651,23 @@ ApplicationWindow {
                             visible: !!st.twitchConnected
                             Column {
                                 Layout.fillWidth: true
-                                Text { text: "Auch als Twitch-Umfrage"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13 }
-                                Text { text: "Nur für Affiliates und Partner – sonst wird im Chat abgestimmt"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
+                                Text { text: I18n.tr("Auch als Twitch-Umfrage"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13 }
+                                Text { text: I18n.tr("Nur für Affiliates und Partner – sonst wird im Chat abgestimmt"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
                             }
-                            CSwitch { id: pollNative; checked: !!cfg.poll_native; label: "Auch als Twitch-Umfrage" }
+                            CSwitch { id: pollNative; checked: !!cfg.poll_native; label: I18n.tr("Auch als Twitch-Umfrage") }
                         }
                         Text {
                             Layout.fillWidth: true
                             wrapMode: Text.WordWrap
-                            text: st.pollChannel ? "Abgestimmt wird im Twitch-Chat von „" + st.pollChannel + "“ mit 1, 2, 3 … – jede Person zählt einmal."
-                                                 : "Trage unter „Ziele › Twitch“ deinen Kanalnamen ein oder melde dich an – dann zählt Studio die Stimmen im Chat."
+                            text: st.pollChannel ? I18n.tr("Abgestimmt wird im Twitch-Chat von „%1“ mit 1, 2, 3 … – jede Person zählt einmal.").arg(st.pollChannel)
+                                                 : I18n.tr("Trage unter „Ziele › Twitch“ deinen Kanalnamen ein oder melde dich an – dann zählt Studio die Stimmen im Chat.")
                             color: st.pollChannel ? Theme.textMuted : Theme.flame
                             font.family: Theme.fontFamily; font.pixelSize: 11
                         }
                         CButton {
                             Layout.fillWidth: true
                             primary: true
-                            text: "Umfrage starten"
+                            text: I18n.tr("Umfrage starten")
                             onClicked: {
                                 studio.startPoll(pollQuestion.text, pollDialog.answers, pollDialog.duration, pollDialog.show, pollNative.checked)
                             }
@@ -1678,8 +1678,8 @@ ApplicationWindow {
                     Divider { Layout.fillWidth: true; Layout.topMargin: 4 }
                     RowLayout {
                         Layout.fillWidth: true
-                        Text { text: "Aussehen (CSS)"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true; Layout.fillWidth: true }
-                        CButton { text: pollDialog.css ? "Zuklappen" : "Bearbeiten"; onClicked: pollDialog.css = !pollDialog.css }
+                        Text { text: I18n.tr("Aussehen (CSS)"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true; Layout.fillWidth: true }
+                        CButton { text: pollDialog.css ? I18n.tr("Zuklappen") : I18n.tr("Bearbeiten"); onClicked: pollDialog.css = !pollDialog.css }
                     }
                     Rectangle {
                         Layout.fillWidth: true
@@ -1708,8 +1708,8 @@ ApplicationWindow {
                     RowLayout {
                         visible: pollDialog.css
                         spacing: 8
-                        CButton { text: "Standard wiederherstellen"; onClicked: { studio.resetPollCss(); cssEdit.text = cfg.poll_css } }
-                        Text { text: "Änderungen sieht man sofort in der Vorschau."; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
+                        CButton { text: I18n.tr("Standard wiederherstellen"); onClicked: { studio.resetPollCss(); cssEdit.text = cfg.poll_css } }
+                        Text { text: I18n.tr("Änderungen sieht man sofort in der Vorschau."); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
                     }
                 }
             }
@@ -1733,12 +1733,12 @@ ApplicationWindow {
                 anchors.centerIn: parent
                 width: parent.width - 48
                 spacing: 14
-                Text { text: "Studio beenden?"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 18; font.bold: true }
-                Text { width: parent.width; wrapMode: Text.WordWrap; text: "Stream und Aufnahme werden beendet, die Aufnahme wird sauber gespeichert."; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13 }
+                Text { text: I18n.tr("Studio beenden?"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 18; font.bold: true }
+                Text { width: parent.width; wrapMode: Text.WordWrap; text: I18n.tr("Stream und Aufnahme werden beendet, die Aufnahme wird sauber gespeichert."); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13 }
                 Row {
                     spacing: 8
-                    CButton { danger: true; text: "Beenden"; onClicked: { studio.shutdown(); Qt.quit() } }
-                    CButton { text: "Weiter"; onClicked: quitDialog.open = false }
+                    CButton { danger: true; text: I18n.tr("Beenden"); onClicked: { studio.shutdown(); Qt.quit() } }
+                    CButton { text: I18n.tr("Weiter"); onClicked: quitDialog.open = false }
                 }
             }
         }
@@ -1906,7 +1906,7 @@ ApplicationWindow {
             spacing: 7
             Rectangle { width: 8; height: 8; radius: 4; anchors.verticalCenter: parent.verticalCenter; color: chip.a.connected ? chip.dotColor : Theme.tint(0.25) }
             Text {
-                text: chip.a.busy ? chip.a.busy : (chip.a.connected ? (chip.a.name || chip.label) : chip.label + " anmelden")
+                text: chip.a.busy ? chip.a.busy : (chip.a.connected ? (chip.a.name || chip.label) : chip.label + I18n.tr(" anmelden"))
                 color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13
             }
         }
@@ -1919,8 +1919,8 @@ ApplicationWindow {
         }
         CMenu {
             id: menu
-            CMenuItem { text: "Neu laden"; onTriggered: studio.reloadChannel(chip.service) }
-            CMenuItem { text: "Abmelden"; onTriggered: studio.logout(chip.service) }
+            CMenuItem { text: I18n.tr("Neu laden"); onTriggered: studio.reloadChannel(chip.service) }
+            CMenuItem { text: I18n.tr("Abmelden"); onTriggered: studio.logout(chip.service) }
         }
     }
 
@@ -1947,7 +1947,7 @@ ApplicationWindow {
                 IconBtn {
                     width: 30; height: 30
                     icon: strip.a.muted ? "volume-off" : "volume"
-                    tip: strip.a.muted ? "Ton an" : "Stumm"
+                    tip: strip.a.muted ? I18n.tr("Ton an") : I18n.tr("Stumm")
                     onClicked: studio.set("audio." + strip.slot + ".muted", !strip.a.muted)
                 }
                 CSwitch { checked: !!strip.a.on; enabled: !win.locked; label: strip.label; onToggled: (v) => studio.set("audio." + strip.slot + ".on", v) }
@@ -1977,31 +1977,31 @@ ApplicationWindow {
                 Layout.fillWidth: true
                 enabled: !win.locked
                 items: strip.slot === "desktop" ? (st.outputDevices || [])
-                       : (strip.slot === "mic" ? [{ id: "", name: "Standard-Mikrofon" }] : []).concat(st.audioDevices || [])
+                       : (strip.slot === "mic" ? [{ id: "", name: I18n.tr("Standard-Mikrofon") }] : []).concat(st.audioDevices || [])
                 current: strip.a.device || ""
-                empty: "Kein Gerät"
+                empty: I18n.tr("Kein Gerät")
                 onChosen: (id) => studio.set("audio." + strip.slot + ".device", id)
             }
             // Capture-Karte über Kopfhörer mithören (nicht fürs Mikrofon – da hörst du dich doppelt)
             RowLayout {
                 Layout.fillWidth: true
                 visible: strip.slot === "extra"
-                Text { text: "Mithören"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12; Layout.fillWidth: true }
-                CSwitch { checked: !!strip.a.listen; enabled: !!strip.a.on; label: "Mithören"; onToggled: (v) => studio.set("audio.extra.listen", v) }
+                Text { text: I18n.tr("Mithören"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12; Layout.fillWidth: true }
+                CSwitch { checked: !!strip.a.listen; enabled: !!strip.a.on; label: I18n.tr("Mithören"); onToggled: (v) => studio.set("audio.extra.listen", v) }
             }
             Pick {
                 Layout.fillWidth: true
                 visible: strip.slot === "extra" && !!strip.a.listen
                 items: st.sinkDevices || []
                 current: cfg.monitor_device || ""
-                empty: "Standard-Ausgabe"
+                empty: I18n.tr("Standard-Ausgabe")
                 onChosen: (id) => { if (id !== (cfg.monitor_device || "")) studio.set("monitor_device", id) }
             }
             Text {
                 Layout.fillWidth: true
                 visible: strip.slot === "extra" && !!st.monitorEcho
                 wrapMode: Text.WordWrap
-                text: "Achtung: Desktop-Ton nimmt dein Mithören mit auf – die Capture-Karte wäre doppelt im Stream. Wähle beim Desktop-Ton ein anderes Gerät oder hier eigene Kopfhörer."
+                text: I18n.tr("Achtung: Desktop-Ton nimmt dein Mithören mit auf – die Capture-Karte wäre doppelt im Stream. Wähle beim Desktop-Ton ein anderes Gerät oder hier eigene Kopfhörer.")
                 color: Theme.flame; font.family: Theme.fontFamily; font.pixelSize: 11
             }
         }
@@ -2047,7 +2047,7 @@ ApplicationWindow {
             }
         }
         Accessible.role: Accessible.Separator
-        Accessible.name: rz.side === "left" ? "Breite der linken Spalte" : "Breite der rechten Spalte"
+        Accessible.name: rz.side === "left" ? I18n.tr("Breite der linken Spalte") : I18n.tr("Breite der rechten Spalte")
     }
 
     component SourceRow: Rectangle {
@@ -2084,14 +2084,14 @@ ApplicationWindow {
             Text {
                 Layout.fillWidth: true
                 leftPadding: 6
-                text: sr.item.label + (sr.item.ok ? "" : (sr.item.kind === "browser" ? " – Adresse fehlt" : " – kein Gerät"))
+                text: sr.item.label + (sr.item.ok ? "" : (sr.item.kind === "browser" ? I18n.tr(" – Adresse fehlt") : I18n.tr(" – kein Gerät")))
                 elide: Text.ElideRight
                 color: sr.item.hidden ? Theme.textMuted : Theme.text
                 font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: sr.sel
             }
-            IconBtn { width: 28; height: 28; icon: "up"; tip: "Nach vorne"; visible: sr.sel && sr.pos < win.items.length - 1; onClicked: studio.orderItem(sr.pos, 1) }
-            IconBtn { width: 28; height: 28; icon: "up"; turn: 180; tip: "Nach hinten"; visible: sr.sel && sr.pos > 0; onClicked: studio.orderItem(sr.pos, -1) }
-            CSwitch { checked: !sr.item.hidden; label: sr.item.hidden ? "Einblenden" : "Ausblenden"; onToggled: (v) => studio.setItem(sr.pos, "hidden", !v) }
+            IconBtn { width: 28; height: 28; icon: "up"; tip: I18n.tr("Nach vorne"); visible: sr.sel && sr.pos < win.items.length - 1; onClicked: studio.orderItem(sr.pos, 1) }
+            IconBtn { width: 28; height: 28; icon: "up"; turn: 180; tip: I18n.tr("Nach hinten"); visible: sr.sel && sr.pos > 0; onClicked: studio.orderItem(sr.pos, -1) }
+            CSwitch { checked: !sr.item.hidden; label: sr.item.hidden ? I18n.tr("Einblenden") : I18n.tr("Ausblenden"); onToggled: (v) => studio.setItem(sr.pos, "hidden", !v) }
         }
     }
 
