@@ -3,6 +3,7 @@
 // liegen über normalen Fenstern und reservieren Platz, sodass maximierte
 // Fenster die Taskleiste nicht verdecken.
 import QtQuick
+import Creative
 import QtQuick.Window
 import org.kde.layershell 1.0 as LayerShell
 
@@ -29,7 +30,7 @@ Window {
     color: "transparent"
     // Der Name über einem Taskleisten-Symbol darf keine Klicks abfangen
     flags: popupKey === "tasktip" ? (Qt.Window | Qt.WindowTransparentForInput | Qt.WindowDoesNotAcceptFocus) : Qt.Window
-    title: placement === "bar" ? "Taskleiste" : (placement === "top" ? "Obere Leiste" : (placement === "background" ? "Hintergrund" : "Menü"))
+    title: placement === "bar" ? I18n.tr("Taskleiste") : (placement === "top" ? I18n.tr("Obere Leiste") : (placement === "background" ? I18n.tr("Hintergrund") : I18n.tr("Menü")))
 
     readonly property bool isBar: placement === "bar" || placement === "top"
     readonly property bool isTop: placement === "top" || placement === "topleft" || placement === "topright"

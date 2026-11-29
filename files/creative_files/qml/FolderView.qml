@@ -99,10 +99,10 @@ Item {
         Row {
             x: 12
             anchors.verticalCenter: parent.verticalCenter
-            HeaderText { width: view.colUnit * 2.4; text: "Name" }
-            HeaderText { width: view.colUnit * 1.2; text: view.trash ? "Gelöscht" : "Geändert" }
-            HeaderText { width: view.colUnit * 1.0; text: view.trash ? "Ursprünglicher Ort" : "Typ" }
-            HeaderText { width: view.colUnit * 0.8; text: "Größe"; horizontalAlignment: Text.AlignRight }
+            HeaderText { width: view.colUnit * 2.4; text: I18n.tr("Name") }
+            HeaderText { width: view.colUnit * 1.2; text: view.trash ? I18n.tr("Gelöscht") : I18n.tr("Geändert") }
+            HeaderText { width: view.colUnit * 1.0; text: view.trash ? I18n.tr("Ursprünglicher Ort") : "Typ" }
+            HeaderText { width: view.colUnit * 0.8; text: I18n.tr("Größe"); horizontalAlignment: Text.AlignRight }
         }
         Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.tint(0.06) }
     }
@@ -284,7 +284,7 @@ Item {
         SvgIcon { anchors.horizontalCenter: parent.horizontalCenter; name: "trash"; size: 48; visible: view.trash; opacity: 0.5 }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: view.trash ? "Der Papierkorb ist leer" : (view.searchActive ? "Nichts gefunden" : "Dieser Ordner ist leer")
+            text: view.trash ? I18n.tr("Der Papierkorb ist leer") : (view.searchActive ? I18n.tr("Nichts gefunden") : I18n.tr("Dieser Ordner ist leer"))
             color: Theme.textMuted
             font.family: Theme.fontFamily
             font.pixelSize: 14

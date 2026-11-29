@@ -4,36 +4,36 @@ import ".."
 
 SettingsPage {
     PageHeader {
-        title: "Google Drive"
-        subtitle: "Dateien aus deinem Google-Konto als Laufwerk einbinden."
+        title: I18n.tr("Google Drive")
+        subtitle: I18n.tr("Dateien aus deinem Google-Konto als Laufwerk einbinden.")
     }
 
     Text {
         width: parent.width
         wrapMode: Text.WordWrap
         color: Theme.text
-        text: googleDrive.mounted ? "Eingebunden" : googleDrive.connected ? "Konto verbunden, Laufwerk ausgehängt" : "Kein Konto verbunden"
+        text: googleDrive.mounted ? I18n.tr("Eingebunden") : googleDrive.connected ? I18n.tr("Konto verbunden, Laufwerk ausgehängt") : I18n.tr("Kein Konto verbunden")
     }
 
     Row {
         spacing: 8
         CButton {
-            text: googleDrive.connected ? "Einbinden" : "Mit Google anmelden"
+            text: googleDrive.connected ? I18n.tr("Einbinden") : I18n.tr("Mit Google anmelden")
             enabled: !googleDrive.busy && !googleDrive.mounted
             onClicked: googleDrive.connectDrive()
         }
         CButton {
-            text: "Abbrechen"
+            text: I18n.tr("Abbrechen")
             visible: googleDrive.busy && !googleDrive.connected
             onClicked: googleDrive.cancel()
         }
         CButton {
-            text: "Aushängen"
+            text: I18n.tr("Aushängen")
             enabled: !googleDrive.busy && googleDrive.mounted
             onClicked: googleDrive.unmountDrive()
         }
         CButton {
-            text: "Drive im Browser"
+            text: I18n.tr("Drive im Browser")
             onClicked: Qt.openUrlExternally("https://drive.google.com/")
         }
     }
@@ -49,6 +49,6 @@ SettingsPage {
         width: parent.width
         wrapMode: Text.WordWrap
         color: Theme.textMuted
-        text: "Kopiere Dateien in das Laufwerk oder heraus. Speichere bearbeitete Dateien direkt dort. Uploads können nach dem Speichern noch im Hintergrund laufen. Google Docs, Tabellen und Präsentationen bearbeitest du im Browser."
+        text: I18n.tr("Kopiere Dateien in das Laufwerk oder heraus. Speichere bearbeitete Dateien direkt dort. Uploads können nach dem Speichern noch im Hintergrund laufen. Google Docs, Tabellen und Präsentationen bearbeitest du im Browser.")
     }
 }

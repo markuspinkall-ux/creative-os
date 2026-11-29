@@ -22,9 +22,9 @@ Rectangle {
             width: flick.width
             spacing: 1
 
-            SectionLabel { text: "SCHNELLZUGRIFF" }
+            SectionLabel { text: I18n.tr("SCHNELLZUGRIFF") }
             NavRow {
-                text: "Persönlicher Ordner"
+                text: I18n.tr("Persönlicher Ordner")
                 icon: "home"
                 dropTarget: fm.homePath
                 current: fm.page === "folder" && fm.currentPath === fm.homePath
@@ -41,9 +41,9 @@ Rectangle {
                 }
             }
 
-            SectionLabel { text: "GERÄTE"; topPadding: 14 }
+            SectionLabel { text: I18n.tr("GERÄTE"); topPadding: 14 }
             NavRow {
-                text: "Dieser PC"
+                text: I18n.tr("Dieser PC")
                 icon: "pc"
                 current: fm.page === "pc"
                 onClicked: fm.openPage("pc")
@@ -71,7 +71,7 @@ Rectangle {
         anchors.bottom: parent.bottom
         anchors.margins: 10
         width: parent.width - 20
-        text: "Papierkorb"
+        text: I18n.tr("Papierkorb")
         icon: "trash"
         dropTarget: "trash"
         current: fm.page === "trash"

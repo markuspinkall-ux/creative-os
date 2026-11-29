@@ -13,7 +13,7 @@ Window {
     minimumWidth: 820
     minimumHeight: 520
     visible: true
-    title: "Taskmanager"
+    title: I18n.tr("Taskmanager")
     color: Theme.surface
 
     property string page: startPage            // processes | performance | startup | details
@@ -52,7 +52,7 @@ Window {
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Taskmanager"
+                text: I18n.tr("Taskmanager")
                 color: Theme.text
                 font.family: Theme.fontFamily
                 font.pixelSize: 15
@@ -67,10 +67,10 @@ Window {
             spacing: 2
             Repeater {
                 model: [
-                    { key: "processes", label: "Prozesse", icon: "grid" },
-                    { key: "performance", label: "Leistung", icon: "taskmanager" },
-                    { key: "startup", label: "Autostart-Apps", icon: "rocket" },
-                    { key: "details", label: "Details", icon: "list" }
+                    { key: "processes", label: I18n.tr("Prozesse"), icon: "grid" },
+                    { key: "performance", label: I18n.tr("Leistung"), icon: "taskmanager" },
+                    { key: "startup", label: I18n.tr("Autostart-Apps"), icon: "rocket" },
+                    { key: "details", label: I18n.tr("Details"), icon: "list" }
                 ]
                 delegate: Rectangle {
                     id: navItem
@@ -118,7 +118,7 @@ Window {
             anchors.margins: 16
             spacing: 8
             Text {
-                text: "Aktualisierung"
+                text: I18n.tr("Aktualisierung")
                 color: Theme.textMuted
                 font.family: Theme.fontFamily
                 font.pixelSize: 11
@@ -126,7 +126,7 @@ Window {
             Row {
                 spacing: 4
                 Repeater {
-                    model: [{ ms: 750, t: "Schnell" }, { ms: 1500, t: "Normal" }, { ms: 4000, t: "Langsam" }, { ms: 0, t: "Pause" }]
+                    model: [{ ms: 750, t: I18n.tr("Schnell") }, { ms: 1500, t: I18n.tr("Normal") }, { ms: 4000, t: I18n.tr("Langsam") }, { ms: 0, t: I18n.tr("Pause") }]
                     delegate: Rectangle {
                         required property var modelData
                         readonly property bool on: modelData.ms === 0 ? tm.paused : (!tm.paused && tm.interval === modelData.ms)
@@ -163,7 +163,7 @@ Window {
             id: pageTitle
             x: 26
             anchors.verticalCenter: parent.verticalCenter
-            text: ({ processes: "Prozesse", performance: "Leistung", startup: "Autostart-Apps", details: "Details" })[win.page]
+            text: ({ processes: I18n.tr("Prozesse"), performance: I18n.tr("Leistung"), startup: I18n.tr("Autostart-Apps"), details: I18n.tr("Details") })[win.page]
             color: Theme.text
             font.family: Theme.fontFamily
             font.pixelSize: 22
@@ -180,7 +180,7 @@ Window {
             width: Math.min(340, head.width - pageTitle.width - actions.width - 90)
             height: 38
             leftPadding: 38
-            placeholderText: "Name oder PID suchen"
+            placeholderText: I18n.tr("Name oder PID suchen")
             placeholderTextColor: Theme.textMuted
             color: Theme.text
             font.family: Theme.fontFamily
@@ -189,7 +189,7 @@ Window {
             background: Rectangle { radius: 19; color: Theme.ground; border.color: search.activeFocus ? Theme.accent : Theme.hairline }
             SvgIcon { x: 14; anchors.verticalCenter: parent.verticalCenter; name: "search"; size: 15 }
             onTextChanged: tm.setFilter(text)
-            Accessible.name: "Prozess suchen"
+            Accessible.name: I18n.tr("Prozess suchen")
         }
 
         Row {
@@ -199,12 +199,12 @@ Window {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 8
             CButton {
-                text: "Neuen Task ausführen"
+                text: I18n.tr("Neuen Task ausführen")
                 onClicked: runDialog.open()
             }
             CButton {
                 visible: win.page === "processes" || win.page === "details"
-                text: "Task beenden"
+                text: I18n.tr("Task beenden")
                 primary: true
                 enabled: win.selected !== null
                 onClicked: win.askEnd(win.selected, false)
@@ -270,7 +270,7 @@ Window {
         contentItem: Column {
             spacing: 14
             Text {
-                text: confirm.target ? "„" + confirm.target.name + "“ beenden?" : ""
+                text: confirm.target ? I18n.tr("„%1“ beenden?").arg(confirm.target.name) : ""
                 width: parent.width
                 elide: Text.ElideRight
                 color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 17; font.bold: true
@@ -278,15 +278,15 @@ Window {
             Text {
                 width: parent.width
                 wrapMode: Text.WordWrap
-                text: "Das ist ein Systemprozess. Wenn du ihn beendest, kann Gibeon OS instabil werden oder Dinge funktionieren nicht mehr bis zum Neustart. Ungespeicherte Daten können verloren gehen."
+                text: I18n.tr("Das ist ein Systemprozess. Wenn du ihn beendest, kann Gibeon OS instabil werden oder Dinge funktionieren nicht mehr bis zum Neustart. Ungespeicherte Daten können verloren gehen.")
                 color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13
             }
             Row {
                 anchors.right: parent.right
                 spacing: 8
-                CButton { text: "Abbrechen"; onClicked: confirm.close() }
+                CButton { text: I18n.tr("Abbrechen"); onClicked: confirm.close() }
                 CButton {
-                    text: "Trotzdem beenden"
+                    text: I18n.tr("Trotzdem beenden")
                     primary: true
                     onClicked: {
                         confirm.close()
@@ -312,11 +312,11 @@ Window {
         onOpened: { runField.text = ""; runField.forceActiveFocus() }
         contentItem: Column {
             spacing: 14
-            Text { text: "Neuen Task ausführen"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 17; font.bold: true }
+            Text { text: I18n.tr("Neuen Task ausführen"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 17; font.bold: true }
             Text {
                 width: parent.width
                 wrapMode: Text.WordWrap
-                text: "Gib den Namen eines Programms, Ordners oder einer Internetadresse ein."
+                text: I18n.tr("Gib den Namen eines Programms, Ordners oder einer Internetadresse ein.")
                 color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13
             }
             TextField {
@@ -336,8 +336,8 @@ Window {
             Row {
                 anchors.right: parent.right
                 spacing: 8
-                CButton { text: "Abbrechen"; onClicked: runDialog.close() }
-                CButton { text: "Ausführen"; primary: true; enabled: runField.text.trim().length > 0; onClicked: if (tm.runTask(runField.text)) runDialog.close() }
+                CButton { text: I18n.tr("Abbrechen"); onClicked: runDialog.close() }
+                CButton { text: I18n.tr("Ausführen"); primary: true; enabled: runField.text.trim().length > 0; onClicked: if (tm.runTask(runField.text)) runDialog.close() }
             }
         }
     }

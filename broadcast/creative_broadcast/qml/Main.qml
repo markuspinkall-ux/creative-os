@@ -11,7 +11,7 @@ Window {
     minimumWidth: 820
     minimumHeight: 640
     visible: true
-    title: "Broadcast"
+    title: I18n.tr("Broadcast")
     color: Theme.surface
 
     onActiveChanged: bc.setPreview(active && bc.camera)
@@ -29,8 +29,8 @@ Window {
         }
         Column {
             anchors.verticalCenter: parent.verticalCenter
-            Text { text: "Broadcast"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 20; font.bold: true }
-            Text { text: "Rauschfreies Mikrofon und virtueller Hintergrund für Discord, Teams, OBS und Co."; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
+            Text { text: I18n.tr("Broadcast"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 20; font.bold: true }
+            Text { text: I18n.tr("Rauschfreies Mikrofon und virtueller Hintergrund für Discord, Teams, OBS und Co."); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
         }
     }
 
@@ -47,18 +47,18 @@ Window {
             width: (cards.width - 16) * 0.42
             height: cards.height
             icon: "mic"
-            title: "Mikrofon"
+            title: I18n.tr("Mikrofon")
             on: bc.voice
             onToggled: (v) => bc.setVoice(v)
 
             Text {
                 width: parent.width
                 wrapMode: Text.WordWrap
-                text: "Rauschentfernung filtert Tastatur, Lüfter, Hintergrundgeräusche und Hall – deine Stimme bleibt natürlich."
+                text: I18n.tr("Rauschentfernung filtert Tastatur, Lüfter, Hintergrundgeräusche und Hall – deine Stimme bleibt natürlich.")
                 color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12
             }
             Item { width: 1; height: 6 }
-            Text { text: "Stärke"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true }
+            Text { text: I18n.tr("Stärke"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true }
             Row {
                 width: parent.width
                 spacing: 10
@@ -70,7 +70,7 @@ Window {
                     value: bc.strength
                     enabled: bc.voice
                     onMoved: bc.setStrength(Math.round(value))
-                    Accessible.name: "Stärke der Rauschentfernung"
+                    Accessible.name: I18n.tr("Stärke der Rauschentfernung")
                 }
                 Text { anchors.verticalCenter: parent.verticalCenter; text: Math.round(strength.value) + " %"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12 }
             }
@@ -80,24 +80,24 @@ Window {
                 spacing: 6
                 ComboBox {
                     width: parent.width - refreshMics.width - parent.spacing
-                    model: [{ id: "", label: "Echtes Mikrofon wählen" }].concat(bc.microphones)
+                    model: [{ id: "", label: I18n.tr("Echtes Mikrofon wählen") }].concat(bc.microphones)
                     textRole: "label"
                     valueRole: "id"
                     currentIndex: Math.max(0, indexOfValue(bc.voiceInput))
-                    Accessible.name: "Echtes Mikrofon"
+                    Accessible.name: I18n.tr("Echtes Mikrofon")
                     onActivated: bc.setVoiceInput(currentValue)
                 }
-                CButton { id: refreshMics; text: "Aktualisieren"; onClicked: bc.refreshMicrophones() }
+                CButton { id: refreshMics; text: I18n.tr("Aktualisieren"); onClicked: bc.refreshMicrophones() }
             }
-            InfoRow { label: "Neue Eingabe"; value: "Gibeon Mikrofon (rauschfrei)" }
-            InfoRow { label: "Technik"; value: bc.deepFilter ? "DeepFilterNet (KI)" : "WebRTC (Ersatz)" }
-            InfoRow { label: "Zustand"; value: bc.voice ? bc.voiceStatus : "Aus" }
+            InfoRow { label: I18n.tr("Neue Eingabe"); value: I18n.tr("Gibeon Mikrofon (rauschfrei)") }
+            InfoRow { label: I18n.tr("Technik"); value: bc.deepFilter ? I18n.tr("DeepFilterNet (KI)") : "WebRTC (Ersatz)" }
+            InfoRow { label: I18n.tr("Zustand"); value: bc.voice ? bc.voiceStatus : "Aus" }
             Item { width: 1; height: 8 }
             Text {
                 width: parent.width
                 wrapMode: Text.WordWrap
                 visible: bc.voice
-                text: "In Discord, Teams oder Zoom „Gibeon Mikrofon (rauschfrei)“ als Mikrofon wählen."
+                text: I18n.tr("In Discord, Teams oder Zoom „Gibeon Mikrofon (rauschfrei)“ als Mikrofon wählen.")
                 color: Theme.accent; font.family: Theme.fontFamily; font.pixelSize: 12
             }
         }
@@ -107,7 +107,7 @@ Window {
             width: (cards.width - 16) * 0.58
             height: cards.height
             icon: "screen-tool"
-            title: "Kamera"
+            title: I18n.tr("Kamera")
             on: bc.camera
             onToggled: (v) => bc.setCamera(v)
 
@@ -134,7 +134,7 @@ Window {
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
                     text: bc.camera ? (bc.cameraStatus.indexOf("fehlt") === 0 || bc.cameraStatus.indexOf("keine") === 0 ? bc.cameraStatus : "Vorschau wird geladen …")
-                                    : "Kamera-Effekt einschalten, um die Vorschau zu sehen."
+                                    : I18n.tr("Kamera-Effekt einschalten, um die Vorschau zu sehen.")
                     color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13
                 }
                 Rectangle {
@@ -146,18 +146,18 @@ Window {
                     height: 24
                     radius: 8
                     color: Qt.rgba(0, 0, 0, 0.55)
-                    Text { id: fpsText; anchors.centerIn: parent; text: bc.fps + " Bilder/s · " + bc.engine; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 11 }
+                    Text { id: fpsText; anchors.centerIn: parent; text: bc.fps + I18n.tr(" Bilder/s · ") + bc.engine; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 11 }
                 }
             }
 
-            Text { text: "Hintergrund"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true }
+            Text { text: I18n.tr("Hintergrund"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true }
             Row {
                 spacing: 6
                 Repeater {
                     model: [
-                        { k: "blur", t: "Unscharf" },
-                        { k: "replace", t: "Eigenes Bild" },
-                        { k: "green", t: "Greenscreen" },
+                        { k: "blur", t: I18n.tr("Unscharf") },
+                        { k: "replace", t: I18n.tr("Eigenes Bild") },
+                        { k: "green", t: I18n.tr("Greenscreen") },
                         { k: "none", t: "Aus" }
                     ]
                     delegate: Rectangle {
@@ -176,7 +176,7 @@ Window {
                             onClicked: modelData.k === "replace" && !bc.background ? imageDialog.open() : bc.setEffect(modelData.k)
                         }
                         Accessible.role: Accessible.Button
-                        Accessible.name: "Hintergrund: " + modelData.t
+                        Accessible.name: I18n.tr("Hintergrund: ") + modelData.t
                     }
                 }
             }
@@ -189,18 +189,18 @@ Window {
                     clip: true
                     Image { anchors.fill: parent; source: bc.backgroundUrl; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize.width: 128 }
                 }
-                CButton { anchors.verticalCenter: parent.verticalCenter; text: "Bild wählen …"; onClicked: imageDialog.open() }
+                CButton { anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Bild wählen …"); onClicked: imageDialog.open() }
             }
 
             Row {
                 spacing: 18
                 Column {
                     spacing: 4
-                    Text { text: "Kamera"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
+                    Text { text: I18n.tr("Kamera"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
                     ComboBox {
                         id: camBox
                         width: 240
-                        model: [{ device: "", name: "Automatisch" }].concat(bc.cameras)
+                        model: [{ device: "", name: I18n.tr("Automatisch") }].concat(bc.cameras)
                         textRole: "name"
                         currentIndex: Math.max(0, model.findIndex(c => c.device === bc.cameraDevice))
                         onActivated: (i) => bc.setCameraDevice(model[i].device)
@@ -210,11 +210,11 @@ Window {
                 }
                 Column {
                     spacing: 4
-                    Text { text: "Qualität"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
+                    Text { text: I18n.tr("Qualität"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
                     Row {
                         spacing: 6
                         Repeater {
-                            model: [{ k: "sparsam", t: "Sparsam" }, { k: "hoch", t: "Beste Qualität" }]
+                            model: [{ k: "sparsam", t: I18n.tr("Sparsam") }, { k: "hoch", t: I18n.tr("Beste Qualität") }]
                             delegate: Rectangle {
                                 required property var modelData
                                 readonly property bool cur: bc.quality === modelData.k
@@ -234,11 +234,11 @@ Window {
                 spacing: 12
                 Column {
                     spacing: 4
-                    Text { text: "Auflösung"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
+                    Text { text: I18n.tr("Auflösung"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
                     Row {
                         spacing: 6
                         Repeater {
-                            model: [{ k: "1080p", t: "Bis 1080p" }, { k: "max", t: "Volle Auflösung (2K/4K)" }]
+                            model: [{ k: "1080p", t: "Bis 1080p" }, { k: "max", t: I18n.tr("Volle Auflösung (2K/4K)") }]
                             delegate: Rectangle {
                                 required property var modelData
                                 readonly property bool cur: bc.resolution === modelData.k
@@ -249,7 +249,7 @@ Window {
                                 Text { id: rText; anchors.centerIn: parent; text: modelData.t; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: parent.cur }
                                 MouseArea { id: rm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: bc.setResolution(modelData.k) }
                                 Accessible.role: Accessible.Button
-                                Accessible.name: "Auflösung: " + modelData.t
+                                Accessible.name: I18n.tr("Auflösung: ") + modelData.t
                             }
                         }
                     }
@@ -260,11 +260,11 @@ Window {
                 spacing: 12
                 Column {
                     spacing: 4
-                    Text { text: "KI-Upscaling auf 1080p"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
+                    Text { text: I18n.tr("KI-Upscaling auf 1080p"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
                     Row {
                         spacing: 6
                         Repeater {
-                            model: [{ k: "aus", t: "Aus" }, { k: "schnell", t: "Schnell" }, { k: "beste", t: "Beste Schärfe" }]
+                            model: [{ k: "aus", t: "Aus" }, { k: "schnell", t: I18n.tr("Schnell") }, { k: "beste", t: I18n.tr("Beste Schärfe") }]
                             delegate: Rectangle {
                                 required property var modelData
                                 readonly property bool cur: bc.upscale === modelData.k
@@ -277,7 +277,7 @@ Window {
                                 Text { id: uText; anchors.centerIn: parent; text: modelData.t; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: parent.cur }
                                 MouseArea { id: um; anchors.fill: parent; hoverEnabled: true; enabled: parent.allowed; cursorShape: Qt.PointingHandCursor; onClicked: bc.setUpscale(modelData.k) }
                                 Accessible.role: Accessible.Button
-                                Accessible.name: "KI-Upscaling: " + modelData.t
+                                Accessible.name: I18n.tr("KI-Upscaling: ") + modelData.t
                             }
                         }
                     }
@@ -285,18 +285,18 @@ Window {
             }
             InfoRow {
                 visible: bc.camera && bc.cameraMode !== ""
-                label: "Bild"
+                label: I18n.tr("Bild")
                 value: bc.outputMode !== "" && bc.upscaleState === "aktiv"
                        ? bc.cameraMode.split(" (")[0].split(" · ")[0] + " → " + bc.outputMode
                        : bc.cameraMode
             }
             InfoRow {
                 visible: bc.camera && bc.fps > 0
-                label: "Rechenzeit pro Bild"
+                label: I18n.tr("Rechenzeit pro Bild")
                 valueColor: bc.slow ? Theme.flame : Theme.text
-                value: "Freistellen " + bc.processingMs.toFixed(1)
+                value: I18n.tr("Freistellen ") + bc.processingMs.toFixed(1)
                        + (bc.upscaleState === "aktiv" ? " · KI " + bc.upscaleMs.toFixed(1) : "")
-                       + " ms von " + bc.budgetMs.toFixed(1) + " ms"
+                       + I18n.tr(" ms von ") + bc.budgetMs.toFixed(1) + " ms"
             }
             Text {
                 id: upWarn
@@ -305,9 +305,9 @@ Window {
                 readonly property string msg: bc.upscale === "aus" ? ""
                     : bc.upscaleAvailable !== "" ? "KI-Upscaling " + bc.upscaleAvailable + "."
                     : bc.upscaleState.indexOf("nicht") === 0 || bc.upscaleState.indexOf("abgeschaltet") === 0 ? "KI-Upscaling " + bc.upscaleState + "."
-                    : bc.slow ? "Zu viel Rechenlast für " + bc.budgetMs.toFixed(1) + " ms pro Bild – "
-                                + (bc.upscale === "beste" ? "„Schnell“ wählen" : "Upscaling ausschalten")
-                                + ", damit Spiel und Stream flüssig bleiben."
+                    : bc.slow ? I18n.tr("Zu viel Rechenlast für ") + bc.budgetMs.toFixed(1) + I18n.tr(" ms pro Bild – ")
+                                + (bc.upscale === "beste" ? "„Schnell“ wählen" : I18n.tr("Upscaling ausschalten"))
+                                + I18n.tr(", damit Spiel und Stream flüssig bleiben.")
                     : ""
                 visible: msg !== ""
                 text: msg
@@ -317,7 +317,7 @@ Window {
                 width: parent.width
                 wrapMode: Text.WordWrap
                 visible: bc.camera && !upWarn.visible
-                text: "In Discord, Teams, Zoom oder OBS die Kamera „Gibeon Kamera“ wählen. Gerechnet wird nur, solange ein Programm sie benutzt."
+                text: I18n.tr("In Discord, Teams, Zoom oder OBS die Kamera „Gibeon Kamera“ wählen. Gerechnet wird nur, solange ein Programm sie benutzt.")
                 color: Theme.accent; font.family: Theme.fontFamily; font.pixelSize: 12
             }
         }
@@ -325,8 +325,8 @@ Window {
 
     ImagePicker {
         id: imageDialog
-        title: "Hintergrundbild wählen"
-        acceptText: "Als Hintergrund nehmen"
+        title: I18n.tr("Hintergrundbild wählen")
+        acceptText: I18n.tr("Als Hintergrund nehmen")
         onAccepted: (url) => bc.setBackground(url.toString())
     }
 
@@ -356,7 +356,7 @@ Window {
             anchors.rightMargin: 20
             y: 24
             checked: panel.on
-            label: panel.title + " an"
+            label: panel.title + I18n.tr(" an")
             onToggled: (v) => panel.toggled(v)
         }
         Column {

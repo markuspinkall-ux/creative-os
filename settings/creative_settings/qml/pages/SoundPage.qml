@@ -6,16 +6,16 @@ SettingsPage {
     id: root
 
     PageHeader {
-        title: "Ton"
-        subtitle: sound.outputs.length ? "Wiedergabe über „" + sound.outputs[0].label + "“" : "Kein Ausgabegerät gefunden"
-        CButton { text: "Ton testen"; enabled: sound.outputs.length > 0; onClicked: sound.testSound() }
+        title: I18n.tr("Ton")
+        subtitle: sound.outputs.length ? I18n.tr("Wiedergabe über „%1“").arg(sound.outputs[0].label) : I18n.tr("Kein Ausgabegerät gefunden")
+        CButton { text: I18n.tr("Ton testen"); enabled: sound.outputs.length > 0; onClicked: sound.testSound() }
     }
 
-    Message { text: sound.available ? "" : "Die Tonsteuerung (PipeWire/pactl) ist nicht verfügbar."; warning: true }
+    Message { text: sound.available ? "" : I18n.tr("Die Tonsteuerung (PipeWire/pactl) ist nicht verfügbar."); warning: true }
 
     DeviceCard {
-        title: "Ausgabe"
-        subtitle: "Lautsprecher, Kopfhörer, Bildschirm (HDMI)"
+        title: I18n.tr("Ausgabe")
+        subtitle: I18n.tr("Lautsprecher, Kopfhörer, Bildschirm (HDMI)")
         icon: "speaker"
         devices: sound.outputs
         onChoose: (n) => sound.setOutput(n)
@@ -23,8 +23,8 @@ SettingsPage {
         onMute: (n, m) => sound.setOutputMuted(n, m)
     }
     DeviceCard {
-        title: "Eingabe"
-        subtitle: "Mikrofon, Headset"
+        title: I18n.tr("Eingabe")
+        subtitle: I18n.tr("Mikrofon, Headset")
         icon: "mic"
         devices: sound.inputs
         onChoose: (n) => sound.setInput(n)
@@ -37,17 +37,17 @@ SettingsPage {
     Card {
         id: micRgbCard
         visible: micRgb.present
-        title: "Mikrofon-Beleuchtung"
+        title: I18n.tr("Mikrofon-Beleuchtung")
         subtitle: micRgb.micName
         property bool expanded: micRgb.startOpen
         Component.onCompleted: if (expanded) micRgb.scan()
         SettingRow {
-            label: "RGB-Beleuchtung"
-            hint: "Farbe und Effekt deines Mikrofons – wird gespeichert und beim Anmelden wieder gesetzt"
+            label: I18n.tr("RGB-Beleuchtung")
+            hint: I18n.tr("Farbe und Effekt deines Mikrofons – wird gespeichert und beim Anmelden wieder gesetzt")
             last: !micRgbCard.expanded
             CButton {
                 objectName: "rgbBtn"
-                text: micRgbCard.expanded ? "Schließen" : "RGB einstellen …"
+                text: micRgbCard.expanded ? I18n.tr("Schließen") : I18n.tr("RGB einstellen …")
                 primary: !micRgbCard.expanded
                 onClicked: {
                     micRgbCard.expanded = !micRgbCard.expanded
@@ -65,7 +65,7 @@ SettingsPage {
         }
         SettingRow {
             visible: micRgbCard.expanded && micRgb.ready
-            label: "Effekt"
+            label: I18n.tr("Effekt")
             Row {
                 spacing: 6
                 Repeater {
@@ -83,7 +83,7 @@ SettingsPage {
         SettingRow {
             visible: micRgbCard.expanded && micRgb.ready
             last: true
-            label: "Farbe"
+            label: I18n.tr("Farbe")
             Row {
                 spacing: 8
                 Repeater {
@@ -96,36 +96,36 @@ SettingsPage {
                         border.width: micRgb.color === modelData ? 3 : 1
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; enabled: !micRgb.busy; onClicked: micRgb.setColor(modelData) }
                         Accessible.role: Accessible.Button
-                        Accessible.name: "Farbe " + modelData
+                        Accessible.name: I18n.tr("Farbe ") + modelData
                     }
                 }
             }
         }
         CButton {
             visible: micRgbCard.expanded && micRgb.scanned && !micRgb.ready
-            text: "Erneut suchen"
+            text: I18n.tr("Erneut suchen")
             onClicked: micRgb.scan()
         }
     }
 
     Card {
-        title: "Anmelde-Ton"
-        subtitle: "Ein kurzer Klang, sobald nach der Anmeldung der Desktop erscheint – wie beim Abmelden"
+        title: I18n.tr("Anmelde-Ton")
+        subtitle: I18n.tr("Ein kurzer Klang, sobald nach der Anmeldung der Desktop erscheint – wie beim Abmelden")
         SettingRow {
-            label: "Ton beim Anmelden"
-            hint: "Spielt einmal pro Anmeldung"
+            label: I18n.tr("Ton beim Anmelden")
+            hint: I18n.tr("Spielt einmal pro Anmeldung")
             last: true
             Row {
                 spacing: 12
                 CButton {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Anhören"
+                    text: I18n.tr("Anhören")
                     onClicked: look.testLoginSound()
                 }
                 CSwitch {
                     anchors.verticalCenter: parent.verticalCenter
                     checked: look.loginSound
-                    label: "Ton beim Anmelden abspielen"
+                    label: I18n.tr("Ton beim Anmelden abspielen")
                     onToggled: (v) => look.setLoginSound(v)
                 }
             }
@@ -133,21 +133,21 @@ SettingsPage {
     }
 
     Card {
-        title: "Rauschfreies Mikrofon und virtueller Hintergrund"
-        subtitle: "KI-Rauschentfernung fürs Mikrofon und Greenscreen für die Kamera – in Broadcast"
+        title: I18n.tr("Rauschfreies Mikrofon und virtueller Hintergrund")
+        subtitle: I18n.tr("KI-Rauschentfernung fürs Mikrofon und Greenscreen für die Kamera – in Broadcast")
         SettingRow {
-            label: "Broadcast"
-            hint: "Für Discord, Teams, Zoom und OBS"
+            label: I18n.tr("Broadcast")
+            hint: I18n.tr("Für Discord, Teams, Zoom und OBS")
             last: true
-            CButton { text: "Öffnen"; onClicked: sound.openBroadcast() }
+            CButton { text: I18n.tr("Öffnen"); onClicked: sound.openBroadcast() }
         }
     }
 
     // ---- Einzelne Apps (wie der Lautstärkemixer bei Windows) -----------------------------
     Card {
-        title: "Apps"
-        subtitle: sound.apps.length ? "Lautstärke und Ausgabegerät für jedes Programm, das gerade Ton abspielt"
-                                    : "Gerade spielt kein Programm Ton ab."
+        title: I18n.tr("Apps")
+        subtitle: sound.apps.length ? I18n.tr("Lautstärke und Ausgabegerät für jedes Programm, das gerade Ton abspielt")
+                                    : I18n.tr("Gerade spielt kein Programm Ton ab.")
         Repeater {
             model: sound.apps
             delegate: Item {
@@ -191,14 +191,14 @@ SettingsPage {
                     from: 0; to: 100
                     value: appRow.modelData.volume
                     onMoved: sound.setAppVolume(appRow.modelData.index, Math.round(value))
-                    Accessible.name: "Lautstärke " + appRow.modelData.app
+                    Accessible.name: I18n.tr("Lautstärke ") + appRow.modelData.app
                 }
                 Text {
                     anchors.left: appVol.right
                     anchors.leftMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
                     width: 44
-                    text: appRow.modelData.muted ? "Stumm" : Math.round(appVol.value) + " %"
+                    text: appRow.modelData.muted ? I18n.tr("Stumm") : Math.round(appVol.value) + " %"
                     color: Theme.text
                     font.family: Theme.fontFamily
                     font.pixelSize: 12
@@ -208,7 +208,7 @@ SettingsPage {
                     anchors.right: deviceBox.left
                     anchors.rightMargin: 14
                     anchors.verticalCenter: parent.verticalCenter
-                    label: "Ton an: " + appRow.modelData.app
+                    label: I18n.tr("Ton an: ") + appRow.modelData.app
                     checked: !appRow.modelData.muted
                     onToggled: (v) => sound.setAppMuted(appRow.modelData.index, !v)
                 }
@@ -217,7 +217,7 @@ SettingsPage {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     width: 200
-                    label: "Ausgabegerät für " + appRow.modelData.app
+                    label: I18n.tr("Ausgabegerät für ") + appRow.modelData.app
                     model: appRow.labels
                     value: appRow.current
                     enabled: sound.outputs.length > 1
@@ -233,8 +233,8 @@ SettingsPage {
     // ---- Geräteprofile (z. B. HDMI statt Lautsprecher, Headset-Modus) -------------------------
     Card {
         visible: sound.cards.length > 0
-        title: "Geräteprofile"
-        subtitle: "Fehlt ein Ausgang (z. B. der Bildschirm über HDMI), hier das passende Profil wählen"
+        title: I18n.tr("Geräteprofile")
+        subtitle: I18n.tr("Fehlt ein Ausgang (z. B. der Bildschirm über HDMI), hier das passende Profil wählen")
         Repeater {
             model: sound.cards
             delegate: SettingRow {
@@ -244,7 +244,7 @@ SettingsPage {
                 last: index === sound.cards.length - 1
                 CCombo {
                     width: 280
-                    label: "Profil für " + modelData.label
+                    label: I18n.tr("Profil für ") + modelData.label
                     model: modelData.profiles.map(p => p.label)
                     value: modelData.activeLabel
                     onActivated: (t) => {
@@ -291,7 +291,7 @@ SettingsPage {
                 spacing: 10
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: card.devices.length ? (card.devices[0].muted ? "Stumm" : Math.round(vol.value) + " %") : ""
+                    text: card.devices.length ? (card.devices[0].muted ? I18n.tr("Stumm") : Math.round(vol.value) + " %") : ""
                     color: Theme.text
                     font.family: Theme.fontFamily
                     font.pixelSize: 13
@@ -300,7 +300,7 @@ SettingsPage {
                 }
                 CSwitch {
                     anchors.verticalCenter: parent.verticalCenter
-                    label: "Ton an"
+                    label: I18n.tr("Ton an")
                     checked: card.devices.length ? !card.devices[0].muted : false
                     onToggled: (v) => card.mute(card.devices[0].name, !v)
                 }
@@ -311,7 +311,7 @@ SettingsPage {
             visible: card.meter && card.devices.length > 0
             width: parent.width
             height: 26
-            Text { anchors.verticalCenter: parent.verticalCenter; text: "Pegel"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
+            Text { anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Pegel"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
             Rectangle {
                 x: 36
                 anchors.verticalCenter: parent.verticalCenter
@@ -330,7 +330,7 @@ SettingsPage {
         }
         Text {
             visible: card.devices.length === 0
-            text: "Kein Gerät gefunden."
+            text: I18n.tr("Kein Gerät gefunden.")
             color: Theme.textMuted
             font.family: Theme.fontFamily
             font.pixelSize: 13

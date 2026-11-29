@@ -13,7 +13,7 @@ Window {
     minimumWidth: 860
     minimumHeight: 600
     visible: true
-    title: "Android-Apps"
+    title: I18n.tr("Android-Apps")
     color: Theme.surface
 
     property bool showLog: false
@@ -32,9 +32,9 @@ Window {
         }
         Column {
             anchors.verticalCenter: parent.verticalCenter
-            Text { text: "Android-Apps"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 20; font.bold: true }
+            Text { text: I18n.tr("Android-Apps"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 20; font.bold: true }
             Text {
-                text: "Android-Apps und den Google Play Store auf Gibeon OS nutzen – mit Waydroid"
+                text: I18n.tr("Android-Apps und den Google Play Store auf Gibeon OS nutzen – mit Waydroid")
                 color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12
             }
         }
@@ -62,10 +62,10 @@ Window {
                 Column {
                     width: parent.width
                     spacing: 6
-                    Text { text: "Waydroid fehlt"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 16; font.bold: true }
+                    Text { text: I18n.tr("Waydroid fehlt"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 16; font.bold: true }
                     Text {
                         width: parent.width; wrapMode: Text.WordWrap
-                        text: "Diese Version von Gibeon OS enthält Waydroid noch nicht. Bitte in der Systemsteuerung unter „Updates“ aktualisieren."
+                        text: I18n.tr("Diese Version von Gibeon OS enthält Waydroid noch nicht. Bitte in der Systemsteuerung unter „Updates“ aktualisieren.")
                         color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12
                     }
                 }
@@ -83,15 +83,15 @@ Window {
                     width: (modes.width - 16) / 2
                     key: "google"
                     icon: "store"
-                    title: "Mit Google Play Store"
-                    text: "Android mit Play Store und Google-Diensten. Danach meldest du den PC einmal bei Google an (Anleitung folgt hier). Banking-Apps und Netflix in HD laufen oft trotzdem nicht."
+                    title: I18n.tr("Mit Google Play Store")
+                    text: I18n.tr("Android mit Play Store und Google-Diensten. Danach meldest du den PC einmal bei Google an (Anleitung folgt hier). Banking-Apps und Netflix in HD laufen oft trotzdem nicht.")
                 }
                 ModeCard {
                     width: (modes.width - 16) / 2
                     key: "frei"
                     icon: "shield"
-                    title: "Ohne Google"
-                    text: "Schlankes Android ohne Google-Konto. Apps installierst du als APK-Datei oder über freie App-Stores wie F-Droid."
+                    title: I18n.tr("Ohne Google")
+                    text: I18n.tr("Schlankes Android ohne Google-Konto. Apps installierst du als APK-Datei oder über freie App-Stores wie F-Droid.")
                 }
             }
 
@@ -100,17 +100,17 @@ Window {
                 Column {
                     width: parent.width
                     spacing: 10
-                    InfoRow { label: "Grafik"; value: android.graphicsText; warn: android.graphics !== "hw" }
-                    InfoRow { label: "Download"; value: "Etwa 1 GB, insgesamt rund 4 GB Speicher. Dein Passwort wird einmal abgefragt." }
+                    InfoRow { label: I18n.tr("Grafik"); value: android.graphicsText; warn: android.graphics !== "hw" }
+                    InfoRow { label: I18n.tr("Download"); value: I18n.tr("Etwa 1 GB, insgesamt rund 4 GB Speicher. Dein Passwort wird einmal abgefragt.") }
                     InfoRow {
                         visible: android.choice === "google"
-                        label: "Hinweis"
-                        value: "Die Google-Apps kommen direkt von Waydroid und Google, nicht von Gibeon OS. Mit der Einrichtung gelten die Bedingungen von Google."
+                        label: I18n.tr("Hinweis")
+                        value: I18n.tr("Die Google-Apps kommen direkt von Waydroid und Google, nicht von Gibeon OS. Mit der Einrichtung gelten die Bedingungen von Google.")
                     }
                     InfoRow {
                         visible: android.graphics === "sw"
-                        label: "Tipp"
-                        value: "Hat dein Prozessor eine eingebaute Grafik, schalte sie im BIOS ein (oft „iGPU Multi-Monitor“). Dann nutzt Android sie automatisch – mit Beschleunigung."
+                        label: I18n.tr("Tipp")
+                        value: I18n.tr("Hat dein Prozessor eine eingebaute Grafik, schalte sie im BIOS ein (oft „iGPU Multi-Monitor“). Dann nutzt Android sie automatisch – mit Beschleunigung.")
                     }
                 }
             }
@@ -139,15 +139,15 @@ Window {
                             width: parent.width - 24 - startStop.width
                             spacing: 2
                             Text {
-                                text: android.session === "RUNNING" ? "Android läuft"
-                                      : (android.session === "STARTING" ? "Android startet …" : "Android ist aus")
+                                text: android.session === "RUNNING" ? I18n.tr("Android läuft")
+                                      : (android.session === "STARTING" ? I18n.tr("Android startet …") : I18n.tr("Android ist aus"))
                                 color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 16; font.bold: true
                             }
                             Text {
                                 width: parent.width; wrapMode: Text.WordWrap
-                                text: (android.google ? "Mit Google Play Store" : "Ohne Google") + " · "
-                                      + (android.appCount === 1 ? "1 App im Startmenü" : android.appCount + " Apps im Startmenü")
-                                      + (android.session === "STOPPED" ? " · startet von selbst, sobald du eine Android-App öffnest" : "")
+                                text: (android.google ? I18n.tr("Mit Google Play Store") : I18n.tr("Ohne Google")) + " · "
+                                      + (android.appCount === 1 ? I18n.tr("1 App im Startmenü") : android.appCount + I18n.tr(" Apps im Startmenü"))
+                                      + (android.session === "STOPPED" ? I18n.tr(" · startet von selbst, sobald du eine Android-App öffnest") : "")
                                 color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12
                             }
                         }
@@ -155,20 +155,20 @@ Window {
                             id: startStop
                             anchors.verticalCenter: parent.verticalCenter
                             enabled: !win.working && android.session !== "STARTING"
-                            text: android.session === "STOPPED" ? "Starten" : "Beenden"
+                            text: android.session === "STOPPED" ? I18n.tr("Starten") : I18n.tr("Beenden")
                             onClicked: android.session === "STOPPED" ? android.startAndroid() : android.stopAndroid()
                         }
                     }
                     Row {
                         spacing: 8
                         enabled: !win.working
-                        CButton { visible: android.google; primary: true; text: "Play Store öffnen"; onClicked: android.openStore() }
-                        CButton { text: "APK installieren …"; onClicked: apkDialog.open() }
-                        CButton { text: "Android-Oberfläche"; onClicked: android.showFull() }
+                        CButton { visible: android.google; primary: true; text: I18n.tr("Play Store öffnen"); onClicked: android.openStore() }
+                        CButton { text: I18n.tr("APK installieren …"); onClicked: apkDialog.open() }
+                        CButton { text: I18n.tr("Android-Oberfläche"); onClicked: android.showFull() }
                     }
                     Text {
                         width: parent.width; wrapMode: Text.WordWrap
-                        text: "Installierte Android-Apps findest du ganz normal im Startmenü. Sie öffnen sich als eigene Fenster."
+                        text: I18n.tr("Installierte Android-Apps findest du ganz normal im Startmenü. Sie öffnen sich als eigene Fenster.")
                         color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12
                     }
                 }
@@ -180,31 +180,31 @@ Window {
                 Column {
                     width: parent.width
                     spacing: 12
-                    Text { text: "PC bei Google anmelden"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 16; font.bold: true }
+                    Text { text: I18n.tr("PC bei Google anmelden"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 16; font.bold: true }
                     Text {
                         width: parent.width; wrapMode: Text.WordWrap
-                        text: "Meldet der Play Store „Gerät ist nicht zertifiziert“, trägst du den PC einmal bei Google ein. Das ist der offizielle Weg von Google für selbst eingerichtete Android-Systeme."
+                        text: I18n.tr("Meldet der Play Store „Gerät ist nicht zertifiziert“, trägst du den PC einmal bei Google ein. Das ist der offizielle Weg von Google für selbst eingerichtete Android-Systeme.")
                         color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12
                     }
                     Step {
                         num: 1
-                        text: "Play Store einmal öffnen und eine Minute warten"
-                        CButton { visible: android.session !== "RUNNING"; text: "Play Store öffnen"; onClicked: android.openStore() }
+                        text: I18n.tr("Play Store einmal öffnen und eine Minute warten")
+                        CButton { visible: android.session !== "RUNNING"; text: I18n.tr("Play Store öffnen"); onClicked: android.openStore() }
                     }
                     Step {
                         num: 2
-                        text: android.gsfId ? "Geräte-ID: " + android.gsfId : "Geräte-ID auslesen"
-                        CButton { visible: !android.gsfId; enabled: !win.working; text: "ID anzeigen"; onClicked: android.fetchGsf() }
-                        CButton { visible: android.gsfId !== ""; text: "Kopieren"; onClicked: android.copyGsf() }
+                        text: android.gsfId ? I18n.tr("Geräte-ID: ") + android.gsfId : I18n.tr("Geräte-ID auslesen")
+                        CButton { visible: !android.gsfId; enabled: !win.working; text: I18n.tr("ID anzeigen"); onClicked: android.fetchGsf() }
+                        CButton { visible: android.gsfId !== ""; text: I18n.tr("Kopieren"); onClicked: android.copyGsf() }
                     }
                     Step {
                         num: 3
-                        text: "Auf der Google-Seite eintragen, „Registrieren“ klicken"
-                        CButton { text: "Google-Seite öffnen"; onClicked: android.openRegister() }
+                        text: I18n.tr("Auf der Google-Seite eintragen, „Registrieren“ klicken")
+                        CButton { text: I18n.tr("Google-Seite öffnen"); onClicked: android.openRegister() }
                     }
                     Step {
                         num: 4
-                        text: "Etwa 15 Minuten warten, Android beenden und neu starten"
+                        text: I18n.tr("Etwa 15 Minuten warten, Android beenden und neu starten")
                     }
                 }
             }
@@ -233,15 +233,15 @@ Window {
                             Text {
                                 width: parent.width; elide: Text.ElideRight
                                 text: win.working ? android.status
-                                      : (android.error ? "Hat nicht geklappt" : (android.message ? "Erledigt" : "Bereit"))
+                                      : (android.error ? I18n.tr("Hat nicht geklappt") : (android.message ? I18n.tr("Erledigt") : I18n.tr("Bereit")))
                                 color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 16; font.bold: true
                             }
                             Text {
                                 width: parent.width; wrapMode: Text.WordWrap
                                 text: android.error ? android.error
                                       : (android.message ? android.message
-                                      : (win.working ? "Du kannst nebenbei normal weiterarbeiten."
-                                         : "Mit „Android-Apps aktivieren“ geht es los."))
+                                      : (win.working ? I18n.tr("Du kannst nebenbei normal weiterarbeiten.")
+                                         : I18n.tr("Mit „Android-Apps aktivieren“ geht es los.")))
                                 color: android.error ? Theme.flame : Theme.textMuted
                                 font.family: Theme.fontFamily; font.pixelSize: 12
                             }
@@ -250,15 +250,15 @@ Window {
                             id: btnRow
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 8
-                            CButton { visible: android.busy === "einrichten"; text: "Abbrechen"; onClicked: android.cancel() }
+                            CButton { visible: android.busy === "einrichten"; text: I18n.tr("Abbrechen"); onClicked: android.cancel() }
                             CButton {
                                 visible: !win.working && (android.error !== "" || android.message !== "") && android.isSetUp
-                                text: "OK"; onClicked: android.clearMessage()
+                                text: I18n.tr("OK"); onClicked: android.clearMessage()
                             }
                             CButton {
                                 visible: !win.working && !android.isSetUp
                                 primary: true
-                                text: "Android-Apps aktivieren"
+                                text: I18n.tr("Android-Apps aktivieren")
                                 onClicked: android.setUp()
                             }
                         }
@@ -279,7 +279,7 @@ Window {
                     }
                     Text {
                         visible: android.log !== ""
-                        text: (win.showLog ? "▾ " : "▸ ") + "Protokoll"
+                        text: (win.showLog ? "▾ " : "▸ ") + I18n.tr("Protokoll")
                         color: Theme.accent; font.family: Theme.fontFamily; font.pixelSize: 12
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.showLog = !win.showLog }
                     }
@@ -317,26 +317,26 @@ Window {
                 Column {
                     width: parent.width
                     spacing: 12
-                    Text { text: "Fenster"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 16; font.bold: true }
+                    Text { text: I18n.tr("Fenster"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 16; font.bold: true }
                     OptionRow {
-                        title: "Fensterrahmen wie bei allen Fenstern"
-                        text: "Android-Apps bekommen dieselbe Titelleiste wie alle anderen Fenster – mit Minimieren, Maximieren und Schließen. Die kleine Android-Leiste im Fenster bleibt zusätzlich. Gilt ab dem nächsten Start von Android."
+                        title: I18n.tr("Fensterrahmen wie bei allen Fenstern")
+                        text: I18n.tr("Android-Apps bekommen dieselbe Titelleiste wie alle anderen Fenster – mit Minimieren, Maximieren und Schließen. Die kleine Android-Leiste im Fenster bleibt zusätzlich. Gilt ab dem nächsten Start von Android.")
                         checked: android.frame
                         onToggled: (v) => android.setFrame(v)
                     }
                     OptionRow {
-                        title: "Im Tablet-Format öffnen"
-                        text: "Neue Android-Fenster öffnen sich groß im Querformat wie auf einem Tablet statt schmal wie auf einem Handy. Apps, die nur hochkant gedacht sind, wirken dabei manchmal gestreckt."
+                        title: I18n.tr("Im Tablet-Format öffnen")
+                        text: I18n.tr("Neue Android-Fenster öffnen sich groß im Querformat wie auf einem Tablet statt schmal wie auf einem Handy. Apps, die nur hochkant gedacht sind, wirken dabei manchmal gestreckt.")
                         checked: android.tablet
                         onToggled: (v) => android.setTablet(v)
                     }
                     Divider { width: parent.width }
-                    InfoRow { label: "Grafik"; value: android.graphicsText; warn: android.graphics !== "hw" }
+                    InfoRow { label: I18n.tr("Grafik"); value: android.graphicsText; warn: android.graphics !== "hw" }
                     Row {
                         spacing: 8
                         enabled: !win.working
-                        CButton { text: "Grafik neu einstellen"; onClicked: android.fixGraphics() }
-                        CButton { danger: true; text: "Android entfernen …"; onClicked: removeAsk.open() }
+                        CButton { text: I18n.tr("Grafik neu einstellen"); onClicked: android.fixGraphics() }
+                        CButton { danger: true; text: I18n.tr("Android entfernen …"); onClicked: removeAsk.open() }
                     }
                 }
             }
@@ -345,7 +345,7 @@ Window {
 
     FilePicker {
         id: apkDialog
-        title: "Android-App (APK) wählen"
+        title: I18n.tr("Android-App (APK) wählen")
         nameFilters: ["*.apk"]
         startFolder: StandardPaths.writableLocation(StandardPaths.DownloadLocation)
         onAccepted: (url) => android.installApk(url.toString())
@@ -353,9 +353,9 @@ Window {
 
     ConfirmDialog {
         id: removeAsk
-        title: "Android entfernen?"
-        text: "Android, alle Android-Apps und ihre Daten werden gelöscht. Du kannst es später jederzeit wieder einrichten."
-        confirmText: "Entfernen"
+        title: I18n.tr("Android entfernen?")
+        text: I18n.tr("Android, alle Android-Apps und ihre Daten werden gelöscht. Du kannst es später jederzeit wieder einrichten.")
+        confirmText: I18n.tr("Entfernen")
         danger: true
         onConfirmed: android.remove()
     }

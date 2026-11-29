@@ -23,11 +23,11 @@ Item {
 
         Row {
             anchors.fill: parent
-            Col { key: "name"; label: "Name"; alignRight: false; total: ""; width: parent.width - root.colStatus - root.colCpu - root.colMem - root.colDisk }
-            Col { key: "status"; label: "Status"; alignRight: false; total: ""; width: root.colStatus; enabled: false }
-            Col { key: "cpu"; label: "CPU"; total: tm.summary.cpu || ""; width: root.colCpu }
-            Col { key: "mem"; label: "Arbeitsspeicher"; total: tm.summary.mem || ""; width: root.colMem }
-            Col { key: "disk"; label: "Datenträger"; total: tm.summary.disk || ""; width: root.colDisk }
+            Col { key: "name"; label: I18n.tr("Name"); alignRight: false; total: ""; width: parent.width - root.colStatus - root.colCpu - root.colMem - root.colDisk }
+            Col { key: "status"; label: I18n.tr("Status"); alignRight: false; total: ""; width: root.colStatus; enabled: false }
+            Col { key: "cpu"; label: I18n.tr("CPU"); total: tm.summary.cpu || ""; width: root.colCpu }
+            Col { key: "mem"; label: I18n.tr("Arbeitsspeicher"); total: tm.summary.mem || ""; width: root.colMem }
+            Col { key: "disk"; label: I18n.tr("Datenträger"); total: tm.summary.disk || ""; width: root.colDisk }
         }
         Divider { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom }
     }
@@ -68,7 +68,7 @@ Item {
         }
         MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: tm.sortBy(col.key) }
         Accessible.role: Accessible.ColumnHeader
-        Accessible.name: "Sortieren nach " + label
+        Accessible.name: I18n.tr("Sortieren nach ") + label
     }
 
     // ---- Liste ------------------------------------------------------------------------------------
@@ -236,7 +236,7 @@ Item {
                 onDoubleClicked: if (row.canExpand) tm.toggleExpand(row.key)
             }
             Accessible.role: Accessible.Row
-            Accessible.name: name + ", CPU " + cpuText + ", Arbeitsspeicher " + memText
+            Accessible.name: name + I18n.tr(", CPU ") + cpuText + I18n.tr(", Arbeitsspeicher ") + memText
         }
     }
 
@@ -280,20 +280,20 @@ Item {
         background: Rectangle { radius: 14; color: Theme.raised; border.color: Theme.hairline }
         contentItem: Column {
             spacing: 1
-            MenuRow { text: "Task beenden"; onClicked: { menu.close(); root.host.askEnd(menu.target, false) } }
-            MenuRow { text: "Sofort beenden (erzwingen)"; onClicked: { menu.close(); root.host.askEnd(menu.target, true) } }
+            MenuRow { text: I18n.tr("Task beenden"); onClicked: { menu.close(); root.host.askEnd(menu.target, false) } }
+            MenuRow { text: I18n.tr("Sofort beenden (erzwingen)"); onClicked: { menu.close(); root.host.askEnd(menu.target, true) } }
             Rectangle { width: parent.width; height: 1; color: Theme.hairline }
             MenuRow {
                 visible: menu.target && menu.target.canExpand
-                text: menu.target && menu.target.expanded ? "Reduzieren" : "Erweitern"
+                text: menu.target && menu.target.expanded ? I18n.tr("Reduzieren") : I18n.tr("Erweitern")
                 onClicked: { menu.close(); tm.toggleExpand(menu.target.key) }
             }
-            MenuRow { text: "Dateispeicherort öffnen"; onClicked: { menu.close(); tm.openLocation(menu.target.pids) } }
+            MenuRow { text: I18n.tr("Dateispeicherort öffnen"); onClicked: { menu.close(); tm.openLocation(menu.target.pids) } }
             MenuRow {
-                text: "Im Internet suchen"
-                onClicked: { menu.close(); Qt.openUrlExternally("https://search.brave.com/search?q=" + encodeURIComponent(menu.target.name + " Linux Prozess")) }
+                text: I18n.tr("Im Internet suchen")
+                onClicked: { menu.close(); Qt.openUrlExternally("https://search.brave.com/search?q=" + encodeURIComponent(menu.target.name + I18n.tr(" Linux Prozess"))) }
             }
-            MenuRow { text: "Zu den Details wechseln"; onClicked: { menu.close(); root.host.page = "details" } }
+            MenuRow { text: I18n.tr("Zu den Details wechseln"); onClicked: { menu.close(); root.host.page = "details" } }
         }
     }
 

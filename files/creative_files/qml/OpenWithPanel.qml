@@ -30,11 +30,11 @@ Item {
             return []
         let out = []
         if (info.recommended.length) {
-            out.push({ header: "Empfohlene Apps" })
+            out.push({ header: I18n.tr("Empfohlene Apps") })
             out = out.concat(info.recommended)
         }
         if (showAll && info.others.length) {
-            out.push({ header: info.recommended.length ? "Weitere Apps" : "Alle Apps" })
+            out.push({ header: info.recommended.length ? I18n.tr("Weitere Apps") : I18n.tr("Alle Apps") })
             out = out.concat(info.others)
         }
         return out
@@ -54,7 +54,7 @@ Item {
         width: parent.width
         spacing: 4
         Text {
-            text: "Öffnen mit"
+            text: I18n.tr("Öffnen mit")
             color: Theme.text
             font.family: Theme.fontFamily
             font.pixelSize: 17
@@ -63,7 +63,7 @@ Item {
         Text {
             width: parent.width
             elide: Text.ElideMiddle
-            text: panel.info.ok ? panel.info.title + "  ·  " + panel.info.typeName : "Keine Datei ausgewählt"
+            text: panel.info.ok ? panel.info.title + "  ·  " + panel.info.typeName : I18n.tr("Keine Datei ausgewählt")
             color: Theme.textMuted
             font.family: Theme.fontFamily
             font.pixelSize: 12
@@ -147,7 +147,7 @@ Item {
                     anchors.right: parent.right
                     anchors.rightMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
-                    text: !rowItem.isHeader && rowItem.modelData.isDefault ? "Standard" : ""
+                    text: !rowItem.isHeader && rowItem.modelData.isDefault ? I18n.tr("Standard") : ""
                     color: Theme.textMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: 11
@@ -171,7 +171,7 @@ Item {
             visible: height > 0
             CButton {
                 anchors.centerIn: parent
-                text: "Alle Apps anzeigen (" + (panel.info.ok ? panel.info.others.length : 0) + ")"
+                text: I18n.tr("Alle Apps anzeigen (") + (panel.info.ok ? panel.info.others.length : 0) + ")"
                 onClicked: panel.showAll = true
             }
         }
@@ -188,12 +188,12 @@ Item {
             CSwitch {
                 id: always
                 anchors.verticalCenter: parent.verticalCenter
-                label: "Immer mit dieser App öffnen"
+                label: I18n.tr("Immer mit dieser App öffnen")
                 onToggled: (v) => checked = v
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Immer mit dieser App öffnen" + (panel.info.ok ? " (" + panel.info.typeName + ")" : "")
+                text: I18n.tr("Immer mit dieser App öffnen") + (panel.info.ok ? " (" + panel.info.typeName + ")" : "")
                 width: panel.width - 60
                 elide: Text.ElideRight
                 color: Theme.text
@@ -204,8 +204,8 @@ Item {
         Row {
             anchors.right: parent.right
             spacing: 8
-            CButton { text: "Abbrechen"; onClicked: panel.finished() }
-            CButton { text: "Öffnen"; primary: true; enabled: panel.picked !== ""; onClicked: panel.open(panel.picked) }
+            CButton { text: I18n.tr("Abbrechen"); onClicked: panel.finished() }
+            CButton { text: I18n.tr("Öffnen"); primary: true; enabled: panel.picked !== ""; onClicked: panel.open(panel.picked) }
         }
     }
 }

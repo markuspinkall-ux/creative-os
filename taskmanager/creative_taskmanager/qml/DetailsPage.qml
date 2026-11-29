@@ -8,13 +8,13 @@ Item {
     property var host
 
     readonly property var cols: [
-        { key: "name", label: "Name", w: 190, right: false },
-        { key: "pid", label: "PID", w: 74, right: true },
-        { key: "status", label: "Status", w: 150, right: false },
-        { key: "user", label: "Benutzer", w: 110, right: false },
-        { key: "cpu", label: "CPU", w: 80, right: true },
-        { key: "mem", label: "Arbeitsspeicher", w: 124, right: true },
-        { key: "command", label: "Befehlszeile", w: -1, right: false }
+        { key: "name", label: I18n.tr("Name"), w: 190, right: false },
+        { key: "pid", label: I18n.tr("PID"), w: 74, right: true },
+        { key: "status", label: I18n.tr("Status"), w: 150, right: false },
+        { key: "user", label: I18n.tr("Benutzer"), w: 110, right: false },
+        { key: "cpu", label: I18n.tr("CPU"), w: 80, right: true },
+        { key: "mem", label: I18n.tr("Arbeitsspeicher"), w: 124, right: true },
+        { key: "command", label: I18n.tr("Befehlszeile"), w: -1, right: false }
     ]
     function colWidth(c, total) {
         if (c.w >= 0)
@@ -137,9 +137,9 @@ Item {
             spacing: 1
             Repeater {
                 model: [
-                    { t: "Task beenden", a: "end" },
-                    { t: "Sofort beenden (erzwingen)", a: "kill" },
-                    { t: "Dateispeicherort öffnen", a: "open" }
+                    { t: I18n.tr("Task beenden"), a: "end" },
+                    { t: I18n.tr("Sofort beenden (erzwingen)"), a: "kill" },
+                    { t: I18n.tr("Dateispeicherort öffnen"), a: "open" }
                 ]
                 delegate: Rectangle {
                     required property var modelData

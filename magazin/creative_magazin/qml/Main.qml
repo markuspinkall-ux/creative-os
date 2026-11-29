@@ -11,7 +11,7 @@ ApplicationWindow {
     minimumHeight: 600
     visible: true
     color: Theme.ground
-    title: "Magazin"
+    title: I18n.tr("Magazin")
     font.family: Theme.fontFamily
     palette.windowText: Theme.text
     palette.text: Theme.text
@@ -23,7 +23,7 @@ ApplicationWindow {
     property int page: 0
     property int pendingPage: 0
     property int direction: 1
-    readonly property var rubricOrder: ["Tests", "Reviews", "News", "Artikel"]
+    readonly property var rubricOrder: [I18n.tr("Tests"), I18n.tr("Reviews"), I18n.tr("News"), I18n.tr("Artikel")]
     readonly property var pages: buildPages(magazine.articles)
     readonly property var order: readingOrder(pages)
     readonly property bool spread: pageArea.width >= 1100
@@ -139,7 +139,7 @@ ApplicationWindow {
             spacing: 10
 
             Label {
-                text: "Magazin"
+                text: I18n.tr("Magazin")
                 color: Theme.text
                 font.pixelSize: 22
                 font.bold: true
@@ -151,12 +151,12 @@ ApplicationWindow {
             }
             CButton {
                 id: issueButton
-                text: "Ausgaben ▾"
+                text: I18n.tr("Ausgaben ▾")
                 enabled: window.magazine.issues.length > 0
                 onClicked: issuesPopup.opened ? issuesPopup.close() : issuesPopup.open()
             }
             CButton {
-                text: "Heft"
+                text: I18n.tr("Heft")
                 primary: window.view === "magazine" && window.magazine.issue !== "gemerkt"
                 onClicked: {
                     if (window.magazine.issue === "gemerkt" && window.magazine.issues.length > 0)
@@ -165,17 +165,17 @@ ApplicationWindow {
                 }
             }
             CButton {
-                text: "Gemerkt"
+                text: I18n.tr("Gemerkt")
                 primary: window.view === "magazine" && window.magazine.issue === "gemerkt"
                 onClicked: window.showIssue("gemerkt")
             }
             CButton {
-                text: "Quellen"
+                text: I18n.tr("Quellen")
                 primary: window.view === "sources"
                 onClicked: window.view = "sources"
             }
             CButton {
-                text: window.magazine.busy === "refresh" ? "Lädt …" : "Aktualisieren"
+                text: window.magazine.busy === "refresh" ? I18n.tr("Lädt …") : I18n.tr("Aktualisieren")
                 enabled: window.magazine.busy === "" && window.magazine.sources.length > 0
                 onClicked: window.magazine.refresh()
             }
@@ -313,18 +313,18 @@ ApplicationWindow {
             spacing: 10
 
             CButton {
-                text: "‹  Zurückblättern"
+                text: I18n.tr("‹  Zurückblättern")
                 enabled: window.page > 0
                 onClicked: window.prev()
             }
             Hint {
                 text: window.pages.length <= 1 ? ""
                       : window.spread && window.page + 1 < window.pages.length
-                        ? "Seite " + (window.page + 1) + "–" + (window.page + 2) + " von " + window.pages.length
-                        : "Seite " + (window.page + 1) + " von " + window.pages.length
+                        ? I18n.tr("Seite ") + (window.page + 1) + "–" + (window.page + 2) + I18n.tr(" von ") + window.pages.length
+                        : I18n.tr("Seite ") + (window.page + 1) + I18n.tr(" von ") + window.pages.length
             }
             CButton {
-                text: "Weiterblättern  ›"
+                text: I18n.tr("Weiterblättern  ›")
                 enabled: window.page + window.step < window.pages.length
                 onClicked: window.next()
             }
@@ -370,7 +370,7 @@ ApplicationWindow {
                         elide: Text.ElideRight
                     }
                     Label {
-                        text: issueRow.modelData.count + " Artikel"
+                        text: issueRow.modelData.count + I18n.tr(" Artikel")
                         color: Theme.textMuted
                         font.pixelSize: 12
                     }

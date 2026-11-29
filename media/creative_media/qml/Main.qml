@@ -13,7 +13,7 @@ Window {
     minimumWidth: 900
     minimumHeight: 600
     visible: true
-    title: nowTitle.length > 0 ? nowTitle + " – Player" : "Player"
+    title: nowTitle.length > 0 ? nowTitle + I18n.tr(" – Player") : I18n.tr("Player")
     color: Theme.surface
 
     property string section: "music"          // music | ytmusic | podcast | videos | iptv
@@ -133,8 +133,8 @@ Window {
         }
         onErrorOccurred: (error, message) => {
             errorBox.text = win.queueModel === iptv
-                ? "Dieser Sender ist gerade nicht erreichbar. Probiere einen anderen."
-                : "Diese Datei kann nicht abgespielt werden."
+                ? I18n.tr("Dieser Sender ist gerade nicht erreichbar. Probiere einen anderen.")
+                : I18n.tr("Diese Datei kann nicht abgespielt werden.")
         }
     }
 
@@ -172,7 +172,7 @@ Window {
                         x: 45
                         anchors.verticalCenter: parent.verticalCenter
                         visible: sidebar.open
-                        text: "Einklappen"
+                        text: I18n.tr("Einklappen")
                         color: Theme.textMuted
                         font.family: Theme.fontFamily
                         font.pixelSize: 12
@@ -185,7 +185,7 @@ Window {
                         onClicked: settings.navOpen = !settings.navOpen
                     }
                     Accessible.role: Accessible.Button
-                    Accessible.name: sidebar.open ? "Seitenleiste einklappen" : "Seitenleiste ausklappen"
+                    Accessible.name: sidebar.open ? I18n.tr("Seitenleiste einklappen") : I18n.tr("Seitenleiste ausklappen")
                 }
 
                 Row {
@@ -203,7 +203,7 @@ Window {
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         visible: sidebar.open
-                        text: "Player"
+                        text: I18n.tr("Player")
                         color: Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: 15
@@ -213,10 +213,10 @@ Window {
 
                 Repeater {
                     model: [
-                        { key: "music", label: "Musik", icon: "music" },
-                        { key: "ytmusic", label: "YouTube Music", icon: "ytmusic" },
-                        { key: "podcast", label: "Podcasts", icon: "speaker" },
-                        { key: "videos", label: "Videos", icon: "video" },
+                        { key: "music", label: I18n.tr("Musik"), icon: "music" },
+                        { key: "ytmusic", label: I18n.tr("YouTube Music"), icon: "ytmusic" },
+                        { key: "podcast", label: I18n.tr("Podcasts"), icon: "speaker" },
+                        { key: "videos", label: I18n.tr("Videos"), icon: "video" },
                         { key: "iptv", label: "IPTV", icon: "tv" }
                     ]
                     delegate: Rectangle {
@@ -283,8 +283,8 @@ Window {
                 anchors.fill: parent
                 visible: win.section === "music"
                 model: music
-                heading: "Musik"
-                emptyText: "Noch keine Musik gefunden. Lege deine Musikdateien in den Ordner „Musik“."
+                heading: I18n.tr("Musik")
+                emptyText: I18n.tr("Noch keine Musik gefunden. Lege deine Musikdateien in den Ordner „Musik“.")
                 playingUrl: win.queueModel === music ? player.source.toString() : ""
                 onPlay: (row) => win.playFrom(music, row)
             }
@@ -293,9 +293,9 @@ Window {
                 anchors.fill: parent
                 visible: win.section === "videos" && !win.showVideoPage
                 model: videos
-                heading: "Videos"
+                heading: I18n.tr("Videos")
                 showAlbum: false
-                emptyText: "Noch keine Videos gefunden. Lege deine Videos in den Ordner „Videos“."
+                emptyText: I18n.tr("Noch keine Videos gefunden. Lege deine Videos in den Ordner „Videos“.")
                 playingUrl: win.queueModel === videos ? player.source.toString() : ""
                 onPlay: (row) => win.playFrom(videos, row)
             }
@@ -395,7 +395,7 @@ Window {
             Text {
                 x: 24
                 anchors.verticalCenter: parent.verticalCenter
-                text: win.nowTitle + "   ·   Esc beendet das Vollbild"
+                text: win.nowTitle + I18n.tr("   ·   Esc beendet das Vollbild")
                 color: Theme.text
                 font.family: Theme.fontFamily
                 font.pixelSize: 16
@@ -446,7 +446,7 @@ Window {
             if (ytmusic.playing && ytmusic.nowTitle.length)
                 nowplaying.update(ytmusic.nowTitle, ytmusic.nowArtist, true)
             else
-                nowplaying.update(win.nowTitle, win.queueModel === iptv ? "Fernsehen" : win.nowSubtitle,
+                nowplaying.update(win.nowTitle, win.queueModel === iptv ? I18n.tr("Fernsehen") : win.nowSubtitle,
                                   win.playing)
         }
     }

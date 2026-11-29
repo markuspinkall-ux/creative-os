@@ -10,13 +10,13 @@ SettingsPage {
         if (v === undefined || v === null) return "–"
         return Number(v).toFixed(digits || 0).replace(".", ",") + (unit ? " " + unit : "")
     }
-    readonly property string vendorName: g.vendor === "nvidia" ? "NVIDIA" : g.vendor === "amd" ? "AMD" : g.vendor === "intel" ? "Intel" : ""
+    readonly property string vendorName: g.vendor === "nvidia" ? "NVIDIA" : g.vendor === "amd" ? "AMD" : g.vendor === "intel" ? I18n.tr("Intel") : ""
     // Farbe des Abzeichens: dezent nach Hersteller (keine Markenlogos)
     readonly property color badgeColor: g.vendor === "nvidia" ? "#5fae3a" : g.vendor === "amd" ? "#e2453c" : g.vendor === "intel" ? "#3d8bfd" : Theme.accent
 
     PageHeader {
-        title: "Grafikkarte"
-        subtitle: "Daten deiner Grafikkarte und ihre Beleuchtung"
+        title: I18n.tr("Grafikkarte")
+        subtitle: I18n.tr("Daten deiner Grafikkarte und ihre Beleuchtung")
     }
 
     // Abzeichen mit Baureihe und Modell
@@ -72,7 +72,7 @@ SettingsPage {
                     x: 26
                     spacing: 0
                     Text {
-                        text: (gpu.badge[0] || root.vendorName || "Grafik").toUpperCase()
+                        text: (gpu.badge[0] || root.vendorName || I18n.tr("Grafik")).toUpperCase()
                         color: Theme.light ? "#12151b" : "#ffffff"
                         opacity: 0.8
                         font.family: Theme.fontFamily; font.pixelSize: 15; font.bold: true; font.letterSpacing: 2
@@ -91,14 +91,14 @@ SettingsPage {
                 spacing: 6
                 Text {
                     width: parent.width
-                    text: root.g.name || "Grafikkarte wird gelesen …"
+                    text: root.g.name || I18n.tr("Grafikkarte wird gelesen …")
                     color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 20; font.bold: true
                     elide: Text.ElideRight
                 }
                 Text {
                     width: parent.width
-                    text: [root.g.vramMb ? Math.round(root.g.vramMb / 1024) + " GB Grafikspeicher" : "",
-                           root.g.driver ? "Treiber " + root.g.driver : "", root.g.pcie || ""].filter(x => x).join("  ·  ")
+                    text: [root.g.vramMb ? Math.round(root.g.vramMb / 1024) + I18n.tr(" GB Grafikspeicher") : "",
+                           root.g.driver ? I18n.tr("Treiber ") + root.g.driver : "", root.g.pcie || ""].filter(x => x).join("  ·  ")
                     color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13
                     wrapMode: Text.WordWrap
                 }
@@ -108,25 +108,25 @@ SettingsPage {
 
     // Live-Werte als Kacheln
     Card {
-        title: "Gerade jetzt"
-        subtitle: "Wird alle 2 Sekunden aktualisiert, solange diese Seite offen ist"
+        title: I18n.tr("Gerade jetzt")
+        subtitle: I18n.tr("Wird alle 2 Sekunden aktualisiert, solange diese Seite offen ist")
         Flow {
             width: parent.width
             spacing: 10
             bottomPadding: 8
             Repeater {
                 model: [
-                    { t: "Auslastung", v: root.val(root.g.load, "%"), p: root.g.load },
-                    { t: "Temperatur", v: root.val(root.g.temp, "°C"), p: root.g.temp },
-                    { t: "Grafikspeicher belegt", v: root.g.vramUsedMb !== undefined && root.g.vramUsedMb !== null && root.g.vramMb
-                          ? root.val(root.g.vramUsedMb / 1024, "GB", 1) + " von " + root.val(root.g.vramMb / 1024, "GB", 0) : "–",
+                    { t: I18n.tr("Auslastung"), v: root.val(root.g.load, "%"), p: root.g.load },
+                    { t: I18n.tr("Temperatur"), v: root.val(root.g.temp, "°C"), p: root.g.temp },
+                    { t: I18n.tr("Grafikspeicher belegt"), v: root.g.vramUsedMb !== undefined && root.g.vramUsedMb !== null && root.g.vramMb
+                          ? root.val(root.g.vramUsedMb / 1024, "GB", 1) + I18n.tr(" von ") + root.val(root.g.vramMb / 1024, "GB", 0) : "–",
                       p: root.g.vramMb ? 100 * (root.g.vramUsedMb || 0) / root.g.vramMb : undefined },
-                    { t: "Leistung", v: root.g.power !== undefined && root.g.power !== null
-                          ? root.val(root.g.power, "W") + (root.g.powerLimit ? " von " + root.val(root.g.powerLimit, "W") : "") : "–",
+                    { t: I18n.tr("Leistung"), v: root.g.power !== undefined && root.g.power !== null
+                          ? root.val(root.g.power, "W") + (root.g.powerLimit ? I18n.tr(" von ") + root.val(root.g.powerLimit, "W") : "") : "–",
                       p: root.g.powerLimit ? 100 * (root.g.power || 0) / root.g.powerLimit : undefined },
-                    { t: "Takt", v: root.val(root.g.clock, "MHz") + (root.g.clockMax ? " (max. " + root.val(root.g.clockMax, "MHz") + ")" : ""),
+                    { t: I18n.tr("Takt"), v: root.val(root.g.clock, "MHz") + (root.g.clockMax ? I18n.tr(" (max. ") + root.val(root.g.clockMax, "MHz") + ")" : ""),
                       p: root.g.clockMax ? 100 * (root.g.clock || 0) / root.g.clockMax : undefined },
-                    { t: "Lüfter", v: root.val(root.g.fan, "%"), p: root.g.fan }
+                    { t: I18n.tr("Lüfter"), v: root.val(root.g.fan, "%"), p: root.g.fan }
                 ]
                 delegate: Rectangle {
                     required property var modelData
@@ -159,8 +159,8 @@ SettingsPage {
     }
 
     Card {
-        title: "Beleuchtung"
-        subtitle: gpu.lightAvailable ? gpu.lightName : "Farbe und Effekt der Grafikkarte"
+        title: I18n.tr("Beleuchtung")
+        subtitle: gpu.lightAvailable ? gpu.lightName : I18n.tr("Farbe und Effekt der Grafikkarte")
         Text {
             visible: gpu.lightNote !== ""
             width: parent.width
@@ -171,7 +171,7 @@ SettingsPage {
         }
         SettingRow {
             visible: gpu.lightAvailable
-            label: "Effekt"
+            label: I18n.tr("Effekt")
             Row {
                 spacing: 6
                 Repeater {
@@ -189,8 +189,8 @@ SettingsPage {
         SettingRow {
             visible: gpu.lightAvailable
             last: true
-            label: "Farbe"
-            hint: "Wird gespeichert und beim Anmelden wieder gesetzt"
+            label: I18n.tr("Farbe")
+            hint: I18n.tr("Wird gespeichert und beim Anmelden wieder gesetzt")
             Row {
                 spacing: 8
                 Repeater {
@@ -203,25 +203,25 @@ SettingsPage {
                         border.width: gpu.color === modelData ? 3 : 1
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; enabled: !gpu.busy; onClicked: gpu.setColor(modelData) }
                         Accessible.role: Accessible.Button
-                        Accessible.name: "Farbe " + modelData
+                        Accessible.name: I18n.tr("Farbe ") + modelData
                     }
                 }
             }
         }
         CButton {
             visible: gpu.lightReady && !gpu.lightAvailable
-            text: "Erneut suchen"
+            text: I18n.tr("Erneut suchen")
             onClicked: gpu.scanLight()
         }
     }
 
     Card {
-        title: "Details"
-        SettingRow { label: "Hersteller"; Text { text: root.vendorName || "–"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13 } }
-        SettingRow { label: "Treiber"; Text { text: root.g.driver || "–"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13 } }
-        SettingRow { label: "Speichertakt"; Text { text: root.val(root.g.memClock, "MHz"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13 } }
-        SettingRow { label: "Anbindung"; Text { text: root.g.pcie || "–"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13 } }
-        SettingRow { label: "Grafik-BIOS"; last: true; Text { text: root.g.bios || "–"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13 } }
+        title: I18n.tr("Details")
+        SettingRow { label: I18n.tr("Hersteller"); Text { text: root.vendorName || "–"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13 } }
+        SettingRow { label: I18n.tr("Treiber"); Text { text: root.g.driver || "–"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13 } }
+        SettingRow { label: I18n.tr("Speichertakt"); Text { text: root.val(root.g.memClock, "MHz"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13 } }
+        SettingRow { label: I18n.tr("Anbindung"); Text { text: root.g.pcie || "–"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13 } }
+        SettingRow { label: I18n.tr("Grafik-BIOS"); last: true; Text { text: root.g.bios || "–"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13 } }
     }
 
     onVisibleChanged: gpu.setActive(visible)

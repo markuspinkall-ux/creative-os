@@ -11,7 +11,7 @@ Window {
     height: 52
     flags: Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool
     color: "transparent"
-    title: "Shots – Aufnahme"
+    title: I18n.tr("Shots – Aufnahme")
     visible: shots.recording
 
     function clock(s) {
@@ -53,8 +53,8 @@ Window {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.max(implicitWidth, 64)
-                text: shots.recordState === "starting" ? "Bildschirm wählen …"
-                      : shots.recordState === "stopping" ? "Wird gespeichert …"
+                text: shots.recordState === "starting" ? I18n.tr("Bildschirm wählen …")
+                      : shots.recordState === "stopping" ? I18n.tr("Wird gespeichert …")
                       : bar.clock(shots.recordSeconds)
                 color: Theme.text
                 font.family: Theme.fontFamily
@@ -78,7 +78,7 @@ Window {
                     Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 11; height: 11; radius: 2; color: "white" }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: shots.recordState === "starting" ? "Abbrechen" : "Stopp"
+                        text: shots.recordState === "starting" ? I18n.tr("Abbrechen") : I18n.tr("Stopp")
                         color: "white"
                         font.family: Theme.fontFamily
                         font.pixelSize: 13
@@ -87,7 +87,7 @@ Window {
                 }
                 MouseArea { id: sm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: shots.stopRecording() }
                 Accessible.role: Accessible.Button
-                Accessible.name: "Aufnahme beenden"
+                Accessible.name: I18n.tr("Aufnahme beenden")
                 Accessible.onPressAction: shots.stopRecording()
             }
         }

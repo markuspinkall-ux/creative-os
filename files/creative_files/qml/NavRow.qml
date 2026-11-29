@@ -68,7 +68,7 @@ Rectangle {
         SvgIcon { anchors.centerIn: parent; name: "eject"; size: 14 }
         MouseArea { id: ejectMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: r.ejectClicked() }
         Accessible.role: Accessible.Button
-        Accessible.name: "Auswerfen"
+        Accessible.name: I18n.tr("Auswerfen")
     }
 
     Accessible.role: Accessible.Button

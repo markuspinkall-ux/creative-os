@@ -17,14 +17,14 @@ Flickable {
         width: pc.width - 56
         spacing: 14
 
-        Heading { text: "Ordner" }
+        Heading { text: I18n.tr("Ordner") }
         Grid {
             id: folderGrid
             width: parent.width
             columns: Math.max(2, Math.min(6, Math.floor(width / 170)))
             spacing: 12
             Repeater {
-                model: [{ name: "Persönlich", path: fm.homePath, color: "#5a6b8c" }].concat(fm.quickPlaces)
+                model: [{ name: I18n.tr("Persönlich"), path: fm.homePath, color: "#5a6b8c" }].concat(fm.quickPlaces)
                 delegate: Rectangle {
                     width: (folderGrid.width - (folderGrid.columns - 1) * 12) / folderGrid.columns
                     height: 56
@@ -51,7 +51,7 @@ Flickable {
             }
         }
 
-        Heading { text: "Geräte und Laufwerke"; topPadding: 10 }
+        Heading { text: I18n.tr("Geräte und Laufwerke"); topPadding: 10 }
         Grid {
             id: driveGrid
             width: parent.width

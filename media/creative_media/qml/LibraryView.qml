@@ -29,9 +29,9 @@ Item {
         anchors.left: title.left
         anchors.top: title.bottom
         anchors.topMargin: 4
-        text: root.model.scanning ? "Wird eingelesen …"
-            : (root.model.filterText.length > 0 ? root.model.count + " von " + root.model.total + " Einträgen"
-                                                 : root.model.total + (root.model.total === 1 ? " Eintrag" : " Einträge"))
+        text: root.model.scanning ? I18n.tr("Wird eingelesen …")
+            : (root.model.filterText.length > 0 ? root.model.count + I18n.tr(" von ") + root.model.total + I18n.tr(" Einträgen")
+                                                 : root.model.total + (root.model.total === 1 ? I18n.tr(" Eintrag") : I18n.tr(" Einträge")))
         color: Theme.text
         font.family: Theme.fontFamily
         font.pixelSize: 13
@@ -49,7 +49,7 @@ Item {
             width: 280
             height: 38
             leftPadding: 38
-            placeholderText: root.showAlbum ? "Titel, Künstler, Album" : "Video suchen"
+            placeholderText: root.showAlbum ? I18n.tr("Titel, Künstler, Album") : I18n.tr("Video suchen")
             placeholderTextColor: Theme.textMuted
             color: Theme.text
             font.family: Theme.fontFamily
@@ -58,14 +58,14 @@ Item {
             background: Rectangle { radius: 19; color: Theme.ground; border.color: search.activeFocus ? Theme.accent : Theme.hairline; border.width: 1 }
             SvgIcon { x: 14; anchors.verticalCenter: parent.verticalCenter; name: "search"; size: 15 }
             onTextChanged: root.model.filterText = text
-            Accessible.name: "Suchen"
+            Accessible.name: I18n.tr("Suchen")
         }
         IconButton {
             width: 38
             height: 38
             icon: "refresh"
             iconSize: 17
-            label: "Neu einlesen"
+            label: I18n.tr("Neu einlesen")
             onClicked: root.model.rescan()
         }
     }
@@ -84,9 +84,9 @@ Item {
             anchors.leftMargin: 14
             anchors.rightMargin: 14
             Text { width: 48; text: "#"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true }
-            Text { width: (parent.width - 128) * 0.5; text: "Titel"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true }
-            Text { width: (parent.width - 128) * 0.5; text: root.showAlbum ? "Künstler · Album" : "Ordner"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true }
-            Text { width: 80; horizontalAlignment: Text.AlignRight; text: "Dauer"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true }
+            Text { width: (parent.width - 128) * 0.5; text: I18n.tr("Titel"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true }
+            Text { width: (parent.width - 128) * 0.5; text: root.showAlbum ? I18n.tr("Künstler · Album") : I18n.tr("Ordner"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true }
+            Text { width: 80; horizontalAlignment: Text.AlignRight; text: I18n.tr("Dauer"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true }
         }
         Divider { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom }
     }
@@ -198,7 +198,7 @@ Item {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
-            text: root.model.filterText.length > 0 ? "Nichts gefunden." : root.emptyText
+            text: root.model.filterText.length > 0 ? I18n.tr("Nichts gefunden.") : root.emptyText
             color: Theme.text
             font.family: Theme.fontFamily
             font.pixelSize: 14
@@ -206,7 +206,7 @@ Item {
         CButton {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: root.model.filterText.length === 0
-            text: "Ordner öffnen"
+            text: I18n.tr("Ordner öffnen")
             onClicked: Qt.openUrlExternally("file://" + root.model.folder)
         }
     }

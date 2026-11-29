@@ -63,7 +63,7 @@ Item {
                 anchors.right: sw.left
                 anchors.rightMargin: 14
                 anchors.verticalCenter: parent.verticalCenter
-                text: modelData.enabled ? "Aktiviert" : "Deaktiviert"
+                text: modelData.enabled ? I18n.tr("Aktiviert") : I18n.tr("Deaktiviert")
                 color: modelData.enabled ? Theme.text : Theme.textMuted
                 font.family: Theme.fontFamily
                 font.pixelSize: 13
@@ -74,7 +74,7 @@ Item {
                 anchors.rightMargin: 18
                 anchors.verticalCenter: parent.verticalCenter
                 checked: modelData.enabled
-                label: "Beim Anmelden starten: " + modelData.name
+                label: I18n.tr("Beim Anmelden starten: ") + modelData.name
                 onToggled: (v) => tm.setAutostart(modelData.file, v)
             }
         }
@@ -86,7 +86,7 @@ Item {
         spacing: 8
         SvgIcon { anchors.horizontalCenter: parent.horizontalCenter; name: "rocket"; size: 34 }
         Text {
-            text: "Keine Autostart-Apps – Gibeon OS startet so schnell wie möglich."
+            text: I18n.tr("Keine Autostart-Apps – Gibeon OS startet so schnell wie möglich.")
             color: Theme.textMuted
             font.family: Theme.fontFamily
             font.pixelSize: 14

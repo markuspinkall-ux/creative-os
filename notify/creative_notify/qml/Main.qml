@@ -10,7 +10,7 @@ Window {
     height: Math.max(1, stack.implicitHeight + 16)
     visible: center.items.length > 0
     color: "transparent"
-    title: "Benachrichtigungen"
+    title: I18n.tr("Benachrichtigungen")
 
     LayerShell.Window.scope: "creative-notifications"
     LayerShell.Window.layer: LayerShell.Window.LayerOverlay
@@ -157,7 +157,7 @@ Window {
                         onClicked: center.close(toast.modelData.id)
                     }
                     Accessible.role: Accessible.Button
-                    Accessible.name: "Benachrichtigung schließen"
+                    Accessible.name: I18n.tr("Benachrichtigung schließen")
                 }
 
                 Accessible.role: Accessible.AlertMessage

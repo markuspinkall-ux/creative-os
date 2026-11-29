@@ -54,7 +54,7 @@ Item {
             x: 10
             anchors.verticalCenter: parent.verticalCenter
             spacing: 8
-            IconButton { width: 38; height: 38; icon: "back"; iconSize: 16; label: "Zurück zur Sammlung (Esc)"; onClicked: { root.slideshow = false; pics.closeView() } }
+            IconButton { width: 38; height: 38; icon: "back"; iconSize: 16; label: I18n.tr("Zurück zur Sammlung (Esc)"); onClicked: { root.slideshow = false; pics.closeView() } }
             Column {
                 anchors.verticalCenter: parent.verticalCenter
                 Text {
@@ -67,7 +67,7 @@ Item {
                     font.bold: true
                 }
                 Text {
-                    text: (pics.index + 1) + " von " + pics.total + "   ·   " + Math.round(root.shownZoom * 100) + " %"
+                    text: (pics.index + 1) + I18n.tr(" von ") + pics.total + "   ·   " + Math.round(root.shownZoom * 100) + " %"
                     color: Theme.textMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: 11
@@ -79,18 +79,18 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
             spacing: 2
-            IconButton { width: 40; height: 40; icon: "zoom-out"; iconSize: 17; label: "Verkleinern (−)"; onClicked: root.setZoom(root.shownZoom / 1.25) }
-            IconButton { width: 40; height: 40; icon: "zoom-in"; iconSize: 17; label: "Vergrößern (+)"; onClicked: root.setZoom(root.shownZoom * 1.25) }
-            IconButton { width: 40; height: 40; icon: "fit"; iconSize: 17; label: "Einpassen (0)"; active: root.fit; onClicked: root.resetZoom() }
+            IconButton { width: 40; height: 40; icon: "zoom-out"; iconSize: 17; label: I18n.tr("Verkleinern (−)"); onClicked: root.setZoom(root.shownZoom / 1.25) }
+            IconButton { width: 40; height: 40; icon: "zoom-in"; iconSize: 17; label: I18n.tr("Vergrößern (+)"); onClicked: root.setZoom(root.shownZoom * 1.25) }
+            IconButton { width: 40; height: 40; icon: "fit"; iconSize: 17; label: I18n.tr("Einpassen (0)"); active: root.fit; onClicked: root.resetZoom() }
             Rectangle { width: 1; height: 24; anchors.verticalCenter: parent.verticalCenter; color: Theme.hairline }
-            IconButton { width: 40; height: 40; icon: "rotate"; iconSize: 17; label: "Drehen (Strg+R)"; onClicked: pics.rotate(90) }
-            IconButton { width: 40; height: 40; icon: root.isFav ? "heart-on" : "heart"; iconSize: 17; label: root.isFav ? "Aus den Favoriten entfernen" : "Zu den Favoriten (F)"; onClicked: pics.toggleFavorite(pics.currentPath) }
-            IconButton { width: 40; height: 40; icon: "trash"; iconSize: 17; label: "Löschen (Entf)"; onClicked: deleteAsk.open() }
+            IconButton { width: 40; height: 40; icon: "rotate"; iconSize: 17; label: I18n.tr("Drehen (Strg+R)"); onClicked: pics.rotate(90) }
+            IconButton { width: 40; height: 40; icon: root.isFav ? "heart-on" : "heart"; iconSize: 17; label: root.isFav ? I18n.tr("Aus den Favoriten entfernen") : I18n.tr("Zu den Favoriten (F)"); onClicked: pics.toggleFavorite(pics.currentPath) }
+            IconButton { width: 40; height: 40; icon: "trash"; iconSize: 17; label: I18n.tr("Löschen (Entf)"); onClicked: deleteAsk.open() }
             Rectangle { width: 1; height: 24; anchors.verticalCenter: parent.verticalCenter; color: Theme.hairline }
-            IconButton { width: 40; height: 40; icon: "slideshow"; iconSize: 17; label: "Diashow (F5)"; active: root.slideshow; onClicked: root.slideshow = !root.slideshow }
-            IconButton { width: 40; height: 40; icon: "info"; iconSize: 17; label: "Infos (I)"; active: root.showInfo; onClicked: root.showInfo = !root.showInfo }
+            IconButton { width: 40; height: 40; icon: "slideshow"; iconSize: 17; label: I18n.tr("Diashow (F5)"); active: root.slideshow; onClicked: root.slideshow = !root.slideshow }
+            IconButton { width: 40; height: 40; icon: "info"; iconSize: 17; label: I18n.tr("Infos (I)"); active: root.showInfo; onClicked: root.showInfo = !root.showInfo }
             IconButton {
-                width: 40; height: 40; icon: "more"; iconSize: 17; label: "Mehr"
+                width: 40; height: 40; icon: "more"; iconSize: 17; label: I18n.tr("Mehr")
                 onClicked: more.open()
                 Popup {
                     id: more
@@ -103,12 +103,12 @@ Item {
                         spacing: 1
                         Repeater {
                             model: [
-                                { t: "Kopieren", a: "copy" },
-                                { t: "Als Hintergrundbild festlegen", a: "wall" },
-                                { t: "Umbenennen …", a: "rename" },
-                                { t: "Im Ordner zeigen", a: "folder" },
-                                { t: "Gegen den Uhrzeigersinn drehen", a: "rotl" },
-                                { t: "Vollbild", a: "full" }
+                                { t: I18n.tr("Kopieren"), a: "copy" },
+                                { t: I18n.tr("Als Hintergrundbild festlegen"), a: "wall" },
+                                { t: I18n.tr("Umbenennen …"), a: "rename" },
+                                { t: I18n.tr("Im Ordner zeigen"), a: "folder" },
+                                { t: I18n.tr("Gegen den Uhrzeigersinn drehen"), a: "rotl" },
+                                { t: I18n.tr("Vollbild"), a: "full" }
                             ]
                             delegate: Rectangle {
                                 required property var modelData
@@ -200,7 +200,7 @@ Item {
         Text {
             anchors.centerIn: parent
             visible: (img.status === Image.Loading) || (img.status === Image.Error && !pics.currentAnimated)
-            text: img.status === Image.Error ? "Dieses Bild lässt sich nicht anzeigen." : "Wird geladen …"
+            text: img.status === Image.Error ? I18n.tr("Dieses Bild lässt sich nicht anzeigen.") : I18n.tr("Wird geladen …")
             color: Theme.textMuted
             font.family: Theme.fontFamily
             font.pixelSize: 14
@@ -220,7 +220,7 @@ Item {
                 SvgIcon { anchors.centerIn: parent; name: modelData.icon; size: 18 }
                 MouseArea { id: am; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: pics.step(modelData.d) }
                 Accessible.role: Accessible.Button
-                Accessible.name: modelData.d < 0 ? "Vorheriges Bild" : "Nächstes Bild"
+                Accessible.name: modelData.d < 0 ? I18n.tr("Vorheriges Bild") : I18n.tr("Nächstes Bild")
             }
         }
         HoverHandler { id: areaHover }
@@ -241,7 +241,7 @@ Item {
             y: 20
             width: parent.width - 44
             spacing: 14
-            Text { text: "Infos"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 16; font.bold: true }
+            Text { text: I18n.tr("Infos"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 16; font.bold: true }
             Repeater {
                 model: pics.info
                 delegate: Column {
@@ -315,14 +315,14 @@ Item {
             anchors.rightMargin: 16
             anchors.verticalCenter: parent.verticalCenter
             spacing: 8
-            IconButton { width: 34; height: 34; icon: "list"; iconSize: 15; label: root.showStrip ? "Filmstreifen ausblenden" : "Filmstreifen einblenden"; active: root.showStrip; onClicked: root.showStrip = !root.showStrip }
+            IconButton { width: 34; height: 34; icon: "list"; iconSize: 15; label: root.showStrip ? I18n.tr("Filmstreifen ausblenden") : I18n.tr("Filmstreifen einblenden"); active: root.showStrip; onClicked: root.showStrip = !root.showStrip }
             CSlider {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 150
                 from: 5; to: 400; stepSize: 1
                 value: Math.round(root.shownZoom * 100)
                 onMoved: root.setZoom(value / 100)
-                Accessible.name: "Zoom"
+                Accessible.name: I18n.tr("Zoom")
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
@@ -355,13 +355,13 @@ Item {
         background: Rectangle { radius: 18; color: Theme.raised; border.color: Theme.hairline }
         contentItem: Column {
             spacing: 14
-            Text { text: "Bild löschen?"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 17; font.bold: true }
-            Text { width: parent.width; wrapMode: Text.WordWrap; text: "„" + pics.currentName + "“ kommt in den Papierkorb. Von dort kannst du es wiederherstellen."; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13 }
+            Text { text: I18n.tr("Bild löschen?"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 17; font.bold: true }
+            Text { width: parent.width; wrapMode: Text.WordWrap; text: I18n.tr("„%1“ kommt in den Papierkorb. Von dort kannst du es wiederherstellen.").arg(pics.currentName); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13 }
             Row {
                 anchors.right: parent.right
                 spacing: 8
-                CButton { text: "Abbrechen"; onClicked: deleteAsk.close() }
-                CButton { text: "Löschen"; primary: true; onClicked: { deleteAsk.close(); pics.deleteCurrent() } }
+                CButton { text: I18n.tr("Abbrechen"); onClicked: deleteAsk.close() }
+                CButton { text: I18n.tr("Löschen"); primary: true; onClicked: { deleteAsk.close(); pics.deleteCurrent() } }
             }
         }
     }
@@ -378,7 +378,7 @@ Item {
         onOpened: { nameField.text = pics.currentName.replace(/\.[^.]+$/, ""); nameField.selectAll(); nameField.forceActiveFocus() }
         contentItem: Column {
             spacing: 14
-            Text { text: "Umbenennen"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 17; font.bold: true }
+            Text { text: I18n.tr("Umbenennen"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 17; font.bold: true }
             TextField {
                 GibeonT.ContextMenu.menu: CTextMenu {}
                 id: nameField
@@ -394,8 +394,8 @@ Item {
             Row {
                 anchors.right: parent.right
                 spacing: 8
-                CButton { text: "Abbrechen"; onClicked: renameDialog.close() }
-                CButton { text: "Umbenennen"; primary: true; onClicked: if (pics.rename(nameField.text)) renameDialog.close() }
+                CButton { text: I18n.tr("Abbrechen"); onClicked: renameDialog.close() }
+                CButton { text: I18n.tr("Umbenennen"); primary: true; onClicked: if (pics.rename(nameField.text)) renameDialog.close() }
             }
         }
     }

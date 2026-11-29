@@ -11,9 +11,9 @@ SettingsPage {
     property var renamePart: null
 
     PageHeader {
-        title: "Laufwerke"
-        subtitle: "Festplatten, SSDs, M2 und USB – Zustand, einrichten, umbenennen, auswerfen"
-        CButton { text: "Aktualisieren"; onClicked: drives.refresh() }
+        title: I18n.tr("Laufwerke")
+        subtitle: I18n.tr("Festplatten, SSDs, M2 und USB – Zustand, einrichten, umbenennen, auswerfen")
+        CButton { text: I18n.tr("Aktualisieren"); onClicked: drives.refresh() }
     }
 
     Message { text: drives.message; warning: drives.message.indexOf("nicht") >= 0 || drives.message.indexOf("benutzt") >= 0 }
@@ -24,13 +24,13 @@ SettingsPage {
             id: dcard
             readonly property var d: modelData
             title: d.kind + " · " + d.size
-            subtitle: (d.model ? d.model + " · " : "") + (d.system ? "Hier läuft Gibeon OS – geschützt" : (d.removable ? "Wechseldatenträger" : d.device))
+            subtitle: (d.model ? d.model + " · " : "") + (d.system ? I18n.tr("Hier läuft Gibeon OS – geschützt") : (d.removable ? I18n.tr("Wechseldatenträger") : d.device))
 
             // Zustand
             SettingRow {
                 visible: !d.removable
-                label: "Zustand"
-                hint: d.health === "unknown" ? "Diese Platte meldet keinen Zustand (z. B. in einer VM)." : ""
+                label: I18n.tr("Zustand")
+                hint: d.health === "unknown" ? I18n.tr("Diese Platte meldet keinen Zustand (z. B. in einer VM).") : ""
                 last: d.system || (d.empty && false)
                 Row {
                     spacing: 8
@@ -41,7 +41,7 @@ SettingsPage {
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: d.healthText || "Keine Angabe"
+                        text: d.healthText || I18n.tr("Keine Angabe")
                         color: Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: 13
@@ -53,10 +53,10 @@ SettingsPage {
             // Leere Platte → einrichten
             SettingRow {
                 visible: d.empty && !d.system
-                label: "Noch nicht eingerichtet"
-                hint: "Neue Platte? Mit einem Klick einrichten – danach erscheint sie in „Dateien › Dieser PC“."
+                label: I18n.tr("Noch nicht eingerichtet")
+                hint: I18n.tr("Neue Platte? Mit einem Klick einrichten – danach erscheint sie in „Dateien › Dieser PC“.")
                 last: true
-                CButton { text: "Einrichten …"; primary: true; enabled: !drives.busy; onClicked: { root.setupDisk = d; nameField.text = d.kind === "M2" ? "M2" : (d.kind === "SSD" ? "SSD" : (d.removable ? "USB" : "Daten")); confirm.checked = false; root.setupFs = d.removable ? "exfat" : "ext4"; setupDialog.open() } }
+                CButton { text: I18n.tr("Einrichten …"); primary: true; enabled: !drives.busy; onClicked: { root.setupDisk = d; nameField.text = d.kind === "M2" ? "M2" : (d.kind === "SSD" ? "SSD" : (d.removable ? "USB" : I18n.tr("Daten"))); confirm.checked = false; root.setupFs = d.removable ? "exfat" : "ext4"; setupDialog.open() } }
             }
 
             // Partitionen
@@ -65,19 +65,19 @@ SettingsPage {
                 delegate: Column {
                     width: parent.width
                     SettingRow {
-                        label: (modelData.label || "Ohne Namen") + "  ·  " + modelData.fstype
-                        hint: modelData.mount ? modelData.usage + "  ·  " + modelData.mount : "Nicht verbunden"
+                        label: (modelData.label || I18n.tr("Ohne Namen")) + "  ·  " + modelData.fstype
+                        hint: modelData.mount ? modelData.usage + "  ·  " + modelData.mount : I18n.tr("Nicht verbunden")
                         Row {
                             spacing: 8
-                            CButton { visible: modelData.mount !== ""; text: "Öffnen"; onClicked: drives.openFolder(modelData.mount) }
+                            CButton { visible: modelData.mount !== ""; text: I18n.tr("Öffnen"); onClicked: drives.openFolder(modelData.mount) }
                             CButton {
                                 visible: !modelData.automount
-                                text: modelData.mount !== "" ? "Trennen" : "Verbinden"
+                                text: modelData.mount !== "" ? I18n.tr("Trennen") : I18n.tr("Verbinden")
                                 enabled: !drives.busy
                                 onClicked: modelData.mount !== "" ? drives.unmount(modelData.device) : drives.mount(modelData.device)
                             }
                             CButton {
-                                text: "Umbenennen …"
+                                text: I18n.tr("Umbenennen …")
                                 enabled: !drives.busy
                                 onClicked: { root.renamePart = modelData; renameField.text = modelData.label || ""; renameDialog.open() }
                             }
@@ -85,12 +85,12 @@ SettingsPage {
                     }
                     SettingRow {
                         visible: !dcard.d.removable
-                        label: "Beim Start verbinden"
-                        hint: "Fester Ort schon vor der Anmeldung – gut für Spiele-Bibliotheken"
+                        label: I18n.tr("Beim Start verbinden")
+                        hint: I18n.tr("Fester Ort schon vor der Anmeldung – gut für Spiele-Bibliotheken")
                         CSwitch {
                             checked: modelData.automount
                             enabled: !drives.busy
-                            label: "Beim Start verbinden"
+                            label: I18n.tr("Beim Start verbinden")
                             onToggled: (v) => drives.setAutomount(modelData.device, v)
                         }
                     }
@@ -100,19 +100,19 @@ SettingsPage {
             // Bereits eingerichtete Platte trotzdem neu einrichten (formatieren)
             SettingRow {
                 visible: !d.system && !d.empty
-                label: d.removable ? "Formatieren" : "Neu einrichten"
-                hint: "Löscht alles auf " + (d.removable ? "diesem Laufwerk" : "dieser Platte") + " und richtet es neu ein."
+                label: d.removable ? I18n.tr("Formatieren") : I18n.tr("Neu einrichten")
+                hint: I18n.tr("Löscht alles auf ") + (d.removable ? I18n.tr("diesem Laufwerk") : I18n.tr("dieser Platte")) + I18n.tr(" und richtet es neu ein.")
                 last: !d.removable
-                CButton { text: d.removable ? "Formatieren …" : "Neu einrichten …"; enabled: !drives.busy; onClicked: { root.setupDisk = d; nameField.text = (d.parts[0] && d.parts[0].label) || (d.removable ? "USB" : "Daten"); confirm.checked = false; root.setupFs = d.removable ? "exfat" : "ext4"; setupDialog.open() } }
+                CButton { text: d.removable ? I18n.tr("Formatieren …") : I18n.tr("Neu einrichten …"); enabled: !drives.busy; onClicked: { root.setupDisk = d; nameField.text = (d.parts[0] && d.parts[0].label) || (d.removable ? "USB" : I18n.tr("Daten")); confirm.checked = false; root.setupFs = d.removable ? "exfat" : "ext4"; setupDialog.open() } }
             }
 
             // USB-Sticks und externe Platten sicher entfernen
             SettingRow {
                 visible: d.removable && !d.system
-                label: "Sicher entfernen"
-                hint: "Trennt das Laufwerk und schaltet es ab – danach kann es abgezogen werden."
+                label: I18n.tr("Sicher entfernen")
+                hint: I18n.tr("Trennt das Laufwerk und schaltet es ab – danach kann es abgezogen werden.")
                 last: true
-                CButton { text: "Auswerfen"; primary: true; enabled: !drives.busy; onClicked: drives.eject(d.device) }
+                CButton { text: I18n.tr("Auswerfen"); primary: true; enabled: !drives.busy; onClicked: drives.eject(d.device) }
             }
         }
     }
@@ -132,7 +132,7 @@ SettingsPage {
         contentItem: Column {
             spacing: 14
             Text {
-                text: root.setupDisk ? root.setupDisk.kind + " · " + root.setupDisk.size + " einrichten" : ""
+                text: root.setupDisk ? root.setupDisk.kind + " · " + root.setupDisk.size + I18n.tr(" einrichten") : ""
                 color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 18; font.bold: true
             }
             Rectangle {
@@ -145,11 +145,11 @@ SettingsPage {
                     x: 12; width: parent.width - 24
                     anchors.verticalCenter: parent.verticalCenter
                     wrapMode: Text.WordWrap
-                    text: "Achtung: Alles, was auf dieser Platte" + (root.setupDisk && root.setupDisk.model ? " (" + root.setupDisk.model + ")" : "") + " liegt, wird gelöscht."
+                    text: I18n.tr("Achtung: Alles, was auf dieser Platte") + (root.setupDisk && root.setupDisk.model ? " (" + root.setupDisk.model + ")" : "") + I18n.tr(" liegt, wird gelöscht.")
                     color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13
                 }
             }
-            Text { text: "Name"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13 }
+            Text { text: I18n.tr("Name"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13 }
             TextField {
                 GibeonT.ContextMenu.menu: CTextMenu {}
                 id: nameField
@@ -162,15 +162,15 @@ SettingsPage {
                 font.pixelSize: 14
                 background: Rectangle { radius: 10; color: Theme.ground; border.color: nameField.activeFocus ? Theme.accent : Theme.hairline }
             }
-            Text { text: "Format"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13 }
+            Text { text: I18n.tr("Format"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13 }
             Column {
                 width: parent.width
                 spacing: 6
                 Repeater {
                     model: [
-                        { k: "ext4", t: "Nur Gibeon OS (ext4)", h: "Am schnellsten – ideal für Spiele und interne Platten" },
-                        { k: "exfat", t: "Überall lesbar (exFAT)", h: "Windows, Mac, Fernseher – ideal für USB-Sticks" },
-                        { k: "ntfs", t: "Windows (NTFS)", h: "Für Platten, die oft an Windows-PCs hängen" }
+                        { k: "ext4", t: I18n.tr("Nur Gibeon OS (ext4)"), h: I18n.tr("Am schnellsten – ideal für Spiele und interne Platten") },
+                        { k: "exfat", t: I18n.tr("Überall lesbar (exFAT)"), h: I18n.tr("Windows, Mac, Fernseher – ideal für USB-Sticks") },
+                        { k: "ntfs", t: I18n.tr("Windows (NTFS)"), h: I18n.tr("Für Platten, die oft an Windows-PCs hängen") }
                     ]
                     delegate: Rectangle {
                         required property var modelData
@@ -194,15 +194,15 @@ SettingsPage {
             }
             Row {
                 spacing: 10
-                CSwitch { id: confirm; checked: false; label: "Löschen bestätigen"; onToggled: (v) => checked = v }
-                Text { anchors.verticalCenter: parent.verticalCenter; text: "Ja, alle Daten darauf dürfen gelöscht werden"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13 }
+                CSwitch { id: confirm; checked: false; label: I18n.tr("Löschen bestätigen"); onToggled: (v) => checked = v }
+                Text { anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Ja, alle Daten darauf dürfen gelöscht werden"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13 }
             }
             Row {
                 anchors.right: parent.right
                 spacing: 8
-                CButton { text: "Abbrechen"; onClicked: setupDialog.close() }
+                CButton { text: I18n.tr("Abbrechen"); onClicked: setupDialog.close() }
                 CButton {
-                    text: "Einrichten"
+                    text: I18n.tr("Einrichten")
                     primary: true
                     enabled: confirm.checked && nameField.text.trim().length > 0
                     onClicked: { setupDialog.close(); drives.setup(root.setupDisk.device, nameField.text, root.setupFs) }
@@ -224,11 +224,11 @@ SettingsPage {
         background: Rectangle { radius: 18; color: Theme.raised; border.color: Theme.hairline }
         contentItem: Column {
             spacing: 14
-            Text { text: "Laufwerk umbenennen"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 18; font.bold: true }
+            Text { text: I18n.tr("Laufwerk umbenennen"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 18; font.bold: true }
             Text {
                 width: parent.width
                 wrapMode: Text.WordWrap
-                text: "Die Daten darauf bleiben erhalten."
+                text: I18n.tr("Die Daten darauf bleiben erhalten.")
                 color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12
             }
             TextField {
@@ -247,9 +247,9 @@ SettingsPage {
             Row {
                 anchors.right: parent.right
                 spacing: 8
-                CButton { text: "Abbrechen"; onClicked: renameDialog.close() }
+                CButton { text: I18n.tr("Abbrechen"); onClicked: renameDialog.close() }
                 CButton {
-                    text: "Umbenennen"
+                    text: I18n.tr("Umbenennen")
                     primary: true
                     enabled: renameField.text.trim().length > 0
                     onClicked: { renameDialog.close(); drives.rename(root.renamePart.device, renameField.text) }

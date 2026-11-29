@@ -6,8 +6,8 @@ SettingsPage {
     id: root
 
     PageHeader {
-        title: "Mein Server"
-        subtitle: "Deine eigene Webseite auf einer eigenen Festplatte – ein Schalter, fertig."
+        title: I18n.tr("Mein Server")
+        subtitle: I18n.tr("Deine eigene Webseite auf einer eigenen Festplatte – ein Schalter, fertig.")
     }
 
     Message { text: server.installed ? server.message : "„Mein Server“ ist auf diesem System nicht installiert."; warning: !server.installed || server.message.indexOf("nicht") >= 0 }
@@ -40,7 +40,7 @@ SettingsPage {
                     color: server.active ? Theme.ok : Theme.textMuted
                 }
                 Text {
-                    text: server.busy ? "Einen Moment …" : (server.active ? "Server läuft" : "Server ist aus")
+                    text: server.busy ? I18n.tr("Einen Moment …") : (server.active ? I18n.tr("Server läuft") : I18n.tr("Server ist aus"))
                     color: Theme.text
                     font.family: Theme.fontFamily
                     font.pixelSize: 17
@@ -50,8 +50,8 @@ SettingsPage {
             Text {
                 width: parent.width
                 wrapMode: Text.WordWrap
-                text: server.active ? "Im Heimnetz erreichbar unter " + server.urls.join("  ·  ")
-                                    : "Wähle unten eine Festplatte und schalte den Server ein."
+                text: server.active ? I18n.tr("Im Heimnetz erreichbar unter ") + server.urls.join("  ·  ")
+                                    : I18n.tr("Wähle unten eine Festplatte und schalte den Server ein.")
                 color: Theme.text
                 font.family: Theme.fontFamily
                 font.pixelSize: 13
@@ -63,36 +63,36 @@ SettingsPage {
             anchors.rightMargin: 20
             anchors.verticalCenter: parent.verticalCenter
             spacing: 16
-            CButton { visible: server.active; text: "Webseite öffnen"; anchors.verticalCenter: parent.verticalCenter; onClicked: server.openWebsite() }
+            CButton { visible: server.active; text: I18n.tr("Webseite öffnen"); anchors.verticalCenter: parent.verticalCenter; onClicked: server.openWebsite() }
             CSwitch {
                 anchors.verticalCenter: parent.verticalCenter
                 checked: server.active
                 enabled: !server.busy
                 opacity: server.busy ? 0.5 : 1
-                label: "Server eingeschaltet"
+                label: I18n.tr("Server eingeschaltet")
                 onToggled: (v) => server.setEnabled(v)
             }
         }
     }
 
     Card {
-        title: "Datenbanken"
+        title: I18n.tr("Datenbanken")
         SettingRow {
-            label: "MariaDB"
-            hint: "Lokalen Datenbankserver starten und grafisch verwalten"
+            label: I18n.tr("MariaDB")
+            hint: I18n.tr("Lokalen Datenbankserver starten und grafisch verwalten")
             last: true
             Row {
                 spacing: 8
-                CButton { text: "MariaDB starten"; enabled: !server.busy; onClicked: server.startDatabase() }
-                CButton { text: "MariaDB öffnen"; onClicked: server.openDatabase() }
+                CButton { text: I18n.tr("MariaDB starten"); enabled: !server.busy; onClicked: server.startDatabase() }
+                CButton { text: I18n.tr("MariaDB öffnen"); onClicked: server.openDatabase() }
             }
         }
     }
 
     // ---- Speicherort ------------------------------------------------------------------
     Card {
-        title: "Speicherort"
-        subtitle: server.active ? "Zum Wechseln den Server zuerst ausschalten." : "Hier liegt deine Webseite. Es wird nichts formatiert oder gelöscht."
+        title: I18n.tr("Speicherort")
+        subtitle: server.active ? I18n.tr("Zum Wechseln den Server zuerst ausschalten.") : I18n.tr("Hier liegt deine Webseite. Es wird nichts formatiert oder gelöscht.")
         Grid {
             id: grid
             width: parent.width
@@ -136,7 +136,7 @@ SettingsPage {
                                 Text {
                                     id: tagText
                                     anchors.centerIn: parent
-                                    text: modelData.selected ? "Server" : (modelData.system ? "System" : "Verfügbar")
+                                    text: modelData.selected ? I18n.tr("Server") : (modelData.system ? I18n.tr("System") : I18n.tr("Verfügbar"))
                                     color: modelData.selected ? Theme.accentText : Theme.text
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 11
@@ -172,7 +172,7 @@ SettingsPage {
             width: parent.width
             wrapMode: Text.WordWrap
             bottomPadding: 8
-            text: "Tipp: Mit einer zweiten Festplatte bleibt die Webseite getrennt vom System. Ohne Zusatzplatte nutzt der Server einen geschützten Ordner auf dem System-Laufwerk."
+            text: I18n.tr("Tipp: Mit einer zweiten Festplatte bleibt die Webseite getrennt vom System. Ohne Zusatzplatte nutzt der Server einen geschützten Ordner auf dem System-Laufwerk.")
             color: Theme.textMuted
             font.family: Theme.fontFamily
             font.pixelSize: 12
@@ -181,21 +181,21 @@ SettingsPage {
 
     // ---- Webseite ---------------------------------------------------------------------
     Card {
-        title: "Webseite"
+        title: I18n.tr("Webseite")
         SettingRow {
-            label: "Ordner „Webseite“"
-            hint: server.site.length ? server.site : "Wird beim Einschalten angelegt"
-            CButton { text: "Ordner öffnen"; enabled: server.site.length > 0; onClicked: server.openFolder() }
+            label: I18n.tr("Ordner „Webseite“")
+            hint: server.site.length ? server.site : I18n.tr("Wird beim Einschalten angelegt")
+            CButton { text: I18n.tr("Ordner öffnen"); enabled: server.site.length > 0; onClicked: server.openFolder() }
         }
         SettingRow {
-            label: "PHP"
-            hint: server.php ? "Eingeschaltet – index.php funktioniert" : "Nur normale Webseiten (HTML)"
-            Text { text: server.php ? "Aktiv" : "–"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true }
+            label: I18n.tr("PHP")
+            hint: server.php ? I18n.tr("Eingeschaltet – index.php funktioniert") : I18n.tr("Nur normale Webseiten (HTML)")
+            Text { text: server.php ? I18n.tr("Aktiv") : "–"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true }
         }
         SettingRow {
-            label: "Erreichbar"
+            label: I18n.tr("Erreichbar")
             hint: server.domain ? "Im Heimnetz und im Internet: https://" + server.domain
-                                : "Nur im eigenen Heimnetz – von außen ist der Server nicht sichtbar."
+                                : I18n.tr("Nur im eigenen Heimnetz – von außen ist der Server nicht sichtbar.")
             last: true
             SvgIcon { name: "secure"; size: 18 }
         }
@@ -203,15 +203,15 @@ SettingsPage {
 
     // ---- Internet ---------------------------------------------------------------------
     Card {
-        title: "Im Internet erreichbar"
-        subtitle: "Mit kostenloser Adresse von DuckDNS und automatischem HTTPS-Zertifikat"
+        title: I18n.tr("Im Internet erreichbar")
+        subtitle: I18n.tr("Mit kostenloser Adresse von DuckDNS und automatischem HTTPS-Zertifikat")
         visible: server.installed
 
         SettingRow {
             visible: server.domain !== ""
             label: "https://" + server.domain
-            hint: "Deine Webseite ist aus dem Internet erreichbar."
-            CButton { text: "Nur noch Heimnetz"; enabled: !server.busy; onClicked: server.disableInternet() }
+            hint: I18n.tr("Deine Webseite ist aus dem Internet erreichbar.")
+            CButton { text: I18n.tr("Nur noch Heimnetz"); enabled: !server.busy; onClicked: server.disableInternet() }
         }
 
         Column {
@@ -222,9 +222,9 @@ SettingsPage {
 
             Repeater {
                 model: [
-                    "Auf duckdns.org kostenlos anmelden und einen Namen anlegen, z. B. „markus“ → markus.duckdns.org.",
-                    "Im Router die Ports 80 und 443 an diesen PC weiterleiten" + (server.localIp ? " (IP-Adresse: " + server.localIp + ")." : "."),
-                    "Hier Namen und Token von duckdns.org eintragen und einschalten."
+                    I18n.tr("Auf duckdns.org kostenlos anmelden und einen Namen anlegen, z. B. „markus“ → markus.duckdns.org."),
+                    I18n.tr("Im Router die Ports 80 und 443 an diesen PC weiterleiten") + (server.localIp ? I18n.tr(" (IP-Adresse: ") + server.localIp + ")." : "."),
+                    I18n.tr("Hier Namen und Token von duckdns.org eintragen und einschalten.")
                 ]
                 delegate: Row {
                     spacing: 12
@@ -276,7 +276,7 @@ SettingsPage {
                         visible: duckName.text.length === 0
                         x: 12
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Dein Name"
+                        text: I18n.tr("Dein Name")
                         color: Theme.textMuted
                         font.family: Theme.fontFamily
                         font.pixelSize: 13
@@ -302,7 +302,7 @@ SettingsPage {
                         visible: duckToken.text.length === 0
                         x: 12
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Token (von duckdns.org)"
+                        text: I18n.tr("Token (von duckdns.org)")
                         color: Theme.textMuted
                         font.family: Theme.fontFamily
                         font.pixelSize: 13
@@ -313,7 +313,7 @@ SettingsPage {
                 spacing: 8
                 CButton { text: "duckdns.org öffnen"; onClicked: server.openDuckDns() }
                 CButton {
-                    text: "Im Internet freigeben"
+                    text: I18n.tr("Im Internet freigeben")
                     primary: true
                     enabled: server.active && !server.busy && duckName.text.length > 0 && duckToken.text.length > 0
                     onClicked: server.enableInternet(duckName.text, duckToken.text)
@@ -330,7 +330,7 @@ SettingsPage {
                     width: parent.width - 24
                     anchors.verticalCenter: parent.verticalCenter
                     wrapMode: Text.WordWrap
-                    text: "Dann kann jeder deine Webseite sehen. Lege nur hinein, was öffentlich sein darf. Mit „Nur noch Heimnetz“ ist der Server sofort wieder privat."
+                    text: I18n.tr("Dann kann jeder deine Webseite sehen. Lege nur hinein, was öffentlich sein darf. Mit „Nur noch Heimnetz“ ist der Server sofort wieder privat.")
                     color: Theme.text
                     font.family: Theme.fontFamily
                     font.pixelSize: 12
@@ -341,17 +341,17 @@ SettingsPage {
 
     // ---- Verbindung prüfen --------------------------------------------------------------
     Card {
-        title: "Verbindung prüfen"
-        subtitle: "Zeigt deine aktuelle Heimadresse und findet Fehler auf dem Weg aus dem Internet"
+        title: I18n.tr("Verbindung prüfen")
+        subtitle: I18n.tr("Zeigt deine aktuelle Heimadresse und findet Fehler auf dem Weg aus dem Internet")
         visible: server.installed
 
         Repeater {
             model: [
-                { label: "Adresse im Heimnetz", hint: "Diese IP muss im Router als Ziel der Portfreigabe stehen", value: server.net.local },
-                { label: "Heimadresse im Internet (IPv4)", hint: "Vergibt dein Anbieter – kann sich ändern, z. B. nach Router-Neustart", value: server.net.ipv4 },
-                { label: "Heimadresse im Internet (IPv6)", hint: "", value: server.net.ipv6 },
-                { label: server.domain ? server.domain + " zeigt auf" : "DuckDNS", hint: "Muss mit der Heimadresse übereinstimmen", value: server.domain ? server.net.dns : "nicht eingerichtet" },
-                { label: "Letzte DuckDNS-Aktualisierung", hint: "Läuft automatisch alle 5 Minuten", value: server.net.last }
+                { label: I18n.tr("Adresse im Heimnetz"), hint: I18n.tr("Diese IP muss im Router als Ziel der Portfreigabe stehen"), value: server.net.local },
+                { label: I18n.tr("Heimadresse im Internet (IPv4)"), hint: I18n.tr("Vergibt dein Anbieter – kann sich ändern, z. B. nach Router-Neustart"), value: server.net.ipv4 },
+                { label: I18n.tr("Heimadresse im Internet (IPv6)"), hint: "", value: server.net.ipv6 },
+                { label: server.domain ? server.domain + I18n.tr(" zeigt auf") : I18n.tr("DuckDNS"), hint: I18n.tr("Muss mit der Heimadresse übereinstimmen"), value: server.domain ? server.net.dns : I18n.tr("nicht eingerichtet") },
+                { label: I18n.tr("Letzte DuckDNS-Aktualisierung"), hint: I18n.tr("Läuft automatisch alle 5 Minuten"), value: server.net.last }
             ]
             delegate: SettingRow {
                 visible: index !== 4 || server.domain !== ""
@@ -404,10 +404,10 @@ SettingsPage {
             }
             Row {
                 spacing: 8
-                CButton { text: server.netBusy ? "Prüfe …" : "Erneut prüfen"; enabled: !server.netBusy; onClicked: server.checkNetwork() }
+                CButton { text: server.netBusy ? I18n.tr("Prüfe …") : I18n.tr("Erneut prüfen"); enabled: !server.netBusy; onClicked: server.checkNetwork() }
                 CButton {
                     visible: server.domain !== ""
-                    text: "Jetzt aktualisieren"
+                    text: I18n.tr("Jetzt aktualisieren")
                     primary: true
                     enabled: !server.busy && !server.netBusy
                     onClicked: server.updateDuckDns()

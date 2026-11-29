@@ -761,7 +761,7 @@ Item {
                 spacing: 10
                 Text {
                     width: parent.width
-                    text: "„" + appMenu.appName + I18n.tr("“ aus dem Startmenü entfernen?")
+                    text: I18n.tr("„%1“ aus dem Startmenü entfernen?").arg(appMenu.appName)
                     color: Theme.text
                     font.family: Theme.fontFamily
                     font.pixelSize: 14

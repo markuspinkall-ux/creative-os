@@ -35,7 +35,7 @@ Item {
         spacing: 12
 
         Label {
-            text: "Deine Quellen"
+            text: I18n.tr("Deine Quellen")
             color: Theme.text
             font.pixelSize: 26
             font.bold: true
@@ -43,7 +43,7 @@ Item {
         Hint {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
-            text: "Gib den Namen einer Seite (z. B. ComputerBase), ihre Adresse (z. B. golem.de) oder einen RSS-Link ein. Magazin findet den Feed selbst."
+            text: I18n.tr("Gib den Namen einer Seite (z. B. ComputerBase), ihre Adresse (z. B. golem.de) oder einen RSS-Link ein. Magazin findet den Feed selbst.")
         }
 
         RowLayout {
@@ -54,7 +54,7 @@ Item {
                 id: field
                 Layout.fillWidth: true
                 implicitHeight: 38
-                placeholderText: "Seite suchen oder Adresse eingeben"
+                placeholderText: I18n.tr("Seite suchen oder Adresse eingeben")
                 color: Theme.text
                 placeholderTextColor: Theme.textMuted
                 selectByMouse: true
@@ -67,7 +67,7 @@ Item {
                 onAccepted: sources.add()
             }
             CButton {
-                text: sources.magazine.busy === "add" ? "Sucht …" : "Hinzufügen"
+                text: sources.magazine.busy === "add" ? I18n.tr("Sucht …") : I18n.tr("Hinzufügen")
                 primary: true
                 enabled: sources.magazine.busy === "" && field.text.trim().length > 0
                 onClicked: sources.add()
@@ -83,7 +83,7 @@ Item {
 
         Label {
             Layout.topMargin: 8
-            text: "Beliebte Seiten"
+            text: I18n.tr("Beliebte Seiten")
             color: Theme.text
             font.pixelSize: 15
             font.bold: true
@@ -104,7 +104,7 @@ Item {
 
         Label {
             Layout.topMargin: 8
-            text: "In deinem Magazin"
+            text: I18n.tr("In deinem Magazin")
             color: Theme.text
             font.pixelSize: 15
             font.bold: true
@@ -153,9 +153,9 @@ Item {
                                 font.pixelSize: 12
                             }
                         }
-                        Hint { text: row.modelData.count + " Artikel" }
+                        Hint { text: row.modelData.count + I18n.tr(" Artikel") }
                         CButton {
-                            text: "Entfernen"
+                            text: I18n.tr("Entfernen")
                             onClicked: sources.magazine.removeSource(row.modelData.url)
                         }
                     }
@@ -163,7 +163,7 @@ Item {
                 Hint {
                     anchors.centerIn: parent
                     visible: list.count === 0
-                    text: "Noch keine Quellen – wähle oben eine beliebte Seite aus."
+                    text: I18n.tr("Noch keine Quellen – wähle oben eine beliebte Seite aus.")
                 }
             }
         }
@@ -174,7 +174,7 @@ Item {
             CButton {
                 visible: sources.magazine.sources.length > 0
                 primary: true
-                text: "Zum Heft"
+                text: I18n.tr("Zum Heft")
                 onClicked: sources.done()
             }
         }
