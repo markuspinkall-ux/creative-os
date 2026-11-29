@@ -2,6 +2,9 @@
 
   run.py --prepare                         Modell einmalig laden und verkleinert speichern
   run.py --prompt "…" --count 4 --out /out Bilder erzeugen
+  run.py --prepare-style                   Stil-Erkennung (Qwen2-VL-2B, Apache-2.0) einmalig laden
+  run.py --prompt "…" --ref /out/ref.png   im Stil eines Vorlagenbilds (optional --ref-strength 0.75–0.9:
+                                           zusätzlich Farben bzw. Bildaufbau der Vorlage übernehmen)
 
 Ausgabe für die App, eine Zeile je Meldung:
   P <prozent> <text>      Fortschritt
@@ -28,6 +31,15 @@ REPOS = [r for r in os.environ.get("BILDGEN_REPO", "").split(",") if r] or [
     "black-forest-labs/FLUX.1-schnell",   # Original (für manche Konten freischaltpflichtig)
     "unsloth/FLUX.1-schnell",             # unveränderte, frei ladbare Kopie – gleiche Apache-2.0-Lizenz
 ]
+STYLE_REPO = "Qwen/Qwen2-VL-2B-Instruct"      # Apache-2.0 – beschreibt den Stil der Vorlage
+STYLE_DIR = CACHE / "stilmodell"
+STYLE_READY = STYLE_DIR / "fertig"
+STYLE_QUESTION = (
+    "Describe the visual art style of this image so that an artist could paint a completely different subject "
+    "in exactly the same style. Cover medium and technique, line work, shading, color palette, lighting, "
+    "level of detail, mood and camera perspective. Do NOT mention any objects, buildings, people or the subject. "
+    "Answer only with comma-separated English style keywords, at most 50 words."
+)
 PATTERNS = ["model_index.json", "scheduler/*", "text_encoder/*", "text_encoder_2/*", "tokenizer/*",
             "tokenizer_2/*", "transformer/*", "vae/*", "LICENSE*", "README.md"]
 
@@ -125,6 +137,54 @@ def prepare():
     return 0
 
 
+def prepare_style():
+    """Stil-Erkennung einmalig herunterladen (≈ 4,5 GB)."""
+    if STYLE_READY.is_file():
+        say("OK", "{}")
+        return 0
+    from huggingface_hub import snapshot_download
+    say("P", "5 Lade die Stil-Erkennung (Qwen2-VL, ≈ 4,5 GB, einmalig) …")
+    try:
+        snapshot_download(STYLE_REPO, local_dir=str(STYLE_DIR),
+                          allow_patterns=["*.json", "*.safetensors", "*.txt", "*.model", "LICENSE*", "README.md"])
+    except Exception as error:  # noqa: BLE001
+        say("ERR", f"Die Stil-Erkennung ließ sich nicht laden ({type(error).__name__}). Internetverbindung prüfen.")
+        return 1
+    STYLE_READY.write_text(STYLE_REPO + "\n")
+    say("P", "100 Stil-Erkennung bereit")
+    say("OK", "{}")
+    return 0
+
+
+def describe_style(image_path, target):
+    """Stil der Vorlage in Worten (eigener Prozess – gibt den Grafikspeicher danach ganz frei)."""
+    import torch
+    from PIL import Image
+    from transformers import AutoProcessor, Qwen2VLForConditionalGeneration
+
+    model = Qwen2VLForConditionalGeneration.from_pretrained(str(STYLE_DIR), torch_dtype=torch.float16).to("cuda")
+    processor = AutoProcessor.from_pretrained(str(STYLE_DIR), min_pixels=256 * 28 * 28, max_pixels=768 * 28 * 28)
+    image = Image.open(image_path).convert("RGB")
+    messages = [{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": STYLE_QUESTION}]}]
+    text = processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+    inputs = processor(text=[text], images=[image], return_tensors="pt").to("cuda")
+    with torch.no_grad():
+        out = model.generate(**inputs, max_new_tokens=110, do_sample=False)
+    answer = processor.batch_decode(out[:, inputs["input_ids"].shape[1]:], skip_special_tokens=True)[0]
+    Path(target).write_text(clean_style(answer), encoding="utf-8")
+    return 0
+
+
+def clean_style(text):
+    """Antwort der Stil-Erkennung auf eine Stichwortliste kürzen."""
+    text = " ".join(text.replace("\n", " ").split()).strip(" .")
+    for prefix in ("Style:", "Art style:", "Keywords:"):
+        if text.lower().startswith(prefix.lower()):
+            text = text[len(prefix):].strip()
+    words = text.split()
+    return " ".join(words[:60]).rstrip(",")
+
+
 def encode(prompt, target):
     """Text in Zahlen übersetzen (CLIP + T5) und speichern – als eigener Prozess, damit das
     Textmodell den Grafikspeicher ganz freigibt, bevor der Bildteil geladen wird."""
@@ -172,9 +232,28 @@ def generate(args):
     width, height = (max(256, min(1440, v)) // 16 * 16 for v in (args.width, args.height))
     seed = args.seed if args.seed >= 0 else random.randrange(2 ** 31)
     started = time.time()
+    prompt = args.prompt
+    ref = Path(args.ref) if args.ref else None
+    if ref is not None:
+        if not STYLE_READY.is_file():
+            say("ERR", "Die Stil-Erkennung ist noch nicht eingerichtet.")
+            return 1
+        say("P", "1 Erkenne den Stil der Vorlage …")
+        style_file = out / f".{args.prefix}-stil.txt"
+        code = subprocess.call([sys.executable, os.path.abspath(__file__), "--describe-style", str(ref),
+                                "--emb", str(style_file)])
+        if code != 0 or not style_file.is_file():
+            if code == 0:
+                say("ERR", "Der Stil der Vorlage ließ sich nicht erkennen.")
+            return 1
+        style = style_file.read_text(encoding="utf-8").strip()
+        style_file.unlink(missing_ok=True)
+        if style:
+            prompt = f"{prompt}. Art style: {style}"
+            say("STYLE", style)
     say("P", "2 Verstehe die Beschreibung …")
     emb_file = out / f".{args.prefix}-text.pt"
-    code = subprocess.call([sys.executable, os.path.abspath(__file__), "--encode", args.prompt, "--emb", str(emb_file)])
+    code = subprocess.call([sys.executable, os.path.abspath(__file__), "--encode", prompt, "--emb", str(emb_file)])
     if code != 0 or not emb_file.is_file():
         if code == 0:
             say("ERR", "Die Beschreibung konnte nicht verarbeitet werden.")
@@ -185,13 +264,28 @@ def generate(args):
     try:
         pipe = load_pipeline()
         embeds, pooled = emb["embeds"].to("cuda"), emb["pooled"].to("cuda")
+        strength = max(0.0, min(0.95, args.ref_strength)) if ref is not None else 0.0
+        init = None
+        if strength > 0:
+            # Farben und Bildaufbau der Vorlage mitnehmen: Bild-zu-Bild mit hoher Änderungsstärke
+            from diffusers import FluxImg2ImgPipeline
+            from PIL import Image
+            pipe = FluxImg2ImgPipeline(scheduler=pipe.scheduler, vae=pipe.vae, text_encoder=None, tokenizer=None,
+                                       text_encoder_2=None, tokenizer_2=None, transformer=pipe.transformer)
+            pipe.set_progress_bar_config(disable=True)
+            init = Image.open(ref).convert("RGB").resize((width, height), Image.LANCZOS)
         files = []
         for i in range(count):
             say("P", f"{10 + int(85 * i / count)} Male Bild {i + 1} von {count} …")
             generator = torch.Generator("cpu").manual_seed(seed + i)
-            image = pipe(prompt_embeds=embeds, pooled_prompt_embeds=pooled, guidance_scale=0.0,
-                         num_inference_steps=max(1, min(8, args.steps)), width=width, height=height,
-                         generator=generator).images[0]
+            if init is not None:
+                image = pipe(prompt_embeds=embeds, pooled_prompt_embeds=pooled, guidance_scale=0.0, image=init,
+                             strength=strength, num_inference_steps=8, width=width, height=height,
+                             generator=generator).images[0]
+            else:
+                image = pipe(prompt_embeds=embeds, pooled_prompt_embeds=pooled, guidance_scale=0.0,
+                             num_inference_steps=max(1, min(8, args.steps)), width=width, height=height,
+                             generator=generator).images[0]
             name = f"{args.prefix}-{i + 1}.png"
             image.save(out / name)
             files.append({"file": name, "seed": seed + i})
@@ -219,6 +313,10 @@ def main():
     ap.add_argument("--steps", type=int, default=4)
     ap.add_argument("--out", default="/out")
     ap.add_argument("--prefix", default="bild")
+    ap.add_argument("--prepare-style", action="store_true")
+    ap.add_argument("--describe-style", default=None)
+    ap.add_argument("--ref", default="")
+    ap.add_argument("--ref-strength", type=float, default=0.0)
     args = ap.parse_args()
     try:
         if args.encode is not None:
@@ -229,6 +327,16 @@ def main():
                 say("ERR", "Der Grafikspeicher reicht nicht. Bitte andere Programme mit Grafikkarte (Spiele, "
                            "3D Studio, OBS) schließen und es noch einmal versuchen.")
                 return 1
+        if args.describe_style:
+            import torch
+            try:
+                return describe_style(args.describe_style, args.emb)
+            except torch.cuda.OutOfMemoryError:
+                say("ERR", "Der Grafikspeicher reicht für die Stil-Erkennung nicht. Bitte andere Programme mit "
+                           "Grafikkarte schließen.")
+                return 1
+        if args.prepare_style:
+            return prepare_style()
         if args.quantize:
             return quantize(args.quantize)
         if args.prepare:

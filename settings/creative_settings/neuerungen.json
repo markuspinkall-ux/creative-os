@@ -1,8 +1,10 @@
 [
   {
     "datum": "2026-11-29",
-    "titel": "Grafikspeicher für die KI-Apps",
-    "neu": [],
+    "titel": "Stilvorlage im KI-Bildgenerator, Grafikspeicher für die KI-Apps",
+    "neu": [
+      "KI-Bildgenerator: Stilvorlage – ein Bild wählen (oder bei einem Ergebnis „Als Stilvorlage“ klicken), und neue Bilder entstehen im gleichen Stil, z. B. erst ein Fachwerkhaus im Fantasy-Stil, dann ein Holzsägewerk passend dazu. Wählbar: nur den Stil, Stil und Farben, oder zusätzlich den Bildaufbau übernehmen. Die Stil-Erkennung (Qwen2-VL, Apache-2.0, ≈ 4,5 GB) lädt beim ersten Gebrauch einmalig nach."
+    ],
     "verbessert": [
       "KI-Apps (Bildgenerator, 3D Studio, Musikgenerator, Liedstudio): Vor dem Start wird geprüft, ob genug Grafikspeicher frei ist. Hält noch eine andere KI-Arbeit Speicher fest, fragt die App, ob sie beendet werden soll, und räumt den Platz frei. Reicht es trotzdem nicht, steht da, welche Programme den Speicher belegen."
     ],
