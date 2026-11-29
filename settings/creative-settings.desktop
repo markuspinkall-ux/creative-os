@@ -1,8 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=Systemsteuerung
+Name[en]=Control Panel
 GenericName=Einstellungen
+GenericName[en]=Settings
 Comment=WLAN, Bildschirme, Ton, Drucker, Hintergrundbild und Updates
+Comment[en]=Wi-Fi, displays, sound, printers, wallpaper and updates
 Keywords=Einstellungen;Settings;WLAN;Bildschirm;Monitor;Ton;Drucker;Hintergrund;Update;System;
 Exec=creative-settings
 Icon=creative-settings

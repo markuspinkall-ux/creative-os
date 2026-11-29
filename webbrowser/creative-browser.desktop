@@ -2,7 +2,9 @@
 Type=Application
 Name=Browser
 GenericName=Webbrowser
+GenericName[en]=Web browser
 Comment=Im Internet surfen – mit Tabs, Lesezeichen und flüssigen Videos (YouTube, Twitch)
+Comment[en]=Browse the internet – with tabs, bookmarks and smooth videos
 Keywords=Browser;Internet;WWW;Browser;Web;Chromium;YouTube;Twitch;
 Exec=creative-browser %U
 Icon=creative-webbrowser

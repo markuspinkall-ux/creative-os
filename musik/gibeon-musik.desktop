@@ -1,8 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=KI-Musikgenerator
+Name[en]=AI Music Generator
 GenericName=Hintergrundmusik und Geräusche erzeugen
+GenericName[en]=Create background music and sounds
 Comment=Hintergrundmusik und Geräusche für Spiele und Videos per Beschreibung erzeugen – lokal per KI
+Comment[en]=Create background music and sounds for games and videos from a description
 Exec=gibeon-musik
 Icon=gibeon-musik
 Terminal=false

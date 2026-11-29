@@ -2,7 +2,9 @@
 Type=Application
 Name=3D Studio
 GenericName=Foto zu 3D-Figur
+GenericName[en]=Photo to 3D figure
 Comment=Aus einem Foto eine 3D-Figur machen – GLB, OBJ, STL, PLY
+Comment[en]=Turn a photo into a 3D figure – GLB, OBJ, STL, PLY
 Exec=creative-3d %f
 Icon=creative-3d
 Terminal=false

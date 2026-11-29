@@ -10,7 +10,7 @@ import Creative
 Window {
     id: win
     property var ki
-    title: "KI-Helfer"
+    title: I18n.tr("KI-Helfer")
     width: 500
     height: 680
     minimumWidth: 380
@@ -67,10 +67,10 @@ Window {
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 1
-                Text { text: "KI-Helfer"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 16; font.bold: true }
+                Text { text: I18n.tr("KI-Helfer"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 16; font.bold: true }
                 Text {
                     Layout.fillWidth: true
-                    text: (ki.modelName ? ki.modelName + " · " : "") + "läuft auf deinem PC · Open Source"
+                    text: (ki.modelName ? ki.modelName + " · " : "") + I18n.tr("läuft auf deinem PC · Open Source")
                     color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12
                     elide: Text.ElideRight
                 }
@@ -78,26 +78,26 @@ Window {
             IconButton {
                 visible: !win.setupMode && ki.voice.speaking
                 icon: "stop"; iconSize: 18; width: 34; height: 34
-                label: "Vorlesen anhalten"
+                label: I18n.tr("Vorlesen anhalten")
                 onClicked: ki.voice.stop()
             }
             IconButton {
                 visible: !win.setupMode && ki.voice.available
                 icon: ki.voice.autoRead ? "volume" : "volume-off"; iconSize: 18; width: 34; height: 34
                 active: ki.voice.autoRead
-                label: ki.voice.autoRead ? "Antworten vorlesen: an" : "Antworten vorlesen: aus"
+                label: ki.voice.autoRead ? I18n.tr("Antworten vorlesen: an") : I18n.tr("Antworten vorlesen: aus")
                 onClicked: ki.voice.setAutoRead(!ki.voice.autoRead)
             }
             IconButton {
                 visible: !win.setupMode
                 icon: "settings"; iconSize: 18; width: 34; height: 34
-                label: "Stimme wählen"
+                label: I18n.tr("Stimme wählen")
                 onClicked: voicePanel.open()
             }
             IconButton {
                 visible: !win.setupMode
                 icon: "plus"; iconSize: 18; width: 34; height: 34
-                label: "Neues Gespräch"
+                label: I18n.tr("Neues Gespräch")
                 onClicked: { ki.clear(); input.forceActiveFocus() }
             }
         }
@@ -117,16 +117,16 @@ Window {
                 spacing: 12
                 Text {
                     Layout.fillWidth: true
-                    text: "Einmal einrichten"
+                    text: I18n.tr("Einmal einrichten")
                     color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 20; font.bold: true
                 }
                 Text {
                     Layout.fillWidth: true
                     wrapMode: Text.Wrap
                     color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13
-                    text: "Der KI-Helfer beantwortet Wissensfragen und formuliert E-Mails – ohne Konto und ohne Cloud. "
-                        + "Dafür wird einmalig ein Sprachmodell (Gemma 4 von Google, Apache-2.0-Lizenz) geladen. "
-                        + "Es gilt danach für alle Benutzerkonten auf diesem PC."
+                    text: I18n.tr("Der KI-Helfer beantwortet Wissensfragen und formuliert E-Mails – ohne Konto und ohne Cloud. ")
+                        + I18n.tr("Dafür wird einmalig ein Sprachmodell (Gemma 4 von Google, Apache-2.0-Lizenz) geladen. ")
+                        + I18n.tr("Es gilt danach für alle Benutzerkonten auf diesem PC.")
                 }
                 Repeater {
                     model: ki.models
@@ -164,12 +164,12 @@ Window {
                                         visible: option.modelData.empfohlen
                                         implicitWidth: rec.implicitWidth + 14; implicitHeight: 20; radius: 10
                                         color: Qt.rgba(Theme.ok.r, Theme.ok.g, Theme.ok.b, 0.18)
-                                        Text { id: rec; anchors.centerIn: parent; text: "Empfohlen für deinen PC"; color: Theme.ok; font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true }
+                                        Text { id: rec; anchors.centerIn: parent; text: I18n.tr("Empfohlen für deinen PC"); color: Theme.ok; font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true }
                                     }
                                 }
                                 Text {
                                     Layout.fillWidth: true
-                                    text: option.modelData.beschreibung + " · " + String(option.modelData.gb).replace(".", ",") + " GB"
+                                    text: option.modelData.beschreibung + " · " + String(option.modelData.gb).replace(".", ",") + I18n.tr(" GB")
                                     color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12
                                     wrapMode: Text.Wrap
                                 }
@@ -212,7 +212,7 @@ Window {
                     }
                     Text {
                         Layout.fillWidth: true
-                        text: "Du kannst das Fenster schließen – der Download läuft weiter."
+                        text: I18n.tr("Du kannst das Fenster schließen – der Download läuft weiter.")
                         color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12
                         wrapMode: Text.Wrap
                     }
@@ -228,7 +228,7 @@ Window {
                     Layout.alignment: Qt.AlignRight
                     visible: ki.state === "einrichten"
                     primary: true
-                    text: "Jetzt einrichten"
+                    text: I18n.tr("Jetzt einrichten")
                     onClicked: ki.install()
                 }
             }
@@ -257,22 +257,22 @@ Window {
                 Text {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
-                    text: "Was möchtest du wissen?"
+                    text: I18n.tr("Was möchtest du wissen?")
                     color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 18; font.bold: true
                 }
                 Text {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
-                    text: "Frag nach Allgemeinwissen, lass dir etwas erklären oder eine E-Mail formulieren."
+                    text: I18n.tr("Frag nach Allgemeinwissen, lass dir etwas erklären oder eine E-Mail formulieren.")
                     color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13
                 }
                 Repeater {
                     model: [
-                        "Wer war der erste Bundeskanzler?",
-                        "Erklär mir einfach, wie ein Regenbogen entsteht.",
-                        "Schreib eine kurze E-Mail an meinen Vermieter: Die Heizung im Bad ist kaputt.",
-                        "Wie viele Einwohner hat Deutschland?"
+                        I18n.tr("Wer war der erste Bundeskanzler?"),
+                        I18n.tr("Erklär mir einfach, wie ein Regenbogen entsteht."),
+                        I18n.tr("Schreib eine kurze E-Mail an meinen Vermieter: Die Heizung im Bad ist kaputt."),
+                        I18n.tr("Wie viele Einwohner hat Deutschland?")
                     ]
                     delegate: Rectangle {
                         required property string modelData
@@ -322,7 +322,7 @@ Window {
                         width: Math.min(implicitWidth, list.width * (msg.mine ? 0.8 : 0.9) - 28)
                         // einzelne Zeilenumbrüche (E-Mails!) im Markdown erhalten
                         text: msg.modelData.text.length ? (msg.mine ? msg.modelData.text : msg.modelData.text.replace(/\n/g, "  \n"))
-                              : (win.ki.status.length ? win.ki.status : "Denkt nach …")
+                              : (win.ki.status.length ? win.ki.status : I18n.tr("Denkt nach …"))
                         textFormat: msg.mine ? TextEdit.PlainText : TextEdit.MarkdownText
                         readOnly: true
                         selectByMouse: true
@@ -333,7 +333,7 @@ Window {
                         font.family: Theme.fontFamily
                         font.pixelSize: 14
                         onLinkActivated: (link) => Qt.openUrlExternally(link)
-                        Accessible.name: msg.mine ? "Du: " + text : "KI-Helfer: " + text
+                        Accessible.name: msg.mine ? I18n.tr("Du: ") + text : I18n.tr("KI-Helfer: ") + text
                     }
                 }
                 Flow {
@@ -352,18 +352,18 @@ Window {
                             anchors.centerIn: parent
                             spacing: 5
                             SvgIcon { name: "copy"; size: 13; anchors.verticalCenter: parent.verticalCenter }
-                            Text { id: copyLabel; text: "Kopieren"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
+                            Text { id: copyLabel; text: I18n.tr("Kopieren"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
                         }
                         MouseArea {
                             id: copyMouse
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: { win.ki.copy(msg.index); copyLabel.text = "Kopiert ✓"; copyReset.restart() }
+                            onClicked: { win.ki.copy(msg.index); copyLabel.text = I18n.tr("Kopiert ✓"); copyReset.restart() }
                         }
-                        Timer { id: copyReset; interval: 1600; onTriggered: copyLabel.text = "Kopieren" }
+                        Timer { id: copyReset; interval: 1600; onTriggered: copyLabel.text = I18n.tr("Kopieren") }
                         Accessible.role: Accessible.Button
-                        Accessible.name: "Antwort kopieren"
+                        Accessible.name: I18n.tr("Antwort kopieren")
                     }
                     Rectangle {
                         visible: win.ki.voice.available
@@ -374,7 +374,7 @@ Window {
                             anchors.centerIn: parent
                             spacing: 5
                             SvgIcon { name: "volume"; size: 13; anchors.verticalCenter: parent.verticalCenter }
-                            Text { text: "Vorlesen"; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
+                            Text { text: I18n.tr("Vorlesen"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
                         }
                         MouseArea {
                             id: speakMouse
@@ -384,7 +384,7 @@ Window {
                             onClicked: win.ki.speak(msg.index)
                         }
                         Accessible.role: Accessible.Button
-                        Accessible.name: "Antwort vorlesen"
+                        Accessible.name: I18n.tr("Antwort vorlesen")
                     }
                     Repeater {
                         model: msg.modelData.quellen || []
@@ -403,7 +403,7 @@ Window {
                             }
                             MouseArea { id: srcMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Qt.openUrlExternally(parent.modelData.url) }
                             Accessible.role: Accessible.Link
-                            Accessible.name: "Wikipedia: " + modelData.titel
+                            Accessible.name: I18n.tr("Wikipedia: ") + modelData.titel
                         }
                     }
                 }
@@ -432,7 +432,7 @@ Window {
                     TextArea {
                         GibeonT.ContextMenu.menu: CTextMenu {}
                         id: input
-                        placeholderText: "Frag mich etwas …"
+                        placeholderText: I18n.tr("Frag mich etwas …")
                         placeholderTextColor: Theme.textMuted
                         color: Theme.text
                         font.family: Theme.fontFamily
@@ -442,7 +442,7 @@ Window {
                         background: null
                         topPadding: 13
                         bottomPadding: 13
-                        Accessible.name: "Frage an den KI-Helfer"
+                        Accessible.name: I18n.tr("Frage an den KI-Helfer")
                         Keys.onReturnPressed: (event) => {
                             if (event.modifiers & Qt.ShiftModifier) event.accepted = false
                             else win.send()
@@ -469,7 +469,7 @@ Window {
                         onClicked: win.ki.busy ? win.ki.stop() : win.send()
                     }
                     Accessible.role: Accessible.Button
-                    Accessible.name: win.ki.busy ? "Antwort anhalten" : "Senden"
+                    Accessible.name: win.ki.busy ? I18n.tr("Antwort anhalten") : I18n.tr("Senden")
                 }
             }
         }
@@ -494,18 +494,18 @@ Window {
                 id: voiceCol
                 width: parent.width
                 spacing: 10
-                Text { text: "Stimme"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 18; font.bold: true }
+                Text { text: I18n.tr("Stimme"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 18; font.bold: true }
                 Text {
                     Layout.fillWidth: true
                     wrapMode: Text.Wrap
                     text: ki.voice.available
-                        ? "Der KI-Helfer liest seine Antworten vor – offline auf deinem PC. Code wird nicht vorgelesen."
-                        : "Die Sprachausgabe ist auf diesem PC noch nicht verfügbar."
+                        ? I18n.tr("Der KI-Helfer liest seine Antworten vor – offline auf deinem PC. Code wird nicht vorgelesen.")
+                        : I18n.tr("Die Sprachausgabe ist auf diesem PC noch nicht verfügbar.")
                     color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12
                 }
                 CSwitch {
                     Layout.fillWidth: true
-                    label: "Antworten automatisch vorlesen"
+                    label: I18n.tr("Antworten automatisch vorlesen")
                     checked: ki.voice.autoRead
                     onToggled: (value) => ki.voice.setAutoRead(value)
                 }
@@ -552,13 +552,13 @@ Window {
                             }
                             CButton {
                                 visible: vopt.modelData.installiert
-                                text: "Probe"
+                                text: I18n.tr("Probe")
                                 onClicked: ki.voice.preview(vopt.modelData.key)
                             }
                             CButton {
                                 visible: !vopt.modelData.installiert
                                 enabled: ki.voice.loadingVoice === ""
-                                text: vopt.loading ? "Lädt …" : "Laden · " + vopt.modelData.mb + " MB"
+                                text: vopt.loading ? I18n.tr("Lädt …") : I18n.tr("Laden · ") + vopt.modelData.mb + I18n.tr(" MB")
                                 onClicked: ki.voice.installVoice(vopt.modelData.key)
                             }
                         }
@@ -574,25 +574,25 @@ Window {
                     color: Theme.flame; font.family: Theme.fontFamily; font.pixelSize: 12
                     wrapMode: Text.Wrap
                 }
-                Text { text: "Tempo"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true }
+                Text { text: I18n.tr("Tempo"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true }
                 CSlider {
                     Layout.fillWidth: true
                     from: 0.7; to: 1.5; stepSize: 0.05
                     value: ki.voice.speed
                     onMoved: ki.voice.setSpeed(value)
-                    Accessible.name: "Tempo der Stimme"
+                    Accessible.name: I18n.tr("Tempo der Stimme")
                 }
-                Text { text: "Lautstärke"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true }
+                Text { text: I18n.tr("Lautstärke"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true }
                 CSlider {
                     Layout.fillWidth: true
                     from: 0.1; to: 1.0; stepSize: 0.05
                     value: ki.voice.volume
                     onMoved: ki.voice.setVolume(value)
-                    Accessible.name: "Lautstärke der Stimme"
+                    Accessible.name: I18n.tr("Lautstärke der Stimme")
                 }
                 CButton {
                     Layout.alignment: Qt.AlignRight
-                    text: "Fertig"
+                    text: I18n.tr("Fertig")
                     primary: true
                     onClicked: voicePanel.close()
                 }

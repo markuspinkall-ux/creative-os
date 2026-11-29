@@ -12,13 +12,13 @@ ApplicationWindow {
     minimumWidth: 820
     minimumHeight: 560
     visible: true
-    title: "Willkommen bei Gibeon OS"
+    title: I18n.tr("Willkommen bei Gibeon OS")
     property bool dontShow: false
     color: Theme.ground
     font.family: Theme.fontFamily
 
     property int step: 0
-    readonly property var steps: ["Willkommen", "Internet", "Hintergrund", "So geht's", "Fertig"]
+    readonly property var steps: [I18n.tr("Willkommen"), I18n.tr("Internet"), I18n.tr("Hintergrund"), "So geht's", I18n.tr("Fertig")]
 
     function next() { if (step < steps.length - 1) step++ }
     function back() { if (step > 0) step-- }
@@ -83,7 +83,7 @@ ApplicationWindow {
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "Willkommen, " + session.userName + "!"
+                    text: I18n.tr("Willkommen, ") + session.userName + "!"
                     color: Theme.text; font.pixelSize: 32; font.bold: true
                 }
                 Text {
@@ -96,8 +96,8 @@ ApplicationWindow {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
-                    text: "Schön, dass du Gibeon OS benutzt. In einer Minute ist alles eingerichtet – " +
-                          "du kannst jeden Schritt auch überspringen."
+                    text: I18n.tr("Schön, dass du Gibeon OS benutzt. In einer Minute ist alles eingerichtet – ") +
+                          I18n.tr("du kannst jeden Schritt auch überspringen.")
                     color: Theme.text; font.pixelSize: 15; lineHeight: 1.3
                 }
             }
@@ -107,12 +107,12 @@ ApplicationWindow {
                 visible: win.step === 1
                 width: parent.width
                 spacing: 12
-                Text { text: "Mit dem Internet verbinden"; color: Theme.text; font.pixelSize: 24; font.bold: true }
+                Text { text: I18n.tr("Mit dem Internet verbinden"); color: Theme.text; font.pixelSize: 24; font.bold: true }
                 Text {
                     width: parent.width
                     wrapMode: Text.WordWrap
-                    text: network.wired ? "Du bist schon per Kabel verbunden – hier ist nichts zu tun."
-                          : (network.connected ? "Verbunden mit „" + network.ssid + "“." : "Wähle dein WLAN aus.")
+                    text: network.wired ? I18n.tr("Du bist schon per Kabel verbunden – hier ist nichts zu tun.")
+                          : (network.connected ? I18n.tr("Verbunden mit „") + network.ssid + "“." : I18n.tr("Wähle dein WLAN aus."))
                     color: Theme.text; font.pixelSize: 14
                 }
                 Text {
@@ -146,7 +146,7 @@ ApplicationWindow {
                                     Text {
                                         x: 46
                                         anchors.verticalCenter: parent.verticalCenter
-                                        text: modelData.ssid + (modelData.inUse ? "  ·  Verbunden" : "")
+                                        text: modelData.ssid + (modelData.inUse ? I18n.tr("  ·  Verbunden") : "")
                                         color: Theme.text; font.pixelSize: 14; font.bold: modelData.inUse
                                     }
                                     SvgIcon {
@@ -183,7 +183,7 @@ ApplicationWindow {
                                         id: pw
                                         width: 280; height: 38
                                         echoMode: TextInput.Password
-                                        placeholderText: "WLAN-Passwort"
+                                        placeholderText: I18n.tr("WLAN-Passwort")
                                         placeholderTextColor: Theme.textMuted
                                         color: Theme.text
                                         font.pixelSize: 14
@@ -191,13 +191,13 @@ ApplicationWindow {
                                         background: Rectangle { radius: 10; color: Theme.ground; border.color: pw.activeFocus ? Theme.accent : Theme.hairline }
                                         onAccepted: { network.connectTo(modelData.ssid, text); wifiCol.asking = "" }
                                     }
-                                    CButton { text: "Verbinden"; primary: true; onClicked: { network.connectTo(modelData.ssid, pw.text); wifiCol.asking = "" } }
+                                    CButton { text: I18n.tr("Verbinden"); primary: true; onClicked: { network.connectTo(modelData.ssid, pw.text); wifiCol.asking = "" } }
                                 }
                             }
                         }
                         Text {
                             visible: network.networks.length === 0
-                            text: network.wifiEnabled ? "Suche nach WLAN-Netzen …" : "WLAN ist ausgeschaltet."
+                            text: network.wifiEnabled ? I18n.tr("Suche nach WLAN-Netzen …") : I18n.tr("WLAN ist ausgeschaltet.")
                             color: Theme.textMuted; font.pixelSize: 14
                         }
                     }
@@ -209,11 +209,11 @@ ApplicationWindow {
                 visible: win.step === 2
                 width: parent.width
                 spacing: 12
-                Text { text: "Such dir ein Hintergrundbild aus"; color: Theme.text; font.pixelSize: 24; font.bold: true }
+                Text { text: I18n.tr("Such dir ein Hintergrundbild aus"); color: Theme.text; font.pixelSize: 24; font.bold: true }
                 Text {
                     width: parent.width
                     wrapMode: Text.WordWrap
-                    text: "Eigene Bilder legst du später einfach in den Ordner „Bilder“ – sie erscheinen dann in der Systemsteuerung."
+                    text: I18n.tr("Eigene Bilder legst du später einfach in den Ordner „Bilder“ – sie erscheinen dann in der Systemsteuerung.")
                     color: Theme.text; font.pixelSize: 14
                 }
                 Flow {
@@ -253,14 +253,14 @@ ApplicationWindow {
                 visible: win.step === 3
                 width: parent.width
                 spacing: 14
-                Text { text: "So geht's"; color: Theme.text; font.pixelSize: 24; font.bold: true }
+                Text { text: I18n.tr("So geht's"); color: Theme.text; font.pixelSize: 24; font.bold: true }
                 Repeater {
                     model: [
-                        { icon: "rocket", title: "Startmenü", text: "Windows-Taste oder die Rakete unten links – dort findest du alle Apps und die Suche." },
-                        { icon: "files", title: "Dateien", text: "Windows-Taste + E. Gelöschtes landet im Papierkorb unten rechts und lässt sich zurückholen." },
-                        { icon: "settings", title: "Systemsteuerung", text: "Windows-Taste + I: WLAN, Bildschirme, Ton, Drucker, Updates und „Mein Server“." },
-                        { icon: "games", title: "Spielen", text: "Steam ist schon dabei – einfach anmelden und loslegen." },
-                        { icon: "sparkle", title: "KI-Helfer", text: "Frag das Widget auf dem Schreibtisch – Allgemeinwissen, Erklärungen oder eine E-Mail. Läuft komplett auf deinem PC." }
+                        { icon: "rocket", title: I18n.tr("Startmenü"), text: I18n.tr("Windows-Taste oder die Rakete unten links – dort findest du alle Apps und die Suche.") },
+                        { icon: "files", title: I18n.tr("Dateien"), text: I18n.tr("Windows-Taste + E. Gelöschtes landet im Papierkorb unten rechts und lässt sich zurückholen.") },
+                        { icon: "settings", title: I18n.tr("Systemsteuerung"), text: I18n.tr("Windows-Taste + I: WLAN, Bildschirme, Ton, Drucker, Updates und „Mein Server“.") },
+                        { icon: "games", title: I18n.tr("Spielen"), text: I18n.tr("Steam ist schon dabei – einfach anmelden und loslegen.") },
+                        { icon: "sparkle", title: "KI-Helfer", text: I18n.tr("Frag das Widget auf dem Schreibtisch – Allgemeinwissen, Erklärungen oder eine E-Mail. Läuft komplett auf deinem PC.") }
                     ]
                     delegate: Row {
                         spacing: 14
@@ -293,14 +293,14 @@ ApplicationWindow {
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "Alles bereit!"
+                    text: I18n.tr("Alles bereit!")
                     color: Theme.text; font.pixelSize: 30; font.bold: true
                 }
                 Text {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
-                    text: "Updates kommen automatisch im Hintergrund. Viel Spaß mit Gibeon OS!"
+                    text: I18n.tr("Updates kommen automatisch im Hintergrund. Viel Spaß mit Gibeon OS!")
                     color: Theme.text; font.pixelSize: 15
                 }
                 // Freiwillig: Land anonym mitteilen (Regionen im Entwickler-Widget)
@@ -318,7 +318,7 @@ ApplicationWindow {
                         CSwitch {
                             anchors.verticalCenter: parent.verticalCenter
                             checked: !!regionConsent && regionConsent.enabled
-                            label: "Land anonym mitteilen"
+                            label: I18n.tr("Land anonym mitteilen")
                             onToggled: (v) => { if (regionConsent) regionConsent.setEnabled(v) }
                         }
                         Column {
@@ -327,15 +327,15 @@ ApplicationWindow {
                             spacing: 3
                             Text {
                                 width: parent.width
-                                text: "Anonym mitteilen, aus welchem Land du Gibeon OS nutzt?"
+                                text: I18n.tr("Anonym mitteilen, aus welchem Land du Gibeon OS nutzt?")
                                 color: Theme.text; font.pixelSize: 13; font.bold: true
                                 wrapMode: Text.WordWrap
                             }
                             Text {
                                 width: parent.width
-                                text: "Hilft dem Entwickler zu sehen, wo Gibeon OS genutzt wird. Gesendet wird einmal im Monat nur das Land"
+                                text: I18n.tr("Hilft dem Entwickler zu sehen, wo Gibeon OS genutzt wird. Gesendet wird einmal im Monat nur das Land")
                                       + (regionConsent && regionConsent.land ? " (" + regionConsent.land + ")" : "")
-                                      + " – keine IP, kein Name, keine Kennung. Freiwillig, jederzeit abschaltbar in Einstellungen › System."
+                                      + I18n.tr(" – keine IP, kein Name, keine Kennung. Freiwillig, jederzeit abschaltbar in Einstellungen › System.")
                                 color: Theme.textMuted; font.pixelSize: 12
                                 wrapMode: Text.WordWrap
                             }
@@ -375,12 +375,12 @@ ApplicationWindow {
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Nicht mehr anzeigen"
+                    text: I18n.tr("Nicht mehr anzeigen")
                     color: Theme.text
                     font.pixelSize: 13
                 }
                 Accessible.role: Accessible.CheckBox
-                Accessible.name: "Nicht mehr anzeigen"
+                Accessible.name: I18n.tr("Nicht mehr anzeigen")
                 Accessible.checked: win.dontShow
             }
             MouseArea {
@@ -393,16 +393,16 @@ ApplicationWindow {
                 spacing: 8
                 CButton {
                     visible: win.step > 0 && win.step < win.steps.length - 1
-                    text: "Zurück"
+                    text: I18n.tr("Zurück")
                     onClicked: win.back()
                 }
                 CButton {
                     visible: win.step === 1 || win.step === 2
-                    text: "Überspringen"
+                    text: I18n.tr("Überspringen")
                     onClicked: win.next()
                 }
                 CButton {
-                    text: win.step === 0 ? "Los geht's" : (win.step === win.steps.length - 1 ? "Fertig" : "Weiter")
+                    text: win.step === 0 ? I18n.tr("Los geht's") : (win.step === win.steps.length - 1 ? I18n.tr("Fertig") : I18n.tr("Weiter"))
                     primary: true
                     onClicked: win.step === win.steps.length - 1 ? welcome.finish(win.dontShow) : win.next()
                 }

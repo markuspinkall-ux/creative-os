@@ -2,7 +2,9 @@
 Type=Application
 Name=Widgets
 GenericName=Desktop-Widgets verwalten
+GenericName[en]=Manage desktop widgets
 Comment=Desktop-Widgets, die Ablage und den Widget-Katalog verwalten
+Comment[en]=Manage desktop widgets, the shelf and the widget catalog
 Exec=creative-widgets
 Icon=creative-widgets
 Terminal=false

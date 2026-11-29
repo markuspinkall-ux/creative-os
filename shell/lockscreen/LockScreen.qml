@@ -96,7 +96,7 @@ Item {
         onTriggered: {
             const now = new Date()
             clock.text = Qt.formatTime(now, "HH:mm")
-            date.text = now.toLocaleDateString(Qt.locale("de_DE"), "dddd, d. MMMM")
+            date.text = now.toLocaleDateString(Qt.locale(), "dddd, d. MMMM")
         }
     }
 

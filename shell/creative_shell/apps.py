@@ -90,7 +90,13 @@ def _plain(text):
 
 # Startmenü nach Kategorien (Systemsteuerung › Darstellung › Startmenü: „kategorien“ = Standard,
 # „alphabet“ = die alte A–Z-Liste, „kacheln“ = Kategorie-Leiste oben, Apps als Kacheln)
-CATEGORY_ORDER = ["Internet", "Kreativ und Medien", "Büro", "Spiele", "Werkzeuge", "Entwicklung", "System", "Sonstige"]
+def N_(text):
+    """Für die Übersetzung markiert (tools/i18n.py); übersetzt wird bei der Anzeige im Startmenü."""
+    return text
+
+
+CATEGORY_ORDER = [N_("Internet"), N_("Kreativ und Medien"), N_("Büro"), N_("Spiele"), N_("Werkzeuge"),
+                  N_("Entwicklung"), N_("System"), N_("Sonstige")]
 FREEDESKTOP = [            # erste passende Hauptkategorie gewinnt (Reihenfolge = Vorrang)
     ("Game", "Spiele"),
     ("WebBrowser", "Internet"), ("Email", "Internet"), ("InstantMessaging", "Internet"), ("Chat", "Internet"),

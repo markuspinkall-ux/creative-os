@@ -19,6 +19,11 @@ from creative_shell.runner import Runner, spawn_detached
 from .updateprogress import UpdateProgress, read_rx_bytes, read_wx_bytes
 
 
+def _lang_file():
+    """Sprachwahl des Kontos – creative-session liest sie beim Anmelden."""
+    return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "gibeon" / "sprache"
+
+
 def _read(path):
     try:
         return Path(path).read_text(encoding="utf-8", errors="replace")
@@ -241,6 +246,29 @@ class SystemModel(QObject):
                        "org.freedesktop.Accounts", "/org/freedesktop/Accounts",
                        "org.freedesktop.Accounts", "DeleteUser", "xb", str(uid), "false"],
                       done, timeout_ms=0)
+
+    # ---- Sprache ----------------------------------------------------------------
+    @Property(str, notify=changed)
+    def language(self):
+        """Gewählte Sprache dieses Kontos ("de"/"en") – sonst die der Sitzung."""
+        try:
+            code = (_lang_file().read_text(encoding="utf-8").strip())
+        except OSError:
+            code = ""
+        if code in ("de", "en"):
+            return code
+        return "en" if not os.environ.get("LANG", "de").startswith("de") else "de"
+
+    @Slot(str)
+    def setLanguage(self, code):
+        if code not in ("de", "en") or code == self.language:
+            return
+        path = _lang_file()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(code + "\n", encoding="utf-8")
+        self.changed.emit()
+        self._set_message("Die Sprache wechselt nach dem nächsten Abmelden und Anmelden."
+                          if code == "de" else "The language changes after you sign out and back in.")
 
     # ---- Gerätename -------------------------------------------------------------
     @Slot(str, result=str)

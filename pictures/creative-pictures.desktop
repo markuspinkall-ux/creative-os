@@ -2,7 +2,9 @@
 Type=Application
 Name=Pictures
 GenericName=Bildbetrachter
+GenericName[en]=Image viewer
 Comment=Fotos und Bilder ansehen, drehen, sammeln
+Comment[en]=View, rotate and collect photos and pictures
 Keywords=Pictures;Bilder;Fotos;Bildbetrachter;Galerie;Foto;Diashow;
 Exec=creative-pictures %f
 Icon=creative-pictures

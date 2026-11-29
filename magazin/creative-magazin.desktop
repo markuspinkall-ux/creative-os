@@ -1,8 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=Magazin
+Name[en]=Magazine
 GenericName=Zeitschrift
+GenericName[en]=Magazine
 Comment=Tests, Reviews, News und Artikel deiner Lieblingsseiten als tägliche Zeitschrift lesen
+Comment[en]=Tests, reviews, news and articles from your favorite sites as a daily magazine
 Keywords=Magazin;Zeitschrift;RSS;News;Nachrichten;Artikel;Tests;Reviews;Feed;
 Exec=creative-magazin
 Icon=creative-magazin

@@ -2,7 +2,9 @@
 Type=Application
 Name=Capture
 GenericName=Capture-Karte anzeigen
+GenericName[en]=Show capture card
 Comment=Bild und Ton einer Capture-Karte (HDMI-Grabber) anzeigen – mit Vollbild, Bildschirmfoto und Aufnahme
+Comment[en]=Show picture and sound of a capture card (HDMI grabber) – with full screen
 Keywords=Capture;Capturekarte;HDMI;Grabber;Elgato;Cam Link;Konsole;PlayStation;Xbox;Switch;Video;Aufnahme;
 Exec=creative-capture
 Icon=creative-capture

@@ -1,8 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=Taschenrechner
+Name[en]=Calculator
 GenericName=Rechner
+GenericName[en]=Calculator
 Comment=Rechnen – mit Verlauf, Prozent und Wurzel
+Comment[en]=Calculate – with history, percent and square root
 Keywords=Calculator;Rechner;Taschenrechner;Calculator;Rechnen;Prozent;
 Exec=creative-calculator
 Icon=creative-calculator

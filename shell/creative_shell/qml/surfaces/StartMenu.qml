@@ -100,7 +100,7 @@ Item {
             height: 42
             leftPadding: 42
             rightPadding: 14
-            placeholderText: "Suchen"
+            placeholderText: I18n.tr("Suchen")
             placeholderTextColor: Theme.textMuted
             color: Theme.text
             selectionColor: Theme.accent
@@ -138,7 +138,7 @@ Item {
             Keys.onEnterPressed: list.launchCurrent()
             Keys.onEscapePressed: root.back()
 
-            Accessible.name: "Apps suchen"
+            Accessible.name: I18n.tr("Apps suchen")
         }
 
         Item {
@@ -173,13 +173,13 @@ Item {
                     onClicked: root.back()
                 }
                 Accessible.role: Accessible.Button
-                Accessible.name: "Zurück zu allen Apps"
+                Accessible.name: I18n.tr("Zurück zu allen Apps")
             }
 
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 x: backButton.visible ? backButton.width + 6 : 8
-                text: search.text.length > 0 ? "Ergebnisse" : (apps.folder !== "" ? apps.folderName : "Alle Apps")
+                text: search.text.length > 0 ? I18n.tr("Ergebnisse") : (apps.folder !== "" ? apps.folderName : I18n.tr("Alle Apps"))
                 color: Theme.text
                 font.family: Theme.fontFamily
                 font.pixelSize: 13
@@ -218,7 +218,7 @@ Item {
                         Text {
                             id: chipText
                             anchors.centerIn: parent
-                            text: parent.modelData === "" ? "Alle" : parent.modelData
+                            text: parent.modelData === "" ? I18n.tr("Alle") : I18n.tr(parent.modelData)
                             color: parent.on ? Theme.accentText : Theme.text
                             font.family: Theme.fontFamily
                             font.pixelSize: 12
@@ -232,7 +232,7 @@ Item {
                             onClicked: apps.setCategory(parent.modelData)
                         }
                         Accessible.role: Accessible.Button
-                        Accessible.name: "Kategorie " + chipText.text
+                        Accessible.name: I18n.tr("Kategorie ") + chipText.text
                     }
                 }
             }
@@ -366,7 +366,7 @@ Item {
                     x: 12
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: 6
-                    text: parent.section
+                    text: parent.section.length > 1 ? I18n.tr(parent.section) : parent.section
                     color: Theme.accent
                     font.family: Theme.fontFamily
                     font.pixelSize: 12
@@ -532,7 +532,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 visible: list.count === 0
-                text: "Keine App gefunden"
+                text: I18n.tr("Keine App gefunden")
                 color: Theme.text
                 font.family: Theme.fontFamily
                 font.pixelSize: 14
@@ -567,12 +567,12 @@ Item {
 
                 Repeater {
                     model: [
-                        { label: "Bereitschaft", action: "suspend" },
-                        { label: "Neu starten", action: "reboot" },
-                        { label: "Ausschalten", action: "poweroff" },
-                        { label: "Abmelden", action: "logout" }
+                        { label: I18n.tr("Bereitschaft"), action: "suspend" },
+                        { label: I18n.tr("Neu starten"), action: "reboot" },
+                        { label: I18n.tr("Ausschalten"), action: "poweroff" },
+                        { label: I18n.tr("Abmelden"), action: "logout" }
                     ].concat(session.serverModeAvailable
-                             ? [{ label: "Server-Modus", action: "serverMode", icon: "server" }] : [])
+                             ? [{ label: I18n.tr("Server-Modus"), action: "serverMode", icon: "server" }] : [])
                     delegate: Rectangle {
                         required property var modelData
                         width: powerColumn.width
@@ -630,7 +630,7 @@ Item {
                     SvgIcon { name: "server"; size: 18; anchors.verticalCenter: parent.verticalCenter }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Server-Modus starten?"
+                        text: I18n.tr("Server-Modus starten?")
                         color: Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: 15
@@ -640,9 +640,9 @@ Item {
                 Text {
                     width: parent.width
                     wrapMode: Text.WordWrap
-                    text: "Alle Programme werden geschlossen – speichere vorher deine Arbeit. "
-                          + "Nur „Mein Server“ bleibt online, der PC geht nicht in Bereitschaft. "
-                          + "Zurück geht es über den Anmeldebildschirm."
+                    text: I18n.tr("Alle Programme werden geschlossen – speichere vorher deine Arbeit. ")
+                          + I18n.tr("Nur „Mein Server“ bleibt online, der PC geht nicht in Bereitschaft. ")
+                          + I18n.tr("Zurück geht es über den Anmeldebildschirm.")
                     color: Theme.textMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: 13
@@ -652,9 +652,9 @@ Item {
                     anchors.right: parent.right
                     spacing: 8
                     bottomPadding: 2
-                    CButton { text: "Abbrechen"; onClicked: powerMenu.confirmServer = false }
+                    CButton { text: I18n.tr("Abbrechen"); onClicked: powerMenu.confirmServer = false }
                     CButton {
-                        text: "Starten"
+                        text: I18n.tr("Starten")
                         primary: true
                         onClicked: {
                             shell.closePopups()
@@ -726,20 +726,20 @@ Item {
                 spacing: 4
                 MenuRow {
                     icon: "plus"
-                    label: "Zur Ablage hinzufügen"
+                    label: I18n.tr("Zur Ablage hinzufügen")
                     onTriggered: { shelf.addApp(appMenu.desktopId); appMenu.visible = false }
                 }
                 MenuRow {
                     objectName: "pinRow"
                     icon: "pin"
                     active: !appMenu.pinned
-                    label: appMenu.pinned ? "In der Taskleiste angeheftet" : "An die Taskleiste anheften"
+                    label: appMenu.pinned ? I18n.tr("In der Taskleiste angeheftet") : I18n.tr("An die Taskleiste anheften")
                     onTriggered: { apps.pin(appMenu.desktopId); appMenu.visible = false }
                 }
                 MenuRow {
                     objectName: "autostartRow"
                     icon: appMenu.autostart ? "check" : "power"
-                    label: appMenu.autostart ? "Startet beim Anmelden – ausschalten" : "Beim Anmelden starten (Autostart)"
+                    label: appMenu.autostart ? I18n.tr("Startet beim Anmelden – ausschalten") : I18n.tr("Beim Anmelden starten (Autostart)")
                     onTriggered: {
                         apps.setAutostart(appMenu.desktopId, !appMenu.autostart)
                         appMenu.visible = false
@@ -747,7 +747,7 @@ Item {
                 }
                 MenuRow {
                     objectName: "hideRow"
-                    label: "Aus Startmenü entfernen …"
+                    label: I18n.tr("Aus Startmenü entfernen …")
                     onTriggered: appMenu.confirming = true
                 }
             }
@@ -761,7 +761,7 @@ Item {
                 spacing: 10
                 Text {
                     width: parent.width
-                    text: "„" + appMenu.appName + "“ aus dem Startmenü entfernen?"
+                    text: "„" + appMenu.appName + I18n.tr("“ aus dem Startmenü entfernen?")
                     color: Theme.text
                     font.family: Theme.fontFamily
                     font.pixelSize: 14
@@ -770,7 +770,7 @@ Item {
                 }
                 Text {
                     width: parent.width
-                    text: "Die App bleibt installiert. Wieder einblenden: Systemsteuerung › Darstellung › Startmenü."
+                    text: I18n.tr("Die App bleibt installiert. Wieder einblenden: Systemsteuerung › Darstellung › Startmenü.")
                     color: Theme.textMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: 12
@@ -781,12 +781,12 @@ Item {
                     spacing: 8
                     CButton {
                         objectName: "hideCancel"
-                        text: "Abbrechen"
+                        text: I18n.tr("Abbrechen")
                         onClicked: appMenu.confirming = false
                     }
                     CButton {
                         objectName: "hideConfirm"
-                        text: "Entfernen"
+                        text: I18n.tr("Entfernen")
                         primary: true
                         onClicked: {
                             appMenu.visible = false
@@ -853,7 +853,7 @@ Item {
                     height: 40
                     icon: "lock"
                     iconSize: 16
-                    label: "Sperren"
+                    label: I18n.tr("Sperren")
                     onClicked: {
                         shell.closePopups()
                         session.lock()
@@ -864,7 +864,7 @@ Item {
                     height: 40
                     icon: "power"
                     iconSize: 16
-                    label: "Ein/Aus"
+                    label: I18n.tr("Ein/Aus")
                     active: powerMenu.visible
                     onClicked: powerMenu.visible = !powerMenu.visible
                 }

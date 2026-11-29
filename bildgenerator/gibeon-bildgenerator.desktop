@@ -1,8 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=KI-Bildgenerator
+Name[en]=AI Image Generator
 GenericName=Bilder aus Text erzeugen
+GenericName[en]=Create images from text
 Comment=Bilder aus einer Beschreibung erzeugen – lokal per KI, auch als Vorlage für 3D Studio
+Comment[en]=Create images from a description – locally with AI, also as templates for 3D Studio
 Exec=gibeon-bildgenerator
 Icon=gibeon-bildgenerator
 Terminal=false

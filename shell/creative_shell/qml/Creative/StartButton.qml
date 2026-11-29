@@ -96,6 +96,6 @@ Item {
     }
 
     Accessible.role: Accessible.Button
-    Accessible.name: "Startmenü"
+    Accessible.name: I18n.tr("Startmenü")
     Accessible.onPressAction: root.clicked()
 }

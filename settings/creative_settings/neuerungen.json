@@ -1,8 +1,9 @@
 [
   {
     "datum": "2026-11-29",
-    "titel": "Stilvorlage im KI-Bildgenerator, Grafikspeicher für die KI-Apps",
+    "titel": "Gibeon OS auf Englisch, Stilvorlage im KI-Bildgenerator, Grafikspeicher für die KI-Apps",
     "neu": [
+      "Gibeon OS gibt es jetzt auch auf Englisch (erste Etappe): In der Installation wählst du Deutsch oder English – die Installation wechselt sofort mit, Tastatur und Zeitzone passen sich an. Im System umschalten: Systemsteuerung › System › Sprache (gilt nach dem nächsten Anmelden). Übersetzt sind schon Desktop, Taskleiste, Startmenü (samt App-Namen), Schnellzugriff, Messenger, KI-Helfer, Dateiauswahl, Willkommen und die Installation; die übrigen Programme folgen nach und nach und bleiben bis dahin deutsch.",
       "KI-Bildgenerator: Stilvorlage – ein Bild wählen (oder bei einem Ergebnis „Als Stilvorlage“ klicken), und neue Bilder entstehen im gleichen Stil, z. B. erst ein Fachwerkhaus im Fantasy-Stil, dann ein Holzsägewerk passend dazu. Wählbar: nur den Stil, Stil und Farben, oder zusätzlich den Bildaufbau übernehmen. Die Stil-Erkennung (Qwen2-VL, Apache-2.0, ≈ 4,5 GB) lädt beim ersten Gebrauch einmalig nach."
     ],
     "verbessert": [

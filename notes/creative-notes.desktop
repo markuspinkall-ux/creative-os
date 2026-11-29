@@ -2,7 +2,9 @@
 Type=Application
 Name=Notes
 GenericName=Texteditor
+GenericName[en]=Text editor
 Comment=Texte und Code bearbeiten – mit Reitern, Syntaxfarben und Suchen/Ersetzen
+Comment[en]=Edit text and code – with tabs, syntax colors and find/replace
 Keywords=Notes;Text;Editor;Notizen;Notepad;Code;Konfiguration;
 Exec=creative-notes %F
 Icon=creative-notes

@@ -2,7 +2,9 @@
 Type=Application
 Name=Studio
 GenericName=Aufnehmen und Streamen
+GenericName[en]=Record and stream
 Comment=Bildschirm, Kamera und Capture-Karte aufnehmen oder live zu Twitch und YouTube streamen
+Comment[en]=Record screen, camera and capture card or stream live to Twitch and more
 Keywords=Studio;Stream;Streamen;Twitch;YouTube;Aufnahme;Aufnehmen;Live;OBS;Bildschirmaufnahme;
 Exec=gibeon-studio
 Icon=gibeon-studio

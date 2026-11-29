@@ -166,12 +166,18 @@ COPY dialogs/creative_dialogs.py /tmp/creative_dialogs.py
 COPY shell/creative_shell/look.py /tmp/creative_look.py
 # Grafikspeicher für die KI-Apps (Bildgenerator, 3D Studio, Musik, Liedstudio) freiräumen
 COPY dialogs/gibeon_gpu.py /tmp/gibeon_gpu.py
+# Sprachen: Deutsch und Englisch (Texte in /usr/share/gibeon/i18n, Python-Hilfe gibeon_i18n)
+COPY dialogs/gibeon_i18n.py /tmp/gibeon_i18n.py
+COPY i18n/ /usr/share/gibeon/i18n/
+RUN { rpm -q glibc-all-langpacks >/dev/null 2>&1 || dnf install -y glibc-langpack-de glibc-langpack-en; } && dnf clean all
 # Fedora: „purelib“ zeigt auf /usr/local (unter rpm-ostree ein Verweis nach /var) – daher fest /usr/lib
 RUN site="$(python3 -c 'import sys; print(f"/usr/lib/python{sys.version_info[0]}.{sys.version_info[1]}/site-packages")')" \
  && test -d "$site" && python3 -c "import sys; sys.exit(0 if '$site' in sys.path else 1)" \
  && install -Dm644 /tmp/creative_dialogs.py "$site/creative_dialogs.py" && rm -f /tmp/creative_dialogs.py \
  && install -Dm644 /tmp/creative_look.py "$site/creative_look.py" && rm -f /tmp/creative_look.py \
  && install -Dm644 /tmp/gibeon_gpu.py "$site/gibeon_gpu.py" && rm -f /tmp/gibeon_gpu.py \
+ && install -Dm644 /tmp/gibeon_i18n.py "$site/gibeon_i18n.py" && rm -f /tmp/gibeon_i18n.py \
+ && GIBEON_LANG=en python3 -c "import gibeon_i18n as g; assert g.lang() == 'en' and isinstance(g.table(), dict)" \
  && python3 -c "import gibeon_gpu; assert gibeon_gpu.run_args('3d') == ['--label', 'gibeon.gpu=3d']" \
  && python3 -m compileall -q "$site/creative_dialogs.py" \
  && cd / && QT_QPA_PLATFORM=offscreen XDG_RUNTIME_DIR=/tmp HOME=/tmp/dlg-home python3 -m creative_dialogs --selftest \

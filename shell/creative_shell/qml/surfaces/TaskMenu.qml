@@ -17,14 +17,14 @@ Item {
     readonly property var entries: {
         const list = []
         if (!root.running && root.item.desktopId)
-            list.push({ act: "open", label: "Öffnen", icon: "open" })
+            list.push({ act: "open", label: I18n.tr("Öffnen"), icon: "open" })
         if (root.running && root.item.desktopId)
-            list.push({ act: "new", label: "Neues Fenster", icon: "plus" })
+            list.push({ act: "new", label: I18n.tr("Neues Fenster"), icon: "plus" })
         if (root.item.desktopId)
-            list.push(root.item.pinned ? { act: "unpin", label: "Von der Taskleiste lösen", icon: "pin" }
-                                       : { act: "pin", label: "An die Taskleiste anheften", icon: "pin" })
+            list.push(root.item.pinned ? { act: "unpin", label: I18n.tr("Von der Taskleiste lösen"), icon: "pin" }
+                                       : { act: "pin", label: I18n.tr("An die Taskleiste anheften"), icon: "pin" })
         if (root.running)
-            list.push({ act: "close", label: root.count > 1 ? "Alle " + root.count + " Fenster schließen" : "Fenster schließen",
+            list.push({ act: "close", label: root.count > 1 ? I18n.tr("Alle %1 Fenster schließen").arg(root.count) : I18n.tr("Fenster schließen"),
                         icon: "close", danger: true })
         return list
     }

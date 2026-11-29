@@ -20,12 +20,12 @@ CMenu {
     }
     function act(a) { if (view) view.triggerWebAction(a) }
 
-    CMenuItem { text: "Zurück"; visible: !menu.editable && !menu.sel; enabled: !!menu.view && menu.view.canGoBack; onTriggered: menu.act(WebEngineView.Back) }
-    CMenuItem { text: "Neu laden"; visible: !menu.editable && !menu.sel; onTriggered: menu.act(WebEngineView.Reload) }
-    CMenuItem { text: "Link kopieren"; visible: menu.link !== ""; onTriggered: menu.act(WebEngineView.CopyLinkToClipboard) }
-    CMenuItem { text: "Ausschneiden"; visible: menu.editable; enabled: menu.sel !== ""; onTriggered: menu.act(WebEngineView.Cut) }
-    CMenuItem { text: "Kopieren"; visible: menu.sel !== "" || menu.editable; enabled: menu.sel !== ""; onTriggered: menu.act(WebEngineView.Copy) }
-    CMenuItem { text: "Einfügen"; visible: menu.editable; onTriggered: menu.act(WebEngineView.Paste) }
+    CMenuItem { text: I18n.tr("Zurück"); visible: !menu.editable && !menu.sel; enabled: !!menu.view && menu.view.canGoBack; onTriggered: menu.act(WebEngineView.Back) }
+    CMenuItem { text: I18n.tr("Neu laden"); visible: !menu.editable && !menu.sel; onTriggered: menu.act(WebEngineView.Reload) }
+    CMenuItem { text: I18n.tr("Link kopieren"); visible: menu.link !== ""; onTriggered: menu.act(WebEngineView.CopyLinkToClipboard) }
+    CMenuItem { text: I18n.tr("Ausschneiden"); visible: menu.editable; enabled: menu.sel !== ""; onTriggered: menu.act(WebEngineView.Cut) }
+    CMenuItem { text: I18n.tr("Kopieren"); visible: menu.sel !== "" || menu.editable; enabled: menu.sel !== ""; onTriggered: menu.act(WebEngineView.Copy) }
+    CMenuItem { text: I18n.tr("Einfügen"); visible: menu.editable; onTriggered: menu.act(WebEngineView.Paste) }
     CMenuSeparator {}
-    CMenuItem { text: "Alles markieren"; onTriggered: menu.act(WebEngineView.SelectAll) }
+    CMenuItem { text: I18n.tr("Alles markieren"); onTriggered: menu.act(WebEngineView.SelectAll) }
 }

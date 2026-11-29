@@ -43,12 +43,12 @@ Row {
     TrayButton {
         icon: network.wired ? "wired" : (network.connected ? "wifi" : "wifi-off")
         section: "network"
-        label: "Netzwerk, VPN und Helligkeit"
+        label: I18n.tr("Netzwerk, VPN und Helligkeit")
     }
     TrayButton {
         icon: audioOutput.muted || audioOutput.value === 0 ? "volume-off" : "volume"
         section: "volume"
-        label: "Lautstärke"
+        label: I18n.tr("Lautstärke")
     }
     Item {
         anchors.verticalCenter: parent.verticalCenter
@@ -63,23 +63,23 @@ Row {
             onClicked: shell.toggleBluetooth(tray.screenName)
         }
         Accessible.role: Accessible.Button
-        Accessible.name: bluetooth.powered ? "Bluetooth eingeschaltet" : "Bluetooth ausgeschaltet"
+        Accessible.name: bluetooth.powered ? I18n.tr("Bluetooth eingeschaltet") : I18n.tr("Bluetooth ausgeschaltet")
     }
     TrayButton {
         visible: printers.available
         icon: printers.attention ? "printer-alert" : "printer"
         iconSize: 16
         section: "printer"
-        label: "Drucker"
+        label: I18n.tr("Drucker")
     }
     Text {
         anchors.verticalCenter: parent.verticalCenter
-        text: "DE"
+        text: I18n.tr("DE")
         color: Theme.text
         font.family: Theme.fontFamily
         font.pixelSize: 13
         font.bold: true
-        Accessible.name: "Tastatur Deutsch"
+        Accessible.name: I18n.tr("Tastatur Deutsch")
     }
     Rectangle {
         anchors.verticalCenter: parent.verticalCenter
@@ -174,7 +174,7 @@ Row {
             }
         }
         Accessible.role: Accessible.Button
-        Accessible.name: "Messenger" + (messengerBtn.count > 0 ? ", " + messengerBtn.count + " neu" : "")
+        Accessible.name: I18n.tr("Messenger") + (messengerBtn.count > 0 ? ", " + messengerBtn.count + I18n.tr(" neu") : "")
         Accessible.onPressAction: shell.toggleMessenger(tray.screenName)
     }
 

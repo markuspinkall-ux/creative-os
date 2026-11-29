@@ -114,7 +114,7 @@ Item {
     }
 
     Accessible.role: Accessible.Button
-    Accessible.name: label + (running ? (active ? ", aktiv" : ", geöffnet") : "")
-                     + (badge > 0 ? ", " + badge + " ungelesen" : "")
+    Accessible.name: label + (running ? (active ? I18n.tr(", aktiv") : I18n.tr(", geöffnet")) : "")
+                     + (badge > 0 ? ", " + badge + I18n.tr(" ungelesen") : "")
     Accessible.onPressAction: root.clicked()
 }

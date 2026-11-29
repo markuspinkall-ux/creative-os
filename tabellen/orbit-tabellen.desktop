@@ -1,8 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=Tabellen-Ansicht
+Name[en]=Spreadsheet Viewer
 GenericName=Excel-Dateien ansehen
+GenericName[en]=View Excel files
 Comment=Excel-Tabellen (.xlsx) ansehen
+Comment[en]=View Excel spreadsheets (.xlsx)
 Exec=orbit-tabellen %f
 Icon=orbit-tabellen
 Terminal=false

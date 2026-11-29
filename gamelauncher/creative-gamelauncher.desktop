@@ -2,7 +2,9 @@
 Type=Application
 Name=Game Launcher
 GenericName=Spiele im Vollbild
+GenericName[en]=Games in full screen
 Comment=Steam-Spiele im Vollbild mit dem Controller starten und installieren
+Comment[en]=Start and install Steam games in full screen with a controller
 Keywords=Spiele;Games;Steam;Big Picture;Controller;Gamepad;Launcher;Konsole;
 Exec=creative-gamelauncher
 Icon=creative-gamelauncher

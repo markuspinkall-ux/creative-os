@@ -2,7 +2,9 @@
 Type=Application
 Name=Shots
 GenericName=Bildschirmfoto
+GenericName[en]=Screenshot
 Comment=Bildschirmfotos aufnehmen und beschriften – oder den Desktop als Video aufnehmen
+Comment[en]=Take and annotate screenshots – or record the desktop as a video
 Keywords=Bildschirmfoto;Screenshot;Snipping;Ausschneiden;Druck;Aufnahme;Video;Bildschirmaufnahme;Recorder;
 Exec=creative-shots
 Icon=creative-shots

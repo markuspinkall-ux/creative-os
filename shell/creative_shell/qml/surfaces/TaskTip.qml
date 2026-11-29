@@ -61,7 +61,7 @@ Item {
                 Text {
                     id: countText
                     anchors.centerIn: parent
-                    text: (root.tip.count || 0) + " Fenster"
+                    text: (root.tip.count || 0) + I18n.tr(" Fenster")
                     color: Theme.accent
                     font.family: Theme.fontFamily
                     font.pixelSize: 11
