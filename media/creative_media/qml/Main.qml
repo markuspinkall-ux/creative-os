@@ -325,6 +325,7 @@ Window {
             }
 
             IptvView {
+                objectName: "iptvView"
                 id: iptvPage
                 anchors.fill: parent
                 visible: win.section === "iptv"

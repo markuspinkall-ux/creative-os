@@ -139,6 +139,14 @@ def epg_urls(text):
     return []
 
 
+def display_name(name, n):
+    """Kryptische Namen (z. B. Prüfsummen als Dateiname) als „Liste 3“ zeigen."""
+    stem = (name or "").strip()
+    if not stem or re.fullmatch(r"[0-9a-fA-F]{12,}(\.m3u8?)?", stem) or re.fullmatch(r"[\w-]{24,}", stem):
+        return f"Liste {n}"
+    return stem
+
+
 def list_name(source):
     """Anzeigename einer Quelle: Dateiname ohne Endung bzw. letzter Teil der Adresse."""
     path = local_path(source)
@@ -571,11 +579,11 @@ class IptvModel(QAbstractListModel):
 
     # ---- Meine Senderlisten -----------------------------------------------------
     def _lists(self):
-        return [{"name": item["name"], "source": item["source"],
+        return [{"name": display_name(item["name"], n), "source": item["source"],
                  "isFile": local_path(item["source"]) is not None,
                  "count": len(self._per.get(item["source"], [])),
                  "error": self._errors.get(item["source"], ""),
-                 "loading": item["source"] in self._pending} for item in self._settings.iptvLists]
+                 "loading": item["source"] in self._pending} for n, item in enumerate(self._settings.iptvLists, 1)]
 
     def _add_list(self, source, name=""):
         lists = [dict(item) for item in self._settings.iptvLists]

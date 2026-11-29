@@ -78,6 +78,28 @@ def run_steps():
     QTimer.singleShot(t + 500, app.quit)
 
 
+# IPTV: Senderliste, Senderlisten-Bereich (scrollbar) und Löschen-Rückfrage
+def iptv_frage():
+    from PySide6.QtCore import QObject
+    v = win.findChild(QObject, "iptvView")
+    if v is None:
+        fails.append("IPTV-Ansicht fehlt")
+        return
+    v.askDelete("daserstehd", "Das Erste HD")
+
+
+step(500, lambda: win.setProperty("section", "iptv"))
+step(9000, lambda: (print(f"IPTV: {KEEP['iptv'].total} Sender · {KEEP['iptv'].status}"), shot("player-iptv.png")))
+step(300, iptv_frage)
+def iptv_zu():
+    from PySide6.QtCore import QObject, QMetaObject
+    d = win.findChild(QObject, "iptvDeleteAsk")
+    if d is not None:
+        QMetaObject.invokeMethod(d, "close")
+
+
+step(1200, lambda: shot("player-iptv-loeschen.png"))
+step(200, iptv_zu)
 step(500, lambda: win.setProperty("section", "ytmusic"))
 step(25000, lambda: (print(f"YouTube Music: {len(ytm.shelves)} Kachelreihen, "
                            f"{sum(len(s['items']) for s in ytm.shelves)} Kacheln, Zustimmung nötig: {ytm.needsConsent}"),
