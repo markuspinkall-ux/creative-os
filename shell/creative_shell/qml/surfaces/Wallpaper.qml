@@ -774,6 +774,7 @@ Item {
         }
         function setPos(x, y) {
             if (key === "ki") kiHelper.setPos(x, y)
+            else if (key === "uebersetzer") uebersetzer.setPos(x, y)
             else if (key === "entwickler") devStats.setPos(x, y)
             else widgetExtras.setPosition(key, x, y)
         }
@@ -1264,6 +1265,22 @@ Item {
         width: 330
         height: 178
         body: KiCard { onOpen: kiChat.openChat() }
+    }
+
+    // Übersetzer: offline (CTranslate2 + Argos-Sprachpakete) – eingetippt wird im eigenen Fenster
+    UebersetzerFenster { id: uebersetzerFenster; tl: uebersetzer }
+
+    ExtraWidget {
+        id: extraUebersetzer
+        key: "uebersetzer"
+        visible: root.widgetOnScreen("uebersetzer") && uebersetzer.enabled
+        posX: uebersetzer.posX
+        posY: uebersetzer.posY
+        defaultX: Math.max(8, root.width - 700)
+        defaultY: 620
+        width: 330
+        height: 178
+        body: UebersetzerCard { onOpen: uebersetzerFenster.openTranslator() }
     }
 
     // Ein normales Fenster bekommt Tastaturfokus. Der Wayland-Hintergrund

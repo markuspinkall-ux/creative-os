@@ -1,0 +1,43 @@
+name: Übersetzer prüfen
+# Installiert CTranslate2 und SentencePiece wie im Abbild, lädt Deutsch ↔ Englisch über das Widget,
+# übersetzt echte Sätze und fotografiert Karte und Fenster. Fotos im Branch „uebersetzer-fotos“.
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [shell/creative_shell/uebersetzer*.py, shell/creative_shell/qml/surfaces/Uebersetzer*.qml, tools/uebersetzer-test.py, .github/workflows/uebersetzer-pruefung.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  pruefen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    container: registry.fedoraproject.org/fedora:44
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pakete
+        run: dnf install -y -q python3 python3-pyside6 python3-pip python3-numpy python3-pyyaml git liberation-sans-fonts google-noto-sans-fonts >/dev/null
+      - name: Rechenteil (wie im Abbild)
+        run: |
+          python3 -m pip install -q --no-cache-dir --no-deps --only-binary=:all: \
+            --target /usr/lib/gibeon-uebersetzer/vendor 'ctranslate2>=4.6,<5' 'sentencepiece>=0.2,<0.3'
+          PYTHONPATH=/usr/lib/gibeon-uebersetzer/vendor python3 -c "import ctranslate2, sentencepiece; print('CTranslate2', ctranslate2.__version__)"
+      - name: Einrichten und übersetzen (Graphit)
+        env:
+          QT_QPA_PLATFORM: offscreen
+          QT_QUICK_BACKEND: software
+          TL_EINRICHTEN: "1"
+        run: python3 tools/uebersetzer-test.py fotos graphit
+      - name: Foto Porzellan
+        if: always()
+        env:
+          QT_QPA_PLATFORM: offscreen
+          QT_QUICK_BACKEND: software
+          XDG_CONFIG_HOME: /tmp/hell
+        run: python3 tools/uebersetzer-test.py fotos porzellan || true
+      - name: Ablegen
+        if: always()
+        run: |
+          cd fotos && rm -f *.qml && git init -q -b uebersetzer-fotos && git add . \
+            && git -c user.name=bot -c user.email=bot@localhost commit -qm "Übersetzer-Fotos ${GITHUB_SHA}" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" uebersetzer-fotos

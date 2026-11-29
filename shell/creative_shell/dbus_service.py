@@ -97,6 +97,7 @@ class ShellBus(QObject):
             "notes": extras.notesEnabled, "notesInstalled": extras.notesInstalled,
             "akku": extras.akkuEnabled, "akkuInstalled": extras.akkuInstalled,
             "ki": self._widgets["ki"].enabled,
+            "uebersetzer": self._widgets["uebersetzer"].enabled if "uebersetzer" in self._widgets else False,
             "viz": self._widgets["viz"].enabled if "viz" in self._widgets else False,
             "screens": self._shell.screenNames, "targets": self._shell.widgetScreens,
         })
@@ -104,7 +105,7 @@ class ShellBus(QObject):
     @Slot(str, bool, result=str)
     def setWidgetEnabled(self, name, enabled):
         try:
-            if name in ("shelf", "stats", "rss", "weather", "ki", "viz"):
+            if name in ("shelf", "stats", "rss", "weather", "ki", "uebersetzer", "viz"):
                 self._widgets[name].setEnabled(enabled)
             else:
                 self._widgets["extras"].setEnabled(name, enabled)
