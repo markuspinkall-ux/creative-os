@@ -1,5 +1,16 @@
 [
   {
+    "datum": "2026-11-29",
+    "titel": "Grafikspeicher für die KI-Apps",
+    "neu": [],
+    "verbessert": [
+      "KI-Apps (Bildgenerator, 3D Studio, Musikgenerator, Liedstudio): Vor dem Start wird geprüft, ob genug Grafikspeicher frei ist. Hält noch eine andere KI-Arbeit Speicher fest, fragt die App, ob sie beendet werden soll, und räumt den Platz frei. Reicht es trotzdem nicht, steht da, welche Programme den Speicher belegen."
+    ],
+    "behoben": [
+      "KI-Apps: Wer eine App während der Arbeit schließt, beendet jetzt auch die KI dahinter. Vorher lief sie unsichtbar weiter und hielt den Grafikspeicher fest – andere KI-Programme meldeten dann „zu wenig Grafikspeicher“."
+    ]
+  },
+  {
     "datum": "2026-11-28",
     "titel": "KI-Liedstudio, KI-Musikgenerator, Thumbnail Studio, KI-Bildgenerator, Kristall-Design und mehr",
     "neu": [
