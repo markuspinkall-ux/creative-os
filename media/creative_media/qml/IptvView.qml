@@ -323,14 +323,28 @@ Item {
         }
     }
 
-    // ---- Bild und Steuerung -----------------------------------------------------------
-    Column {
+    // ---- Bild und Steuerung (scrollbar, wenn das Fenster zu klein ist) --------------------
+    Flickable {
+        id: rightScroll
         anchors.left: listPane.right
         anchors.leftMargin: 24
         anchors.right: parent.right
-        anchors.rightMargin: 24
         anchors.top: parent.top
-        anchors.topMargin: 24
+        anchors.bottom: parent.bottom
+        contentWidth: width
+        contentHeight: rightCol.implicitHeight + 48
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        ScrollBar.vertical: ScrollBar {
+            policy: ScrollBar.AsNeeded
+            contentItem: Rectangle { implicitWidth: 6; radius: 3; color: Theme.tint(0.25) }
+        }
+
+    Column {
+        id: rightCol
+        x: 0
+        y: 24
+        width: rightScroll.width - 24
         spacing: 14
 
         Rectangle {
@@ -477,14 +491,11 @@ Item {
                 width: parent.width - 32
                 spacing: 10
 
-                Item {
+                Column {
                     width: parent.width
-                    height: 40
+                    spacing: 10
                     Column {
-                        anchors.left: parent.left
-                        anchors.right: sourceButtons.left
-                        anchors.rightMargin: 12
-                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width
                         spacing: 4
                         Text {
                             text: "Meine Senderlisten (M3U) – alle in einer Senderliste"
@@ -502,10 +513,9 @@ Item {
                             font.pixelSize: 12
                         }
                     }
-                    Row {
+                    Flow {
                         id: sourceButtons
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width
                         spacing: 8
                         CButton { text: "Aktualisieren"; enabled: !iptv.loading; onClicked: { iptv.reload(); iptv.refreshEpg() } }
                         CButton {
@@ -529,8 +539,14 @@ Item {
                         }
                         CButton {
                             text: "M3U-Datei laden …"
-                            primary: true
                             onClicked: m3uPicker.open()
+                        }
+                        CButton {
+                            text: iptv.apkBusy ? "Gibeon TV wird gebaut …" : "Gibeon TV APK bauen"
+                            primary: true
+                            enabled: !iptv.apkBusy && iptv.total > 0
+                            onClicked: iptv.buildTvApk()
+                            Accessible.description: "Baut die Fire-TV- und Android-App mit genau dieser Senderliste als GibeonTV.apk in deinen persönlichen Ordner."
                         }
                     }
                 }
@@ -545,9 +561,9 @@ Item {
                             id: listChip
                             required property var modelData
                             readonly property bool current: false
-                            width: listRow.implicitWidth + 22
-                            height: 32
-                            radius: 16
+                            width: listRow.implicitWidth + 16
+                            height: 26
+                            radius: 13
                             color: current ? Theme.accent : (listMouse.containsMouse ? Theme.tint(0.1) : Theme.tint(0.06))
                             MouseArea {
                                 id: listMouse
@@ -557,12 +573,12 @@ Item {
                             }
                             Row {
                                 id: listRow
-                                x: 12
+                                x: 9
                                 anchors.verticalCenter: parent.verticalCenter
-                                spacing: 6
+                                spacing: 5
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: listChip.modelData.isFile ? "Datei" : "Internet"
+                                    text: listChip.modelData.isFile ? "Datei" : "Web"
                                     color: listChip.current ? Theme.accentText : Theme.textMuted
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 10
@@ -570,20 +586,28 @@ Item {
                                 }
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    width: Math.min(implicitWidth, 220)
+                                    width: Math.min(implicitWidth, 150)
                                     elide: Text.ElideRight
-                                    text: listChip.modelData.name + (listChip.modelData.loading ? " · lädt …"
-                                          : (listChip.modelData.error ? " · " + listChip.modelData.error : " · " + listChip.modelData.count))
+                                    text: listChip.modelData.name
                                     color: listChip.current ? Theme.accentText : Theme.text
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 12
+                                    font.pixelSize: 11
                                     font.bold: true
+                                }
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: listChip.modelData.loading ? "lädt …" : (listChip.modelData.error ? "Fehler" : listChip.modelData.count)
+                                    color: listChip.modelData.error ? "#ff8f8f" : Theme.textMuted
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 11
+                                    ToolTip.visible: listMouse.containsMouse && listChip.modelData.error.length > 0
+                                    ToolTip.text: listChip.modelData.error
                                 }
                                 Rectangle {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    width: 20
-                                    height: 20
-                                    radius: 10
+                                    width: 18
+                                    height: 18
+                                    radius: 9
                                     color: removeMouse.containsMouse ? Theme.tint(0.18) : "transparent"
                                     Text {
                                         anchors.centerIn: parent
@@ -720,52 +744,17 @@ Item {
                     }
                 }
 
-                // Gibeon TV: diese Senderliste als App für Android/Fire TV
-                Item {
-                    width: parent.width
-                    height: 40
-                    Column {
-                        anchors.left: parent.left
-                        anchors.right: tvButton.left
-                        anchors.rightMargin: 12
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 2
-                        Text {
-                            text: "Gibeon TV für Android und Fire TV"
-                            color: Theme.text
-                            font.family: Theme.fontFamily
-                            font.pixelSize: 13
-                            font.bold: true
-                        }
-                        Text {
-                            width: parent.width
-                            elide: Text.ElideRight
-                            text: "Baut die App mit genau dieser Senderliste (nur diesen Sendern) als GibeonTV.apk in deinen persönlichen Ordner."
-                            color: Theme.textMuted
-                            font.family: Theme.fontFamily
-                            font.pixelSize: 11
-                        }
-                    }
-                    CButton {
-                        id: tvButton
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: iptv.apkBusy ? "Wird gebaut …" : "Gibeon TV APK bauen"
-                        enabled: !iptv.apkBusy && iptv.total > 0
-                        onClicked: iptv.buildTvApk()
-                    }
-                }
-
                 Text {
                     width: parent.width
                     wrapMode: Text.WordWrap
-                    text: "Alle Listen ergeben eine gemeinsame Senderliste – doppelte Sender werden nur einmal übernommen. Sendeplatz ändern: auf die Nummer klicken oder ▲ ▼. Sender löschen: ×. M3U-Dateien (.m3u, .m3u8) kannst du auch einfach hierher ziehen."
+                    text: "„Gibeon TV APK bauen“ legt die Fire-TV-/Android-App mit genau dieser Senderliste als GibeonTV.apk in deinen persönlichen Ordner. Alle Listen ergeben eine gemeinsame Senderliste – doppelte Sender werden nur einmal übernommen. Sendeplatz ändern: auf die Nummer klicken oder ▲ ▼. Sender löschen: ×. M3U-Dateien (.m3u, .m3u8) kannst du auch einfach hierher ziehen."
                     color: Theme.textMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: 11
                 }
             }
         }
+    }
     }
 
     // ---- M3U-Datei laden ----------------------------------------------------------------

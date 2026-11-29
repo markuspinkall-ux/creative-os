@@ -143,6 +143,10 @@ class GemeinsameSenderliste(unittest.TestCase):
         out = iptv.merge_playlist([self.A, self.B, neu], order, [])
         self.assertEqual([c["name"] for c in out], ["Arte", "Das Erste HD", "ZDF", "3sat"])
 
+    def test_kryptische_listennamen(self):
+        self.assertEqual(iptv.display_name("9c9e49a998f1195028f829a640d3ae9", 2), "Liste 2")
+        self.assertEqual(iptv.display_name("Deutsche Sender (Standard)", 1), "Deutsche Sender (Standard)")
+
     def test_verschieben_grenzen(self):
         self.assertEqual(iptv.moved(["a", "b", "c"], "a", 99), ["b", "c", "a"])
         self.assertEqual(iptv.moved(["a", "b", "c"], "c", 0), ["c", "a", "b"])

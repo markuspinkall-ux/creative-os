@@ -6,7 +6,8 @@
       "KI-Bildgenerator: Stilvorlage – ein Bild wählen (oder bei einem Ergebnis „Als Stilvorlage“ klicken), und neue Bilder entstehen im gleichen Stil, z. B. erst ein Fachwerkhaus im Fantasy-Stil, dann ein Holzsägewerk passend dazu. Wählbar: nur den Stil, Stil und Farben, oder zusätzlich den Bildaufbau übernehmen. Die Stil-Erkennung (Qwen2-VL, Apache-2.0, ≈ 4,5 GB) lädt beim ersten Gebrauch einmalig nach."
     ],
     "verbessert": [
-      "KI-Apps (Bildgenerator, 3D Studio, Musikgenerator, Liedstudio): Vor dem Start wird geprüft, ob genug Grafikspeicher frei ist. Hält noch eine andere KI-Arbeit Speicher fest, fragt die App, ob sie beendet werden soll, und räumt den Platz frei. Reicht es trotzdem nicht, steht da, welche Programme den Speicher belegen."
+      "KI-Apps (Bildgenerator, 3D Studio, Musikgenerator, Liedstudio): Vor dem Start wird geprüft, ob genug Grafikspeicher frei ist. Hält noch eine andere KI-Arbeit Speicher fest, fragt die App, ob sie beendet werden soll, und räumt den Platz frei. Reicht es trotzdem nicht, steht da, welche Programme den Speicher belegen.",
+      "Player › IPTV: Der Bereich rechts lässt sich jetzt scrollen, wenn das Fenster zu klein ist. „Meine Senderlisten“ ist kompakter: kleinere Listen-Kärtchen mit Senderzahl, Listen mit kryptischem Namen heißen „Liste 1“, „Liste 2“ …, und die Knöpfe überlappen den Titel nicht mehr. „Gibeon TV APK bauen“ steht jetzt gut sichtbar oben bei den Knöpfen."
     ],
     "behoben": [
       "KI-Apps: Wer eine App während der Arbeit schließt, beendet jetzt auch die KI dahinter. Vorher lief sie unsichtbar weiter und hielt den Grafikspeicher fest – andere KI-Programme meldeten dann „zu wenig Grafikspeicher“."
