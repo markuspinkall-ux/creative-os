@@ -43,6 +43,7 @@ from .desktopstats import DesktopStats
 from .desktopwidgets import DesktopWidget
 from .widget_extras import WidgetExtras
 from .ki import KiHelfer
+from .uebersetzer import Uebersetzer
 from .visualizer import Visualizer
 from .loginsound import play_login_sound
 from .nowplaying import NowPlaying
@@ -63,7 +64,7 @@ PANEL_WIDTH = 360 + 24
 TRASH_WIDTH = 270 + 8
 POPUPS = ("start", "panel", "trash", "appmenu", "bluetooth", "taskmenu", "messenger")
 SURFACES = POPUPS + ("tasktip",)   # „tasktip“: Name über dem Taskleisten-Symbol (nimmt keine Eingaben)
-DESKTOP_WIDGETS = ("rss", "weather", "stats", "shelf", "clock", "twitch", "notes", "akku", "ki")
+DESKTOP_WIDGETS = ("rss", "weather", "stats", "shelf", "clock", "twitch", "notes", "akku", "ki", "uebersetzer")
 
 
 # Kleine Helfer: Die in QML erzeugten Fenster werden über das Qt-Metasystem
@@ -708,6 +709,7 @@ def main():
         "rssWidget": DesktopWidget("RSS"),
         "widgetExtras": WidgetExtras(),
         "kiHelper": KiHelfer(),
+        "uebersetzer": Uebersetzer(),
         "weatherWidget": DesktopWidget("Weather"),
         "visualizer": Visualizer(),
         "nowplaying": NowPlaying(),
@@ -799,7 +801,7 @@ def main():
     bus = ShellBus(shell, tasks, apps, models["session"], {
         "shelf": models["shelf"], "stats": models["desktopStats"],
         "rss": models["rssWidget"], "weather": models["weatherWidget"],
-        "extras": models["widgetExtras"], "ki": models["kiHelper"], "viz": models["visualizer"],
+        "extras": models["widgetExtras"], "ki": models["kiHelper"], "uebersetzer": models["uebersetzer"], "viz": models["visualizer"],
     })
     bus.register()
 

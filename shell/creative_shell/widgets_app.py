@@ -60,7 +60,7 @@ class WidgetWindow(QMainWindow):
             ("weather", "Wetter"), ("clock", "Analoge Uhr"), ("notes", "Notizen"),
             ("akku", "Akku (nur bei Laptops sichtbar)"),
             ("twitch", "Twitch-Favoriten"),
-            ("ki", "KI-Helfer (lokale KI, Open Source)"), ("viz", "Musik-Visualizer (hinter der Taskleiste)"),
+            ("ki", "KI-Helfer (lokale KI, Open Source)"), ("uebersetzer", "Übersetzer (offline, weitere Sprachen ladbar)"), ("viz", "Musik-Visualizer (hinter der Taskleiste)"),
         ):
             switch = QCheckBox(label)
             switch.toggled.connect(lambda enabled, key=name: self.set_enabled(key, enabled))

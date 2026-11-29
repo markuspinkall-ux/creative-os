@@ -264,6 +264,7 @@ SettingsPage {
                 { k: "weather", t: I18n.tr("Wetter"), h: I18n.tr("Wetter für deinen Ort (Daten: Open-Meteo)") },
                 { k: "rss", t: "RSS-Nachrichten", h: I18n.tr("Schlagzeilen aus bis zu fünf Feeds") },
                 { k: "ki", t: "KI-Helfer", h: I18n.tr("Lokale KI zum Fragen und Formulieren (Open Source)") },
+                { k: "uebersetzer", t: I18n.tr("Übersetzer"), h: I18n.tr("Deutsch ↔ Englisch offline, weitere Sprachen ladbar") },
                 { k: "twitch", t: I18n.tr("Twitch-Favoriten"), h: I18n.tr("Wer von deinen Kanälen gerade live ist") },
                 { k: "clock", t: I18n.tr("Analoge Uhr"), h: look.widgets.clockInstalled ? I18n.tr("Uhr mit Sekundenzeiger") : I18n.tr("Erst in Widgets herunterladen") },
                 { k: "notes", t: I18n.tr("Notizen"), h: look.widgets.notesInstalled ? I18n.tr("Notizzettel, wird automatisch gespeichert") : I18n.tr("Erst in Widgets installieren") }

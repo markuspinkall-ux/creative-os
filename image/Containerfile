@@ -693,6 +693,18 @@ RUN chmod 755 /usr/libexec/creative-ki-setup \
  && printf 'd /var/lib/creative-ki 0755 root root -\nd /var/lib/creative-ki/modelle 0755 root root -\nd /var/lib/creative-ki/stimmen 0755 root root -\n' > /usr/lib/tmpfiles.d/creative-ki.conf
 
 # ---------------------------------------------------------------------------
+# 8b3c) Übersetzer (Desktop-Widget): CTranslate2 (MIT) und SentencePiece (Apache 2.0) für
+#       Offline-Übersetzungen auf dem Prozessor. Die Sprachpakete (Argos Translate, freie
+#       Modelle) lädt man im Widget nach ~/.local/share/gibeon/uebersetzer.
+# ---------------------------------------------------------------------------
+RUN dnf install -y --skip-unavailable python3-pip python3-numpy python3-pyyaml && dnf clean all \
+ && python3 -m pip install --no-cache-dir --no-deps --only-binary=:all: \
+      --target /usr/lib/gibeon-uebersetzer/vendor 'ctranslate2>=4.6,<5' 'sentencepiece>=0.2,<0.3' \
+ && PYTHONPATH=/usr/lib/gibeon-uebersetzer/vendor python3 -c \
+      "import ctranslate2, sentencepiece; print('Übersetzer: CTranslate2', ctranslate2.__version__)" \
+ || echo "ÜBERSETZER: CTRANSLATE2 FEHLT"
+
+# ---------------------------------------------------------------------------
 # 8b4) Klang- und Medienwerkzeuge (Systemklänge, mpv)
 # ---------------------------------------------------------------------------
 RUN dnf install -y --skip-unavailable mpv sound-theme-freedesktop python3-pip python3-numpy \
