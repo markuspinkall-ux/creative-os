@@ -13,6 +13,7 @@
       "Player › IPTV: Sender lassen sich mit der Entf-Taste löschen – Sender anklicken (oder mit den Pfeiltasten wählen), Entf drücken und die Sicherheitsabfrage mit Enter oder per Klick auf „Löschen“ bestätigen; Esc bricht ab. Auch das × fragt jetzt vorher nach."
     ],
     "behoben": [
+      "3D Studio (TRELLIS): Die Meldung „Zu wenig Grafikspeicher“ kam auf 12-GB-Karten trotzdem noch. TRELLIS legt jetzt nur das Teilmodell auf die Grafikkarte, das gerade rechnet (Bildmodell, Grundform, Details, Netz, Farbwolke nacheinander) – vorher lagen alle gleichzeitig dort. Die Hintergrund-Entfernung läuft auf dem Prozessor und belegt keinen Grafikspeicher mehr, und die Vorab-Prüfung verlangt nur noch so viel freien Speicher, wie wirklich gebraucht wird.",
       "KI-Apps: Wer eine App während der Arbeit schließt, beendet jetzt auch die KI dahinter. Vorher lief sie unsichtbar weiter und hielt den Grafikspeicher fest – andere KI-Programme meldeten dann „zu wenig Grafikspeicher“."
     ]
   },
