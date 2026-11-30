@@ -1,5 +1,13 @@
 [
   {
+    "datum": "2026-11-30",
+    "titel": "Installation: Tastaturnamen auf Englisch",
+    "neu": [],
+    "behoben": [
+      "Installation: Wenn du English wählst, steht auch die Tastaturauswahl auf Englisch (z. B. „English (UK)“ statt „Englisch (UK)“)."
+    ]
+  },
+  {
     "datum": "2026-11-29",
     "titel": "Übersetzer-Widget, Gibeon OS auf Englisch, Stilvorlage im KI-Bildgenerator, Grafikspeicher für die KI-Apps",
     "neu": [

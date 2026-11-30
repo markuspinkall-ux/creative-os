@@ -307,7 +307,7 @@ ApplicationWindow {
                         onActivated: win.keyboard = currentText
                         contentItem: Text {
                             leftPadding: 12
-                            text: kb.displayText; color: Theme.text; font.pixelSize: 13
+                            text: I18n.tr(kb.displayText); color: Theme.text; font.pixelSize: 13
                             verticalAlignment: Text.AlignVCenter
                         }
                         background: Rectangle { radius: Theme.radiusRow; color: Theme.ground; border.color: Theme.hairline }
@@ -315,7 +315,7 @@ ApplicationWindow {
                         popup.background: Rectangle { radius: Theme.radiusRow; color: Theme.raised; border.color: Theme.hairline }
                         delegate: ItemDelegate {
                             width: kb.width
-                            contentItem: Text { text: modelData; color: Theme.text; font.pixelSize: 13 }
+                            contentItem: Text { text: I18n.tr(modelData); color: Theme.text; font.pixelSize: 13 }
                             background: Rectangle { color: highlighted ? Theme.hover : "transparent"; radius: 8 }
                             highlighted: kb.highlightedIndex === index
                         }
