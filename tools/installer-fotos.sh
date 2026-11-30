@@ -12,7 +12,7 @@ if [ "${1:-}" = build ]; then
     mkdir -p "$W/iso"
     sed "s|@IMAGE@|ghcr.io/${owner}/creative-os:${VARIANT}|" image/netinstall/creative.ks.in > "$W/iso/umschauen.ks"
     # vollautomatisch: Festplatte leeren, Benutzer anlegen – damit man den Fortschritt sieht
-    awk '/^%post/ && !done { print "zerombr\nclearpart --all --initlabel\nautopart --type=btrfs --noswap\nrootpw --lock\nuser --name=creative --password=creative --plaintext --groups=wheel\n"; done=1 } { print }' \
+    awk '/^%post/ && !done { print "lang de_DE.UTF-8\nkeyboard --vckeymap=de --xlayouts=de\ntimezone Europe/Berlin --utc\nzerombr\nclearpart --all --initlabel\nautopart --type=btrfs --noswap\nrootpw --lock\nuser --name=creative --password=creative --plaintext --groups=wheel\n"; done=1 } { print }' \
         "$W/iso/umschauen.ks" > "$W/iso/automatisch.ks"
     sudo podman run --rm --privileged -v "$W/iso:/out" -v "$PWD:/src:ro" registry.fedoraproject.org/fedora:44 bash -euc '
         dnf install -y -q --setopt=install_weak_deps=False lorax xorriso curl cpio gzip mtools grub2-tools-extra liberation-sans-fonts fontconfig >/dev/null
@@ -77,7 +77,11 @@ boot "$W/iso/umschauen.iso" || { echo "QEMU startet nicht"; exit 1; }
 for i in $(seq 1 40); do sleep 1; shot startmenue; done
 key down; sleep 1; shot startmenue-auswahl; key up; sleep 1
 key ret
-for i in $(seq 1 30); do sleep 10; shot installer; done
+for i in $(seq 1 30); do sleep 10; shot sprache; done
+# Sprachauswahl: „Deutsch“ wählen und weiter
+click 290 291; sleep 3; shot sprache-deutsch
+click 1225 771
+for i in $(seq 1 6); do sleep 10; shot installer; done
 # Übersicht → „Benutzer anlegen“ antippen (Position aus der Übersicht bei 1280×800)
 click 979 397; sleep 6; shot benutzer
 stop
