@@ -31,7 +31,7 @@ terminal-border: "0"
     top = 14%+58
     width = 70%
     height = 30
-    text = "Installation – wähle aus, wie es losgehen soll"
+    text = "Installation – wähle aus / choose how to start"
     font = "Liberation Sans Regular 18"
     color = "#8fa0c4"
 }
@@ -61,7 +61,7 @@ terminal-border: "0"
     top = 74%
     width = 60%
     height = 26
-    text = "Automatischer Start in %d Sekunden"
+    text = "Automatischer Start / Starting in %d s"
     font = "Liberation Sans Regular 18"
     color = "#8fa0c4"
 }
@@ -70,7 +70,7 @@ terminal-border: "0"
     top = 74%+34
     width = 80%
     height = 26
-    text = "↑ ↓ auswählen  ·  Enter starten  ·  E bearbeiten"
+    text = "↑ ↓ auswählen / select  ·  Enter starten / start  ·  E bearbeiten / edit"
     font = "Liberation Sans Regular 18"
     color = "#5d6884"
 }
