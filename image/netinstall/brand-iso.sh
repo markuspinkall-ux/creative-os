@@ -1,7 +1,7 @@
 #!/bin/bash
 # Macht aus der Fedora-Netzinstallation die Gibeon-OS-Installation:
 #  - Installer-Name „Gibeon OS“ (über ein updates.img mit eigener .buildstamp)
-#  - Startmenü der ISO auf Deutsch und im Graphit-Look (GRUB-Thema, grub-theme/)
+#  - Startmenü der ISO zweisprachig (Deutsch / English) und im Graphit-Look (GRUB-Thema, grub-theme/)
 # Aufruf: brand-iso.sh <netinst.iso> <kickstart> <ziel.iso>
 set -euo pipefail
 src="$1"; ks="$2"; out="$3"
@@ -50,13 +50,13 @@ mkksiso --ks "$ks" --updates "$work/updates.img" "$src" "$work/stage1.iso"
 brand() {
     sed -i -E '/menuentry|submenu|menu label|^\s*label/ {
         s/Fedora( Linux)?( [0-9]+)?/Gibeon OS/g
-        s/Install Gibeon OS in basic graphics mode/Gibeon OS im einfachen Grafikmodus installieren/
-        s/Test this media & install Gibeon OS/Medium testen und Gibeon OS installieren/
-        s/Install Gibeon OS/Gibeon OS installieren/
-        s/Rescue a Gibeon OS system/Gibeon OS reparieren (Rettungsmodus)/
-        s/Troubleshooting -->/Fehlerbehebung -->/
-        s/Boot first drive/Von der ersten Festplatte starten/
-        s/Return to main menu/Zurueck zum Hauptmenue/
+        s/Install Gibeon OS in basic graphics mode/Einfacher Grafikmodus \/ Basic graphics mode/
+        s/Test this media & install Gibeon OS/Medium testen \/ Test this media/
+        s/Install Gibeon OS/Gibeon OS installieren \/ Install/
+        s/Rescue a Gibeon OS system/Reparieren \/ Rescue/
+        s/Troubleshooting -->/Fehlerbehebung \/ Troubleshooting -->/
+        s/Boot first drive/Erste Festplatte \/ First drive/
+        s/Return to main menu/Zurueck \/ Back/
     }' "$1"
     # ohne Datenträgerprüfung starten (die dauert mehrere Minuten)
     sed -i -E 's/^set default="1"/set default="0"/' "$1"
