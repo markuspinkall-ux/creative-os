@@ -68,8 +68,8 @@ def _previous(dev):
         if FS_NAMES.get(fs):
             found.append(FS_NAMES[fs])
     if not found and not labels:
-        return "leer"
-    text = " + ".join(found) if found else "Daten"
+        return N_("leer")
+    text = " + ".join(found) if found else N_("Daten")
     if labels:
         text += " (" + ", ".join(labels[:2]) + ")"
     return text
@@ -93,18 +93,18 @@ def parse_disks(lsblk_json, live_disks=()):
         model = " ".join((dev.get("model") or "").split()) or "Festplatte"
         tran = (dev.get("tran") or "").lower()
         removable = bool(dev.get("rm")) or tran == "usb"
-        kind = {"nvme": "NVMe-SSD", "sata": "SATA", "usb": "USB", "virtio": "virtuell"}.get(tran, tran.upper() or "Festplatte")
+        kind = {"nvme": "NVMe-SSD", "sata": "SATA", "usb": "USB", "virtio": N_("virtuell")}.get(tran, tran.upper() or N_("Festplatte"))
         if name.startswith("nvme"):
             kind = "NVMe-SSD"
         elif name.startswith("vd"):
-            kind = "virtuell"
-        reason = ""
+            kind = N_("virtuell")
+        reason, reason_arg = "", ""
         if path in live_disks:
-            reason = "Von diesem Stick läuft gerade die Installation"
+            reason = N_("Von diesem Stick läuft gerade die Installation")
         elif size < MIN_BYTES:
-            reason = f"Zu klein (mindestens {human_size(MIN_BYTES)})"
+            reason, reason_arg = N_("Zu klein (mindestens %1)"), human_size(MIN_BYTES)
         elif dev.get("ro"):
-            reason = "Schreibgeschützt"
+            reason = N_("Schreibgeschützt")
         disks.append({
             "path": path,
             "name": name,
@@ -116,6 +116,7 @@ def parse_disks(lsblk_json, live_disks=()):
             "previous": _previous(dev),
             "eligible": not reason,
             "reason": reason,
+            "reasonArg": reason_arg,
         })
     disks.sort(key=lambda d: (not d["eligible"], d["removable"], d["name"]))
     return disks

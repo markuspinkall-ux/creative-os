@@ -307,7 +307,7 @@ ApplicationWindow {
                         onActivated: win.keyboard = currentText
                         contentItem: Text {
                             leftPadding: 12
-                            text: kb.displayText; color: Theme.text; font.pixelSize: 13
+                            text: I18n.tr(kb.displayText); color: Theme.text; font.pixelSize: 13
                             verticalAlignment: Text.AlignVCenter
                         }
                         background: Rectangle { radius: Theme.radiusRow; color: Theme.ground; border.color: Theme.hairline }
@@ -315,7 +315,7 @@ ApplicationWindow {
                         popup.background: Rectangle { radius: Theme.radiusRow; color: Theme.raised; border.color: Theme.hairline }
                         delegate: ItemDelegate {
                             width: kb.width
-                            contentItem: Text { text: modelData; color: Theme.text; font.pixelSize: 13 }
+                            contentItem: Text { text: I18n.tr(modelData); color: Theme.text; font.pixelSize: 13 }
                             background: Rectangle { color: highlighted ? Theme.hover : "transparent"; radius: 8 }
                             highlighted: kb.highlightedIndex === index
                         }
@@ -361,7 +361,7 @@ ApplicationWindow {
                                 spacing: 3
                                 Text { text: modelData.model + " · " + modelData.sizeText; color: Theme.text; font.pixelSize: 14; font.bold: true }
                                 Text {
-                                    text: modelData.eligible ? (modelData.kind + I18n.tr(" · bisher: ") + modelData.previous) : modelData.reason
+                                    text: modelData.eligible ? (I18n.tr(modelData.kind) + I18n.tr(" · bisher: ") + I18n.tr(modelData.previous)) : I18n.tr(modelData.reason).replace("%1", modelData.reasonArg || "")
                                     color: modelData.eligible ? Theme.textMuted : Theme.flame; font.pixelSize: 12
                                 }
                             }
@@ -447,7 +447,7 @@ ApplicationWindow {
                     }
                     Text {
                         text: win.password.length === 0 ? "" : (win.password !== win.password2 && win.password2.length > 0
-                              ? I18n.tr("Passwörter stimmen nicht überein") : ["", "schwach", "mittel", "gut"][parent.s])
+                              ? I18n.tr("Passwörter stimmen nicht überein") : ["", I18n.tr("schwach"), I18n.tr("mittel"), I18n.tr("gut")][parent.s])
                         color: win.password !== win.password2 && win.password2.length > 0 ? Theme.flame : Theme.textMuted
                         font.pixelSize: 12
                     }
@@ -511,7 +511,7 @@ ApplicationWindow {
                             width: parent.width - 60
                             anchors.verticalCenter: parent.verticalCenter
                             wrapMode: Text.WordWrap
-                            text: I18n.tr("Mir ist klar, dass alles auf ") + (win.chosenDisk ? win.chosenDisk.model + " (" + win.chosenDisk.sizeText + I18n.tr(", bisher: ") + win.chosenDisk.previous + ")" : I18n.tr("der Festplatte")) + I18n.tr(" gelöscht wird.")
+                            text: I18n.tr("Mir ist klar, dass alles auf ") + (win.chosenDisk ? win.chosenDisk.model + " (" + win.chosenDisk.sizeText + I18n.tr(", bisher: ") + I18n.tr(win.chosenDisk.previous) + ")" : I18n.tr("der Festplatte")) + I18n.tr(" gelöscht wird.")
                             color: Theme.text; font.pixelSize: 13
                         }
                     }

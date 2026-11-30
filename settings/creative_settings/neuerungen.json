@@ -1,5 +1,15 @@
 [
   {
+    "datum": "2026-11-30",
+    "titel": "Installations-ISO mehrsprachig, Installation auf Englisch vervollständigt",
+    "neu": [
+      "Die Installations-ISO von der Webseite fragt jetzt gleich zu Beginn nach der Sprache (Deutsch, English und weitere) – Tastatur und Zeitzone passen sich an, und das installierte System startet in dieser Sprache. Das Startmenü der ISO ist zweisprachig (Deutsch / English)."
+    ],
+    "behoben": [
+      "Installation: Wenn du English wählst, sind jetzt auch Tastaturauswahl, Passwortstärke und die Hinweise bei den Festplatten (z. B. „Zu klein“, „Von diesem Stick läuft gerade die Installation“) auf Englisch."
+    ]
+  },
+  {
     "datum": "2026-11-29",
     "titel": "Übersetzer-Widget, Gibeon OS auf Englisch, Stilvorlage im KI-Bildgenerator, Grafikspeicher für die KI-Apps",
     "neu": [
