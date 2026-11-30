@@ -47,6 +47,8 @@ jobs:
           cat > output/config.toml <<'TOML'
           [customizations.installer.kickstart]
           contents = '''
+          keyboard de
+          timezone Europe/Berlin
           network --hostname=creative-os
 
           %post

@@ -1,8 +1,11 @@
 # Gibeon OS – Installation über das Internet
 # Die kleine ISO startet den Installer; das eigentliche System wird während
 # der Installation direkt aus der GitHub-Registry geladen (immer die neueste Version).
-# Sprache, Tastatur und Zeitzone fragt der Installer beim Start selbst ab (Deutsch, English, …) –
-# das neue System übernimmt die gewählte Sprache.
+# Die Sprache fragt der Installer beim Start selbst ab (Deutsch, English, …) – das neue System
+# übernimmt sie. Tastatur und Zeitzone sind fest auf Deutsch vorgegeben, sonst verlangt der
+# Installer, beide erst zu bestätigen. Wer anderes braucht, ändert sie in der Übersicht.
+keyboard --vckeymap=de --xlayouts=de
+timezone Europe/Berlin --utc
 network --bootproto=dhcp --activate --hostname=creative-os
 ostreecontainer --url=@IMAGE@ --transport=registry --no-signature-verification
 # Festplatte und Benutzer wählt man im Installer selbst aus.

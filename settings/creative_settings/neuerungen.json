@@ -6,6 +6,7 @@
       "Die Installations-ISO von der Webseite fragt jetzt gleich zu Beginn nach der Sprache (Deutsch, English und weitere) – Tastatur und Zeitzone passen sich an, und das installierte System startet in dieser Sprache. Das Startmenü der ISO ist zweisprachig (Deutsch / English)."
     ],
     "behoben": [
+      "Installations-ISO: Tastatur und Zeitzone sind wieder auf Deutsch vorgegeben, damit der Installer nicht verlangt, beide erst einzeln zu bestätigen. Die Sprache wählst du weiterhin zu Beginn; Tastatur und Zeitzone lassen sich in der Übersicht ändern.",
       "Installations-ISO: In der Seitenleiste des Installers stand noch der alte Name „Creative OS“ – jetzt „Gibeon OS“. Auch die Hinweise im Startmenü der ISO (Countdown, Tasten) sind jetzt zweisprachig.",
       "Installation: Wenn du English wählst, sind jetzt auch Tastaturauswahl, Passwortstärke und die Hinweise bei den Festplatten (z. B. „Zu klein“, „Von diesem Stick läuft gerade die Installation“) auf Englisch."
     ]
