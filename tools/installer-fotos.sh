@@ -82,6 +82,11 @@ for i in $(seq 1 30); do sleep 10; shot sprache; done
 click 290 291; sleep 3; shot sprache-deutsch
 click 1225 771
 for i in $(seq 1 6); do sleep 10; shot installer; done
+# Prüfen, ob „Tastatur“ und „Zeit und Datum“ nach einem Besuch als erledigt gelten
+click 490 343; sleep 6; shot tastatur
+click 226 44; sleep 6; shot nach-tastatur
+click 490 483; sleep 8; shot zeit
+click 226 44; sleep 6; shot nach-zeit
 # Übersicht → „Benutzer anlegen“ antippen (Position aus der Übersicht bei 1280×800)
 click 979 397; sleep 6; shot benutzer
 stop
