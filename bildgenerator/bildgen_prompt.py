@@ -29,8 +29,10 @@ SIZES = [
 
 # Vorgaben für 3D (Englisch – FLUX versteht Englisch am besten)
 FOR_3D = {
-    "figur": ("single character, full body from head to feet, standing in a neutral A-pose, arms slightly "
-              "away from the body, facing the camera, front view, centered with margin around it"),
+    "figur": ("single character, full body from head to feet, standing in a neutral A-pose, arms held clearly "
+              "away from the body with empty hands, legs slightly apart with a visible gap between them, "
+              "facing the camera, front view, symmetrical, close-fitting clothes, hair tied back or short, "
+              "no cape, no flowing fabric, centered with margin around it"),
     "gegenstand": ("single object, entire object fully visible, three-quarter front view, centered with margin "
                    "around it, standing on nothing"),
 }

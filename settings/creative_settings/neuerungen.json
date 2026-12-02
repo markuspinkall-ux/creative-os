@@ -1,5 +1,15 @@
 [
   {
+    "datum": "2026-12-02",
+    "titel": "3D Studio: besseres Skelett für Figuren",
+    "neu": [],
+    "verbessert": [
+      "3D Studio: Das Skelett verteilt die Figur jetzt entlang ihrer Oberfläche auf die Knochen statt nach Luftlinie – Hose, Ohren, Haare und Mäntel werden nicht mehr vom falschen Arm oder Bein mitgezogen, Übergänge an Knie und Ellbogen sind weicher.",
+      "KI-Bildgenerator, Modus „Für 3D Studio – Figur“: Die Vorlage verlangt jetzt Arme deutlich vom Körper weg, eine Lücke zwischen den Beinen, eng anliegende Kleidung und keine wehenden Haare oder Umhänge. Daraus baut 3D Studio sauberere Menschen, und das Skelett sitzt besser. Tipp: Für Menschen das Modell TRELLIS.2 wählen."
+    ],
+    "behoben": []
+  },
+  {
     "datum": "2026-11-30",
     "titel": "Installations-ISO mehrsprachig, Installation auf Englisch vervollständigt",
     "neu": [

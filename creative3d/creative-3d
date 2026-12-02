@@ -359,7 +359,7 @@ class Creative3D(QMainWindow):
         for key, label in MODELS:
             self.model.addItem(label, key)
         self.model.setToolTip("TRELLIS.2 ist größer und genauer, läuft auf 12 GB aber im Sparmodus und braucht "
-                              "dafür deutlich länger")
+                              "dafür deutlich länger. Für Menschen empfohlen: Gesichter und Hände werden viel besser.")
         saved = self.settings.value("modell", "trellis")
         self.model.setCurrentIndex(max(0, self.model.findData(saved)))
         self.model.currentIndexChanged.connect(self.model_changed)
@@ -855,17 +855,24 @@ class Creative3D(QMainWindow):
         import creative3d_rig as rig
         base = Path(self.result["files"]["glb"])
         self.rigged = str(base.with_name(base.stem + "-skelett.glb"))
+        self.status.setText("Berechne, wie die Oberfläche den Knochen folgt …")
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        QApplication.processEvents()
         try:
-            rig.write_glb(self.rigged, vertices, faces, colors, normals, self.joints)
+            import numpy as np
+            skin = rig.skin_weights(vertices, self.joints, faces=np.asarray(faces).reshape(-1, 3))
+            rig.write_glb(self.rigged, vertices, faces, colors, normals, self.joints, skin=skin)
             shown = self.rigged
             if self.probe:
                 shown = str(base.with_name(base.stem + "-probe.glb"))
-                rig.write_glb(shown, vertices, faces, colors, normals, self.joints, rig.probe_animation())
-        except (OSError, ValueError) as error:
+                rig.write_glb(shown, vertices, faces, colors, normals, self.joints, rig.probe_animation(), skin=skin)
+        except (OSError, ValueError, MemoryError) as error:
             self.rigged = None
             self.status.setText(f"Skelett konnte nicht gespeichert werden: {error}")
+            QApplication.restoreOverrideCursor()
             self.refresh()
             return
+        QApplication.restoreOverrideCursor()
         self.preview(shown)
         self.status.setText("Skelett gesetzt – „GLB mit Skelett“ speichert es mit."
                             + (" Die Vorschau zeigt eine Probe-Bewegung." if self.probe else ""))
