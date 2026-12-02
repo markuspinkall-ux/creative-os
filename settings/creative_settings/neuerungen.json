@@ -9,7 +9,9 @@
       "3D Studio: Das Skelett verteilt die Figur jetzt entlang ihrer Oberfläche auf die Knochen statt nach Luftlinie – Hose, Ohren, Haare und Mäntel werden nicht mehr vom falschen Arm oder Bein mitgezogen, Übergänge an Knie und Ellbogen sind weicher.",
       "KI-Bildgenerator, Modus „Für 3D Studio – Figur“: Die Vorlage verlangt jetzt Arme deutlich vom Körper weg, eine Lücke zwischen den Beinen, eng anliegende Kleidung und keine wehenden Haare oder Umhänge. Daraus baut 3D Studio sauberere Menschen, und das Skelett sitzt besser. Tipp: Für Menschen das Modell TRELLIS.2 wählen."
     ],
-    "behoben": []
+    "behoben": [
+      "3D Studio, Skelett: Schwebende Teilchen, die TRELLIS manchmal neben die Figur setzt (Platten, Kügelchen), werden vor dem Skelett entfernt – sie hingen sonst an der Schulter und zuckten mit. Das Becken hält jetzt auch den Saum von Hemd und Hose, die nicht mehr am Oberschenkel mitgerissen werden. Große Figuren (bis 1 Mio. Punkte) werden in Sekunden statt Minuten gewichtet."
+    ]
   },
   {
     "datum": "2026-11-30",

@@ -140,6 +140,9 @@ def _euclid_distances(v, joints, height):
     vside = np.where(v[:, 0] > center + margin, 1, np.where(v[:, 0] < center - margin, -1, 0))
     for i, (name, (a, b)) in enumerate(zip(NAMES, _segments(joints))):
         d = _point_segment_distance(v, a, b)
+        if name == "Hips":                       # Becken: auch die Linie zwischen den Hüftgelenken
+            d = np.minimum(d, _point_segment_distance(v, joints["LeftUpLeg"], joints["RightUpLeg"]))
+            d = np.minimum(d, _point_segment_distance(v, a, (joints["LeftUpLeg"] + joints["RightUpLeg"]) / 2))
         s = side(name)
         if s:                                   # Glieder der anderen Körperseite meiden
             d = np.where(vside == -s, d * 4.0 + 0.1 * height, d)
@@ -157,6 +160,75 @@ def _weld(v, faces, height):
     edges = edges[edges[:, 0] != edges[:, 1]]
     edges = np.unique(np.sort(edges, axis=1), axis=0)
     return v[first], inverse, edges
+
+
+MAX_GRAPH = 60000
+
+
+def _coarsen(points, edges, height, target=MAX_GRAPH):
+    """Punkte in kleine Würfel zusammenfassen (TRELLIS liefert bis zu 1 Mio. Punkte) – die Wege
+    entlang der Oberfläche bleiben erhalten, die Rechnung dauert Sekunden statt Minuten."""
+    cell = height / 150
+    for _ in range(8):
+        key = np.floor(points / cell).astype(np.int64)
+        _u, cid = np.unique(key, axis=0, return_inverse=True)
+        cid = cid.reshape(-1)
+        if cid.max() + 1 <= target:
+            break
+        cell *= 1.3
+    n = cid.max() + 1
+    centers = np.zeros((n, 3))
+    np.add.at(centers, cid, points)
+    centers /= np.bincount(cid, minlength=n)[:, None]
+    e = cid[edges]
+    e = e[e[:, 0] != e[:, 1]]
+    e = np.unique(np.sort(e, axis=1), axis=0)
+    return centers, cid, e
+
+
+def remove_floaters(vertices, faces):
+    """Lose Teilchen entfernen, die TRELLIS manchmal neben die Figur setzt (schwebende Platten,
+    Kügelchen). Behalten wird alles, was groß ist oder im Bereich des Körpers liegt (Kopfhörer,
+    Brille, Schmuck). → (Maske der behaltenen Punkte, neue Dreiecke mit neu nummerierten Punkten)"""
+    v = np.asarray(vertices, dtype=np.float64)
+    f = np.asarray(faces, dtype=np.int64).reshape(-1, 3)
+    height = float(np.ptp(v[:, 1])) or 1.0
+    points, inverse, edges = _weld(v, f, height)
+    parent = np.arange(len(points))
+    # Zusammenhang per wiederholtem Minimum über die Kanten (schnell in numpy)
+    label = np.arange(len(points))
+    while True:
+        lo = np.minimum(label[edges[:, 0]], label[edges[:, 1]])
+        new = label.copy()
+        np.minimum.at(new, edges[:, 0], lo)
+        np.minimum.at(new, edges[:, 1], lo)
+        new = new[new]
+        if np.array_equal(new, label):
+            break
+        label = new
+    del parent
+    sizes = np.bincount(label, minlength=len(points))
+    main = int(np.argmax(sizes))
+    body = points[label == main]
+    rng = np.random.default_rng(0)
+    probe = body[rng.choice(len(body), min(len(body), 30000), replace=False)]
+    margin = 0.02 * height
+    keep_comp = np.zeros(len(points), bool)
+    for comp in np.unique(label):
+        members = np.flatnonzero(label == comp)
+        if comp == main or sizes[comp] >= 0.25 * sizes[main]:
+            keep_comp[members] = True
+            continue
+        # Teile, die den Körper berühren (Kopfhörer, Brille, Gürtelschnalle), bleiben – Schwebendes nicht
+        sample = points[members[rng.choice(len(members), min(len(members), 300), replace=False)]]
+        gap = min(np.min(np.linalg.norm(probe - p, axis=1)) for p in sample)
+        if gap <= margin:
+            keep_comp[members] = True
+    keep = keep_comp[inverse]
+    good = keep[f].all(axis=1)
+    remap = np.full(len(v), -1)
+    remap[keep] = np.arange(keep.sum())
+    return keep, remap[f[good]]
 
 
 def _graph(points, edges):
@@ -232,6 +304,9 @@ def skin_weights(vertices, joints, influences=4, faces=None):
         idx, w = _top_weights(dist, height, influences)
     else:
         points, inverse, edges = _weld(v, faces, height)
+        if len(points) > MAX_GRAPH:            # große Netze: auf ein gröberes Raster zusammenfassen
+            points, inverse2, edges = _coarsen(points, edges, height)
+            inverse = inverse2[inverse]
         euclid, pside = _euclid_distances(points, joints, height)
         start, nbrs, length = _graph(points, edges)
         nearest = np.argmin(euclid, axis=1)
