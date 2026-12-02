@@ -50,7 +50,8 @@ OUTPUT = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "cre
 IMAGE_TYPES = "Bilder (*.png *.jpg *.jpeg *.webp *.bmp)"
 IMAGE = os.environ.get("CREATIVE3D_IMAGE", "ghcr.io/markuspinkall-ux/creative-trellis:latest")
 IMAGE2 = os.environ.get("CREATIVE3D_IMAGE2", "ghcr.io/markuspinkall-ux/creative-trellis2:latest")
-MODELS = [("trellis", "TRELLIS – schnell"), ("trellis2", "TRELLIS.2 – genauer, langsamer")]
+MODELS = [("trellis", "TRELLIS – schnell"), ("trellis2", "TRELLIS.2 – genauer, langsamer"),
+          ("raum", "Raum – für Point & Click (MoGe-2)")]
 DINOV3_URL = "https://huggingface.co/facebook/dinov3-vitl16-pretrain-lvd1689m"
 HF_JOIN_URL = "https://huggingface.co/join"
 HF_TOKEN_URL = "https://huggingface.co/settings/tokens"
@@ -94,7 +95,7 @@ STYLE = """
 
 
 def ready(model="trellis"):
-    return (DATA / ("trellis2-ready" if model == "trellis2" else "trellis-ready")).is_file()
+    return (DATA / {"trellis2": "trellis2-ready", "raum": "raum-ready"}.get(model, "trellis-ready")).is_file()
 
 
 def token_file():
@@ -105,11 +106,14 @@ def run_override(model="trellis"):
     """Neuere Fassung des Rechenteils aus Gibeon OS in den Container legen – so kommen
     Verbesserungen (z. B. „Sehr hoch“) mit dem System-Update, ohne den 14-GB-Container neu zu laden."""
     newer = LIB / "trellis-run.py"
-    if not newer.is_file():
-        return []
-    args = ["-v", f"{newer}:/opt/creative/run.py:ro"]
+    args = ["-v", f"{newer}:/opt/creative/run.py:ro"] if newer.is_file() else []
     if model == "trellis2" and (LIB / "trellis2-run2.py").is_file():
         args += ["-v", f"{LIB / 'trellis2-run2.py'}:/opt/creative/run2.py:ro"]
+    if model == "raum":
+        raum = LIB / "trellis-raum.py"
+        if not raum.is_file():
+            raum = Path(__file__).resolve().parent / "trellis" / "raum.py"
+        args += ["-v", f"{raum}:/opt/creative/raum.py:ro"]
     helper = LIB / "trellis-foto_projektion.py"
     if helper.is_file():
         args += ["-v", f"{helper}:/opt/creative/foto_projektion.py:ro"]
@@ -532,8 +536,12 @@ class Creative3D(QMainWindow):
         self.setup_button.setEnabled(not busy)
         for b in self.export_buttons + [self.folder_button]:
             b.setEnabled(bool(self.result) and not busy)
+        raum = self.current_model() == "raum"
+        self.detail.setEnabled(not raum)
+        self.skeleton.setEnabled(not raum)
+        self.generate.setText("Raum erstellen" if raum else "3D-Figur erstellen")
         can_rig = bool(self.result and "npz" in self.result.get("files", {})) and not busy
-        self.rig_button.setVisible(self.skeleton.currentData() == "human")
+        self.rig_button.setVisible(self.skeleton.currentData() == "human" and not raum)
         self.rig_button.setEnabled(can_rig)
         self.export_buttons[0].setText("GLB mit Skelett …" if self.rigged else "GLB …")
         self.rotate.setEnabled(bool(self.result))
@@ -657,7 +665,18 @@ class Creative3D(QMainWindow):
 
     def setup_texts(self):
         link = "color:" + T("#8fb3ff") + "; font-weight:700; text-decoration:none;"
-        if self.current_model() == "trellis2":
+        if self.current_model() == "raum":
+            self.setup_title.setText("Raum-Modus einmalig einrichten")
+            self.setup_text.setText(
+                "Der Raum-Modus macht aus einem Bild eines Raums eine Kulisse für Point-and-Click-Spiele: "
+                "das Bild als 3D-Modell mit echter Tiefe, eine Tiefenkarte (damit Figuren hinter Möbeln "
+                "verschwinden), den Laufbereich auf dem Boden und eine Tabelle, wie groß eine Figur an "
+                "jeder Stelle sein muss.<br><br>Dafür nutzt er MoGe-2 von Microsoft (MIT-Lizenz) im "
+                "TRELLIS-Container. Geladen wird nur das Raum-Modell (≈ 1,3 GB) – ist TRELLIS noch nicht "
+                "eingerichtet, kommt der Container (≈ 14 GB) dazu. Alles läuft auf deinem PC.")
+            self.token_box.hide()
+            self.setup_button.setText("Raum-Modus einrichten")
+        elif self.current_model() == "trellis2":
             self.setup_title.setText("TRELLIS.2 einmalig einrichten")
             self.setup_text.setText(
                 "TRELLIS.2 von Microsoft (MIT-Lizenz, 4 Mrd. Parameter) formt Figuren genauer, mit feineren Kanten "
@@ -695,6 +714,8 @@ class Creative3D(QMainWindow):
             os.chmod(path, 0o600)
             path.write_text(key + "\n")
             args += ["--modell", "trellis2"]
+        elif self.current_model() == "raum":
+            args += ["--modell", "raum"]
         self.mode, self.error, self.buffer = "setup", "", b""
         self.log.clear()
         self.log.show()
@@ -727,9 +748,13 @@ class Creative3D(QMainWindow):
                 "--security-opt", "label=disable", "--device", "nvidia.com/gpu=all",
                 "-e", "HF_HUB_OFFLINE=1", "-e", "TRANSFORMERS_OFFLINE=1",
                 "-v", f"{DATA / 'modelle'}:/cache", "-v", f"{self.out}:/out",
-                *run_override(model),
-                IMAGE2 if model == "trellis2" else IMAGE,
-                "--image", f"/out/{copy.name}", "--out", "/out", "--quality", str(self.detail.currentData())]
+                *run_override(model)]
+        if model == "raum":
+            args += ["--entrypoint", "python3", IMAGE, "/opt/creative/raum.py",
+                     "--image", f"/out/{copy.name}", "--out", "/out"]
+        else:
+            args += [IMAGE2 if model == "trellis2" else IMAGE,
+                     "--image", f"/out/{copy.name}", "--out", "/out", "--quality", str(self.detail.currentData())]
         env = QProcessEnvironment.systemEnvironment()
         env.insert("PYTHONUNBUFFERED", "1")
         self.proc.setProcessEnvironment(env)
@@ -790,12 +815,16 @@ class Creative3D(QMainWindow):
         self.joints = self.rigged = None
         self.preview(result["files"]["glb"])
         faces = f"{result.get('faces', 0):,}".replace(",", ".")
-        self.info.setText(f"{faces} Dreiecke · {result.get('seconds', 0)} s")
+        if result.get("kind") == "raum":
+            floor = round(100 * float(result.get("floor", 0)))
+            self.info.setText(f"Raum · {faces} Dreiecke · Laufbereich {floor} % des Bildes · {result.get('seconds', 0)} s")
+        else:
+            self.info.setText(f"{faces} Dreiecke · {result.get('seconds', 0)} s")
 
     def finished(self, code, _status):
         mode, self.mode = self.mode, None
         if mode == "setup":
-            ok = code == 0 and ready()
+            ok = code == 0 and ready(self.current_model())
             self.setup_progress.setValue(100 if ok else self.setup_progress.value())
             gated = "DINOV3_GESPERRT" in self.log.toPlainText()
             self.setup_status.setText(
@@ -809,6 +838,12 @@ class Creative3D(QMainWindow):
             self.progress.hide()
             if code != 0 or self.error:
                 self.status.setText("Fehler: " + (self.error or getattr(self, "last", "") or f"Code {code}"))
+            elif self.result and self.result.get("kind") == "raum" and float(self.result.get("floor", 0)) < 0.01:
+                self.status.setText("Fertig – aber kein freier Boden erkannt, darum fehlen Laufbereich und Figurengrößen. "
+                                    "Am besten klappt es mit Bildern, auf denen ein Stück Boden frei zu sehen ist.")
+            elif self.result and self.result.get("kind") == "raum":
+                self.status.setText("Fertig. Kulisse, Tiefe (tiefe.png), Laufbereich (boden.png) und Figurengrößen "
+                                    "(raum.json) liegen im Ordner – „Ordner öffnen“.")
             elif self.result:
                 self.status.setText("Fertig. Ziehen dreht die Figur, unten speichern.")
                 if self.skeleton.currentData() == "human":

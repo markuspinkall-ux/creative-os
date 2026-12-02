@@ -1,8 +1,10 @@
 [
   {
     "datum": "2026-12-02",
-    "titel": "3D Studio: besseres Skelett für Figuren",
-    "neu": [],
+    "titel": "3D Studio: Räume für Point & Click, besseres Skelett für Figuren",
+    "neu": [
+      "3D Studio: Neuer Modus „Raum – für Point & Click“. Aus einem Bild eines Raums entstehen eine Kulisse mit echter Tiefe (GLB, OBJ …), eine Tiefenkarte (damit Figuren hinter Möbeln verschwinden), der Laufbereich auf dem Boden (boden.png) und eine Tabelle, wie groß eine Figur an jeder Stelle des Bildes sein muss (raum.json). Gerechnet wird lokal mit MoGe-2 von Microsoft (MIT-Lizenz) im vorhandenen TRELLIS-Container – beim Einrichten kommen nur ≈ 1,3 GB dazu."
+    ],
     "verbessert": [
       "3D Studio: Das Skelett verteilt die Figur jetzt entlang ihrer Oberfläche auf die Knochen statt nach Luftlinie – Hose, Ohren, Haare und Mäntel werden nicht mehr vom falschen Arm oder Bein mitgezogen, Übergänge an Knie und Ellbogen sind weicher.",
       "KI-Bildgenerator, Modus „Für 3D Studio – Figur“: Die Vorlage verlangt jetzt Arme deutlich vom Körper weg, eine Lücke zwischen den Beinen, eng anliegende Kleidung und keine wehenden Haare oder Umhänge. Daraus baut 3D Studio sauberere Menschen, und das Skelett sitzt besser. Tipp: Für Menschen das Modell TRELLIS.2 wählen."

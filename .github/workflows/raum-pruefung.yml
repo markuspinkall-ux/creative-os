@@ -1,0 +1,60 @@
+name: 3D Studio Raum prüfen
+# Raum-Modus ohne Grafikkarte: MoGe-2 (kleines Modell) auf Beispielbildern rechnen lassen,
+# Laufbereich und Figurengrößen fotografieren. Fotos im Branch „raum-fotos“.
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [creative3d/trellis/raum.py, tools/raum-fotos.py, .github/workflows/raum-pruefung.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  pruefen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Pakete wie im TRELLIS-Container
+        run: |
+          pip install -q torch==2.4.0 torchvision==0.19.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "numpy<2" pillow scipy opencv-python-headless trimesh huggingface-hub
+      - name: Selbsttest
+        run: python3 creative3d/trellis/raum.py --selftest
+      - name: Einrichten (wie in 3D Studio)
+        env:
+          MOGE_LIB: /tmp/moge-lib
+          RAUM_MODELL: Ruicheng/moge-2-vits-normal
+        run: python3 creative3d/trellis/raum.py --prepare
+      - name: Beispielräume rechnen
+        env:
+          MOGE_LIB: /tmp/moge-lib
+          RAUM_MODELL: Ruicheng/moge-2-vits-normal
+        run: |
+          git clone -q https://github.com/microsoft/MoGe.git /tmp/moge-src
+          mkdir -p fotos
+          for b in 01_HouseIndoor.jpg 09_Restaurant.jpg 02_Office.jpg; do
+            o="/tmp/raum-${b%.*}"; mkdir -p "$o"
+            python3 creative3d/trellis/raum.py --image "/tmp/moge-src/example_images/$b" --out "$o" | tail -3
+            python3 tools/raum-fotos.py "$o" "fotos/raum-${b%.*}.png"
+            ls "$o"
+          done
+          python3 - <<'PY'
+          import json, glob, trimesh
+          for f in glob.glob('/tmp/raum-*/raum.json'):
+              info = json.load(open(f))
+              if "Restaurant" not in f:     # Blick vom Balkon: der Boden ist fast ganz von Tischen verdeckt
+                  assert info["boden"]["anteil"] > 0.02, (f, info["boden"])
+                  assert len(info["figur"]["pixel_pro_meter"]) > 5, f
+              m = trimesh.load(f.replace('raum.json', 'raum.glb'), force='mesh')
+              assert len(m.faces) > 10000, (f, len(m.faces))
+              print(f, "ok", len(m.faces), "Dreiecke, Boden", info["boden"]["anteil"])
+          PY
+      - name: Ablegen
+        if: always()
+        run: |
+          cd fotos && git init -q -b raum-fotos && git add . \
+            && git -c user.name=bot -c user.email=bot@localhost commit -qm "Raum ${GITHUB_SHA}" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" raum-fotos
