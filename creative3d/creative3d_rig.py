@@ -2,8 +2,10 @@
 
 - Vorlage: menschliches Skelett mit Mixamo-Namen („mixamorig:Hips“ …), die
   KI-Animationswerkzeuge und Engines kennen. Wird an die Größe der Figur angepasst.
-- Gewichtung: jeder Punkt der Oberfläche folgt den (bis zu) 4 nächsten Knochen,
-  Arme/Beine der anderen Körperseite werden gemieden.
+- Gewichtung: jeder Punkt der Oberfläche folgt den (bis zu) 4 nächsten Knochen – gemessen
+  entlang der Oberfläche, nicht in Luftlinie (wie „Automatische Gewichte“ in Blender, nur
+  einfacher). So zieht das andere Bein nicht an der Hose und die Schulter nicht an Ohren oder
+  Haaren. Danach werden die Übergänge geglättet. Ohne Dreiecke (Punktwolke): Luftlinie.
 - Export: GLB 2.0 mit Netz, Farben, Skin und optional einer kurzen Probe-Bewegung.
 
 Koordinaten wie im Export von 3D Studio: Y oben, die Figur schaut nach +Z,
@@ -130,11 +132,9 @@ def _point_segment_distance(p, a, b):
     return np.linalg.norm(p - (a + t[:, None] * ab), axis=1)
 
 
-def skin_weights(vertices, joints, influences=4):
-    """→ (Gelenk-Indizes uint16 [N,4], Gewichte float32 [N,4], Summe je Zeile = 1)."""
-    v = np.asarray(vertices, dtype=np.float64)
+def _euclid_distances(v, joints, height):
+    """Luftlinie Punkt → Knochenstück, Glieder der anderen Körperseite bekommen einen Aufschlag."""
     center = joints["Hips"][0]
-    height = max(joints["HeadTop_End"][1] - joints["LeftToeBase"][1], 1e-6)
     margin = 0.03 * height
     dist = np.empty((len(v), len(NAMES)))
     vside = np.where(v[:, 0] > center + margin, 1, np.where(v[:, 0] < center - margin, -1, 0))
@@ -144,13 +144,131 @@ def skin_weights(vertices, joints, influences=4):
         if s:                                   # Glieder der anderen Körperseite meiden
             d = np.where(vside == -s, d * 4.0 + 0.1 * height, d)
         dist[:, i] = d
-    k = min(influences, len(NAMES))
+    return dist, vside
+
+
+def _weld(v, faces, height):
+    """Punkte an gleicher Stelle zusammenfassen (Nähte der Textur trennen das Netz sonst)."""
+    key = np.round(v / max(1e-5 * height, 1e-9)).astype(np.int64)
+    _u, first, inverse = np.unique(key, axis=0, return_index=True, return_inverse=True)
+    inverse = inverse.reshape(-1)
+    f = inverse[np.asarray(faces, dtype=np.int64).reshape(-1, 3)]
+    edges = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]])
+    edges = edges[edges[:, 0] != edges[:, 1]]
+    edges = np.unique(np.sort(edges, axis=1), axis=0)
+    return v[first], inverse, edges
+
+
+def _graph(points, edges):
+    """Nachbarschaft als CSR (Startindex je Punkt, Nachbarn, Kantenlängen)."""
+    both = np.concatenate([edges, edges[:, ::-1]])
+    order = np.argsort(both[:, 0], kind="stable")
+    both = both[order]
+    length = np.linalg.norm(points[both[:, 0]] - points[both[:, 1]], axis=1)
+    start = np.searchsorted(both[:, 0], np.arange(len(points) + 1))
+    return start, both[:, 1], length
+
+
+def geodesic(start, nbrs, length, seeds, seed_dist, cutoff):
+    """Kürzeste Wege entlang der Oberfläche von mehreren Startpunkten aus (Dijkstra, bis cutoff)."""
+    import heapq
+    n = len(start) - 1
+    dist = np.full(n, np.inf)
+    st, nb, ln = start.tolist(), nbrs.tolist(), length.tolist()
+    best = {}
+    heap = []
+    for s, d in zip(seeds.tolist(), seed_dist.tolist()):
+        if d < best.get(s, math.inf):
+            best[s] = d
+            heap.append((d, s))
+    heapq.heapify(heap)
+    done = set()
+    while heap:
+        d, u = heapq.heappop(heap)
+        if u in done:
+            continue
+        done.add(u)
+        dist[u] = d
+        for k in range(st[u], st[u + 1]):
+            w = nb[k]
+            nd = d + ln[k]
+            if nd < cutoff and nd < best.get(w, math.inf) and w not in done:
+                best[w] = nd
+                heapq.heappush(heap, (nd, w))
+    return dist
+
+
+def _top_weights(dist, height, influences, soft=False):
+    """Die nächsten Knochen gewichten. soft: weicher Übergang nach dem Abstand zum nächsten
+    Knochen (für Abstände entlang der Oberfläche – auch weit entfernte Haarspitzen bleiben
+    dann eindeutig beim Kopf)."""
+    k = min(influences, dist.shape[1])
     idx = np.argsort(dist, axis=1)[:, :k]
     d = np.take_along_axis(dist, idx, axis=1)
-    w = 1.0 / np.maximum(d, 1e-4 * height) ** 4
-    w /= w.sum(axis=1, keepdims=True)
+    if soft:
+        w = np.exp(-(d - d[:, :1]) / (0.04 * height))
+    else:
+        w = 1.0 / np.maximum(d, 1e-4 * height) ** 4
+    w[~np.isfinite(d)] = 0.0
+    w /= np.maximum(w.sum(axis=1, keepdims=True), 1e-30)
+    return idx, w
+
+
+def _dense(idx, w, n_bones):
+    full = np.zeros((len(idx), n_bones))
+    np.put_along_axis(full, idx, w, axis=1)
+    return full
+
+
+def skin_weights(vertices, joints, influences=4, faces=None):
+    """→ (Gelenk-Indizes uint16 [N,4], Gewichte float32 [N,4], Summe je Zeile = 1).
+
+    Mit faces: Abstand entlang der Oberfläche (siehe Kopf der Datei), sonst Luftlinie."""
+    v = np.asarray(vertices, dtype=np.float64)
+    height = max(joints["HeadTop_End"][1] - joints["LeftToeBase"][1], 1e-6)
+    use_surface = faces is not None and len(faces) > 0 and len(v) > 3
+    if not use_surface:
+        dist, _ = _euclid_distances(v, joints, height)
+        idx, w = _top_weights(dist, height, influences)
+    else:
+        points, inverse, edges = _weld(v, faces, height)
+        euclid, pside = _euclid_distances(points, joints, height)
+        start, nbrs, length = _graph(points, edges)
+        nearest = np.argmin(euclid, axis=1)
+        geo = np.full_like(euclid, np.inf)
+        cutoff = math.inf                       # ganze Oberfläche (lange Haare, Mäntel …)
+        for b, name in enumerate(NAMES):
+            mine = np.flatnonzero(nearest == b)
+            s = side(name)
+            if s:                                   # Startpunkte nur auf der eigenen Körperseite
+                mine = mine[pside[mine] == s]
+            if not len(mine):
+                mine = np.array([int(np.argmin(euclid[:, b]))])
+            # Startpunkte: die Haut direkt um den Knochen – nicht Haare oder Kleidung, die nur in seiner Nähe hängen
+            near = euclid[mine, b]
+            limit = min(np.quantile(near, 0.35), near.min() + 0.04 * height)
+            seeds = mine[euclid[mine, b] <= limit]
+            geo[:, b] = geodesic(start, nbrs, length, seeds, euclid[seeds, b], cutoff)
+        # Teile ohne Verbindung zum Körper (lose Augen, Schmuck …): Luftlinie
+        lonely = ~np.isfinite(geo).any(axis=1)
+        geo[lonely] = euclid[lonely]
+        idx, w = _top_weights(geo, height, influences, soft=True)
+        full = _dense(idx, w, len(NAMES))
+        # Übergänge glätten: zweimal mit den Nachbarn mitteln
+        deg = np.maximum(np.diff(start), 1)
+        src = np.repeat(np.arange(len(points)), np.diff(start))
+        for _ in range(2):
+            acc = np.zeros_like(full)
+            np.add.at(acc, src, full[nbrs])
+            full = 0.5 * full + 0.5 * acc / deg[:, None]
+        k = min(influences, len(NAMES))
+        idx = np.argsort(-full, axis=1)[:, :k]
+        w = np.take_along_axis(full, idx, axis=1)
+        w /= np.maximum(w.sum(axis=1, keepdims=True), 1e-30)
+        idx, w = idx[inverse], w[inverse]
+    w = np.array(w)
     w[w < 0.01] = 0.0                            # winzige Einflüsse weglassen
-    w /= w.sum(axis=1, keepdims=True)
+    w /= np.maximum(w.sum(axis=1, keepdims=True), 1e-30)
     return idx.astype(np.uint16), w.astype(np.float32)
 
 
@@ -206,8 +324,9 @@ FLOAT, UBYTE, USHORT, UINT = 5126, 5121, 5123, 5125
 ARRAY, ELEMENTS = 34962, 34963
 
 
-def write_glb(path, vertices, faces, colors=None, normals=None, joints=None, animations=None):
-    """GLB schreiben. joints = {Name: Position} oder None (dann ohne Skelett)."""
+def write_glb(path, vertices, faces, colors=None, normals=None, joints=None, animations=None, skin=None):
+    """GLB schreiben. joints = {Name: Position} oder None (dann ohne Skelett).
+    skin = fertiges Ergebnis von skin_weights (spart das zweite Berechnen)."""
     v = np.asarray(vertices, dtype=np.float32)
     f = np.asarray(faces, dtype=np.uint32).reshape(-1)
     b = _Bin()
@@ -229,7 +348,7 @@ def write_glb(path, vertices, faces, colors=None, normals=None, joints=None, ani
                 "baseColorFactor": [1, 1, 1, 1], "metallicFactor": 0.0, "roughnessFactor": 0.85}}],
             "nodes": [{"name": "Figur", "mesh": 0}]}
     if joints is not None:
-        jidx, weights = skin_weights(v, joints)
+        jidx, weights = skin if skin is not None else skin_weights(v, joints, faces=np.asarray(faces).reshape(-1, 3))
         attributes["JOINTS_0"] = b.add(jidx, USHORT, "VEC4", ARRAY)
         attributes["WEIGHTS_0"] = b.add(weights, FLOAT, "VEC4", ARRAY)
         first = 1                                   # Gelenk-Knoten folgen nach dem Netz-Knoten
