@@ -53,6 +53,7 @@ RUN git clone https://github.com/microsoft/TRELLIS.git /opt/trellis \
 
 COPY run.py /opt/creative/run.py
 COPY foto_projektion.py /opt/creative/foto_projektion.py
+COPY raum.py /opt/creative/raum.py
 ENV PYTHONPATH=/opt/trellis \
     ATTN_BACKEND=xformers \
     SPCONV_ALGO=native \
@@ -66,7 +67,8 @@ ENV PYTHONPATH=/opt/trellis \
 RUN python3 -c "import torch, xformers, spconv.pytorch, kaolin, nvdiffrast.torch, diff_gaussian_rasterization, \
       trimesh, xatlas, pyvista, pymeshfix, rembg, open3d; print('TRELLIS-Bausteine ok, torch', torch.__version__)" \
  && python3 -c "from trellis.pipelines import TrellisImageTo3DPipeline; from trellis.utils import postprocessing_utils; print('TRELLIS-Pipeline lässt sich laden')" \
- && python3 /opt/creative/run.py --selftest
+ && python3 /opt/creative/run.py --selftest \
+ && python3 /opt/creative/raum.py --selftest
 
 WORKDIR /opt/creative
 ENTRYPOINT ["python3", "/opt/creative/run.py"]

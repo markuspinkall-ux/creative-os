@@ -6,6 +6,7 @@
 # Ausgabe: Zeilen „STEP <n> <gesamt> <text>“ für die Fortschrittsanzeige.
 #   creative3d-setup                     TRELLIS einrichten / reparieren
 #   creative3d-setup --modell trellis2   TRELLIS.2 einrichten (größer, braucht HF-Schlüssel für DINOv3)
+#   creative3d-setup --modell raum       Raum-Modus (MoGe-2, im TRELLIS-Container) einrichten
 #   creative3d-setup --entfernen         alles wieder löschen
 set -eu
 DATA="${CREATIVE3D_HOME:-$HOME/.local/share/creative-3d}"
@@ -14,6 +15,9 @@ if [ "${1:-}" = "--modell" ]; then MODELL="${2:-trellis}"; shift 2; fi
 if [ "$MODELL" = trellis2 ]; then
     IMAGE="${CREATIVE3D_IMAGE2:-ghcr.io/markuspinkall-ux/creative-trellis2:latest}"
     NAME="TRELLIS.2"; MARK="$DATA/trellis2-ready"; NEED_GB=50; MODEL_GB=13
+elif [ "$MODELL" = raum ]; then
+    IMAGE="${CREATIVE3D_IMAGE:-ghcr.io/markuspinkall-ux/creative-trellis:latest}"
+    NAME="TRELLIS"; MARK="$DATA/raum-ready"; NEED_GB=32; MODEL_GB=2
 else
     IMAGE="${CREATIVE3D_IMAGE:-ghcr.io/markuspinkall-ux/creative-trellis:latest}"
     NAME="TRELLIS"; MARK="$DATA/trellis-ready"; NEED_GB=32; MODEL_GB=4
@@ -99,7 +103,17 @@ podman run --rm --security-opt label=disable --device nvidia.com/gpu=all --entry
     || fail "Der Container sieht die Grafikkarte nicht. Bitte neu starten und erneut versuchen."
 
 step 5 "Lade die KI-Modelle (≈ $MODEL_GB GB) …"
-if [ "$MODELL" = trellis2 ]; then
+if [ "$MODELL" = raum ]; then
+    # MoGe-2 (Microsoft, MIT) kommt in den Modellordner – der große Container bleibt unverändert
+    HERE="$(dirname "$(readlink -f "$0")")"
+    RAUM="$HERE/trellis-raum.py"
+    [ -f "$RAUM" ] || RAUM="$HERE/trellis/raum.py"
+    [ -f "$RAUM" ] || fail "Der Raum-Rechenteil fehlt – bitte Gibeon OS aktualisieren."
+    out="$DATA/raum-einrichten.log"
+    podman run --rm --security-opt label=disable -v "$DATA/modelle:/cache" -v "$RAUM:/opt/creative/raum.py:ro" \
+        --entrypoint python3 "$IMAGE" /opt/creative/raum.py --prepare 2>&1 | tee "$out"
+    grep -q '^OK ' "$out" || fail "Das Raum-Modell ließ sich nicht laden (Details: $out)."
+elif [ "$MODELL" = trellis2 ]; then
     # DINOv3 (Meta) ist freischaltpflichtig: Schlüssel aus 3D Studio, nur für diesen Schritt
     token_file="$DATA/hf-token"
     [ -s "$token_file" ] || fail "Bitte zuerst deinen Hugging-Face-Schlüssel in 3D Studio eintragen."

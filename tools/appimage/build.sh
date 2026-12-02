@@ -156,6 +156,7 @@ cp "$ROOT/creative3d/creative-3d" "$ROOT/creative3d/creative3d-setup" "$D/"
 cp "$ROOT"/creative3d/viewer.html "$ROOT"/creative3d/creative3d_*.py "$ROOT/creative3d/dinov2_from_timm.py" "$D/"
 cp "$ROOT/creative3d/trellis/run.py" "$D/trellis-run.py"
 cp "$ROOT/creative3d/trellis/foto_projektion.py" "$D/trellis-foto_projektion.py"
+cp "$ROOT/creative3d/trellis/raum.py" "$D/trellis-raum.py"
 cp "$ROOT/creative3d/trellis2/run2.py" "$D/trellis2-run2.py"
 curl -fsSL -o "$D/model-viewer.min.js" https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js
 chmod +x "$D/creative-3d" "$D/creative3d-setup"
