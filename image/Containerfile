@@ -260,6 +260,26 @@ COPY viewer3d/creative-3dansicht.desktop /usr/share/applications/creative-3dansi
 COPY viewer3d/creative-3dansicht.svg /usr/share/icons/hicolor/scalable/apps/creative-3dansicht.svg
 RUN ln -s /usr/lib/creative-3dansicht/creative-3dansicht /usr/bin/creative-3dansicht \
  && QT_QPA_PLATFORM=offscreen /usr/bin/creative-3dansicht --selftest
+# 3D Malen: GLB-Dateien mit Pinsel und Pipette nachkolorieren (three.js r187, MIT, mit Prüfsummen)
+ARG THREE_TAG=r187
+RUN set -e; d=/usr/lib/gibeon-3dmalen/three; base="https://raw.githubusercontent.com/mrdoob/three.js/${THREE_TAG}"; \
+    for e in \
+      8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc:LICENSE \
+      104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341:build/three.module.js \
+      613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578:build/three.core.js \
+      532ac726e120039acbcd6cf54328c57acbf7b438176afaa6951257126d11bff1:examples/jsm/loaders/GLTFLoader.js \
+      569793baeba62baeb4ab0b3619b6b1495b45d4b2ba9690430497adb58307bdf2:examples/jsm/exporters/GLTFExporter.js \
+      e7fca2fe9e7670a828af9b28084669a5909445b7f36f1f26cee9bf8f2961c32c:examples/jsm/controls/OrbitControls.js \
+      7bda2a8ba836b2bcf67cb938d4b9e1bb5d1b1bc616817103ed858c0b58296ce7:examples/jsm/utils/BufferGeometryUtils.js \
+      b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f:examples/jsm/utils/SkeletonUtils.js \
+    ; do sum="${e%%:*}"; f="${e#*:}"; mkdir -p "$d/$(dirname "$f")"; curl -fsSL "$base/$f" -o "$d/$f"; \
+      echo "$sum  $d/$f" | sha256sum -c --quiet -; done
+COPY --chmod=755 malen3d/gibeon-3dmalen /usr/lib/gibeon-3dmalen/gibeon-3dmalen
+COPY malen3d/malen.html /usr/lib/gibeon-3dmalen/malen.html
+COPY malen3d/gibeon-3dmalen.desktop /usr/share/applications/gibeon-3dmalen.desktop
+COPY malen3d/gibeon-3dmalen.svg /usr/share/icons/hicolor/scalable/apps/gibeon-3dmalen.svg
+RUN ln -s /usr/lib/gibeon-3dmalen/gibeon-3dmalen /usr/bin/gibeon-3dmalen \
+ && QT_QPA_PLATFORM=offscreen /usr/bin/gibeon-3dmalen --selftest
 COPY shell/webapps/creative-claude.desktop /usr/share/applications/
 # Gibeon-Forum als App im Startmenü (eigenes Fenster, eigene Anmeldung)
 COPY shell/webapps/gibeon-forum.desktop /usr/share/applications/gibeon-forum.desktop

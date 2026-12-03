@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=3D Malen
+Name[en]=3D Paint
+GenericName=GLB-Figuren bemalen
+GenericName[en]=Paint GLB models
+Comment=3D-Modelle (GLB) mit Pinsel und Pipette nachkolorieren
+Comment[en]=Repaint 3D models (GLB) with brush and eyedropper
+Keywords=3D;GLB;glTF;Malen;Bemalen;Farbe;Textur;Pinsel;Pipette;Paint;Texture;
+Exec=gibeon-3dmalen %f
+Icon=gibeon-3dmalen
+Terminal=false
+Categories=Graphics;3DGraphics;
+MimeType=model/gltf-binary;
+StartupWMClass=gibeon-3dmalen
