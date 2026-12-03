@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Epic Games Launcher
+GenericName=Spiele von Epic Games
+GenericName[en]=Games from Epic Games
+Comment=Offizieller Epic Games Launcher für Linux – wird beim ersten Start von Epic heruntergeladen
+Comment[en]=Official Epic Games Launcher for Linux – downloaded from Epic on first start
+Keywords=Epic;Epic Games;Store;Spiele;Games;Launcher;Fortnite;Unreal;
+Exec=gibeon-epic %U
+Icon=gibeon-epic
+Terminal=false
+Categories=Game;
+MimeType=x-scheme-handler/com.epicgames.launcher;
+StartupWMClass=EpicGamesLauncher
