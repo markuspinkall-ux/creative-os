@@ -148,3 +148,38 @@ class Skeleton(unittest.TestCase):
             gltf, _ = R.read_glb(path)
         self.assertNotIn("skins", gltf)
         self.assertEqual(len(gltf["nodes"]), 1)
+
+
+class Innenschichten(unittest.TestCase):
+    @staticmethod
+    def _wuerfel(groesse, n=40):
+        import numpy as np
+        g = np.linspace(-groesse, groesse, n)
+        verts, faces = [], []
+        for achse in range(3):
+            for seite in (-groesse, groesse):
+                start = len(verts)
+                for a in g:
+                    for b in g:
+                        p = [0.0, 0.0, 0.0]
+                        p[achse] = seite
+                        p[(achse + 1) % 3] = a
+                        p[(achse + 2) % 3] = b
+                        verts.append(p)
+                for i in range(n - 1):
+                    for j in range(n - 1):
+                        k = start + i * n + j
+                        faces += [[k, k + 1, k + n], [k + 1, k + n + 1, k + n]]
+        return np.array(verts), np.array(faces)
+
+    def test_innerer_wuerfel_faellt_weg(self):
+        import numpy as np
+        import creative3d_rig as R
+        va, fa = self._wuerfel(1.0)
+        vb, fb = self._wuerfel(0.6)
+        v = np.concatenate([va, vb])
+        f = np.concatenate([fa, fb + len(va)])
+        keep, faces = R.remove_hidden(v, f, directions=32)
+        self.assertTrue(keep[: len(va)].all())
+        self.assertFalse(keep[len(va):].any())
+        self.assertEqual(len(faces), len(fa))

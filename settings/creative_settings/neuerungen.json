@@ -1,5 +1,12 @@
 [
   {
+    "datum": "2026-12-03",
+    "titel": "3D Studio: saubere Figuren ohne durchstechende Innenschichten",
+    "behoben": [
+      "3D Studio, Skelett: TRELLIS legt bei Figuren oft Haut unter die Kleidung. Diese verdeckten Innenschichten stachen als kleine Dreiecke durch T-Shirt, Hose und Haut und zogen beim Bewegen mit. Sie werden jetzt beim Setzen des Skeletts entfernt – die sichtbare Oberfläche bleibt unverändert, die Datei wird dabei oft um mehr als die Hälfte kleiner."
+    ]
+  },
+  {
     "datum": "2026-12-02",
     "titel": "3D Studio: Räume für Point & Click, besseres Skelett für Figuren",
     "neu": [
