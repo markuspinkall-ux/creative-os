@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>3D Malen</title>
+<script type="importmap">
+{ "imports": { "three": "./three/build/three.module.js", "three/addons/": "./three/examples/jsm/" } }
+</script>
+<style>
+  :root { --bg:#12151b; --panel:#1b1f27; --line:rgba(255,255,255,0.09); --text:#e6ebf5; --dim:rgba(220,230,255,0.55); --accent:#8fb3ff; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text); font:13px/1.4 "Inter", Arial, sans-serif; overflow:hidden; user-select:none; }
+  #view { position:absolute; inset:0 0 0 232px; }
+  canvas#gl { width:100%; height:100%; display:block; outline:none; }
+  #side { position:absolute; left:0; top:0; bottom:0; width:232px; box-sizing:border-box; padding:14px; background:var(--panel);
+          border-right:1px solid var(--line); display:flex; flex-direction:column; gap:14px; overflow-y:auto; }
+  h2 { margin:0; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); font-weight:600; }
+  .tools { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  button { background:rgba(255,255,255,0.06); color:var(--text); border:1px solid var(--line); border-radius:9px; padding:8px 6px;
+           font:inherit; cursor:pointer; }
+  button:hover { background:rgba(255,255,255,0.11); }
+  button:disabled { opacity:.4; cursor:default; }
+  .tool { display:flex; flex-direction:column; align-items:center; gap:3px; font-size:11px; }
+  .tool svg { width:20px; height:20px; }
+  .tool.on { background:var(--accent); color:#0d1220; border-color:transparent; }
+  .row { display:flex; gap:6px; }
+  .row > * { flex:1; }
+  #farbe { width:100%; height:44px; border:1px solid var(--line); border-radius:9px; background:none; padding:0; cursor:pointer; }
+  #hex { width:100%; box-sizing:border-box; background:rgba(0,0,0,0.25); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:6px 8px; font:inherit; }
+  .swatches { display:grid; grid-template-columns:repeat(8,1fr); gap:4px; }
+  .sw { aspect-ratio:1; border-radius:5px; border:1px solid var(--line); cursor:pointer; }
+  label { display:flex; justify-content:space-between; color:var(--dim); font-size:12px; }
+  input[type=range] { width:100%; accent-color:var(--accent); }
+  .check { display:flex; align-items:center; gap:8px; color:var(--dim); font-size:12px; justify-content:flex-start; }
+  #status { position:absolute; left:244px; bottom:12px; padding:6px 12px; border-radius:8px; background:rgba(0,0,0,0.45); color:var(--dim); pointer-events:none; }
+  #leer { position:absolute; inset:0 0 0 232px; display:flex; align-items:center; justify-content:center; text-align:center; color:var(--dim); font-size:15px; }
+  .hint { color:var(--dim); font-size:11px; line-height:1.5; }
+  .spacer { flex:1; }
+</style>
+</head><body>
+<div id="side">
+  <div class="row"><button id="oeffnen">Öffnen …</button><button id="speichern" disabled>Speichern</button></div>
+  <h2>Werkzeug</h2>
+  <div class="tools">
+    <button class="tool on" data-tool="pinsel" title="Pinsel (B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18.4 2.6a2 2 0 0 1 2.9 2.9L11 15.8l-3-3z"/><path d="M8 12.8c-2.5 0-4 1.7-4 4 0 1.6-.8 2.7-2 3.2 4.2.9 8.6-.3 9-4.2z"/></svg>Pinsel</button>
+    <button class="tool" data-tool="pipette" title="Pipette (I) – oder Alt-Klick beim Malen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5M17 2a2.8 2.8 0 0 1 4 4l-3 3-4-4z"/><path d="M14 7L5 16l-1 4 4-1 9-9"/></svg>Pipette</button>
+    <button class="tool" data-tool="drehen" title="Drehen (H) – Drehen geht immer auch mit der rechten Maustaste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>Drehen</button>
+  </div>
+  <h2>Farbe</h2>
+  <input type="color" id="farbe" value="#d9772b">
+  <input id="hex" value="#d9772b" spellcheck="false">
+  <div class="swatches" id="zuletzt"></div>
+  <h2>Pinsel</h2>
+  <div><label>Größe <span id="groesseW"></span></label><input type="range" id="groesse" min="1" max="100" value="18"></div>
+  <div><label>Deckkraft <span id="deckW"></span></label><input type="range" id="deck" min="1" max="100" value="80"></div>
+  <div><label>Härte <span id="haerteW"></span></label><input type="range" id="haerte" min="0" max="100" value="40"></div>
+  <label class="check"><input type="checkbox" id="vorne" checked> Nur sichtbare Seite bemalen</label>
+  <div class="row"><button id="undo" disabled title="Strg+Z">↶ Zurück</button><button id="redo" disabled title="Strg+Y">↷ Vor</button></div>
+  <div class="spacer"></div>
+  <div class="hint">Linke Maustaste: malen · Rechte Maustaste: drehen · Mausrad: zoomen · Mittlere Taste: verschieben ·
+    Alt-Klick: Farbe aufnehmen · [ und ]: Pinselgröße</div>
+</div>
+<div id="view"><canvas id="gl" tabindex="0"></canvas></div>
+<div id="leer">Öffne eine GLB-Datei oder ziehe sie hierher.</div>
+<div id="status"></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = (id) => document.getElementById(id);
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(getComputedStyle(document.body).getPropertyValue('--bg').trim() || '#12151b');
+const camera = new THREE.PerspectiveCamera(40, 1, 0.01, 100);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x445066, 2.2));
+const sonne = new THREE.DirectionalLight(0xffffff, 1.6); sonne.position.set(2, 3, 4); camera.add(sonne); scene.add(camera);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+const MAUS = { LEFT: null, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE };
+controls.mouseButtons = { ...MAUS };
+
+// Pinselring auf der Oberfläche
+const ring = new THREE.Mesh(new THREE.RingGeometry(0.94, 1, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthTest: false, side: THREE.DoubleSide }));
+ring.renderOrder = 999; ring.visible = false; scene.add(ring);
+
+let modell = null, gltfDaten = null, groesse = 1, ziele = [], werkzeug = 'pinsel', geaendert = false;
+const undoStack = [], redoStack = [];
+const ray = new THREE.Raycaster(); ray.firstHitOnly = true;
+const maus = new THREE.Vector2();
+
+function status(t) { $('status').textContent = t || ''; }
+function bridge() { return window.gibeon || null; }
+
+function groesseNeu() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / Math.max(h, 1); camera.updateProjectionMatrix();
+}
+new ResizeObserver(groesseNeu).observe($('view'));
+
+// ---- Ziele vorbereiten: Textur (Leinwand) oder Punktfarben ---------------------------------
+function alsLeinwand(tex) {
+  const img = tex.image;
+  const c = document.createElement('canvas');
+  c.width = img.width; c.height = img.height;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0);
+  const neu = new THREE.CanvasTexture(c);
+  for (const k of ['flipY', 'wrapS', 'wrapT', 'magFilter', 'minFilter', 'channel', 'offset', 'repeat', 'rotation', 'center', 'name'])
+    if (tex[k] !== undefined) { if (tex[k]?.copy) neu[k].copy(tex[k]); else neu[k] = tex[k]; }
+  neu.colorSpace = THREE.SRGBColorSpace; neu.needsUpdate = true;
+  return { canvas: c, ctx, tex: neu };
+}
+
+function vorbereiten(root) {
+  ziele = [];
+  root.updateMatrixWorld(true);
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    o.material = Array.isArray(o.material) ? mats.map((m) => m.clone()) : o.material.clone();
+    const mat = Array.isArray(o.material) ? o.material[0] : o.material;
+    const g = o.geometry;
+    if (mat.map && mat.map.image && g.attributes.uv) {
+      const l = alsLeinwand(mat.map); mat.map = l.tex; mat.needsUpdate = true;
+      ziele.push({ mesh: o, art: 'textur', ...l });
+    } else {
+      if (!g.attributes.color) {
+        const n = g.attributes.position.count, col = new Float32Array(n * 3);
+        const c = mat.color ? mat.color : new THREE.Color(1, 1, 1);
+        for (let i = 0; i < n; i++) { col[3 * i] = c.r; col[3 * i + 1] = c.g; col[3 * i + 2] = c.b; }
+        g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+        if (mat.color) mat.color.set(1, 1, 1);
+      } else if (g.attributes.color.itemSize === 4 || !(g.attributes.color.array instanceof Float32Array)) {
+        const a = g.attributes.color, n = a.count, col = new Float32Array(n * 3);
+        for (let i = 0; i < n; i++) { col[3 * i] = a.getX(i); col[3 * i + 1] = a.getY(i); col[3 * i + 2] = a.getZ(i); }
+        g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      }
+      mat.vertexColors = true; mat.needsUpdate = true;
+      ziele.push({ mesh: o, art: 'punkte', raster: null });
+    }
+  });
+}
+
+// Weltpositionen (Ruhepose, auch bei Figuren mit Skelett) in ein Raster legen – schnelle Suche beim Malen
+function raster(z) {
+  if (z.raster) return z.raster;
+  const m = z.mesh, g = m.geometry, n = g.attributes.position.count;
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3);
+  const v = new THREE.Vector3(), nm = new THREE.Matrix3().getNormalMatrix(m.matrixWorld), nv = new THREE.Vector3();
+  for (let i = 0; i < n; i++) {
+    v.fromBufferAttribute(g.attributes.position, i);
+    if (m.isSkinnedMesh) m.applyBoneTransform(i, v); else v.applyMatrix4(m.matrixWorld);
+    pos[3 * i] = v.x; pos[3 * i + 1] = v.y; pos[3 * i + 2] = v.z;
+    if (g.attributes.normal) { nv.fromBufferAttribute(g.attributes.normal, i).applyMatrix3(nm).normalize(); nor[3 * i] = nv.x; nor[3 * i + 1] = nv.y; nor[3 * i + 2] = nv.z; }
+  }
+  const zelle = groesse * 0.02, map = new Map();
+  for (let i = 0; i < n; i++) {
+    const k = Math.floor(pos[3 * i] / zelle) + ',' + Math.floor(pos[3 * i + 1] / zelle) + ',' + Math.floor(pos[3 * i + 2] / zelle);
+    let l = map.get(k); if (!l) map.set(k, l = []); l.push(i);
+  }
+  z.raster = { pos, nor, zelle, map, hatNormalen: !!g.attributes.normal };
+  return z.raster;
+}
+
+// ---- Laden --------------------------------------------------------------------------------
+async function laden(url, name) {
+  status('Lade ' + (name || '') + ' …');
+  const gltf = await new GLTFLoader().loadAsync(url);
+  if (modell) scene.remove(modell);
+  modell = gltf.scene; gltfDaten = gltf; scene.add(modell);
+  vorbereiten(modell);
+  const box = new THREE.Box3().setFromObject(modell), mitte = box.getCenter(new THREE.Vector3());
+  groesse = box.getSize(new THREE.Vector3()).length() || 1;
+  controls.target.copy(mitte);
+  camera.position.copy(mitte).add(new THREE.Vector3(0, groesse * 0.08, groesse * 1.1));
+  camera.near = groesse / 500; camera.far = groesse * 50; camera.updateProjectionMatrix();
+  undoStack.length = redoStack.length = 0; knoepfe(); geaendert = false;
+  $('leer').style.display = 'none'; $('speichern').disabled = false;
+  const t = ziele.filter((z) => z.art === 'textur').length, p = ziele.length - t;
+  status((name || 'Modell') + ' · ' + [t ? t + '× Textur' : '', p ? p + '× Punktfarben' : ''].filter(Boolean).join(', '));
+  window.malenBereit = true;
+}
+
+// ---- Pinsel -------------------------------------------------------------------------------
+const farbe = new THREE.Color();
+function aktFarbe() { farbe.set($('farbe').value); return farbe; }      // linear
+function radius() { return groesse * 0.002 * Math.pow(Number($('groesse').value), 1.35) / 3; }
+function deck() { return Number($('deck').value) / 100; }
+function haerte() { return Number($('haerte').value) / 100; }
+function abfall(d) { const h = haerte(); if (d <= h) return 1; return Math.max(0, 1 - (d - h) / Math.max(1 - h, 1e-3)); }
+
+function treffer(ev) {
+  if (!modell) return null;
+  const r = canvas.getBoundingClientRect();
+  maus.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(maus, camera);
+  const hits = ray.intersectObject(modell, true);
+  for (const h of hits) { const z = ziele.find((z) => z.mesh === h.object); if (z) return { ...h, ziel: z }; }
+  return null;
+}
+
+let strich = null;
+function strichStart() {
+  strich = new Map();             // Ziel → Sicherung (vor dem Strich)
+  redoStack.length = 0;
+}
+function sichern(z) {
+  if (!strich || strich.has(z)) return;
+  if (z.art === 'textur') strich.set(z, z.ctx.getImageData(0, 0, z.canvas.width, z.canvas.height));
+  else strich.set(z, z.mesh.geometry.attributes.color.array.slice());
+}
+function strichEnde() {
+  if (strich && strich.size) { undoStack.push(strich); if (undoStack.length > 30) undoStack.shift(); geaendert = true; }
+  strich = null; knoepfe();
+}
+
+function malenTextur(h) {
+  const z = h.ziel, uv = h.uv; if (!uv) return;
+  sichern(z);
+  const g = z.mesh.geometry, f = h.face, W = z.canvas.width, H = z.canvas.height;
+  // Texel pro Welteinheit aus dem getroffenen Dreieck
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), ua = new THREE.Vector2(), ub = new THREE.Vector2();
+  z.mesh.getVertexPosition(f.a, a); z.mesh.getVertexPosition(f.b, b);
+  a.applyMatrix4(z.mesh.matrixWorld); b.applyMatrix4(z.mesh.matrixWorld);
+  ua.fromBufferAttribute(g.attributes.uv, f.a); ub.fromBufferAttribute(g.attributes.uv, f.b);
+  const welt = a.distanceTo(b), tex = Math.hypot((ua.x - ub.x) * W, (ua.y - ub.y) * H);
+  const px = Math.max(1, radius() * (welt > 1e-9 ? tex / welt : W));
+  let x = (uv.x % 1 + 1) % 1 * W, y = (uv.y % 1 + 1) % 1 * H;
+  if (z.tex.flipY) y = H - y;
+  const ctx = z.ctx, c = $('farbe').value, hd = haerte();
+  const grad = ctx.createRadialGradient(x, y, 0, x, y, px);
+  grad.addColorStop(0, c); grad.addColorStop(Math.min(hd, 0.99), c); grad.addColorStop(1, c + '00');
+  ctx.globalAlpha = deck() * 0.35; ctx.fillStyle = grad;
+  ctx.beginPath(); ctx.arc(x, y, px, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+  z.tex.needsUpdate = true;
+}
+
+function malenPunkte(h) {
+  const z = h.ziel; sichern(z);
+  const R = raster(z), col = z.mesh.geometry.attributes.color, arr = col.array;
+  const r = radius(), p = h.point, k = Math.ceil(r / R.zelle), cx = Math.floor(p.x / R.zelle), cy = Math.floor(p.y / R.zelle), cz = Math.floor(p.z / R.zelle);
+  const zu = new THREE.Vector3().subVectors(camera.position, p).normalize(), nurVorne = $('vorne').checked;
+  const fc = aktFarbe(), a = deck() * 0.35, r2 = r * r;
+  for (let dx = -k; dx <= k; dx++) for (let dy = -k; dy <= k; dy++) for (let dz = -k; dz <= k; dz++) {
+    const l = R.map.get((cx + dx) + ',' + (cy + dy) + ',' + (cz + dz)); if (!l) continue;
+    for (const i of l) {
+      const ex = R.pos[3 * i] - p.x, ey = R.pos[3 * i + 1] - p.y, ez = R.pos[3 * i + 2] - p.z, d2 = ex * ex + ey * ey + ez * ez;
+      if (d2 > r2) continue;
+      if (nurVorne && R.hatNormalen && R.nor[3 * i] * zu.x + R.nor[3 * i + 1] * zu.y + R.nor[3 * i + 2] * zu.z < 0.05) continue;
+      const w = a * abfall(Math.sqrt(d2) / r);
+      arr[3 * i] += (fc.r - arr[3 * i]) * w; arr[3 * i + 1] += (fc.g - arr[3 * i + 1]) * w; arr[3 * i + 2] += (fc.b - arr[3 * i + 2]) * w;
+    }
+  }
+  col.needsUpdate = true;
+}
+
+function malen(h) { if (h.ziel.art === 'textur') malenTextur(h); else malenPunkte(h); }
+
+function pipette(h) {
+  const z = h.ziel; let c = new THREE.Color();
+  if (z.art === 'textur' && h.uv) {
+    let x = Math.floor((h.uv.x % 1 + 1) % 1 * z.canvas.width), y = Math.floor((h.uv.y % 1 + 1) % 1 * z.canvas.height);
+    if (z.tex.flipY) y = z.canvas.height - 1 - y;
+    const d = z.ctx.getImageData(x, y, 1, 1).data;
+    c.setRGB(d[0] / 255, d[1] / 255, d[2] / 255, THREE.SRGBColorSpace);
+  } else {
+    const col = z.mesh.geometry.attributes.color, f = h.face, bc = h.barycoord || new THREE.Vector3(1 / 3, 1 / 3, 1 / 3);
+    const ca = new THREE.Color().fromBufferAttribute(col, f.a), cb = new THREE.Color().fromBufferAttribute(col, f.b), cc = new THREE.Color().fromBufferAttribute(col, f.c);
+    c.setRGB(ca.r * bc.x + cb.r * bc.y + cc.r * bc.z, ca.g * bc.x + cb.g * bc.y + cc.g * bc.z, ca.b * bc.x + cb.b * bc.y + cc.b * bc.z);
+  }
+  setzeFarbe('#' + c.getHexString());
+  status('Farbe aufgenommen: #' + c.getHexString());
+}
+
+// ---- Rückgängig ---------------------------------------------------------------------------
+function anwenden(von, nach) {
+  const s = von.pop(); if (!s) return;
+  const gegen = new Map();
+  for (const [z, daten] of s) {
+    if (z.art === 'textur') { gegen.set(z, z.ctx.getImageData(0, 0, z.canvas.width, z.canvas.height)); z.ctx.putImageData(daten, 0, 0); z.tex.needsUpdate = true; }
+    else { const a = z.mesh.geometry.attributes.color; gegen.set(z, a.array.slice()); a.array.set(daten); a.needsUpdate = true; }
+  }
+  nach.push(gegen); geaendert = true; knoepfe();
+}
+function knoepfe() { $('undo').disabled = !undoStack.length; $('redo').disabled = !redoStack.length; }
+$('undo').onclick = () => anwenden(undoStack, redoStack);
+$('redo').onclick = () => anwenden(redoStack, undoStack);
+
+// ---- Maus ---------------------------------------------------------------------------------
+let malt = false, letzter = null;
+canvas.addEventListener('pointerdown', (ev) => {
+  canvas.focus();
+  if (ev.button !== 0 || werkzeug === 'drehen') return;
+  const h = treffer(ev); if (!h) return;
+  if (werkzeug === 'pipette' || ev.altKey) { pipette(h); return; }
+  malt = true; canvas.setPointerCapture(ev.pointerId); strichStart(); malen(h); letzter = h.point.clone();
+});
+canvas.addEventListener('pointermove', (ev) => {
+  const h = treffer(ev);
+  if (h && werkzeug !== 'drehen') {
+    const n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : new THREE.Vector3(0, 0, 1);
+    ring.position.copy(h.point).addScaledVector(n, groesse * 0.001);
+    ring.lookAt(h.point.clone().add(n)); ring.scale.setScalar(werkzeug === 'pipette' || ev.altKey ? groesse * 0.006 : radius());
+    ring.visible = true;
+  } else ring.visible = false;
+  if (!malt || !h) return;
+  // Zwischenschritte, damit schnelle Striche durchgehend werden
+  const r = radius(), d = letzter ? letzter.distanceTo(h.point) : 0, schritte = Math.min(20, Math.floor(d / (r * 0.3)));
+  if (schritte > 1) {
+    const rect = canvas.getBoundingClientRect();
+    for (let s = 1; s < schritte; s++) {
+      const q = letzter.clone().lerp(h.point, s / schritte).project(camera);
+      const hh = treffer({ clientX: rect.left + (q.x + 1) / 2 * rect.width, clientY: rect.top + (1 - q.y) / 2 * rect.height });
+      if (hh) malen(hh);
+    }
+  }
+  malen(h); letzter = h.point.clone();
+});
+const ende = () => { if (malt) { malt = false; strichEnde(); } };
+canvas.addEventListener('pointerup', ende); canvas.addEventListener('pointercancel', ende);
+canvas.addEventListener('pointerleave', () => { ring.visible = false; });
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+function setzeWerkzeug(w) {
+  werkzeug = w;
+  document.querySelectorAll('.tool').forEach((b) => b.classList.toggle('on', b.dataset.tool === w));
+  controls.mouseButtons = w === 'drehen' ? { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE } : { ...MAUS };
+  canvas.style.cursor = w === 'drehen' ? 'grab' : w === 'pipette' ? 'crosshair' : 'none';
+}
+document.querySelectorAll('.tool').forEach((b) => b.onclick = () => setzeWerkzeug(b.dataset.tool));
+setzeWerkzeug('pinsel');
+
+// ---- Farbe und Regler ---------------------------------------------------------------------
+const zuletzt = [];
+function setzeFarbe(hex, merken = true) {
+  hex = hex.toLowerCase(); $('farbe').value = hex; $('hex').value = hex;
+  if (merken) { const i = zuletzt.indexOf(hex); if (i >= 0) zuletzt.splice(i, 1); zuletzt.unshift(hex); zuletzt.length = Math.min(zuletzt.length, 16); zeigeZuletzt(); }
+}
+function zeigeZuletzt() {
+  $('zuletzt').innerHTML = '';
+  for (const h of zuletzt) { const d = document.createElement('div'); d.className = 'sw'; d.style.background = h; d.title = h; d.onclick = () => setzeFarbe(h); $('zuletzt').appendChild(d); }
+}
+$('farbe').addEventListener('change', () => setzeFarbe($('farbe').value));
+$('farbe').addEventListener('input', () => { $('hex').value = $('farbe').value; });
+$('hex').addEventListener('change', () => { const v = $('hex').value.trim(); if (/^#?[0-9a-f]{6}$/i.test(v)) setzeFarbe(v.startsWith('#') ? v : '#' + v); });
+['#d9772b', '#ffffff', '#000000', '#c8a07a', '#5a3a22', '#2a4f8f', '#b23a3a', '#3f8f4a'].reverse().forEach((h) => setzeFarbe(h));
+for (const [id, fmt] of [['groesse', (v) => v], ['deck', (v) => v + ' %'], ['haerte', (v) => v + ' %']]) {
+  const upd = () => { $(id + 'W').textContent = fmt($(id).value); }; $(id).addEventListener('input', upd); upd();
+}
+
+window.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' && e.target.type !== 'range' && e.target.type !== 'checkbox') return;
+  const k = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && k === 'z' && !e.shiftKey) { anwenden(undoStack, redoStack); e.preventDefault(); }
+  else if ((e.ctrlKey || e.metaKey) && (k === 'y' || (k === 'z' && e.shiftKey))) { anwenden(redoStack, undoStack); e.preventDefault(); }
+  else if ((e.ctrlKey || e.metaKey) && k === 's') { speichern(); e.preventDefault(); }
+  else if ((e.ctrlKey || e.metaKey) && k === 'o') { oeffnen(); e.preventDefault(); }
+  else if (k === 'b') setzeWerkzeug('pinsel'); else if (k === 'i') setzeWerkzeug('pipette'); else if (k === 'h') setzeWerkzeug('drehen');
+  else if (k === '[') { $('groesse').value = Math.max(1, $('groesse').value - 3); $('groesse').dispatchEvent(new Event('input')); }
+  else if (k === ']') { $('groesse').value = Math.min(100, +$('groesse').value + 3); $('groesse').dispatchEvent(new Event('input')); }
+});
+
+// ---- Speichern ----------------------------------------------------------------------------
+async function exportieren() {
+  ring.visible = false;
+  const daten = await new GLTFExporter().parseAsync(modell, { binary: true, animations: gltfDaten?.animations || [], onlyVisible: false, maxTextureSize: 8192 });
+  return new Uint8Array(daten);
+}
+function base64(bytes) {
+  let s = ''; const N = 0x8000;
+  for (let i = 0; i < bytes.length; i += N) s += String.fromCharCode.apply(null, bytes.subarray(i, i + N));
+  return btoa(s);
+}
+async function speichern() {
+  if (!modell) return;
+  status('Speichere …');
+  try {
+    const bytes = await exportieren();
+    const b = bridge();
+    if (b) b.speichern(base64(bytes));
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'model/gltf-binary' })); a.download = 'bemalt.glb'; a.click(); status('Gespeichert.'); }
+    geaendert = false;
+  } catch (e) { status('Speichern fehlgeschlagen: ' + e.message); console.error(e); }
+}
+function oeffnen() { const b = bridge(); if (b) b.oeffnen(); }
+$('speichern').onclick = speichern;
+$('oeffnen').onclick = oeffnen;
+
+// Ziehen und Ablegen
+window.addEventListener('dragover', (e) => e.preventDefault());
+window.addEventListener('drop', async (e) => {
+  e.preventDefault(); const f = e.dataTransfer.files[0]; if (!f) return;
+  const b = bridge();
+  if (b && f.path) b.laden(f.path); else laden(URL.createObjectURL(f), f.name);
+});
+
+function schleife() { requestAnimationFrame(schleife); controls.update(); renderer.render(scene, camera); }
+schleife();
+
+// Schnittstelle für Gibeon OS (QWebChannel) und für Tests
+window.malen = { laden, exportieren, speichern, status, setzeFarbe, setzeWerkzeug, geaendert: () => geaendert,
+  stempel(x, y) { const r = canvas.getBoundingClientRect(); const h = treffer({ clientX: r.left + x * r.width, clientY: r.top + y * r.height }); if (!h) return false; strichStart(); malen(h); strichEnde(); return true; },
+  pipette(x, y) { const r = canvas.getBoundingClientRect(); const h = treffer({ clientX: r.left + x * r.width, clientY: r.top + y * r.height }); if (h) pipette(h); return $('farbe').value; },
+  undo: () => anwenden(undoStack, redoStack) };
+if (window.qt && window.qt.webChannelTransport) {
+  const s = document.createElement('script'); s.src = './qwebchannel.js';
+  s.onload = () => new QWebChannel(qt.webChannelTransport, (ch) => {
+    window.gibeon = ch.objects.gibeon;
+    window.gibeon.ladeDatei.connect((url, name) => laden(url, name).catch((e) => status('Konnte nicht laden: ' + e.message)));
+    window.gibeon.status.connect(status);
+    window.gibeon.bereit();
+  });
+  document.head.appendChild(s);
+}
+const q = new URLSearchParams(location.search).get('datei');
+if (q) laden(q, q.split('/').pop()).catch((e) => status('Konnte nicht laden: ' + e.message));
+</script>
+</body></html>

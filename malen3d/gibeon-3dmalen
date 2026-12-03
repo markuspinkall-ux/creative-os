@@ -1,0 +1,217 @@
+#!/usr/bin/python3
+"""3D Malen – GLB-Dateien nachkolorieren mit Pinsel und Pipette.
+
+Malt direkt auf die Textur des Modells oder – wenn es keine hat – auf die Punktfarben.
+Figuren mit Skelett bleiben beim Speichern beweglich (Skelett und Animationen werden mitgeschrieben).
+Angezeigt und gemalt wird mit three.js (MIT) in der eingebauten Browser-Engine.
+
+  gibeon-3dmalen [DATEI.glb]
+  gibeon-3dmalen --selftest
+"""
+
+import base64
+import os
+import sys
+from pathlib import Path
+
+from PySide6.QtCore import QBuffer, QByteArray, QFile, QIODevice, QObject, QUrl, Signal, Slot
+from PySide6.QtGui import QIcon
+from PySide6.QtWidgets import QApplication, QFileDialog, QMainWindow, QMessageBox
+
+try:  # Graphit-Dialoge von Gibeon OS
+    from creative_dialogs import QFileDialog, QMessageBox  # noqa: F811
+except ImportError:
+    pass
+try:  # Graphit oder Porzellan, wie in den Einstellungen gewählt
+    from creative_look import install as _look_install
+    _look_install()
+except ImportError:
+    pass
+
+try:
+    from PySide6.QtWebChannel import QWebChannel
+    from PySide6.QtWebEngineCore import QWebEngineUrlRequestJob, QWebEngineUrlScheme, QWebEngineUrlSchemeHandler
+    from PySide6.QtWebEngineWidgets import QWebEngineView
+    WEB = True
+except ImportError:
+    WEB = False
+
+APP = "3D Malen"
+HIER = Path(__file__).resolve().parent
+ORDNER = next((p for p in (Path(os.environ.get("GIBEON_3DMALEN", "")), Path("/usr/lib/gibeon-3dmalen"), HIER)
+               if (p / "malen.html").is_file() and (p / "three/build/three.module.js").is_file()), HIER)
+MIME = {".html": b"text/html", ".js": b"text/javascript", ".glb": b"model/gltf-binary"}
+
+
+def ziel_name(pfad):
+    """Vorschlag zum Speichern: nie das Original überschreiben, sondern „… bemalt.glb“."""
+    p = Path(pfad)
+    stamm = p.stem if p.stem.endswith(" bemalt") else p.stem + " bemalt"
+    return str(p.with_name(stamm + ".glb"))
+
+
+def register_scheme():
+    s = QWebEngineUrlScheme(b"m3d")
+    s.setSyntax(QWebEngineUrlScheme.Syntax.Host)
+    s.setFlags(QWebEngineUrlScheme.Flag.SecureScheme | QWebEngineUrlScheme.Flag.LocalScheme
+               | QWebEngineUrlScheme.Flag.LocalAccessAllowed | QWebEngineUrlScheme.Flag.CorsEnabled
+               | getattr(QWebEngineUrlScheme.Flag, "FetchApiAllowed", QWebEngineUrlScheme.Flag(0)))
+    QWebEngineUrlScheme.registerScheme(s)
+
+
+if WEB:
+    class Schema(QWebEngineUrlSchemeHandler):
+        """m3d://app/malen.html, /three/… und /datei/<n>/<name>.glb (die gerade geöffnete Datei)."""
+
+        def __init__(self, parent=None):
+            super().__init__(parent)
+            self.datei = None
+
+        def requestStarted(self, job):
+            pfad = QUrl.fromPercentEncoding(job.requestUrl().path().encode())
+            daten = None
+            try:
+                if pfad == "/qwebchannel.js":          # aus den Qt-Ressourcen (gehört zu QtWebChannel)
+                    q = QFile(":/qtwebchannel/qwebchannel.js")
+                    daten = bytes(q.readAll()) if q.open(QIODevice.OpenModeFlag.ReadOnly) else None
+                    endung = ".js"
+                elif pfad.startswith("/datei/") and self.datei:
+                    daten = Path(self.datei).read_bytes()
+                    endung = ".glb"
+                else:
+                    f = (ORDNER / pfad.lstrip("/")).resolve()
+                    if f.is_file() and f.is_relative_to(ORDNER.resolve()):
+                        daten = f.read_bytes()
+                    endung = f.suffix
+            except OSError:
+                daten = None
+            if daten is None:
+                job.fail(QWebEngineUrlRequestJob.Error.UrlNotFound)
+                return
+            buf = QBuffer(job)
+            buf.setData(QByteArray(daten))
+            buf.open(QIODevice.OpenModeFlag.ReadOnly)
+            job.reply(MIME.get(endung, b"application/octet-stream"), buf)
+
+    class Bruecke(QObject):
+        """Verbindung zur Mal-Seite (QWebChannel)."""
+        ladeDatei = Signal(str, str)
+        status = Signal(str)
+
+        def __init__(self, fenster):
+            super().__init__()
+            self.fenster = fenster
+
+        @Slot()
+        def bereit(self):
+            self.fenster.seite_bereit()
+
+        @Slot()
+        def oeffnen(self):
+            self.fenster.oeffnen()
+
+        @Slot(str)
+        def laden(self, pfad):
+            self.fenster.laden(pfad)
+
+        @Slot(str)
+        def speichern(self, b64):
+            self.fenster.speichern(base64.b64decode(b64))
+
+
+class Fenster(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle(APP)
+        self.setWindowIcon(QIcon.fromTheme("gibeon-3dmalen"))
+        self.resize(1320, 860)
+        self.datei = None
+        self.bereit = False
+        self.warte = None
+        self.zaehler = 0
+        self.schema = Schema(self)
+        self.view = QWebEngineView(self)
+        self.view.page().profile().installUrlSchemeHandler(b"m3d", self.schema)
+        self.kanal = QWebChannel(self.view.page())
+        self.bruecke = Bruecke(self)
+        self.kanal.registerObject("gibeon", self.bruecke)
+        self.view.page().setWebChannel(self.kanal)
+        self.setCentralWidget(self.view)
+        self.view.setUrl(QUrl("m3d://app/malen.html"))
+
+    def seite_bereit(self):
+        self.bereit = True
+        if self.warte:
+            self.laden(self.warte)
+
+    def oeffnen(self):
+        start = str(Path(self.datei).parent) if self.datei else str(Path.home())
+        pfad, _ = QFileDialog.getOpenFileName(self, "GLB-Datei öffnen", start, "3D-Modelle (*.glb)")
+        if pfad:
+            self.laden(pfad)
+
+    def laden(self, pfad):
+        pfad = str(Path(pfad).expanduser().resolve())
+        if not self.bereit:
+            self.warte = pfad
+            return
+        self.datei = pfad
+        self.schema.datei = pfad
+        self.zaehler += 1
+        self.setWindowTitle(f"{Path(pfad).name} – {APP}")
+        self.bruecke.ladeDatei.emit(f"m3d://app/datei/{self.zaehler}/model.glb", Path(pfad).name)
+
+    def speichern(self, daten):
+        vorschlag = ziel_name(self.datei) if self.datei else str(Path.home() / "bemalt.glb")
+        pfad, _ = QFileDialog.getSaveFileName(self, "Bemalte Figur speichern", vorschlag, "3D-Modelle (*.glb)")
+        if not pfad:
+            self.bruecke.status.emit("Nicht gespeichert.")
+            return
+        if not pfad.lower().endswith(".glb"):
+            pfad += ".glb"
+        try:
+            Path(pfad).write_bytes(daten)
+        except OSError as exc:
+            QMessageBox.warning(self, APP, f"Konnte nicht speichern:\n{exc}")
+            return
+        groesse = f"{len(daten) / 1e6:.1f}".replace(".", ",")
+        self.bruecke.status.emit(f"Gespeichert: {Path(pfad).name} ({groesse} MB)")
+
+
+def selbsttest():
+    assert ziel_name("/a/Figur.glb") == "/a/Figur bemalt.glb"
+    assert ziel_name("/a/Figur bemalt.glb") == "/a/Figur bemalt.glb"
+    fehlt = [f for f in ("malen.html", "three/build/three.module.js", "three/build/three.core.js",
+                         "three/examples/jsm/loaders/GLTFLoader.js", "three/examples/jsm/exporters/GLTFExporter.js",
+                         "three/examples/jsm/controls/OrbitControls.js") if not (ORDNER / f).is_file()]
+    if fehlt:
+        print("3D Malen: Dateien fehlen:", ", ".join(fehlt))
+        return 1
+    print("3D Malen: Selbsttest bestanden")
+    return 0
+
+
+def main():
+    args = sys.argv[1:]
+    if "--selftest" in args:
+        return selbsttest()
+    if not WEB:
+        print("3D Malen braucht PySide6 mit QtWebEngine.", file=sys.stderr)
+        return 1
+    flags = os.environ.get("QTWEBENGINE_CHROMIUM_FLAGS", "")
+    if "--ignore-gpu-blocklist" not in flags:
+        os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = (flags + " --ignore-gpu-blocklist").strip()
+    register_scheme()
+    app = QApplication(sys.argv[:1])
+    app.setApplicationName(APP)
+    app.setDesktopFileName("gibeon-3dmalen")
+    f = Fenster()
+    dateien = [a for a in args if not a.startswith("--")]
+    if dateien:
+        f.laden(dateien[0])
+    f.show()
+    return app.exec()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
