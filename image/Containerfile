@@ -374,6 +374,15 @@ COPY gamelauncher/creative-gamelauncher.desktop /usr/share/applications/creative
 COPY gamelauncher/creative-gamelauncher.svg /usr/share/icons/hicolor/scalable/apps/creative-gamelauncher.svg
 RUN chmod 755 /usr/bin/creative-gamelauncher
 
+# Epic Games Launcher: Der Launcher selbst gehört Epic und wird NICHT ins Abbild gelegt –
+# gibeon-epic lädt beim ersten Start das offizielle Linux-AppImage von Epic in den Benutzerordner
+# und übernimmt dessen Logo. fuse-libs (FUSE 2) brauchen AppImages zum Starten.
+RUN dnf install -y --skip-unavailable fuse-libs && dnf clean all
+COPY extras/epic/gibeon-epic /usr/bin/gibeon-epic
+COPY extras/epic/gibeon-epic.desktop /usr/share/applications/gibeon-epic.desktop
+COPY extras/epic/gibeon-epic.svg /usr/share/icons/hicolor/scalable/apps/gibeon-epic.svg
+RUN chmod 755 /usr/bin/gibeon-epic
+
 # Browser: eigener Webbrowser auf Electron (Chromium mit H.264/AAC für Twitch und YouTube).
 # Electron-Version hier anheben, um Chromium-Sicherheitsupdates zu übernehmen.
 ARG ELECTRON_VERSION=45.3.1

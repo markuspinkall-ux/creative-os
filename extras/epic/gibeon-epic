@@ -1,0 +1,183 @@
+#!/usr/bin/python3
+"""Epic Games Launcher für Gibeon OS.
+
+Der Launcher gehört Epic Games und darf nicht mit Gibeon OS ausgeliefert werden. Dieses kleine
+Programm lädt deshalb beim ersten Start die offizielle Linux-Fassung (AppImage) direkt von
+Epic herunter, legt sie im eigenen Benutzerordner ab und startet sie. Das Logo im Startmenü
+wird dabei aus dem heruntergeladenen Launcher übernommen.
+"""
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+from pathlib import Path
+from urllib.request import Request, urlopen
+
+URL = ("https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/"
+       "EpicGamesLauncher-x86_64.AppImage")
+SEITE = "https://launcher.epicgames.com"
+DATA = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share"))
+ORT = DATA / "gibeon-epic"
+APP = ORT / "EpicGamesLauncher-x86_64.AppImage"
+ICON = DATA / "icons/hicolor/256x256/apps/gibeon-epic.png"
+
+
+def ist_appimage(path):
+    """ELF-Datei mit AppImage-Kennung (Typ 2: 'AI\\x02' ab Byte 8)."""
+    try:
+        with open(path, "rb") as f:
+            kopf = f.read(11)
+    except OSError:
+        return False
+    return kopf[:4] == b"\x7fELF" and kopf[8:11] == b"AI\x02"
+
+
+def logo_uebernehmen(app=APP, ziel=ICON):
+    """Das Logo aus dem AppImage holen (.DirIcon), damit das Startmenü Epics eigenes Symbol zeigt."""
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            subprocess.run([str(app), "--appimage-extract", ".DirIcon"], cwd=tmp, check=True,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
+        except (OSError, subprocess.SubprocessError):
+            return False
+        quelle = Path(tmp) / "squashfs-root/.DirIcon"
+        if quelle.is_symlink():
+            quelle = (quelle.parent / os.readlink(quelle)).resolve()
+        if not quelle.is_file() or quelle.read_bytes()[:8] != b"\x89PNG\r\n\x1a\n":
+            return False
+        ziel.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(quelle, ziel)
+    subprocess.run(["gtk-update-icon-cache", "-q", "-t", str(DATA / "icons/hicolor")],
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+    return True
+
+
+def starten(args):
+    env = dict(os.environ)
+    if not Path("/usr/lib64/libfuse.so.2").exists() and not Path("/usr/lib/libfuse.so.2").exists():
+        env["APPIMAGE_EXTRACT_AND_RUN"] = "1"       # ohne FUSE 2 entpackt sich das AppImage selbst
+    os.execve(str(APP), [str(APP), *args], env)
+
+
+def herunterladen(fortschritt=None, abbruch=None):
+    """Offizielles AppImage laden. fortschritt(geladen, gesamt); abbruch() → True bricht ab."""
+    ORT.mkdir(parents=True, exist_ok=True)
+    teil = APP.with_suffix(".part")
+    req = Request(URL, headers={"User-Agent": "Gibeon-OS (Epic-Games-Launcher-Einrichtung)"})
+    with urlopen(req, timeout=60) as antwort, open(teil, "wb") as f:
+        gesamt = int(antwort.headers.get("Content-Length") or 0)
+        geladen = 0
+        while True:
+            if abbruch and abbruch():
+                raise InterruptedError
+            stueck = antwort.read(1 << 20)
+            if not stueck:
+                break
+            f.write(stueck)
+            geladen += len(stueck)
+            if fortschritt:
+                fortschritt(geladen, gesamt)
+    if not ist_appimage(teil):
+        teil.unlink(missing_ok=True)
+        raise ValueError("Die heruntergeladene Datei ist kein AppImage.")
+    teil.chmod(0o755)
+    teil.replace(APP)
+
+
+def einrichten_mit_fenster():
+    from PySide6.QtCore import QObject, Qt, QTimer, Signal
+    from PySide6.QtWidgets import QApplication, QProgressDialog
+    try:
+        from creative_dialogs import QMessageBox
+    except ImportError:
+        from PySide6.QtWidgets import QMessageBox
+    try:
+        from creative_look import install as _look
+        _look()
+    except ImportError:
+        pass
+
+    app = QApplication.instance() or QApplication(sys.argv)
+    app.setApplicationName("Epic Games Launcher")
+    antwort = QMessageBox.question(
+        None, "Epic Games Launcher einrichten",
+        "Der Epic Games Launcher wird jetzt direkt von Epic Games heruntergeladen "
+        f"({SEITE}) und in deinem Benutzerordner eingerichtet.\n\n"
+        "Für den Launcher gelten die Nutzungsbedingungen von Epic Games. "
+        "Viele Spiele dort sind Windows-Spiele und brauchen eine Kompatibilitätsschicht.\n\n"
+        "Jetzt herunterladen?")
+    if antwort != QMessageBox.StandardButton.Yes:
+        return False
+
+    class Bote(QObject):
+        stand = Signal(int, int)
+        fertig = Signal(str)
+
+    bote = Bote()
+    dlg = QProgressDialog("Lade den Epic Games Launcher …", "Abbrechen", 0, 0)
+    dlg.setWindowTitle("Epic Games Launcher")
+    dlg.setWindowModality(Qt.WindowModality.ApplicationModal)
+    dlg.setMinimumDuration(0)
+    dlg.setMinimumWidth(420)
+    ergebnis = {}
+
+    def stand(geladen, gesamt):
+        if gesamt:
+            dlg.setMaximum(gesamt // 1024)
+            dlg.setValue(geladen // 1024)
+            dlg.setLabelText(f"Lade den Epic Games Launcher … {geladen / 1e6:.0f} von {gesamt / 1e6:.0f} MB")
+        else:
+            dlg.setLabelText(f"Lade den Epic Games Launcher … {geladen / 1e6:.0f} MB")
+
+    def fertig(fehler):
+        ergebnis["fehler"] = fehler
+        dlg.reset()
+        app.quit()
+
+    bote.stand.connect(stand)
+    bote.fertig.connect(fertig)
+
+    def arbeit():
+        try:
+            herunterladen(lambda g, t: bote.stand.emit(g, t), lambda: dlg.wasCanceled())
+            logo_uebernehmen()          # ohne Logo geht es trotzdem
+            bote.fertig.emit("")
+        except InterruptedError:
+            bote.fertig.emit("abgebrochen")
+        except Exception as exc:  # noqa: BLE001 – Netzfehler usw. dem Nutzer zeigen
+            bote.fertig.emit(str(exc) or exc.__class__.__name__)
+
+    threading.Thread(target=arbeit, daemon=True).start()
+    QTimer.singleShot(0, dlg.show)
+    app.exec()
+    fehler = ergebnis.get("fehler", "abgebrochen")
+    if fehler == "abgebrochen":
+        APP.with_suffix(".part").unlink(missing_ok=True)
+        return False
+    if fehler:
+        QMessageBox.warning(None, "Epic Games Launcher",
+                            "Der Launcher konnte nicht geladen werden:\n" + fehler +
+                            f"\n\nDu kannst ihn auch selbst von {SEITE} herunterladen.")
+        return False
+    return True
+
+
+def main(argv):
+    if "--entfernen" in argv:
+        shutil.rmtree(ORT, ignore_errors=True)
+        ICON.unlink(missing_ok=True)
+        return 0
+    if "--logo" in argv:
+        return 0 if logo_uebernehmen() else 1
+    if not ist_appimage(APP):
+        if not einrichten_mit_fenster():
+            return 1
+    starten([a for a in argv if not a.startswith("--gibeon")])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
