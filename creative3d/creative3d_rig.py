@@ -140,6 +140,9 @@ def _euclid_distances(v, joints, height):
     vside = np.where(v[:, 0] > center + margin, 1, np.where(v[:, 0] < center - margin, -1, 0))
     for i, (name, (a, b)) in enumerate(zip(NAMES, _segments(joints))):
         d = _point_segment_distance(v, a, b)
+        if name == "Hips":                       # Becken: auch die Linie zwischen den Hüftgelenken
+            d = np.minimum(d, _point_segment_distance(v, joints["LeftUpLeg"], joints["RightUpLeg"]))
+            d = np.minimum(d, _point_segment_distance(v, a, (joints["LeftUpLeg"] + joints["RightUpLeg"]) / 2))
         s = side(name)
         if s:                                   # Glieder der anderen Körperseite meiden
             d = np.where(vside == -s, d * 4.0 + 0.1 * height, d)
@@ -157,6 +160,75 @@ def _weld(v, faces, height):
     edges = edges[edges[:, 0] != edges[:, 1]]
     edges = np.unique(np.sort(edges, axis=1), axis=0)
     return v[first], inverse, edges
+
+
+MAX_GRAPH = 60000
+
+
+def _coarsen(points, edges, height, target=MAX_GRAPH):
+    """Punkte in kleine Würfel zusammenfassen (TRELLIS liefert bis zu 1 Mio. Punkte) – die Wege
+    entlang der Oberfläche bleiben erhalten, die Rechnung dauert Sekunden statt Minuten."""
+    cell = height / 150
+    for _ in range(8):
+        key = np.floor(points / cell).astype(np.int64)
+        _u, cid = np.unique(key, axis=0, return_inverse=True)
+        cid = cid.reshape(-1)
+        if cid.max() + 1 <= target:
+            break
+        cell *= 1.3
+    n = cid.max() + 1
+    centers = np.zeros((n, 3))
+    np.add.at(centers, cid, points)
+    centers /= np.bincount(cid, minlength=n)[:, None]
+    e = cid[edges]
+    e = e[e[:, 0] != e[:, 1]]
+    e = np.unique(np.sort(e, axis=1), axis=0)
+    return centers, cid, e
+
+
+def remove_floaters(vertices, faces):
+    """Lose Teilchen entfernen, die TRELLIS manchmal neben die Figur setzt (schwebende Platten,
+    Kügelchen). Behalten wird alles, was groß ist oder im Bereich des Körpers liegt (Kopfhörer,
+    Brille, Schmuck). → (Maske der behaltenen Punkte, neue Dreiecke mit neu nummerierten Punkten)"""
+    v = np.asarray(vertices, dtype=np.float64)
+    f = np.asarray(faces, dtype=np.int64).reshape(-1, 3)
+    height = float(np.ptp(v[:, 1])) or 1.0
+    points, inverse, edges = _weld(v, f, height)
+    parent = np.arange(len(points))
+    # Zusammenhang per wiederholtem Minimum über die Kanten (schnell in numpy)
+    label = np.arange(len(points))
+    while True:
+        lo = np.minimum(label[edges[:, 0]], label[edges[:, 1]])
+        new = label.copy()
+        np.minimum.at(new, edges[:, 0], lo)
+        np.minimum.at(new, edges[:, 1], lo)
+        new = new[new]
+        if np.array_equal(new, label):
+            break
+        label = new
+    del parent
+    sizes = np.bincount(label, minlength=len(points))
+    main = int(np.argmax(sizes))
+    body = points[label == main]
+    rng = np.random.default_rng(0)
+    probe = body[rng.choice(len(body), min(len(body), 30000), replace=False)]
+    margin = 0.02 * height
+    keep_comp = np.zeros(len(points), bool)
+    for comp in np.unique(label):
+        members = np.flatnonzero(label == comp)
+        if comp == main or sizes[comp] >= 0.25 * sizes[main]:
+            keep_comp[members] = True
+            continue
+        # Teile, die den Körper berühren (Kopfhörer, Brille, Gürtelschnalle), bleiben – Schwebendes nicht
+        sample = points[members[rng.choice(len(members), min(len(members), 300), replace=False)]]
+        gap = min(np.min(np.linalg.norm(probe - p, axis=1)) for p in sample)
+        if gap <= margin:
+            keep_comp[members] = True
+    keep = keep_comp[inverse]
+    good = keep[f].all(axis=1)
+    remap = np.full(len(v), -1)
+    remap[keep] = np.arange(keep.sum())
+    return keep, remap[f[good]]
 
 
 def _graph(points, edges):
@@ -232,6 +304,9 @@ def skin_weights(vertices, joints, influences=4, faces=None):
         idx, w = _top_weights(dist, height, influences)
     else:
         points, inverse, edges = _weld(v, faces, height)
+        if len(points) > MAX_GRAPH:            # große Netze: auf ein gröberes Raster zusammenfassen
+            points, inverse2, edges = _coarsen(points, edges, height)
+            inverse = inverse2[inverse]
         euclid, pside = _euclid_distances(points, joints, height)
         start, nbrs, length = _graph(points, edges)
         nearest = np.argmin(euclid, axis=1)
@@ -411,3 +486,55 @@ def read_glb(path):
     if jtype != 0x4E4F534A or btype != 0x004E4942:
         raise ValueError("falsche Chunks")
     return gltf, data[28 + jlen:28 + jlen + blen]
+
+
+def remove_hidden(vertices, faces, directions=64, resolution=1400):
+    """Innenschichten entfernen, die von außen nie zu sehen sind. TRELLIS legt bei Figuren oft
+    Haut unter die Kleidung; diese Schichten stechen als kleine Dreiecke durch und ziehen beim
+    Bewegen mit. Die Figur wird aus vielen Richtungen betrachtet (Tiefenpuffer aus Punkten);
+    ein Dreieck bleibt, wenn es aus mindestens einer Richtung vorne liegt.
+    → (Maske der behaltenen Punkte, neue Dreiecke mit neu nummerierten Punkten)"""
+    import numpy as np
+    v = np.asarray(vertices, dtype=np.float64)
+    f = np.asarray(faces, dtype=np.int64).reshape(-1, 3)
+    if len(f) == 0:
+        return np.ones(len(v), bool), f
+    a, b, c = v[f[:, 0]], v[f[:, 1]], v[f[:, 2]]
+    samples = [(a + b + c) / 3, (4 * a + b + c) / 6, (a + 4 * b + c) / 6, (a + b + 4 * c) / 6]
+    probe = samples[0]
+    i = np.arange(directions) + 0.5
+    phi = np.arccos(1 - 2 * i / directions)
+    theta = np.pi * (1 + 5 ** 0.5) * i
+    dirs = np.stack([np.cos(theta) * np.sin(phi), np.cos(phi), np.sin(theta) * np.sin(phi)], 1)
+    size = float(np.max(v.max(0) - v.min(0))) or 1.0
+    edge = float(np.median(np.linalg.norm(a - b, axis=1)))
+    res = int(min(resolution, max(32, 0.7 * size / max(edge, 1e-9))))  # Dreieck ≈ 1–2 Pixel, keine Lücken
+    eps = max(edge * 1.0, size * 0.0015)
+    visible = np.zeros(len(f), bool)
+    for d in dirs:
+        e1 = np.cross(d, [0.0, 1.0, 0.0])
+        if np.linalg.norm(e1) < 0.1:
+            e1 = np.cross(d, [1.0, 0.0, 0.0])
+        e1 /= np.linalg.norm(e1)
+        e2 = np.cross(d, e1)
+        u0 = v @ e1
+        w0 = v @ e2
+        lo_u, lo_w = u0.min(), w0.min()
+        scale = (res - 1) / max(u0.max() - lo_u, w0.max() - lo_w, 1e-9)
+
+        def pix(points):
+            px = ((points @ e1 - lo_u) * scale).astype(np.int64)
+            py = ((points @ e2 - lo_w) * scale).astype(np.int64)
+            return np.clip(py, 0, res - 1) * res + np.clip(px, 0, res - 1)
+
+        depth = np.full(res * res, -np.inf)
+        for s in samples + [a, b, c]:
+            np.maximum.at(depth, pix(s), s @ d)
+        hit = (probe @ d) >= depth[pix(probe)] - eps
+        visible |= hit
+    used = np.unique(f[visible])
+    keep = np.zeros(len(v), bool)
+    keep[used] = True
+    remap = -np.ones(len(v), np.int64)
+    remap[used] = np.arange(len(used))
+    return keep, remap[f[visible]]

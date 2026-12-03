@@ -895,7 +895,19 @@ class Creative3D(QMainWindow):
         QApplication.processEvents()
         try:
             import numpy as np
-            skin = rig.skin_weights(vertices, self.joints, faces=np.asarray(faces).reshape(-1, 3))
+            # schwebende Teilchen (Platten, Kügelchen neben der Figur) vorher entfernen
+            keep, faces = rig.remove_floaters(vertices, np.asarray(faces).reshape(-1, 3))
+            vertices = np.asarray(vertices)[keep]
+            normals = np.asarray(normals)[keep] if normals is not None else None
+            colors = np.asarray(colors)[keep] if colors is not None else None
+            # verdeckte Innenschichten (Haut unter der Kleidung) entfernen
+            self.status.setText("Entferne verdeckte Innenschichten …")
+            QApplication.processEvents()
+            keep, faces = rig.remove_hidden(vertices, faces)
+            vertices = vertices[keep]
+            normals = normals[keep] if normals is not None else None
+            colors = colors[keep] if colors is not None else None
+            skin = rig.skin_weights(vertices, self.joints, faces=faces)
             rig.write_glb(self.rigged, vertices, faces, colors, normals, self.joints, skin=skin)
             shown = self.rigged
             if self.probe:
