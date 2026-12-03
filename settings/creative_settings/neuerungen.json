@@ -3,7 +3,8 @@
     "datum": "2026-12-03",
     "titel": "3D Malen, Epic Games Launcher, saubere 3D-Figuren",
     "behoben": [
-      "3D Studio, Skelett: TRELLIS legt bei Figuren oft Haut unter die Kleidung. Diese verdeckten Innenschichten stachen als kleine Dreiecke durch T-Shirt, Hose und Haut und zogen beim Bewegen mit. Sie werden jetzt beim Setzen des Skeletts entfernt – die sichtbare Oberfläche bleibt unverändert, die Datei wird dabei oft um mehr als die Hälfte kleiner."
+      "3D Studio, Skelett: TRELLIS legt bei Figuren oft Haut unter die Kleidung. Diese verdeckten Innenschichten stachen als kleine Dreiecke durch T-Shirt, Hose und Haut und zogen beim Bewegen mit. Sie werden jetzt beim Setzen des Skeletts entfernt – die sichtbare Oberfläche bleibt unverändert, die Datei wird dabei oft um mehr als die Hälfte kleiner.",
+      "Epic Games Launcher und 3D Malen erscheinen jetzt im Startmenü."
     ],
     "neu": [
       "Neu: 3D Malen – GLB-Figuren und -Modelle nachkolorieren. Mit Pinsel (Größe, Deckkraft, Härte), Pipette (auch Alt-Klick), zuletzt benutzten Farben und Rückgängig. Gemalt wird direkt auf die Textur oder auf die Punktfarben; Figuren mit Skelett bleiben beim Speichern beweglich. Gespeichert wird als neue Datei „… bemalt.glb“.",
