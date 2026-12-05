@@ -21,7 +21,7 @@ Mac mini (2014), die im Heimnetz Webseiten, Skripte und Datenbanken bereitstelle
 | Datenbanken | MariaDB: Datenbanken, Tabellen, Struktur, SQL-Editor, Benutzer und Rechte, Import/Export |
 | System | Updates (Testkanal/Stabil), Gerät und Netzwerk, Firewall, SSH, Ports, Befehle, Systemprotokoll, Neustart |
 
-Technik: Python-Standardbibliothek (plus `python3-pymysql`), läuft als `gibeon-center.service`
+Technik: Python-Standardbibliothek (plus `python3-PyMySQL`), läuft als `gibeon-center.service`
 (root). Oberfläche ohne Fremdbibliotheken in `center/web/`. Zustand liegt in `/var/lib/gibeon-server/`,
 Webseiten unter `/var/srv/sites/<name>`, Caddy-Einstellungen in `/etc/caddy/Caddyfile.d/`.
 
