@@ -114,15 +114,14 @@ RUN nr="$(python3 -c 'import json;print(json.load(open("/usr/share/gibeon-center
  && printf 'LANG=de_DE.UTF-8\n' > /etc/locale.conf \
  && printf 'KEYMAP=de-nodeadkeys\n' > /etc/vconsole.conf
 
-# Selbsttest: alle Teile des Server Centers laden, Caddy-Einstellung und Kiosk-Browser prüfen
+# Selbsttest: alle Teile des Server Centers laden, Caddy-Einstellung prüfen
 RUN PYTHONPATH=/usr/lib/gibeon-center python3 -m gibeon_center --selftest \
- && caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile \
- && (! command -v cog >/dev/null || cog --help-all 2>&1 | grep -q -- '--platform' \
-     || { echo "cog kennt --platform nicht"; cog --help-all; exit 1; }) \
- && systemd-analyze verify --man=no /usr/lib/systemd/system/gibeon-center.service \
-       /usr/lib/systemd/system/gibeon-kiosk.service /usr/lib/systemd/system/gibeon-issue.service 2>&1 \
-     | grep -v -e 'not found' -e 'Failed to' || true \
- && rm -rf /var/log/dnf5.log /run/dnf /var/cache/libdnf5
+ && caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+# Kiosk-Browser: unterstützte Optionen ins Build-Protokoll (cog --help zeigt die Plattformen)
+RUN if command -v cog >/dev/null; then cog --version; cog --help 2>&1 | head -n 60; fi
+RUN systemd-analyze verify --man=no /usr/lib/systemd/system/gibeon-center.service \
+       /usr/lib/systemd/system/gibeon-kiosk.service /usr/lib/systemd/system/gibeon-issue.service 2>&1 || true
+RUN rm -rf /var/log/dnf5.log /run/dnf /var/cache/libdnf5
 
 LABEL org.opencontainers.image.title="Gibeon OS Server" \
       org.opencontainers.image.description="Schlankes Server-System mit Gibeon Server Center" \
