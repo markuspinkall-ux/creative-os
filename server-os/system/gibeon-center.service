@@ -1,0 +1,16 @@
+[Unit]
+Description=Gibeon Server Center
+After=network-online.target mariadb.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=PYTHONPATH=/usr/lib/gibeon-center
+Environment=PYTHONUNBUFFERED=1
+ExecStartPre=/usr/libexec/gibeon-server-ersteinrichtung
+ExecStart=/usr/bin/python3 -m gibeon_center
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

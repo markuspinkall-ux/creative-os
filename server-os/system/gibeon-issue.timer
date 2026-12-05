@@ -1,0 +1,9 @@
+[Unit]
+Description=Adresse des Server Centers regelmäßig auffrischen
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target

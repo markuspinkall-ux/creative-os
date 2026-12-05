@@ -1,0 +1,91 @@
+# Baut Gibeon OS Server (das schlanke Server-System) automatisch auf GitHub.
+#  - Pull Request: nur prüfen und bauen (nichts veröffentlichen)
+#  - main: neues Abbild im Testkanal (ghcr.io/<besitzer>/gibeon-server:testing)
+#  - „[freigeben]“ in der Commit-Nachricht oder „Freigeben“ beim manuellen Start:
+#    zusätzlich im stabilen Kanal (:stable) – davon holen installierte Server ihre Updates.
+name: Gibeon OS Server bauen
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "server-os/**"
+      - "image/plymouth/**"
+      - "image/version.json"
+      - "tests/test_gibeon_server.py"
+      - ".github/workflows/server-os.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "server-os/**"
+      - "tests/test_gibeon_server.py"
+      - ".github/workflows/server-os.yml"
+  schedule:
+    - cron: "41 3 * * 1"        # jeden Montag: neue Fedora-Updates einbauen (Testkanal)
+  workflow_dispatch:
+    inputs:
+      freigeben:
+        description: "Auch im stabilen Kanal veröffentlichen"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+
+# Eigene Sperre: blockiert die Desktop-Builds nicht, überholt sich aber nicht selbst.
+concurrency:
+  group: gibeon-server-publish-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  abbild:
+    name: Abbild bauen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Server Center prüfen
+        run: |
+          python3 -m unittest tests/test_gibeon_server.py
+          node --check server-os/center/web/app.js
+
+      - name: Namen festlegen
+        id: names
+        run: |
+          owner="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')"
+          echo "image=ghcr.io/${owner}/gibeon-server" >> "$GITHUB_OUTPUT"
+          echo "date=$(date +%Y%m%d)-${{ github.run_id }}" >> "$GITHUB_OUTPUT"
+
+      - name: Abbild bauen
+        run: |
+          sudo podman build --layers=false \
+            --label org.opencontainers.image.version=${{ steps.names.outputs.date }} \
+            --label org.opencontainers.image.revision=${{ github.sha }} \
+            -f server-os/Containerfile -t localhost/gibeon-server:build .
+
+      - name: Größe
+        run: sudo podman image ls localhost/gibeon-server
+
+      - name: Im Testkanal veröffentlichen
+        if: github.event_name != 'pull_request'
+        env:
+          IMAGE: ${{ steps.names.outputs.image }}
+          TAG_DATE: ${{ steps.names.outputs.date }}
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
+          for tag in testing "$TAG_DATE"; do
+            sudo podman push localhost/gibeon-server:build "docker://$IMAGE:$tag"
+          done
+          echo "### Testkanal: \`$IMAGE:testing\` (Build $TAG_DATE)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Im stabilen Kanal veröffentlichen
+        if: >-
+          github.event_name != 'pull_request' &&
+          (inputs.freigeben || contains(github.event.head_commit.message, '[freigeben]'))
+        env:
+          IMAGE: ${{ steps.names.outputs.image }}
+        run: |
+          sudo podman push localhost/gibeon-server:build "docker://$IMAGE:stable"
+          echo "### Stabil: \`$IMAGE:stable\`" >> "$GITHUB_STEP_SUMMARY"

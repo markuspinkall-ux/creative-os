@@ -1,0 +1,16 @@
+[
+  {
+    "datum": "2026-12-05",
+    "titel": "Gibeon OS Server – die erste Version",
+    "neu": [
+      "Server Center statt Desktop: startet am Bildschirm des Servers im Vollbild und ist im Heimnetz unter http://gibeon-server.local:8770 auch vom PC oder Handy erreichbar.",
+      "Shop: Python, PHP, Node.js, Go, Rust, Java, MariaDB, PostgreSQL, Valkey (Redis), Caddy, Git und Composer mit einem Klick installieren.",
+      "Webseiten: statische Seiten, PHP, Python oder Node.js direkt auf dem Server – oder als Weiterleitung an einen anderen Rechner im Heimnetz. HTTPS richtet Caddy automatisch ein.",
+      "Skripte: hochladen oder direkt schreiben, von Hand starten oder zeitgesteuert ausführen lassen, mit Protokoll jedes Laufs.",
+      "Datenbanken: MariaDB-Verwaltung mit Tabellenansicht, Struktur, SQL-Editor, Benutzern und Rechten sowie Import und Export.",
+      "System: Updates über Testkanal und stabilen Kanal, Gerät und Netzwerk, Firewall und SSH, Systemprotokoll, Befehle ausführen, Neustart und Herunterfahren.",
+      "Updates kommen automatisch: täglich im Hintergrund geladen, und liegt eins bereit, startet der Server nachts um 4:30 Uhr kurz neu (abschaltbar). Erweiterungen aus dem Shop bleiben bei Updates erhalten.",
+      "Der Server läuft durch: Bereitschaft und Ruhezustand sind gesperrt, Standby-Taste und Untätigkeit werden ignoriert."
+    ]
+  }
+]

@@ -1,6 +1,7 @@
 name: Neuerungen gepflegt?
 # Jede Änderung, die beim Nutzer ankommt, braucht einen Eintrag unter „Neuerungen ansehen“
 # (settings/creative_settings/neuerungen.json). Reine Werkzeug-/Test-/Workflow-Änderungen sind ausgenommen.
+# Gibeon OS Server (server-os/) führt eigene Neuerungen: server-os/center/neuerungen.json.
 on:
   pull_request:
     branches: [main]
@@ -13,7 +14,7 @@ jobs:
       - run: |
           files=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
           echo "$files"
-          relevant=$(echo "$files" | grep -vE '^(\.github/|tests/|tools/|README|.*\.md$|personal/)' || true)
+          relevant=$(echo "$files" | grep -vE '^(\.github/|tests/|tools/|README|.*\.md$|personal/|server-os/)' || true)
           if [ -n "$relevant" ] && ! echo "$files" | grep -qx 'settings/creative_settings/neuerungen.json'; then
             echo "::error::Neuerungen fehlen: settings/creative_settings/neuerungen.json wurde nicht ergänzt."
             exit 1

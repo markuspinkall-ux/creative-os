@@ -1,0 +1,112 @@
+"""Dateien: einfache Dateiverwaltung für Webseiten und Skripte (hochladen, bearbeiten, löschen)."""
+import base64
+import os
+import shutil
+import stat
+
+from .util import SITES_ROOT, STATE, Fehler, web_kennzeichnen
+
+WURZELN = {
+    "webseiten": SITES_ROOT,
+    "skripte": os.path.join(STATE, "skripte"),
+}
+MAX_TEXT = 2_000_000
+MAX_UPLOAD = 200 * 1024 * 1024
+
+
+def _pfad(wurzel, rel):
+    basis = WURZELN.get(wurzel)
+    if not basis:
+        raise Fehler("Unbekannter Bereich.")
+    rel = (rel or "").strip("/")
+    voll = os.path.realpath(os.path.join(basis, rel))
+    if voll != os.path.realpath(basis) and not voll.startswith(os.path.realpath(basis) + os.sep):
+        raise Fehler("Dieser Pfad ist nicht erlaubt.")
+    return basis, voll
+
+
+def _nach_schreiben(wurzel, pfad):
+    if wurzel == "webseiten":
+        try:
+            import pwd
+            pw = pwd.getpwnam("gibeon-web")
+            os.chown(pfad, pw.pw_uid, pw.pw_gid)
+        except (KeyError, PermissionError):
+            pass
+        web_kennzeichnen(pfad)
+
+
+def liste(wurzel, rel=""):
+    basis, voll = _pfad(wurzel, rel)
+    os.makedirs(basis, exist_ok=True)
+    if not os.path.isdir(voll):
+        raise Fehler("Ordner nicht gefunden.", 404)
+    eintraege = []
+    for name in sorted(os.listdir(voll), key=str.lower):
+        p = os.path.join(voll, name)
+        try:
+            st = os.lstat(p)
+        except OSError:
+            continue
+        eintraege.append({"name": name, "ordner": stat.S_ISDIR(st.st_mode), "groesse": st.st_size,
+                          "geaendert": int(st.st_mtime)})
+    eintraege.sort(key=lambda e: (not e["ordner"], e["name"].lower()))
+    echte_basis = os.path.realpath(basis)
+    return {"pfad": "" if voll == echte_basis else os.path.relpath(voll, echte_basis), "eintraege": eintraege}
+
+
+def lesen(wurzel, rel):
+    _, voll = _pfad(wurzel, rel)
+    if not os.path.isfile(voll):
+        raise Fehler("Datei nicht gefunden.", 404)
+    if os.path.getsize(voll) > MAX_TEXT:
+        raise Fehler("Die Datei ist zu groß zum Bearbeiten – bitte herunterladen.")
+    with open(voll, "rb") as f:
+        roh = f.read()
+    try:
+        return roh.decode("utf-8")
+    except UnicodeDecodeError as e:
+        raise Fehler("Keine Textdatei – bitte herunterladen.") from e
+
+
+def roh(wurzel, rel):
+    _, voll = _pfad(wurzel, rel)
+    if not os.path.isfile(voll):
+        raise Fehler("Datei nicht gefunden.", 404)
+    return voll
+
+
+def schreiben(wurzel, rel, text=None, b64=None):
+    basis, voll = _pfad(wurzel, rel)
+    if voll == os.path.realpath(basis):
+        raise Fehler("Bitte einen Dateinamen angeben.")
+    os.makedirs(os.path.dirname(voll), exist_ok=True)
+    if b64 is not None:
+        daten = base64.b64decode(b64)
+        if len(daten) > MAX_UPLOAD:
+            raise Fehler("Die Datei ist zu groß (höchstens 200 MB).")
+    else:
+        if text is None or len(text) > MAX_TEXT:
+            raise Fehler("Kein oder zu viel Text.")
+        daten = text.encode("utf-8")
+    with open(voll, "wb") as f:
+        f.write(daten)
+    _nach_schreiben(wurzel, voll)
+
+
+def neuer_ordner(wurzel, rel):
+    _, voll = _pfad(wurzel, rel)
+    os.makedirs(voll, exist_ok=True)
+    _nach_schreiben(wurzel, voll)
+
+
+def loeschen(wurzel, rel):
+    basis, voll = _pfad(wurzel, rel)
+    if voll == os.path.realpath(basis):
+        raise Fehler("Der Hauptordner bleibt.")
+    if os.path.isdir(voll) and not os.path.islink(voll):
+        shutil.rmtree(voll)
+    elif os.path.exists(voll) or os.path.islink(voll):
+        os.unlink(voll)
+    else:
+        raise Fehler("Nicht gefunden.", 404)

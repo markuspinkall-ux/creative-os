@@ -1,0 +1,6 @@
+# Benutzer von Gibeon OS Server
+u gibeon-kiosk - "Gibeon Server Center (Bildschirm)" /var/lib/gibeon-kiosk /usr/sbin/nologin
+m gibeon-kiosk video
+m gibeon-kiosk input
+m gibeon-kiosk render
+u gibeon-web - "Gibeon Webseiten-Apps" /var/srv/sites /usr/sbin/nologin
