@@ -16,7 +16,7 @@ def _verbindung(db=None):
     try:
         import pymysql
     except ImportError as e:
-        raise Fehler("Die MariaDB-Anbindung (python3-pymysql) fehlt.", 500) from e
+        raise Fehler("Die MariaDB-Anbindung (python3-PyMySQL) fehlt.", 500) from e
     try:
         return pymysql.connect(unix_socket=SOCKET, user="root", database=db, charset="utf8mb4",
                                autocommit=True, connect_timeout=5, read_timeout=60)
