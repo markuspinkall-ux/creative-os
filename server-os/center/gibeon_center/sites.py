@@ -1,0 +1,286 @@
+"""Webseiten: Caddy verteilt alle Anfragen nach Adresse.
+
+Arten:  statisch | php | python | node  (liegen auf dem Server unter /var/srv/sites/<name>)
+        weiterleitung                   (z. B. an „Mein Server“ auf dem Hauptrechner)
+"""
+import os
+import pwd
+import shutil
+import time
+
+from . import db as dbmod
+from .util import AUFTRAEGE, web_kennzeichnen, ETC, SITES_ROOT, STATE, DOMAIN_RE, DRY, Fehler, lese_json, pruefe_name, run, schreibe_datei, schreibe_json
+
+DATEI = os.path.join(STATE, "webseiten.json")
+CADDY_DIR = os.path.join(ETC, "caddy", "Caddyfile.d")
+CADDY_DATEI = os.path.join(CADDY_DIR, "gibeon-webseiten.caddyfile")
+SYSTEMD_DIR = os.path.join(ETC, "systemd", "system")
+ARTEN = ("statisch", "php", "python", "node", "weiterleitung")
+APP_USER = "gibeon-web"
+START_PORT = 9100
+STANDARD_START = {"python": "python3 app.py", "node": "node server.js"}
+
+BEISPIEL = {
+    "statisch": ("index.html", "<!doctype html>\n<html lang=\"de\"><meta charset=\"utf-8\"><title>{adr}</title>\n"
+                 "<body style=\"font-family:sans-serif;background:#101217;color:#e8eaef;display:grid;place-items:center;height:100vh;margin:0\">\n"
+                 "<h1>{adr} läuft auf Gibeon OS Server</h1></body></html>\n"),
+    "php": ("index.php", "<?php\necho '<h1>{adr} läuft auf Gibeon OS Server</h1>';\necho '<p>PHP ' . PHP_VERSION . '</p>';\n"),
+    "python": ("app.py", "import os\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\n\n\n"
+               "class Seite(BaseHTTPRequestHandler):\n    def do_GET(self):\n        self.send_response(200)\n"
+               "        self.send_header('Content-Type', 'text/html; charset=utf-8')\n        self.end_headers()\n"
+               "        self.wfile.write('<h1>{adr} läuft mit Python</h1>'.encode())\n\n\n"
+               "HTTPServer(('127.0.0.1', int(os.environ['PORT'])), Seite).serve_forever()\n"),
+    "node": ("server.js", "const http = require('http');\n"
+             "http.createServer((req, res) => {{\n  res.writeHead(200, {{'Content-Type': 'text/html; charset=utf-8'}});\n"
+             "  res.end('<h1>{adr} läuft mit Node.js</h1>');\n}}).listen(process.env.PORT, '127.0.0.1');\n"),
+}
+
+
+def lade():
+    return lese_json(DATEI, [])
+
+
+def _speichere(seiten):
+    schreibe_json(DATEI, seiten)
+
+
+def _ordner(name):
+    return os.path.join(SITES_ROOT, name)
+
+
+def _adresse_ok(adr):
+    if not isinstance(adr, str) or not DOMAIN_RE.match(adr) or ".." in adr or adr.startswith((".", "-")):
+        raise Fehler("Die Adresse sieht ungültig aus (z. B. meine-seite.duckdns.org).")
+    return adr.lower()
+
+
+def _ziel_ok(ziel):
+    ziel = (ziel or "").strip()
+    if ziel.startswith(("http://", "https://")):
+        rest = ziel.split("://", 1)[1]
+    else:
+        rest = ziel
+    if not rest or not DOMAIN_RE.match(rest.rstrip("/")):
+        raise Fehler("Ziel bitte als Adresse mit Port angeben, z. B. 192.168.4.35:80.")
+    return ziel.rstrip("/")
+
+
+def caddy_block(s):
+    """Ein Abschnitt der Caddy-Einstellungen für eine Webseite."""
+    adr = s["adresse"] if s.get("https") else f"http://{s['adresse']}"
+    zeilen = [f"{adr} {{", "\tencode zstd gzip"]
+    art = s["art"]
+    if art == "weiterleitung":
+        zeilen.append(f"\treverse_proxy {s['ziel']}")
+    elif art in ("python", "node"):
+        zeilen.append(f"\treverse_proxy 127.0.0.1:{s['port']}")
+    else:
+        zeilen.append(f"\troot * {_ordner(s['name'])}")
+        if art == "php":
+            zeilen.append("\tphp_fastcgi unix//run/php-fpm/www.sock")
+        zeilen.append("\tfile_server")
+    zeilen.append("\tlog")
+    zeilen.append("}")
+    return "\n".join(zeilen) + "\n"
+
+
+def caddyfile(seiten):
+    kopf = "# Von Gibeon Server Center erzeugt – Änderungen bitte über „Webseiten“.\n\n"
+    return kopf + "\n".join(caddy_block(s) for s in seiten if s.get("aktiv", True))
+
+
+def app_unit(s):
+    befehl = s.get("start") or STANDARD_START[s["art"]]
+    if "\n" in befehl or "\r" in befehl:
+        raise Fehler("Der Startbefehl muss in eine Zeile passen.")
+    befehl = befehl.replace("\\", "\\\\").replace('"', '\\"').replace("%", "%%")
+    return (
+        "[Unit]\n"
+        f"Description=Gibeon Webseite {s['adresse']}\n"
+        "After=network-online.target mariadb.service\n\n"
+        "[Service]\n"
+        f"User={APP_USER}\nGroup={APP_USER}\n"
+        f"WorkingDirectory={_ordner(s['name'])}\n"
+        f"Environment=PORT={s['port']}\n"
+        f"ExecStart=/bin/sh -c \"{befehl}\"\n"
+        "Restart=on-failure\nRestartSec=3\n"
+        "NoNewPrivileges=yes\nProtectSystem=strict\nProtectHome=yes\nPrivateTmp=yes\n"
+        f"ReadWritePaths={_ordner(s['name'])}\n\n"
+        "[Install]\nWantedBy=multi-user.target\n"
+    )
+
+
+def _unit_name(s):
+    return f"gibeon-webseite-{s['name']}.service"
+
+
+def _uebernehme_caddy(seiten):
+    """Schreibt die Caddy-Einstellungen, prüft sie und lädt Caddy neu. Bei Fehlern bleibt der alte Stand."""
+    try:
+        with open(CADDY_DATEI, encoding="utf-8") as f:
+            alt = f.read()
+    except FileNotFoundError:
+        alt = None
+    schreibe_datei(CADDY_DATEI, caddyfile(seiten), 0o644)
+    rc, out = run(["caddy", "validate", "--config", os.path.join(ETC, "caddy", "Caddyfile"), "--adapter", "caddyfile"], timeout=60)
+    if rc != 0:
+        if alt is None:
+            os.unlink(CADDY_DATEI)
+        else:
+            schreibe_datei(CADDY_DATEI, alt, 0o644)
+        raise Fehler("Caddy hat die Einstellung abgelehnt: " + out.strip()[-400:])
+    run(["systemctl", "reload-or-restart", "caddy"], timeout=60)
+
+
+def _freier_port(seiten):
+    belegt = {s.get("port") for s in seiten}
+    port = START_PORT
+    while port in belegt:
+        port += 1
+    return port
+
+
+def _besitzer(pfad):
+    if DRY:
+        return
+    try:
+        pw = pwd.getpwnam(APP_USER)
+    except KeyError:
+        return
+    for wurzel, ordner, dateien in os.walk(pfad):
+        os.chown(wurzel, pw.pw_uid, pw.pw_gid)
+        for d in dateien:
+            os.chown(os.path.join(wurzel, d), pw.pw_uid, pw.pw_gid)
+
+
+def anlegen(daten):
+    seiten = lade()
+    art = daten.get("art")
+    if art not in ARTEN:
+        raise Fehler("Unbekannte Art der Webseite.")
+    adresse = _adresse_ok(daten.get("adresse", ""))
+    if any(s["adresse"] == adresse for s in seiten):
+        raise Fehler("Für diese Adresse gibt es schon eine Webseite.")
+    name = daten.get("name") or adresse.split(".")[0].split(":")[0]
+    name = pruefe_name(name.lower(), "Kurzname")
+    if any(s["name"] == name for s in seiten):
+        name = f"{name}-{len(seiten) + 1}"
+    s = {"name": name, "adresse": adresse, "art": art, "https": bool(daten.get("https", True)),
+         "aktiv": True, "angelegt": int(time.time())}
+    if art == "weiterleitung":
+        s["ziel"] = _ziel_ok(daten.get("ziel"))
+    if art in ("python", "node"):
+        s["port"] = _freier_port(seiten)
+        s["start"] = (daten.get("start") or STANDARD_START[art]).strip()
+        app_unit(s)   # prüft den Startbefehl
+    if art == "php":
+        rc, _ = run(["rpm", "-q", "php-fpm"], timeout=15)
+        if rc != 0:
+            raise Fehler("Für PHP-Seiten bitte zuerst PHP im Shop installieren.")
+    if art == "node":
+        rc, _ = run(["rpm", "-q", "nodejs"], timeout=15)
+        if rc != 0:
+            raise Fehler("Für Node.js-Seiten bitte zuerst Node.js im Shop installieren.")
+
+    if art != "weiterleitung":
+        ordner = _ordner(name)
+        os.makedirs(ordner, exist_ok=True)
+        datei, inhalt = BEISPIEL[art]
+        pfad = os.path.join(ordner, datei)
+        if not os.path.exists(pfad):
+            schreibe_datei(pfad, inhalt.format(adr=adresse), 0o644)
+        os.chmod(ordner, 0o755)
+        _besitzer(ordner)
+        web_kennzeichnen(ordner)
+
+    if daten.get("datenbank") and art != "weiterleitung":
+        s["datenbank"] = dbmod.fuer_webseite(name.replace("-", "_"))
+
+    seiten.append(s)
+    if art in ("python", "node"):
+        schreibe_datei(os.path.join(SYSTEMD_DIR, _unit_name(s)), app_unit(s), 0o644)
+        run(["systemctl", "daemon-reload"])
+        run(["systemctl", "enable", "--now", _unit_name(s)])
+    _uebernehme_caddy(seiten)
+    _speichere(seiten)
+    return s
+
+
+def aendern(name, daten):
+    seiten = lade()
+    s = next((x for x in seiten if x["name"] == name), None)
+    if not s:
+        raise Fehler("Webseite nicht gefunden.", 404)
+    if "https" in daten:
+        s["https"] = bool(daten["https"])
+    if "aktiv" in daten:
+        s["aktiv"] = bool(daten["aktiv"])
+    if "ziel" in daten and s["art"] == "weiterleitung":
+        s["ziel"] = _ziel_ok(daten["ziel"])
+    if "start" in daten and s["art"] in ("python", "node"):
+        s["start"] = str(daten["start"]).strip() or STANDARD_START[s["art"]]
+        schreibe_datei(os.path.join(SYSTEMD_DIR, _unit_name(s)), app_unit(s), 0o644)
+        run(["systemctl", "daemon-reload"])
+        run(["systemctl", "restart", _unit_name(s)])
+    if s["art"] in ("python", "node") and "aktiv" in daten:
+        run(["systemctl", "enable" if s["aktiv"] else "disable", "--now", _unit_name(s)])
+    _uebernehme_caddy(seiten)
+    _speichere(seiten)
+    return s
+
+
+def loeschen(name, dateien_loeschen=False):
+    seiten = lade()
+    s = next((x for x in seiten if x["name"] == name), None)
+    if not s:
+        raise Fehler("Webseite nicht gefunden.", 404)
+    seiten.remove(s)
+    if s["art"] in ("python", "node"):
+        run(["systemctl", "disable", "--now", _unit_name(s)])
+        try:
+            os.unlink(os.path.join(SYSTEMD_DIR, _unit_name(s)))
+        except FileNotFoundError:
+            pass
+        run(["systemctl", "daemon-reload"])
+    _uebernehme_caddy(seiten)
+    _speichere(seiten)
+    if dateien_loeschen and s["art"] != "weiterleitung":
+        shutil.rmtree(_ordner(name), ignore_errors=True)
+
+
+def status():
+    """Webseiten mit Zustand (läuft die App, antwortet die Seite)."""
+    ergebnis = []
+    for s in lade():
+        eintrag = dict(s)
+        eintrag["ordner"] = _ordner(s["name"]) if s["art"] != "weiterleitung" else ""
+        if s["art"] in ("python", "node"):
+            rc, out = run(["systemctl", "is-active", _unit_name(s)], timeout=10)
+            eintrag["laeuft"] = out.strip() == "active"
+        else:
+            rc, out = run(["systemctl", "is-active", "caddy"], timeout=10)
+            eintrag["laeuft"] = out.strip() == "active" and s.get("aktiv", True)
+        ergebnis.append(eintrag)
+    return ergebnis
+
+
+def app_protokoll(name):
+    s = next((x for x in lade() if x["name"] == name), None)
+    if not s:
+        raise Fehler("Webseite nicht gefunden.", 404)
+    if s["art"] in ("python", "node"):
+        _, out = run(["journalctl", "-u", _unit_name(s), "-n", "120", "--no-pager", "-o", "short-iso"], timeout=20)
+        return out
+    _, out = run(["journalctl", "-u", "caddy", "-n", "3000", "--no-pager", "-o", "cat"], timeout=20)
+    marke = f'"host":"{s["adresse"]}"'
+    zeilen = [z for z in out.splitlines() if marke in z]
+    return "\n".join(zeilen[-120:]) or "Noch keine Zugriffe."
+
+
+def neu_starten(name):
+    s = next((x for x in lade() if x["name"] == name), None)
+    if not s:
+        raise Fehler("Webseite nicht gefunden.", 404)
+    if s["art"] in ("python", "node"):
+        return AUFTRAEGE.starte(f"{s['adresse']} neu starten", [["systemctl", "restart", _unit_name(s)]])
+    return AUFTRAEGE.starte("Caddy neu laden", [["systemctl", "reload-or-restart", "caddy"]])

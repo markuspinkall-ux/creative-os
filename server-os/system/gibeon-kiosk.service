@@ -1,0 +1,27 @@
+# Das Server Center im Vollbild auf dem Bildschirm des Servers (statt eines Desktops).
+[Unit]
+Description=Gibeon Server Center am Bildschirm
+After=systemd-user-sessions.service plymouth-quit-wait.service gibeon-center.service
+Wants=gibeon-center.service
+Conflicts=getty@tty1.service
+
+[Service]
+Type=simple
+User=gibeon-kiosk
+PAMName=gibeon-kiosk
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+UtmpIdentifier=tty1
+UtmpMode=user
+Environment=XDG_SESSION_TYPE=wayland
+ExecStart=/usr/libexec/gibeon-kiosk
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=graphical.target

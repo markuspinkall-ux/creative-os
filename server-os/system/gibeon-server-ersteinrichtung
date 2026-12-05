@@ -1,0 +1,10 @@
+#!/bin/sh
+# Einmalige Einstellungen, die erst auf dem laufenden System gesetzt werden können.
+marke=/var/lib/gibeon-server/.eingerichtet-1
+[ -e "$marke" ] && exit 0
+mkdir -p /var/lib/gibeon-server
+# Caddy darf an Apps (Python/Node) und an Rechner im Heimnetz weiterleiten
+setsebool -P httpd_can_network_connect 1 2>/dev/null || true
+# Webseiten-Ordner für Caddy und PHP freigeben
+[ -d /var/srv/sites ] && chcon -R -t httpd_sys_rw_content_t /var/srv/sites 2>/dev/null || true
+touch "$marke"

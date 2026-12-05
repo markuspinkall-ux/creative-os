@@ -1,0 +1,11 @@
+[Unit]
+Description=Adresse des Server Centers an der Konsole anzeigen
+After=network-online.target gibeon-center.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/gibeon-issue
+
+[Install]
+WantedBy=multi-user.target

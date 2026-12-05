@@ -1,0 +1,5 @@
+d /var/lib/gibeon-server 0700 root root -
+d /var/lib/gibeon-server/skripte 0700 root root -
+d /var/lib/gibeon-kiosk 0700 gibeon-kiosk gibeon-kiosk -
+d /var/srv 0755 root root -
+d /var/srv/sites 0755 gibeon-web gibeon-web -

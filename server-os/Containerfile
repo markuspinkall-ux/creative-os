@@ -1,0 +1,126 @@
+# Gibeon OS Server – schlankes Server-System auf Basis von Fedora bootc
+#
+# Kein Desktop: Am Bildschirm startet nur das Gibeon Server Center im Vollbild,
+# im Heimnetz ist es unter http://gibeon-server.local:8770 erreichbar.
+# Das System ist schreibgeschützt und wird als Ganzes aktualisiert; Erweiterungen
+# aus dem Shop werden mit rpm-ostree dazugelegt und bei Updates mitgenommen.
+#
+# Bauen (aus dem Hauptordner des Repositorys):
+#   podman build -f server-os/Containerfile -t gibeon-server .
+
+ARG FEDORA_VERSION=44
+FROM quay.io/fedora/fedora-bootc:${FEDORA_VERSION}
+
+# ---------------------------------------------------------------------------
+# 1) Grundausstattung: Webserver, Datenbank, Python, Werkzeuge
+# ---------------------------------------------------------------------------
+RUN dnf install -y --setopt=install_weak_deps=False \
+        caddy mariadb-server mariadb \
+        python3 python3-pip python3-pymysql \
+        git-core curl tar unzip rsync jq \
+        rpm-ostree firewalld openssh-server \
+        avahi nss-mdns iproute kbd glibc-langpack-de policycoreutils \
+ && dnf install -y --setopt=install_weak_deps=False --skip-unavailable \
+        pciutils usbutils lsof htop nano langpacks-core-de \
+ && dnf clean all
+
+# ---------------------------------------------------------------------------
+# 2) Bildschirm: Kiosk mit cage (Wayland, nur ein Fenster) und cog (schlanker Browser)
+# ---------------------------------------------------------------------------
+RUN dnf install -y --setopt=install_weak_deps=False cage mesa-dri-drivers mesa-libEGL xkeyboard-config \
+ && dnf install -y --setopt=install_weak_deps=False --skip-unavailable rsms-inter-fonts jetbrains-mono-fonts-all \
+ && (dnf install -y --setopt=install_weak_deps=False cog \
+     || dnf install -y --setopt=install_weak_deps=False firefox) \
+ && (command -v cog >/dev/null && echo "Kiosk: cog" || echo "Kiosk: Firefox (cog fehlt)") \
+ && dnf clean all
+
+# ---------------------------------------------------------------------------
+# 3) Startbildschirm: nur das Gibeon-Logo, keine Textmeldungen
+# ---------------------------------------------------------------------------
+COPY image/plymouth /tmp/gibeon-plymouth
+RUN dnf install -y --skip-unavailable plymouth plymouth-plugin-two-step plymouth-theme-spinner && dnf clean all \
+ && mkdir -p /usr/share/plymouth/themes/creative \
+ && cp /usr/share/plymouth/themes/spinner/*.png /usr/share/plymouth/themes/creative/ \
+ && cp /tmp/gibeon-plymouth/creative.plymouth /tmp/gibeon-plymouth/watermark.png /tmp/gibeon-plymouth/background-tile.png \
+       /usr/share/plymouth/themes/creative/ \
+ && rm -rf /tmp/gibeon-plymouth \
+ && plymouth-set-default-theme creative \
+ && printf 'ShowDelay=0\nDeviceTimeout=8\nUseSimpledrm=1\n' >> /etc/plymouth/plymouthd.conf \
+ && KVER="$(ls /usr/lib/modules | sort -V | tail -n1)" \
+ && dracut --no-hostonly --kver "$KVER" --reproducible --zstd --add ostree -f "/usr/lib/modules/$KVER/initramfs.img" \
+ && chmod 0600 "/usr/lib/modules/$KVER/initramfs.img"
+COPY server-os/system/10-gibeon-splash.toml /usr/lib/bootc/kargs.d/10-gibeon-splash.toml
+
+# ---------------------------------------------------------------------------
+# 4) Gibeon Server Center
+# ---------------------------------------------------------------------------
+COPY server-os/center/gibeon_center /usr/lib/gibeon-center/gibeon_center
+COPY server-os/center/web /usr/share/gibeon-center/web
+COPY server-os/center/neuerungen.json /usr/share/gibeon-center/neuerungen.json
+COPY server-os/system/standard /usr/share/gibeon-center/standard
+COPY server-os/system/gibeon-center.service server-os/system/gibeon-kiosk.service \
+     server-os/system/gibeon-issue.service server-os/system/gibeon-issue.timer /usr/lib/systemd/system/
+COPY server-os/system/gibeon-kiosk server-os/system/gibeon-issue server-os/system/gibeon-server-ersteinrichtung /usr/libexec/
+COPY server-os/system/pam-gibeon-kiosk /usr/lib/pam.d/gibeon-kiosk
+COPY server-os/system/gibeon-server.sysusers /usr/lib/sysusers.d/gibeon-server.conf
+COPY server-os/system/gibeon-server.tmpfiles /usr/lib/tmpfiles.d/gibeon-server.conf
+COPY server-os/system/Caddyfile /etc/caddy/Caddyfile
+RUN chmod 755 /usr/libexec/gibeon-kiosk /usr/libexec/gibeon-issue /usr/libexec/gibeon-server-ersteinrichtung \
+ && mkdir -p /etc/caddy/Caddyfile.d \
+ && python3 -m compileall -q /usr/lib/gibeon-center \
+ && systemctl enable gibeon-center.service gibeon-kiosk.service gibeon-issue.timer \
+        caddy.service mariadb.service firewalld.service sshd.service avahi-daemon.service \
+ && systemctl set-default graphical.target
+
+# ---------------------------------------------------------------------------
+# 5) Firewall: Webseiten (80/443) offen, Server Center nur im Heimnetz
+# ---------------------------------------------------------------------------
+RUN firewall-offline-cmd --add-service=http --add-service=https --add-service=mdns \
+ && for netz in 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 fd00::/8; do \
+        fam=ipv4; case "$netz" in *:*) fam=ipv6;; esac; \
+        firewall-offline-cmd --add-rich-rule="rule family=\"$fam\" source address=\"$netz\" port port=\"8770\" protocol=\"tcp\" accept"; \
+    done
+
+# ---------------------------------------------------------------------------
+# 6) Updates: täglich im Hintergrund laden, aktiv nach dem nächsten Neustart
+# ---------------------------------------------------------------------------
+RUN sed -i 's/^#\?AutomaticUpdatePolicy=.*/AutomaticUpdatePolicy=stage/' /etc/rpm-ostreed.conf \
+ && (grep -q '^AutomaticUpdatePolicy=stage' /etc/rpm-ostreed.conf || printf '[Daemon]\nAutomaticUpdatePolicy=stage\n' >> /etc/rpm-ostreed.conf) \
+ && systemctl enable rpm-ostreed-automatic.timer \
+ && (systemctl disable bootc-fetch-apply-updates.timer 2>/dev/null; systemctl mask bootc-fetch-apply-updates.timer)
+# bootc würde Updates sonst selbst einspielen und den Server dafür ungefragt neu starten.
+
+# ---------------------------------------------------------------------------
+# 7) Name, Version und Sprache
+# ---------------------------------------------------------------------------
+COPY image/version.json /usr/share/gibeon-center/version.json
+COPY image/plymouth/watermark.png /usr/share/pixmaps/gibeon-server-logo.png
+RUN nr="$(python3 -c 'import json;print(json.load(open("/usr/share/gibeon-center/version.json"))["nummer"])')" \
+ && cn="$(python3 -c 'import json;print(json.load(open("/usr/share/gibeon-center/version.json"))["codename"])')" \
+ && v="$(date +%Y.%m.%d)" \
+ && sed -i -e 's/^NAME=.*/NAME="Gibeon OS Server"/' \
+           -e "s/^PRETTY_NAME=.*/PRETTY_NAME=\"Gibeon OS Server ${nr} · ${cn}\"/" \
+           -e "s/^VERSION=.*/VERSION=\"${nr} · ${cn} (${v})\"/" \
+           -e 's/^VARIANT=.*/VARIANT="Gibeon OS Server"/' \
+           -e 's/^LOGO=.*/LOGO=gibeon-server-logo/' \
+           -e 's|^HOME_URL=.*|HOME_URL="https://github.com/markuspinkall-ux/creative-os"|' \
+           -e 's|^SUPPORT_URL=.*|SUPPORT_URL="https://github.com/markuspinkall-ux/creative-os"|' \
+           -e 's|^BUG_REPORT_URL=.*|BUG_REPORT_URL="https://github.com/markuspinkall-ux/creative-os/issues"|' \
+           -e '/^DOCUMENTATION_URL=/d' -e '/^REDHAT_/d' -e '/^SUPPORT_END=/d' \
+           /usr/lib/os-release \
+ && (grep -q '^DEFAULT_HOSTNAME=' /usr/lib/os-release \
+       && sed -i 's/^DEFAULT_HOSTNAME=.*/DEFAULT_HOSTNAME="gibeon-server"/' /usr/lib/os-release \
+       || echo 'DEFAULT_HOSTNAME="gibeon-server"' >> /usr/lib/os-release) \
+ && printf 'LANG=de_DE.UTF-8\n' > /etc/locale.conf \
+ && printf 'KEYMAP=de-nodeadkeys\n' > /etc/vconsole.conf
+
+# Selbsttest: alle Teile des Server Centers laden
+RUN PYTHONPATH=/usr/lib/gibeon-center python3 -m gibeon_center --selftest
+
+LABEL org.opencontainers.image.title="Gibeon OS Server" \
+      org.opencontainers.image.description="Schlankes Server-System mit Gibeon Server Center" \
+      org.opencontainers.image.source="https://github.com/markuspinkall-ux/creative-os" \
+      org.opencontainers.image.licenses="GPL-3.0-or-later" \
+      containers.bootc=1
+
+RUN bootc container lint || true

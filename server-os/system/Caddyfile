@@ -1,0 +1,13 @@
+# Gibeon OS Server – Webserver
+# Die Webseiten verwaltet das Server Center (Caddyfile.d/gibeon-webseiten.caddyfile).
+{
+	admin localhost:2019
+}
+
+import Caddyfile.d/*.caddyfile
+
+# Alles, was zu keiner Webseite passt
+:80 {
+	root * /usr/share/gibeon-center/standard
+	file_server
+}

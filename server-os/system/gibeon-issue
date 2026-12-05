@@ -1,0 +1,13 @@
+#!/bin/sh
+# Zeigt an der Textkonsole, wie man das Server Center erreicht (und beim ersten Start den Einrichtungscode).
+host=$(hostname)
+ip=$(ip -4 -o addr show scope global 2>/dev/null | awk '{print $4}' | cut -d/ -f1 | head -n1)
+code=$(PYTHONPATH=/usr/lib/gibeon-center python3 -m gibeon_center --code 2>/dev/null)
+mkdir -p /run/issue.d
+{
+    echo
+    echo "  Gibeon OS Server – Server Center:"
+    echo "    http://$host.local:8770   ${ip:+oder http://$ip:8770}"
+    [ -n "$code" ] && echo "    Einrichtungscode: $code"
+    echo
+} > /run/issue.d/50-gibeon.issue

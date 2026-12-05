@@ -7,6 +7,12 @@ name: Gibeon OS bauen
 on:
   push:
     branches: [main]
+    # Gibeon OS Server hat einen eigenen Bau (server-os.yml) – dafür kein Desktop-Build.
+    paths-ignore:
+      - "server-os/**"
+      - ".github/workflows/server-os.yml"
+      - ".github/workflows/server-os-iso.yml"
+      - "tests/test_gibeon_server.py"
   schedule:
     - cron: "17 2 * * *"          # jede Nacht: neue Fedora-Updates einbauen
   workflow_dispatch:
