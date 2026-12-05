@@ -1,0 +1,7 @@
+[Unit]
+Description=Neustart für ein geladenes Update
+After=rpm-ostreed-automatic.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/gibeon-update-neustart

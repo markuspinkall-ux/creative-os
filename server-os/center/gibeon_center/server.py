@@ -308,6 +308,12 @@ def kanal(h, q, b):
     return {"auftrag": system.kanal_wechseln(b.get("kanal"))}
 
 
+@route("POST", "/api/system/auto-neustart")
+def auto_neustart(h, q, b):
+    system.setze_auto_neustart(bool(b.get("an")))
+    return {"ok": True}
+
+
 @route("POST", "/api/system/ssh")
 def ssh(h, q, b):
     system.setze_ssh(bool(b.get("an")))

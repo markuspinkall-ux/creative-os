@@ -64,10 +64,16 @@ COPY server-os/system/pam-gibeon-kiosk /usr/lib/pam.d/gibeon-kiosk
 COPY server-os/system/gibeon-server.sysusers /usr/lib/sysusers.d/gibeon-server.conf
 COPY server-os/system/gibeon-server.tmpfiles /usr/lib/tmpfiles.d/gibeon-server.conf
 COPY server-os/system/Caddyfile /etc/caddy/Caddyfile
-RUN chmod 755 /usr/libexec/gibeon-kiosk /usr/libexec/gibeon-issue /usr/libexec/gibeon-server-ersteinrichtung \
+COPY server-os/system/gibeon-update-neustart.service server-os/system/gibeon-update-neustart.timer /usr/lib/systemd/system/
+COPY server-os/system/gibeon-update-neustart /usr/libexec/gibeon-update-neustart
+# Server laufen durch: kein Standby, kein Ruhezustand, Deckel und Tasten werden ignoriert
+COPY server-os/system/logind-gibeon-server.conf /usr/lib/systemd/logind.conf.d/50-gibeon-server.conf
+COPY server-os/system/sleep-gibeon-server.conf /usr/lib/systemd/sleep.conf.d/50-gibeon-server.conf
+RUN systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
+RUN chmod 755 /usr/libexec/gibeon-kiosk /usr/libexec/gibeon-issue /usr/libexec/gibeon-server-ersteinrichtung /usr/libexec/gibeon-update-neustart \
  && mkdir -p /etc/caddy/Caddyfile.d \
  && python3 -m compileall -q /usr/lib/gibeon-center \
- && systemctl enable gibeon-center.service gibeon-kiosk.service gibeon-issue.timer \
+ && systemctl enable gibeon-center.service gibeon-kiosk.service gibeon-issue.timer gibeon-update-neustart.timer \
         caddy.service mariadb.service firewalld.service sshd.service avahi-daemon.service \
  && systemctl set-default graphical.target
 
@@ -81,7 +87,7 @@ RUN firewall-offline-cmd --add-service=http --add-service=https --add-service=md
     done
 
 # ---------------------------------------------------------------------------
-# 6) Updates: täglich im Hintergrund laden, aktiv nach dem nächsten Neustart
+# 6) Updates: täglich im Hintergrund laden; nachts um 4:30 neu starten, wenn eins bereitliegt
 # ---------------------------------------------------------------------------
 RUN sed -i 's/^#\?AutomaticUpdatePolicy=.*/AutomaticUpdatePolicy=stage/' /etc/rpm-ostreed.conf \
  && (grep -q '^AutomaticUpdatePolicy=stage' /etc/rpm-ostreed.conf || printf '[Daemon]\nAutomaticUpdatePolicy=stage\n' >> /etc/rpm-ostreed.conf) \

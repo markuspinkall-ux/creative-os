@@ -1,0 +1,13 @@
+#!/bin/sh
+# Startet den Server nachts neu, wenn ein Update geladen ist und auf den Neustart wartet
+# (abschaltbar im Server Center › System › Updates).
+einstellung=/var/lib/gibeon-server/einstellungen.json
+if [ -f "$einstellung" ] && python3 -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get("auto_neustart", True) is False else 1)' "$einstellung"; then
+    exit 0
+fi
+if rpm-ostree status --json | python3 -c 'import json,sys; sys.exit(0 if any(d.get("staged") for d in json.load(sys.stdin).get("deployments", [])) else 1)'; then
+    echo "Update liegt bereit – Neustart für das Update."
+    systemctl reboot
+else
+    echo "Kein Update wartet auf einen Neustart."
+fi

@@ -5,7 +5,7 @@ import re
 import threading
 import time
 
-from .util import AUFTRAEGE, SHARE, Fehler, lese_json, run
+from .util import AUFTRAEGE, SHARE, STATE, Fehler, lese_json, run, schreibe_json
 
 REGISTRY = os.environ.get("GIBEON_REGISTRY", "ghcr.io/markuspinkall-ux/gibeon-server")
 KANAELE = {"test": "testing", "stabil": "stable"}
@@ -168,6 +168,8 @@ def update_stand():
         "version": gebootet.get("version", ""),
         "zusatzpakete": gebootet.get("requested-packages", []),
         "neustart_noetig": bool(vorgemerkt),
+        "auto_neustart": einstellungen()["auto_neustart"],
+        "standby_aus": standby_aus(),
         "laufend": [j for j in AUFTRAEGE.laufende() if j["titel"].startswith(("Update", "Kanal"))],
     }
 
@@ -199,6 +201,27 @@ def kanal_wechseln(kanal):
     def fertig(log):
         log(f"\nKanal „{'Testkanal' if kanal == 'test' else 'Stabil'}“ geladen. Aktiv nach dem Neustart.\n")
     return AUFTRAEGE.starte("Kanal wechseln", [["rpm-ostree", "rebase", ziel], fertig], paket=True)
+
+
+EINSTELLUNGEN = os.path.join(STATE, "einstellungen.json")
+
+
+def einstellungen():
+    werte = {"auto_neustart": True}
+    werte.update(lese_json(EINSTELLUNGEN, {}))
+    return werte
+
+
+def setze_auto_neustart(an):
+    werte = einstellungen()
+    werte["auto_neustart"] = bool(an)
+    schreibe_json(EINSTELLUNGEN, werte, 0o644)
+
+
+def standby_aus():
+    """Server laufen durch: ist der Standby wirklich gesperrt?"""
+    _, out = run(["systemctl", "is-enabled", "suspend.target"], timeout=10)
+    return out.strip() == "masked"
 
 
 def neuerungen():

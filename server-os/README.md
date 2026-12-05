@@ -7,6 +7,12 @@ Mac mini (2014), die im Heimnetz Webseiten, Skripte und Datenbanken bereitstelle
   (cage + Firefox im Kiosk-Modus). Im Heimnetz ist es unter `http://gibeon-server.local:8770` erreichbar.
 - **Schreibgeschützt** wie Gibeon OS: Updates kommen als Ganzes, ein missglücktes Update
   lässt sich im Bootmenü auf den vorherigen Stand zurückdrehen.
+- **Läuft durch:** Bereitschaft und Ruhezustand sind gesperrt (Targets maskiert, logind und
+  `sleep.conf` abgeschaltet), Standby-Taste und Untätigkeit werden ignoriert.
+- **Updates automatisch:** `rpm-ostreed-automatic` lädt täglich im Hintergrund; liegt ein Update
+  bereit, startet `gibeon-update-neustart.timer` den Server um 4:30 Uhr neu (im Server Center
+  abschaltbar). Von Hand: System › Updates. `bootc-fetch-apply-updates` ist maskiert, damit nichts
+  ungefragt neu startet.
 - **Erweiterungen** aus dem Shop (PHP, Node.js, Go, Rust, Java, PostgreSQL, Valkey, Composer)
   legt `rpm-ostree install --apply-live` dazu – sofort nutzbar und bei Updates dabei.
 

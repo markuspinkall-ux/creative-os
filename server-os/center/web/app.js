@@ -799,6 +799,9 @@ async function systemAnsicht(el, nr) {
         <div class="felder"><div><span>Installiert</span><span>${esc(g.version || g.system)}</span></div><div><span>Kanal</span><span>${u.kanal === "test" ? "Testkanal" : "Stabil"}</span></div>
           <div><span>Zusätzlich installiert</span><span class="mono">${esc((u.zusatzpakete || []).join(", ") || "–")}</span></div></div>
         <div class="reihe"><button data-a="pruefen">Nach Updates suchen</button><button class="haupt" data-a="installieren">Update installieren</button></div>
+        <div class="zeile"><div class="mitte"><span>Nachts automatisch neu starten</span>
+          <span class="leise klein">Updates werden täglich im Hintergrund geladen. Liegt eins bereit, startet der Server um 4:30 Uhr kurz neu.</span></div>
+          <button class="schalter" aria-label="Nachts automatisch neu starten" aria-pressed="${u.auto_neustart}" data-a="autoneustart"></button></div>
         <div class="feld"><span class="leise klein">Neuerungen ansehen · ${esc(letzte.titel || "")}</span>
           <ul class="neu">${punkte.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
           ${d.neuerungen.length > 1 ? `<button data-a="alleneuerungen" style="align-self:flex-start">Alle Neuerungen</button>` : ""}</div>
@@ -812,6 +815,7 @@ async function systemAnsicht(el, nr) {
           <div><span>Name im Netzwerk</span><span class="mono">${esc(g.hostname)}.local</span></div>
           <div><span>Adresse</span><span class="mono">${g.adressen.map((a) => esc(a.adresse) + " (" + esc(a.geraet) + ")").join("<br>") || "–"}</span></div>
           <div><span>Server Center</span><span class="mono">http://${esc(g.hostname)}.local:8770</span></div>
+          <div><span>Standby</span><span style="color:${u.standby_aus ? "var(--gut)" : "var(--warn)"}">${u.standby_aus ? "Aus – läuft durchgehend" : "Nicht gesperrt"}</span></div>
         </div>
       </section>
       <section class="karte">
@@ -857,6 +861,10 @@ async function systemAnsicht(el, nr) {
         <h3>${esc(n.titel)}</h3><span class="leise klein">${esc(new Date(n.datum).toLocaleDateString("de-DE"))}</span>
         <ul class="neu" style="margin-top:8px">${[...(n.neu || []), ...(n.verbessert || []), ...(n.behoben || [])].map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div>`).join("")}</div>
       <div class="reihe" style="justify-content:flex-end"><button data-a="schliessen">Schließen</button></div>`),
+    autoneustart: async (b) => {
+      const an = b.getAttribute("aria-pressed") !== "true";
+      if (await versuche(() => api("POST", "/api/system/auto-neustart", { an }), an ? "Nächtlicher Neustart für Updates ist an" : "Updates werden erst beim nächsten Neustart aktiv")) b.setAttribute("aria-pressed", an);
+    },
     ssh: async (b) => {
       const an = b.getAttribute("aria-pressed") !== "true";
       if (await versuche(() => api("POST", "/api/system/ssh", { an }), an ? "SSH eingeschaltet" : "SSH ausgeschaltet")) b.setAttribute("aria-pressed", an);

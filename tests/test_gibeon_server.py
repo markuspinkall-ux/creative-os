@@ -169,6 +169,16 @@ class Http(unittest.TestCase):
         self.assertIn(b"Gibeon Server Center", body)
 
 
+class Einstellungen(unittest.TestCase):
+    def test_auto_neustart(self):
+        from gibeon_center import system
+        self.assertTrue(system.einstellungen()["auto_neustart"])
+        system.setze_auto_neustart(False)
+        self.assertFalse(system.einstellungen()["auto_neustart"])
+        system.setze_auto_neustart(True)
+        self.assertTrue(system.einstellungen()["auto_neustart"])
+
+
 class Neuerungen(unittest.TestCase):
     def test_format(self):
         with open(os.path.join(ROOT, "server-os", "center", "neuerungen.json"), encoding="utf-8") as f:
