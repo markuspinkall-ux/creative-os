@@ -25,14 +25,13 @@ RUN dnf install -y --setopt=install_weak_deps=False \
  && dnf clean all
 
 # ---------------------------------------------------------------------------
-# 2) Bildschirm: Kiosk mit cage (Wayland, nur ein Fenster) und cog (schlanker Browser)
+# 2) Bildschirm: Kiosk mit cage (Wayland, nur ein Fenster) und Firefox im Kiosk-Modus
 # ---------------------------------------------------------------------------
-RUN dnf install -y --setopt=install_weak_deps=False cage mesa-dri-drivers mesa-libEGL xkeyboard-config \
+RUN dnf install -y --setopt=install_weak_deps=False cage firefox mesa-dri-drivers mesa-libEGL xkeyboard-config \
  && dnf install -y --setopt=install_weak_deps=False --skip-unavailable rsms-inter-fonts jetbrains-mono-fonts-all \
- && (dnf install -y --setopt=install_weak_deps=False cog \
-     || dnf install -y --setopt=install_weak_deps=False firefox) \
- && (command -v cog >/dev/null && echo "Kiosk: cog" || echo "Kiosk: Firefox (cog fehlt)") \
+        langpacks-de \
  && dnf clean all
+COPY server-os/system/firefox-policies.json /usr/lib64/firefox/distribution/policies.json
 
 # ---------------------------------------------------------------------------
 # 3) Startbildschirm: nur das Gibeon-Logo, keine Textmeldungen
@@ -117,8 +116,7 @@ RUN nr="$(python3 -c 'import json;print(json.load(open("/usr/share/gibeon-center
 # Selbsttest: alle Teile des Server Centers laden, Caddy-Einstellung prüfen
 RUN PYTHONPATH=/usr/lib/gibeon-center python3 -m gibeon_center --selftest \
  && caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
-# Kiosk-Browser: unterstützte Optionen ins Build-Protokoll (cog --help zeigt die Plattformen)
-RUN if command -v cog >/dev/null; then cog --version; cog --help 2>&1 | head -n 60; fi
+RUN firefox --version
 RUN systemd-analyze verify --man=no /usr/lib/systemd/system/gibeon-center.service \
        /usr/lib/systemd/system/gibeon-kiosk.service /usr/lib/systemd/system/gibeon-issue.service 2>&1 || true
 RUN rm -rf /var/log/dnf5.log /run/dnf /var/cache/libdnf5

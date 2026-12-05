@@ -1,6 +1,8 @@
 #!/bin/sh
-# Gibeon OS Server: Server Center im Vollbild (cage = Kiosk-Fensterverwaltung, cog = schlanker Browser).
+# Gibeon OS Server: Server Center im Vollbild
+# (cage = Wayland-Kiosk mit genau einem Fenster, Firefox im Kiosk-Modus ohne Leisten).
 URL="http://127.0.0.1:8770/"
+PROFIL="${HOME:-/var/lib/gibeon-kiosk}/firefox"
 
 # Ohne Bildschirm gibt es nichts anzuzeigen – warten, bis einer angeschlossen ist.
 while ! grep -qs '^connected$' /sys/class/drm/*/status; do
@@ -13,8 +15,6 @@ while [ $i -lt 60 ] && ! curl -fsS -o /dev/null "$URL" 2>/dev/null; do
     i=$((i + 1)); sleep 1
 done
 
-export XCURSOR_SIZE=24
-if command -v cog >/dev/null 2>&1; then
-    exec cage -s -- cog --platform=wl --webprocess-failure=restart "$URL"
-fi
-exec cage -s -- firefox --kiosk --private-window "$URL"
+mkdir -p "$PROFIL"
+export MOZ_ENABLE_WAYLAND=1 XCURSOR_SIZE=24
+exec cage -s -- firefox --kiosk --no-remote --profile "$PROFIL" "$URL"

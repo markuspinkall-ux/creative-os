@@ -4,7 +4,7 @@ Schlankes Server-System auf Basis von Fedora bootc – gedacht für ältere Rech
 Mac mini (2014), die im Heimnetz Webseiten, Skripte und Datenbanken bereitstellen.
 
 - **Kein Desktop.** Am Bildschirm startet nur das **Gibeon Server Center** im Vollbild
-  (cage + cog). Im Heimnetz ist es unter `http://gibeon-server.local:8770` erreichbar.
+  (cage + Firefox im Kiosk-Modus). Im Heimnetz ist es unter `http://gibeon-server.local:8770` erreichbar.
 - **Schreibgeschützt** wie Gibeon OS: Updates kommen als Ganzes, ein missglücktes Update
   lässt sich im Bootmenü auf den vorherigen Stand zurückdrehen.
 - **Erweiterungen** aus dem Shop (PHP, Node.js, Go, Rust, Java, PostgreSQL, Valkey, Composer)
