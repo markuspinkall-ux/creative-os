@@ -57,7 +57,8 @@ SettingsPage {
                         { id: "blau", name: I18n.tr("Blau"), dark: "#8fb3ff", light: "#3d6fe0" },
                         { id: "gruen", name: I18n.tr("Grün"), dark: "#6fdcc0", light: "#1f9e7f" },
                         { id: "orange", name: I18n.tr("Orange"), dark: "#ffb07a", light: "#d9773a" },
-                        { id: "lila", name: I18n.tr("Lila"), dark: "#c3a6ff", light: "#7c4ddb" }
+                        { id: "lila", name: I18n.tr("Lila"), dark: "#c3a6ff", light: "#7c4ddb" },
+                        { id: "grau", name: I18n.tr("Grau"), dark: "#3f4552", light: "#4a5160" }
                     ]
                     delegate: Rectangle {
                         readonly property bool current: look.accent === modelData.id

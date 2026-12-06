@@ -9,7 +9,7 @@ import os
 import sys
 
 DESIGNS = ("graphit", "porzellan", "obsidian")   # Obsidian: Anmeldung dunkel wie Graphit
-ACCENTS = ("blau", "gruen", "orange", "lila")
+ACCENTS = ("blau", "gruen", "orange", "lila", "grau")
 TARGET = "/var/lib/creative-os/login-look.json"
 
 if len(sys.argv) != 3 or sys.argv[1] not in DESIGNS or sys.argv[2] not in ACCENTS:

@@ -910,7 +910,8 @@ class LookModel(QObject):
     # ---- Design (Graphit/Porzellan) und Akzentfarbe ------------------------------
     @Slot(str)
     def setDesign(self, name):
-        self._apply_look(design=name)
+        # Obsidian bringt sein dunkles Grau als Akzent mit (änderbar unter „Akzentfarbe“)
+        self._apply_look(design=name, accent="grau" if name == "obsidian" and self._design != "obsidian" else None)
 
     @Slot(str)
     def setAccent(self, name):

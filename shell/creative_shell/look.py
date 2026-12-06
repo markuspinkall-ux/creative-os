@@ -17,7 +17,8 @@ from pathlib import Path
 
 DESIGNS = ("graphit", "porzellan", "obsidian")
 ACCENTS = {"blau": ("#8fb3ff", "#3d6fe0"), "gruen": ("#6fdcc0", "#1f9e7f"),
-           "orange": ("#ffb07a", "#d9773a"), "lila": ("#c3a6ff", "#7c4ddb")}
+           "orange": ("#ffb07a", "#d9773a"), "lila": ("#c3a6ff", "#7c4ddb"),
+           "grau": ("#3f4552", "#4a5160")}      # dunkles Grau (Standard bei Obsidian), helle Schrift darauf
 
 GRAPHIT = {"ground": "#12151b", "surface": "#1c2029", "side": "#171a22", "raised": "#232836",
            "track": "#3a4252", "line": "#2a303d", "text": "#dce6ff", "muted": "#9aa6c4", "dim": "#6f7a92",
@@ -93,6 +94,9 @@ def palette(base=None):
     pal["accent"] = light_acc if design == "porzellan" else dark_acc
     if accent != "blau":
         pal["accentHover"] = pal["accent"]
+    if accent == "grau":
+        pal["accentText"] = "#eef1f6"       # auf dunklem Grau helle Schrift
+        pal["select"] = "#262b36" if design != "porzellan" else "#dfe3ea"
     if base is None:
         return pal
     out = dict(base)
@@ -194,6 +198,16 @@ def themed(value):
     out = _HEX.sub(lambda m: table.get(m.group(0).lower(), m.group(0)), value)
     if light:
         out = re.sub(r"rgba\(\s*255\s*,\s*255\s*,\s*255\s*,", "rgba(28,36,51,", out)
+    if read()[1] == "grau":
+        # Knöpfe in Akzentfarbe: auf dunklem Grau helle statt dunkle Schrift
+        acc = palette()["accent"].lower()
+
+        def fix(m):
+            block = m.group(0)
+            if re.search(r"background(?:-color)?\s*:\s*" + acc, block, re.I):
+                block = re.sub(r"(?<![-\w])color\s*:\s*#(?:000000|12151b|000205)", "color:#eef1f6", block, flags=re.I)
+            return block
+        out = re.sub(r"\{[^{}]*\}", fix, out)
     return out
 
 

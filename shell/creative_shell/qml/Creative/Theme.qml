@@ -17,7 +17,7 @@ QtObject {
     readonly property bool light: look.design === "porzellan"
     // Obsidian: wie Graphit, aber mit schwarzen Flächen (z. B. für OLED-Bildschirme)
     readonly property bool black: look.design === "obsidian"
-    readonly property string accentName: ["blau", "gruen", "orange", "lila"].indexOf(look.accent) >= 0 ? look.accent : "blau"
+    readonly property string accentName: ["blau", "gruen", "orange", "lila", "grau"].indexOf(look.accent) >= 0 ? look.accent : "blau"
 
     // Flächen
     readonly property color ground: light ? "#e9eef6" : black ? "#000000" : "#12151b"
@@ -46,10 +46,11 @@ QtObject {
         "blau":   { dark: "#8fb3ff", light: "#3d6fe0" },
         "gruen":  { dark: "#6fdcc0", light: "#1f9e7f" },
         "orange": { dark: "#ffb07a", light: "#d9773a" },
-        "lila":   { dark: "#c3a6ff", light: "#7c4ddb" }
+        "lila":   { dark: "#c3a6ff", light: "#7c4ddb" },
+        "grau":   { dark: "#3f4552", light: "#4a5160" }
     })
     readonly property color accent: light ? accents[accentName].light : accents[accentName].dark
-    readonly property color accentText: light ? "#ffffff" : black ? "#000000" : "#12151b"
+    readonly property color accentText: light || accentName === "grau" ? (light ? "#ffffff" : "#eef1f6") : black ? "#000000" : "#12151b"
     readonly property color flame: light ? "#d9773a" : "#ffb07a"
     readonly property color ok: light ? "#1f9e7f" : "#6fdcc0"
 

@@ -14,7 +14,7 @@
       "Schreibtisch: Rechtsklick auf eine Datei oder einen Ordner › „Eigenschaften“ zeigt Art, Ort, Größe (mit genauer Byte-Zahl), bei Ordnern den Inhalt, dazu Erstellt/Geändert/Letzter Zugriff und die Rechte.",
       "Installations-ISO: Im Startmenü des Sticks gibt es jetzt „Install Gibeon OS (English)“ – Installer, Tastatur (UK), Zeitzone und das installierte System sind dann komplett englisch.",
       "Startmenü: neue Gruppen „Kommunikation“ (WhatsApp, Discord, Mail), „Android“ (Android-Apps und alle installierten Android-Apps) und „Support“ (Gibeon-Forum, Fehler melden); der Game Launcher steht jetzt bei „Gamelauncher“. Programme, die nicht von Gibeon OS stammen (z. B. Steam, Epic, Flatpak- und Android-Apps), tragen einen Stern ★.",
-      "Neues Design „Obsidian“: wie Graphit, aber mit schwarzen Flächen – ideal für OLED-Bildschirme. Systemsteuerung › Darstellung › Design. Gilt auch für KDE-Programme, Terminal und GTK-Programme.",
+      "Neues Design „Obsidian“: wie Graphit, aber mit schwarzen Flächen – ideal für OLED-Bildschirme. Mit Obsidian kommt die neue Akzentfarbe „Grau“ (dunkles Grau, auch in den anderen Designs wählbar). Systemsteuerung › Darstellung › Design. Gilt auch für KDE-Programme, Terminal und GTK-Programme.",
       "Neuer bewegter Hintergrund „Welle“: fließende Lichtbänder auf tiefem Blau, funkelnde Lichtpunkte – und klein fliegt die Rakete aus Gibeon OS 1 „Mighty Mercury“ durchs Bild. Systemsteuerung › Darstellung › Hintergrund."
     ],
     "behoben": [
