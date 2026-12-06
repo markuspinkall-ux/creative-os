@@ -1196,6 +1196,8 @@
  "Die ISO konnte nicht erstellt werden – Details im Protokoll.": "The ISO could not be created – details in the log.",
  "Die ISO wurde nicht erzeugt – Details im Protokoll.": "The ISO was not created – details in the log.",
  "Die ISO-Datei konnte nicht gelesen werden.": "The ISO file could not be read.",
+ "Die ISO-Datei ließ sich nicht vollständig lesen – sie ist beschädigt oder liegt auf einem Laufwerk, das gerade nicht erreichbar ist. Bitte neu herunterladen.": "The ISO file couldn't be read completely – it's damaged or on a drive that isn't reachable right now. Please download it again.",
+ "Die ISO-Datei lässt sich nicht lesen. Liegt sie auf einem Netz- oder Cloud-Laufwerk? Bitte erst in den Ordner Downloads kopieren.": "The ISO file can't be read. Is it on a network or cloud drive? Please copy it to the Downloads folder first.",
  "Die ISO-Datei wurde nicht gefunden.": "The ISO file was not found.",
  "Die Installation ist fehlgeschlagen (Code {code}).": "The installation failed (code {code}).",
  "Die Installation wurde abgebrochen.": "The installation was cancelled.",
