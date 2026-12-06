@@ -130,7 +130,7 @@ def music_dir():
         path = Path(os.environ["MUSIK_AUSGABE"])
         path.mkdir(parents=True, exist_ok=True)
         return path
-    base = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.MusicLocation) or str(Path.home() / tr("Musik"))
+    base = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.MusicLocation) or str(Path.home() / "Musik")
     path = Path(base) / tr("KI-Musik")
     path.mkdir(parents=True, exist_ok=True)
     return path
@@ -219,13 +219,13 @@ class Generator(QMainWindow):
         lay = QVBoxLayout(page)
         lay.setContentsMargins(28, 24, 28, 24)
         lay.setSpacing(10)
-        lay.addWidget(QLabel("KI einrichten", objectName="h2"))
+        lay.addWidget(QLabel(tr("KI einrichten"), objectName="h2"))
         text = QLabel(
             tr("Alles läuft auf deinem PC, nichts geht ins Internet. Einmalig werden der Container (≈ 10 GB) und die Modelle geladen. Während der Einrichtung braucht es ≈ 30 GB freien Platz."), objectName="muted")
         text.setWordWrap(True)
         lay.addWidget(text)
         lay.addSpacing(6)
-        lay.addWidget(QLabel("MUSIK – ACE-STEP (APACHE 2.0, ≈ 8 GB)", objectName="section"))
+        lay.addWidget(QLabel(tr("MUSIK – ACE-STEP (APACHE 2.0, ≈ 8 GB)"), objectName="section"))
         m = QLabel(tr("Instrumentale Musik in vielen Stilen – frei nutzbar, auch kommerziell."), objectName="muted")
         m.setWordWrap(True)
         lay.addWidget(m)
@@ -270,7 +270,7 @@ class Generator(QMainWindow):
         self.log.hide()
         lay.addWidget(self.log, 1)
         back = QHBoxLayout()
-        self.to_main = QPushButton("‹  Zum Generator")
+        self.to_main = QPushButton(tr("‹  Zum Generator"))
         self.to_main.clicked.connect(lambda: self.pages.setCurrentIndex(1))
         back.addWidget(self.to_main)
         back.addStretch()
@@ -406,11 +406,11 @@ class Generator(QMainWindow):
         self.pause = QComboBox()
         for key, label, _lo, _hi in km.PAUSES:
             self.pause.addItem(label, key)
-        self.pause.setAccessibleName("Pausen")
+        self.pause.setAccessibleName(tr("Pausen"))
         al.addWidget(self.pause, 1, 1)
         self.with_pauses = QCheckBox(tr("Einzelne Klänge mit Pausen"))
         al.addWidget(self.with_pauses, 2, 0, 1, 2)
-        self.with_bed = QCheckBox("Leiser Klangteppich darunter")
+        self.with_bed = QCheckBox(tr("Leiser Klangteppich darunter"))
         al.addWidget(self.with_bed, 3, 0, 1, 2)
         lay.addWidget(self.atmo_box)
         self.with_pauses.toggled.connect(lambda _v: self.refresh())
@@ -421,10 +421,10 @@ class Generator(QMainWindow):
         self.loop.setChecked(True)
         self.loop.setToolTip(tr("Das Ende geht weich in den Anfang über – die Spur lässt sich endlos wiederholen"))
         lay.addWidget(self.loop)
-        lay.addWidget(QLabel("STARTWERT (OPTIONAL)", objectName="section"))
+        lay.addWidget(QLabel(tr("STARTWERT (OPTIONAL)"), objectName="section"))
         self.seed = QLineEdit()
         self.seed.setPlaceholderText(tr("zufällig – gleiche Zahl ergibt das gleiche Ergebnis"))
-        self.seed.setAccessibleName("Startwert")
+        self.seed.setAccessibleName(tr("Startwert"))
         lay.addWidget(self.seed)
         lay.addStretch()
 
@@ -449,7 +449,7 @@ class Generator(QMainWindow):
         rl.setSpacing(10)
         rl.addWidget(QLabel("ERGEBNISSE", objectName="section"))
         self.results = QListWidget()
-        self.results.setAccessibleName("Ergebnisse")
+        self.results.setAccessibleName(tr("Ergebnisse"))
         self.results.itemDoubleClicked.connect(lambda _i: self.play())
         self.results.currentRowChanged.connect(lambda _r: self.refresh())
         rl.addWidget(self.results, 1)
@@ -792,7 +792,7 @@ def selftest(window):
         km.write_wav(work / f"klang-{i}.wav", np.stack([s, s], 1))
     km.write_wav(work / "teppich-1.wav", np.random.default_rng(0).normal(0, .05, (5 * rate, 2)).astype(np.float32))
     window.work = work
-    window.title = "Vogelgezwitscher im Wald"
+    window.title = tr("Vogelgezwitscher im Wald")
     window.collected = {"event": sorted(work.glob("klang-*.wav")), "bed": [work / "teppich-1.wav"], "musik": []}
     window.plan = {"kind": mv.ATMO, "continuous": False, "pause": "kurz", "total": 60, "loop": True, "seed": 1}
     window.assemble()
@@ -827,7 +827,7 @@ def main():
         window.pages.setCurrentIndex(0 if page == "einrichten" else 1)
         window.set_kind(mv.ATMO if art == "atmo" else mv.MUSIK)
         if art == "atmo":
-            window.prompt.setPlainText("Vogel")
+            window.prompt.setPlainText(tr("Vogel"))
         QTimer.singleShot(600, lambda: (window.grab().save(shot), app.quit()))
         return app.exec()
     window.show()

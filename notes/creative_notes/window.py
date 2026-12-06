@@ -103,9 +103,9 @@ class FindBar(QWidget):
         self.count.setMinimumWidth(110)
 
         self.case = QCheckBox(tr("Groß/klein"))
-        self.word = QCheckBox("Ganzes Wort")
+        self.word = QCheckBox(tr("Ganzes Wort"))
         self.regex = QCheckBox(tr("Regulärer Ausdruck"))
-        self.wrap = QCheckBox("Rundum")
+        self.wrap = QCheckBox(tr("Rundum"))
         self.wrap.setChecked(True)
 
         prev = QPushButton(tr("Zurück"))
@@ -113,7 +113,7 @@ class FindBar(QWidget):
         nxt.setProperty("primary", True)
         mark = QPushButton(tr("Alle in allen Reitern"))
         mark.setToolTip(tr("Zählt die Treffer in allen geöffneten Dateien"))
-        rep = QPushButton("Ersetzen")
+        rep = QPushButton(tr("Ersetzen"))
         rep_all = QPushButton(tr("Alle ersetzen"))
         close = QToolButton()
         close.setIcon(icon("close"))
@@ -274,7 +274,7 @@ class FindBar(QWidget):
             if nxt is None and self.wrap.isChecked():
                 nxt = hits[-1]
         if nxt is None:
-            self.win.flash("Ende erreicht")
+            self.win.flash(tr("Ende erreicht"))
             return
         c = QTextCursor(ed.document())
         c.setPosition(nxt[0])
@@ -459,12 +459,12 @@ class NotesWindow(QMainWindow):
         btn("paste", "paste", tr("Einfügen (Strg+V)"), lambda: self.editor() and self.editor().paste())
         sep()
         btn("find", "search", tr("Suchen (Strg+F)"), lambda: self.findbar.open_bar(False))
-        btn("replace", "replace", "Ersetzen (Strg+H)", lambda: self.findbar.open_bar(True))
+        btn("replace", "replace", tr("Ersetzen (Strg+H)"), lambda: self.findbar.open_bar(True))
         sep()
-        btn("wrap", "wrap", "Automatischer Zeilenumbruch", lambda c: self.set_wrap(c), True)
+        btn("wrap", "wrap", tr("Automatischer Zeilenumbruch"), lambda c: self.set_wrap(c), True)
         btn("ws", "whitespace", tr("Leerzeichen und Tabs anzeigen"), lambda c: self.set_whitespace(c), True)
         sep()
-        btn("zout", "zoom-out", "Verkleinern (Strg+−)", lambda: self.zoom_by(-1))
+        btn("zout", "zoom-out", tr("Verkleinern (Strg+−)"), lambda: self.zoom_by(-1))
         btn("zin", "zoom-in", tr("Vergrößern (Strg++)"), lambda: self.zoom_by(1))
         h.addStretch(1)
         self._tb["wrap"].setChecked(bool(self.cfg["wrap"]))
@@ -502,7 +502,7 @@ class NotesWindow(QMainWindow):
         self._act(m, tr("Alle speichern"), self.save_all, "Ctrl+Shift+S")
         m.addSeparator()
         self._act(m, tr("Im Ordner zeigen"), self.show_in_folder)
-        self._act(m, "Pfad kopieren", self.copy_path)
+        self._act(m, tr("Pfad kopieren"), self.copy_path)
         m.addSeparator()
         self._act(m, tr("Reiter schließen"), lambda: self.close_tab(self.tabs.currentIndex()), "Ctrl+W")
         self._act(m, tr("Alle schließen"), self.close_all, "Ctrl+Shift+W")
@@ -517,19 +517,19 @@ class NotesWindow(QMainWindow):
         self._act(m, tr("Ausschneiden"), lambda: ed() and ed().cut(), QKeySequence.StandardKey.Cut)
         self._act(m, tr("Kopieren"), lambda: ed() and ed().copy(), QKeySequence.StandardKey.Copy)
         self._act(m, tr("Einfügen"), lambda: ed() and ed().paste(), QKeySequence.StandardKey.Paste)
-        self._act(m, "Alles markieren", lambda: ed() and ed().selectAll(), QKeySequence.StandardKey.SelectAll)
+        self._act(m, tr("Alles markieren"), lambda: ed() and ed().selectAll(), QKeySequence.StandardKey.SelectAll)
         m.addSeparator()
-        lines = m.addMenu("Zeilen")
+        lines = m.addMenu(tr("Zeilen"))
         self._act(lines, tr("Zeile duplizieren\tStrg+D"), lambda: ed() and ed().duplicate_line())
         self._act(lines, tr("Zeile löschen\tStrg+L"), lambda: ed() and ed().delete_line())
-        self._act(lines, "Nach oben verschieben\tStrg+Umschalt+↑", lambda: ed() and ed().move_lines(-1))
-        self._act(lines, "Nach unten verschieben\tStrg+Umschalt+↓", lambda: ed() and ed().move_lines(1))
+        self._act(lines, tr("Nach oben verschieben\tStrg+Umschalt+↑"), lambda: ed() and ed().move_lines(-1))
+        self._act(lines, tr("Nach unten verschieben\tStrg+Umschalt+↓"), lambda: ed() and ed().move_lines(1))
         lines.addSeparator()
         self._act(lines, tr("Sortieren (A → Z)"), lambda: self._lines(lambda t: "\n".join(sorted(t.split("\n"), key=str.casefold))))
         self._act(lines, tr("Sortieren (Z → A)"), lambda: self._lines(lambda t: "\n".join(sorted(t.split("\n"), key=str.casefold, reverse=True))))
-        self._act(lines, "Doppelte Zeilen entfernen", lambda: self._lines(lambda t: "\n".join(dict.fromkeys(t.split("\n")))))
-        self._act(lines, "Leere Zeilen entfernen", lambda: self._lines(lambda t: "\n".join(l for l in t.split("\n") if l.strip())))
-        self._act(lines, "Leerzeichen am Zeilenende entfernen", lambda: self._lines(lambda t: "\n".join(l.rstrip() for l in t.split("\n"))))
+        self._act(lines, tr("Doppelte Zeilen entfernen"), lambda: self._lines(lambda t: "\n".join(dict.fromkeys(t.split("\n")))))
+        self._act(lines, tr("Leere Zeilen entfernen"), lambda: self._lines(lambda t: "\n".join(l for l in t.split("\n") if l.strip())))
+        self._act(lines, tr("Leerzeichen am Zeilenende entfernen"), lambda: self._lines(lambda t: "\n".join(l.rstrip() for l in t.split("\n"))))
         case = m.addMenu(tr("Groß-/Kleinschreibung"))
         self._act(case, "GROSSBUCHSTABEN", lambda: ed() and ed().transform_selection(str.upper), "Ctrl+Shift+U")
         self._act(case, "kleinbuchstaben", lambda: ed() and ed().transform_selection(str.lower), "Ctrl+U")
@@ -546,25 +546,25 @@ class NotesWindow(QMainWindow):
         m = mb.addMenu(tr("&Suchen"))
         self._act(m, tr("Suchen …"), lambda: self.findbar.open_bar(False), "Ctrl+F")
         self._act(m, tr("Ersetzen …"), lambda: self.findbar.open_bar(True), "Ctrl+H")
-        self._act(m, "Weitersuchen", lambda: self._find_step(True), "F3")
+        self._act(m, tr("Weitersuchen"), lambda: self._find_step(True), "F3")
         self._act(m, tr("Rückwärts suchen"), lambda: self._find_step(False), "Shift+F3")
         m.addSeparator()
         self._act(m, tr("Gehe zu Zeile …"), self.goto_line, "Ctrl+G")
-        self._act(m, "Passende Klammer", self.goto_bracket, "Ctrl+B")
+        self._act(m, tr("Passende Klammer"), self.goto_bracket, "Ctrl+B")
 
         m = mb.addMenu(tr("&Ansicht"))
-        self.a_wrap = self._act(m, "Automatischer Zeilenumbruch", self.set_wrap, "Alt+Z", checkable=True, checked=bool(self.cfg["wrap"]))
+        self.a_wrap = self._act(m, tr("Automatischer Zeilenumbruch"), self.set_wrap, "Alt+Z", checkable=True, checked=bool(self.cfg["wrap"]))
         self.a_ws = self._act(m, tr("Leerzeichen und Tabs anzeigen"), self.set_whitespace, checkable=True, checked=bool(self.cfg["whitespace"]))
         m.addSeparator()
         self._act(m, tr("Vergrößern"), lambda: self.zoom_by(1))
-        self._act(m, "Verkleinern", lambda: self.zoom_by(-1))
+        self._act(m, tr("Verkleinern"), lambda: self.zoom_by(-1))
         self._act(m, tr("Normale Größe"), lambda: self.zoom_by(None))
         m.addSeparator()
-        self._act(m, "Vollbild", lambda: self.showNormal() if self.isFullScreen() else self.showFullScreen(), "F11")
+        self._act(m, tr("Vollbild"), lambda: self.showNormal() if self.isFullScreen() else self.showFullScreen(), "F11")
         self._act(m, tr("Nächster Reiter"), lambda: self._cycle(1), tr("Ctrl+Tab"))
-        self._act(m, "Vorheriger Reiter", lambda: self._cycle(-1), tr("Ctrl+Shift+Tab"))
+        self._act(m, tr("Vorheriger Reiter"), lambda: self._cycle(-1), tr("Ctrl+Shift+Tab"))
 
-        m = mb.addMenu("&Kodierung")
+        m = mb.addMenu(tr("&Kodierung"))
         self.enc_group = QActionGroup(self)
         self.enc_actions = {}
         for key, label, *_ in fileio.ENCODINGS:
@@ -595,7 +595,7 @@ class NotesWindow(QMainWindow):
             a.setChecked(n == self.cfg["tabWidth"])
             self.tw_group.addAction(a)
 
-        m = mb.addMenu("S&prache")
+        m = mb.addMenu(tr("S&prache"))
         self.lang_group = QActionGroup(self)
         self.lang_actions = {}
         for key in sorted(lexer.LANGUAGES, key=lambda k: (k != "text", lexer.LANGUAGES[k]["name"].casefold())):
@@ -806,7 +806,7 @@ class NotesWindow(QMainWindow):
         text = d.editor.toPlainText()
         if fileio.unencodable(text, d.encoding):
             r = QMessageBox.question(
-                self, "Zeichen gehen verloren",
+                self, tr("Zeichen gehen verloren"),
                 f"Einige Zeichen passen nicht in {fileio.ENC[d.encoding][0]}.\nStattdessen als UTF-8 speichern?",
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No | QMessageBox.StandardButton.Cancel)
             if r == QMessageBox.StandardButton.Cancel:
@@ -1031,7 +1031,7 @@ class NotesWindow(QMainWindow):
             a.setEnabled(False)
         else:
             self.recent_menu.addSeparator()
-            a = self.recent_menu.addAction("Liste leeren")
+            a = self.recent_menu.addAction(tr("Liste leeren"))
             a.triggered.connect(lambda: (self.cfg.update(recent=[]), self._save_cfg()))
 
     # ---- Datei von außen geändert ------------------------------------------------------------------------
@@ -1241,7 +1241,7 @@ class NotesWindow(QMainWindow):
         if d and d.path:
             from PySide6.QtGui import QGuiApplication
             QGuiApplication.clipboard().setText(d.path)
-            self.flash("Pfad kopiert")
+            self.flash(tr("Pfad kopiert"))
 
     def _cycle(self, step):
         n = self.tabs.count()
@@ -1258,7 +1258,7 @@ class NotesWindow(QMainWindow):
                                     (tr("Ausschneiden"), ed.cut, has), (tr("Kopieren"), ed.copy, has), (tr("Einfügen"), ed.paste, ed.canPaste()),
                                     (tr("Löschen"), lambda: ed.textCursor().removeSelectedText(), has),
                                     (None, None, None),
-                                    ("Alles markieren", ed.selectAll, True),
+                                    (tr("Alles markieren"), ed.selectAll, True),
                                     (tr("Kommentar an/aus"), ed.toggle_comment, lexer.COMMENT_PREFIX.get(ed.lang) is not None or ed.lang in lexer.BLOCK_COMMENT),
                                     ("GROSS", lambda: ed.transform_selection(str.upper), has),
                                     ("klein", lambda: ed.transform_selection(str.lower), has)):
@@ -1270,7 +1270,7 @@ class NotesWindow(QMainWindow):
             a.triggered.connect(lambda *_, s=slot: s())
         if has:
             m.addSeparator()
-            a = m.addAction("Im Internet suchen")
+            a = m.addAction(tr("Im Internet suchen"))
             sel = ed.textCursor().selectedText()[:200]
             a.triggered.connect(lambda: subprocess.Popen(["xdg-open", "https://search.brave.com/search?q=" + __import__("urllib.parse").parse.quote(sel)],
                                                          start_new_session=True))
@@ -1289,7 +1289,7 @@ class NotesWindow(QMainWindow):
         a = m.addAction(tr("Im Ordner zeigen"))
         a.setEnabled(bool(d.path))
         a.triggered.connect(lambda: (self.tabs.setCurrentIndex(i), self.show_in_folder()))
-        a = m.addAction("Pfad kopieren")
+        a = m.addAction(tr("Pfad kopieren"))
         a.setEnabled(bool(d.path))
         a.triggered.connect(lambda: (self.tabs.setCurrentIndex(i), self.copy_path()))
         m.addSeparator()

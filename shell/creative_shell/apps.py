@@ -200,7 +200,7 @@ def parse_desktop_file(path, desktop_id, langs):
     try_exec = s.get("TryExec")
     if try_exec and shutil.which(try_exec) is None and not os.path.exists(try_exec):
         return None
-    name = _localized(s, tr("Name"), langs)
+    name = _localized(s, "Name", langs)
     if not name or not s.get("Exec"):
         return None
     entry = AppEntry(

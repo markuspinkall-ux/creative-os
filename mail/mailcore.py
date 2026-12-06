@@ -176,8 +176,8 @@ ROLE_NAMES = {
     "SPAM": ["spam", "junk", "spamverdacht", "junk-e-mail", "junk e-mail", "inbox.spam", tr("unerwünscht")],
     "ARCHIVE": ["archiv", "archive", "inbox.archive", "inbox.archiv"],
 }
-SYSTEM = [("INBOX", tr("Posteingang")), ("STARRED", "Markiert"), ("SENT", tr("Gesendet")), ("DRAFT", tr("Entwürfe")),
-          ("ARCHIVE", "Archiv"), ("ALL", tr("Alle E-Mails")), ("SPAM", "Spam"), ("TRASH", tr("Papierkorb"))]
+SYSTEM = [("INBOX", tr("Posteingang")), ("STARRED", tr("Markiert")), ("SENT", tr("Gesendet")), ("DRAFT", tr("Entwürfe")),
+          ("ARCHIVE", tr("Archiv")), ("ALL", tr("Alle E-Mails")), ("SPAM", "Spam"), ("TRASH", tr("Papierkorb"))]
 
 
 def folder_roles(entries):
@@ -285,7 +285,7 @@ def summary_row(folder, uid, flags, when, header_bytes, snippet="", role=""):
     flags = {f.lower() for f in flags}
     return {
         "id": make_id(folder, uid), "threadId": "",
-        "from": header_text(correspondent), "subject": header_text(head.get("Subject", "")) or "(Ohne Betreff)",
+        "from": header_text(correspondent), "subject": header_text(head.get("Subject", "")) or tr("(Ohne Betreff)"),
         "snippet": snippet, "date": when, "unread": "\\seen" not in flags,
         "starred": "\\flagged" in flags, "important": False,
         "labels": (["STARRED"] if "\\flagged" in flags else []) + ([] if "\\seen" in flags else ["UNREAD"]),
@@ -507,7 +507,7 @@ class MailAccount:
             if "STARRED" in remove:
                 conn.uid("STORE", uid, "-FLAGS.SILENT", "(\\Flagged)")
             if "INBOX" in remove:  # Archivieren
-                target = self.roles.get("ARCHIVE") or self.roles.get("ALL") or self._ensure_folder("Archiv")
+                target = self.roles.get("ARCHIVE") or self.roles.get("ALL") or self._ensure_folder(tr("Archiv"))
                 self._move(conn, uid, target)
             return message_id
 
@@ -620,7 +620,7 @@ def parse_message(raw):
         if cid and part.get_content_maintype() == "image" and disposition != "attachment":
             inline[cid] = (part.get_content_type(), payload)
         elif filename or disposition == "attachment":
-            attachments.append({"name": filename or "Anhang", "type": part.get_content_type(),
+            attachments.append({"name": filename or tr("Anhang"), "type": part.get_content_type(),
                                 "size": len(payload), "data": payload})
 
     def content(part):
@@ -632,7 +632,7 @@ def parse_message(raw):
             return (part.get_payload(decode=True) or b"").decode("utf-8", "replace")
 
     return {
-        "subject": str(mail["Subject"] or "") or "(Ohne Betreff)",
+        "subject": str(mail["Subject"] or "") or tr("(Ohne Betreff)"),
         "from": str(mail["From"] or ""), "to": str(mail["To"] or ""), "cc": str(mail["Cc"] or ""),
         "reply_to": str(mail["Reply-To"] or ""), "date": str(mail["Date"] or ""),
         "message_id": str(mail["Message-ID"] or ""), "references": str(mail["References"] or ""),

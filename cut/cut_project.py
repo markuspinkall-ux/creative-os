@@ -10,6 +10,11 @@ Export in zwei Stufen:
      Titelspur einblenden, Musik dazumischen. Ohne Übergänge, Titel und
      Musik werden die Clips nur verlustfrei aneinandergehängt.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import math
@@ -20,13 +25,13 @@ from pathlib import Path
 # ---- Effekt-Kataloge (Schlüssel → Anzeigename) ---------------------------------------
 
 LOOKS = {
-    "": "Ohne",
-    "kino": "Kino",
-    "warm": "Warm",
-    "kalt": "Kalt",
-    "leuchtend": "Leuchtend",
+    "": tr("Ohne"),
+    "kino": tr("Kino"),
+    "warm": tr("Warm"),
+    "kalt": tr("Kalt"),
+    "leuchtend": tr("Leuchtend"),
     "vintage": "Vintage",
-    "sw": "Schwarzweiß",
+    "sw": tr("Schwarzweiß"),
     "noir": "Noir",
 }
 LOOK_FILTERS = {
@@ -39,21 +44,21 @@ LOOK_FILTERS = {
     "noir": "hue=s=0,eq=contrast=1.35:brightness=-0.04,vignette=PI/4",
 }
 TRANSITIONS = {
-    "": "Harter Schnitt",
-    "fade": "Überblenden",
-    "fadeblack": "Schwarzblende",
-    "wipeleft": "Wischen",
-    "slideleft": "Schieben",
-    "circleopen": "Kreis",
-    "smoothleft": "Gleiten",
+    "": tr("Harter Schnitt"),
+    "fade": tr("Überblenden"),
+    "fadeblack": tr("Schwarzblende"),
+    "wipeleft": tr("Wischen"),
+    "slideleft": tr("Schieben"),
+    "circleopen": tr("Kreis"),
+    "smoothleft": tr("Gleiten"),
 }
-KENBURNS = {"": "Aus", "in": "Langsam heranzoomen", "out": "Langsam wegzoomen"}
+KENBURNS = {"": tr("Aus"), "in": tr("Langsam heranzoomen"), "out": tr("Langsam wegzoomen")}
 SPEEDS = [25, 50, 75, 100, 150, 200, 400]          # Prozent
 TITLE_STYLES = {
-    "mitte": "Groß in der Mitte",
-    "bauchbinde": "Bauchbinde",
-    "kino": "Kino unten",
-    "oben": "Oben links",
+    "mitte": tr("Groß in der Mitte"),
+    "bauchbinde": tr("Bauchbinde"),
+    "kino": tr("Kino unten"),
+    "oben": tr("Oben links"),
 }
 ZOOM = 0.15                                      # Ken Burns: 15 % Zoom über die Cliplänge
 TITLE_FADE = 0.4                                  # s Ein-/Ausblenden der Titel
@@ -153,7 +158,7 @@ def layout(clips):
 def probe(path):
     file = Path(path).resolve(strict=True)
     if not file.is_file():
-        raise ValueError(f"Keine reguläre Datei: {file}")
+        raise ValueError(tr("Keine reguläre Datei: {file}", file=file))
     result = subprocess.run(
         ["ffprobe", "-v", "error", "-protocol_whitelist", "file,pipe", "-show_streams",
          "-show_format", "-of", "json", str(file)],
@@ -165,22 +170,22 @@ def probe(path):
                 for s in streams)
     audio = any(s.get("codec_type") == "audio" for s in streams)
     if not video and not audio:
-        raise ValueError(f"Weder Bild noch Ton: {file.name}")
+        raise ValueError(tr("Weder Bild noch Ton: {name}", name=file.name))
     duration = float(data.get("format", {}).get("duration", 0))
     if not math.isfinite(duration) or duration < 0.05:
-        raise ValueError(f"Ungültige Dauer: {file.name}")
+        raise ValueError(tr("Ungültige Dauer: {name}", name=file.name))
     return Media(str(file), round(duration * 1000), audio, video)
 
 
 def _int(value, low, high, name):
     if type(value) is not int or not low <= value <= high:
-        raise ValueError(f"Ungültiger Wert für {name}.")
+        raise ValueError(tr("Ungültiger Wert für {name}.", name=name))
     return value
 
 
 def _text(value, limit=160):
     if not isinstance(value, str) or len(value) > limit or any(c in value for c in "\x00\r\n"):
-        raise ValueError("Ungültiger Text im Projekt.")
+        raise ValueError(tr("Ungültiger Text im Projekt."))
     return value
 
 
@@ -188,13 +193,13 @@ def read_project(path):
     """→ (media, clips, titles, music). Liest Version 1 und 2."""
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     if not isinstance(data, dict) or data.get("version") not in (1, 2):
-        raise ValueError("Unbekanntes Cut-Projektformat.")
+        raise ValueError(tr("Unbekanntes Cut-Projektformat."))
     media = {}
     for item in data["media"]:
         if (not isinstance(item["path"], str) or not Path(item["path"]).is_absolute()
                 or type(item["duration"]) is not int or item["duration"] < 50
                 or type(item["audio"]) is not bool or type(item.get("video", True)) is not bool):
-            raise ValueError("Ungültige Mediendaten im Projekt.")
+            raise ValueError(tr("Ungültige Mediendaten im Projekt."))
         source = Media(item["path"], item["duration"], item["audio"], item.get("video", True))
         media[source.path] = source
     clips = []
@@ -203,44 +208,44 @@ def read_project(path):
         start, end = item["start"], item["end"]
         if (any(type(v) is not int for v in (start, end))
                 or not 0 <= start < end <= source.duration or end - start < 50 or not source.video):
-            raise ValueError("Ungültiger Clip in der Timeline.")
+            raise ValueError(tr("Ungültiger Clip in der Timeline."))
         fx = dict(
-            volume=_int(item.get("volume", 100), 0, 100, "Lautstärke"),
+            volume=_int(item.get("volume", 100), 0, 100, tr("Lautstärke")),
             title=_text(item.get("title", "")),
-            fade_in=_int(item.get("fade_in", 0), 0, end - start, "Einblenden"),
-            fade_out=_int(item.get("fade_out", 0), 0, end - start, "Ausblenden"),
-            brightness=_int(item.get("brightness", 0), -100, 100, "Helligkeit"),
-            contrast=_int(item.get("contrast", 100), 50, 150, "Kontrast"),
-            saturation=_int(item.get("saturation", 100), 0, 200, "Sättigung"),
-            speed=_int(item.get("speed", 100), 25, 400, "Tempo"),
-            transition_ms=_int(item.get("transition_ms", 1000), 100, 5000, "Übergangsdauer"),
+            fade_in=_int(item.get("fade_in", 0), 0, end - start, tr("Einblenden")),
+            fade_out=_int(item.get("fade_out", 0), 0, end - start, tr("Ausblenden")),
+            brightness=_int(item.get("brightness", 0), -100, 100, tr("Helligkeit")),
+            contrast=_int(item.get("contrast", 100), 50, 150, tr("Kontrast")),
+            saturation=_int(item.get("saturation", 100), 0, 200, tr("Sättigung")),
+            speed=_int(item.get("speed", 100), 25, 400, tr("Tempo")),
+            transition_ms=_int(item.get("transition_ms", 1000), 100, 5000, tr("Übergangsdauer")),
         )
-        look, kb, tr = item.get("look", ""), item.get("kenburns", ""), item.get("transition", "")
+        look, kb, trans = item.get("look", ""), item.get("kenburns", ""), item.get("transition", "")
         reverse = item.get("reverse", False)
-        if look not in LOOKS or kb not in KENBURNS or tr not in TRANSITIONS or type(reverse) is not bool:
-            raise ValueError("Unbekannter Effekt im Projekt.")
-        clip = Clip(source, start, end, look=look, kenburns=kb, transition=tr, reverse=reverse, **fx)
+        if look not in LOOKS or kb not in KENBURNS or trans not in TRANSITIONS or type(reverse) is not bool:
+            raise ValueError(tr("Unbekannter Effekt im Projekt."))
+        clip = Clip(source, start, end, look=look, kenburns=kb, transition=trans, reverse=reverse, **fx)
         if clip.fade_in + clip.fade_out > clip.length:
-            raise ValueError("Ungültige Clip-Effekte im Projekt.")
+            raise ValueError(tr("Ungültige Clip-Effekte im Projekt."))
         clips.append(clip)
     titles = []
     for item in data.get("titles", []):
         style = item.get("style", "mitte")
         if style not in TITLE_STYLES:
-            raise ValueError("Unbekannter Titelstil im Projekt.")
-        titles.append(Title(_text(item["text"]), _int(item["at"], 0, 10 ** 8, "Titelposition"),
-                            _int(item.get("duration", 3000), 300, 600000, "Titeldauer"), style))
+            raise ValueError(tr("Unbekannter Titelstil im Projekt."))
+        titles.append(Title(_text(item["text"]), _int(item["at"], 0, 10 ** 8, tr("Titelposition")),
+                            _int(item.get("duration", 3000), 300, 600000, tr("Titeldauer")), style))
     music = []
     for item in data.get("music", []):
         source = media[item["path"]]
         if not source.audio:
-            raise ValueError("Musik ohne Tonspur im Projekt.")
-        start = _int(item.get("start", 0), 0, source.duration - 50, "Musikstart")
-        end = _int(item.get("end", source.duration), start + 50, source.duration, "Musikende")
-        music.append(Music(source, _int(item.get("at", 0), 0, 10 ** 8, "Musikposition"), start, end,
-                           _int(item.get("volume", 80), 0, 100, "Musiklautstärke"),
-                           _int(item.get("fade_in", 1000), 0, end - start, "Musik einblenden"),
-                           _int(item.get("fade_out", 2000), 0, end - start, "Musik ausblenden")))
+            raise ValueError(tr("Musik ohne Tonspur im Projekt."))
+        start = _int(item.get("start", 0), 0, source.duration - 50, tr("Musikstart"))
+        end = _int(item.get("end", source.duration), start + 50, source.duration, tr("Musikende"))
+        music.append(Music(source, _int(item.get("at", 0), 0, 10 ** 8, tr("Musikposition")), start, end,
+                           _int(item.get("volume", 80), 0, 100, tr("Musiklautstärke")),
+                           _int(item.get("fade_in", 1000), 0, end - start, tr("Musik einblenden")),
+                           _int(item.get("fade_out", 2000), 0, end - start, tr("Musik ausblenden"))))
     return list(media.values()), clips, titles, music
 
 

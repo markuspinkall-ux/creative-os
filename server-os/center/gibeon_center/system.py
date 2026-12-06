@@ -78,8 +78,8 @@ def auslastung():
             "platz_gesamt": platz_ges, "platz_belegt": platz_ges - platz_frei, "laufzeit": laufzeit}
 
 
-DIENSTE = [("caddy", "Webserver"), ("mariadb", tr("Datenbank")), ("php-fpm", "PHP"), ("postgresql", tr("Datenbank")),
-           ("valkey", "Zwischenspeicher"), ("sshd", "Fernzugang"), ("firewalld", "Firewall")]
+DIENSTE = [("caddy", tr("Webserver")), ("mariadb", tr("Datenbank")), ("php-fpm", "PHP"), ("postgresql", tr("Datenbank")),
+           ("valkey", tr("Zwischenspeicher")), ("sshd", tr("Fernzugang")), ("firewalld", "Firewall")]
 
 
 def dienste():
@@ -195,7 +195,7 @@ def update_pruefen():
 def update_installieren():
     def fertig(log):
         log("\nUpdate geladen. Es wird beim nächsten Neustart aktiv.\n")
-    return AUFTRAEGE.starte("Update installieren", [["rpm-ostree", "upgrade"], fertig], paket=True)
+    return AUFTRAEGE.starte(tr("Update installieren"), [["rpm-ostree", "upgrade"], fertig], paket=True)
 
 
 def kanal_wechseln(kanal):
@@ -278,7 +278,7 @@ def befehl(text):
 
 def energie(aktion):
     if aktion not in ("reboot", "poweroff"):
-        raise Fehler("Unbekannte Aktion.")
+        raise Fehler(tr("Unbekannte Aktion."))
 
     def spaeter():
         time.sleep(2)

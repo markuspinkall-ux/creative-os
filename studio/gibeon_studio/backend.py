@@ -93,7 +93,7 @@ SOURCE_KEYS = ("canvas", "audio", "rec_inhalt")
 INGEST = {"twitch": "rtmp://ingest.global-contribute.live-video.net/app",
           "youtube": "rtmp://a.rtmp.youtube.com/live2"}
 KINDS = {"screen": tr("Bildschirm"), "camera": tr("Kamera"), "capture": "Capture-Karte", "image": tr("Bild"),
-         "browser": "Browserquelle", "umfrage": "Umfrage", "test": "Test"}
+         "browser": tr("Browserquelle"), "umfrage": tr("Umfrage"), "test": "Test"}
 
 
 def user_dir(kind, fallback):
@@ -786,14 +786,14 @@ class Studio(QObject):
             data, fds = b"", []
         self._portal_note.setEnabled(False)
         try:
-            info = json.loads(data.decode().splitlines()[0]) if data else {"error": "Bildschirmfreigabe beendet"}
+            info = json.loads(data.decode().splitlines()[0]) if data else {"error": tr("Bildschirmfreigabe beendet")}
         except (ValueError, IndexError):
-            info = {"error": "Bildschirmfreigabe: unerwartete Antwort"}
+            info = {"error": tr("Bildschirmfreigabe: unerwartete Antwort")}
         if "error" in info or not fds:
             for fd in fds:
                 os.close(fd)
             if info.get("error") != "abgebrochen":
-                self.toast.emit(info.get("error", "Bildschirmfreigabe fehlgeschlagen"))
+                self.toast.emit(info.get("error", tr("Bildschirmfreigabe fehlgeschlagen")))
             self.cfg["screen_token"] = ""
             self._save()
             self._stop_portal()
@@ -1025,7 +1025,7 @@ class Studio(QObject):
         if not 0 <= index < len(self.cfg["scenes"]):
             return
         sc = copy.deepcopy(self.cfg["scenes"][index])
-        sc["name"] = sc["name"] + " (Kopie)"
+        sc["name"] = sc["name"] + tr(" (Kopie)")
         for it in sc["items"]:
             it["id"] = f"q{self.cfg['next_id']}"
             self.cfg["next_id"] += 1
@@ -1523,7 +1523,7 @@ class Studio(QObject):
         # Einblendung in die aktive Szene, falls sie dort noch fehlt (oben links, frei verschiebbar)
         items = self._scene()["items"]
         if not any(it["kind"] == "umfrage" for it in items):
-            it = new_item(self.cfg, "umfrage", bw=600, bh=440, aspect=600 / 440, w=0.30, name="Umfrage")
+            it = new_item(self.cfg, "umfrage", bw=600, bh=440, aspect=600 / 440, w=0.30, name=tr("Umfrage"))
             it["x"], it["y"] = 0.02, 0.05
             items.append(it)
             self._structure()
@@ -1685,7 +1685,7 @@ class Studio(QObject):
             read()
             job, self.upscale_job = self.upscale_job, None
             if job.get("cancelled"):
-                self.toast.emit("Hochskalieren abgebrochen.")
+                self.toast.emit(tr("Hochskalieren abgebrochen."))
             elif code == 0 and not job["error"]:
                 self.toast.emit(f"In 4K fertig: {job['file']}")
             else:

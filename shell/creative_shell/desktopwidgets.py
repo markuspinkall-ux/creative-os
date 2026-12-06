@@ -64,16 +64,16 @@ def weather(place):
 
     def condition(code):
         if code == 0:
-            return "Sonnig"
+            return tr("Sonnig")
         if code <= 3:
             return tr("Bewölkt")
         if code <= 48:
-            return "Nebel"
+            return tr("Nebel")
         if code in (71, 73, 75, 77, 85, 86):
-            return "Schnee"
+            return tr("Schnee")
         if code >= 95:
-            return "Gewitter"
-        return "Niederschlag"
+            return tr("Gewitter")
+        return tr("Niederschlag")
 
     label = ", ".join(location[key] for key in ("name", "admin1", "country") if location.get(key))
     return [

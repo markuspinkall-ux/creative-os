@@ -4,6 +4,11 @@ Läuft Notes schon, öffnen weitere Aufrufe ihre Dateien als neue
 Reiter im vorhandenen Fenster (wie bei Notepad++).
 """
 
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 import json
 import os
 import signal
@@ -101,9 +106,10 @@ def main():
     app.setStyle("Fusion")
     app.setStyleSheet(stylesheet())
     # Knöpfe in Dialogen auf Deutsch („Speichern“, „Verwerfen“, „Abbrechen“)
-    tr = QTranslator(app)
-    if tr.load(QLocale("de_DE"), "qtbase", "_", QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)):
-        app.installTranslator(tr)
+    translator = QTranslator(app)
+    if tr("Deutsch") == "Deutsch" and translator.load(QLocale("de_DE"), "qtbase", "_",
+                                                      QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)):
+        app.installTranslator(translator)          # Qt-Standardtexte nur in der deutschen Sitzung
 
     if "--new-window" not in sys.argv and _hand_over(files):
         return 0

@@ -34,7 +34,7 @@ STORE = "com.android.vending"
 CONF_DIR = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "gibeon-android"
 APPS_DIR = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "applications"
 DL = re.compile(r"([\d.]+)\s*MB\s*/\s*([\d.]+)\s*MB")
-GOOD_DRIVERS = {"i915": "Intel-Grafik", "xe": "Intel-Grafik", "amdgpu": "AMD-Grafik", "radeon": "AMD-Grafik",
+GOOD_DRIVERS = {"i915": tr("Intel-Grafik"), "xe": tr("Intel-Grafik"), "amdgpu": "AMD-Grafik", "radeon": "AMD-Grafik",
                 "virtio-pci": "VM-Grafik", "virtio_gpu": "VM-Grafik"}
 
 

@@ -19,17 +19,17 @@ MODES = [
 ]
 
 STYLES = [
-    ("auto", "Ohne Vorgabe", ""),
-    ("realistisch", "Realistisch", "photorealistic, realistic materials and textures"),
-    ("spielfigur", "Spielfigur (3D-Render)", "stylized 3D game asset render, clean shapes, PBR materials"),
+    ("auto", tr("Ohne Vorgabe"), ""),
+    ("realistisch", tr("Realistisch"), "photorealistic, realistic materials and textures"),
+    ("spielfigur", tr("Spielfigur (3D-Render)"), "stylized 3D game asset render, clean shapes, PBR materials"),
     ("comic", "Comic", "stylized cartoon illustration, clean outlines, flat colors"),
-    ("figur", "Sammelfigur", "collectible vinyl figure, smooth painted surfaces"),
+    ("figur", tr("Sammelfigur"), "collectible vinyl figure, smooth painted surfaces"),
 ]
 
 SIZES = [
-    ("quadrat", "Quadrat (1024 × 1024)", 1024, 1024),
-    ("quer", "Querformat (1344 × 768)", 1344, 768),
-    ("hoch", "Hochformat (768 × 1344)", 768, 1344),
+    ("quadrat", tr("Quadrat (1024 × 1024)"), 1024, 1024),
+    ("quer", tr("Querformat (1344 × 768)"), 1344, 768),
+    ("hoch", tr("Hochformat (768 × 1344)"), 768, 1344),
 ]
 
 # Vorgaben für 3D (Englisch – FLUX versteht Englisch am besten)

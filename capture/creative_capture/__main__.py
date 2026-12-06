@@ -125,7 +125,7 @@ class Capture(QObject):
         """Pfad für ein Bildschirmfoto (png) oder eine Aufnahme (mp4)."""
         stamp = time.strftime("%Y-%m-%d_%H-%M-%S")
         if kind == "photo":
-            d = user_dir("PICTURES", tr("Bilder")) / "Capture"
+            d = user_dir("PICTURES", "Bilder") / "Capture"
             name = f"Capture_{stamp}.png"
         else:
             d = user_dir("VIDEOS", "Videos") / "Capture"

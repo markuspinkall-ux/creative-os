@@ -22,7 +22,7 @@ from . import podcast_feeds
 
 def episodes_dir():
     base = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.GenericDataLocation))
-    d = base / "Creative OS" / "Creative Podcast" / "episodes"
+    d = base / tr("Creative OS") / tr("Creative Podcast") / "episodes"
     d.mkdir(parents=True, exist_ok=True)
     for partial in d.glob("*.part"):
         partial.unlink(missing_ok=True)

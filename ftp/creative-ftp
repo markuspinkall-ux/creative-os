@@ -63,7 +63,7 @@ class FilePane(QWidget):
         self.layout.addWidget(QLabel(title, objectName="section"))
         header = QHBoxLayout()
         self.path = QLineEdit()
-        self.path.setAccessibleName(title.capitalize() + " – Pfad")
+        self.path.setAccessibleName(title.capitalize() + tr(" – Pfad"))
         header.addWidget(self.path, 1)
         for label, callback in actions:
             button = QPushButton(label)
@@ -186,8 +186,8 @@ class CreativeFTP(QMainWindow):
 
         vertical = QSplitter(Qt.Orientation.Vertical)
         self.log = QPlainTextEdit(readOnly=True)
-        self.log.setAccessibleName("Verbindungsprotokoll")
-        self.log.setPlaceholderText("Verbindungsprotokoll")
+        self.log.setAccessibleName(tr("Verbindungsprotokoll"))
+        self.log.setPlaceholderText(tr("Verbindungsprotokoll"))
         self.log.setMaximumBlockCount(500)
         vertical.addWidget(self.log)
 
@@ -221,18 +221,18 @@ class CreativeFTP(QMainWindow):
         transfer_layout.addWidget(QLabel("TRANSFERWARTESCHLANGE", objectName="section"))
         self.queue = QTreeWidget()
         self.queue.setRootIsDecorated(False)
-        self.queue.setHeaderLabels(["Richtung", "Quelle", "Ziel", tr("Status")])
+        self.queue.setHeaderLabels([tr("Richtung"), tr("Quelle"), tr("Ziel"), tr("Status")])
         self.queue.setColumnWidth(1, 320)
         self.queue.setColumnWidth(2, 320)
         transfer_layout.addWidget(self.queue)
         controls = QHBoxLayout()
-        self.start_button = QPushButton("Warteschlange starten", objectName="primary")
+        self.start_button = QPushButton(tr("Warteschlange starten"), objectName="primary")
         self.start_button.clicked.connect(self.start_queue)
-        self.stop_button = QPushButton("Transfer abbrechen")
+        self.stop_button = QPushButton(tr("Transfer abbrechen"))
         self.stop_button.clicked.connect(self.stop_transfer)
         controls.addWidget(self.start_button)
         controls.addWidget(self.stop_button)
-        for label, callback in (("Fehlgeschlagene erneut versuchen", self.retry), ("Eintrag entfernen", self.remove_job)):
+        for label, callback in ((tr("Fehlgeschlagene erneut versuchen"), self.retry), (tr("Eintrag entfernen"), self.remove_job)):
             button = QPushButton(label)
             button.clicked.connect(callback)
             controls.addWidget(button)
@@ -396,7 +396,7 @@ class CreativeFTP(QMainWindow):
         self.queue.clear()
         self.remote_dir = ""
         self.remote.show_entries("", [])
-        self.log.appendPlainText("Verbindung getrennt.")
+        self.log.appendPlainText(tr("Verbindung getrennt."))
         self.update_controls()
 
     def show_local(self, path):
@@ -459,7 +459,7 @@ class CreativeFTP(QMainWindow):
             self.run(operation, lambda _result, _error: self.refresh_remote())
 
     def new_folder(self):
-        name, ok = QInputDialog.getText(self, "Serverordner erstellen", tr("Name:"))
+        name, ok = QInputDialog.getText(self, tr("Serverordner erstellen"), tr("Name:"))
         if ok and safe_name(name):
             self.remote_action(lambda: self.session.mkdir(posixpath.join(self.remote_dir, name)))
 
@@ -468,7 +468,7 @@ class CreativeFTP(QMainWindow):
         if len(items) != 1:
             return
         old, _dir, _size = items[0].data(0, Qt.ItemDataRole.UserRole)
-        name, ok = QInputDialog.getText(self, "Serverdatei umbenennen", tr("Neuer Name:"), text=old)
+        name, ok = QInputDialog.getText(self, tr("Serverdatei umbenennen"), tr("Neuer Name:"), text=old)
         if not ok or not safe_name(name) or name == old:
             return
 
@@ -528,7 +528,7 @@ class CreativeFTP(QMainWindow):
             def report(done):
                 nonlocal last
                 if self.cancel.is_set():
-                    raise InterruptedError("Transfer abgebrochen.")
+                    raise InterruptedError(tr("Transfer abgebrochen."))
                 now = time.monotonic()
                 if now - last >= 0.15:
                     self.progress.emit(job, done)

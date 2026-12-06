@@ -21,7 +21,7 @@ def _verbindung(db=None):
     try:
         import pymysql
     except ImportError as e:
-        raise Fehler("Die MariaDB-Anbindung (python3-PyMySQL) fehlt.", 500) from e
+        raise Fehler(tr("Die MariaDB-Anbindung (python3-PyMySQL) fehlt."), 500) from e
     try:
         return pymysql.connect(unix_socket=SOCKET, user="root", database=db, charset="utf8mb4",
                                autocommit=True, connect_timeout=5, read_timeout=60)
@@ -122,7 +122,7 @@ def neue_datenbank(name):
 def loesche_datenbank(name):
     pruefe_sql_name(name, tr("Datenbank"))
     if name in SYSTEM_DBS:
-        raise Fehler("Systemdatenbanken bleiben.")
+        raise Fehler(tr("Systemdatenbanken bleiben."))
     _abfrage(f"DROP DATABASE `{name}`")
 
 
@@ -143,7 +143,7 @@ RECHTE = {"alle": "ALL PRIVILEGES", "schreiben": "SELECT, INSERT, UPDATE, DELETE
 
 
 def neuer_benutzer(name, passwort, db, rechte="alle"):
-    pruefe_sql_name(name, "Benutzername")
+    pruefe_sql_name(name, tr("Benutzername"))
     if db:
         pruefe_sql_name(db, tr("Datenbank"))
     if rechte not in RECHTE:
@@ -163,7 +163,7 @@ def neuer_benutzer(name, passwort, db, rechte="alle"):
 
 
 def loesche_benutzer(name, host="localhost"):
-    pruefe_sql_name(name, "Benutzername")
+    pruefe_sql_name(name, tr("Benutzername"))
     _abfrage("DROP USER %s@%s", (name, host))
 
 
@@ -186,7 +186,7 @@ def export(db):
     except FileNotFoundError as e:
         raise Fehler("mariadb-dump fehlt.", 500) from e
     if p.returncode != 0:
-        raise Fehler("Export fehlgeschlagen: " + p.stderr.decode(errors="replace")[-400:], 500)
+        raise Fehler(tr("Export fehlgeschlagen: ") + p.stderr.decode(errors="replace")[-400:], 500)
     return p.stdout
 
 
@@ -199,6 +199,6 @@ def importiere(db, sql_text):
         with open(pfad, "rb") as eingabe:
             p = subprocess.run(["mariadb", db], stdin=eingabe, capture_output=True, timeout=1800)
         if p.returncode != 0:
-            raise Fehler("Import fehlgeschlagen: " + p.stderr.decode(errors="replace")[-400:])
+            raise Fehler(tr("Import fehlgeschlagen: ") + p.stderr.decode(errors="replace")[-400:])
     finally:
         os.unlink(pfad)

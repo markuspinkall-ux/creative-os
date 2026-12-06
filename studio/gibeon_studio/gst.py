@@ -123,7 +123,7 @@ def init():
         ok = _type_after_mini(m) == MSG_EOS
         mini_unref(m)
         if not ok:
-            raise RuntimeError("GStreamer-Aufbau unerwartet (MiniObject)")
+            raise RuntimeError(tr("GStreamer-Aufbau unerwartet (MiniObject)"))
         e = event_new_eos()
         EVENT_EOS = _type_after_mini(e)
         mini_unref(e)

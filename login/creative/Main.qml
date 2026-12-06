@@ -41,6 +41,14 @@ Item {
         xhr.send()
     }
     readonly property string fontFamily: "Arial"
+    // Sprache: Systemsprache (Deutsch, sonst Englisch). Eigenes kleines Wörterbuch, weil
+    // der Anmeldebildschirm (SDDM) ohne das Gibeon-Modul „Creative“ (I18n) läuft.
+    readonly property bool english: {
+        var n = String(Qt.locale().uiLanguages.length ? Qt.locale().uiLanguages[0] : Qt.locale().name).toLowerCase()
+        return n !== "" && n !== "c" && n.indexOf("de") !== 0
+    }
+    readonly property var dict: ({"Bitte dein Passwort eingeben.": "Please enter your password.", "Falsches Passwort. Bitte noch einmal versuchen.": "Wrong password. Please try again.", "SERVER-MODUS  ·  ": "SERVER MODE  ·  ", "ONLINE": "ONLINE", "STÖRUNG": "FAULT", "Als ": "Sign in as ", " anmelden": "", "Anmelden …": "Signing in …", "Anmelden  →": "Sign in  →", "Anmelden": "Sign in", "Passwort": "Password", "Feststelltaste ist aktiv": "Caps Lock is on", "Server läuft": "Server is running", "Server antwortet nicht": "Server is not responding", "Heimnetz": "Home network", "IP-Adresse": "IP address", "Internet": "Internet", "Läuft": "Running", "Zurück zum normalen Modus": "Back to normal mode", "Anmelden beendet den Server-Modus": "Signing in ends server mode", "Neu starten": "Restart", "Ausschalten": "Shut down"})
+    function tt(text) { return english && dict[text] !== undefined ? dict[text] : text }
 
     property int userIndex: Math.max(0, userModel.lastIndex)
     // Konten ohne Passwort (Systemsteuerung › Benutzerkonten) – Liste vom Konto-Helfer
@@ -99,6 +107,8 @@ Item {
         const d = new Date(server.since * 1000)
         const today = new Date()
         const sameDay = d.toDateString() === today.toDateString()
+        if (root.english)
+            return "since " + (sameDay ? "" : Qt.formatDate(d, "d MMM ")) + Qt.formatTime(d, "HH:mm")
         return "seit " + (sameDay ? "" : Qt.formatDate(d, "dd.MM. ")) + Qt.formatTime(d, "HH:mm") + " Uhr"
     }
 
@@ -161,12 +171,12 @@ Item {
             root.busy = false
             if (root.passwordless) {
                 // Konto hat doch ein Passwort bekommen: Feld wieder zeigen
-                root.message = "Bitte dein Passwort eingeben."
+                root.message = root.tt("Bitte dein Passwort eingeben.")
                 root.noPassword = root.noPassword.filter(n => n !== root.userName())
                 password.forceActiveFocus()
                 return
             }
-            root.message = root.triedEmpty ? "Bitte dein Passwort eingeben." : "Falsches Passwort. Bitte noch einmal versuchen."
+            root.message = root.tt(root.triedEmpty ? "Bitte dein Passwort eingeben." : "Falsches Passwort. Bitte noch einmal versuchen.")
             password.text = ""
             password.forceActiveFocus()
             if (!root.triedEmpty) shake.restart()
@@ -218,7 +228,7 @@ Item {
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "SERVER-MODUS  ·  " + (root.serverHealthy ? "ONLINE" : "STÖRUNG")
+                    text: root.tt("SERVER-MODUS  ·  ") + (root.serverHealthy ? "ONLINE" : root.tt("STÖRUNG"))
                     color: root.textColor
                     font.family: root.fontFamily
                     font.pixelSize: 13
@@ -356,7 +366,8 @@ Item {
             const days = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"]
             const months = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August",
                             "September", "Oktober", "November", "Dezember"]
-            date.text = days[now.getDay()] + ", " + now.getDate() + ". " + months[now.getMonth()]
+            date.text = root.english ? Qt.locale("en_GB").toString(now, "dddd, d MMMM")
+                                     : days[now.getDay()] + ", " + now.getDate() + ". " + months[now.getMonth()]
             srvDate.text = date.text
         }
     }
@@ -397,7 +408,7 @@ Item {
                 onClicked: root.login()
             }
             Accessible.role: root.passwordless ? Accessible.Button : Accessible.Graphic
-            Accessible.name: root.passwordless ? "Als " + root.realName() + " anmelden" : root.realName()
+            Accessible.name: root.passwordless ? root.tt("Als ") + root.realName() + root.tt(" anmelden") : root.realName()
             Text {
                 anchors.centerIn: parent
                 visible: face.status !== Image.Ready
@@ -438,7 +449,7 @@ Item {
             opacity: signInMouse.containsMouse ? 1 : 0.92
             Text {
                 anchors.centerIn: parent
-                text: root.busy ? "Anmelden …" : "Anmelden  →"
+                text: root.tt(root.busy ? "Anmelden …" : "Anmelden  →")
                 color: root.accentText
                 font.family: root.fontFamily
                 font.pixelSize: 16
@@ -446,7 +457,7 @@ Item {
             }
             MouseArea { id: signInMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.login() }
             Accessible.role: Accessible.Button
-            Accessible.name: "Anmelden"
+            Accessible.name: root.tt("Anmelden")
             Accessible.onPressAction: root.login()
         }
         Item {
@@ -468,7 +479,7 @@ Item {
                 anchors.rightMargin: 50
                 leftPadding: 22
                 echoMode: TextInput.Password
-                placeholderText: "Passwort"
+                placeholderText: root.tt("Passwort")
                 placeholderTextColor: root.muted
                 color: root.textColor
                 font.family: root.fontFamily
@@ -506,7 +517,7 @@ Item {
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: root.message || (keyboard && keyboard.capsLock ? "Feststelltaste ist aktiv" : " ")
+            text: root.message || (keyboard && keyboard.capsLock ? root.tt("Feststelltaste ist aktiv") : " ")
             color: root.flame
             font.family: root.fontFamily
             font.pixelSize: 14
@@ -549,7 +560,7 @@ Item {
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: root.serverHealthy ? "Server läuft" : "Server antwortet nicht"
+                    text: root.tt(root.serverHealthy ? "Server läuft" : "Server antwortet nicht")
                     color: root.textColor
                     font.family: root.fontFamily
                     font.pixelSize: 26
@@ -573,10 +584,10 @@ Item {
             // Adressen
             Repeater {
                 model: [
-                    root.server.host ? { k: "Heimnetz", v: "http://" + root.server.host + ".local" } : null,
-                    (root.server.ips || []).length ? { k: "IP-Adresse", v: root.server.ips.join(", ") } : null,
+                    root.server.host ? { k: root.tt("Heimnetz"), v: "http://" + root.server.host + ".local" } : null,
+                    (root.server.ips || []).length ? { k: root.tt("IP-Adresse"), v: root.server.ips.join(", ") } : null,
                     root.server.domain ? { k: "Internet", v: "https://" + root.server.domain } : null,
-                    root.server.since ? { k: "Läuft", v: root.sinceText() } : null
+                    root.server.since ? { k: root.tt("Läuft"), v: root.sinceText() } : null
                 ].filter(x => x !== null)
                 delegate: Row {
                     required property var modelData
@@ -610,7 +621,7 @@ Item {
                 Text {
                     id: backLabel
                     anchors.centerIn: parent
-                    text: "Zurück zum normalen Modus"
+                    text: root.tt("Zurück zum normalen Modus")
                     color: root.accentText
                     font.family: root.fontFamily
                     font.pixelSize: 15
@@ -642,7 +653,7 @@ Item {
         spacing: 6
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: "Anmelden beendet den Server-Modus"
+            text: root.tt("Anmelden beendet den Server-Modus")
             color: root.muted
             font.family: root.fontFamily
             font.pixelSize: 14
@@ -701,8 +712,8 @@ Item {
         anchors.bottom: parent.bottom
         anchors.margins: 28
         spacing: 10
-        PowerButton { visible: sddm.canReboot; label: "Neu starten"; glyph: "↻"; onActivated: sddm.reboot() }
-        PowerButton { visible: sddm.canPowerOff; label: "Ausschalten"; glyph: "⏻"; onActivated: sddm.powerOff() }
+        PowerButton { visible: sddm.canReboot; label: root.tt("Neu starten"); glyph: "↻"; onActivated: sddm.reboot() }
+        PowerButton { visible: sddm.canPowerOff; label: root.tt("Ausschalten"); glyph: "⏻"; onActivated: sddm.powerOff() }
     }
 
     component PowerButton: Rectangle {

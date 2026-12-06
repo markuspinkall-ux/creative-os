@@ -34,7 +34,7 @@ except ImportError:
         return value
 
 
-PROJECT = "Art (*.cart)"
+PROJECT = tr("Art (*.cart)")
 IMAGES = tr("Bilder (*.png *.jpg *.jpeg *.webp *.bmp *.tif *.tiff *.gif)")
 HANDLED_ERRORS = (OSError, ValueError, RuntimeError)
 
@@ -105,11 +105,11 @@ class Window(QMainWindow):
         self.transform_action = self.action(tr("Ebene frei transformieren …"), self.transform_layer, "Ctrl+T", edit)
         edit.addSeparator()
         self.add_mask_action = self.action(tr("Ebenenmaske hinzufügen"), self.add_mask, menu=edit)
-        self.remove_mask_action = self.action("Ebenenmaske entfernen", self.remove_mask, menu=edit)
-        self.action("Einpassen", self.fit, "Ctrl+0", view)
+        self.remove_mask_action = self.action(tr("Ebenenmaske entfernen"), self.remove_mask, menu=edit)
+        self.action(tr("Einpassen"), self.fit, "Ctrl+0", view)
         self.action("100 %", lambda: self.canvas.set_zoom(1), "Ctrl+1", view)
         self.action(tr("Vergrößern"), lambda: self.canvas.set_zoom(self.canvas.zoom * 1.25), "Ctrl++", view)
-        self.action("Verkleinern", lambda: self.canvas.set_zoom(self.canvas.zoom * .8), "Ctrl+-", view)
+        self.action(tr("Verkleinern"), lambda: self.canvas.set_zoom(self.canvas.zoom * .8), "Ctrl+-", view)
 
         tools = QToolBar(tr("Werkzeuge"))
         tools.setMovable(False)
@@ -118,21 +118,21 @@ class Window(QMainWindow):
         for key, label, shortcut, shape in (
             ("move", tr("Ebene verschieben"), "V", '<path d="M12 3v18M3 12h18m-12-6 3-3 3 3m-9 3-3 3 3 3m3 3 3 3 3-3m3-9 3 3-3 3"/>'),
             ("brush", tr("Pinsel"), "B", '<path d="m10 14 8-10q3-2 2 2l-6 11m-4-3c-4 0-2 5-6 6 4 2 9 0 10-3z"/>'),
-            ("mask_hide", "Maske: ausblenden", None, '<rect x="4" y="5" width="16" height="14"/><path d="M8 12h8"/>'),
-            ("mask_show", "Maske: einblenden", None, '<rect x="4" y="5" width="16" height="14"/><path d="M8 12h8m-4-4v8"/>'),
+            ("mask_hide", tr("Maske: ausblenden"), None, '<rect x="4" y="5" width="16" height="14"/><path d="M8 12h8"/>'),
+            ("mask_show", tr("Maske: einblenden"), None, '<rect x="4" y="5" width="16" height="14"/><path d="M8 12h8m-4-4v8"/>'),
             ("eraser", tr("Radierer"), "E", '<path d="m4 14 9-10 7 6-8 10H9zm3-4 8 7m-4 3h10"/>'),
-            ("smudge", "Wischfinger", "W", '<path d="M9 21v-7l-3-3a2 2 0 0 1 3-3l2 2V4a2 2 0 0 1 4 0v6l3 1c2 1 2 3 1 5l-2 5"/>'),
+            ("smudge", tr("Wischfinger"), "W", '<path d="M9 21v-7l-3-3a2 2 0 0 1 3-3l2 2V4a2 2 0 0 1 4 0v6l3 1c2 1 2 3 1 5l-2 5"/>'),
             ("bucket", tr("Füllwerkzeug"), "G", '<path d="m5 11 7-7 7 7-7 7zm0 0h14m1 4s-2 2.5-2 3.5a2 2 0 0 0 4 0c0-1-2-3.5-2-3.5"/>'),
             ("gradient", tr("Verlauf"), "Shift+G", '<rect x="4" y="5" width="16" height="14"/><path d="M8 5v14m4-14v14m4-14v14" stroke-opacity=".5"/>'),
-            ("clone", "Kopierstempel", "S", '<path d="M5 18h14v3H5zm1-3c0-3 4-2 4-5L9 6a3 3 0 0 1 6 0l-1 4c0 3 4 2 4 5z"/>'),
-            ("rectangle", "Rechteckauswahl", "M", '<rect x="4" y="5" width="16" height="14" stroke-dasharray="2 3"/>'),
-            ("ellipse", "Ellipsenauswahl", "O", '<ellipse cx="12" cy="12" rx="8" ry="7" stroke-dasharray="2 3"/>'),
+            ("clone", tr("Kopierstempel"), "S", '<path d="M5 18h14v3H5zm1-3c0-3 4-2 4-5L9 6a3 3 0 0 1 6 0l-1 4c0 3 4 2 4 5z"/>'),
+            ("rectangle", tr("Rechteckauswahl"), "M", '<rect x="4" y="5" width="16" height="14" stroke-dasharray="2 3"/>'),
+            ("ellipse", tr("Ellipsenauswahl"), "O", '<ellipse cx="12" cy="12" rx="8" ry="7" stroke-dasharray="2 3"/>'),
             ("lasso", "Lasso", "L", '<path d="M8 17c-8 0-6-12 4-12 11 0 12 13 2 13-4 0-7-3-8-1s1 4 5 3"/>'),
             ("crop", tr("Zuschneiden"), "C", '<path d="M7 3v14h14M3 7h14v14m-7-7 9-9"/>'),
-            ("picker", "Pipette", "I", '<path d="m9 9 6 6m-4-5 6-6a2 2 0 0 1 3 3l-6 6m-4-3-6 7v3h3l7-6"/>'),
+            ("picker", tr("Pipette"), "I", '<path d="m9 9 6 6m-4-5 6-6a2 2 0 0 1 3 3l-6 6m-4-3-6 7v3h3l7-6"/>'),
             ("line", tr("Linie"), "U", '<path d="m5 19 14-14"/>'),
             ("box", tr("Rechteck zeichnen"), "R", '<rect x="4" y="5" width="16" height="14"/>'),
-            ("oval", "Ellipse zeichnen", "P", '<ellipse cx="12" cy="12" rx="8" ry="7"/>'),
+            ("oval", tr("Ellipse zeichnen"), "P", '<ellipse cx="12" cy="12" rx="8" ry="7"/>'),
         ):
             action = self.action(label, lambda checked, tool=key, name=label: self.select_tool(tool, name),
                                  shortcut, toolbar=tools)
@@ -148,7 +148,7 @@ class Window(QMainWindow):
             action.setChecked(key == self.canvas.tool)
             tools.widgetForAction(action).setAccessibleName(label)
 
-        options = self.addToolBar("Werkzeugoptionen")
+        options = self.addToolBar(tr("Werkzeugoptionen"))
         options.setMovable(False)
         self.tool_name = QLabel(tr("Pinsel"))
         self.tool_name.setMinimumWidth(108)
@@ -178,19 +178,19 @@ class Window(QMainWindow):
         self.opacity_spin.setValue(self.canvas.opacity)
         self.opacity_spin.valueChanged.connect(lambda value: setattr(self.canvas, "opacity", value))
         options.addWidget(self.opacity_spin)
-        self.flow_label = QLabel("  Fluss ")
+        self.flow_label = QLabel(tr("  Fluss "))
         self.flow_spin = QSpinBox()
         self.flow_spin.setRange(1, 100)
         self.flow_spin.setSuffix(" %")
         self.flow_spin.valueChanged.connect(self.set_flow)
         self.brush_widgets += [options.addWidget(self.flow_label), options.addWidget(self.flow_spin)]
         # Füllwerkzeug
-        tolerance_label = QLabel("  Toleranz ")
+        tolerance_label = QLabel(tr("  Toleranz "))
         tolerance = QSpinBox()
         tolerance.setRange(0, 255)
         tolerance.setValue(self.canvas.tolerance)
         tolerance.valueChanged.connect(lambda value: setattr(self.canvas, "tolerance", value))
-        contiguous = QCheckBox("Benachbart")
+        contiguous = QCheckBox(tr("Benachbart"))
         contiguous.setChecked(self.canvas.contiguous)
         contiguous.toggled.connect(lambda value: setattr(self.canvas, "contiguous", value))
         self.bucket_widgets = [options.addWidget(tolerance_label), options.addWidget(tolerance),
@@ -205,7 +205,7 @@ class Window(QMainWindow):
         self.canvas.presetChanged.connect(self.sync_preset)
         options.addSeparator()
         self.action(tr("Auswahl zuschneiden"), self.crop, toolbar=options)
-        self.action("Einpassen", self.fit, toolbar=options)
+        self.action(tr("Einpassen"), self.fit, toolbar=options)
 
     def make_layers(self):
         dock = QDockWidget(tr("Ebenen"), self)
@@ -222,18 +222,18 @@ class Window(QMainWindow):
             -400, 300, lambda value: f"{2 ** (value / 100):.0%}"
         )
         self.feather_slider, self.feather_label = self.slider_row(
-            layout, "Weiche Auswahlkante", self.doc.feather, 0, 100, lambda value: f"{value} px"
+            layout, tr("Weiche Auswahlkante"), self.doc.feather, 0, 100, lambda value: f"{value} px"
         )
         self.feather_slider.valueChanged.connect(self.set_feather)
         self.zoom_slider.setSingleStep(5)
         self.zoom_slider.setPageStep(25)
         self.zoom_slider.valueChanged.connect(lambda value: self.canvas.set_zoom(2 ** (value / 100)))
 
-        self.tool_opacity, _ = self.slider_row(layout, "Werkzeugdeckkraft", self.canvas.opacity)
+        self.tool_opacity, _ = self.slider_row(layout, tr("Werkzeugdeckkraft"), self.canvas.opacity)
         self.tool_opacity.valueChanged.connect(lambda value: setattr(self.canvas, "opacity", value))
 
         self.layer_opacity, self.layer_opacity_label = self.slider_row(
-            layout, "Ebenendeckkraft", self.doc.layer.opacity
+            layout, tr("Ebenendeckkraft"), self.doc.layer.opacity
         )
         # A drag is one undoable change, committed when the handle is released.
         self.layer_opacity.setTracking(False)
@@ -279,7 +279,7 @@ class Window(QMainWindow):
             self.layers.clear()
             for index in reversed(range(len(self.doc.layers))):
                 layer = self.doc.layers[index]
-                item = QListWidgetItem(layer.name + ("  ·  Maske" if layer.mask is not None else ""))
+                item = QListWidgetItem(layer.name + (tr("  ·  Maske") if layer.mask is not None else ""))
                 item.setData(Qt.ItemDataRole.UserRole, index)
                 item.setCheckState(Qt.CheckState.Checked if layer.visible else Qt.CheckState.Unchecked)
                 self.layers.addItem(item)
@@ -386,7 +386,7 @@ class Window(QMainWindow):
         with tempfile.TemporaryDirectory() as tmp:
             library = BrushLibrary(tmp)
             abr = Path(tmp, "test.abr")
-            abr.write_bytes(B.write_test_abr([B.round_tip(40, 30), B.star_tip(30)], 6, ["Weich", "Stern"]))
+            abr.write_bytes(B.write_test_abr([B.round_tip(40, 30), B.star_tip(30)], 6, [tr("Weich"), tr("Stern")]))
             added = library.import_file(abr)
             assert [p.name for p in added] == ["Weich", "Stern"], added
             image = self.doc.layer.image
@@ -413,7 +413,7 @@ class Window(QMainWindow):
         self.color_button.setToolTip(tr("Vordergrundfarbe wählen ({v0})", v0=self.canvas.color.name()))
 
     def choose_color(self):
-        color = QColorDialog.getColor(self.canvas.color, self, "Vordergrundfarbe")
+        color = QColorDialog.getColor(self.canvas.color, self, tr("Vordergrundfarbe"))
         if color.isValid():
             self.canvas.color = color
             self.update_color()
@@ -563,7 +563,7 @@ class Window(QMainWindow):
     def paste(self):
         image = QApplication.clipboard().image()
         if not image.isNull():
-            self.add_layer("Zwischenablage", image)
+            self.add_layer(tr("Zwischenablage"), image)
 
     def fit(self):
         area = self.scroll.viewport().size()
@@ -677,7 +677,7 @@ class Window(QMainWindow):
             except HANDLED_ERRORS as exc:
                 self.error(exc)
             else:
-                self.statusBar().showMessage("PNG gespeichert.", 4000)
+                self.statusBar().showMessage(tr("PNG gespeichert."), 4000)
 
     def closeEvent(self, event):
         event.setAccepted(self.confirm_discard())

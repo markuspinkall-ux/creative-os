@@ -41,7 +41,7 @@ def tokenize(text):
                 j += 1
             raw = text[i:j].replace(" ", "").replace(",", ".")
             if raw == ".":
-                raise CalcError("Komma ohne Zahl")
+                raise CalcError(tr("Komma ohne Zahl"))
             tokens.append(("num", Decimal(raw)))
             i = j
             continue
@@ -174,7 +174,7 @@ def evaluate(text, partial=False):
     except (InvalidOperation, Overflow, OverflowError):
         raise CalcError(tr("Ungültige Eingabe"))
     except RecursionError:
-        raise CalcError("Zu viele Klammern")
+        raise CalcError(tr("Zu viele Klammern"))
 
 
 def format_number(value, group=True):

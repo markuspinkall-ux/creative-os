@@ -435,14 +435,14 @@ class Handler(BaseHTTPRequestHandler):
         url = urlparse(self.path)
         if not url.path.startswith("/api/"):
             if methode != "GET":
-                return self._antwort(405, {"fehler": "Nicht erlaubt."})
+                return self._antwort(405, {"fehler": tr("Nicht erlaubt.")})
             return self._statisch(url.path)
         q = parse_qs(url.query)
         body = {}
         if methode == "POST":
             # Schutz vor fremden Seiten: nur unsere Oberfläche setzt diesen Kopf.
             if self.headers.get("X-Gibeon") != "1":
-                return self._antwort(403, {"fehler": "Anfrage abgelehnt."})
+                return self._antwort(403, {"fehler": tr("Anfrage abgelehnt.")})
             laenge = int(self.headers.get("Content-Length") or 0)
             if laenge > MAX_BODY:
                 return self._antwort(413, {"fehler": tr("Zu groß.")})
@@ -460,7 +460,7 @@ class Handler(BaseHTTPRequestHandler):
             if not treffer:
                 continue
             if not offen and not self.angemeldet():
-                return self._antwort(401, {"fehler": "Bitte anmelden."})
+                return self._antwort(401, {"fehler": tr("Bitte anmelden.")})
             try:
                 ergebnis = fn(self, q, body, *treffer.groups())
             except Fehler as e:
@@ -471,7 +471,7 @@ class Handler(BaseHTTPRequestHandler):
             if ergebnis is None:
                 return None
             return self._antwort(200, ergebnis)
-        return self._antwort(404, {"fehler": "Unbekannte Adresse."})
+        return self._antwort(404, {"fehler": tr("Unbekannte Adresse.")})
 
     def do_GET(self):  # noqa: N802
         self._bearbeite("GET")

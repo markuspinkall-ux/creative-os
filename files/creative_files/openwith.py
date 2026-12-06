@@ -93,7 +93,7 @@ def parse(path, desktop_id, langs=None):
     try_exec = s.get("TryExec")
     if try_exec and shutil.which(try_exec) is None and not os.path.exists(try_exec):
         return None
-    name, exec_line = _localized(s, tr("Name"), langs), s.get("Exec", "")
+    name, exec_line = _localized(s, "Name", langs), s.get("Exec", "")
     if not name or not exec_line:
         return None
     app = App()

@@ -12,7 +12,7 @@ Item {
         y: 16
         width: parent.width - 52
         wrapMode: Text.WordWrap
-        text: "Diese Programme starten automatisch, wenn du dich anmeldest. Weniger Autostart-Apps = schnellerer Start."
+        text: I18n.tr("Diese Programme starten automatisch, wenn du dich anmeldest. Weniger Autostart-Apps = schnellerer Start.")
         color: Theme.textMuted
         font.family: Theme.fontFamily
         font.pixelSize: 13

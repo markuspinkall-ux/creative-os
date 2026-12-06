@@ -28,8 +28,8 @@ NVSMI_FIELDS = ("name", "memory.total", "memory.used", "driver_version", "temper
                 "pcie.link.gen.current", "pcie.link.width.current", "vbios_version")
 
 # Modi, die wir anbieten (OpenRGB-Name → Anzeige). Es erscheinen nur die, die die Karte kann.
-MODES = (("static", "Statisch"), ("breathing", "Atmen"), ("spectrum cycle", "Farbwechsel"),
-         ("rainbow", "Regenbogen"), ("off", tr("Aus")))
+MODES = (("static", tr("Statisch")), ("breathing", tr("Atmen")), ("spectrum cycle", tr("Farbwechsel")),
+         ("rainbow", tr("Regenbogen")), ("off", tr("Aus")))
 COLORS = ("#3d7bff", "#00c2ff", "#30d158", "#ffd60a", "#ff9f0a", "#ff375f", "#bf5af2", "#ffffff")
 
 
@@ -140,7 +140,7 @@ def sysfs_gpus(root="/sys/class/drm"):
             continue
         slot = os.path.basename(os.path.realpath(dev))
         g = {"vendor": {"0x1002": "amd", "0x8086": "intel", "0x10de": "nvidia"}[vendor],
-             "name": _lspci_name(slot) or {"0x1002": "AMD Radeon", "0x8086": "Intel Grafik", "0x10de": "NVIDIA"}[vendor],
+             "name": _lspci_name(slot) or {"0x1002": "AMD Radeon", "0x8086": tr("Intel Grafik"), "0x10de": "NVIDIA"}[vendor],
              "driver": os.path.basename(os.path.realpath(dev / "driver")) if (dev / "driver").exists() else ""}
         vram = _num(_read(dev / "mem_info_vram_total"))
         if vram:
@@ -227,7 +227,7 @@ def openrgb_gpus(timeout=25):
 def openrgb_set(index, mode, color):
     exe = shutil.which("openrgb")
     if not exe:
-        return False, "OpenRGB fehlt"
+        return False, tr("OpenRGB fehlt")
     if mode == "off":
         # „Aus“: schwarz setzen – das kann jede Karte (eigener Modus „Off“ nur bei manchen)
         args = [exe, "--noautoconnect", "-d", str(int(index)), "-m", "direct", "-c", "000000"]

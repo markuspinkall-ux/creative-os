@@ -8,6 +8,11 @@ make_loop() macht jede Spur nahtlos wiederholbar (für Spiele).
 
 Audio ist hier immer ein float32-Feld der Form (Samples, 2) im Bereich −1 … 1.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import random
 import wave
@@ -17,10 +22,10 @@ import numpy as np
 RATE = 44100
 
 PAUSES = [
-    ("kurz", "Kurz (2–6 s)", 2, 6),
-    ("mittel", "Mittel (5–15 s)", 5, 15),
-    ("lang", "Lang (15–40 s)", 15, 40),
-    ("sehrlang", "Sehr lang (30–90 s)", 30, 90),
+    ("kurz", tr("Kurz (2–6 s)"), 2, 6),
+    ("mittel", tr("Mittel (5–15 s)"), 5, 15),
+    ("lang", tr("Lang (15–40 s)"), 15, 40),
+    ("sehrlang", tr("Sehr lang (30–90 s)"), 30, 90),
 ]
 
 

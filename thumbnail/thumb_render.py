@@ -28,11 +28,11 @@ from PySide6.QtGui import (
 
 W, H = 1280, 720
 
-BACKGROUNDS = [("farbe", "Einfarbig"), ("verlauf", "Farbverlauf"), ("bild", tr("Eigenes Bild"))]
-FRAMES = [("kein", tr("Kein Rahmen")), ("schlicht", "Schlicht"), ("abgerundet", "Abgerundet"),
-          ("neon", "Neon-Leuchten"), ("comic", "Comic-Kante"), ("doppelt", tr("Doppelte Linie"))]
-STICKERS = [("neu", "NEU", "#e5484d"), ("live", "LIVE", "#e5484d"), ("teil", "TEIL 2", "#3d6fe0"),
-            ("exklusiv", "EXKLUSIV", "#d9a400"), ("tipp", "TIPP", "#1f9e7f"), ("pfeil", "Pfeil", "#ffd400"),
+BACKGROUNDS = [("farbe", tr("Einfarbig")), ("verlauf", tr("Farbverlauf")), ("bild", tr("Eigenes Bild"))]
+FRAMES = [("kein", tr("Kein Rahmen")), ("schlicht", tr("Schlicht")), ("abgerundet", tr("Abgerundet")),
+          ("neon", tr("Neon-Leuchten")), ("comic", tr("Comic-Kante")), ("doppelt", tr("Doppelte Linie"))]
+STICKERS = [("neu", "NEU", "#e5484d"), ("live", "LIVE", "#e5484d"), ("teil", tr("TEIL 2"), "#3d6fe0"),
+            ("exklusiv", "EXKLUSIV", "#d9a400"), ("tipp", "TIPP", "#1f9e7f"), ("pfeil", tr("Pfeil"), "#ffd400"),
             ("kreis", tr("Kreis"), "#ffd400")]
 # Farbvorschläge (kräftig, wie auf YouTube üblich)
 SWATCHES = ["#ffffff", "#111111", "#e5484d", "#ffd400", "#2ecc71", "#3d9bff", "#8e44ad", "#ff7a00",
@@ -51,7 +51,7 @@ def new_design():
     }
 
 
-def new_text(text="DEIN TITEL"):
+def new_text(text=tr("DEIN TITEL")):
     return {"text": text, "font": "DejaVu Sans", "size": 110, "color": "#ffffff", "bold": True, "italic": False,
             "outline": 10, "outlineColor": "#111111", "shadow": True, "glow": False, "glowColor": "#ffd400",
             "box": False, "boxColor": "#e5484d", "x": W / 2, "y": H / 2, "rotation": 0, "align": "mitte"}

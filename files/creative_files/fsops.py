@@ -306,7 +306,7 @@ def drive_kind(tran, rota, name=""):
     if rota in (False, 0, "0"):
         return "SSD"
     if rota in (True, 1, "1"):
-        return "Festplatte"
+        return tr("Festplatte")
     return tr("Laufwerk")
 
 
@@ -367,7 +367,7 @@ def parse_lsblk(data, user=None):
             continue
         drives.append({
             "device": n.get("path") or "/dev/" + n.get("name", ""),
-            "name": "USB-Stick", "tag": "Nicht formatiert", "system": False, "removable": True,
+            "name": "USB-Stick", "tag": tr("Nicht formatiert"), "system": False, "removable": True,
             "mounted": False, "mountPath": "", "unformatted": True,
             "size": int(n["size"]), "used": None,
         })

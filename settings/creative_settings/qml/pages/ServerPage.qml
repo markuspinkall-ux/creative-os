@@ -311,7 +311,7 @@ SettingsPage {
             }
             Row {
                 spacing: 8
-                CButton { text: "duckdns.org öffnen"; onClicked: server.openDuckDns() }
+                CButton { text: I18n.tr("duckdns.org öffnen"); onClicked: server.openDuckDns() }
                 CButton {
                     text: I18n.tr("Im Internet freigeben")
                     primary: true

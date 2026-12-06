@@ -225,7 +225,14 @@ IMPORT_BLOCK = (
 
 
 def binds_tr(tree):
+    """Ist „tr“ schon anders belegt? (Unser eigener Ersatz im try/except-Block zählt nicht.)"""
+    ours = set()
     for n in ast.walk(tree):
+        if isinstance(n, ast.Try) and any(isinstance(b, ast.ImportFrom) and b.module == "gibeon_i18n" for b in n.body):
+            ours.update(id(x) for h in n.handlers for x in ast.walk(h))
+    for n in ast.walk(tree):
+        if id(n) in ours:
+            continue
         if isinstance(n, ast.Name) and n.id == "tr" and isinstance(n.ctx, (ast.Store, ast.Del)):
             return True
         if isinstance(n, ast.arg) and n.arg == "tr":

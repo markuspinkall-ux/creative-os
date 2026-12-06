@@ -31,8 +31,8 @@ ApplicationWindow {
     // Sprache des neuen Systems – die Installation selbst wechselt sofort mit
     property string lang: "de"
     readonly property var langs: [
-        { code: "de", name: "Deutsch", keyboard: "Deutsch", zone: "Europe/Berlin" },
-        { code: "en", name: "English", keyboard: "Englisch (UK)", zone: "Europe/London" }
+        { code: "de", name: I18n.tr("Deutsch"), keyboard: "Deutsch", zone: "Europe/Berlin" },
+        { code: "en", name: I18n.tr("English"), keyboard: "Englisch (UK)", zone: "Europe/London" }
     ]
     readonly property var langInfo: langs.filter(function (l) { return l.code === lang })[0] || langs[0]
     function setLang(code) {

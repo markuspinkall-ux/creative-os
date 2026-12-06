@@ -15,7 +15,7 @@ import subprocess
 import time
 from pathlib import Path
 
-NAMES = {"live": "Live gehen/beenden", "aufnahme": tr("Aufnahme starten/stoppen"), "szene": tr("Szene wechseln"),
+NAMES = {"live": tr("Live gehen/beenden"), "aufnahme": tr("Aufnahme starten/stoppen"), "szene": tr("Szene wechseln"),
          "naechste": tr("Nächste Szene"), "mikrofon": tr("Mikrofon stumm/an"), "desktop": tr("Desktop-Ton stumm/an")}
 
 
@@ -37,7 +37,7 @@ def command(was, name=""):
         return was
     if was in ("mikrofon", "desktop"):
         return "stumm " + {"mikrofon": "mic", "desktop": "desktop"}[was]
-    raise StudioError("Unbekannte Studio-Aktion")
+    raise StudioError(tr("Unbekannte Studio-Aktion"))
 
 
 def _send(line, timeout=2.0):

@@ -198,7 +198,7 @@ def setup(disk, name, fstype):
     if is_system(n):
         fail(tr("Das System-Laufwerk kann nicht neu eingerichtet werden."))
     if fstype not in ("ext4", "exfat", "ntfs"):
-        fail("Unbekanntes Format.")
+        fail(tr("Unbekanntes Format."))
     if fstype == "exfat" and not shutil.which("mkfs.exfat"):
         fail(tr("Das Format exFAT ist nicht installiert."))
     if fstype == "ntfs" and not (shutil.which("mkfs.ntfs") or shutil.which("mkntfs")):
@@ -247,7 +247,7 @@ def setup(disk, name, fstype):
     else:
         r = run("mkfs.exfat", "-L", name[:15], part)
     if r.returncode != 0:
-        fail("Formatieren fehlgeschlagen: " + r.stderr.strip()[-200:])
+        fail(tr("Formatieren fehlgeschlagen: ") + r.stderr.strip()[-200:])
     uuid = None
     for _ in range(20):
         run("udevadm", "trigger", "--settle", part)
@@ -328,4 +328,4 @@ if __name__ == "__main__":
     elif len(a) == 3 and a[0] == "rename":
         rename(a[1], a[2])
     else:
-        fail("Unbekannter Befehl.")
+        fail(tr("Unbekannter Befehl."))

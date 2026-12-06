@@ -285,7 +285,7 @@ class Document:
                     raise ValueError(tr("Projektinformationen sind zu groß."))
                 meta = json.loads(archive.read("project.json"))
                 if meta["version"] not in (1, 2):
-                    raise ValueError("Unbekannte Gibeon-Art-Projektversion.")
+                    raise ValueError(tr("Unbekannte Gibeon-Art-Projektversion."))
                 size = QSize(meta["width"], meta["height"])
                 check_size(size, len(meta["layers"]))
                 check_size(size, len(meta["layers"]) + sum(

@@ -278,17 +278,17 @@ STAGES = [
     # Anaconda spricht Deutsch, sobald der Kickstart „lang de_DE“ setzt
     ("Speicher konfigurieren", 6, N_("Festplatte wird eingerichtet")),
     ("Vor-Installations-Aufgaben", 11, N_("Installation wird vorbereitet")),
-    (tr("Installieren der Software"), 12, N_("Gibeon OS wird kopiert")),
+    ("Installieren der Software", 12, N_("Gibeon OS wird kopiert")),
     ("Deployment startet", 14, N_("Gibeon OS wird kopiert")),
     ("Deployment abgeschlossen", 75, N_("Gibeon OS ist kopiert")),
     ("Bootloader installieren", 78, N_("Startmenü wird eingerichtet")),
     ("Post-Installationsaufgaben", 80, N_("System wird eingerichtet")),
     ("Installiertes System konfigurieren", 82, N_("System wird eingerichtet")),
-    (tr("Erstelle Benutzer"), 84, N_("Dein Benutzerkonto wird angelegt")),
+    ("Erstelle Benutzer", 84, N_("Dein Benutzerkonto wird angelegt")),
     ("erzeuge initramfs", 88, N_("Startdateien werden erzeugt")),
     ("Speichere Kickstart", 92, N_("Einstellungen werden gespeichert")),
     ("Post-Installationsskripte", 94, N_("Letzte Schritte")),
-    (tr("Fertig!"), 100, N_("Fertig")),
+    ("Fertig!", 100, N_("Fertig")),
 ]
 
 

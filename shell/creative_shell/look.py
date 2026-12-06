@@ -3,6 +3,11 @@
 Gespeichert in ~/.config/creative-os/look.conf (INI, wird auch von QML gelesen: Theme.qml).
 Python-Programme mit eigenen Farben holen sich hier ihre Palette: palette().
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import configparser
 import os
@@ -79,7 +84,7 @@ def wallpaper_dir(qml_dir):
 
 
 # Bewegte Szenen (tools/szenen-wallpaper.py): in den Einstellungen wählbar, gespeichert als „szene:<name>“
-SCENES = (("umlaufbahn", "Umlaufbahn"), ("nordlicht", "Nordlicht"), ("mondbasis", "Mondbasis"))
+SCENES = (("umlaufbahn", tr("Umlaufbahn")), ("nordlicht", tr("Nordlicht")), ("mondbasis", tr("Mondbasis")))
 SCENE_PREFIX = "szene:"
 
 

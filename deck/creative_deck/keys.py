@@ -31,13 +31,13 @@ NAMED = {
     "mute": "KEY_MUTE", "micmute": "KEY_MICMUTE",
     "minus": "KEY_SLASH", "plus": "KEY_RIGHTBRACE", "comma": "KEY_COMMA", "period": "KEY_DOT",
 }
-GERMAN = {"MODS": {"ctrl": "Strg", "shift": "Umschalt", "alt": "Alt", "altgr": "AltGr", "meta": "Windows"},
-          "enter": "Eingabe", "esc": "Esc", "tab": "Tab", "space": "Leertaste", "backspace": tr("Rücktaste"),
-          "delete": "Entf", "insert": "Einfg", "home": "Pos1", "end": "Ende", "pageup": tr("Bild↑"),
-          "pagedown": tr("Bild↓"), "up": "↑", "down": "↓", "left": "←", "right": "→", "print": "Druck",
-          "pause": tr("Pause"), "playpause": "Wiedergabe", "next": tr("Nächster Titel"), "previous": tr("Voriger Titel"),
-          "stop": tr("Stopp"), "volumeup": "Lauter", "volumedown": "Leiser", "mute": tr("Stumm"),
-          "micmute": "Mikro stumm", "minus": "-", "plus": "+", "comma": ",", "period": "."}
+GERMAN = {"MODS": {"ctrl": tr("Strg"), "shift": tr("Umschalt"), "alt": "Alt", "altgr": "AltGr", "meta": "Windows"},
+          "enter": tr("Eingabe"), "esc": "Esc", "tab": "Tab", "space": tr("Leertaste"), "backspace": tr("Rücktaste"),
+          "delete": tr("Entf"), "insert": tr("Einfg"), "home": "Pos1", "end": tr("Ende"), "pageup": tr("Bild↑"),
+          "pagedown": tr("Bild↓"), "up": "↑", "down": "↓", "left": "←", "right": "→", "print": tr("Druck"),
+          "pause": tr("Pause"), "playpause": tr("Wiedergabe"), "next": tr("Nächster Titel"), "previous": tr("Voriger Titel"),
+          "stop": tr("Stopp"), "volumeup": tr("Lauter"), "volumedown": tr("Leiser"), "mute": tr("Stumm"),
+          "micmute": tr("Mikro stumm"), "minus": "-", "plus": "+", "comma": ",", "period": "."}
 
 
 def _layout():

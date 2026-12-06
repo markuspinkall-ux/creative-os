@@ -49,17 +49,17 @@ NUMBERS = [
     (tr("Größe"), "size", 1, 2500, " px"),
     (tr("Härte"), "hardness", 0, 100, " %"),
     (tr("Deckkraft"), "opacity", 1, 100, " %"),
-    ("Fluss", "flow", 1, 100, " %"),
-    ("Abstand", "spacing", 1, 1000, " %"),
-    ("Winkel", "angle", -180, 180, "°"),
-    ("Rundheit", "roundness", 1, 100, " %"),
+    (tr("Fluss"), "flow", 1, 100, " %"),
+    (tr("Abstand"), "spacing", 1, 1000, " %"),
+    (tr("Winkel"), "angle", -180, 180, "°"),
+    (tr("Rundheit"), "roundness", 1, 100, " %"),
 ]
 DYNAMICS = [
     (tr("Größen-Jitter"), "size_jitter", 0, 100, " %"),
-    ("Winkel-Jitter", "angle_jitter", 0, 100, " %"),
-    ("Rundheits-Jitter", "roundness_jitter", 0, 100, " %"),
-    ("Streuung", "scatter", 0, 1000, " %"),
-    ("Anzahl", "count", 1, 16, ""),
+    (tr("Winkel-Jitter"), "angle_jitter", 0, 100, " %"),
+    (tr("Rundheits-Jitter"), "roundness_jitter", 0, 100, " %"),
+    (tr("Streuung"), "scatter", 0, 1000, " %"),
+    (tr("Anzahl"), "count", 1, 16, ""),
     (tr("Deckkraft-Jitter"), "opacity_jitter", 0, 100, " %"),
 ]
 SWITCHES = [
@@ -114,7 +114,7 @@ class BrushPanel(QWidget):
         settings = QWidget()
         form = QVBoxLayout(settings)
         form.setContentsMargins(0, 0, 0, 0)
-        form.addWidget(QLabel("Pinselspitze", objectName="section"))
+        form.addWidget(QLabel(tr("Pinselspitze"), objectName="section"))
         form.addLayout(self.number_rows(NUMBERS))
         form.addWidget(QLabel(tr("Formeigenschaften und Streuung"), objectName="section"))
         form.addLayout(self.number_rows(DYNAMICS))

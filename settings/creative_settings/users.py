@@ -116,7 +116,7 @@ class UsersModel(QObject):
             return tr("Nur Kleinbuchstaben, Ziffern, - und _, Anfang mit einem Buchstaben.")
         try:
             pwd.getpwnam(login)
-            return "Diesen Benutzernamen gibt es schon."
+            return tr("Diesen Benutzernamen gibt es schon.")
         except KeyError:
             return ""
 

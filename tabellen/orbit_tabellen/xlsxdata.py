@@ -108,9 +108,9 @@ def _decimals(fmt):
 
 DATE_MAP = [("yyyy", "%Y"), ("yy", "%y"), ("mmmm", "%B"), ("mmm", "%b"), ("dddd", "%A"), ("ddd", "%a"),
             ("dd", "%d"), ("hh", "%H"), ("ss", "%S")]
-MONTHS = ["Januar", "Februar", tr("März"), "April", "Mai", "Juni", "Juli", "August", "September",
-          "Oktober", "November", "Dezember"]
-DAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
+MONTHS = [tr("Januar"), tr("Februar"), tr("März"), tr("April"), tr("Mai"), tr("Juni"), tr("Juli"), tr("August"), tr("September"),
+          tr("Oktober"), tr("November"), tr("Dezember")]
+DAYS = [tr("Montag"), tr("Dienstag"), tr("Mittwoch"), tr("Donnerstag"), tr("Freitag"), tr("Samstag"), tr("Sonntag")]
 
 
 def format_date(value, fmt):
@@ -148,7 +148,7 @@ def format_value(value, fmt):
     if isinstance(value, (dt.datetime, dt.date, dt.time, dt.timedelta)):
         return format_date(value, fmt)
     if isinstance(value, (int, float)):
-        f = fmt or "General"
+        f = fmt or tr("General")
         if f == "@":
             return str(value)
         if "%" in f:
@@ -197,7 +197,7 @@ class Cell:
     number: bool = False   # Zahl → rechtsbündig, wenn keine Ausrichtung gesetzt
     link: str = ""
     value: object = None   # Rohwert (zum Nachrechnen von Formeln)
-    fmt: str = "General"
+    fmt: str = tr("General")
     computed: bool = False # Wert selbst nachgerechnet (Datei hatte keinen gespeicherten)
 
 
@@ -331,7 +331,7 @@ def _read_sheet(ws, ws_formula, theme):
                 cell.text = ""                                 # nie berechnet gespeichert
             cell.formula = formulas.get(key, "")
             cell.value = value
-            cell.fmt = c.number_format or "General"
+            cell.fmt = c.number_format or tr("General")
             cell.number = isinstance(value, (int, float, dt.date, dt.datetime, dt.time)) and not isinstance(value, bool)
             if font is not None:
                 cell.bold = bool(font.b)
@@ -470,7 +470,7 @@ def _fill_missing_formulas(sh):
         if key not in todo:
             return cell.value
         if key in busy:
-            raise ValueError("Zirkelbezug")
+            raise ValueError(tr("Zirkelbezug"))
         busy.add(key)
         try:
             expr = _translate(cell.formula)

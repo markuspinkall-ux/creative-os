@@ -156,7 +156,7 @@ def list_name(source):
     """Anzeigename einer Quelle: Dateiname ohne Endung bzw. letzter Teil der Adresse."""
     path = local_path(source)
     tail = path.name if path else source.split("?", 1)[0].rstrip("/").rsplit("/", 1)[-1]
-    return re.sub(r"\.m3u8?$", "", tail, flags=re.I) or "Senderliste"
+    return re.sub(r"\.m3u8?$", "", tail, flags=re.I) or tr("Senderliste")
 
 
 def normalize_lists(stored, current, default):

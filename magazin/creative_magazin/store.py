@@ -12,9 +12,9 @@ from contextlib import closing
 from datetime import datetime, timedelta, timezone
 
 KEEP_DAYS = 60
-WEEKDAYS = ("Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag")
-MONTHS = ("Januar", "Februar", tr("März"), "April", "Mai", "Juni", "Juli", "August",
-          "September", "Oktober", "November", "Dezember")
+WEEKDAYS = (tr("Montag"), tr("Dienstag"), tr("Mittwoch"), tr("Donnerstag"), tr("Freitag"), tr("Samstag"), tr("Sonntag"))
+MONTHS = (tr("Januar"), tr("Februar"), tr("März"), tr("April"), tr("Mai"), tr("Juni"), tr("Juli"), tr("August"),
+          tr("September"), tr("Oktober"), tr("November"), tr("Dezember"))
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sources (

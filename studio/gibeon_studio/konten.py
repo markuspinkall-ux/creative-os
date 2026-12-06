@@ -365,7 +365,7 @@ class TwitchChat:
                     while b" 001 " not in buf:
                         chunk = s.recv(4096)
                         if not chunk or b"Login authentication failed" in chunk or b"Improperly formatted" in chunk:
-                            raise ApiError(401, {"message": "Twitch-Chat: Anmeldung abgelehnt"})
+                            raise ApiError(401, {"message": tr("Twitch-Chat: Anmeldung abgelehnt")})
                         buf += chunk
                     s.sendall(f"PRIVMSG #{login} :{text}\r\n".encode())
                     time.sleep(0.3)

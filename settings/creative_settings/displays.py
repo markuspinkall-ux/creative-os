@@ -20,8 +20,8 @@ from PySide6.QtCore import Property, QObject, QTimer, Signal, Slot
 from creative_shell.runner import Runner
 
 ROTATIONS = {1: "normal", 2: "left", 4: "inverted", 8: "right"}
-ROTATION_LABELS = {"normal": "Querformat", "left": "Hochformat (links)",
-                   "right": "Hochformat (rechts)", "inverted": "Querformat (gedreht)"}
+ROTATION_LABELS = {"normal": tr("Querformat"), "left": tr("Hochformat (links)"),
+                   "right": tr("Hochformat (rechts)"), "inverted": tr("Querformat (gedreht)")}
 SCALES = [1.0, 1.25, 1.5, 1.75, 2.0]
 CONFIRM_SECONDS = 15
 

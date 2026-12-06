@@ -95,7 +95,7 @@ class LibraryModel(QAbstractListModel):
         super().__init__(parent)
         self._video = kind == "video"
         self._folder = user_dir("VIDEOS" if self._video else "MUSIC",
-                                ["Videos"] if self._video else [tr("Musik"), "Music"])
+                                ["Videos"] if self._video else ["Musik", "Music"])
         self._all, self._shown, self._filter = [], [], ""
         self._scanning = False
         self.scanned.connect(self._on_scanned)

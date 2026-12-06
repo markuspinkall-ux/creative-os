@@ -186,13 +186,13 @@ class CreativeCut(QMainWindow):
         self.play_button.setFixedWidth(46)
         self.play_button.setToolTip(tr("Abspielen / Pause (Leertaste)"))
         self.seek = QSlider(Qt.Orientation.Horizontal)
-        self.seek.setAccessibleName("Position im Vorschauclip")
+        self.seek.setAccessibleName(tr("Position im Vorschauclip"))
         self.seek.setRange(0, 0)
         self.seek.sliderMoved.connect(self.player.setPosition)
         playback.addWidget(self.seek, 1)
         self.clock = QLabel("00:00.000")
         playback.addWidget(self.clock)
-        self.effects_preview = self.button(playback, "Mit Effekten ansehen", self.render_preview)
+        self.effects_preview = self.button(playback, tr("Mit Effekten ansehen"), self.render_preview)
         self.effects_preview.setToolTip(tr("Rendert eine kleine Vorschau mit allen Effekten, Übergängen, Titeln und Musik"))
         viewer_layout.addLayout(playback)
         workspace.addWidget(viewer)
@@ -236,8 +236,8 @@ class CreativeCut(QMainWindow):
         edit.addStretch()
         self.length = QLabel()
         edit.addWidget(self.length)
-        self.button(edit, "−", lambda: self.timeline.set_zoom(self.timeline.pps / 1.4)).setToolTip("Herauszoomen")
-        self.button(edit, "+", lambda: self.timeline.set_zoom(self.timeline.pps * 1.4)).setToolTip("Hineinzoomen (Strg+Mausrad)")
+        self.button(edit, "−", lambda: self.timeline.set_zoom(self.timeline.pps / 1.4)).setToolTip(tr("Herauszoomen"))
+        self.button(edit, "+", lambda: self.timeline.set_zoom(self.timeline.pps * 1.4)).setToolTip(tr("Hineinzoomen (Strg+Mausrad)"))
         timeline_layout.addLayout(edit)
         self.timeline = TimelineView(self)
         self.timeline.selected.connect(self.select)
@@ -258,7 +258,7 @@ class CreativeCut(QMainWindow):
 
         progress = QHBoxLayout()
         self.progress = QProgressBar()
-        self.progress.setAccessibleName("Exportfortschritt")
+        self.progress.setAccessibleName(tr("Exportfortschritt"))
         self.cancel_button = self.button(progress, tr("Abbrechen"), self.cancel_export)
         progress.insertWidget(0, self.progress, 1)
         layout_.addLayout(progress)
@@ -322,29 +322,29 @@ class CreativeCut(QMainWindow):
         self.volume = self.live(QSpinBox(minimum=0, maximum=100, value=100, suffix=" %"))
         form.addRow(QLabel("SCHNITT", objectName="section"))
         form.addRow("Start", self.start)
-        form.addRow("Ende", self.end)
+        form.addRow(tr("Ende"), self.end)
         form.addRow(tr("Lautstärke"), self.volume)
         form.addRow(QLabel("LOOK", objectName="section"))
         self.look = self.live(combo(LOOKS.items()))
-        form.addRow("Farb-Look", self.look)
+        form.addRow(tr("Farb-Look"), self.look)
         self.brightness = self.live(QSpinBox(minimum=-100, maximum=100, suffix=" %"))
         self.contrast = self.live(QSpinBox(minimum=50, maximum=150, suffix=" %"))
         self.saturation = self.live(QSpinBox(minimum=0, maximum=200, suffix=" %"))
         form.addRow(tr("Helligkeit"), self.brightness)
         form.addRow(tr("Kontrast"), self.contrast)
         form.addRow(tr("Sättigung"), self.saturation)
-        form.addRow(QLabel("BEWEGUNG & TEMPO", objectName="section"))
-        self.speed = self.live(combo([(s, {25: "Zeitlupe 25 %", 50: "Zeitlupe 50 %", 75: "75 %", 100: "Normal",
-                                           150: "150 %", 200: "Zeitraffer 2×", 400: "Zeitraffer 4×"}[s])
+        form.addRow(QLabel(tr("BEWEGUNG & TEMPO"), objectName="section"))
+        self.speed = self.live(combo([(s, {25: tr("Zeitlupe 25 %"), 50: tr("Zeitlupe 50 %"), 75: "75 %", 100: "Normal",
+                                           150: "150 %", 200: tr("Zeitraffer 2×"), 400: tr("Zeitraffer 4×")}[s])
                                       for s in SPEEDS]))
-        form.addRow("Tempo", self.speed)
+        form.addRow(tr("Tempo"), self.speed)
         self.reverse = self.live(QCheckBox(tr("Rückwärts abspielen")))
         form.addRow("", self.reverse)
         self.kenburns = self.live(combo(KENBURNS.items()))
         form.addRow("Ken Burns", self.kenburns)
         form.addRow(QLabel(tr("BLENDEN & ÜBERGANG"), objectName="section"))
         self.fade_in, self.fade_out = self.seconds(), self.seconds()
-        form.addRow("Einblenden", self.fade_in)
+        form.addRow(tr("Einblenden"), self.fade_in)
         form.addRow(tr("Ausblenden"), self.fade_out)
         self.transition = self.live(combo(TRANSITIONS.items()))
         self.transition.setToolTip(tr("Übergang vom vorherigen Clip in diesen"))
@@ -352,7 +352,7 @@ class CreativeCut(QMainWindow):
         self.transition_s.setMinimum(0.1)
         form.addRow(tr("Übergang davor"), self.transition)
         form.addRow(tr("Übergangsdauer"), self.transition_s)
-        form.addRow(QLabel("TEXT IM CLIP", objectName="section"))
+        form.addRow(QLabel(tr("TEXT IM CLIP"), objectName="section"))
         self.title_text = self.live(QLineEdit(placeholderText=tr("Optionaler Untertitel")))
         self.title_text.setMaxLength(160)
         form.addRow(tr("Text"), self.title_text)
@@ -363,7 +363,7 @@ class CreativeCut(QMainWindow):
         form = QFormLayout(page)
         form.setContentsMargins(0, 0, 0, 0)
         form.addRow(QLabel("TITEL", objectName="section"))
-        self.t_text = self.live(QLineEdit(placeholderText="Titeltext"))
+        self.t_text = self.live(QLineEdit(placeholderText=tr("Titeltext")))
         self.t_text.setMaxLength(160)
         self.t_style = self.live(combo(TITLE_STYLES.items()))
         self.t_at, self.t_duration = self.seconds(), self.seconds(600)
@@ -386,10 +386,10 @@ class CreativeCut(QMainWindow):
         self.m_volume = self.live(QSpinBox(minimum=0, maximum=100, suffix=" %"))
         self.m_fade_in, self.m_fade_out = self.seconds(60), self.seconds(60)
         form.addRow(tr("Beginnt bei"), self.m_at)
-        form.addRow("Ab Stelle", self.m_start)
-        form.addRow("Bis Stelle", self.m_end)
+        form.addRow(tr("Ab Stelle"), self.m_start)
+        form.addRow(tr("Bis Stelle"), self.m_end)
         form.addRow(tr("Lautstärke"), self.m_volume)
-        form.addRow("Einblenden", self.m_fade_in)
+        form.addRow(tr("Einblenden"), self.m_fade_in)
         form.addRow(tr("Ausblenden"), self.m_fade_out)
         return page
 
@@ -822,7 +822,7 @@ class CreativeCut(QMainWindow):
     def start_export(self):
         if self.export or not self.clips:
             return
-        path, _ = QFileDialog.getSaveFileName(self, "Video exportieren", str(Path.home() / "Videos" / "Mein Film.mp4"),
+        path, _ = QFileDialog.getSaveFileName(self, tr("Video exportieren"), str(Path.home() / "Videos" / tr("Mein Film.mp4")),
                                               "MP4 (*.mp4)")
         if not path:
             return
@@ -914,7 +914,7 @@ class CreativeCut(QMainWindow):
             return
         error = bytes(self.process.readAllStandardError()).decode(errors="replace").strip()
         if job["cancelled"] or code:
-            self.end_export(error or ("Export abgebrochen." if job["cancelled"] else tr("FFmpeg konnte nicht exportieren.")))
+            self.end_export(error or (tr("Export abgebrochen.") if job["cancelled"] else tr("FFmpeg konnte nicht exportieren.")))
         elif job["stage"] == "clips":
             job["index"] += 1
             self.next_render()
@@ -958,7 +958,7 @@ class CreativeCut(QMainWindow):
         if error and not job["cancelled"]:
             QMessageBox.warning(self, "Export fehlgeschlagen", error)
         self.statusBar().showMessage(
-            "Export abgebrochen." if job["cancelled"] else "Export fehlgeschlagen." if error
+            tr("Export abgebrochen.") if job["cancelled"] else tr("Export fehlgeschlagen.") if error
             else tr("Vorschau mit allen Effekten läuft.") if preview_ready
             else f"Export fertig: {job['target']}", 10000)
 

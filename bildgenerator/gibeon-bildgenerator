@@ -108,7 +108,7 @@ def gpu_name():
 
 def pictures_dir():
     base = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.PicturesLocation) \
-        or str(Path.home() / tr("Bilder"))
+        or str(Path.home() / "Bilder")
     return Path(base) / "KI-Bildgenerator"
 
 
@@ -206,7 +206,7 @@ class Generator(QMainWindow):
         lay = QVBoxLayout(page)
         lay.setContentsMargins(28, 24, 28, 24)
         lay.setSpacing(12)
-        title = QLabel("KI einrichten")
+        title = QLabel(tr("KI einrichten"))
         title.setStyleSheet("font-size:20px; font-weight:700;")
         lay.addWidget(title)
         text = QLabel(
@@ -219,7 +219,7 @@ class Generator(QMainWindow):
         text.setWordWrap(True)
         lay.addWidget(text)
         row = QHBoxLayout()
-        self.setup_button = QPushButton("KI einrichten", objectName="primary")
+        self.setup_button = QPushButton(tr("KI einrichten"), objectName="primary")
         self.setup_button.clicked.connect(self.start_setup)
         row.addWidget(self.setup_button)
         row.addStretch()
@@ -277,12 +277,12 @@ class Generator(QMainWindow):
         self.stil = QComboBox()
         for key, label, _ in bp.STYLES:
             self.stil.addItem(label, key)
-        self.stil.setAccessibleName("Stil")
+        self.stil.setAccessibleName(tr("Stil"))
         lay.addWidget(self.stil)
 
         # Stilvorlage: ein Bild, an dessen Stil sich die KI orientiert
         lay.addSpacing(6)
-        lay.addWidget(QLabel("STILVORLAGE (OPTIONAL)", objectName="section"))
+        lay.addWidget(QLabel(tr("STILVORLAGE (OPTIONAL)"), objectName="section"))
         refrow = QHBoxLayout()
         refrow.setSpacing(8)
         self.ref_thumb = QLabel(objectName="thumb")
@@ -297,8 +297,8 @@ class Generator(QMainWindow):
         self.ref_pick.clicked.connect(self.choose_reference)
         refrow.addWidget(self.ref_pick)
         self.ref_clear = QPushButton("✕")
-        self.ref_clear.setToolTip("Stilvorlage entfernen")
-        self.ref_clear.setAccessibleName("Stilvorlage entfernen")
+        self.ref_clear.setToolTip(tr("Stilvorlage entfernen"))
+        self.ref_clear.setAccessibleName(tr("Stilvorlage entfernen"))
         self.ref_clear.clicked.connect(lambda: self.set_reference(None))
         refrow.addWidget(self.ref_clear)
         lay.addLayout(refrow)
@@ -317,7 +317,7 @@ class Generator(QMainWindow):
         self.format = QComboBox()
         for key, label, _, _ in bp.SIZES:
             self.format.addItem(label, key)
-        self.format.setAccessibleName("Format")
+        self.format.setAccessibleName(tr("Format"))
         grid.addWidget(self.format, 1, 0)
         self.anzahl = QComboBox()
         for n in (1, 2, 3, 4):
@@ -328,10 +328,10 @@ class Generator(QMainWindow):
         lay.addLayout(grid)
 
         lay.addSpacing(6)
-        lay.addWidget(QLabel("STARTWERT (OPTIONAL)", objectName="section"))
+        lay.addWidget(QLabel(tr("STARTWERT (OPTIONAL)"), objectName="section"))
         self.seed = QLineEdit()
         self.seed.setPlaceholderText(tr("zufällig – gleiche Zahl ergibt das gleiche Bild"))
-        self.seed.setAccessibleName("Startwert")
+        self.seed.setAccessibleName(tr("Startwert"))
         lay.addWidget(self.seed)
 
         lay.addStretch()
@@ -371,7 +371,7 @@ class Generator(QMainWindow):
         self.scroll.hide()
         rlay.addWidget(self.scroll, 1)
         buttons = QHBoxLayout()
-        self.as_ref = QPushButton("Als Stilvorlage")
+        self.as_ref = QPushButton(tr("Als Stilvorlage"))
         self.as_ref.setToolTip(tr("Dieses Bild als Stilvorlage für die nächsten Bilder nehmen"))
         self.as_ref.clicked.connect(lambda: self.picked and self.set_reference(self.picked.path))
         self.to3d = QPushButton(tr("In 3D Studio öffnen"), objectName="primary")
@@ -614,7 +614,7 @@ class Generator(QMainWindow):
                 pass
         elif kind == "STYLE":
             self.last_style = rest
-            self.status.setText("Erkannter Stil: " + rest)
+            self.status.setText(tr("Erkannter Stil: ") + rest)
         elif kind == "ERR":
             self.error = rest
 
@@ -624,7 +624,7 @@ class Generator(QMainWindow):
         if mode == "style-setup":
             self.progress.hide()
             if code == 0 and self.style_ready():
-                self.status.setText("Stil-Erkennung bereit.")
+                self.status.setText(tr("Stil-Erkennung bereit."))
                 self.refresh()
                 self.start_generate()                    # gleich mit den Bildern weitermachen
                 return
@@ -689,7 +689,7 @@ def main():
     app.setWindowIcon(QIcon.fromTheme("gibeon-bildgenerator"))
     window = Generator()
     if selftest:
-        assert SETUP.is_file(), "Einrichtungsskript fehlt"
+        assert SETUP.is_file(), tr("Einrichtungsskript fehlt")
         assert bp.build_prompt("ritter", "figur").startswith("single character, ritter")
         assert not window.save.isEnabled() and not window.to3d.isEnabled()
         # Stilvorlage setzen und wieder entfernen

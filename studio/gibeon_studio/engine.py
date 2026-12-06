@@ -50,8 +50,8 @@ AUDIO_SLOTS = ("mic", "desktop", "extra")
 # Videokodierer in dieser Reihenfolge versuchen: Grafikkarte zuerst, dann Prozessor.
 VIDEO_ENCODERS = (
     ("nvh264enc", "NVIDIA NVENC"), ("nvautogpuh264enc", "NVIDIA NVENC"),
-    ("vah264enc", "Grafikkarte (VA-API)"), ("vaapih264enc", "Grafikkarte (VA-API)"),
-    ("x264enc", "Prozessor (x264)"), ("openh264enc", "Prozessor (OpenH264)"),
+    ("vah264enc", tr("Grafikkarte (VA-API)")), ("vaapih264enc", tr("Grafikkarte (VA-API)")),
+    ("x264enc", tr("Prozessor (x264)")), ("openh264enc", tr("Prozessor (OpenH264)")),
 )
 AUDIO_ENCODERS = ("avenc_aac", "fdkaacenc", "voaacenc", "faac")
 
@@ -716,7 +716,7 @@ class LiveEncoder(Output):
             except (RuntimeError, ValueError) as e:
                 self.finished.append((key, str(e)))
         if not self.senders:
-            raise RuntimeError(self.finished[0][1] if self.finished else "Kein Ziel")
+            raise RuntimeError(self.finished[0][1] if self.finished else tr("Kein Ziel"))
         self.vo = gst.bin_by_name(self.pipe, b"vo")
         self.ao = gst.bin_by_name(self.pipe, b"ao")
         self._h = [(self.vo, gst.connect_new_sample(self.vo, lambda s: self._out(s, True))),

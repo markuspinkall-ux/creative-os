@@ -13,6 +13,14 @@ Item {
     readonly property color textColor: "#dce6ff"
     readonly property color accent: "#8fb3ff"
     readonly property string fontFamily: "Arial"
+    // Sprache: Sitzung/System (Deutsch, sonst Englisch). Eigenes kleines Wörterbuch, weil
+    // dieser Bildschirm ohne das Gibeon-Modul „Creative“ (I18n) läuft.
+    readonly property bool english: {
+        var n = String(Qt.locale().uiLanguages.length ? Qt.locale().uiLanguages[0] : Qt.locale().name).toLowerCase()
+        return n !== "" && n !== "c" && n.indexOf("de") !== 0
+    }
+    readonly property var dict: ({"Falsches Passwort. Bitte noch einmal versuchen.": "Wrong password. Please try again.", "Passwort": "Password", "Entsperren": "Unlock", "Gibeon OS · gesperrt": "Gibeon OS · locked"})
+    function tt(text) { return english && dict[text] !== undefined ? dict[text] : text }
     readonly property string userName: typeof kscreenlocker_userName !== "undefined" ? kscreenlocker_userName : ""
     readonly property string userImage: typeof kscreenlocker_userImage !== "undefined" ? String(kscreenlocker_userImage) : ""
     property bool busy: false
@@ -45,7 +53,7 @@ Item {
             if (kind !== undefined && kind !== 0)
                 return   // Fehler ohne Eingabe (z. B. Fingerabdruck) ignorieren
             root.busy = false
-            root.message = "Falsches Passwort. Bitte noch einmal versuchen."
+            root.message = root.tt("Falsches Passwort. Bitte noch einmal versuchen.")
             password.text = ""
             password.forceActiveFocus()
             shake.restart()
@@ -154,7 +162,7 @@ Item {
                 id: password
                 anchors.fill: parent
                 echoMode: TextInput.Password
-                placeholderText: "Passwort"
+                placeholderText: root.tt("Passwort")
                 placeholderTextColor: Qt.rgba(220 / 255, 230 / 255, 255 / 255, 0.6)
                 color: root.textColor
                 font.family: root.fontFamily
@@ -171,7 +179,7 @@ Item {
                 }
                 Keys.onReturnPressed: root.unlock()
                 Keys.onEnterPressed: root.unlock()
-                Accessible.name: "Passwort"
+                Accessible.name: root.tt("Passwort")
             }
 
             Rectangle {
@@ -197,7 +205,7 @@ Item {
                     onClicked: root.unlock()
                 }
                 Accessible.role: Accessible.Button
-                Accessible.name: "Entsperren"
+                Accessible.name: root.tt("Entsperren")
             }
 
             SequentialAnimation {
@@ -223,7 +231,7 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 28
-        text: "Gibeon OS · gesperrt"
+        text: root.tt("Gibeon OS · gesperrt")
         color: Qt.rgba(220 / 255, 230 / 255, 255 / 255, 0.6)
         font.family: root.fontFamily
         font.pixelSize: 13

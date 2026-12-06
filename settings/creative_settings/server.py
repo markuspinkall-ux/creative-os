@@ -52,7 +52,7 @@ def list_disks(selected):
         if rota in (False, 0, "0"):
             return "SSD"
         if rota in (True, 1, "1"):
-            return "Festplatte"
+            return tr("Festplatte")
         return tr("Laufwerk")
 
     def walk(nodes, model="", removable=False, tran="", rota=None):

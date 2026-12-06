@@ -170,7 +170,7 @@ class Fenster(QMainWindow):
         vorschlag = ziel_name(self.datei) if self.datei else str(Path.home() / "bemalt.glb")
         pfad, _ = QFileDialog.getSaveFileName(self, tr("Bemalte Figur speichern"), vorschlag, tr("3D-Modelle (*.glb)"))
         if not pfad:
-            self.bruecke.status.emit("Nicht gespeichert.")
+            self.bruecke.status.emit(tr("Nicht gespeichert."))
             return
         if not pfad.lower().endswith(".glb"):
             pfad += ".glb"

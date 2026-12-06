@@ -56,13 +56,13 @@ def default_config():
         "5": _key(tr("Zurück"), "glyph:prev", {"typ": "medien", "was": "zurueck"}),
         "6": _key("", "glyph:play", {"typ": "medien", "was": "play-pause"}),
         "7": _key(tr("Weiter"), "glyph:next", {"typ": "medien", "was": "weiter"}),
-        "8": _key("Leiser", "glyph:speaker", {"typ": "lautstaerke", "was": "leiser"}),
-        "9": _key("Lauter", "glyph:volume", {"typ": "lautstaerke", "was": "lauter"}),
+        "8": _key(tr("Leiser"), "glyph:speaker", {"typ": "lautstaerke", "was": "leiser"}),
+        "9": _key(tr("Lauter"), "glyph:volume", {"typ": "lautstaerke", "was": "lauter"}),
         "10": _key(tr("Ton aus"), "glyph:volume-off", {"typ": "lautstaerke", "was": "stumm"}),
         "11": _key(tr("Mikro aus"), "glyph:mic", {"typ": "mikrofon"}),
         "12": _key(tr("Kopieren"), "glyph:copy", {"typ": "tasten", "tasten": "ctrl+c"}),
         "13": _key(tr("Einfügen"), "glyph:paste", {"typ": "tasten", "tasten": "ctrl+v"}),
-        "14": _key("Sperren", "glyph:lock", {"typ": "tasten", "tasten": "meta+l"}),
+        "14": _key(tr("Sperren"), "glyph:lock", {"typ": "tasten", "tasten": "meta+l"}),
     }
     studio = studio_page()
     return {
@@ -81,7 +81,7 @@ def studio_page():
         "0": _key(tr("Zurück"), "glyph:back", {"typ": "zurueck"}),
         "1": _key("Live", "glyph:broadcast", {"typ": "studio", "was": "live"}, "#5a2a32"),
         "2": _key(tr("Aufnahme"), "glyph:video", {"typ": "studio", "was": "aufnahme"}, "#2b3550"),
-        "3": _key("Mikro", "glyph:mic", {"typ": "studio", "was": "mikrofon"}),
+        "3": _key(tr("Mikro"), "glyph:mic", {"typ": "studio", "was": "mikrofon"}),
         "4": _key(tr("Desktop-Ton"), "glyph:volume", {"typ": "studio", "was": "desktop"}),
         "5": _key(tr("Szene 1"), "glyph:screen-tool", {"typ": "studio", "was": "szene", "name": "1"}),
         "6": _key(tr("Szene 2"), "glyph:screen-tool", {"typ": "studio", "was": "szene", "name": "2"}),
@@ -97,7 +97,7 @@ def old_obs_page():
         "1": _key(tr("Aufnahme"), "glyph:video", {"typ": "obs", "was": "aufnahme"}, "#5a2a32"),
         "2": _key("Stream", "glyph:broadcast", {"typ": "obs", "was": "stream"}, "#2b3550"),
         "3": _key("Replay", "glyph:save", {"typ": "obs", "was": "replay"}),
-        "4": _key("Mikro", "glyph:mic", {"typ": "obs", "was": "stumm", "name": tr("Mikrofon/AUX")}),
+        "4": _key(tr("Mikro"), "glyph:mic", {"typ": "obs", "was": "stumm", "name": tr("Mikrofon/AUX")}),
         "5": _key(tr("Szene 1"), "glyph:screen-tool", {"typ": "obs", "was": "szene", "name": tr("Szene")}),
     }
 

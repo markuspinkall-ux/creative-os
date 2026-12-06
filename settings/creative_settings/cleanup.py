@@ -136,13 +136,13 @@ def _paths(key):
 
 CATEGORIES = [
     {"key": "trash", "name": tr("Papierkorb"), "hint": tr("Alles, was du schon gelöscht hast – auch auf externen Laufwerken"), "on": True},
-    {"key": "thumbs", "name": "Vorschaubilder", "hint": tr("Miniaturansichten im Dateimanager – entstehen bei Bedarf neu"), "on": True},
-    {"key": "browser", "name": "Browser-Zwischenspeicher", "hint": tr("Zwischengespeicherte Webseiten. Anmeldungen und Lesezeichen bleiben. Browser vorher schließen"), "on": True},
-    {"key": "apps", "name": "Programm-Zwischenspeicher", "hint": tr("Zwischenspeicher aller Programme und Flatpak-Apps – bilden sich von selbst neu"), "on": True},
-    {"key": "flatpak", "name": "Ungenutzte Flatpak-Laufzeiten", "hint": tr("Reste von Apps, die nicht mehr installiert sind"), "on": True},
+    {"key": "thumbs", "name": tr("Vorschaubilder"), "hint": tr("Miniaturansichten im Dateimanager – entstehen bei Bedarf neu"), "on": True},
+    {"key": "browser", "name": tr("Browser-Zwischenspeicher"), "hint": tr("Zwischengespeicherte Webseiten. Anmeldungen und Lesezeichen bleiben. Browser vorher schließen"), "on": True},
+    {"key": "apps", "name": tr("Programm-Zwischenspeicher"), "hint": tr("Zwischenspeicher aller Programme und Flatpak-Apps – bilden sich von selbst neu"), "on": True},
+    {"key": "flatpak", "name": tr("Ungenutzte Flatpak-Laufzeiten"), "hint": tr("Reste von Apps, die nicht mehr installiert sind"), "on": True},
     {"key": "shader", "name": tr("Shader-Cache von Spielen"), "hint": tr("Spiele bauen ihn beim nächsten Start neu – kann anfangs kurz ruckeln"), "on": False},
     {"key": "models", "name": tr("KI-Modelle"), "hint": tr("KI-Helfer, 3D Studio, Broadcast: werden bei der nächsten Nutzung neu geladen (dauert)"), "on": False},
-    {"key": "journal", "name": "Systemprotokolle", "hint": tr("Auf die letzten 100 MB kürzen – fragt nach dem Passwort"), "on": False},
+    {"key": "journal", "name": tr("Systemprotokolle"), "hint": tr("Auf die letzten 100 MB kürzen – fragt nach dem Passwort"), "on": False},
 ]
 
 

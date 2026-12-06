@@ -218,7 +218,7 @@ class UpdateProgress:
 
     def state(self):
         if self.phase == "done":
-            return {"progress": 100, "text": "Kein neues Update." if self.no_update else tr("Fertig.")}
+            return {"progress": 100, "text": tr("Kein neues Update.") if self.no_update else tr("Fertig.")}
         if self.phase == "stage":
             elapsed = (self.last_t or 0) - (self.stage_t if self.stage_t is not None else (self.last_t or 0))
             share = min(1.0, elapsed / max(10.0, self.stage_secs))

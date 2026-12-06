@@ -114,8 +114,8 @@ def _save_update_history(data):
     except OSError:
         pass
 
-MONTHS = ["Januar", "Februar", tr("März"), "April", "Mai", "Juni", "Juli", "August", "September", "Oktober",
-          "November", "Dezember"]
+MONTHS = [tr("Januar"), tr("Februar"), tr("März"), tr("April"), tr("Mai"), tr("Juni"), tr("Juli"), tr("August"), tr("September"), tr("Oktober"),
+          tr("November"), tr("Dezember")]
 CHANGELOG = Path(__file__).resolve().parent / "neuerungen.json"
 IMPRESSUM = Path(__file__).with_name("impressum.json")
 
@@ -326,7 +326,7 @@ class SystemModel(QObject):
         except OSError:
             self._upd["rolledBack"] = ""
         if staged and self._upd["pendingChannel"]:
-            name = "Test" if self._upd["pendingChannel"] == "test" else "Stabil"
+            name = "Test" if self._upd["pendingChannel"] == "test" else tr("Stabil")
             self._set_upd(state="reboot", text=tr("Der Kanal „{name}“ ist vorbereitet – er wird beim nächsten Neustart aktiv.", name=name))
         elif staged:
             self._set_upd(state="reboot", text=tr("Ein Update ist bereit. Es wird beim nächsten Neustart aktiv."))
@@ -503,7 +503,7 @@ class SystemModel(QObject):
         if name == shown or name not in ("stabil", "test") or self._upd.get("busy"):
             return
         self._set_upd(channelBusy=True, busy=True, wantChannel=name,
-                      text=tr("Wechsle zu „") + ("Test" if name == "test" else "Stabil") + tr("“ – die passende Version wird geladen …"))
+                      text=tr("Wechsle zu „") + ("Test" if name == "test" else tr("Stabil")) + tr("“ – die passende Version wird geladen …"))
 
         def done(code, _out, err):
             self._upd["busy"] = False
@@ -627,7 +627,7 @@ class PrinterListModel(QObject):
                 continue
             name = line.split()[1]
             state = tr("Ausgeschaltet oder gestört") if "disabled" in line else \
-                    ("Druckt gerade" if "now printing" in line else tr("Bereit"))
+                    (tr("Druckt gerade") if "now printing" in line else tr("Bereit"))
             printers.append({"name": name, "label": name.replace("_", " "), "state": state,
                              "isDefault": name == self._default, "problem": "disabled" in line})
         printers.sort(key=lambda p: (not p["isDefault"], p["label"].casefold()))
@@ -703,9 +703,9 @@ class LookModel(QObject):
             if folder is not None:
                 images.append({"path": _look.SCENE_PREFIX + name,
                                "url": QUrl.fromLocalFile(str(folder / "bild.svg")).toString(),
-                               "label": label + " (bewegt)"})
+                               "label": label + tr(" (bewegt)")})
         home = Path.home()
-        pics = home / tr("Bilder")
+        pics = home / "Bilder"
         if not pics.exists() and not pics.is_symlink():
             legacy = home / "Pictures"
             if legacy.is_dir() and not legacy.is_symlink():

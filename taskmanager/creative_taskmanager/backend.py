@@ -31,7 +31,7 @@ from creative_shell.sysstats import fmt_bits, fmt_bytes, fmt_rate, fmt_uptime
 from . import procs
 
 STATUS_DE = {"running": tr("Wird ausgeführt"), "sleeping": tr("Bereit"), "disk-sleep": tr("Wartet auf Datenträger"),
-             "stopped": "Angehalten", "zombie": "Beendet (Zombie)", "idle": "Leerlauf", "tracing-stop": "Angehalten"}
+             "stopped": tr("Angehalten"), "zombie": tr("Beendet (Zombie)"), "idle": tr("Leerlauf"), "tracing-stop": tr("Angehalten")}
 
 
 def fmt_pct(v):
@@ -211,7 +211,7 @@ class TaskManager(QObject):
         apps, bg, sysp = self._groups
         flt = self._filter.casefold()
         out = []
-        for title, kind, items in (("Apps", "app", apps), ("Hintergrundprozesse", "bg", bg), ("Systemprozesse", "sys", sysp)):
+        for title, kind, items in (("Apps", "app", apps), (tr("Hintergrundprozesse"), "bg", bg), (tr("Systemprozesse"), "sys", sysp)):
             items = [g for g in items if not flt or flt in g["name"].casefold()
                      or any(flt in m["name"].casefold() or flt == str(m["pid"]) for m in g["members"])]
             if not items:
@@ -377,30 +377,30 @@ class TaskManager(QObject):
         if key == "cpu":
             subtitle = s.get("model", "")
             threads = sum(r["threads"] for r in self._rows.values())
-            stats = [("Auslastung", f"{s['cpu']:.0f} %"),
-                     ("Geschwindigkeit", f"{(s.get('freq') or 0) / 1000:.2f} GHz".replace(".", ",")),
-                     ("Prozesse", str(len(self._rows))), ("Threads", f"{threads:,}".replace(",", ".")),
-                     ("Betriebszeit", fmt_uptime(s.get("uptime", 0)))]
-            extra = [("Max. Geschwindigkeit", f"{(s.get('maxfreq') or 0) / 1000:.2f} GHz".replace(".", ",") if s.get("maxfreq") else "–"),
-                     ("Kerne", str(s.get("physical", ""))), ("Logische Prozessoren", str(s.get("logical", ""))),
+            stats = [(tr("Auslastung"), f"{s['cpu']:.0f} %"),
+                     (tr("Geschwindigkeit"), f"{(s.get('freq') or 0) / 1000:.2f} GHz".replace(".", ",")),
+                     (tr("Prozesse"), str(len(self._rows))), ("Threads", f"{threads:,}".replace(",", ".")),
+                     (tr("Betriebszeit"), fmt_uptime(s.get("uptime", 0)))]
+            extra = [(tr("Max. Geschwindigkeit"), f"{(s.get('maxfreq') or 0) / 1000:.2f} GHz".replace(".", ",") if s.get("maxfreq") else "–"),
+                     (tr("Kerne"), str(s.get("physical", ""))), (tr("Logische Prozessoren"), str(s.get("logical", ""))),
                      ("Temperatur", f"{s['temp']:.0f} °C" if s.get("temp") else "–")]
             unit = tr("Auslastung in % über 60 Sekunden · {v0} logische Prozessoren", v0=s.get('logical', ''))
         elif key == "mem":
             m = s["mem"]
             subtitle = fmt_bytes(m["total"])
             stats = [("In Verwendung", fmt_bytes(m["used"])), (tr("Verfügbar"), fmt_bytes(m["available"])),
-                     ("Zwischengespeichert", fmt_bytes(m["cached"]))]
-            extra = [("Gesamt", fmt_bytes(m["total"])),
-                     ("Auslagerung", f"{fmt_bytes(m['swapUsed'])} / {fmt_bytes(m['swapTotal'])}" if m["swapTotal"] else "keine")]
+                     (tr("Zwischengespeichert"), fmt_bytes(m["cached"]))]
+            extra = [(tr("Gesamt"), fmt_bytes(m["total"])),
+                     (tr("Auslagerung"), f"{fmt_bytes(m['swapUsed'])} / {fmt_bytes(m['swapTotal'])}" if m["swapTotal"] else "keine")]
             unit = "Speichernutzung in %"
         elif key.startswith("disk:"):
             d = next((x for x in s["disks"] if "disk:" + x["name"] == key), None)
             if d:
                 title = f"{tile['title']} ({'Gibeon OS' if d['system'] else d['kind']})"
                 subtitle = d["model"] or d["name"]
-                stats = [(tr("Aktive Zeit"), f"{d['busy']:.0f} %"), ("Lesegeschwindigkeit", fmt_rate(d["read"])),
-                         ("Schreibgeschwindigkeit", fmt_rate(d["write"]))]
-                extra = [(tr("Kapazität"), fmt_bytes(d["size"], 0)), ("Typ", d["kind"]),
+                stats = [(tr("Aktive Zeit"), f"{d['busy']:.0f} %"), (tr("Lesegeschwindigkeit"), fmt_rate(d["read"])),
+                         (tr("Schreibgeschwindigkeit"), fmt_rate(d["write"]))]
+                extra = [(tr("Kapazität"), fmt_bytes(d["size"], 0)), (tr("Typ"), d["kind"]),
                          (tr("Systemdatenträger"), tr("Ja") if d["system"] else tr("Nein")), (tr("Gerät"), "/dev/" + d["name"])]
                 unit = tr("Aktive Zeit in %")
         elif key == "net":
@@ -413,17 +413,17 @@ class TaskManager(QObject):
                         addrs.append(a.address.split("%")[0])
             except Exception:
                 pass
-            stats = [(tr("Senden"), fmt_bits(n.get("up", 0))), ("Empfangen", fmt_bits(n.get("down", 0)))]
-            extra = [("Adapter", n.get("name", "")), ("Verbindungstyp", n.get("label", "")),
-                     ("Geschwindigkeit", f"{n['speed']} Mbit/s" if n.get("speed") else "–")]
+            stats = [(tr("Senden"), fmt_bits(n.get("up", 0))), (tr("Empfangen"), fmt_bits(n.get("down", 0)))]
+            extra = [("Adapter", n.get("name", "")), (tr("Verbindungstyp"), n.get("label", "")),
+                     (tr("Geschwindigkeit"), f"{n['speed']} Mbit/s" if n.get("speed") else "–")]
             extra += [("IPv4-Adresse" if ":" not in a else "IPv6-Adresse", a) for a in addrs[:2]]
             unit = tr("Durchsatz (relativ zum Höchstwert)")
         elif key == "gpu":
             g = s.get("gpu") or {}
             subtitle = g.get("name", "")
-            stats = [("Auslastung", f"{g.get('util') or 0:.0f} %")]
+            stats = [(tr("Auslastung"), f"{g.get('util') or 0:.0f} %")]
             if g.get("total"):
-                stats.append(("Grafikspeicher", f"{fmt_bytes(g.get('used') or 0)} / {fmt_bytes(g['total'])}"))
+                stats.append((tr("Grafikspeicher"), f"{fmt_bytes(g.get('used') or 0)} / {fmt_bytes(g['total'])}"))
             extra = [("Temperatur", f"{g['temp']:.0f} °C" if g.get("temp") else "–")]
             unit = "Auslastung in %"
         return {"key": key, "title": title, "subtitle": subtitle, "unit": unit, "history": hist, "color": tile["color"],

@@ -21,7 +21,7 @@ def run_ctl(*args):
                             timeout=20, env={**os.environ, "LC_ALL": "C"})
     out = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", result.stdout + result.stderr)
     if result.returncode or re.search(r"(?im)^.*(?:Failed to|org\.bluez\.Error|not available|No default controller)", out):
-        raise RuntimeError(out.strip()[-400:] or "Bluetooth-Befehl fehlgeschlagen.")
+        raise RuntimeError(out.strip()[-400:] or tr("Bluetooth-Befehl fehlgeschlagen."))
     return out
 
 
@@ -56,7 +56,7 @@ def friendly(error):
     if not error:
         return ""
     if re.search(r"No default controller|not available", error):
-        return "Kein Bluetooth-Adapter gefunden."
+        return tr("Kein Bluetooth-Adapter gefunden.")
     if re.search(r"\[CHG\]|\[NEW\]|\[DEL\]|org\.bluez|Failed to|Controller [0-9A-F:]{17}", error):
         return tr("Bluetooth hat gerade nicht reagiert. Bitte noch einmal versuchen.")
     return error

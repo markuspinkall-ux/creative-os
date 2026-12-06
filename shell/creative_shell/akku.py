@@ -99,12 +99,12 @@ def status_text(s):
     if s["charging"]:
         return tr("Lädt – voll in {v0}", v0=dauer(s['minutes'])) if s["minutes"] else tr("Lädt")
     if s["full"]:
-        return "Voll geladen"
+        return tr("Voll geladen")
     if s["plugged"]:
-        return "Am Netzteil"
+        return tr("Am Netzteil")
     if s["minutes"]:
         return f"Noch etwa {dauer(s['minutes'])}"
-    return "Im Akkubetrieb"
+    return tr("Im Akkubetrieb")
 
 
 class Akku(QObject):
@@ -142,8 +142,8 @@ class Akku(QObject):
             self._warned.clear()             # eingesteckt: Warnungen wieder scharf
             return
         p = s["percent"]
-        for level, title, body in ((CRITICAL, "Akku fast leer", tr("Nur noch {p} %. Bitte jetzt das Netzteil anschließen.")),
-                                   (LOW, "Akku schwach", tr("Noch {p} %{t}. Am besten bald das Netzteil anschließen."))):
+        for level, title, body in ((CRITICAL, tr("Akku fast leer"), tr("Nur noch {p} %. Bitte jetzt das Netzteil anschließen.")),
+                                   (LOW, tr("Akku schwach"), tr("Noch {p} %{t}. Am besten bald das Netzteil anschließen."))):
             if p <= level and level not in self._warned:
                 self._warned.update(x for x in (LOW, CRITICAL) if x >= level)
                 rest = f" (etwa {dauer(s['minutes'])})" if s.get("minutes") else ""
@@ -153,7 +153,7 @@ class Akku(QObject):
     def _notify(self, title, body, critical):
         self.notifications.append((title, body))
         if shutil.which("notify-send"):
-            args = ["notify-send", "-a", "Akku", "-i", "battery-caution" if critical else "battery-low",
+            args = ["notify-send", "-a", tr("Akku"), "-i", "battery-caution" if critical else "battery-low",
                     "-u", "critical" if critical else "normal", title, body]
             try:
                 subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

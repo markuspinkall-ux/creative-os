@@ -67,45 +67,45 @@ OG_RE = re.compile(r"""<meta[^>]+property=["']og:(?:title|site_name)["'][^>]+con
 LANG_RE = re.compile(r"""<html[^>]*\blang=["']([a-zA-Z]{2,3})""", re.I)
 SKIP_EXT = (".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg", ".css", ".ico", ".pdf", ".zip", ".mp3", ".mp4",
             ".woff", ".woff2", ".ttf", ".ts", ".xml")
-LANG_CODES = {"de": "Deutsch", "en": "Englisch", "fr": tr("Französisch"), "es": "Spanisch", "it": "Italienisch",
-              "tr": "Türkisch", "ar": "Arabisch", "ru": "Russisch", "pl": "Polnisch", "pt": "Portugiesisch",
-              "nl": tr("Niederländisch"), "el": "Griechisch", "hr": "Kroatisch", "sr": "Serbisch", "bs": "Bosnisch",
-              "sq": "Albanisch", "ro": tr("Rumänisch"), "hu": "Ungarisch", "cs": "Tschechisch", "sk": "Slowakisch",
-              "uk": "Ukrainisch", "fa": "Persisch", "zh": "Chinesisch", "ja": "Japanisch", "ko": "Koreanisch",
-              "hi": "Hindi", "sv": "Schwedisch", "no": "Norwegisch", "da": tr("Dänisch"), "fi": "Finnisch"}
+LANG_CODES = {"de": "Deutsch", "en": tr("Englisch"), "fr": tr("Französisch"), "es": tr("Spanisch"), "it": tr("Italienisch"),
+              "tr": "Türkisch", "ar": tr("Arabisch"), "ru": tr("Russisch"), "pl": tr("Polnisch"), "pt": tr("Portugiesisch"),
+              "nl": tr("Niederländisch"), "el": tr("Griechisch"), "hr": tr("Kroatisch"), "sr": tr("Serbisch"), "bs": tr("Bosnisch"),
+              "sq": tr("Albanisch"), "ro": tr("Rumänisch"), "hu": tr("Ungarisch"), "cs": tr("Tschechisch"), "sk": tr("Slowakisch"),
+              "uk": tr("Ukrainisch"), "fa": tr("Persisch"), "zh": tr("Chinesisch"), "ja": tr("Japanisch"), "ko": tr("Koreanisch"),
+              "hi": "Hindi", "sv": tr("Schwedisch"), "no": tr("Norwegisch"), "da": tr("Dänisch"), "fi": tr("Finnisch")}
 # Free-TV ordnet nach Ländern – Hauptsprache des Landes
 COUNTRY_LANG = {"Germany": "Deutsch", "Austria": "Deutsch", "Switzerland": "Deutsch", "Liechtenstein": "Deutsch",
-                "France": tr("Französisch"), "Belgium": tr("Französisch"), "Italy": "Italienisch", "Spain": "Spanisch",
-                "Mexico": "Spanisch", "Argentina": "Spanisch", "Turkey": "Türkisch", "Poland": "Polnisch",
-                "Russia": "Russisch", "Portugal": "Portugiesisch", "Brazil": "Portugiesisch",
-                "Netherlands": tr("Niederländisch"), "Greece": "Griechisch", "Croatia": "Kroatisch", "Serbia": "Serbisch",
-                "Albania": "Albanisch", "Romania": tr("Rumänisch"), "Hungary": "Ungarisch",
-                "Czech Republic": "Tschechisch", "Slovakia": "Slowakisch", "Ukraine": "Ukrainisch",
-                "United Kingdom": "Englisch", "UK": "Englisch", "USA": "Englisch", "United States": "Englisch",
-                "Canada": "Englisch", "Australia": "Englisch", "Ireland": "Englisch", "Sweden": "Schwedisch",
-                "Norway": "Norwegisch", "Denmark": tr("Dänisch"), "Finland": "Finnisch", "Japan": "Japanisch",
-                "China": "Chinesisch", "South Korea": "Koreanisch", "India": "Hindi", "Iran": "Persisch"}
+                "France": tr("Französisch"), "Belgium": tr("Französisch"), "Italy": tr("Italienisch"), "Spain": tr("Spanisch"),
+                "Mexico": tr("Spanisch"), "Argentina": tr("Spanisch"), "Turkey": "Türkisch", "Poland": tr("Polnisch"),
+                "Russia": tr("Russisch"), "Portugal": tr("Portugiesisch"), "Brazil": tr("Portugiesisch"),
+                "Netherlands": tr("Niederländisch"), "Greece": tr("Griechisch"), "Croatia": tr("Kroatisch"), "Serbia": tr("Serbisch"),
+                "Albania": tr("Albanisch"), "Romania": tr("Rumänisch"), "Hungary": tr("Ungarisch"),
+                "Czech Republic": tr("Tschechisch"), "Slovakia": tr("Slowakisch"), "Ukraine": tr("Ukrainisch"),
+                "United Kingdom": tr("Englisch"), "UK": tr("Englisch"), "USA": tr("Englisch"), "United States": tr("Englisch"),
+                "Canada": tr("Englisch"), "Australia": tr("Englisch"), "Ireland": tr("Englisch"), "Sweden": tr("Schwedisch"),
+                "Norway": tr("Norwegisch"), "Denmark": tr("Dänisch"), "Finland": tr("Finnisch"), "Japan": tr("Japanisch"),
+                "China": tr("Chinesisch"), "South Korea": tr("Koreanisch"), "India": "Hindi", "Iran": tr("Persisch")}
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) M3U8-Grabber/1.0"}
 ATTR = re.compile(r'([\w-]+)="([^"]*)"')
 ALL = tr("Alle Sprachen")
 
 # Sprachnamen aus iptv-org (Englisch) → Deutsch; unbekannte bleiben, wie sie sind
 DE = {
-    "German": "Deutsch", "English": "Englisch", "French": tr("Französisch"), "Spanish": "Spanisch",
-    "Italian": "Italienisch", "Turkish": "Türkisch", "Arabic": "Arabisch", "Russian": "Russisch",
-    "Polish": "Polnisch", "Portuguese": "Portugiesisch", "Dutch": tr("Niederländisch"), "Greek": "Griechisch",
-    "Croatian": "Kroatisch", "Serbian": "Serbisch", "Bosnian": "Bosnisch", "Albanian": "Albanisch",
-    "Romanian": tr("Rumänisch"), "Hungarian": "Ungarisch", "Czech": "Tschechisch", "Slovak": "Slowakisch",
-    "Slovenian": "Slowenisch", "Bulgarian": "Bulgarisch", "Ukrainian": "Ukrainisch", "Persian": "Persisch",
-    "Kurdish": "Kurdisch", "Chinese": "Chinesisch", "Japanese": "Japanisch", "Korean": "Koreanisch",
-    "Hindi": "Hindi", "Urdu": "Urdu", "Swedish": "Schwedisch", "Norwegian": "Norwegisch", "Danish": tr("Dänisch"),
-    "Finnish": "Finnisch", "Icelandic": tr("Isländisch"), "Hebrew": tr("Hebräisch"), "Vietnamese": "Vietnamesisch",
-    "Thai": tr("Thailändisch"), "Indonesian": "Indonesisch", "Malay": "Malaiisch", "Tamil": "Tamil",
-    "Bengali": "Bengalisch", "Macedonian": "Mazedonisch", "Lithuanian": "Litauisch", "Latvian": "Lettisch",
-    "Estonian": "Estnisch", "Catalan": "Katalanisch", "Basque": "Baskisch", "Galician": "Galicisch",
-    "Armenian": "Armenisch", "Georgian": "Georgisch", "Azerbaijani": "Aserbaidschanisch", "Kazakh": "Kasachisch",
-    "Filipino": "Filipino", "Tagalog": "Tagalog", "Swahili": "Suaheli", "Luxembourgish": "Luxemburgisch",
-    "Undefined": "Ohne Angabe",
+    "German": "Deutsch", "English": tr("Englisch"), "French": tr("Französisch"), "Spanish": tr("Spanisch"),
+    "Italian": tr("Italienisch"), "Turkish": "Türkisch", "Arabic": tr("Arabisch"), "Russian": tr("Russisch"),
+    "Polish": tr("Polnisch"), "Portuguese": tr("Portugiesisch"), "Dutch": tr("Niederländisch"), "Greek": tr("Griechisch"),
+    "Croatian": tr("Kroatisch"), "Serbian": tr("Serbisch"), "Bosnian": tr("Bosnisch"), "Albanian": tr("Albanisch"),
+    "Romanian": tr("Rumänisch"), "Hungarian": tr("Ungarisch"), "Czech": tr("Tschechisch"), "Slovak": tr("Slowakisch"),
+    "Slovenian": tr("Slowenisch"), "Bulgarian": tr("Bulgarisch"), "Ukrainian": tr("Ukrainisch"), "Persian": tr("Persisch"),
+    "Kurdish": tr("Kurdisch"), "Chinese": tr("Chinesisch"), "Japanese": tr("Japanisch"), "Korean": tr("Koreanisch"),
+    "Hindi": "Hindi", "Urdu": "Urdu", "Swedish": tr("Schwedisch"), "Norwegian": tr("Norwegisch"), "Danish": tr("Dänisch"),
+    "Finnish": tr("Finnisch"), "Icelandic": tr("Isländisch"), "Hebrew": tr("Hebräisch"), "Vietnamese": tr("Vietnamesisch"),
+    "Thai": tr("Thailändisch"), "Indonesian": tr("Indonesisch"), "Malay": tr("Malaiisch"), "Tamil": "Tamil",
+    "Bengali": tr("Bengalisch"), "Macedonian": tr("Mazedonisch"), "Lithuanian": tr("Litauisch"), "Latvian": tr("Lettisch"),
+    "Estonian": tr("Estnisch"), "Catalan": tr("Katalanisch"), "Basque": tr("Baskisch"), "Galician": tr("Galicisch"),
+    "Armenian": tr("Armenisch"), "Georgian": tr("Georgisch"), "Azerbaijani": tr("Aserbaidschanisch"), "Kazakh": tr("Kasachisch"),
+    "Filipino": "Filipino", "Tagalog": "Tagalog", "Swahili": tr("Suaheli"), "Luxembourgish": tr("Luxemburgisch"),
+    "Undefined": tr("Ohne Angabe"),
 }
 
 
@@ -115,7 +115,7 @@ def language_de(name):
         return COUNTRY_LANG[name]
     if name.lower()[:2] in LANG_CODES and len(name) <= 3:
         return LANG_CODES[name.lower()[:2]]
-    return DE.get(name, name or "Ohne Angabe")
+    return DE.get(name, name or tr("Ohne Angabe"))
 
 
 def load_sources():
@@ -159,7 +159,7 @@ def page_info(page):
     title = TITLE_RE.search(page)
     name = clean_title(og.group(1) if og else (title.group(1) if title else ""))
     lang = LANG_RE.search(page)
-    return name, (LANG_CODES.get(lang.group(1).lower()[:2], "Ohne Angabe") if lang else "Ohne Angabe")
+    return name, (LANG_CODES.get(lang.group(1).lower()[:2], tr("Ohne Angabe")) if lang else tr("Ohne Angabe"))
 
 
 def find_streams(page, base):
@@ -208,7 +208,7 @@ def scan_site(start, emit, stop=lambda: False, max_pages=MAX_PAGES):
                     emit(c)
             continue
         is_html = "html" in ctype or "<html" in text[:2000].lower()
-        name, lang = page_info(text) if is_html else (ctx or ("", "Ohne Angabe"))
+        name, lang = page_info(text) if is_html else (ctx or ("", tr("Ohne Angabe")))
         if not name and ctx:
             name, lang = ctx
         for s in find_streams(text, final):
@@ -439,7 +439,7 @@ class Window(QMainWindow):
         b = QPushButton(tr("Entfernen"))
         b.clicked.connect(self.remove_source)
         addrow.addWidget(b)
-        b = QPushButton("Nur diese durchsuchen")
+        b = QPushButton(tr("Nur diese durchsuchen"))
         b.clicked.connect(self.scan_selected)
         addrow.addWidget(b)
         sv.addLayout(addrow)
@@ -480,18 +480,18 @@ class Window(QMainWindow):
         self.check_btn.setToolTip(tr("Prüft die angezeigten Sender (höchstens 500) – nicht erreichbare werden markiert"))
         self.check_btn.clicked.connect(self.check_shown)
         bar.addWidget(self.check_btn)
-        self.only_ok = QPushButton("Nur erreichbare")
+        self.only_ok = QPushButton(tr("Nur erreichbare"))
         self.only_ok.setCheckable(True)
         self.only_ok.toggled.connect(self.fill_table)
         bar.addWidget(self.only_ok)
-        self.save_btn = QPushButton("M3U herunterladen")
+        self.save_btn = QPushButton(tr("M3U herunterladen"))
         self.save_btn.setObjectName("primary")
         self.save_btn.clicked.connect(self.save_m3u)
         bar.addWidget(self.save_btn)
         rv.addLayout(bar)
 
         self.table = QTableWidget(0, 5)
-        self.table.setHorizontalHeaderLabels([tr("Sender"), tr("Sprache"), "Quelle", "Link", ""])
+        self.table.setHorizontalHeaderLabels([tr("Sender"), tr("Sprache"), tr("Quelle"), tr("Link"), ""])
         self.table.verticalHeader().setVisible(False)
         self.table.setShowGrid(False)
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
@@ -647,7 +647,7 @@ class Window(QMainWindow):
             state = self.status_of.get(c["url"])
             mark = "" if state is None else ("●  " if state else "○  ")
             name = QTableWidgetItem(mark + c["name"])
-            name.setToolTip(c["name"] + ("" if state is None else (" – erreichbar" if state else tr(" – nicht erreichbar"))))
+            name.setToolTip(c["name"] + ("" if state is None else (tr(" – erreichbar") if state else tr(" – nicht erreichbar"))))
             if state is False:
                 name.setForeground(Qt.GlobalColor.gray)
             self.table.setItem(row, 0, name)
@@ -656,7 +656,7 @@ class Window(QMainWindow):
             link = QTableWidgetItem(c["url"])
             link.setToolTip(c["url"])
             self.table.setItem(row, 3, link)
-            btn = QPushButton("Link kopieren")
+            btn = QPushButton(tr("Link kopieren"))
             btn.setObjectName("copy")
             btn.setFixedWidth(120)
             btn.clicked.connect(lambda _=False, u=c["url"]: self.copy(u))
@@ -694,9 +694,9 @@ class Window(QMainWindow):
             return
         lang = self.current_language()
         name = re.sub(r"[^\w -]", "", "Sender" if lang == ALL else lang).strip() or tr("Sender")
-        folder = Path.home() / tr("Downloads")
+        folder = Path.home() / "Downloads"
         start = str((folder if folder.is_dir() else Path.home()) / f"{name}.m3u")
-        path, _ = QFileDialog.getSaveFileName(self, "M3U speichern", start, "M3U-Senderliste (*.m3u *.m3u8)")
+        path, _ = QFileDialog.getSaveFileName(self, tr("M3U speichern"), start, tr("M3U-Senderliste (*.m3u *.m3u8)"))
         if not path:
             return
         if not path.lower().endswith((".m3u", ".m3u8")):

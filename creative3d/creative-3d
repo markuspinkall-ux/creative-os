@@ -55,13 +55,13 @@ OUTPUT = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "cre
 IMAGE_TYPES = tr("Bilder (*.png *.jpg *.jpeg *.webp *.bmp)")
 IMAGE = os.environ.get("CREATIVE3D_IMAGE", "ghcr.io/markuspinkall-ux/creative-trellis:latest")
 IMAGE2 = os.environ.get("CREATIVE3D_IMAGE2", "ghcr.io/markuspinkall-ux/creative-trellis2:latest")
-MODELS = [("trellis", "TRELLIS – schnell"), ("trellis2", "TRELLIS.2 – genauer, langsamer"),
+MODELS = [("trellis", tr("TRELLIS – schnell")), ("trellis2", tr("TRELLIS.2 – genauer, langsamer")),
           ("raum", tr("Raum – für Point & Click (MoGe-2)"))]
 DINOV3_URL = "https://huggingface.co/facebook/dinov3-vitl16-pretrain-lvd1689m"
 HF_JOIN_URL = "https://huggingface.co/join"
 HF_TOKEN_URL = "https://huggingface.co/settings/tokens"
-QUALITY = [("normal", "Normal (≈ 1–2 Min.)"), ("hoch", tr("Hoch – schärfere Textur (≈ 3–5 Min.)")),
-           ("sehr-hoch", "Sehr hoch – 4K-Textur per KI (≈ 5–8 Min.)")]
+QUALITY = [("normal", tr("Normal (≈ 1–2 Min.)")), ("hoch", tr("Hoch – schärfere Textur (≈ 3–5 Min.)")),
+           ("sehr-hoch", tr("Sehr hoch – 4K-Textur per KI (≈ 5–8 Min.)"))]
 FORMATS = [("glb", "GLB", tr("Für Blender, Spiele-Engines, Web und AR – mit Textur")),
            ("obj", "OBJ", tr("Universell, mit Textur (MTL + PNG)")),
            ("stl", "STL", tr("Für den 3D-Druck, 10 cm hoch")), ("ply", "PLY", tr("Punktwolken- und Netz-Werkzeuge"))]
@@ -474,7 +474,7 @@ class Creative3D(QMainWindow):
         sv = QVBoxLayout(setup)
         sv.setContentsMargins(30, 20, 30, 20)
         sv.addStretch()
-        self.setup_title = QLabel("KI einmalig einrichten")
+        self.setup_title = QLabel(tr("KI einmalig einrichten"))
         self.setup_title.setStyleSheet("font-size:20px; font-weight:700;")
         sv.addWidget(self.setup_title)
         self.setup_text = QLabel("", objectName="muted")
@@ -498,7 +498,7 @@ class Creative3D(QMainWindow):
             pass
         tb.addWidget(self.token, 1)
         sv.addWidget(self.token_box)
-        self.setup_button = QPushButton("KI einrichten", objectName="primary")
+        self.setup_button = QPushButton(tr("KI einrichten"), objectName="primary")
         self.setup_button.clicked.connect(self.start_setup)
         self.setup_button.setFixedWidth(200)
         sv.addSpacing(8)
@@ -519,7 +519,7 @@ class Creative3D(QMainWindow):
         self.stack.addWidget(setup)
         # Export
         export = QHBoxLayout()
-        export.addWidget(QLabel("SPEICHERN ALS", objectName="section"))
+        export.addWidget(QLabel(tr("SPEICHERN ALS"), objectName="section"))
         self.export_buttons = []
         for fmt, label, tip in FORMATS:
             button = QPushButton(label + " …")
@@ -655,7 +655,7 @@ class Creative3D(QMainWindow):
     def choose_image(self):
         if self.proc.state() != QProcess.ProcessState.NotRunning:
             return
-        path, _ = QFileDialog.getOpenFileName(self, tr("Bild wählen"), str(Path.home() / tr("Bilder")),
+        path, _ = QFileDialog.getOpenFileName(self, tr("Bild wählen"), str(Path.home() / "Bilder"),
                                               IMAGE_TYPES + tr(";;Alle Dateien (*)"))
         if path:
             self.set_image(path)
@@ -689,17 +689,17 @@ class Creative3D(QMainWindow):
             self.token_box.hide()
             self.setup_button.setText(tr("Raum-Modus einrichten"))
         elif self.current_model() == "trellis2":
-            self.setup_title.setText("TRELLIS.2 einmalig einrichten")
+            self.setup_title.setText(tr("TRELLIS.2 einmalig einrichten"))
             self.setup_text.setText(
                 tr("TRELLIS.2 von Microsoft (MIT-Lizenz, 4 Mrd. Parameter) formt Figuren genauer, mit feineren Kanten und Material. Es ist für 24 GB Grafikspeicher gebaut – auf deiner Karte läuft es im <b>Sparmodus</b>: jedes Teilmodell kommt nur für seinen Schritt auf die Grafikkarte, der Rest wartet im Arbeitsspeicher. Das dauert länger als bei TRELLIS, dein Bild verlässt den Rechner trotzdem nicht.<br><br>Geladen werden ein Container (≈ 18 GB) und die Modelle (≈ 13 GB). Ein Bildmodell (DINOv3 von Meta) gibt Meta nur nach Freischaltung heraus:<br>1. Kostenloses Konto anlegen: <a style='{link}' href='{HF_JOIN_URL}'>huggingface.co/join</a><br>2. Zugang beantragen: <a style='{link}' href='{DINOV3_URL}'>DINOv3 auf Hugging Face</a> – Meta schaltet von Hand frei<br>3. Schlüssel erstellen (Art „Read“): <a style='{link}' href='{HF_TOKEN_URL}'>huggingface.co/settings/tokens</a> und unten einfügen.<br><br>Der Schlüssel bleibt auf diesem PC und wird nur zum Laden der Modelle benutzt.", link=link, HF_JOIN_URL=HF_JOIN_URL, DINOV3_URL=DINOV3_URL, HF_TOKEN_URL=HF_TOKEN_URL))
             self.token_box.show()
-            self.setup_button.setText("TRELLIS.2 einrichten")
+            self.setup_button.setText(tr("TRELLIS.2 einrichten"))
         else:
-            self.setup_title.setText("KI einmalig einrichten")
+            self.setup_title.setText(tr("KI einmalig einrichten"))
             self.setup_text.setText(
                 tr("3D Studio nutzt TRELLIS von Microsoft, eine frei verfügbare KI (MIT-Lizenz), die komplett auf deiner NVIDIA-Grafikkarte läuft – dein Bild verlässt den Rechner nicht.<br><br>Dafür werden einmalig ein fertiger TRELLIS-Container (≈ 14 GB) und die Modelle (≈ 4 GB) geladen, je nach Leitung 20–60 Minuten. Das System selbst bleibt unverändert."))
             self.token_box.hide()
-            self.setup_button.setText("KI einrichten")
+            self.setup_button.setText(tr("KI einrichten"))
 
     def start_setup(self):
         args = [str(SETUP)]

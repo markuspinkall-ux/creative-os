@@ -39,11 +39,11 @@ ROLES = ["name", "path", "isDir", "typeName", "sizeText", "dateText", "tint", "e
 ROLE_IDS = {name: Qt.ItemDataRole.UserRole + 1 + i for i, name in enumerate(ROLES)}
 
 QUICK = [
-    ("DESKTOP", ["Schreibtisch", "Desktop"], "Desktop", "#5a6b8c"),
-    ("DOWNLOAD", [tr("Downloads")], tr("Downloads"), "#6fdcc0"),
-    ("DOCUMENTS", ["Dokumente", "Documents"], "Dokumente", "#8fb3ff"),
-    ("PICTURES", [tr("Bilder"), "Pictures"], tr("Bilder"), "#ffb07a"),
-    ("MUSIC", [tr("Musik"), "Music"], tr("Musik"), "#f2a0b4"),
+    ("DESKTOP", [tr("Schreibtisch"), "Desktop"], "Desktop", "#5a6b8c"),
+    ("DOWNLOAD", ["Downloads"], tr("Downloads"), "#6fdcc0"),
+    ("DOCUMENTS", [tr("Dokumente"), "Documents"], tr("Dokumente"), "#8fb3ff"),
+    ("PICTURES", ["Bilder", "Pictures"], tr("Bilder"), "#ffb07a"),
+    ("MUSIC", ["Musik", "Music"], tr("Musik"), "#f2a0b4"),
     ("VIDEOS", ["Videos"], "Videos", "#b79bff"),
 ]
 
@@ -695,7 +695,7 @@ class FileManager(QObject):
         except OSError:
             changed = ""
         info = {"name": item["name"] if len(sel) == 1 else f"{len(sel)} Elemente",
-                "type": item["typeName"] if len(sel) == 1 else "Mehrere",
+                "type": item["typeName"] if len(sel) == 1 else tr("Mehrere"),
                 "location": str(p.parent), "changed": changed if len(sel) == 1 else "",
                 "size": tr("wird berechnet …"), "tint": item["tint"], "ext": item["ext"], "isDir": item["isDir"]}
         self.propertiesReady.emit(info)
@@ -762,7 +762,7 @@ class FileManager(QObject):
             out.append({"name": "Google Drive", "tag": "Cloud", "system": False,
                         "removable": False, "mounted": mounted, "mountPath": str(cloud),
                         "device": "", "cloud": True, "usedFraction": 0,
-                        "info": "Online-Speicher" if mounted else "Zum Einbinden anklicken"})
+                        "info": tr("Online-Speicher") if mounted else tr("Zum Einbinden anklicken")})
         if out != self._drives:
             self._drives = out
             self.drivesChanged.emit()
@@ -840,7 +840,7 @@ class FileManager(QObject):
     # ---- Eigenschaften für QML --------------------------------------------------
     def _crumbs(self):
         if self._page == "pc":
-            return [{"name": "Dieser PC", "path": ""}]
+            return [{"name": tr("Dieser PC"), "path": ""}]
         if self._page == "trash":
             return [{"name": tr("Papierkorb"), "path": ""}]
         p = Path(self._path)
@@ -852,7 +852,7 @@ class FileManager(QObject):
                 crumbs.append({"name": part, "path": str(Path(crumbs[-1]["path"]) / part)})
         else:
             acc = Path(p.anchor)
-            crumbs.append({"name": "Dieser PC", "path": ""})
+            crumbs.append({"name": tr("Dieser PC"), "path": ""})
             for part in p.parts[1:]:
                 acc = acc / part
                 crumbs.append({"name": part, "path": str(acc)})

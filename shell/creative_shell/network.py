@@ -161,7 +161,7 @@ class NetworkModel(QObject):
             elif "Secrets were required" in err or "802-11-wireless-security" in err:
                 self._set_message(tr("Das Passwort stimmt nicht."))
             else:
-                self._set_message("Verbindung fehlgeschlagen.")
+                self._set_message(tr("Verbindung fehlgeschlagen."))
             self._debounce.start()
 
         self._run.run(args, done)

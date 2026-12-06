@@ -101,7 +101,9 @@ def _icon(name):
 
 def _danger_words(*texts):
     text = " ".join(t or "" for t in texts).lower()
-    return any(word in text for word in (tr("löschen"), "entfernen", "verwerfen", "ersetzen", tr("überschreiben")))
+    low = text.lower()
+    return any(word in low for word in ("löschen", "entfernen", "verwerfen", "ersetzen", "überschreiben",
+                                        "delete", "remove", "discard", "replace", "overwrite"))
 
 
 class _Dialog(QDialog):
@@ -167,9 +169,9 @@ SB = _QMessageBox.StandardButton
 _LABELS = [
     (SB.Ok, "OK", "accept"), (SB.Save, tr("Speichern"), "accept"), (SB.SaveAll, tr("Alle speichern"), "accept"),
     (SB.Open, "Öffnen", "accept"), (SB.Yes, tr("Ja"), "accept"), (SB.YesToAll, tr("Ja, alle"), "accept"),
-    (SB.Apply, "Anwenden", "accept"), (SB.Retry, tr("Wiederholen"), "accept"),
-    (SB.Discard, "Nicht speichern", "destructive"), (SB.Reset, tr("Zurücksetzen"), "destructive"),
-    (SB.RestoreDefaults, tr("Standard"), "destructive"), (SB.Ignore, "Ignorieren", "reject"),
+    (SB.Apply, tr("Anwenden"), "accept"), (SB.Retry, tr("Wiederholen"), "accept"),
+    (SB.Discard, tr("Nicht speichern"), "destructive"), (SB.Reset, tr("Zurücksetzen"), "destructive"),
+    (SB.RestoreDefaults, tr("Standard"), "destructive"), (SB.Ignore, tr("Ignorieren"), "reject"),
     (SB.No, tr("Nein"), "reject"), (SB.NoToAll, tr("Nein, keine"), "reject"), (SB.Abort, tr("Abbrechen"), "reject"),
     (SB.Close, tr("Schließen"), "reject"), (SB.Cancel, tr("Abbrechen"), "reject"), (SB.Help, tr("Hilfe"), "reject"),
 ]
@@ -393,7 +395,7 @@ def _single_suffix(patterns):
 def _places():
     L = QStandardPaths.StandardLocation
     home = QDir.homePath()
-    entries = [("Persönlicher Ordner", home, "home"), ("Schreibtisch", None, "pc"), ("Dokumente", None, "editor"),
+    entries = [("Persönlicher Ordner", home, "home"), (tr("Schreibtisch"), None, "pc"), (tr("Dokumente"), None, "editor"),
                (tr("Downloads"), None, "download"), (tr("Bilder"), None, "image"), (tr("Musik"), None, "music"),
                ("Videos", None, "video")]
     keys = {"Schreibtisch": L.DesktopLocation, "Dokumente": L.DocumentsLocation, "Downloads": L.DownloadLocation,

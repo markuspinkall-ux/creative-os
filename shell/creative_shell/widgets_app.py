@@ -61,11 +61,11 @@ class WidgetWindow(QMainWindow):
 
         desktop = self.section(layout, tr("Auf dem Desktop"))
         for name, label in (
-            ("shelf", "Ablage"), ("stats", "Leistungsanzeige"), ("rss", "RSS-Nachrichten"),
-            ("weather", "Wetter"), ("clock", "Analoge Uhr"), ("notes", tr("Notizen")),
+            ("shelf", tr("Ablage")), ("stats", tr("Leistungsanzeige")), ("rss", "RSS-Nachrichten"),
+            ("weather", tr("Wetter")), ("clock", tr("Analoge Uhr")), ("notes", tr("Notizen")),
             ("akku", tr("Akku (nur bei Laptops sichtbar)")),
             ("twitch", tr("Twitch-Favoriten")),
-            ("ki", "KI-Helfer (lokale KI, Open Source)"), ("uebersetzer", tr("Übersetzer (offline, weitere Sprachen ladbar)")), ("viz", tr("Musik-Visualizer (hinter der Taskleiste)")),
+            ("ki", tr("KI-Helfer (lokale KI, Open Source)")), ("uebersetzer", tr("Übersetzer (offline, weitere Sprachen ladbar)")), ("viz", tr("Musik-Visualizer (hinter der Taskleiste)")),
         ):
             switch = QCheckBox(label)
             switch.toggled.connect(lambda enabled, key=name: self.set_enabled(key, enabled))
@@ -96,10 +96,10 @@ class WidgetWindow(QMainWindow):
         self.save_button.clicked.connect(self.save_channels)
         twitch.addWidget(self.save_button, alignment=Qt.AlignmentFlag.AlignRight)
 
-        catalog = self.section(layout, "Widget-Katalog")
+        catalog = self.section(layout, tr("Widget-Katalog"))
         row = QHBoxLayout()
         detail = QVBoxLayout()
-        detail.addWidget(QLabel("Analoge Uhr"))
+        detail.addWidget(QLabel(tr("Analoge Uhr")))
         detail.addWidget(QLabel(tr("Uhr mit Stunden-, Minuten- und Sekundenzeiger")))
         row.addLayout(detail, 1)
         self.download_button = QPushButton(tr("Herunterladen"))
@@ -117,7 +117,7 @@ class WidgetWindow(QMainWindow):
         catalog.addLayout(row)
         row = QHBoxLayout()
         detail = QVBoxLayout()
-        detail.addWidget(QLabel("Akku"))
+        detail.addWidget(QLabel(tr("Akku")))
         detail.addWidget(QLabel(tr("Für Laptops: Ladestand auf dem Schreibtisch und in der Taskleiste, Warnung bei wenig Akku")))
         row.addLayout(detail, 1)
         self.akku_button = QPushButton(tr("Installieren"))
@@ -192,7 +192,7 @@ class WidgetWindow(QMainWindow):
 
     def update_monitors(self, name, screens, target):
         monitor = self.monitors[name]
-        options = (("Hauptmonitor (automatisch)", ""),) + tuple((screen, screen) for screen in screens)
+        options = ((tr("Hauptmonitor (automatisch)"), ""),) + tuple((screen, screen) for screen in screens)
         if target and target not in screens:
             options += ((f"{target} (getrennt)", target),)
         with QSignalBlocker(monitor):
@@ -269,7 +269,7 @@ class WidgetWindow(QMainWindow):
         self.loading = False
         self.update_download_button()
         if error:
-            self.message.setText("Download fehlgeschlagen. " + error)
+            self.message.setText(tr("Download fehlgeschlagen. ") + error)
         elif self.apply("installClockWidget", raw):
             self.message.setText(tr("Die analoge Uhr wurde installiert und auf dem Desktop aktiviert."))
 

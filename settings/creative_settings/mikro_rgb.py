@@ -24,8 +24,8 @@ from pathlib import Path
 
 from . import gpu
 
-MODES = (("static", "Statisch"), ("breathing", "Atmen"), ("spectrum cycle", "Farbwechsel"),
-         ("rainbow", "Regenbogen"), ("off", tr("Aus")))
+MODES = (("static", tr("Statisch")), ("breathing", tr("Atmen")), ("spectrum cycle", tr("Farbwechsel")),
+         ("rainbow", tr("Regenbogen")), ("off", tr("Aus")))
 COLORS = gpu.COLORS
 AUTOSTART = gpu.AUTOSTART.replace("Grafikkarten-Beleuchtung", "Mikrofon-Beleuchtung").replace(
     "der Grafikkarte", "des Mikrofons").replace("creative_settings.gpu", "creative_settings.mikro_rgb")
@@ -86,7 +86,7 @@ def quadcast_set(mode, color):
     """Alte Einstellung beenden und neu setzen – QuadcastRGB bleibt im Hintergrund und hält die Farbe."""
     exe = shutil.which("quadcastrgb")
     if not exe:
-        return False, "QuadcastRGB fehlt"
+        return False, tr("QuadcastRGB fehlt")
     subprocess.run(["pkill", "-x", "quadcastrgb"], capture_output=True)
     for _ in range(30):   # warten, bis das Mikrofon frei ist – sonst „busy“
         if subprocess.run(["pgrep", "-x", "quadcastrgb"], capture_output=True).returncode:

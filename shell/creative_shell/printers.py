@@ -69,7 +69,7 @@ class PrinterModel(QObject):
             return tr("Kein Drucker eingerichtet")
         text = {"idle": "Bereit", "printing": "Druckt gerade", "disabled": "Angehalten"}.get(self._state, tr("Unbekannt"))
         if self._jobs == 1:
-            text += " · 1 Auftrag"
+            text += tr(" · 1 Auftrag")
         elif self._jobs > 1:
             text += tr(" · {jobs} Aufträge", jobs=self._jobs)
         return text

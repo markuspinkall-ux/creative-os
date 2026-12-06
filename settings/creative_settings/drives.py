@@ -41,7 +41,7 @@ def kind(tran, rota, path):
     if rota in (False, 0, "0"):
         return "SSD"
     if rota in (True, 1, "1"):
-        return "Festplatte"
+        return tr("Festplatte")
     return tr("Laufwerk")
 
 
@@ -68,7 +68,7 @@ def health(device):
         crit = re.search(r"SmartCriticalWarning:\s*(.*)", drv)
         if crit and crit.group(1).strip() not in ("", "[]"):
             return "bad", tr("Warnung der SSD – Daten bald sichern!")
-        return "ok", "Gesund"
+        return "ok", tr("Gesund")
     failing = re.search(r"SmartFailing:\s*(\w+)", drv)
     if not failing:
         return "unknown", tr("Keine Angabe")
@@ -77,7 +77,7 @@ def health(device):
     bad = re.search(r"SmartNumBadSectors:\s*(\d+)", drv)
     if bad and int(bad.group(1)) > 0:
         return "warn", f"{bad.group(1)} defekte Sektoren – im Auge behalten"
-    return "ok", "Gesund"
+    return "ok", tr("Gesund")
 
 
 def list_disks():
@@ -177,7 +177,7 @@ class DrivesModel(QObject):
 
     @Slot(str, str, str)
     def setup(self, device, name, fstype):
-        name = name.strip() or "Daten"
+        name = name.strip() or tr("Daten")
         if fstype not in ("ext4", "exfat", "ntfs"):
             fstype = "ext4"
         self._helper(["setup", device, name, fstype],

@@ -42,19 +42,19 @@ DOWNLOADS = "https://account.protonvpn.com/downloads"
 KEY = re.compile(r"[A-Za-z0-9+/]{42}[AEIMQUYcgkosw480]=")
 
 COUNTRIES = {
-    "AE": "Vereinigte Arabische Emirate", "AR": "Argentinien", "AT": tr("Österreich"), "AU": "Australien",
-    "BE": "Belgien", "BG": "Bulgarien", "BR": "Brasilien", "CA": "Kanada", "CH": "Schweiz",
-    "CL": "Chile", "CO": "Kolumbien", "CY": "Zypern", "CZ": "Tschechien", "DE": "Deutschland",
-    "DK": tr("Dänemark"), "EE": "Estland", "EG": tr("Ägypten"), "ES": "Spanien", "FI": "Finnland",
-    "FR": "Frankreich", "GR": "Griechenland", "HK": "Hongkong", "HR": "Kroatien", "HU": "Ungarn",
-    "ID": "Indonesien", "IE": "Irland", "IL": "Israel", "IN": "Indien", "IS": "Island",
-    "IT": "Italien", "JP": "Japan", "KR": tr("Südkorea"), "LT": "Litauen", "LU": "Luxemburg",
-    "LV": "Lettland", "MX": "Mexiko", "MY": "Malaysia", "NG": "Nigeria", "NL": "Niederlande",
-    "NO": "Norwegen", "NZ": "Neuseeland", "PE": "Peru", "PH": "Philippinen", "PL": "Polen",
-    "PT": "Portugal", "RO": tr("Rumänien"), "RS": "Serbien", "SE": "Schweden", "SG": "Singapur",
-    "SI": "Slowenien", "SK": "Slowakei", "TH": "Thailand", "TR": tr("Türkei"), "TW": "Taiwan",
-    "UA": "Ukraine", "UK": tr("Vereinigtes Königreich"), "GB": tr("Vereinigtes Königreich"),
-    "US": "USA", "VN": "Vietnam", "ZA": tr("Südafrika"),
+    "AE": tr("Vereinigte Arabische Emirate"), "AR": tr("Argentinien"), "AT": tr("Österreich"), "AU": tr("Australien"),
+    "BE": tr("Belgien"), "BG": tr("Bulgarien"), "BR": tr("Brasilien"), "CA": tr("Kanada"), "CH": tr("Schweiz"),
+    "CL": tr("Chile"), "CO": tr("Kolumbien"), "CY": tr("Zypern"), "CZ": tr("Tschechien"), "DE": tr("Deutschland"),
+    "DK": tr("Dänemark"), "EE": tr("Estland"), "EG": tr("Ägypten"), "ES": tr("Spanien"), "FI": tr("Finnland"),
+    "FR": tr("Frankreich"), "GR": tr("Griechenland"), "HK": tr("Hongkong"), "HR": tr("Kroatien"), "HU": tr("Ungarn"),
+    "ID": tr("Indonesien"), "IE": tr("Irland"), "IL": tr("Israel"), "IN": tr("Indien"), "IS": tr("Island"),
+    "IT": tr("Italien"), "JP": "Japan", "KR": tr("Südkorea"), "LT": tr("Litauen"), "LU": tr("Luxemburg"),
+    "LV": tr("Lettland"), "MX": tr("Mexiko"), "MY": tr("Malaysia"), "NG": tr("Nigeria"), "NL": tr("Niederlande"),
+    "NO": tr("Norwegen"), "NZ": tr("Neuseeland"), "PE": tr("Peru"), "PH": tr("Philippinen"), "PL": tr("Polen"),
+    "PT": tr("Portugal"), "RO": tr("Rumänien"), "RS": tr("Serbien"), "SE": tr("Schweden"), "SG": tr("Singapur"),
+    "SI": tr("Slowenien"), "SK": tr("Slowakei"), "TH": tr("Thailand"), "TR": tr("Türkei"), "TW": tr("Taiwan"),
+    "UA": tr("Ukraine"), "UK": tr("Vereinigtes Königreich"), "GB": tr("Vereinigtes Königreich"),
+    "US": "USA", "VN": tr("Vietnam"), "ZA": tr("Südafrika"),
 }
 # DE-FREE-12, NL#3, US-NY#45, CH-DE#1 (Secure Core), wg-JP-FREE-7 …
 SERVER = re.compile(r"(?<![A-Za-z])([A-Z]{2})((?:-[A-Z]{2,4})*)[-#_ ]?#?(\d{1,4})(?!\d)")

@@ -135,8 +135,8 @@ def run(progress=None):
     cfg["lastResult"] = "ok" if code == 0 else ("teilweise" if ok else "fehler")
     save(cfg)
     if ok:
-        return True, "Sicherung fertig." if code == 0 else tr("Sicherung fertig – einige Dateien waren gesperrt und fehlen.")
-    return False, "Sicherung fehlgeschlagen: " + (err.strip().splitlines() or [tr("unbekannter Fehler")])[-1][:160]
+        return True, tr("Sicherung fertig.") if code == 0 else tr("Sicherung fertig – einige Dateien waren gesperrt und fehlen.")
+    return False, tr("Sicherung fehlgeschlagen: ") + (err.strip().splitlines() or [tr("unbekannter Fehler")])[-1][:160]
 
 
 def _is_fat(mount):
@@ -164,7 +164,7 @@ def cli():
             return 0
         _notify(tr("Datensicherung läuft"), tr("Deine Dateien werden auf „") + (cfg.get("label") or tr("das Laufwerk")) + tr("“ gesichert."))
         ok, text = run()
-        _notify("Datensicherung fertig" if ok else "Datensicherung fehlgeschlagen", text)
+        _notify(tr("Datensicherung fertig") if ok else tr("Datensicherung fehlgeschlagen"), text)
         return 0 if ok else 1
     if "--run" in sys.argv:
         ok, text = run(lambda pct, t: print(f"@@ {pct} {t}", flush=True))

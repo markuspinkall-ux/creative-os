@@ -119,14 +119,14 @@ class TransformDialog(QDialog):
         self.width_scale = QDoubleSpinBox(minimum=1, maximum=800, value=100, suffix=" %")
         self.height_scale = QDoubleSpinBox(minimum=1, maximum=800, value=100, suffix=" %")
         self.angle = QDoubleSpinBox(minimum=-180, maximum=180, suffix="°")
-        self.flip_x = QCheckBox("Horizontal spiegeln")
-        self.flip_y = QCheckBox("Vertikal spiegeln")
+        self.flip_x = QCheckBox(tr("Horizontal spiegeln"))
+        self.flip_y = QCheckBox(tr("Vertikal spiegeln"))
         layout = QVBoxLayout(self)
         layout.addWidget(QLabel(tr("Ziehe an einer Ecke zum Skalieren oder im Bild zum Verschieben.")))
         self.preview = TransformPreview(self)
         layout.addWidget(self.preview)
         form = QFormLayout()
-        for label, widget in ((tr("Breite"), self.width_scale), (tr("Höhe"), self.height_scale), ("Drehung", self.angle)):
+        for label, widget in ((tr("Breite"), self.width_scale), (tr("Höhe"), self.height_scale), (tr("Drehung"), self.angle)):
             form.addRow(label, widget)
             widget.valueChanged.connect(self.preview.update)
         layout.addLayout(form)

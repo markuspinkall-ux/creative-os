@@ -22,7 +22,7 @@ MAX_UPLOAD = 200 * 1024 * 1024
 def _pfad(wurzel, rel):
     basis = WURZELN.get(wurzel)
     if not basis:
-        raise Fehler("Unbekannter Bereich.")
+        raise Fehler(tr("Unbekannter Bereich."))
     rel = (rel or "").strip("/")
     voll = os.path.realpath(os.path.join(basis, rel))
     if voll != os.path.realpath(basis) and not voll.startswith(os.path.realpath(basis) + os.sep):
@@ -108,10 +108,10 @@ def neuer_ordner(wurzel, rel):
 def loeschen(wurzel, rel):
     basis, voll = _pfad(wurzel, rel)
     if voll == os.path.realpath(basis):
-        raise Fehler("Der Hauptordner bleibt.")
+        raise Fehler(tr("Der Hauptordner bleibt."))
     if os.path.isdir(voll) and not os.path.islink(voll):
         shutil.rmtree(voll)
     elif os.path.exists(voll) or os.path.islink(voll):
         os.unlink(voll)
     else:
-        raise Fehler("Nicht gefunden.", 404)
+        raise Fehler(tr("Nicht gefunden."), 404)

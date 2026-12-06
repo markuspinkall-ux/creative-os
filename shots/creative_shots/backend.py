@@ -62,8 +62,8 @@ def shots_dir():
     except (OSError, subprocess.SubprocessError):
         pass
     if pictures is None:
-        pictures = Path.home() / (tr("Bilder") if (Path.home() / "Bilder").exists() else "Pictures")
-    d = pictures / "Bildschirmfotos"
+        pictures = Path.home() / ("Bilder" if (Path.home() / "Bilder").exists() else "Pictures")
+    d = pictures / tr("Bildschirmfotos")
     d.mkdir(parents=True, exist_ok=True)
     return d
 
@@ -79,7 +79,7 @@ def videos_dir():
         pass
     if videos is None:
         videos = Path.home() / "Videos"
-    d = videos / "Bildschirmaufnahmen"
+    d = videos / tr("Bildschirmaufnahmen")
     d.mkdir(parents=True, exist_ok=True)
     return d
 

@@ -656,7 +656,7 @@ class Proxy:
                 if mask & selectors.EVENT_READ:
                     peer = conn.c if side == "c" else conn.s
                     if not peer.recv():
-                        self._drop(conn, "Waydroid beendet" if side == "c" else "KWin beendet")
+                        self._drop(conn, tr("Waydroid beendet") if side == "c" else tr("KWin beendet"))
                         continue
                     conn.from_client() if side == "c" else conn.from_server()
                 conn.c.flush()

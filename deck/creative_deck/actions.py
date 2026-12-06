@@ -14,7 +14,7 @@ from .keys import Keyboard, german
 
 # Typ → (Name im Editor, Beschreibung)
 TYPES = [
-    ("app", "Programm starten"),
+    ("app", tr("Programm starten")),
     ("befehl", tr("Befehl ausführen")),
     ("webseite", tr("Webseite öffnen")),
     ("tasten", tr("Tastenkürzel")),
@@ -22,12 +22,12 @@ TYPES = [
     ("medien", tr("Musik & Video")),
     ("lautstaerke", tr("Lautstärke")),
     ("mikrofon", tr("Mikrofon stumm")),
-    ("studio", "Studio (Gibeon)"),
+    ("studio", tr("Studio (Gibeon)")),
     ("sound", tr("Ton abspielen")),
     ("seite", tr("Seite öffnen")),
     ("zurueck", tr("Zurück")),
     ("helligkeit", tr("Helligkeit")),
-    ("keine", "Nichts"),
+    ("keine", tr("Nichts")),
 ]
 # „OBS Studio“ (obs-websocket) gibt es nicht mehr zur Auswahl – vorhandene Tasten funktionieren weiter
 TYPE_NAMES = dict(TYPES + [("obs", "OBS Studio")])
@@ -36,11 +36,11 @@ DECK_ACTIONS = ("seite", "zurueck", "helligkeit")
 MEDIA = {"play-pause": "playpause", "weiter": "next", "zurueck": "previous", "stopp": "stop"}
 MEDIA_NAMES = {"play-pause": tr("Abspielen/Pause"), "weiter": tr("Nächster Titel"), "zurueck": tr("Voriger Titel"),
                "stopp": tr("Stopp")}
-VOLUME_NAMES = {"lauter": "Lauter", "leiser": "Leiser", "stumm": tr("Ton aus/an")}
-OBS_NAMES = {"aufnahme": tr("Aufnahme starten/stoppen"), "stream": "Stream starten/stoppen",
-             "pause": tr("Aufnahme pausieren"), "replay": "Replay speichern", "replay-an": tr("Replay-Puffer an/aus"),
-             "szene": tr("Szene wechseln"), "stumm": "Quelle stumm/laut"}
-BRIGHT_NAMES = {"hoch": "Heller", "runter": "Dunkler"}
+VOLUME_NAMES = {"lauter": tr("Lauter"), "leiser": tr("Leiser"), "stumm": tr("Ton aus/an")}
+OBS_NAMES = {"aufnahme": tr("Aufnahme starten/stoppen"), "stream": tr("Stream starten/stoppen"),
+             "pause": tr("Aufnahme pausieren"), "replay": tr("Replay speichern"), "replay-an": tr("Replay-Puffer an/aus"),
+             "szene": tr("Szene wechseln"), "stumm": tr("Quelle stumm/laut")}
+BRIGHT_NAMES = {"hoch": tr("Heller"), "runter": tr("Dunkler")}
 
 
 def describe(action, pages=()):
@@ -48,11 +48,11 @@ def describe(action, pages=()):
     a = action or {}
     t = a.get("typ", "keine")
     if t == "app":
-        return "Startet " + apps.name_of(a.get("app", "")) if a.get("app") else tr("Programm wählen")
+        return tr("Startet ") + apps.name_of(a.get("app", "")) if a.get("app") else tr("Programm wählen")
     if t == "befehl":
-        return a.get("befehl") or "Befehl eintragen"
+        return a.get("befehl") or tr("Befehl eintragen")
     if t == "webseite":
-        return a.get("url") or "Adresse eintragen"
+        return a.get("url") or tr("Adresse eintragen")
     if t == "tasten":
         return german(a.get("tasten", "")) or tr("Kürzel aufnehmen")
     if t == "text":
@@ -118,7 +118,7 @@ class Runner:
                 return "" if _spawn(["gio", "launch", str(path)]) else tr("Programm ließ sich nicht starten")
             if t == "befehl":
                 cmd = (a.get("befehl") or "").strip()
-                return "" if cmd and _spawn(["sh", "-c", cmd]) else "Kein Befehl"
+                return "" if cmd and _spawn(["sh", "-c", cmd]) else tr("Kein Befehl")
             if t == "webseite":
                 url = (a.get("url") or "").strip()
                 if url and "://" not in url:

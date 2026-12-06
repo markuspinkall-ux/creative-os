@@ -288,7 +288,7 @@ class KiHelfer(QObject):
             if code in (126, 127):
                 self._status = tr("Einrichten wurde abgebrochen.")
             elif not self._status:
-                self._status = "Einrichten fehlgeschlagen."
+                self._status = tr("Einrichten fehlgeschlagen.")
         self.changed.emit()
 
     # ---- Rechenteil (llama-server) ---------------------------------------------------

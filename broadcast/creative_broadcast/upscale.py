@@ -30,7 +30,7 @@ def available():
     try:
         import onnxruntime as ort
     except ImportError:
-        return False, "ONNX Runtime fehlt"
+        return False, tr("ONNX Runtime fehlt")
     if "CUDAExecutionProvider" not in ort.get_available_providers():
         return False, tr("nur mit NVIDIA-Grafikkarte")
     return True, ""

@@ -286,13 +286,13 @@ def dialog(parent, sheet, titel, auswahl=None):
         sl.addLayout(row)
         return g
 
-    g_orient = group("Ausrichtung", ["Hochformat", "Querformat"], 1 if sheet.landscape else 0)
+    g_orient = group(tr("Ausrichtung"), [tr("Hochformat"), tr("Querformat")], 1 if sheet.landscape else 0)
     g_bereich = None
     if auswahl:
-        g_bereich = group("Bereich", ["Ganzes Blatt", tr("Auswahl")], 0)
+        g_bereich = group(tr("Bereich"), [tr("Ganzes Blatt"), tr("Auswahl")], 0)
     cb_fit = QCheckBox(tr("Alle Spalten auf eine Seitenbreite"))
     cb_fit.setChecked(True)
-    cb_grid = QCheckBox("Gitternetzlinien")
+    cb_grid = QCheckBox(tr("Gitternetzlinien"))
     cb_grid.setChecked(True)
     cb_head = QCheckBox(tr("Fixierte Kopfzeilen auf jeder Seite"))
     cb_head.setChecked(True)
@@ -344,7 +344,7 @@ def dialog(parent, sheet, titel, auswahl=None):
     def do_pdf():
         from pathlib import Path
         start = str(Path.home() / ((titel.rsplit(".", 1)[0] if titel else sheet.name) + ".pdf"))
-        path, _ = QFileDialog.getSaveFileName(dlg, "Als PDF speichern", start, "PDF (*.pdf)")
+        path, _ = QFileDialog.getSaveFileName(dlg, tr("Als PDF speichern"), start, tr("PDF (*.pdf)"))
         if not path:
             return
         if not path.lower().endswith(".pdf"):
@@ -381,5 +381,5 @@ def pdf_speichern(path, sheet, titel="", quer=None, anpassen=True):
     return zeichnen(pdf, sheet, ganzes_blatt(sheet) or Bereich(0, 0, 0, 0), anpassen, True, True, titel)
 
 
-__all__ = ["Bereich", tr("Seite"), "ganzes_blatt", "massstab", "seiten", "zeichnen", "dialog", "pdf_speichern",
+__all__ = [tr("Bereich"), tr("Seite"), "ganzes_blatt", "massstab", "seiten", "zeichnen", "dialog", "pdf_speichern",
            "PX_PER_MM"]

@@ -120,7 +120,7 @@ class SheetModel(QAbstractTableModel):
         if role == Qt.ItemDataRole.ToolTipRole:
             tip = []
             if cell.formula:
-                tip.append(cell.formula + ("  (nachgerechnet)" if cell.computed else ""))
+                tip.append(cell.formula + (tr("  (nachgerechnet)") if cell.computed else ""))
             if cell.link:
                 tip.append("Link: " + cell.link + tr(" – Doppelklick öffnet"))
             return "\n".join(tip) or None
@@ -193,7 +193,7 @@ class Viewer(QMainWindow):
         self.search.returnPressed.connect(self.find_next)
         top.addWidget(self.search)
         btn_copy = QPushButton(tr("Kopieren"))
-        btn_copy.setToolTip("Markierte Zellen kopieren (Strg+C)")
+        btn_copy.setToolTip(tr("Markierte Zellen kopieren (Strg+C)"))
         btn_copy.clicked.connect(self.copy)
         top.addWidget(btn_copy)
         self.btn_print = QPushButton(tr("Drucken …"))
@@ -305,7 +305,7 @@ class Viewer(QMainWindow):
             extra.append(f"{book.charts} Diagramm{'e' if book.charts > 1 else ''}")
         if book.images:
             extra.append(tr("{images} Bild{v1}", images=book.images, v1='er' if book.images > 1 else ''))
-        self.info.setText("Nur ansehen" + (" · " + ", ".join(extra) + tr(" werden nicht angezeigt") if extra else ""))
+        self.info.setText(tr("Nur ansehen") + (" · " + ", ".join(extra) + tr(" werden nicht angezeigt") if extra else ""))
         self.tabs.blockSignals(True)
         while self.tabs.count():
             self.tabs.removeTab(0)

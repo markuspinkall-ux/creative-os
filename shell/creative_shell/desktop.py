@@ -37,10 +37,10 @@ def desktop_dir():
                 return Path(out)
         except (OSError, subprocess.SubprocessError):
             pass
-    for name in ("Schreibtisch", "Desktop"):
+    for name in (tr("Schreibtisch"), "Desktop"):
         if (Path.home() / name).is_dir():
             return Path.home() / name
-    return Path.home() / "Schreibtisch"
+    return Path.home() / tr("Schreibtisch")
 
 
 def file_color(mime):

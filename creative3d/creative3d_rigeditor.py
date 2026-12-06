@@ -168,8 +168,8 @@ class RigDialog(QDialog):
         intro.setObjectName("muted")
         box.addWidget(intro)
         views = QHBoxLayout()
-        self.front = JointView(self, 0, "VON VORN")
-        self.side = JointView(self, 2, "VON DER SEITE  (vorn →)")
+        self.front = JointView(self, 0, tr("VON VORN"))
+        self.side = JointView(self, 2, tr("VON DER SEITE  (vorn →)"))
         for view in (self.front, self.side):
             view.changed.connect(self.update_views)
             view.hovered.connect(self.show_hover)

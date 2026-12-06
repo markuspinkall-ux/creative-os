@@ -53,7 +53,7 @@ def play_text(minutes):
     if minutes < 60:
         return f"{minutes} Min. gespielt"
     hours = minutes / 60
-    return (f"{hours:.1f}".replace(".", ",").replace(",0", "") if hours < 10 else str(round(hours))) + " Std. gespielt"
+    return (f"{hours:.1f}".replace(".", ",").replace(",0", "") if hours < 10 else str(round(hours))) + tr(" Std. gespielt")
 
 
 def last_text(stamp):

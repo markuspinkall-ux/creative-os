@@ -44,11 +44,11 @@ except ImportError:
 
 # Name, Zeichen, Farbe, Untertitel, freedesktop-Hauptkategorien (in dieser Reihenfolge geprüft)
 CATEGORIES = [
-    ("Kreativ & Design", "✎", "#d9772b", tr("Malen, Fotos, 3D und Grafik"), ("Graphics",)),
-    ("Video & Audio", "▶", "#4f78ad", tr("Schneiden, aufnehmen, streamen und abspielen"), ("AudioVideo", "Audio", "Video")),
+    (tr("Kreativ & Design"), "✎", "#d9772b", tr("Malen, Fotos, 3D und Grafik"), ("Graphics",)),
+    (tr("Video & Audio"), "▶", "#4f78ad", tr("Schneiden, aufnehmen, streamen und abspielen"), ("AudioVideo", "Audio", "Video")),
     (tr("Spiele"), "◆", "#5a4fb0", tr("Spiele und Spielebibliotheken"), ("Game",)),
     (tr("Büro & Lernen"), "▤", "#23905a", tr("Texte, Tabellen, Notizen und Wissen"), ("Office", "Education", "Science")),
-    ("Internet & Chat", "◎", "#d4572e", tr("Surfen, schreiben und telefonieren"), ("Network", "Email", "Chat", "WebBrowser")),
+    (tr("Internet & Chat"), "◎", "#d4572e", tr("Surfen, schreiben und telefonieren"), ("Network", "Email", "Chat", "WebBrowser")),
     (tr("Werkzeuge"), "⚙", "#3d86c6", tr("System, Entwicklung und kleine Helfer"), ("Utility", "System", "Development", "Settings")),
 ]
 CATEGORY = {c[0]: c for c in CATEGORIES}
@@ -90,18 +90,18 @@ DEMO = [
     ("org.inkscape.Inkscape", "Inkscape", tr("Vektorgrafiken und Illustrationen erstellen"), "Graphics"),
     ("com.obsproject.Studio", "OBS Studio", tr("Bildschirm aufnehmen und live streamen"), "AudioVideo"),
     ("org.videolan.VLC", "VLC", tr("Videos, Musik und Streams abspielen"), "AudioVideo"),
-    ("org.kde.kdenlive", "Kdenlive", "Videos schneiden", "AudioVideo"),
+    ("org.kde.kdenlive", "Kdenlive", tr("Videos schneiden"), "AudioVideo"),
     ("org.audacityteam.Audacity", "Audacity", tr("Audio aufnehmen und bearbeiten"), "AudioVideo"),
-    ("com.valvesoftware.Steam", "Steam", "Spielebibliothek", "Game"),
+    ("com.valvesoftware.Steam", "Steam", tr("Spielebibliothek"), "Game"),
     ("com.heroicgameslauncher.hgl", "Heroic", tr("Epic- und GOG-Spiele"), "Game"),
     ("net.lutris.Lutris", "Lutris", tr("Spiele verwalten"), "Game"),
     ("org.libreoffice.LibreOffice", "LibreOffice", tr("Texte, Tabellen und Folien"), "Office"),
     ("md.obsidian.Obsidian", "Obsidian", tr("Notizen verknüpfen"), "Office"),
-    ("org.mozilla.firefox", "Firefox", "Im Web surfen", "Network"),
+    ("org.mozilla.firefox", "Firefox", tr("Im Web surfen"), "Network"),
     ("com.discordapp.Discord", "Discord", tr("Chat und Sprache"), "Network"),
-    ("org.signal.Signal", "Signal", "Sicher schreiben", "Network"),
+    ("org.signal.Signal", "Signal", tr("Sicher schreiben"), "Network"),
     ("com.github.tchx84.Flatseal", "Flatseal", tr("Rechte von Apps verwalten"), "Utility"),
-    ("io.missioncenter.MissionCenter", "Mission Center", "Systemauslastung ansehen", "System"),
+    ("io.missioncenter.MissionCenter", "Mission Center", tr("Systemauslastung ansehen"), "System"),
 ]
 ID = re.compile(r"[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+){2,}")
 PALETTE = ["#4f78ad", "#7a4e8c", "#2f7a6b", "#9a5b3c", "#5a6b2f", "#8c3e52", "#3c6f9a", "#6b5a43"]
@@ -770,7 +770,7 @@ class AppDetails(QDialog):
         controls = QHBoxLayout()
         self.previous = QPushButton(tr("‹ Zurück"))
         self.next = QPushButton(tr("Weiter ›"))
-        self.counter = QLabel("Screenshots · Flathub", objectName="muted")
+        self.counter = QLabel(tr("Screenshots · Flathub"), objectName="muted")
         controls.addWidget(self.previous)
         controls.addWidget(self.counter)
         controls.addWidget(self.next)
@@ -902,7 +902,7 @@ class Store(QWidget):
         menu.addAction(tr("Paket öffnen …"), self.open_package)
         menu.addAction(tr("Flatpak-Link öffnen …"), self.open_ref)
         menu.addSeparator()
-        self.refresh = menu.addAction("Katalog aktualisieren", self.scan)
+        self.refresh = menu.addAction(tr("Katalog aktualisieren"), self.scan)
         more.setMenu(menu)
         bar.addWidget(more)
         layout.addLayout(bar)
@@ -973,7 +973,7 @@ class Store(QWidget):
         lv.addWidget(self.grid, 1)
         self.stack.addWidget(listing)
 
-        self.status = QLabel("Flathub · Beispielansicht" if preview else tr("Lokaler Katalog · Flathub wird geprüft …"),
+        self.status = QLabel(tr("Flathub · Beispielansicht") if preview else tr("Lokaler Katalog · Flathub wird geprüft …"),
                              objectName="muted")
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
@@ -1027,7 +1027,7 @@ class Store(QWidget):
             return tr("Aktualisieren"), "update", "primary"
         if app.get("installed"):
             return "Öffnen", "run", "soft"
-        return "Holen", "install", "primary"
+        return tr("Holen"), "install", "primary"
 
     def can(self, verb, app):
         if self.preview:
@@ -1118,7 +1118,7 @@ class Store(QWidget):
             return apps, "INSTALLIERT", "Meine Apps", tr("{v0} Apps auf diesem Rechner", v0=len(apps)), plain, \
                 tr("Noch keine Apps aus dem Katalog installiert.")
         return apps, "AKTUALISIERUNGEN", "Updates", \
-            (tr("{v0} Apps können aktualisiert werden", v0=len(apps)) if apps else "Alles aktuell"), plain, \
+            (tr("{v0} Apps können aktualisiert werden", v0=len(apps)) if apps else tr("Alles aktuell")), plain, \
             tr("Alle Apps sind auf dem neuesten Stand.")
 
     def section_apps(self, section):
@@ -1264,7 +1264,7 @@ class Store(QWidget):
                 except OSError:
                     pass
         if not self.operation:
-            self.status.setText(f"Flathub · {len(self.catalog)} Apps" if code == 0 else "Flathub · Gespeicherter Katalog")
+            self.status.setText(f"Flathub · {len(self.catalog)} Apps" if code == 0 else tr("Flathub · Gespeicherter Katalog"))
         self.render(rebuild=self.view[0] != "home")
         self.scan_finished()
 

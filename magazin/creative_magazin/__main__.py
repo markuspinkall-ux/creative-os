@@ -54,21 +54,21 @@ def demo_image():
 def demo(store):
     """Beispielausgabe für den Selbsttest beim Bauen (ohne Internet)."""
     now = datetime.now(timezone.utc)
-    store.add_source("https://example.org/feed", "Beispielseite", "https://example.org/")
+    store.add_source("https://example.org/feed", tr("Beispielseite"), "https://example.org/")
     entries = []
     for number, (title, rubric) in enumerate([
-            (tr("Grafikkarte im Test: leise und schnell"), "Tests"), ("Review: Das neue Rollenspiel", "Reviews"),
-            (tr("Neue Treiber erschienen"), "News"), ("Ratgeber: Der richtige Monitor", "Artikel"),
-            ("Prozessor im Test", "Tests"), ("Kurzmeldung", "News")]):
+            (tr("Grafikkarte im Test: leise und schnell"), "Tests"), (tr("Review: Das neue Rollenspiel"), "Reviews"),
+            (tr("Neue Treiber erschienen"), "News"), (tr("Ratgeber: Der richtige Monitor"), "Artikel"),
+            (tr("Prozessor im Test"), "Tests"), (tr("Kurzmeldung"), "News")]):
         entries.append(dict(id=f"demo{number}", title=title, link=f"https://example.org/{number}",
                             summary=tr("Ein kurzer Anriss des Artikels. ") * 4, content="",
-                            image="", author="Redaktion", published=now - timedelta(minutes=number),
+                            image="", author=tr("Redaktion"), published=now - timedelta(minutes=number),
                             categories=[], rubric=rubric))
     store.add_articles("https://example.org/feed", entries)
     store.save_body("demo0", dict(blocks=[
         dict(type="p", text=tr("Erster Absatz des Artikels. ") * 10, src=""),
         dict(type="h", text=tr("Zwischenüberschrift"), src=""),
-        dict(type="img", text="Bildunterschrift", src=demo_image()),
+        dict(type="img", text=tr("Bildunterschrift"), src=demo_image()),
         dict(type="quote", text=tr("Ein Zitat."), src=""),
         dict(type="li", text=tr("Ein Punkt"), src="")], image="", author="", site="", short=False))
 
@@ -155,7 +155,7 @@ class Magazine(QObject):
     @Property(str, notify=articlesChanged)
     def issueLabel(self):
         if self._issue == "gemerkt":
-            return "Gemerkte Artikel"
+            return tr("Gemerkte Artikel")
         return issue_label(self._issue) if self._issue else ""
 
     @Property("QVariantList", notify=articlesChanged)
@@ -213,7 +213,7 @@ class Magazine(QObject):
             new, failed = result
             self._message = (f"{new} neue Artikel." if new else tr("Keine neuen Artikel."))
             if failed:
-                self._message += " Nicht erreichbar: " + ", ".join(failed) + "."
+                self._message += tr(" Nicht erreichbar: ") + ", ".join(failed) + "."
             self.reload(follow_latest=True)
 
         self.run(work, done, "Aktualisieren fehlgeschlagen")
@@ -248,7 +248,7 @@ class Magazine(QObject):
     @Slot(str)
     def removeSource(self, url):
         self.store.remove_source(url)
-        self._message = "Quelle entfernt. Gemerkte Artikel bleiben erhalten."
+        self._message = tr("Quelle entfernt. Gemerkte Artikel bleiben erhalten.")
         self.reload()
 
     @Slot(str)
@@ -319,7 +319,7 @@ class Magazine(QObject):
         if self._reader.get("id") == key:
             self._reader = dict(self._reader, saved=saved)
             self.readerChanged.emit()
-        self._message = "Artikel gemerkt." if saved else "Nicht mehr gemerkt."
+        self._message = tr("Artikel gemerkt.") if saved else tr("Nicht mehr gemerkt.")
         self._articles = self.store.articles(self._issue) if self._issue else []
         self.articlesChanged.emit()
         self.changed.emit()

@@ -68,7 +68,7 @@ def cpu_name():
                 return re.sub(r"\s+", " ", name).strip()
     except OSError:
         pass
-    return "Prozessor"
+    return tr("Prozessor")
 
 
 def _disk_kind(name):
@@ -81,7 +81,7 @@ def _disk_kind(name):
         return tr("Laufwerk")
     if removable:
         return "USB"
-    return "Festplatte" if rot == "1" else "SSD"
+    return tr("Festplatte") if rot == "1" else "SSD"
 
 
 def physical_disks():
@@ -315,7 +315,7 @@ def tiles(s, sampler, all_disks=False):
                 "sub": (f"{freq / 1000:.2f} GHz".replace(".", ",") if freq else s.get("model", "")),
                 "history": list(sampler.hist["cpu"]), "color": TILE_COLORS["cpu"]})
     m = s["mem"]
-    out.append({"key": "mem", "title": "Arbeitsspeicher", "value": _pct(m["percent"]),
+    out.append({"key": "mem", "title": tr("Arbeitsspeicher"), "value": _pct(m["percent"]),
                 "sub": f"{fmt_bytes(m['used'])} / {fmt_bytes(m['total'])}",
                 "history": list(sampler.hist["mem"]), "color": TILE_COLORS["mem"]})
     disks = s["disks"] if all_disks else [d for d in s["disks"] if d["system"]][:1] or s["disks"][:1]

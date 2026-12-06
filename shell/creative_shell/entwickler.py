@@ -171,14 +171,14 @@ def fetch(token, repo=REPO, regionen_url="", regionen_key=""):
 
 
 LAENDER = {
-    "DE": "Deutschland", "AT": tr("Österreich"), "CH": "Schweiz", "NL": "Niederlande", "BE": "Belgien",
-    "LU": "Luxemburg", "FR": "Frankreich", "IT": "Italien", "ES": "Spanien", "PT": "Portugal",
-    "GB": tr("Großbritannien"), "IE": "Irland", "PL": "Polen", "CZ": "Tschechien", "SK": "Slowakei",
-    "HU": "Ungarn", "DK": tr("Dänemark"), "SE": "Schweden", "NO": "Norwegen", "FI": "Finnland",
-    "GR": "Griechenland", "RO": tr("Rumänien"), "BG": "Bulgarien", "HR": "Kroatien", "SI": "Slowenien",
-    "RS": "Serbien", "TR": tr("Türkei"), "UA": "Ukraine", "RU": "Russland", "US": "USA", "CA": "Kanada",
-    "MX": "Mexiko", "BR": "Brasilien", "AR": "Argentinien", "AU": "Australien", "NZ": "Neuseeland",
-    "JP": "Japan", "CN": "China", "KR": tr("Südkorea"), "IN": "Indien", "ZA": tr("Südafrika"),
+    "DE": tr("Deutschland"), "AT": tr("Österreich"), "CH": tr("Schweiz"), "NL": tr("Niederlande"), "BE": tr("Belgien"),
+    "LU": tr("Luxemburg"), "FR": tr("Frankreich"), "IT": tr("Italien"), "ES": tr("Spanien"), "PT": tr("Portugal"),
+    "GB": tr("Großbritannien"), "IE": tr("Irland"), "PL": tr("Polen"), "CZ": tr("Tschechien"), "SK": tr("Slowakei"),
+    "HU": tr("Ungarn"), "DK": tr("Dänemark"), "SE": tr("Schweden"), "NO": tr("Norwegen"), "FI": tr("Finnland"),
+    "GR": tr("Griechenland"), "RO": tr("Rumänien"), "BG": tr("Bulgarien"), "HR": tr("Kroatien"), "SI": tr("Slowenien"),
+    "RS": tr("Serbien"), "TR": tr("Türkei"), "UA": tr("Ukraine"), "RU": tr("Russland"), "US": "USA", "CA": tr("Kanada"),
+    "MX": tr("Mexiko"), "BR": tr("Brasilien"), "AR": tr("Argentinien"), "AU": tr("Australien"), "NZ": tr("Neuseeland"),
+    "JP": "Japan", "CN": "China", "KR": tr("Südkorea"), "IN": tr("Indien"), "ZA": tr("Südafrika"),
 }
 
 
@@ -215,8 +215,8 @@ def rows_from(data):
     rows = [
         {"label": tr("GitHub-Seite (14 Tage)"), "value": f"{_fmt(data.get('views'))} Besuche"
                                                     + (f" · {_fmt(data['uniques'])} Personen" if data.get("uniques") is not None else "")},
-        {"label": "System geladen (Updates + Installationen)", "value": _fmt(data.get("image"))},
-        {"label": "Installations-ISOs", "value": _fmt(data.get("iso"))},
+        {"label": tr("System geladen (Updates + Installationen)"), "value": _fmt(data.get("image"))},
+        {"label": tr("Installations-ISOs"), "value": _fmt(data.get("iso"))},
     ]
     for name, n in sorted((data.get("apps") or {}).items()):
         rows.append({"label": f"AppImage {name}", "value": _fmt(n)})

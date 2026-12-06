@@ -107,7 +107,7 @@ class AssistantWindow(QWidget):
         chat.clicked.connect(self.open_chat)
         layout.addWidget(chat)
 
-        section = QLabel("FEHLERSUCHE MIT CLAUDE CODE")
+        section = QLabel(tr("FEHLERSUCHE MIT CLAUDE CODE"))
         section.setObjectName("section")
         layout.addSpacing(4)
         layout.addWidget(section)
@@ -123,10 +123,10 @@ class AssistantWindow(QWidget):
             rows, f"{CLI_NAME} installieren", tr("Einmalig nötig, nur für dein Benutzerkonto."),
             tr("Installieren"), self.install, extra=self.status)
         self.diagnose_button = self.add_row(
-            rows, "Lokale Systemdiagnose", tr("Claude fragt vor jeder Änderung nach."),
+            rows, tr("Lokale Systemdiagnose"), tr("Claude fragt vor jeder Änderung nach."),
             tr("Starten"), self.diagnose)
         self.full_button = self.add_row(
-            rows, "Voller Benutzerzugriff", tr("Ohne Rückfragen, mit deinen Benutzerrechten."),
+            rows, tr("Voller Benutzerzugriff"), tr("Ohne Rückfragen, mit deinen Benutzerrechten."),
             tr("Starten …"), self.full_access, last=True)
         layout.addWidget(card)
 
@@ -190,7 +190,7 @@ class AssistantWindow(QWidget):
         color = C["ok"] if installed else C["flame"]
         self.status.setText(f"<span style='color:{color}'>●</span>  "
                             + ("installiert" if installed else tr("noch nicht installiert")))
-        self.install_button.setText("Installiert" if installed else tr("Installieren"))
+        self.install_button.setText(tr("Installiert") if installed else tr("Installieren"))
         self.install_button.setEnabled(not installed)
         self.diagnose_button.setEnabled(installed)
         self.full_button.setEnabled(installed)
@@ -230,7 +230,7 @@ class AssistantWindow(QWidget):
 
     def full_access(self):
         answer = QMessageBox.question(
-            self, "Vollen Benutzerzugriff erlauben?",
+            self, tr("Vollen Benutzerzugriff erlauben?"),
             tr("{CLI_NAME} kann in dieser Sitzung alle Dateien lesen und ändern, auf die dein Benutzerkonto Zugriff hat, und lokale Befehle ausführen. Administratorrechte erfordern eine separate Freigabe durch das System.", CLI_NAME=CLI_NAME)
             + tr(" Claude fragt in diesem Modus nicht vor Werkzeugaufrufen."),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,

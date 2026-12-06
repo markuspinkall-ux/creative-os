@@ -131,7 +131,7 @@ Item {
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
         y: 10 + (34 - height) / 2
-        text: "Gibeon OS"
+        text: I18n.tr("Gibeon OS")
         color: Theme.text
         font.family: Theme.fontFamily
         font.pixelSize: 14

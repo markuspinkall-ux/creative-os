@@ -30,7 +30,7 @@ except ImportError:
 
 EXTS = {"jpg", "jpeg", "png", "gif", "webp", "bmp", "tif", "tiff", "svg", "heic", "heif", "avif", "jxl", "ico", "tga", "jfif"}
 ANIMATED = {"gif", "webp"}
-MONTHS = ["Januar", "Februar", tr("März"), "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]
+MONTHS = [tr("Januar"), tr("Februar"), tr("März"), tr("April"), tr("Mai"), tr("Juni"), tr("Juli"), tr("August"), tr("September"), tr("Oktober"), tr("November"), tr("Dezember")]
 
 
 def _user_dir(kind, fallback):
@@ -48,9 +48,9 @@ def _user_dir(kind, fallback):
 
 
 def library_folders():
-    return [(tr("Bilder"), _user_dir("PICTURES", [tr("Bilder"), "Pictures"])),
-            (tr("Downloads"), _user_dir("DOWNLOAD", [tr("Downloads")])),
-            ("Schreibtisch", _user_dir("DESKTOP", ["Schreibtisch", "Desktop"]))]
+    return [(tr("Bilder"), _user_dir("PICTURES", ["Bilder", "Pictures"])),
+            (tr("Downloads"), _user_dir("DOWNLOAD", ["Downloads"])),
+            (tr("Schreibtisch"), _user_dir("DESKTOP", [tr("Schreibtisch"), "Desktop"]))]
 
 
 def is_image(path):
@@ -142,12 +142,12 @@ def image_info(path):
         except ValueError:
             taken = None
     d = taken or datetime.fromtimestamp(st.st_mtime)
-    info.append(("Aufgenommen" if taken else tr("Geändert"), d.strftime("%d.%m.%Y, %H:%M")))
+    info.append((tr("Aufgenommen") if taken else tr("Geändert"), d.strftime("%d.%m.%Y, %H:%M")))
     if size.isValid() and size.width() > 0:
         mp = size.width() * size.height() / 1e6
-        info.append(("Abmessungen", f"{size.width()} × {size.height()} Pixel" + (f"  ·  {mp:.1f} MP".replace(".", ",") if mp >= 0.5 else "")))
+        info.append((tr("Abmessungen"), f"{size.width()} × {size.height()} Pixel" + (f"  ·  {mp:.1f} MP".replace(".", ",") if mp >= 0.5 else "")))
     info.append((tr("Dateigröße"), fmt_size(st.st_size)))
-    info.append(("Format", path.rsplit(".", 1)[-1].upper() if "." in path else "?"))
+    info.append((tr("Format"), path.rsplit(".", 1)[-1].upper() if "." in path else "?"))
     cam = " ".join(str(x).strip() for x in (exif.get("Make"), exif.get("Model")) if x)
     if cam:
         info.append((tr("Kamera"), cam))
@@ -171,7 +171,7 @@ def image_info(path):
         except (TypeError, ValueError):
             pass
     if parts:
-        info.append(("Belichtung", "  ·  ".join(parts)))
+        info.append((tr("Belichtung"), "  ·  ".join(parts)))
     info.append((tr("Ordner"), str(Path(path).parent)))
     return [{"label": a, "value": b} for a, b in info]
 
@@ -303,8 +303,8 @@ class Pictures(QObject):
     @Slot(result="QVariantList")
     def folders(self):
         return [{"label": a, "key": "folder:" + str(p), "path": str(p)} for a, p in library_folders() if p.is_dir()] + \
-               ([{"label": "Bildschirmfotos", "key": "folder:" + str(library_folders()[0][1] / "Bildschirmfotos"),
-                  "path": str(library_folders()[0][1] / "Bildschirmfotos")}]
+               ([{"label": tr("Bildschirmfotos"), "key": "folder:" + str(library_folders()[0][1] / tr("Bildschirmfotos")),
+                  "path": str(library_folders()[0][1] / tr("Bildschirmfotos"))}]
                 if (library_folders()[0][1] / "Bildschirmfotos").is_dir() else [])
 
     # ---- Ansicht -------------------------------------------------------------------------------------
@@ -438,7 +438,7 @@ class Pictures(QObject):
             tmp = cfg.with_suffix(".tmp")
             tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
             tmp.replace(cfg)
-            self._set_message("Als Hintergrundbild festgelegt.")
+            self._set_message(tr("Als Hintergrundbild festgelegt."))
         except OSError:
             self._set_message(tr("Hintergrundbild konnte nicht gesetzt werden."))
 
@@ -462,7 +462,7 @@ class Pictures(QObject):
             new_name += ext
         target = os.path.join(os.path.dirname(path), new_name)
         if os.path.exists(target):
-            self._set_message("Diesen Namen gibt es schon.")
+            self._set_message(tr("Diesen Namen gibt es schon."))
             return False
         try:
             os.rename(path, target)

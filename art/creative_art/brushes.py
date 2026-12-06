@@ -33,7 +33,7 @@ class BrushError(ValueError):
 
 @dataclass
 class Preset:
-    name: str = "Rund hart"
+    name: str = tr("Rund hart")
     tip: str = "round"          # "round" (berechnet) oder Dateiname der Spitze in der Bibliothek
     size: int = 24              # Durchmesser in Pixeln
     hardness: int = 100         # nur für runde Spitzen, 0–100
@@ -184,19 +184,19 @@ BUILTIN_TIPS = {
 def default_presets():
     P = Preset
     return [
-        P(name="Rund hart", tip="round", size=24, hardness=100, spacing=8, id="rund-hart"),
-        P(name="Rund weich", tip="round", size=60, hardness=0, spacing=8, id="rund-weich"),
+        P(name=tr("Rund hart"), tip="round", size=24, hardness=100, spacing=8, id="rund-hart"),
+        P(name=tr("Rund weich"), tip="round", size=60, hardness=0, spacing=8, id="rund-weich"),
         P(name="Airbrush", tip="round", size=120, hardness=0, flow=8, spacing=5, id="airbrush"),
-        P(name="Tinte", tip="round", size=10, hardness=100, spacing=4, pressure_size=True, id="tinte"),
-        P(name="Bleistift", tip="round", size=4, hardness=90, opacity=85, spacing=10, id="bleistift"),
-        P(name="Kreide", tip="builtin:chalk", size=50, spacing=18, angle_jitter=100, opacity=90, id="kreide"),
-        P(name="Kohle", tip="builtin:charcoal", size=40, spacing=12, follow_stroke=True, flow=70, id="kohle"),
-        P(name="Borsten", tip="builtin:bristle", size=56, spacing=6, follow_stroke=True, flow=60, id="borsten"),
-        P(name="Spritzer", tip="builtin:splatter", size=120, spacing=60, angle_jitter=100, size_jitter=40,
+        P(name=tr("Tinte"), tip="round", size=10, hardness=100, spacing=4, pressure_size=True, id="tinte"),
+        P(name=tr("Bleistift"), tip="round", size=4, hardness=90, opacity=85, spacing=10, id="bleistift"),
+        P(name=tr("Kreide"), tip="builtin:chalk", size=50, spacing=18, angle_jitter=100, opacity=90, id="kreide"),
+        P(name=tr("Kohle"), tip="builtin:charcoal", size=40, spacing=12, follow_stroke=True, flow=70, id="kohle"),
+        P(name=tr("Borsten"), tip="builtin:bristle", size=56, spacing=6, follow_stroke=True, flow=60, id="borsten"),
+        P(name=tr("Spritzer"), tip="builtin:splatter", size=120, spacing=60, angle_jitter=100, size_jitter=40,
           scatter=60, id="spritzer"),
-        P(name="Laub", tip="builtin:leaf", size=48, spacing=55, angle_jitter=100, size_jitter=50, scatter=120,
+        P(name=tr("Laub"), tip="builtin:leaf", size=48, spacing=55, angle_jitter=100, size_jitter=50, scatter=120,
           count=2, roundness_jitter=40, opacity_jitter=30, id="laub"),
-        P(name="Sterne", tip="builtin:star", size=36, spacing=90, size_jitter=70, scatter=200, angle_jitter=40,
+        P(name=tr("Sterne"), tip="builtin:star", size=36, spacing=90, size_jitter=70, scatter=200, angle_jitter=40,
           opacity_jitter=50, id="sterne"),
     ]
 
@@ -385,9 +385,9 @@ def parse_gbr(data, stem=tr("Pinsel")):
         raise BrushError(tr("Das ist keine GIMP-Pinseldatei."))
     header_size, version, width, height, depth = struct.unpack(">IIIII", data[:20])
     if version not in (1, 2) or depth not in (1, 4) or not (0 < width <= 30000 and 0 < height <= 30000):
-        raise BrushError("Unbekanntes GIMP-Pinselformat.")
+        raise BrushError(tr("Unbekanntes GIMP-Pinselformat."))
     if version == 2 and data[20:24] != b"GIMP":
-        raise BrushError("Unbekanntes GIMP-Pinselformat.")
+        raise BrushError(tr("Unbekanntes GIMP-Pinselformat."))
     name_start = 28 if version == 2 else 20
     name = data[name_start:header_size].split(b"\0")[0].decode("utf-8", "replace").strip() or stem
     body = data[header_size:header_size + width * height * depth]

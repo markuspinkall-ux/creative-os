@@ -169,7 +169,7 @@ class WidgetExtras(QObject):
         if name == "akku" and not self.akkuInstalled:
             raise ValueError(tr("Installiere zuerst das Akku-Widget."))
         if name not in ("clock", "twitch", "notes", "akku"):
-            raise ValueError("Unbekanntes Widget.")
+            raise ValueError(tr("Unbekanntes Widget."))
         if not self._save(**{name + "Enabled": enabled}):
             raise ValueError(tr("Die Einstellung konnte nicht gespeichert werden."))
         if name == "twitch" and enabled:

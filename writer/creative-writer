@@ -70,9 +70,9 @@ PAGE_SIZES = {"A4": (210, 297), "A5": (148, 210), "A3": (297, 420), "Letter": (2
               "Legal": (215.9, 355.6)}
 MARGIN_PRESETS = [
     ("Normal", tr("Oben/Unten 2,5 cm · Links/Rechts 2,5 cm"), (25, 25, 20, 25)),
-    ("Schmal", tr("Alle Seiten 1,27 cm"), (12.7, 12.7, 12.7, 12.7)),
-    ("Mittel", tr("Oben/Unten 2,54 cm · Links/Rechts 1,91 cm"), (25.4, 19.1, 25.4, 19.1)),
-    ("Breit", tr("Oben/Unten 2,54 cm · Links/Rechts 5,08 cm"), (25.4, 50.8, 25.4, 50.8)),
+    (tr("Schmal"), tr("Alle Seiten 1,27 cm"), (12.7, 12.7, 12.7, 12.7)),
+    (tr("Mittel"), tr("Oben/Unten 2,54 cm · Links/Rechts 1,91 cm"), (25.4, 19.1, 25.4, 19.1)),
+    (tr("Breit"), tr("Oben/Unten 2,54 cm · Links/Rechts 5,08 cm"), (25.4, 50.8, 25.4, 50.8)),
     ("DIN 5008", tr("Links 2,5 cm · Rechts 2 cm"), (20, 20, 20, 25)),
 ]
 
@@ -112,18 +112,18 @@ INK = "#20232c"
 STYLES = [
     # key, Name, Schriftgröße, fett, kursiv, Farbe, Abstand vor/nach (pt), Überschriftsebene, Ausrichtung
     ("standard", tr("Standard"), 11, False, False, INK, 0, 8, 0, None),
-    ("kein", "Kein Abstand", 11, False, False, INK, 0, 0, 0, None),
+    ("kein", tr("Kein Abstand"), 11, False, False, INK, 0, 0, 0, None),
     ("h1", tr("Überschrift 1"), 16, False, False, "#2b4f9e", 18, 6, 1, None),
     ("h2", tr("Überschrift 2"), 13, False, False, "#2b4f9e", 10, 4, 2, None),
     ("h3", tr("Überschrift 3"), 12, False, False, "#1f3763", 8, 4, 3, None),
     ("titel", "Titel", 28, False, False, "#1d2433", 0, 4, 0, None),
     ("untertitel", tr("Untertitel"), 14, False, False, "#5d6884", 0, 12, 0, None),
-    ("zitat", "Zitat", 11, False, True, "#5d6884", 10, 10, 0, Qt.AlignmentFlag.AlignHCenter),
-    ("betont", "Intensiv", 11, True, False, "#2b4f9e", 0, 8, 0, None),
+    ("zitat", tr("Zitat"), 11, False, True, "#5d6884", 10, 10, 0, Qt.AlignmentFlag.AlignHCenter),
+    ("betont", tr("Intensiv"), 11, True, False, "#2b4f9e", 0, 8, 0, None),
 ]
 STYLE_BY_KEY = {s[0]: s for s in STYLES}
-SHORT_NAMES = {"standard": tr("Standard"), "kein": "Ohne Abst.", "h1": tr("Überschr. 1"), "h2": tr("Überschr. 2"),
-               "h3": tr("Überschr. 3"), "titel": "Titel", "untertitel": tr("Untertitel"), "zitat": "Zitat", "betont": "Intensiv"}
+SHORT_NAMES = {"standard": tr("Standard"), "kein": tr("Ohne Abst."), "h1": tr("Überschr. 1"), "h2": tr("Überschr. 2"),
+               "h3": tr("Überschr. 3"), "titel": "Titel", "untertitel": tr("Untertitel"), "zitat": tr("Zitat"), "betont": tr("Intensiv")}
 
 SYMBOLS = "€ £ ¥ © ® ™ § ¶ ° ± × ÷ ≈ ≠ ≤ ≥ ∞ √ ∑ π µ α β γ Δ Ω → ← ↑ ↓ ⇒ ✓ ✗ • · – — „ “ ‚ ‘ « » … ½ ¼ ¾ ² ³ ★ ☆ ♥ ☺".split()
 HIGHLIGHTS = ["#fff176", "#a5e7a0", "#9de5f2", "#f3a6e6", "#9cb8ff", "#ff9a9a", "#ffd59a", "#d9dce3"]
@@ -267,7 +267,7 @@ def export_pdf(document, page, path, title=""):
     printer = QPrinter(QPrinter.PrinterMode.HighResolution)
     printer.setOutputFormat(QPrinter.OutputFormat.PdfFormat)
     printer.setOutputFileName(str(tmp))
-    printer.setDocName(title or "Dokument")
+    printer.setDocName(title or tr("Dokument"))
     render_pages(document, page, printer, title)
     with tmp.open("rb") as handle:
         if handle.read(5) != b"%PDF-":
@@ -305,7 +305,7 @@ class Speller(QSyntaxHighlighter):
         self.enabled = False
         self.language = None
         if enchant is not None:
-            for lang in (language, "de_DE", "de", "en_US"):
+            for lang in (language, "de_DE", "de", "en_GB", "en_US"):
                 try:
                     self.dictionary = enchant.Dict(lang)
                     self.language = lang
@@ -716,7 +716,7 @@ class Writer(QMainWindow):
         paper.setColor(QPalette.ColorRole.Highlight, QColor("#b8cdfa"))
         paper.setColor(QPalette.ColorRole.HighlightedText, QColor(INK))
         self.editor.setPalette(paper)
-        self.speller = Speller(doc)
+        self.speller = Speller(doc, "de_DE" if tr("Deutsch") == "Deutsch" else "en_GB")
 
         self.scene = QGraphicsScene(self)
         self.view = PageView(self.scene)
@@ -842,7 +842,7 @@ class Writer(QMainWindow):
         self.act("Öffnen", self.open_dialog, None, std.Open)
         self.act(tr("Speichern unter"), self.save_as, None, std.SaveAs)
         self.act(tr("Drucken"), self.print_document, None, std.Print)
-        self.act("Als PDF speichern", self.pdf_dialog, None, "Ctrl+Shift+P")
+        self.act(tr("Als PDF speichern"), self.pdf_dialog, None, "Ctrl+Shift+P")
         for a in (self.a_save, self.a_undo, self.a_redo):
             b = self.small(a)
             b.setObjectName("quick")
@@ -890,7 +890,7 @@ class Writer(QMainWindow):
         nv = QVBoxLayout(self.nav)
         nv.setContentsMargins(12, 12, 8, 12)
         head = QHBoxLayout()
-        nl = QLabel("Navigation")
+        nl = QLabel(tr("Navigation"))
         nl.setObjectName("navTitle")
         head.addWidget(nl)
         head.addStretch(1)
@@ -927,14 +927,14 @@ class Writer(QMainWindow):
         self.st_words = QPushButton()
         self.st_words.setObjectName("statusButton")
         self.st_words.clicked.connect(self.word_count)
-        self.st_lang = QLabel("Deutsch (Deutschland)")
+        self.st_lang = QLabel(tr("Deutsch (Deutschland)"))
         self.st_spell = QLabel()
         for w in (self.st_page, self.st_words, self.st_lang, self.st_spell):
             sh.addWidget(w)
         sh.addStretch(1)
-        for icon_name, tip, slot in (("printlayout", "Drucklayout", lambda: self.set_layout(True)),
-                                     ("weblayout", "Weblayout", lambda: self.set_layout(False)),
-                                     ("focus", "Fokusmodus", self.toggle_focus)):
+        for icon_name, tip, slot in (("printlayout", tr("Drucklayout"), lambda: self.set_layout(True)),
+                                     ("weblayout", tr("Weblayout"), lambda: self.set_layout(False)),
+                                     ("focus", tr("Fokusmodus"), self.toggle_focus)):
             b = QToolButton()
             b.setObjectName("small")
             b.setIcon(self.ic(icon_name))
@@ -965,7 +965,7 @@ class Writer(QMainWindow):
         ed = self.editor
         std = QKeySequence.StandardKey
 
-        g = Ribbon.add_group(page, Group("Zwischenablage"))
+        g = Ribbon.add_group(page, Group(tr("Zwischenablage")))
         self.a_paste = self.act(tr("Einfügen"), lambda: ed.paste(), "paste", std.Paste)
         paste_menu = QMenu(self)
         paste_menu.addAction(self.act(tr("Einfügen"), lambda: ed.paste(), "paste"))
@@ -977,14 +977,14 @@ class Writer(QMainWindow):
                                   tip=tr("Format übertragen – danach Text markieren"))
         g.column([self.small(self.a_cut, True)], [self.small(self.a_copy, True)], [self.small(self.a_painter, True)])
 
-        g = Ribbon.add_group(page, Group("Schriftart"))
+        g = Ribbon.add_group(page, Group(tr("Schriftart")))
         self.family = QFontComboBox()
         self.family.setFixedWidth(170)
-        self.family.setToolTip("Schriftart")
+        self.family.setToolTip(tr("Schriftart"))
         self.family.currentFontChanged.connect(lambda font: self.apply_text(fontFamilies=[font.family()]))
         self.size = QComboBox(editable=True)
         self.size.setFixedWidth(62)
-        self.size.setToolTip("Schriftgrad")
+        self.size.setToolTip(tr("Schriftgrad"))
         self.size.addItems([str(s) for s in (8, 9, 10, 10.5, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72)])
         self.size.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
         self.size.activated.connect(lambda: self.apply_size())
@@ -1017,15 +1017,15 @@ class Writer(QMainWindow):
         self.italic, b2 = self.glyph("K", lambda on: self.apply_text(fontItalic=on), tr("Kursiv"), True, std.Italic, itf)
         self.underline, b3 = self.glyph("U", lambda on: self.apply_text(fontUnderline=on), tr("Unterstrichen"), True,
                                         std.Underline, uf)
-        self.strike, b4 = self.glyph("ab", lambda on: self.apply_text(fontStrikeOut=on), "Durchgestrichen", True, None, sf)
+        self.strike, b4 = self.glyph("ab", lambda on: self.apply_text(fontStrikeOut=on), tr("Durchgestrichen"), True, None, sf)
         self.sub, b5 = self.glyph("x₂", lambda on: self.set_valign(on, QTextCharFormat.VerticalAlignment.AlignSubScript),
-                                  "Tiefgestellt", True, "Ctrl+#")
+                                  tr("Tiefgestellt"), True, "Ctrl+#")
         self.sup, b6 = self.glyph("x²", lambda on: self.set_valign(on, QTextCharFormat.VerticalAlignment.AlignSuperScript),
-                                  "Hochgestellt", True, "Ctrl++")
+                                  tr("Hochgestellt"), True, "Ctrl++")
         self.highlight_color = QColor("#fff176")
         self.font_color = QColor("#c0392b")
-        self.a_highlight = self.act("Texthervorhebungsfarbe", lambda: self.apply_text(background=self.highlight_color))
-        self.a_fontcolor = self.act("Schriftfarbe", lambda: self.apply_text(foreground=self.font_color))
+        self.a_highlight = self.act(tr("Texthervorhebungsfarbe"), lambda: self.apply_text(background=self.highlight_color))
+        self.a_fontcolor = self.act(tr("Schriftfarbe"), lambda: self.apply_text(foreground=self.font_color))
         self.hl_btn = self.small(self.a_highlight, menu=self.color_menu(HIGHLIGHTS, self.pick_highlight, True))
         self.fc_btn = self.small(self.a_fontcolor, menu=self.color_menu(TEXT_COLORS, self.pick_fontcolor, False))
         self.refresh_color_icons()
@@ -1033,8 +1033,8 @@ class Writer(QMainWindow):
 
         g = Ribbon.add_group(page, Group(tr("Absatz")))
         bullets_menu = QMenu(self)
-        for label, style in (("●  Punkt", QTextListFormat.Style.ListDisc), (tr("○  Kreis"), QTextListFormat.Style.ListCircle),
-                             ("■  Quadrat", QTextListFormat.Style.ListSquare)):
+        for label, style in ((tr("●  Punkt"), QTextListFormat.Style.ListDisc), (tr("○  Kreis"), QTextListFormat.Style.ListCircle),
+                             (tr("■  Quadrat"), QTextListFormat.Style.ListSquare)):
             bullets_menu.addAction(label, lambda s=style: self.set_list(s))
         numbers_menu = QMenu(self)
         for label, style in (("1. 2. 3.", QTextListFormat.Style.ListDecimal), ("a. b. c.", QTextListFormat.Style.ListLowerAlpha),
@@ -1043,20 +1043,20 @@ class Writer(QMainWindow):
             numbers_menu.addAction(label, lambda s=style: self.set_list(s))
         bullets = self.small(self.act(tr("Aufzählungszeichen"), lambda: self.toggle_list(QTextListFormat.Style.ListDisc), "bullets"),
                              menu=bullets_menu)
-        numbers = self.small(self.act("Nummerierung", lambda: self.toggle_list(QTextListFormat.Style.ListDecimal), "numbers"),
+        numbers = self.small(self.act(tr("Nummerierung"), lambda: self.toggle_list(QTextListFormat.Style.ListDecimal), "numbers"),
                              menu=numbers_menu)
-        outdent = self.small(self.act("Einzug verkleinern", lambda: self.change_indent(-1), "outdent"))
+        outdent = self.small(self.act(tr("Einzug verkleinern"), lambda: self.change_indent(-1), "outdent"))
         indent = self.small(self.act(tr("Einzug vergrößern"), lambda: self.change_indent(+1), "indent"))
         self.a_marks = self.act(tr("Alle anzeigen (¶)"), self.toggle_marks, "pilcrow", "Ctrl+*", checkable=True,
-                                tip="Formatierungszeichen anzeigen")
+                                tip=tr("Formatierungszeichen anzeigen"))
         marks = self.small(self.a_marks)
         group = QActionGroup(self)
         self.align_actions = {}
         aligns = []
         for name, icon_name, flag, key in ((tr("Linksbündig"), "alignleft", Qt.AlignmentFlag.AlignLeft, "Ctrl+L"),
-                                           ("Zentriert", "aligncenter", Qt.AlignmentFlag.AlignHCenter, "Ctrl+E"),
+                                           (tr("Zentriert"), "aligncenter", Qt.AlignmentFlag.AlignHCenter, "Ctrl+E"),
                                            (tr("Rechtsbündig"), "alignright", Qt.AlignmentFlag.AlignRight, "Ctrl+R"),
-                                           ("Blocksatz", "justify", Qt.AlignmentFlag.AlignJustify, "Ctrl+J")):
+                                           (tr("Blocksatz"), "justify", Qt.AlignmentFlag.AlignJustify, "Ctrl+J")):
             a = self.act(name, lambda _=False, f=flag: self.set_alignment(f), icon_name, key, checkable=True)
             group.addAction(a)
             self.align_actions[flag] = a
@@ -1069,12 +1069,12 @@ class Writer(QMainWindow):
         spacing_menu.addAction(tr("Abstand nach Absatz entfernen"), lambda: self.set_para_space(bottom=0))
         spacing_menu.addAction(tr("Absatzoptionen …"), self.paragraph_dialog)
         spacing = self.small(self.act(tr("Zeilen- und Absatzabstand"), None, "spacing"), menu=spacing_menu, popup=True)
-        shading = self.small(self.act("Schattierung", None, "shading"),
+        shading = self.small(self.act(tr("Schattierung"), None, "shading"),
                              menu=self.color_menu(["#ffffff", "#f2f4f8", "#e3e8f2", "#dbe6fb", "#e5f6ef", "#fff5d6",
                                                    "#fde4e4", "#efe6ff"], self.set_shading, True), popup=True)
         g.column([bullets, numbers, outdent, indent, marks], aligns + [spacing, shading])
 
-        g = Ribbon.add_group(page, Group("Formatvorlagen"))
+        g = Ribbon.add_group(page, Group(tr("Formatvorlagen")))
         gallery = QWidget()
         gl = QHBoxLayout(gallery)
         gl.setContentsMargins(0, 0, 0, 0)
@@ -1096,9 +1096,9 @@ class Writer(QMainWindow):
 
         g = Ribbon.add_group(page, Group(tr("Bearbeiten")))
         self.a_find = self.act(tr("Suchen"), self.find_focus, "search", std.Find)
-        self.a_replace = self.act("Ersetzen", self.replace_dialog, "replace", "Ctrl+H")
-        self.a_select = self.act("Markieren", lambda: ed.selectAll(), "select", std.SelectAll, tip="Alles markieren")
-        self.act("Weitersuchen", self.find_next, None, std.FindNext)
+        self.a_replace = self.act(tr("Ersetzen"), self.replace_dialog, "replace", "Ctrl+H")
+        self.a_select = self.act(tr("Markieren"), lambda: ed.selectAll(), "select", std.SelectAll, tip=tr("Alles markieren"))
+        self.act(tr("Weitersuchen"), self.find_next, None, std.FindNext)
         g.column([self.small(self.a_find, True)], [self.small(self.a_replace, True)], [self.small(self.a_select, True)])
 
     # ---- Einfügen ------------------------------------------------------------------------
@@ -1107,7 +1107,7 @@ class Writer(QMainWindow):
         g = Ribbon.add_group(page, Group(tr("Seiten")))
         g.add(self.big(self.act(tr("Leere Seite"), self.blank_page, "page")))
         g.add(self.big(self.act(tr("Seiten­umbruch"), self.page_break, "pagebreak", "Ctrl+Return")))
-        g = Ribbon.add_group(page, Group("Tabellen"))
+        g = Ribbon.add_group(page, Group(tr("Tabellen")))
         grid = TableGrid()
         menu = popup_menu(self, grid)
         grid.picked.connect(lambda r, c: (menu.close(), self.insert_table(r, c)))
@@ -1118,18 +1118,18 @@ class Writer(QMainWindow):
         menu.addAction(tr("Zeile löschen"), lambda: self.table_edit("delrow"))
         menu.addAction(tr("Spalte löschen"), lambda: self.table_edit("delcol"))
         g.add(self.big(self.act(tr("Tabelle"), None, "table"), menu, popup=True))
-        g = Ribbon.add_group(page, Group("Illustrationen"))
+        g = Ribbon.add_group(page, Group(tr("Illustrationen")))
         g.add(self.big(self.act(tr("Bilder"), self.insert_picture, "image")))
         g = Ribbon.add_group(page, Group(tr("Links")))
-        g.add(self.big(self.act("Link", self.insert_link, "link", "Ctrl+K")))
+        g.add(self.big(self.act(tr("Link"), self.insert_link, "link", "Ctrl+K")))
         g = Ribbon.add_group(page, Group(tr("Kopf- und Fußzeile")))
-        g.add(self.big(self.act("Kopfzeile", lambda: self.header_footer_dialog("header"), "header")))
+        g.add(self.big(self.act(tr("Kopfzeile"), lambda: self.header_footer_dialog("header"), "header")))
         g.add(self.big(self.act(tr("Fußzeile"), lambda: self.header_footer_dialog("footer"), "footer")))
         num_menu = QMenu(self)
         for label, value in ((tr("Unten mittig"), "mitte"), (tr("Unten rechts"), "rechts"), (tr("Unten links"), "links"),
                              (tr("„Seite X von Y“ unten mittig"), "mitte-von"), (tr("Keine Seitenzahlen"), "")):
             num_menu.addAction(label, lambda v=value: self.set_numbers(v))
-        g.add(self.big(self.act("Seitenzahl", None, "pagenum"), num_menu, popup=True))
+        g.add(self.big(self.act(tr("Seitenzahl"), None, "pagenum"), num_menu, popup=True))
         g = Ribbon.add_group(page, Group(tr("Text")))
         date_menu = QMenu(self)
         now = QDateTime.currentDateTime()
@@ -1139,7 +1139,7 @@ class Writer(QMainWindow):
                 QDateTime.currentDateTime().toString(f)))
         g.add(self.big(self.act(tr("Datum und Uhrzeit"), None, "date"), date_menu, popup=True))
         g.add(self.big(self.act(tr("Horizontale Linie"), self.insert_rule, "rule")))
-        g = Ribbon.add_group(page, Group("Symbole"))
+        g = Ribbon.add_group(page, Group(tr("Symbole")))
         sym = QWidget()
         sg = QGridLayout(sym)
         sg.setContentsMargins(8, 8, 8, 8)
@@ -1151,10 +1151,10 @@ class Writer(QMainWindow):
             b.setFixedSize(30, 30)
             b.clicked.connect(lambda _=False, c=ch: (self.editor.textCursor().insertText(c), sym_menu.close()))
             sg.addWidget(b, i // 10, i % 10)
-        g.add(self.big(self.act("Symbol", None, "symbol"), sym_menu, popup=True))
-        g = Ribbon.add_group(page, Group("Verzeichnisse"))
-        g.add(self.big(self.act("Inhalts­verzeichnis", self.insert_toc, "toc")))
-        g.add(self.big(self.act("Verzeichnis aktualisieren", self.update_toc, "recent")))
+        g.add(self.big(self.act(tr("Symbol"), None, "symbol"), sym_menu, popup=True))
+        g = Ribbon.add_group(page, Group(tr("Verzeichnisse")))
+        g.add(self.big(self.act(tr("Inhalts­verzeichnis"), self.insert_toc, "toc")))
+        g.add(self.big(self.act(tr("Verzeichnis aktualisieren"), self.update_toc, "recent")))
 
     # ---- Layout --------------------------------------------------------------------------
     def build_layout(self):
@@ -1168,16 +1168,16 @@ class Writer(QMainWindow):
         margins.addAction(tr("Benutzerdefinierte Seitenränder …"), self.page_dialog)
         g.add(self.big(self.act(tr("Seiten­ränder"), None, "margins"), margins, popup=True))
         orient = QMenu(self)
-        orient.addAction("Hochformat", lambda: self.set_orientation(False))
-        orient.addAction("Querformat", lambda: self.set_orientation(True))
-        g.add(self.big(self.act("Ausrichtung", None, "orientation"), orient, popup=True))
+        orient.addAction(tr("Hochformat"), lambda: self.set_orientation(False))
+        orient.addAction(tr("Querformat"), lambda: self.set_orientation(True))
+        g.add(self.big(self.act(tr("Ausrichtung"), None, "orientation"), orient, popup=True))
         size_menu = QMenu(self)
         for name, (w, h) in PAGE_SIZES.items():
             size_menu.addAction(f"{name}  ({w:g} × {h:g} mm)".replace(".", ","), lambda n=name: self.set_size(n))
         size_menu.addSeparator()
         size_menu.addAction(tr("Weitere Papierformate …"), self.page_dialog)
-        g.add(self.big(self.act("Format", None, "size"), size_menu, popup=True))
-        g.add(self.big(self.act("Seitenfarbe", None, "pagecolor"),
+        g.add(self.big(self.act(tr("Format"), None, "size"), size_menu, popup=True))
+        g.add(self.big(self.act(tr("Seitenfarbe"), None, "pagecolor"),
                        self.color_menu(["#ffffff", "#fbf8f1", "#f4f6fa", "#eef6f1", "#fdf2f2", "#f5f0ff", "#fffbe6", "#eaf2ff"],
                                        self.set_page_color, True), popup=True))
         g = Ribbon.add_group(page, Group(tr("Absatz")))
@@ -1190,10 +1190,10 @@ class Writer(QMainWindow):
         self.sp_right = self.spin(" cm", 0, 15, 0.1)
         self.sp_before = self.spin(" pt", 0, 96, 1, decimals=0)
         self.sp_after = self.spin(" pt", 0, 96, 1, decimals=0)
-        for i, (label, spin) in enumerate((("Einzug links", self.sp_left), ("Einzug rechts", self.sp_right))):
+        for i, (label, spin) in enumerate(((tr("Einzug links"), self.sp_left), (tr("Einzug rechts"), self.sp_right))):
             fl.addWidget(QLabel(label), i, 0)
             fl.addWidget(spin, i, 1)
-        for i, (label, spin) in enumerate((("Abstand vor", self.sp_before), (tr("Abstand nach"), self.sp_after))):
+        for i, (label, spin) in enumerate(((tr("Abstand vor"), self.sp_before), (tr("Abstand nach"), self.sp_after))):
             fl.addWidget(QLabel(label), i, 2)
             fl.addWidget(spin, i, 3)
         for spin in (self.sp_left, self.sp_right, self.sp_before, self.sp_after):
@@ -1212,8 +1212,8 @@ class Writer(QMainWindow):
     # ---- Überprüfen ----------------------------------------------------------------------
     def build_review(self):
         page = self.ribbon.add_tab(tr("Überprüfen"))
-        g = Ribbon.add_group(page, Group("Rechtschreibung"))
-        self.a_spell = self.act("Rechtschreibung", self.toggle_spell, "spell", "F7", checkable=True,
+        g = Ribbon.add_group(page, Group(tr("Rechtschreibung")))
+        self.a_spell = self.act(tr("Rechtschreibung"), self.toggle_spell, "spell", "F7", checkable=True,
                                 tip=tr("Rechtschreibung prüfen (rote Wellenlinien)"))
         if not self.speller.available:
             self.a_spell.setEnabled(False)
@@ -1221,29 +1221,29 @@ class Writer(QMainWindow):
         g.add(self.big(self.a_spell))
         g.add(self.big(self.act(tr("Wörter zählen"), self.word_count, "count", "Ctrl+Shift+G")))
         g = Ribbon.add_group(page, Group(tr("Sprache")))
-        g.add(self.big(self.act("Vorlesen", self.read_aloud, "read", "Ctrl+Alt+Space",
+        g.add(self.big(self.act(tr("Vorlesen"), self.read_aloud, "read", "Ctrl+Alt+Space",
                                 tip=tr("Markierten Text vorlesen (braucht espeak oder spd-say)"))))
 
     # ---- Ansicht -------------------------------------------------------------------------
     def build_view(self):
         page = self.ribbon.add_tab(tr("Ansicht"))
-        g = Ribbon.add_group(page, Group("Ansichten"))
-        self.a_print_layout = self.act("Drucklayout", lambda: self.set_layout(True), "printlayout", checkable=True)
-        self.a_web_layout = self.act("Weblayout", lambda: self.set_layout(False), "weblayout", checkable=True)
+        g = Ribbon.add_group(page, Group(tr("Ansichten")))
+        self.a_print_layout = self.act(tr("Drucklayout"), lambda: self.set_layout(True), "printlayout", checkable=True)
+        self.a_web_layout = self.act(tr("Weblayout"), lambda: self.set_layout(False), "weblayout", checkable=True)
         grp = QActionGroup(self)
         grp.addAction(self.a_print_layout)
         grp.addAction(self.a_web_layout)
         self.a_print_layout.setChecked(True)
         g.add(self.big(self.a_print_layout))
         g.add(self.big(self.a_web_layout))
-        g.add(self.big(self.act("Fokus", self.toggle_focus, "focus", "F11", tip=tr("Fokusmodus: nur das Dokument"))))
+        g.add(self.big(self.act(tr("Fokus"), self.toggle_focus, "focus", "F11", tip=tr("Fokusmodus: nur das Dokument"))))
         g = Ribbon.add_group(page, Group(tr("Anzeigen")))
-        self.a_nav = self.act("Navigationsbereich", self.toggle_nav, "navpane", "Ctrl+Shift+N", checkable=True)
+        self.a_nav = self.act(tr("Navigationsbereich"), self.toggle_nav, "navpane", "Ctrl+Shift+N", checkable=True)
         g.add(self.big(self.a_nav))
         g = Ribbon.add_group(page, Group("Zoom"))
         g.add(self.big(self.act("Zoom", self.zoom_dialog, "zoom")))
         g.add(self.big(self.act("100 %", lambda: self.set_zoom(100), "zoom100", "Ctrl+0")))
-        g.add(self.big(self.act("Seitenbreite", self.fit_width, "pagewidth")))
+        g.add(self.big(self.act(tr("Seitenbreite"), self.fit_width, "pagewidth")))
 
     # ---- Datei-Bereich (Backstage) -------------------------------------------------------
     def build_backstage(self):
@@ -1340,16 +1340,16 @@ class Writer(QMainWindow):
         return b
 
     def back_info(self):
-        page, v = self.back_panel("Guten Tag")
+        page, v = self.back_panel(tr("Guten Tag"))
         self.info_label = QLabel()
         self.info_label.setObjectName("cardDesc")
         self.info_label.setWordWrap(True)
         v.addWidget(self.info_label)
         row = QHBoxLayout()
         for title, desc, icon_name, slot in (
-                ("Leeres Dokument", tr("Neu anfangen"), "new", lambda: self.new_from_template("leer")),
+                (tr("Leeres Dokument"), tr("Neu anfangen"), "new", lambda: self.new_from_template("leer")),
                 ("Öffnen", tr("Word, HTML, Text oder Markdown"), "open", self.open_dialog),
-                ("Als PDF speichern", "Zum Verschicken", "pdf", self.pdf_dialog)):
+                (tr("Als PDF speichern"), tr("Zum Verschicken"), "pdf", self.pdf_dialog)):
             row.addWidget(self.card_button(title, desc, icon_name, slot))
         v.addLayout(row)
         recent_title = QLabel(tr("Zuletzt verwendet"))
@@ -1366,11 +1366,11 @@ class Writer(QMainWindow):
         page, v = self.back_panel(tr("Neu"))
         grid = QGridLayout()
         grid.setSpacing(12)
-        templates = (("leer", "Leeres Dokument", tr("Eine weiße Seite"), "new"),
-                     ("brief", "Brief (DIN 5008)", tr("Absender, Empfänger, Betreff, Grußformel"), "word"),
-                     ("bericht", "Bericht", tr("Titel, Inhaltsverzeichnis und Kapitel"), "toc"),
-                     ("notizen", "Besprechungsnotizen", tr("Datum, Teilnehmer, Punkte, Aufgaben"), "comment"),
-                     ("lebenslauf", "Lebenslauf", tr("Persönliche Daten, Werdegang, Kenntnisse"), "info"))
+        templates = (("leer", tr("Leeres Dokument"), tr("Eine weiße Seite"), "new"),
+                     ("brief", tr("Brief (DIN 5008)"), tr("Absender, Empfänger, Betreff, Grußformel"), "word"),
+                     ("bericht", tr("Bericht"), tr("Titel, Inhaltsverzeichnis und Kapitel"), "toc"),
+                     ("notizen", tr("Besprechungsnotizen"), tr("Datum, Teilnehmer, Punkte, Aufgaben"), "comment"),
+                     ("lebenslauf", tr("Lebenslauf"), tr("Persönliche Daten, Werdegang, Kenntnisse"), "info"))
         for i, (key, title, desc, icon_name) in enumerate(templates):
             grid.addWidget(self.card_button(title, desc, icon_name, lambda _=False, k=key: self.new_from_template(k)),
                            i // 2, i % 2)
@@ -1380,7 +1380,7 @@ class Writer(QMainWindow):
 
     def back_open(self):
         page, v = self.back_panel("Öffnen")
-        v.addWidget(self.card_button("Durchsuchen", tr("Datei auf diesem PC auswählen (.docx, .html, .txt, .md)"), "open",
+        v.addWidget(self.card_button(tr("Durchsuchen"), tr("Datei auf diesem PC auswählen (.docx, .html, .txt, .md)"), "open",
                                      self.open_dialog))
         sub = QLabel(tr("Zuletzt verwendet"))
         sub.setObjectName("backSub")
@@ -1397,11 +1397,11 @@ class Writer(QMainWindow):
         word_desc = tr("Für Microsoft Word und LibreOffice") if writer_docx.AVAILABLE else tr("Nicht verfügbar – python3-docx fehlt")
         for title, desc, icon_name, slot in (
                 ("PDF", tr("Sieht überall gleich aus – ideal zum Verschicken"), "pdf", self.pdf_dialog),
-                ("Word-Dokument (.docx)", word_desc, "word", lambda: self.export_as("docx")),
+                (tr("Word-Dokument (.docx)"), word_desc, "word", lambda: self.export_as("docx")),
                 (tr("OpenDocument-Text (.odt)"), tr("Für LibreOffice"), "page", lambda: self.export_as("odt")),
-                (tr("Webseite (.html)"), "Mit allen Formatierungen", "weblayout", lambda: self.export_as("html")),
-                ("Markdown (.md)", tr("Überschriften, Listen, fett/kursiv"), "toc", lambda: self.export_as("md")),
-                (tr("Nur Text (.txt)"), "Ohne Formatierung", "alignleft", lambda: self.export_as("txt"))):
+                (tr("Webseite (.html)"), tr("Mit allen Formatierungen"), "weblayout", lambda: self.export_as("html")),
+                (tr("Markdown (.md)"), tr("Überschriften, Listen, fett/kursiv"), "toc", lambda: self.export_as("md")),
+                (tr("Nur Text (.txt)"), tr("Ohne Formatierung"), "alignleft", lambda: self.export_as("txt"))):
             v.addWidget(self.card_button(title, desc, icon_name, slot))
         v.addStretch(1)
         return page
@@ -1409,7 +1409,7 @@ class Writer(QMainWindow):
     def back_print(self):
         page, v = self.back_panel(tr("Drucken"))
         v.addWidget(self.card_button(tr("Drucken"), tr("Drucker auswählen und drucken (Strg+P)"), "print", self.print_document))
-        v.addWidget(self.card_button("Druckvorschau", tr("Alle Seiten mit Kopf- und Fußzeile ansehen"), "preview", self.preview))
+        v.addWidget(self.card_button(tr("Druckvorschau"), tr("Alle Seiten mit Kopf- und Fußzeile ansehen"), "preview", self.preview))
         v.addWidget(self.card_button(tr("Seite einrichten"), tr("Format, Ausrichtung und Ränder"), "margins", self.page_dialog))
         v.addStretch(1)
         return page
@@ -1673,7 +1673,7 @@ class Writer(QMainWindow):
                     y = layout.blockBoundingRect(block).top()
                     breaks.append((y - 4, n))
         self.editor.breaks = breaks
-        title = self.path.stem if self.path else "Dokument"
+        title = self.path.stem if self.path else tr("Dokument")
         self.editor.header_text = fill_placeholders(self.page.get("header", ""), 1, count, title) if self.print_layout else ""
         footer = fill_placeholders(self.page.get("footer", ""), count, count, title)
         if self.page.get("numbers"):
@@ -1807,7 +1807,7 @@ class Writer(QMainWindow):
 
     def pick_fontcolor(self, color):
         if color == "dialog":
-            color = QColorDialog.getColor(self.font_color, self, "Schriftfarbe")
+            color = QColorDialog.getColor(self.font_color, self, tr("Schriftfarbe"))
             if not color.isValid():
                 return
         self.font_color = color
@@ -1986,8 +1986,8 @@ class Writer(QMainWindow):
         line = self.spin("", 0.8, 4, 0.05, 2)
         line.setValue(bf.lineHeight() / 100 if bf.lineHeight() else 1.15)
         keep = QCheckBox(tr("Absatz nicht trennen (vor Seitenumbruch)"))
-        for label, w in (("Einzug links", left), (tr("Erste Zeile"), first), ("Abstand vor", before),
-                         (tr("Abstand nach"), after), ("Zeilenabstand", line)):
+        for label, w in ((tr("Einzug links"), left), (tr("Erste Zeile"), first), (tr("Abstand vor"), before),
+                         (tr("Abstand nach"), after), (tr("Zeilenabstand"), line)):
             form.addRow(label, w)
         form.addRow(keep)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
@@ -2096,10 +2096,10 @@ class Writer(QMainWindow):
         self.focus_editor()
 
     def table_dialog(self):
-        rows, ok = QInputDialog.getInt(self, tr("Tabelle einfügen"), "Zeilen", 3, 1, 200)
+        rows, ok = QInputDialog.getInt(self, tr("Tabelle einfügen"), tr("Zeilen"), 3, 1, 200)
         if not ok:
             return
-        cols, ok = QInputDialog.getInt(self, tr("Tabelle einfügen"), "Spalten", 3, 1, 30)
+        cols, ok = QInputDialog.getInt(self, tr("Tabelle einfügen"), tr("Spalten"), 3, 1, 30)
         if ok:
             self.insert_table(rows, cols)
 
@@ -2120,7 +2120,7 @@ class Writer(QMainWindow):
             table.removeColumns(cell.column(), 1)
 
     def insert_picture(self):
-        filename, _ = QFileDialog.getOpenFileName(self, tr("Bild einfügen"), str(Path.home() / tr("Bilder")),
+        filename, _ = QFileDialog.getOpenFileName(self, tr("Bild einfügen"), str(Path.home() / "Bilder"),
                                                   tr("Bilder (*.png *.jpg *.jpeg *.webp *.bmp *.gif)"))
         if filename:
             reader = QImageReader(filename)
@@ -2136,7 +2136,7 @@ class Writer(QMainWindow):
         text = QLineEdit(cursor.selectedText())
         url = QLineEdit(cursor.charFormat().anchorHref() if cursor.charFormat().isAnchor() else "https://")
         form.addRow(tr("Anzuzeigender Text"), text)
-        form.addRow("Adresse", url)
+        form.addRow(tr("Adresse"), url)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Abbrechen"))
         buttons.accepted.connect(dlg.accept)
@@ -2158,7 +2158,7 @@ class Writer(QMainWindow):
         cursor.insertBlock()
 
     def header_footer_dialog(self, which):
-        label = "Kopfzeile" if which == "header" else tr("Fußzeile")
+        label = tr("Kopfzeile") if which == "header" else tr("Fußzeile")
         text, ok = QInputDialog.getText(
             self, label, f"{label} (auf jeder Seite). Platzhalter: {{seite}}, {{seiten}}, {{titel}}, {{datum}}",
             text=self.page.get(which, ""))
@@ -2170,7 +2170,7 @@ class Writer(QMainWindow):
     def set_numbers(self, value):
         self.page["numbers"] = value
         self.editor.document().setModified(True)
-        self.flash(tr("Seitenzahlen erscheinen beim Drucken und im PDF.") if value else "Seitenzahlen entfernt.")
+        self.flash(tr("Seitenzahlen erscheinen beim Drucken und im PDF.") if value else tr("Seitenzahlen entfernt."))
         self.update_pages()
 
     def headings(self):
@@ -2209,7 +2209,7 @@ class Writer(QMainWindow):
         if cursor.block().text():
             cursor.insertBlock()
         cursor.setBlockFormat(title_bf)
-        cursor.insertText("Inhaltsverzeichnis", title_cf)
+        cursor.insertText(tr("Inhaltsverzeichnis"), title_cf)
         for level, text, number in heads:
             bf = QTextBlockFormat()
             bf.setProperty(STYLE_KEY, "toc")
@@ -2280,13 +2280,13 @@ class Writer(QMainWindow):
         dlg.setWindowTitle(tr("Seite einrichten"))
         form = QFormLayout(dlg)
         size = QComboBox()
-        size.addItems(list(PAGE_SIZES) + ["Benutzerdefiniert"])
+        size.addItems(list(PAGE_SIZES) + [tr("Benutzerdefiniert")])
         width = self.spin(" mm", 50, 1000, 1, 1)
         height = self.spin(" mm", 50, 1000, 1, 1)
         width.setValue(self.page["width_mm"])
         height.setValue(self.page["height_mm"])
         current = self.page_name().split()[0]
-        size.setCurrentText(current if current in PAGE_SIZES else "Benutzerdefiniert")
+        size.setCurrentText(current if current in PAGE_SIZES else tr("Benutzerdefiniert"))
 
         def size_changed(name):
             if name in PAGE_SIZES:
@@ -2297,7 +2297,7 @@ class Writer(QMainWindow):
                 height.setValue(h)
         size.currentTextChanged.connect(size_changed)
         orient = QComboBox()
-        orient.addItems(["Hochformat", "Querformat"])
+        orient.addItems([tr("Hochformat"), tr("Querformat")])
         orient.setCurrentIndex(1 if self.page["width_mm"] > self.page["height_mm"] else 0)
 
         def orient_changed(i):
@@ -2310,10 +2310,10 @@ class Writer(QMainWindow):
             s = self.spin(" mm", 0, 100, 0.5, 1)
             s.setValue(value)
             margins.append((label, s))
-        form.addRow("Papierformat", size)
+        form.addRow(tr("Papierformat"), size)
         form.addRow(tr("Breite"), width)
         form.addRow(tr("Höhe"), height)
-        form.addRow("Ausrichtung", orient)
+        form.addRow(tr("Ausrichtung"), orient)
         for label, s in margins:
             form.addRow(f"Rand {label.lower()}", s)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
@@ -2411,7 +2411,7 @@ class Writer(QMainWindow):
         self.editor.moveCursor(QTextCursor.MoveOperation.Start)
         if not self.editor.find(self.find_term):
             self.editor.setTextCursor(previous)
-            self.flash("Kein Treffer.")
+            self.flash(tr("Kein Treffer."))
         self.ensure_cursor_visible()
 
     def replace_dialog(self):
@@ -2421,9 +2421,9 @@ class Writer(QMainWindow):
         find = QLineEdit(self.editor.textCursor().selectedText() or self.find_term)
         repl = QLineEdit()
         case = QCheckBox(tr("Groß-/Kleinschreibung beachten"))
-        whole = QCheckBox("Nur ganzes Wort")
+        whole = QCheckBox(tr("Nur ganzes Wort"))
         form.addRow(tr("Suchen nach"), find)
-        form.addRow("Ersetzen durch", repl)
+        form.addRow(tr("Ersetzen durch"), repl)
         form.addRow(case)
         form.addRow(whole)
         buttons = QDialogButtonBox()
@@ -2516,7 +2516,7 @@ class Writer(QMainWindow):
         if key == "brief":
             self.set_margins((20, 20, 20, 25))
             para(tr("Max Mustermann · Musterstraße 1 · 12345 Musterstadt"), "kein", fontPointSize=8)
-            for line in (tr("Firma Beispiel GmbH"), tr("Frau Erika Beispiel"), "Beispielweg 2", "54321 Beispielstadt"):
+            for line in (tr("Firma Beispiel GmbH"), tr("Frau Erika Beispiel"), tr("Beispielweg 2"), tr("54321 Beispielstadt")):
                 para(line, "kein")
             para("", "kein")
             para(f"Musterstadt, {today}", "standard")
@@ -2526,36 +2526,36 @@ class Writer(QMainWindow):
             para(tr("hier steht der Text Ihres Briefes."), "standard")
             para(tr("Mit freundlichen Grüßen"), "standard")
             para("", "kein")
-            para("Max Mustermann", "standard")
+            para(tr("Max Mustermann"), "standard")
         elif key == "bericht":
             para(tr("Titel des Berichts"), "titel")
             para(tr("Untertitel · {today}", today=today), "untertitel")
-            para("Einleitung", "h1")
+            para(tr("Einleitung"), "h1")
             para(tr("Worum geht es? Beschreiben Sie kurz Ziel und Hintergrund."))
-            para("Ergebnisse", "h1")
-            para("Erste Erkenntnis", "h2")
+            para(tr("Ergebnisse"), "h1")
+            para(tr("Erste Erkenntnis"), "h2")
             para(tr("Text …"))
-            para("Fazit", "h1")
+            para(tr("Fazit"), "h1")
             para(tr("Zusammenfassung und nächste Schritte."))
             self.page["numbers"] = "mitte-von"
         elif key == "notizen":
-            para("Besprechung", "titel")
+            para(tr("Besprechung"), "titel")
             para(tr("{today} · Teilnehmer: …", today=today), "untertitel")
-            para("Themen", "h2")
-            for t in ("Punkt 1", "Punkt 2"):
+            para(tr("Themen"), "h2")
+            for t in (tr("Punkt 1"), tr("Punkt 2")):
                 para(t)
             ed.textCursor().createList(QTextListFormat.Style.ListDisc)
-            para("Aufgaben", "h2")
-            para("Wer macht was bis wann")
+            para(tr("Aufgaben"), "h2")
+            para(tr("Wer macht was bis wann"))
         elif key == "lebenslauf":
-            para("Vorname Nachname", "titel")
-            para("E-Mail · Telefon · Ort", "untertitel")
-            para("Berufserfahrung", "h1")
-            para("Seit 2020 · Position, Firma", "standard", fontWeight=QFont.Weight.Bold)
+            para(tr("Vorname Nachname"), "titel")
+            para(tr("E-Mail · Telefon · Ort"), "untertitel")
+            para(tr("Berufserfahrung"), "h1")
+            para(tr("Seit 2020 · Position, Firma"), "standard", fontWeight=QFont.Weight.Bold)
             para(tr("Aufgaben und Erfolge"))
-            para("Ausbildung", "h1")
-            para("2015–2019 · Abschluss, Schule/Hochschule")
-            para("Kenntnisse", "h1")
+            para(tr("Ausbildung"), "h1")
+            para(tr("2015–2019 · Abschluss, Schule/Hochschule"))
+            para(tr("Kenntnisse"), "h1")
             para(tr("Sprachen, Programme, Führerschein …"))
         ed.moveCursor(QTextCursor.MoveOperation.Start)
         ed.document().clearUndoRedoStacks()
@@ -2565,7 +2565,7 @@ class Writer(QMainWindow):
     def open_dialog(self):
         if not self.can_discard():
             return
-        start = str(self.path.parent if self.path else Path.home() / "Dokumente")
+        start = str(self.path.parent if self.path else Path.home() / tr("Dokumente"))
         filename, _ = QFileDialog.getOpenFileName(
             self, tr("Dokument öffnen"), start,
             tr("Alle Dokumente (*.docx *.html *.htm *.txt *.md);;Word-Dokument (*.docx);;Webseite (*.html *.htm);;Text (*.txt);;Markdown (*.md)"))
@@ -2620,7 +2620,7 @@ class Writer(QMainWindow):
 
     def save_as(self):
         name = (self.path.stem if self.path else getattr(self, "import_name", "Dokument"))
-        start = (self.path.parent if self.path else Path.home() / "Dokumente")
+        start = (self.path.parent if self.path else Path.home() / tr("Dokumente"))
         if writer_docx.AVAILABLE:
             filters = tr("Word-Dokument (*.docx);;Webseite (*.html)")
             default = start / (name + ".docx")
@@ -2683,10 +2683,10 @@ class Writer(QMainWindow):
         if kind == "docx" and not writer_docx.AVAILABLE:
             self.error("Für Word-Dateien fehlt python3-docx.")
             return
-        names = {"docx": "Word-Dokument (*.docx)", "odt": tr("OpenDocument-Text (*.odt)"), "html": tr("Webseite (*.html)"),
-                 "md": "Markdown (*.md)", "txt": tr("Text (*.txt)"), "pdf": "PDF (*.pdf)"}
-        name = self.path.stem if self.path else "Dokument"
-        start = self.path.parent if self.path else Path.home() / "Dokumente"
+        names = {"docx": tr("Word-Dokument (*.docx)"), "odt": tr("OpenDocument-Text (*.odt)"), "html": tr("Webseite (*.html)"),
+                 "md": tr("Markdown (*.md)"), "txt": tr("Text (*.txt)"), "pdf": tr("PDF (*.pdf)")}
+        name = self.path.stem if self.path else tr("Dokument")
+        start = self.path.parent if self.path else Path.home() / tr("Dokumente")
         filename, _ = QFileDialog.getSaveFileName(self, tr("Exportieren"), str(start / f"{name}.{kind}"), names[kind])
         if not filename:
             return
@@ -2708,15 +2708,15 @@ class Writer(QMainWindow):
 
     def make_printer(self):
         printer = QPrinter(QPrinter.PrinterMode.HighResolution)
-        printer.setDocName(self.path.stem if self.path else "Dokument")
+        printer.setDocName(self.path.stem if self.path else tr("Dokument"))
         return printer
 
     def preview(self):
         printer = self.make_printer()
         dialog = QPrintPreviewDialog(printer, self)
-        dialog.setWindowTitle("Druckvorschau")
+        dialog.setWindowTitle(tr("Druckvorschau"))
         dialog.resize(1000, 800)
-        title = self.path.stem if self.path else "Dokument"
+        title = self.path.stem if self.path else tr("Dokument")
         dialog.paintRequested.connect(lambda p: render_pages(self.editor.document(), self.page, p, title))
         dialog.exec()
 
@@ -2803,7 +2803,7 @@ class Writer(QMainWindow):
         newest = files[0]
         when = time.strftime("%d.%m. %H:%M", time.localtime(newest.stat().st_mtime))
         reply = QMessageBox.question(
-            self, "Dokument wiederherstellen?",
+            self, tr("Dokument wiederherstellen?"),
             tr("Writer wurde nicht richtig beendet. Es gibt eine automatische Sicherung von {when} („{v1}“). Wiederherstellen?", when=when, v1=newest.name.rsplit('-', 1)[0]))
         if reply == QMessageBox.StandardButton.Yes:
             content = newest.read_text(encoding="utf-8")
@@ -2847,7 +2847,7 @@ def demo(window):
     window.apply_style_key("standard")
     window.insert_table(3, 3)
     t = ed.textCursor().currentTable()
-    for r, row in enumerate((("Quartal", "Umsatz", "Plus"), ("Q1", "12.400 €", "+8 %"), ("Q2", "15.100 €", "+22 %"))):
+    for r, row in enumerate(((tr("Quartal"), tr("Umsatz"), "Plus"), ("Q1", "12.400 €", "+8 %"), ("Q2", "15.100 €", "+22 %"))):
         for col, text in enumerate(row):
             cell = t.cellAt(r, col).firstCursorPosition()
             fmt = QTextCharFormat()
@@ -2884,7 +2884,8 @@ def selftest(window):
 
 def main():
     arguments = sys.argv[1:]
-    QLocale.setDefault(QLocale(QLocale.Language.German, QLocale.Country.Germany))
+    if tr("Deutsch") == "Deutsch":           # deutsche Sitzung: Zahlen, Datum usw. auf Deutsch
+        QLocale.setDefault(QLocale(QLocale.Language.German, QLocale.Country.Germany))
     app = QApplication(sys.argv[:1])
     app.setApplicationName(APP)
     app.setOrganizationName("CreativeOS")

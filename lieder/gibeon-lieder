@@ -118,7 +118,7 @@ def songs_dir():
         path = Path(os.environ["LIEDER_AUSGABE"])
     else:
         base = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.MusicLocation) \
-            or str(Path.home() / tr("Musik"))
+            or str(Path.home() / "Musik")
         path = Path(base) / tr("KI-Lieder")
     path.mkdir(parents=True, exist_ok=True)
     return path
@@ -223,9 +223,9 @@ class Studio(QMainWindow):
         grid = QGridLayout()
         grid.setHorizontalSpacing(10)
         grid.setVerticalSpacing(5)
-        self.style_box = self.combo(ls.STYLES, "Stil")
+        self.style_box = self.combo(ls.STYLES, tr("Stil"))
         self.voice_box = self.combo(ls.VOICES, tr("Stimme"))
-        self.mood_box = self.combo(ls.MOODS, "Stimmung")
+        self.mood_box = self.combo(ls.MOODS, tr("Stimmung"))
         self.lang_box = self.combo(ls.LANGUAGES, tr("Sprache"))
         for i, (label, w) in enumerate((("STIL", self.style_box), ("STIMME", self.voice_box),
                                          ("STIMMUNG", self.mood_box), ("SPRACHE", self.lang_box))):
@@ -256,11 +256,10 @@ class Studio(QMainWindow):
         self.lyrics = QPlainTextEdit(objectName="lyrics")
         self.lyrics.setPlaceholderText("[Strophe]\nHier kommt deine erste Strophe …\n\n[Refrain]\nUnd hier der Refrain, "
                                        "der im Ohr bleibt …\n\nOhne Text wird das Lied instrumental.")
-        self.lyrics.setAccessibleName("Songtext")
+        self.lyrics.setAccessibleName(tr("Songtext"))
         self.lyrics.textChanged.connect(self.refresh)
         lay.addWidget(self.lyrics, 1)
-        self.lyrics_hint = QLabel("Abschnitte in eckigen Klammern: [Strophe], [Refrain], [Bridge], [Intro], [Outro], "
-                                  "[Solo].", objectName="muted")
+        self.lyrics_hint = QLabel(tr("Abschnitte in eckigen Klammern: [Strophe], [Refrain], [Bridge], [Intro], [Outro], [Solo]."), objectName="muted")
         self.lyrics_hint.setWordWrap(True)
         lay.addWidget(self.lyrics_hint)
 
@@ -317,7 +316,7 @@ class Studio(QMainWindow):
         lay = QVBoxLayout(panel)
         lay.setContentsMargins(18, 16, 18, 16)
         lay.setSpacing(10)
-        lay.addWidget(QLabel("MEINE LIEDER", objectName="section"))
+        lay.addWidget(QLabel(tr("MEINE LIEDER"), objectName="section"))
         self.songs = QListWidget()
         self.songs.setAccessibleName(tr("Meine Lieder"))
         self.songs.itemDoubleClicked.connect(lambda _i: self.play())
@@ -343,7 +342,7 @@ class Studio(QMainWindow):
         self.reuse_btn = QPushButton(tr("Einstellungen und Text für ein neues Lied übernehmen"))
         self.reuse_btn.clicked.connect(self.reuse_song)
         lay.addWidget(self.reuse_btn)
-        lay.addWidget(QLabel("SONGTEXT DES LIEDES", objectName="section"))
+        lay.addWidget(QLabel(tr("SONGTEXT DES LIEDES"), objectName="section"))
         self.song_text = QPlainTextEdit()
         self.song_text.setReadOnly(True)
         self.song_text.setAccessibleName(tr("Songtext des gewählten Liedes"))
@@ -622,7 +621,7 @@ def example_song(window):
         w.setsampwidth(2)
         w.setframerate(48000)
         w.writeframes(b"\0\0\0\0" * 48000 * 3)
-    window.title.setText("Sommer am See")
+    window.title.setText(tr("Sommer am See"))
     window.lyrics.setPlainText("[Strophe]\nDie Sonne steht hoch über'm Weinberg\nWir fahren los, das Fenster auf\n\n"
                                "[Refrain]\nSommer, Sommer, bleib noch hier\nSommer, tanz noch mal mit mir")
     window.job = {"title": ls.safe_name(window.title.text()), "prompt": "pop, female vocals",
