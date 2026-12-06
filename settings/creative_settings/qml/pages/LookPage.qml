@@ -18,8 +18,9 @@ SettingsPage {
             bottomPadding: 6
             Repeater {
                 model: [
-                    { id: "graphit", name: I18n.tr("Graphit"), hint: "dunkel", ground: "#12151b", win: "#1c2029", bar: "#232836", line: "#2a303d" },
-                    { id: "porzellan", name: I18n.tr("Porzellan"), hint: "hell", ground: "#e9eef6", win: "#ffffff", bar: "#ffffff", line: "#d9dfe9" }
+                    { id: "graphit", name: I18n.tr("Graphit"), hint: I18n.tr("dunkel"), ground: "#12151b", win: "#1c2029", bar: "#232836", line: "#2a303d" },
+                    { id: "obsidian", name: I18n.tr("Obsidian"), hint: I18n.tr("schwarz"), ground: "#000000", win: "#01040a", bar: "#060a14", line: "#171d29" },
+                    { id: "porzellan", name: I18n.tr("Porzellan"), hint: I18n.tr("hell"), ground: "#e9eef6", win: "#ffffff", bar: "#ffffff", line: "#d9dfe9" }
                 ]
                 delegate: Rectangle {
                     readonly property bool current: look.design === modelData.id

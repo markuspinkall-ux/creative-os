@@ -7,6 +7,8 @@ Szenen:
   umlaufbahn  ein Raumschiff zieht seine Runden um die Erde (fliegt auch hinter ihr vorbei)
   nordlicht   Nachtseite der Erde mit wehendem Polarlicht, ein Satellit zieht vorbei
   mondbasis   Erdaufgang über dem Mond: Mondbasis mit blinkenden Lichtern, die Rakete startbereit
+  welle       fließende Lichtwellen auf tiefem Blau, Lichtpunkte schweben – und klein fliegt die
+              Rakete aus Version 1 („Mighty Mercury“) durchs Bild
 
 Jede Szene ist ein Ordner mit Ebenen (SVG) und ebenen.json. Die Shell (Wallpaper.qml) bewegt die
 Ebenen nach ihrer Art: fade (überblenden), bob (schweben), sway (wehen), orbit (Umlaufbahn),
@@ -322,7 +324,120 @@ def mondbasis(design):
     }
 
 
-SZENEN = {"umlaufbahn": umlaufbahn, "nordlicht": nordlicht, "mondbasis": mondbasis}
+# ---- Welle: fließende Lichtbänder (eigene Gestaltung, angelehnt an ruhige Konsolen-Menüs) ------------
+WELLE_FARBEN = {
+    # Grund oben-links → unten-rechts, Lichtfarbe der Bänder, Funkeln
+    "graphit": ("#0a1630", "#0d2e6e", "#1a56b8", "#bcd4ff", "#dce9ff"),
+    "porzellan": ("#dce9fb", "#a7c6f1", "#6c9be0", "#ffffff", "#ffffff"),
+}
+
+
+def _band(seed, y0, amp, waves, thick, lines, color, op, phase=0.0):
+    """Ein Lichtband: viele feine Linien, die gemeinsam wogen, mit zarter Füllung."""
+    rnd = random.Random(seed)
+    out = []
+    n = 64
+    def curve(off, a_mul, ph):
+        pts = []
+        for i in range(n + 1):
+            x = -200 + (W + 400) * i / n
+            t = x / W
+            y = (y0 + off + amp * a_mul * math.sin(2 * math.pi * (waves * t) + ph)
+                 + amp * 0.35 * math.sin(2 * math.pi * (waves * 2.3 * t) + ph * 1.7))
+            pts.append((x, y))
+        d = f"M{pts[0][0]:.0f} {pts[0][1]:.1f}"
+        for (x0, y0_), (x1, y1) in zip(pts, pts[1:]):
+            d += f" Q{x0:.0f} {y0_:.1f} {(x0 + x1) / 2:.0f} {(y0_ + y1) / 2:.1f}"
+        return d, pts
+    top, ptop = curve(-thick / 2, 1.0, phase)
+    bot, pbot = curve(thick / 2, 0.82, phase + 0.6)
+    fill = top + "".join(f" L{x:.0f} {y:.1f}" for x, y in reversed(pbot)) + " Z"
+    out.append(f'<path d="{fill}" fill="{color}" fill-opacity="{op * 0.10:.3f}"/>')
+    for k in range(lines):
+        f = k / max(1, lines - 1)
+        d, _ = curve(-thick / 2 + thick * f, 1.0 - 0.18 * f, phase + 0.6 * f + rnd.uniform(-0.05, 0.05))
+        w = 1.4 + 2.2 * (1 - abs(f - 0.5) * 2)
+        out.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{w:.1f}" stroke-opacity="{op * (0.25 + 0.5 * (1 - abs(f - 0.5) * 2)):.3f}"/>')
+    return "\n  ".join(out)
+
+
+def _wellen_ebene(design, variant):
+    """Bänder, die links und rechts sanft ausblenden – so fallen beim Wiegen keine Kanten auf."""
+    c = WELLE_FARBEN[design]
+    light = c[3]
+    mask = (f'<linearGradient id="rand{variant}" x1="0" y1="0" x2="1" y2="0">'
+            f'<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.12" stop-color="#fff" stop-opacity="1"/>'
+            f'<stop offset="0.88" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>'
+            f'</linearGradient><mask id="m{variant}"><rect x="-200" width="{W + 400}" height="{H}" fill="url(#rand{variant})"/></mask>')
+    ph = 0.0 if variant == "a" else 1.9
+    bands = [
+        _band(11, 1180, 150, 1.15, 220, 9, light, 0.95, ph),
+        _band(23, 1330, 110, 0.9, 140, 6, light, 0.7, ph + 0.8),
+        _band(37, 1020, 90, 1.4, 90, 4, light, 0.45, ph + 2.1),
+    ]
+    return f'<defs>{mask}</defs>\n  <g mask="url(#m{variant})">\n  ' + "\n  ".join(bands) + "\n  </g>"
+
+
+def _rakete_v1(p):
+    """Die Rakete aus Gibeon OS 1 („Mighty Mercury“), nach rechts fliegend, mit kleiner Flamme."""
+    return wrap(f'''<g transform="translate(60 30) rotate(90) scale(2.2) translate(-12 -12)">
+    <path d="M7.5 12.5L5 15.5v3l2.8-1.6z" fill="{p["rocket_fin"]}"/>
+    <path d="M16.5 12.5L19 15.5v3l-2.8-1.6z" fill="{p["rocket_fin"]}"/>
+    <path d="M12 2c3 2.5 4.6 6 4.6 10v4.6H7.4V12C7.4 8 9 4.5 12 2z" fill="{p["rocket_body"]}"/>
+    <circle cx="12" cy="9.2" r="1.9" fill="{p["rocket_window"]}"/>
+    <path d="M10 17.6h4l-2 4.4z" fill="{p["flame"]}"/>
+  </g>''', "Rakete aus Version 1", 120, 60)
+
+
+def welle(design):
+    p = PAL[design]
+    c = WELLE_FARBEN[design]
+    grund = f'''<defs>
+    <linearGradient id="tief" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="{c[0]}"/><stop offset="0.55" stop-color="{c[1]}"/><stop offset="1" stop-color="{c[2]}"/>
+    </linearGradient>
+    <radialGradient id="schein" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="{c[3]}" stop-opacity="0.22"/><stop offset="1" stop-color="{c[3]}" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="{W}" height="{H}" fill="url(#tief)"/>
+  <ellipse cx="{W * 0.62:.0f}" cy="{H * 0.6:.0f}" rx="{W * 0.55:.0f}" ry="{H * 0.42:.0f}" fill="url(#schein)"/>'''
+    a = _wellen_ebene(design, "a")
+    b = _wellen_ebene(design, "b")
+    rnd = random.Random(7)
+    # Lichtpunkte: kleine, weich funkelnde Punkte vor allem rund um die Bänder
+    stars = []
+    for _ in range(110):
+        x = rnd.uniform(60, W - 60)
+        y = rnd.gauss(H * 0.58, H * 0.2)
+        if not 40 < y < H - 40:
+            continue
+        stars.append({"x": round(x), "y": round(y), "r": rnd.choice((2, 2.5, 3, 4)),
+                      "o": round(rnd.uniform(0.25, 0.7), 2), "s": rnd.choice((1, 2)), "p": round(rnd.random(), 3)})
+    meta = {
+        "size": [W, H], "duration": 40000, "starColor": c[4], "stars": stars,
+        "layers": [
+            {"file": "grund.svg", "kind": "static"},
+            {"file": "wellen-a.svg", "kind": "sway", "amp": 140, "speed": 1, "ph": 0, "min": 0.55, "max": 1},
+            {"file": "wellen-b.svg", "kind": "sway", "amp": -110, "speed": 1, "ph": 0.5, "min": 0.15, "max": 0.85},
+            {"file": "rakete.svg", "kind": "line", "x0": -200, "y0": 1500, "x1": 4100, "y1": 760,
+             "w": 150, "h": 75, "angle": -10, "speed": 0.5, "ph": 0.15},
+        ],
+    }
+    still = f'''{grund}
+  {a}
+  <g transform="translate(1900 1060) rotate(-10)">{_rakete_v1(p).split("-->", 1)[1].rsplit("</svg>", 1)[0]}</g>'''
+    return {
+        "grund.svg": wrap(grund, f"Welle, Grund ({design})"),
+        "wellen-a.svg": wrap(a, f"Welle, Bänder A ({design})"),
+        "wellen-b.svg": wrap(b, f"Welle, Bänder B ({design})"),
+        "rakete.svg": _rakete_v1(p),
+        "bild.svg": wrap(still, f"Welle ({design})"),
+        "ebenen.json": json.dumps(meta, indent=1) + "\n",
+    }
+
+
+SZENEN = {"umlaufbahn": umlaufbahn, "nordlicht": nordlicht, "mondbasis": mondbasis, "welle": welle}
 
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "--creative":
     qml = ROOT / "shell/creative_shell/qml/Creative"

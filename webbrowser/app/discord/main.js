@@ -61,6 +61,7 @@ function readLook() {
     const d = /^\s*design\s*=\s*(\w+)/m.exec(text);
     const a = /^\s*accent\s*=\s*(\w+)/m.exec(text);
     if (d && (d[1] === 'graphit' || d[1] === 'porzellan')) design = d[1];
+    if (d && d[1] === 'obsidian') design = 'graphit';   // Obsidian: dunkel wie Graphit
     if (a && ACCENTS[a[1]]) accent = a[1];
   } catch (_) { /* Graphit/blau */ }
   const light = design === 'porzellan';

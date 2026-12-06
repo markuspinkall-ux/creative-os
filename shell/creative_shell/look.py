@@ -1,4 +1,4 @@
-"""Design von Gibeon OS: „graphit“ (dunkel) oder „porzellan“ (hell) und die Akzentfarbe.
+"""Design von Gibeon OS: „graphit“ (dunkel), „porzellan“ (hell) oder „obsidian“ (schwarz) und die Akzentfarbe.
 
 Gespeichert in ~/.config/creative-os/look.conf (INI, wird auch von QML gelesen: Theme.qml).
 Python-Programme mit eigenen Farben holen sich hier ihre Palette: palette().
@@ -15,7 +15,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-DESIGNS = ("graphit", "porzellan")
+DESIGNS = ("graphit", "porzellan", "obsidian")
 ACCENTS = {"blau": ("#8fb3ff", "#3d6fe0"), "gruen": ("#6fdcc0", "#1f9e7f"),
            "orange": ("#ffb07a", "#d9773a"), "lila": ("#c3a6ff", "#7c4ddb")}
 
@@ -27,6 +27,23 @@ PORZELLAN = {"ground": "#e9eef6", "surface": "#ffffff", "side": "#f4f6fa", "rais
              "track": "#cdd5e2", "line": "#d9dfe9", "text": "#1c2433", "muted": "#5d6884", "dim": "#8a93a8",
              "accent": "#3d6fe0", "accentText": "#ffffff", "accentHover": "#2f5fcf", "select": "#dbe6fb",
              "flame": "#d9773a", "ok": "#1f9e7f", "danger": "#d23c45", "star": "#c99a1e", "view": "#ffffff"}
+
+
+
+def darken(value):
+    """Graphit-Fläche → Obsidian (fast schwarz). Helle Farben (Schrift, Signalfarben) bleiben."""
+    h = value.lstrip("#")
+    if len(h) != 6:
+        return value
+    r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+    if max(r, g, b) > 0x5c:
+        return value
+    r, g, b = (max(0, round((c - 27) * 0.75)) for c in (r, g, b))
+    return f"#{r:02x}{g:02x}{b:02x}"
+
+
+OBSIDIAN = {k: (darken(v) if k not in ("text", "muted", "dim") else v) for k, v in GRAPHIT.items()}
+OBSIDIAN.update({"text": "#e8ecf5", "accentText": "#000000"})
 
 
 def path():
@@ -65,7 +82,7 @@ def palette(base=None):
     """Farbtabelle für das gewählte Design (Schlüssel wie oben); base: eigene Tabelle eines Programms,
     deren bekannte Schlüssel ersetzt werden."""
     design, accent = read()
-    pal = dict(PORZELLAN if design == "porzellan" else GRAPHIT)
+    pal = dict(PORZELLAN if design == "porzellan" else OBSIDIAN if design == "obsidian" else GRAPHIT)
     dark_acc, light_acc = ACCENTS[accent]
     pal["accent"] = light_acc if design == "porzellan" else dark_acc
     if accent != "blau":
@@ -84,7 +101,8 @@ def wallpaper_dir(qml_dir):
 
 
 # Bewegte Szenen (tools/szenen-wallpaper.py): in den Einstellungen wählbar, gespeichert als „szene:<name>“
-SCENES = (("umlaufbahn", tr("Umlaufbahn")), ("nordlicht", tr("Nordlicht")), ("mondbasis", tr("Mondbasis")))
+SCENES = (("umlaufbahn", tr("Umlaufbahn")), ("nordlicht", tr("Nordlicht")), ("mondbasis", tr("Mondbasis")),
+          ("welle", tr("Welle")))
 SCENE_PREFIX = "szene:"
 
 
@@ -145,6 +163,8 @@ _HEX = None
 def _table():
     design, accent = read()
     table = dict(_LIGHT) if design == "porzellan" else {}
+    if design == "obsidian":                       # alle dunklen Graphit-Flächen → schwarz
+        table = {h: darken(h) for h in _LIGHT if darken(h) != h}
     pal = palette()
     if design == "porzellan" or accent != "blau":
         for h in _ACCENTS:
