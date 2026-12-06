@@ -49,7 +49,8 @@ mkksiso --ks "$ks" --updates "$work/updates.img" "$src" "$work/stage1.iso"
 # 2b) Englische Installation: eigener Kickstart (Sprache, britische Tastatur, Zeitzone London) –
 #     der Startmenü-Eintrag „Install Gibeon OS (English)“ nutzt ihn, Installer und System sind dann englisch
 sed -e 's/^keyboard .*/keyboard --vckeymap=gb --xlayouts=gb/' \
-    -e 's|^timezone .*|timezone Europe/London --utc|' "$ks" > "$work/creative-en.ks"
+    -e 's|^timezone .*|timezone Europe/London --utc|' \
+    -e 's/^lang .*/lang en_GB.UTF-8/' "$ks" > "$work/creative-en.ks"
 grep -q '^lang ' "$work/creative-en.ks" || sed -i '1i lang en_GB.UTF-8' "$work/creative-en.ks"
 
 # 3) Menüeinträge umbenennen (BIOS-, UEFI-Menü und das UEFI-Startabbild)

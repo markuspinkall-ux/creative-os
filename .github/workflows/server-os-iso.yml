@@ -1,5 +1,8 @@
 # Installations-ISO für Gibeon OS Server (z. B. für den Mac mini).
-# Enthält das komplette System – die Installation braucht kein Internet.
+#  - Netzinstallation (Standard, ca. 1 GB): lädt das System während der Installation aus der
+#    GitHub-Registry – braucht ein Netzwerkkabel. Landet im Release „server-installer“.
+#  - Offline-ISO (ca. 3 GB): enthält alles, braucht kein Internet. Zu groß für GitHub-Releases
+#    (Grenze 2 GB) – liegt 14 Tage als Download in diesem Workflow-Lauf (Artefakt).
 # Nach der Installation folgt der Server dem gewählten Update-Kanal.
 name: Gibeon OS Server – Installations-ISO
 
@@ -11,6 +14,11 @@ on:
         type: choice
         options: [stable, testing]
         default: stable
+      format:
+        description: "Netzinstallation (klein, für die Webseite) oder Offline-ISO (groß)"
+        type: choice
+        options: [netinstall, offline, beide]
+        default: netinstall
 
 permissions:
   contents: write
@@ -20,12 +28,81 @@ concurrency:
   group: gibeon-server-iso
   cancel-in-progress: false
 
+env:
+  KANAL: ${{ inputs.kanal }}
+
 jobs:
-  iso:
+  netinstall:
+    name: Netzinstallation
+    if: inputs.format != 'offline'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ist das Abbild öffentlich erreichbar?
+        run: |
+          owner=$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
+          image="ghcr.io/$owner/gibeon-server:$KANAL"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+          # Der Installer lädt ohne Anmeldung – das Paket muss öffentlich sein.
+          if ! skopeo inspect --no-creds "docker://$image" >/dev/null 2>&1; then
+            echo "::error::$image ist nicht öffentlich abrufbar. Paket „gibeon-server“ auf GitHub öffentlich stellen (Package settings › Change visibility) – oder zuerst „Gibeon OS Server bauen“ mit „Freigeben“ starten."
+            exit 1
+          fi
+
+      - name: ISO bauen
+        run: |
+          date="$(date +%Y%m%d)"
+          mkdir -p out brand
+          sed "s|@IMAGE@|$IMAGE|" server-os/netinstall.ks.in > out/gibeon-server.ks
+          # Gestaltung des Desktop-Installers übernehmen, nur mit dem Namen „Gibeon OS Server“
+          cp -r image/netinstall/installer image/netinstall/grub-theme brand/
+          sed 's/Gibeon OS/Gibeon OS Server/g' image/netinstall/brand-iso.sh > brand/brand-iso.sh
+          sudo podman run --rm --privileged -v "$PWD/out:/out" -v "$PWD/brand:/brand:ro" registry.fedoraproject.org/fedora:44 bash -euxc '
+            dnf install -y --setopt=install_weak_deps=False lorax xorriso curl cpio gzip mtools grub2-tools-extra liberation-sans-fonts fontconfig >/dev/null
+            base=https://download.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/iso
+            iso=$(curl -fsSL "$base/" | grep -o "Fedora-Everything-netinst-x86_64-[0-9.-]*\.iso" | head -n1)
+            for try in 1 2 3 4; do curl -fsSL --retry 3 -o /tmp/netinst.iso "$base/$iso" && [ "$(dd if=/tmp/netinst.iso bs=1 skip=32769 count=5 2>/dev/null)" = CD001 ] && break; echo "Download unvollständig – neuer Versuch"; sleep 20; done
+            [ "$(dd if=/tmp/netinst.iso bs=1 skip=32769 count=5 2>/dev/null)" = CD001 ]
+            bash /brand/brand-iso.sh /tmp/netinst.iso /out/gibeon-server.ks /out/gibeon-os-server.iso \
+              || mkksiso --ks /out/gibeon-server.ks /tmp/netinst.iso /out/gibeon-os-server.iso
+          '
+          sudo chown -R "$USER" out
+          mv out/gibeon-os-server.iso "gibeon-os-server-$KANAL-$date.iso"
+          ls -lh *.iso
+          echo "DATE=$date" >> "$GITHUB_ENV"
+
+      - name: ISO als Artefakt
+        uses: actions/upload-artifact@v4
+        with:
+          name: gibeon-os-server-${{ inputs.kanal }}-netinstall
+          path: gibeon-os-server-*.iso
+          retention-days: 14
+          compression-level: 0
+
+      - name: Feste Download-Adresse (Release „server-installer“)
+        if: inputs.kanal == 'stable'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp "gibeon-os-server-stable-$DATE.iso" gibeon-os-server.iso
+          notes="**gibeon-os-server.iso** – Installation von Gibeon OS Server (Stand ${DATE}).
+          Während der Installation wird das System aus dem Internet geladen – bitte per Netzwerkkabel anschließen.
+          Mac mini: beim Einschalten die Alt-Taste halten und „EFI Boot“ wählen."
+          if gh release view server-installer --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release edit server-installer --repo "${{ github.repository }}" --notes "$notes"
+          else
+            gh release create server-installer --repo "${{ github.repository }}" --title "Gibeon OS Server – Installation" --notes "$notes"
+          fi
+          gh release upload server-installer gibeon-os-server.iso --clobber --repo "${{ github.repository }}"
+          echo "### ISO: https://github.com/${{ github.repository }}/releases/download/server-installer/gibeon-os-server.iso" >> "$GITHUB_STEP_SUMMARY"
+
+  offline:
+    name: Offline-ISO
+    if: inputs.format != 'netinstall'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
-    env:
-      KANAL: ${{ inputs.kanal }}
     steps:
       - name: Platz schaffen
         run: |
@@ -48,7 +125,6 @@ jobs:
           network --bootproto=dhcp --activate --hostname=gibeon-server
 
           %post
-          # Eintrag im Startmenü des Rechners (UEFI): „Gibeon OS Server“ statt „Fedora“
           if [ -d /sys/firmware/efi ] && command -v efibootmgr >/dev/null 2>&1; then
               num=$(efibootmgr 2>/dev/null | grep -E '^Boot[0-9A-F]{4}\*? +Fedora' | head -1 | sed -E 's/^Boot([0-9A-F]{4}).*/\1/')
               esp=$(findmnt -n -o SOURCE /boot/efi 2>/dev/null)
@@ -72,26 +148,14 @@ jobs:
             --type anaconda-iso --rootfs xfs \
             --target-arch amd64 \
             "$image"
-          datum=$(date +%Y%m%d)
-          sudo mv output/bootiso/install.iso "gibeon-os-server-$KANAL-$datum.iso"
+          sudo mv output/bootiso/install.iso "gibeon-os-server-$KANAL-offline-$(date +%Y%m%d).iso"
           sudo chown "$(id -u):$(id -g)" gibeon-os-server-*.iso
           ls -lh *.iso
 
-      - name: ISO als Artefakt
+      - name: ISO als Artefakt (14 Tage im Workflow-Lauf)
         uses: actions/upload-artifact@v4
         with:
-          name: gibeon-os-server-${{ inputs.kanal }}-iso
+          name: gibeon-os-server-${{ inputs.kanal }}-offline
           path: gibeon-os-server-*.iso
           retention-days: 14
           compression-level: 0
-
-      - name: Feste Download-Adresse (Release „server-installer“)
-        if: inputs.kanal == 'stable'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          cp gibeon-os-server-stable-*.iso gibeon-os-server.iso
-          gh release view server-installer --repo "${{ github.repository }}" >/dev/null 2>&1 || \
-            gh release create server-installer --repo "${{ github.repository }}" --title "Gibeon OS Server – Installation" \
-              --notes "**gibeon-os-server.iso** – Installation von Gibeon OS Server (immer die aktuelle stabile Version)."
-          gh release upload server-installer gibeon-os-server.iso --clobber --repo "${{ github.repository }}"
