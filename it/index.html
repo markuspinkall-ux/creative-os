@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7.5 12.5L5 15.5v3l2.8-1.6z' fill='%238fb3ff'/%3E%3Cpath d='M16.5 12.5L19 15.5v3l-2.8-1.6z' fill='%238fb3ff'/%3E%3Cpath d='M12 2c3 2.5 4.6 6 4.6 10v4.6H7.4V12C7.4 8 9 4.5 12 2z' fill='%23dce6ff'/%3E%3Ccircle cx='12' cy='9.2' r='1.9' fill='%2312151b'/%3E%3Cpath d='M10 17.6h4l-2 4.4z' fill='%23ffb07a'/%3E%3C/svg%3E">
 <script>
 /* Design merken (Graphit/Porzellan) – vor dem ersten Zeichnen setzen, damit nichts aufblitzt */
-(function(){try{var d=localStorage.getItem("creative-design");if(d==="porzellan")document.documentElement.setAttribute("data-design","porzellan");}catch(e){}})();
+(function(){try{var d=localStorage.getItem("creative-design");if(d==="porzellan"||d==="obsidian")document.documentElement.setAttribute("data-design",d);}catch(e){}})();
 </script>
 <style>
 :root{
@@ -489,6 +489,23 @@ html[data-design="porzellan"] .sh-hero{background:linear-gradient(110deg,#e3ebfb
 html[data-design="porzellan"] .tb-ai,
 html[data-design="porzellan"] .sm-app .ic.k{background:rgba(61,111,224,.12)}
 html[data-design="porzellan"] .brand .logo svg path[fill="#12151b"]{fill:#ffffff}
+/* ---------- Design „Obsidian“ (schwarz, Akzent Grau) ---------- */
+html[data-design="obsidian"]{
+  --ground:#000000; --surface:#01040a; --footer:#000307; --raised:#060a14; --track:#171d29;
+  --text:#e8ecf5; --muted:rgba(232,236,245,.62); --faint:rgba(232,236,245,.4);
+  --accent:#aab2c2; --accent-text:#0b0e14;
+  --line:rgba(255,255,255,.07); --hover:rgba(255,255,255,.06); --subtle:rgba(255,255,255,.03);
+  --wall:url("../bilder/wall-obsidian.jpg");
+}
+html[data-design="obsidian"] header.nav{background:rgba(0,0,0,.82)}
+html[data-design="obsidian"] .btn.primary,
+html[data-design="obsidian"] .design-switch button[aria-pressed="true"],
+html[data-design="obsidian"] .brand .logo{background:#3f4552;color:#eef1f6}
+html[data-design="obsidian"] .btn.primary:hover{background:#4a5160}
+html[data-design="obsidian"] .screen-frame,
+html[data-design="obsidian"] .shot{background:linear-gradient(180deg,#060a14,#000000);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px var(--line)}
+html[data-design="obsidian"] .card:hover{background:#060a14}
+html[data-design="obsidian"] .brand .logo svg path[fill="#12151b"]{fill:#3f4552}
 html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s}
 /* Umschalter */
 .design-switch{display:inline-flex;align-items:center;gap:4px;padding:3px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
@@ -624,6 +641,7 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
     <div class="design-switch" role="group" aria-label="Aspetto del sito">
       <button type="button" data-design="graphit" aria-pressed="true" title="Grafite – scuro"><svg class="i"><use href="#moon"/></svg><span>Grafite</span></button>
       <button type="button" data-design="porzellan" aria-pressed="false" title="Porcellana – chiaro"><svg class="i"><use href="#sun"/></svg><span>Porcellana</span></button>
+      <button type="button" data-design="obsidian" aria-pressed="false" title="Obsidian – nero"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="currentColor"/></svg><span>Obsidian</span></button>
     </div>
     <a class="btn primary sm" href="#download"><svg class="i"><use href="#down"/></svg>Scarica</a>
   </div>
@@ -720,7 +738,7 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
 
 <div class="strip">
   <div class="wrap">
-    <div class="stat"><b>Grafite &amp; Porcellana</b><span>scuro o chiaro, già dall'installazione</span></div>
+    <div class="stat"><b>Grafite, Porcellana &amp; Obsidian</b><span>scuro, chiaro o nero – cambialo quando vuoi</span></div>
     <div class="stat"><b>Steam + Proton</b><span>preinstallati, non rimovibili</span></div>
     <div class="stat"><b>Sola lettura</b><span>il sistema non si rompe a forza di clic</span></div>
     <div class="stat"><b>28 programmi propri</b><span>in tedesco e inglese</span></div>
@@ -745,6 +763,7 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
       <div class="card"><div class="badge f"><svg class="i"><use href="#image"/></svg></div><h3>Immagini e canzoni con l’IA</h3><p>Il generatore di immagini IA, il generatore di musica IA e lo studio di canzoni IA girano sulla tua scheda grafica NVIDIA. Nessuna immagine e nessuna canzone finisce su Internet.</p></div>
       <div class="card"><div class="badge g"><svg class="i"><use href="#globe"/></svg></div><h3>Completamente in tedesco o inglese</h3><p>Dal menu di avvio della ISO all’installer fino a ogni singolo programma, tutto è disponibile anche in inglese. Puoi cambiare in qualsiasi momento nel Pannello di controllo. Un widget traduttore traduce offline.</p></div>
       <div class="card"><div class="badge"><svg class="i"><use href="#tv"/></svg></div><h3>La tua app TV per Fire TV</h3><p>Con un clic, la tua lista di canali IPTV del Player diventa l’app Gibeon TV per Android e Fire TV, con esattamente i tuoi canali.</p></div>
+      <div class="card" style="grid-column:1/-1"><div class="badge"><svg class="i"><use href="#moon"/></svg></div><h3>Novità: tema «Obsidian»</h3><p>Come Grafite, ma con superfici nere e colore d'accento grigio. Fa risparmiare energia sugli schermi OLED ed è particolarmente riposante di notte. Vale anche per le app KDE e GTK e per il terminale.</p></div>
     </div>
   </div>
 </section>
@@ -1510,15 +1529,15 @@ document.querySelectorAll('.tab').forEach(function(t){
   var imgs=[].slice.call(document.querySelectorAll("img[data-hell]"));
   imgs.forEach(function(i){i.setAttribute("data-dunkel",i.getAttribute("src"));});
   function apply(d,save){
-    if(d==="porzellan")root.setAttribute("data-design","porzellan");else root.removeAttribute("data-design");
+    if(d==="porzellan"||d==="obsidian")root.setAttribute("data-design",d);else root.removeAttribute("data-design");
     document.querySelectorAll(".design-switch button").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-design")===d));});
-    imgs.forEach(function(i){i.setAttribute("src",i.getAttribute(d==="porzellan"?"data-hell":"data-dunkel"));});
+    imgs.forEach(function(i){i.setAttribute("src",i.getAttribute(d==="porzellan"?"data-hell":(d==="obsidian"&&i.getAttribute("data-schwarz")?"data-schwarz":"data-dunkel")));});
     if(save){try{localStorage.setItem("creative-design",d);}catch(e){}}
   }
   document.querySelectorAll(".design-switch button").forEach(function(b){
     b.addEventListener("click",function(){apply(b.getAttribute("data-design"),true);});
   });
-  apply(root.getAttribute("data-design")==="porzellan"?"porzellan":"graphit",false);
+  apply(root.getAttribute("data-design")||"graphit",false);
 })();
 </script>
 
