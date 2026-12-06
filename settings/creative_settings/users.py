@@ -1,9 +1,12 @@
 """Benutzerkonten: anzeigen (ohne Rechte), anlegen/löschen/ändern über /usr/libexec/creative-users-helper (pkexec)."""
 try:
-    from gibeon_i18n import tr
+    from gibeon_i18n import tr, tr_auto
 except ImportError:  # außerhalb von Gibeon OS
     def tr(text, **values):
         return text.format(**values) if values else text
+
+    def tr_auto(text):
+        return text
 
 import grp
 import os
@@ -137,11 +140,11 @@ class UsersModel(QObject):
             err = bytes(proc.readAllStandardError()).decode("utf-8", "replace").strip()
             self._busy = False
             if code == 0:
-                self._finish(True, out.splitlines()[-1] if out else ok_text)
+                self._finish(True, tr_auto(out.splitlines()[-1]) if out else ok_text)
             elif code in (126, 127):   # pkexec: abgebrochen / nicht berechtigt
                 self._finish(False, tr("Abgebrochen – ohne Administrator-Passwort geht es nicht."))
             else:
-                self._finish(False, err.splitlines()[-1] if err else tr("Das hat nicht geklappt."))
+                self._finish(False, tr_auto(err.splitlines()[-1]) if err else tr("Das hat nicht geklappt."))
         proc.finished.connect(finished)
         proc.start("pkexec", [HELPER, *args])
         if stdin:

@@ -13,10 +13,13 @@ Modus „Für 3D Studio“: die Beschreibung wird automatisch um Vorgaben ergän
   gibeon-bildgenerator --selftest   Prüfung beim Bauen (ohne Grafikkarte)
 """
 try:
-    from gibeon_i18n import tr
+    from gibeon_i18n import tr, tr_auto
 except ImportError:  # außerhalb von Gibeon OS
     def tr(text, **values):
         return text.format(**values) if values else text
+
+    def tr_auto(text):
+        return text
 
 import json
 import os
@@ -441,15 +444,15 @@ class Generator(QMainWindow):
                 self.setup_progress.setValue(int((n - 1) * 100 / total))
             except (ValueError, IndexError):
                 pass
-            self.setup_status.setText(parts[3] if len(parts) > 3 else "")
+            self.setup_status.setText(tr_auto(parts[3]) if len(parts) > 3 else "")
         elif line.startswith("P "):
             _, _, rest = line.partition(" ")
             pct, _, text = rest.partition(" ")
             if pct.isdigit():
                 self.setup_progress.setValue(80 + int(pct) * 20 // 100)
-            self.setup_status.setText(text)
+            self.setup_status.setText(tr_auto(text))
         elif line.startswith("FEHLER:"):
-            self.setup_status.setText(line[7:].strip())
+            self.setup_status.setText(tr_auto(line[7:].strip()))
 
     # ---- Stilvorlage ------------------------------------------------------------
     def choose_reference(self):

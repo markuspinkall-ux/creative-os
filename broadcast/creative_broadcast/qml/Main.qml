@@ -14,6 +14,17 @@ Window {
     title: I18n.tr("Broadcast")
     color: Theme.surface
 
+    // Statusmeldungen des Hintergrunddienstes kommen deutsch (Protokoll) – hier übersetzen,
+    // auch zusammengesetzte wie „fehlt: KI (OSError)“: Teil vor und nach „: “ einzeln.
+    function statusText(s) {
+        s = String(s || "")
+        var whole = I18n.tr(s)
+        if (whole !== s || I18n.lang === "de")
+            return whole
+        var i = s.indexOf(": ")
+        return i > 0 ? I18n.tr(s.substring(0, i)) + ": " + I18n.tr(s.substring(i + 2)) : s
+    }
+
     onActiveChanged: bc.setPreview(active && bc.camera)
     Connections { target: bc; function onChanged() { bc.setPreview(win.active && bc.camera) } }
 
@@ -133,7 +144,7 @@ Window {
                     width: parent.width - 40
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
-                    text: bc.camera ? (bc.cameraStatus.indexOf("fehlt") === 0 || bc.cameraStatus.indexOf("keine") === 0 ? bc.cameraStatus : "Vorschau wird geladen …")
+                    text: bc.camera ? (bc.cameraStatus.indexOf("fehlt") === 0 || bc.cameraStatus.indexOf("keine") === 0 ? win.statusText(bc.cameraStatus) : I18n.tr("Vorschau wird geladen …"))
                                     : I18n.tr("Kamera-Effekt einschalten, um die Vorschau zu sehen.")
                     color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13
                 }
@@ -158,7 +169,7 @@ Window {
                         { k: "blur", t: I18n.tr("Unscharf") },
                         { k: "replace", t: I18n.tr("Eigenes Bild") },
                         { k: "green", t: I18n.tr("Greenscreen") },
-                        { k: "none", t: "Aus" }
+                        { k: "none", t: I18n.tr("Aus") }
                     ]
                     delegate: Rectangle {
                         required property var modelData
@@ -303,10 +314,10 @@ Window {
                 width: parent.width
                 wrapMode: Text.WordWrap
                 readonly property string msg: bc.upscale === "aus" ? ""
-                    : bc.upscaleAvailable !== "" ? "KI-Upscaling " + bc.upscaleAvailable + "."
-                    : bc.upscaleState.indexOf("nicht") === 0 || bc.upscaleState.indexOf("abgeschaltet") === 0 ? "KI-Upscaling " + bc.upscaleState + "."
+                    : bc.upscaleAvailable !== "" ? I18n.tr("KI-Upscaling ") + win.statusText(bc.upscaleAvailable) + "."
+                    : bc.upscaleState !== "" && bc.upscaleState !== "aus" && bc.upscaleState !== "aktiv" ? I18n.tr("KI-Upscaling ") + win.statusText(bc.upscaleState) + "."
                     : bc.slow ? I18n.tr("Zu viel Rechenlast für ") + bc.budgetMs.toFixed(1) + I18n.tr(" ms pro Bild – ")
-                                + (bc.upscale === "beste" ? "„Schnell“ wählen" : I18n.tr("Upscaling ausschalten"))
+                                + (bc.upscale === "beste" ? I18n.tr("„Schnell“ wählen") : I18n.tr("Upscaling ausschalten"))
                                 + I18n.tr(", damit Spiel und Stream flüssig bleiben.")
                     : ""
                 visible: msg !== ""

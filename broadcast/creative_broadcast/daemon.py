@@ -403,10 +403,10 @@ class Camera:
             return
         dev = loopback_device()
         if not dev:
-            STATUS.set(camera=tr("fehlt: virtuelle Kamera (Neustart nötig?)"))
+            STATUS.set(camera="fehlt: virtuelle Kamera (Neustart nötig?)")
             return
         if not MODEL.exists():
-            STATUS.set(camera=tr("fehlt: KI-Modell"))
+            STATUS.set(camera="fehlt: KI-Modell")
             return
         try:
             matting = Matting(cfg["quality"])
@@ -450,7 +450,7 @@ class Camera:
                         cap.release()
                         cap = None
                         prev_alpha = None
-                    STATUS.set(camera=tr("bereit (wird gerade nicht benutzt)"), fps=0)
+                    STATUS.set(camera="bereit (wird gerade nicht benutzt)", fps=0)
                     ff.stdin.write(idle.tobytes())
                     ff.stdin.flush()
                     time.sleep(0.5)
@@ -458,8 +458,8 @@ class Camera:
                 if cap is None:
                     cap = self._open(cv2, cfg["cameraDevice"])
                     if cap is None:
-                        STATUS.set(camera=(tr("Kamera wird gerade von einem anderen Programm benutzt")
-                                           if getattr(self, "busy_device", "") else tr("keine Kamera gefunden")), fps=0)
+                        STATUS.set(camera=("Kamera wird gerade von einem anderen Programm benutzt"
+                                           if getattr(self, "busy_device", "") else "keine Kamera gefunden"), fps=0)
                         ff.stdin.write(idle.tobytes())
                         ff.stdin.flush()
                         time.sleep(1)
@@ -526,7 +526,7 @@ class Camera:
                                slow=(processing_ms + upscale_ms + output_ms) > budget_ms * 0.95)
                     t_frames, n_frames = measured_at, 0
         except (BrokenPipeError, OSError) as exc:
-            STATUS.set(camera=tr("Fehler: {name__}", name__=exc.__class__.__name__))
+            STATUS.set(camera=f"Fehler: {exc.__class__.__name__}")
         finally:
             if cap is not None:
                 cap.release()

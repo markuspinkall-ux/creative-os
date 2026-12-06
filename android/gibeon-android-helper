@@ -1,4 +1,5 @@
 #!/bin/bash
+# i18n: Meldungen werden in der Oberfläche übersetzt (tr_auto) – Zahlen, Pfade und „Namen“ werden dort eingesetzt.
 # Android-Apps – Hilfsprogramm mit Administratorrechten (über pkexec).
 #
 #   einrichten <google|frei>   Android (Waydroid) herunterladen und einrichten

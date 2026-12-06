@@ -21,6 +21,33 @@ PY_TR = re.compile(r'\b(?:tr|N_)\(\s*"((?:[^"\\]|\\.)*)"')
 SKIP = {".git", "node_modules", "__pycache__"}
 
 
+SH_MARK = "# i18n: Meldungen"
+SH_MSG = re.compile(r'(?:^|[;{(]|\bthen|\belse|\|\||&&)\s*(?:(?:say|step|fail|die)\s+(?:"?\$\{?\w+\}?"?\s+|\d+\s+)?'
+                    r'|echo\s+"@@(?:fehler)?\s*(?:\d+\s+)?)"?((?:[^"\\]|\\.)*)"')
+AUTO_PART = re.compile(r"„[^“]*“|(?<![\w{])(?:/[^\s,;)]+|\d+(?:[.,]\d+)?)")   # wie in gibeon_i18n
+SH_VAR = re.compile(r'„\$[^“]*“|\$\{[^}]*\}|\$\(\([^)]*\)\)|\$\([^)]*\)|\$\w+')
+
+
+def shell_keys(text):
+    """Meldungen aus Shell-Helfern (Datei trägt den Vermerk „# i18n: Meldungen …“). Variablen werden
+    zu {0}, {1} … – so wie tr_auto() in der Oberfläche Zahlen, Pfade und „Namen“ ersetzt."""
+    out = []
+    for line in text.splitlines():
+        if line.lstrip().startswith("#") or re.match(r"\s*\w+\(\)\s*\{", line):
+            continue
+        for m in SH_MSG.finditer(line):
+            msg = m.group(1)
+            if not re.search(r"[A-Za-zÄÖÜäöüß]{3}", msg) or msg.startswith("$") or msg.count("$(") > msg.count(")"):
+                continue
+            if msg.startswith(("ok ", "Aufruf:")):
+                continue
+            # wie tr_auto(): Variablen, Zahlen, Pfade und „Namen“ werden zu {0}, {1} …
+            sample = SH_VAR.sub(lambda m: "„x“" if m.group(0).startswith("„") else "0", msg).replace('\\"', '"')
+            n = iter(range(100))
+            out.append(AUTO_PART.sub(lambda _: "{%d}" % next(n), sample).strip())
+    return out
+
+
 def unescape(s):
     try:
         return json.loads('"' + s + '"')
@@ -32,6 +59,12 @@ def used():
     keys = {}
     for path in ROOT.rglob("*"):
         if any(p in SKIP for p in path.parts) or not path.is_file() or path.name in ("gibeon_i18n.py", "I18n.qml"):
+            continue
+        if path.suffix == "" and path.stat().st_size < 2_000_000 and path.read_bytes()[:40].startswith((b"#!/bin/bash", b"#!/bin/sh")):
+            text = path.read_text(encoding="utf-8", errors="replace")
+            if SH_MARK in text:
+                for key in shell_keys(text):
+                    keys.setdefault(key, str(path.relative_to(ROOT)))
             continue
         if path.suffix == ".qml":
             pattern = QML_TR

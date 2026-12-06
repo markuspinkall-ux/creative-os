@@ -12,10 +12,13 @@ Nutzt Container und Modell des KI-Musikgenerators (kein zusätzlicher Download).
   gibeon-lieder --screenshot=a.png
 """
 try:
-    from gibeon_i18n import tr
+    from gibeon_i18n import tr, tr_auto
 except ImportError:  # außerhalb von Gibeon OS
     def tr(text, **values):
         return text.format(**values) if values else text
+
+    def tr_auto(text):
+        return text
 
 import os
 import shutil
@@ -545,9 +548,9 @@ class Studio(QMainWindow):
             if self.mode == "setup":
                 self.log.appendPlainText(line)
                 if line.startswith("STEP "):
-                    self.setup_status.setText(line.split(" ", 3)[-1])
+                    self.setup_status.setText(tr_auto(line.split(" ", 3)[-1]))
                 elif line.startswith("FEHLER:"):
-                    self.setup_status.setText(line[7:].strip())
+                    self.setup_status.setText(tr_auto(line[7:].strip()))
                 continue
             kind, _, rest = line.partition(" ")
             if kind == "P":

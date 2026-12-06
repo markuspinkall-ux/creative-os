@@ -1,4 +1,5 @@
 #!/bin/bash
+# i18n: Meldungen werden in der Oberfläche übersetzt (tr_auto) – Zahlen, Pfade und „Namen“ werden dort eingesetzt.
 # Iso – Hilfsprogramm mit Administratorrechten (über pkexec).
 #
 #   net   <amd|nvidia> <stabil|test> <quelle> <zielordner> <uid>

@@ -1,4 +1,5 @@
 #!/bin/sh
+# i18n: Meldungen werden in der Oberfläche übersetzt (tr_auto) – Zahlen, Pfade und „Namen“ werden dort eingesetzt.
 # KI-Bildgenerator – KI (FLUX.1 [schnell]) einmalig einrichten, ohne sudo.
 #   Container:  ghcr.io/markuspinkall-ux/gibeon-bildgenerator:latest  (≈ 7 GB)
 #   Modell:     ~/.local/share/gibeon-bildgenerator/modelle  (≈ 33 GB Download, danach ≈ 12 GB)

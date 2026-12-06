@@ -8,10 +8,13 @@ Ausgabe des Hilfsprogramms: „@@ <prozent> <text>“ = Fortschritt, „@@ok <te
 „@@fehler <text>“ = Fehler. Alles andere ist Protokoll.
 """
 try:
-    from gibeon_i18n import tr
+    from gibeon_i18n import tr, tr_auto
 except ImportError:  # außerhalb von Gibeon OS
     def tr(text, **values):
         return text.format(**values) if values else text
+
+    def tr_auto(text):
+        return text
 
 import configparser
 import re
@@ -345,7 +348,7 @@ class Android(QObject):
             if line.startswith("@@ok "):
                 self._result = line[5:].strip()
             elif line.startswith("@@fehler "):
-                self._error = line[9:].strip()
+                self._error = tr_auto(line[9:].strip())
             elif line.startswith("@@ "):
                 parts = line[3:].split(" ", 1)
                 try:
@@ -353,7 +356,7 @@ class Android(QObject):
                 except ValueError:
                     pass
                 if len(parts) > 1:
-                    self._status = parts[1]
+                    self._status = tr_auto(parts[1])
             else:
                 m = DL.search(line)
                 if m and self._busy == "einrichten":

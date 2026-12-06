@@ -11,6 +11,7 @@ LC_MESSAGES, LANG): Deutsch bleibt Deutsch, jede andere Sprache bekommt Englisch
 """
 
 import json
+import re
 import os
 from pathlib import Path
 
@@ -79,6 +80,31 @@ def table(code=None):
 def tr(text, **values):
     out = table().get(text) or text
     return out.format(**values) if values else out
+
+
+_AUTO_PART = re.compile(r"„[^“]*“|(?<![\w{])(?:/[^\s,;)]+|\d+(?:[.,]\d+)?)")
+
+
+def tr_auto(text):
+    """Für Meldungen aus Hilfsprogrammen (Shell-Skripte, Container), die selbst nicht übersetzen:
+    erst der ganze Text, sonst als Muster – Zahlen, Pfade und „Namen“ werden zu {0}, {1} …
+    („Schreibe … 12 von 40 MB“ → Katalog-Eintrag „Schreibe … {0} von {1} MB“)."""
+    text = str(text or "")
+    tab = table()
+    if not tab or not text:
+        return text
+    hit = tab.get(text)
+    if hit:
+        return hit
+    parts = []
+    key = _AUTO_PART.sub(lambda m: parts.append(m.group(0)) or "{%d}" % (len(parts) - 1), text)
+    hit = tab.get(key) if parts else None
+    if not hit:
+        return text
+    try:
+        return hit.format(*parts)
+    except (IndexError, KeyError, ValueError):
+        return text
 
 
 def install_qml(engine):

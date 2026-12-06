@@ -9,11 +9,6 @@
 
 Läuft beim Bauen des Abbilds (als root).
 """
-try:
-    from gibeon_i18n import tr
-except ImportError:  # außerhalb von Gibeon OS
-    def tr(text, **values):
-        return text.format(**values) if values else text
 
 import gzip
 import re
@@ -24,44 +19,45 @@ from xml.etree import ElementTree as ET
 BASE = "Gibeon OS"
 # AppStream-ID → (Name, Symbol, Kurzbeschreibung)
 REBRAND = {
-    "org.kde.konsole": ("Terminal", "creative-terminal", tr("Befehle eingeben – das Terminal von Gibeon OS")),
-    "org.gnome.Ptyxis": ("Terminal", "creative-terminal", tr("Befehle eingeben – das Terminal von Gibeon OS")),
-    "org.kde.spectacle": ("Bildschirmfoto-Dienst", "creative-shots", tr("Nimmt für Shots im Hintergrund auf")),
-    "org.kde.ark": ("Entpacken", "creative-archive", tr("ZIP- und andere Archive öffnen und entpacken")),
-    "org.gnome.DiskUtility": (tr("Laufwerke (Erweitert)"), "creative-drive", tr("Festplatten, SSDs und USB-Sticks für Fortgeschrittene")),
-    "org.kde.partitionmanager": (tr("Laufwerke (Erweitert)"), "creative-drive", tr("Festplatten, SSDs und USB-Sticks für Fortgeschrittene")),
-    "org.gnome.Software": ("Software", "creative-store", tr("Programme installieren, aktualisieren und entfernen")),
-    "org.kde.kwrite": ("Notes", "creative-notes", tr("Texte und Code bearbeiten")),
-    "org.kde.kate": ("Notes", "creative-notes", tr("Texte und Code bearbeiten")),
-    "org.kde.kcalc": ("Taschenrechner", "creative-calculator", tr("Rechnen mit Verlauf")),
-    "org.kde.gwenview": ("Pictures", "creative-pictures", tr("Fotos und Bilder ansehen")),
-    "org.kde.plasma-systemmonitor": ("Taskmanager", "creative-taskmanager", tr("Prozesse und Leistung")),
-    "org.kde.systemsettings": (tr("KDE-Einstellungen"), "creative-settings", tr("Erweiterte Einstellungen")),
-    "org.kde.dolphin": (tr("Dateien"), "creative-files", tr("Ordner, Laufwerke und USB-Sticks")),
-    "org.kde.elisa": ("Player", "creative-player", tr("Musik, Videos und Fernsehen")),
+    "org.kde.konsole": ("Terminal", "creative-terminal", "Befehle eingeben – das Terminal von Gibeon OS"),
+    "org.gnome.Ptyxis": ("Terminal", "creative-terminal", "Befehle eingeben – das Terminal von Gibeon OS"),
+    "org.kde.spectacle": ("Bildschirmfoto-Dienst", "creative-shots", "Nimmt für Shots im Hintergrund auf"),
+    "org.kde.ark": ("Entpacken", "creative-archive", "ZIP- und andere Archive öffnen und entpacken"),
+    "org.gnome.DiskUtility": ("Laufwerke (Erweitert)", "creative-drive", "Festplatten, SSDs und USB-Sticks für Fortgeschrittene"),
+    "org.kde.partitionmanager": ("Laufwerke (Erweitert)", "creative-drive", "Festplatten, SSDs und USB-Sticks für Fortgeschrittene"),
+    "org.gnome.Software": ("Software", "creative-store", "Programme installieren, aktualisieren und entfernen"),
+    "org.kde.kwrite": ("Notes", "creative-notes", "Texte und Code bearbeiten"),
+    "org.kde.kate": ("Notes", "creative-notes", "Texte und Code bearbeiten"),
+    "org.kde.kcalc": ("Taschenrechner", "creative-calculator", "Rechnen mit Verlauf"),
+    "org.kde.gwenview": ("Pictures", "creative-pictures", "Fotos und Bilder ansehen"),
+    "org.kde.plasma-systemmonitor": ("Taskmanager", "creative-taskmanager", "Prozesse und Leistung"),
+    "org.kde.systemsettings": ("KDE-Einstellungen", "creative-settings", "Erweiterte Einstellungen"),
+    "org.kde.dolphin": ("Dateien", "creative-files", "Ordner, Laufwerke und USB-Sticks"),
+    "org.kde.elisa": ("Player", "creative-player", "Musik, Videos und Fernsehen"),
     "org.kde.plasma-welcome": ("Willkommen", "creative-settings", "Erste Schritte"),
 }
 
 # Eigene Apps: Desktop-Datei → (Name, Symbol, Kurzbeschreibung, Beschreibung, Kategorie)
 OWN = {
-    "creative-files": (tr("Dateien"), "creative-files", tr("Ordner, Laufwerke und USB-Sticks öffnen"),
-                       tr("Der Dateimanager von Gibeon OS: Dieser PC, Schnellzugriff, Papierkorb, Laufwerke und USB-Sticks."), "System"),
-    "creative-player": ("Player", "creative-player", tr("Musik, Videos, YouTube Music und Fernsehen"),
-                        tr("Spielt Musik und Videos ab, zeigt die YouTube-Music-Top-10 mit Suche und Favoriten und deutsches Fernsehen (IPTV)."), "AudioVideo"),
-    "creative-notes": ("Notes", "creative-notes", tr("Texte und Code bearbeiten"),
-                       tr("Texteditor mit Reitern, Syntaxfarben, Suchen und Ersetzen – ungespeicherte Texte gehen nie verloren."), "Utility"),
-    "creative-calculator": ("Taschenrechner", "creative-calculator", tr("Rechnen mit Verlauf"),
-                            tr("Rechner mit exakten Ergebnissen, Prozent wie bei Windows und Verlauf."), "Utility"),
+    "creative-files": ("Dateien", "creative-files", "Ordner, Laufwerke und USB-Sticks öffnen",
+                       "Der Dateimanager von Gibeon OS: Dieser PC, Schnellzugriff, Papierkorb, Laufwerke und USB-Sticks.", "System"),
+    "creative-player": ("Player", "creative-player", "Musik, Videos, YouTube Music und Fernsehen",
+                        "Spielt Musik und Videos ab, zeigt die YouTube-Music-Top-10 mit Suche und Favoriten und deutsches Fernsehen (IPTV).", "AudioVideo"),
+    "creative-notes": ("Notes", "creative-notes", "Texte und Code bearbeiten",
+                       "Texteditor mit Reitern, Syntaxfarben, Suchen und Ersetzen – ungespeicherte Texte gehen nie verloren.", "Utility"),
+    "creative-calculator": ("Taschenrechner", "creative-calculator", "Rechnen mit Verlauf",
+                            "Rechner mit exakten Ergebnissen, Prozent wie bei Windows und Verlauf.", "Utility"),
     "creative-taskmanager": ("Taskmanager", "creative-taskmanager", "Programme beenden, Leistung ansehen",
-                             tr("Prozesse, Leistung von CPU, Speicher, Datenträgern, Netzwerk und Grafikkarte, Autostart-Apps."), "System"),
-    "creative-pictures": ("Pictures", "creative-pictures", tr("Fotos und Bilder ansehen"),
-                          tr("Sammlung nach Monaten, Favoriten, Zoom, Drehen, Diashow und Bildinfos."), "Graphics"),
-    "creative-shots": ("Shots", "creative-shots", tr("Bildschirmfotos aufnehmen und beschriften"),
-                       tr("Rechteck, Fenster, Vollbild oder Freihand – mit Stift, Textmarker, Pfeil und Zuschneiden."), "Graphics"),
-    "creative-broadcast": ("Broadcast", "creative-broadcast", tr("Rauschfreies Mikrofon und virtueller Hintergrund"),
-                           tr("KI-Rauschentfernung (DeepFilterNet) und virtueller Greenscreen (Robust Video Matting) als virtuelle Kamera für Discord, Teams, Zoom und Studio."), "AudioVideo"),
-    "creative-settings": ("Systemsteuerung", "creative-settings", tr("Alle Einstellungen von Gibeon OS"),
-                          tr("Netzwerk, Bildschirme, Ton, Laufwerke, Drucker, Mein Server, Aussehen und Updates."), "Settings"),
+                             "Prozesse, Leistung von CPU, Speicher, Datenträgern, Netzwerk und Grafikkarte, Autostart-Apps.", "System"),
+    "creative-pictures": ("Pictures", "creative-pictures", "Fotos und Bilder ansehen",
+                          "Sammlung nach Monaten, Favoriten, Zoom, Drehen, Diashow und Bildinfos.", "Graphics"),
+    "creative-shots": ("Shots", "creative-shots", "Bildschirmfotos aufnehmen und beschriften",
+                       "Rechteck, Fenster, Vollbild oder Freihand – mit Stift, Textmarker, Pfeil und Zuschneiden.", "Graphics"),
+    "creative-broadcast": ("Broadcast", "creative-broadcast", "Rauschfreies Mikrofon und virtueller Hintergrund",
+                           "KI-Rauschentfernung (DeepFilterNet) und virtueller Greenscreen (Robust Video Matting) als "
+                           "virtuelle Kamera für Discord, Teams, Zoom und Studio.", "AudioVideo"),
+    "creative-settings": ("Systemsteuerung", "creative-settings", "Alle Einstellungen von Gibeon OS",
+                          "Netzwerk, Bildschirme, Ton, Laufwerke, Drucker, Mein Server, Aussehen und Updates.", "Settings"),
 }
 
 
@@ -105,7 +101,8 @@ def rebrand(comp):
         comp.remove(el)
     d = ET.SubElement(comp, "description")
     ET.SubElement(d, "p").text = summary + "."
-    ET.SubElement(d, "p").text = (tr("Grundlage ist {based}. Gibeon OS passt Namen, Aussehen und Bedienung an – vielen Dank an die Entwicklerinnen und Entwickler von {orig}!", based=based, orig=orig))
+    ET.SubElement(d, "p").text = (f"Grundlage ist {based}. Gibeon OS passt Namen, Aussehen und Bedienung an – "
+                                  f"vielen Dank an die Entwicklerinnen und Entwickler von {orig}!")
     for tag in ("developer_name", "developer"):
         for el in comp.findall(tag):
             comp.remove(el)

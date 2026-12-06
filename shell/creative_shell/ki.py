@@ -9,10 +9,13 @@ Der Rechenteil (llama-server) startet erst bei der ersten Frage und beendet
 sich nach zehn Minuten Ruhe wieder, damit Spiele den Grafikspeicher bekommen.
 """
 try:
-    from gibeon_i18n import tr
+    from gibeon_i18n import tr, tr_auto
 except ImportError:  # außerhalb von Gibeon OS
     def tr(text, **values):
         return text.format(**values) if values else text
+
+    def tr_auto(text):
+        return text
 
 import json
 import os
@@ -272,9 +275,9 @@ class KiHelfer(QObject):
                 self._progress = int(parts[1])
             except ValueError:
                 pass
-            self._status = parts[2] if len(parts) > 2 else ""
+            self._status = tr_auto(parts[2]) if len(parts) > 2 else ""
         elif line.startswith("FEHLER "):
-            self._status = line[7:]
+            self._status = tr_auto(line[7:])
         self.changed.emit()
 
     def _on_setup_end(self, code):

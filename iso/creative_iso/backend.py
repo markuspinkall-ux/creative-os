@@ -3,10 +3,13 @@
 „@@ <prozent> <text>“ = Fortschritt, „@@ok <datei>“ = fertig, „@@fehler <text>“ = Fehler.
 """
 try:
-    from gibeon_i18n import tr
+    from gibeon_i18n import tr, tr_auto
 except ImportError:  # außerhalb von Gibeon OS
     def tr(text, **values):
         return text.format(**values) if values else text
+
+    def tr_auto(text):
+        return text
 
 import json
 import os
@@ -199,7 +202,7 @@ class IsoMaker(QObject):
             if line.startswith("@@ok "):
                 self._result = line[5:].strip()
             elif line.startswith("@@fehler "):
-                self._error = line[9:].strip()
+                self._error = tr_auto(line[9:].strip())
             elif line.startswith("@@ "):
                 parts = line[3:].split(" ", 1)
                 try:
@@ -207,7 +210,7 @@ class IsoMaker(QObject):
                 except ValueError:
                     pass
                 if len(parts) > 1:
-                    self._status = parts[1]
+                    self._status = tr_auto(parts[1])
             else:
                 self._log.append(line[:400])
                 if len(self._log) > 400:
