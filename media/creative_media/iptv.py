@@ -380,7 +380,7 @@ class IptvModel(QAbstractListModel):
         if self._pending:
             self._status = tr("Senderlisten werden geladen …")
         else:
-            self._status = tr("{v0} Sender aus {n_lists} {v2}", v0=len(self._all), n_lists=n_lists, v2='Liste' if n_lists == 1 else 'Listen')
+            self._status = (tr("{v0} Sender aus 1 Liste", v0=len(self._all)) if n_lists == 1 else tr("{v0} Sender aus {n_lists} Listen", v0=len(self._all), n_lists=n_lists))
             names = {i["source"]: i["name"] for i in self._settings.iptvLists}
             bad = [names.get(src, list_name(src)) for src in self._errors if src in names]
             if bad:

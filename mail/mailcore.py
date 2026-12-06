@@ -170,10 +170,10 @@ ROLE_FLAGS = {"\\sent": "SENT", "\\drafts": "DRAFT", "\\trash": "TRASH", "\\junk
 ROLE_NAMES = {
     "SENT": ["gesendet", "gesendete objekte", "gesendete elemente", "sent", "sent items", "sent messages",
              "inbox.sent", "inbox.gesendet"],
-    "DRAFT": [tr("entwürfe"), "drafts", "entwurf", "inbox.drafts", tr("inbox.entwürfe")],
-    "TRASH": ["papierkorb", tr("gelöscht"), tr("gelöschte objekte"), tr("gelöschte elemente"), "trash", "deleted",
+    "DRAFT": ["entwürfe", "drafts", "entwurf", "inbox.drafts", "inbox.entwürfe"],
+    "TRASH": ["papierkorb", "gelöscht", "gelöschte objekte", "gelöschte elemente", "trash", "deleted",
               "deleted items", "deleted messages", "inbox.trash"],
-    "SPAM": ["spam", "junk", "spamverdacht", "junk-e-mail", "junk e-mail", "inbox.spam", tr("unerwünscht")],
+    "SPAM": ["spam", "junk", "spamverdacht", "junk-e-mail", "junk e-mail", "inbox.spam", "unerwünscht"],
     "ARCHIVE": ["archiv", "archive", "inbox.archive", "inbox.archiv"],
 }
 SYSTEM = [("INBOX", tr("Posteingang")), ("STARRED", tr("Markiert")), ("SENT", tr("Gesendet")), ("DRAFT", tr("Entwürfe")),

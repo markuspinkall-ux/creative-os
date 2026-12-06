@@ -189,7 +189,7 @@ class AssistantWindow(QWidget):
         installed = bool(self.executable())
         color = C["ok"] if installed else C["flame"]
         self.status.setText(f"<span style='color:{color}'>●</span>  "
-                            + ("installiert" if installed else tr("noch nicht installiert")))
+                            + (tr("installiert") if installed else tr("noch nicht installiert")))
         self.install_button.setText(tr("Installiert") if installed else tr("Installieren"))
         self.install_button.setEnabled(not installed)
         self.diagnose_button.setEnabled(installed)

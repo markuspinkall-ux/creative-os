@@ -272,7 +272,7 @@ if QObject is not None:
                     ok, note = clean(k)
                     size, _n = analyze(k)
                     out[k] = {"size": size, "sizeText": human(size) if k != "flatpak" else "",
-                              "note": note or ("bereinigt" if ok else tr("nicht alles ging")), "done": ok,
+                              "note": note or (tr("bereinigt") if ok else tr("nicht alles ging")), "done": ok,
                               "freed": max(0, before.get(k, 0) - size)}
                 return "clean", out
             self._run("Bereinige …", work)

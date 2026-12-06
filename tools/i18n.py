@@ -18,7 +18,7 @@ JS = ROOT / "shell/creative_shell/qml/Creative/I18nData.js"
 LANGS = ["en"]          # Gibeon OS gibt es auf Deutsch und Englisch
 QML_TR = re.compile(r'I18n\.tr\(\s*"((?:[^"\\]|\\.)*)"\s*\)')
 PY_TR = re.compile(r'\b(?:tr|N_)\(\s*"((?:[^"\\]|\\.)*)"')
-SKIP = {".git", "node_modules", "__pycache__"}
+SKIP = {".git", "node_modules", "__pycache__", "tools"}
 
 
 SH_MARK = "# i18n: Meldungen"
@@ -94,13 +94,18 @@ def dom_keys(text, suffix):
 
 
 def _js_chunks(js):
-    js = re.sub(r"/\*.*?\*/", " ", js, flags=re.S)
-    js = re.sub(r"(?m)^\s*//.*$", " ", js)
-    lits = re.findall(r"'((?:[^'\\\n]|\\.)*)'|\"((?:[^\"\\\n]|\\.)*)\"|`((?:[^`\\]|\\.)*)`", js, flags=re.S)
+    """Zeichenketten und Vorlagen einer JS-Quelle (Kommentare und reguläre Ausdrücke übersprungen)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("jsw", ROOT / "tools" / "i18n-js-einpacken.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
     out = []
-    for a, b, c in lits:
-        lit = a or b or c
-        lit = re.sub(r"\$\{(?:[^{}]|\{[^{}]*\})*\}", "0", lit)          # ${…} wie eine Zahl
+    for kind, a, b in mod.tokens(js):
+        lit = js[a + 1:b - 1]
+        if kind == "tpl":
+            lit = re.sub(r"\$\{(?:[^{}`]|\{[^{}`]*\})*\}", "0", lit)       # ${…} wie eine Zahl
+            if "${" in lit:
+                continue
         out += [x for x in re.split(r"<[^>]*>", lit)]
         out += re.findall(r'\b(?:title|placeholder|aria-label|alt)="([^"]+)"', lit)
     return out

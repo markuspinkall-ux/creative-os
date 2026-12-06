@@ -96,7 +96,7 @@ def gen_music(args, out):
     sung = lyrics != "[instrumental]"
     files = []
     for i in range(args.count):
-        say("P", tr("{v0} {v1} {v2} von {count} …", v0=10 + int(85 * i / args.count), v1='Singe Lied' if sung else 'Komponiere Stück', v2=i + 1, count=args.count))
+        say("P", (tr("{v0} Singe Lied {v2} von {count} …", v0=10 + int(85 * i / args.count), v2=i + 1, count=args.count) if sung else tr("{v0} Komponiere Stück {v2} von {count} …", v0=10 + int(85 * i / args.count), v2=i + 1, count=args.count)))
         target = out / f"{args.prefix}-{i + 1}.wav"
         pipe(format="wav", audio_duration=seconds, prompt=args.prompt, lyrics=lyrics, infer_step=60,
              guidance_scale=15.0, scheduler_type="euler", cfg_type="apg", omega_scale=10.0,

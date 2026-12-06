@@ -1492,7 +1492,7 @@ class MailWindow(QMainWindow):
 
     def selftest(self):
         """Zeigt Beispiel-Mails, öffnet das Verfassen-Fenster (ohne Netz)."""
-        sample = [{"id": str(i), "from": tr("Anna Beispiel <anna{i}@example.org>", i=i), "subject": f"Test {i}",
+        sample = [{"id": str(i), "from": f"Anna Beispiel <anna{i}@example.org>", "subject": f"Test {i}",
                    "snippet": tr("Hallo, hier ist die Vorschau …"), "date": time.time() - i * 90000,
                    "unread": i % 2 == 0, "starred": i == 1} for i in range(6)]
         for row in sample:

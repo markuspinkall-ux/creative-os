@@ -1341,7 +1341,7 @@ Verwende nur Quellen, denen du vertraust."""
                 self.status.setText(tr("Die App konnte nicht gestartet werden."))
             return
         labels = {"install": "installieren", "uninstall": "entfernen", "update": "aktualisieren"}
-        target = tr("nur für dich") if scope == "user" else "systemweit"
+        target = tr("nur für dich") if scope == "user" else tr("systemweit")
         message = f"{name} {target} {labels[verb]}?"
         if QMessageBox.question(self, "Software", message) != QMessageBox.StandardButton.Yes:
             return

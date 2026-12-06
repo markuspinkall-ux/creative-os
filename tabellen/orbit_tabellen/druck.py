@@ -319,7 +319,7 @@ def dialog(parent, sheet, titel, auswahl=None):
         state["pages"] = zeichnen(dev, sheet, bereich(), cb_fit.isChecked(), cb_grid.isChecked(),
                                   cb_head.isChecked(), titel)
         n = state["pages"]
-        info.setText(tr("A4 · {n} Seite{v1}", n=n, v1='n' if n != 1 else ''))
+        info.setText((tr("A4 · {n} Seiten", n=n) if n != 1 else tr("A4 · 1 Seite")))
 
     def refresh(*_):
         printer.setPageOrientation(QPageLayout.Orientation.Landscape if g_orient.checkedId() == 1

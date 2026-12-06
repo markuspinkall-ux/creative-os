@@ -324,7 +324,7 @@ class Generator(QMainWindow):
         grid.addWidget(self.format, 1, 0)
         self.anzahl = QComboBox()
         for n in (1, 2, 3, 4):
-            self.anzahl.addItem(tr("{n} Bild", n=n) + ("er" if n > 1 else ""), n)
+            self.anzahl.addItem(tr("{n} Bilder", n=n) if n > 1 else tr("1 Bild"), n)
         self.anzahl.setCurrentIndex(3)
         self.anzahl.setAccessibleName(tr("Anzahl der Bilder"))
         grid.addWidget(self.anzahl, 1, 1)
@@ -612,7 +612,7 @@ class Generator(QMainWindow):
         elif kind == "OK":
             try:
                 info = json.loads(rest)
-                self.info.setText(tr("{v0} Bild{v1} · {v2} s", v0=len(self.thumbs), v1='er' if len(self.thumbs) != 1 else '', v2=info.get('seconds', 0)))
+                self.info.setText((tr("{v0} Bilder · {v2} s", v0=len(self.thumbs), v2=info.get('seconds', 0)) if len(self.thumbs) != 1 else tr("1 Bild · {v2} s", v2=info.get('seconds', 0))))
             except ValueError:
                 pass
         elif kind == "STYLE":

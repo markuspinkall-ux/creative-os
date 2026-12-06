@@ -304,7 +304,7 @@ class Viewer(QMainWindow):
         if book.charts:
             extra.append(f"{book.charts} Diagramm{'e' if book.charts > 1 else ''}")
         if book.images:
-            extra.append(tr("{images} Bild{v1}", images=book.images, v1='er' if book.images > 1 else ''))
+            extra.append((tr("{images} Bilder", images=book.images) if book.images > 1 else tr("1 Bild")))
         self.info.setText(tr("Nur ansehen") + (" · " + ", ".join(extra) + tr(" werden nicht angezeigt") if extra else ""))
         self.tabs.blockSignals(True)
         while self.tabs.count():
@@ -409,7 +409,7 @@ class Viewer(QMainWindow):
                 out.append((cell.text if cell else "").replace("\t", " ").replace("\n", " "))
             lines.append("\t".join(out))
         QGuiApplication.clipboard().setText("\n".join(lines))
-        self.status.setText(tr("{v0} Zelle{v1} kopiert", v0=len(chosen), v1='n' if len(chosen) > 1 else ''))
+        self.status.setText((tr("{v0} Zellen kopiert", v0=len(chosen)) if len(chosen) > 1 else tr("1 Zelle kopiert")))
 
     def selected_range(self):
         """Auswahl als Druckbereich – nur wenn mehr als eine Zelle markiert ist."""

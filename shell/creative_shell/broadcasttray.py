@@ -68,7 +68,7 @@ class BroadcastTray(QObject):
         parts = ["Broadcast"]
         parts.append(tr("Mikrofon: ") + ("rauschfrei" if voice else "aus"))
         if cam:
-            parts.append(tr("Kamera: ") + (tr("wird benutzt") if cst.startswith("aktiv") else "bereit"))
+            parts.append(tr("Kamera: ") + (tr("wird benutzt") if cst.startswith("aktiv") else tr("bereit")))
         else:
             parts.append(tr("Kamera: aus"))
         return " · ".join(parts)

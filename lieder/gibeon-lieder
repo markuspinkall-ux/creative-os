@@ -596,7 +596,7 @@ class Studio(QMainWindow):
         if self.work:
             shutil.rmtree(self.work, ignore_errors=True)
         if self.made:
-            self.status.setText(tr("Fertig – {v0} Lied{v1} in „Meine Lieder“.", v0=len(self.made), v1='er' if len(self.made) > 1 else ''))
+            self.status.setText((tr("Fertig – {v0} Lieder in „Meine Lieder“.", v0=len(self.made)) if len(self.made) > 1 else tr("Fertig – 1 Lied in „Meine Lieder“.")))
             self.load_songs(self.made[0])
         else:
             self.status.setText(self.error or tr("Die KI wurde unerwartet beendet. Bitte erneut versuchen."))
