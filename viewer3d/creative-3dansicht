@@ -180,6 +180,15 @@ if WEB:
                 print(f"3D-Ansicht: {text} ({source}:{line})", file=sys.stderr)
 
 
+
+def i18n_web(page):
+    """Eigene Web-Oberfläche in der Sprache der Sitzung (Deutsch/Englisch)."""
+    try:
+        from gibeon_i18n import webengine_install
+        webengine_install(page)
+    except Exception:
+        pass
+
 class Viewer(QMainWindow):
     def __init__(self, web=True):
         super().__init__()
@@ -242,6 +251,7 @@ class Viewer(QMainWindow):
             page.message.connect(self.web_message)
             self.view.setPage(page)
             self.view.page().setBackgroundColor(QColor(T("#12151b")))
+            i18n_web(self.view.page())
             self.view.setUrl(QUrl("v3d://app/viewer.html"))
             self.stack.addWidget(self.view)
         box.addWidget(self.stack, 1)

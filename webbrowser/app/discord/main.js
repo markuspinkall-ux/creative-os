@@ -7,6 +7,7 @@
 // Start: discord [--hidden | --start-minimized]   (lädt über main.js mit --discord)
 
 const path = require('path');
+const { T, attach: attachI18n } = require('../i18n');
 const fs = require('fs');
 const { execFile, execFileSync, spawn } = require('child_process');
 const {
@@ -165,26 +166,26 @@ function contextMenu(wc, p) {
   const items = [];
   if (p.misspelledWord) {
     for (const s of p.dictionarySuggestions.slice(0, 5)) items.push({ label: s, click: () => wc.replaceMisspelling(s) });
-    items.push({ label: `„${p.misspelledWord}“ ins Wörterbuch`, click: () => wc.session.addWordToSpellCheckerDictionary(p.misspelledWord) });
+    items.push({ label: T('„{misspelledWord}“ ins Wörterbuch', { misspelledWord: p.misspelledWord }), click: () => wc.session.addWordToSpellCheckerDictionary(p.misspelledWord) });
     items.push({ type: 'separator' });
   }
   if (p.linkURL && /^https?:/i.test(p.linkURL)) {
-    items.push({ label: 'Link im Browser öffnen', click: () => openExternal(p.linkURL) });
+    items.push({ label: T('Link im Browser öffnen'), click: () => openExternal(p.linkURL) });
     items.push({ label: 'Link kopieren', click: () => clipboard.writeText(p.linkURL) });
     items.push({ type: 'separator' });
   }
   if (p.mediaType === 'image' && p.srcURL) {
-    items.push({ label: 'Bild kopieren', click: () => wc.copyImageAt(p.x, p.y) });
+    items.push({ label: T('Bild kopieren'), click: () => wc.copyImageAt(p.x, p.y) });
     items.push({ type: 'separator' });
   }
   const f = p.editFlags;
   if (p.isEditable) {
-    items.push({ label: 'Ausschneiden', role: 'cut', enabled: f.canCut });
-    items.push({ label: 'Kopieren', role: 'copy', enabled: f.canCopy });
-    items.push({ label: 'Einfügen', role: 'paste', enabled: f.canPaste });
+    items.push({ label: T('Ausschneiden'), role: 'cut', enabled: f.canCut });
+    items.push({ label: T('Kopieren'), role: 'copy', enabled: f.canCopy });
+    items.push({ label: T('Einfügen'), role: 'paste', enabled: f.canPaste });
     items.push({ type: 'separator' });
   } else if (p.selectionText) {
-    items.push({ label: 'Kopieren', role: 'copy' });
+    items.push({ label: T('Kopieren'), role: 'copy' });
     items.push({ type: 'separator' });
   }
   items.push({ label: 'Gibeon-Design', type: 'checkbox', checked: settings.theme, click: (m) => setTheme(m.checked) });
@@ -200,12 +201,12 @@ function setTheme(on) {
 
 function trayMenu() {
   return Menu.buildFromTemplate([
-    { label: 'Discord öffnen', click: showWindow },
+    { label: T('Discord öffnen'), click: showWindow },
     { label: 'Gibeon-Design', type: 'checkbox', checked: settings.theme, click: (m) => setTheme(m.checked) },
-    { label: 'Im Hintergrund weiterlaufen', type: 'checkbox', checked: settings.background,
+    { label: T('Im Hintergrund weiterlaufen'), type: 'checkbox', checked: settings.background,
       click: (m) => { settings.background = m.checked; saveSettings(); } },
     { type: 'separator' },
-    { label: 'Beenden', click: () => { quitting = true; app.quit(); } },
+    { label: T('Beenden'), click: () => { quitting = true; app.quit(); } },
   ]);
 }
 function updateTray() {

@@ -14,6 +14,7 @@ if (process.argv.includes('--discord')) {
 // durchsichtiger WebContentsView. Öffnet die Oberfläche ein Menü, wird sie kurz fensterhoch.
 
 const path = require('path');
+const { T, attach: attachI18n, lang: I18N_LANG } = require('./i18n');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
 const {
@@ -174,26 +175,26 @@ function errorPage(u) {
   const target = q.get('u') || '';
   const reason = q.get('r') || '';
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  return `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Seite nicht erreichbar</title>
+  return `<!doctype html><html lang="${I18N_LANG}"><head><meta charset="utf-8"><title>${T('Seite nicht erreichbar')}</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#12151b;color:#dce6ff;font:15px Arial,sans-serif}
 @media(prefers-color-scheme:light){body{background:#e9eef6;color:#1c2433}}
 main{max-width:520px;padding:32px}h1{font-size:24px}p{opacity:.75;line-height:1.5}code{word-break:break-all}
 a{display:inline-block;margin-top:16px;padding:10px 18px;border-radius:12px;background:#8fb3ff;color:#12151b;text-decoration:none;font-weight:700}</style>
-</head><body><main><h1>Diese Seite ist gerade nicht erreichbar</h1>
+</head><body><main><h1>${T('Diese Seite ist gerade nicht erreichbar')}</h1>
 <p><code>${esc(target)}</code></p><p>${esc(reason)}</p>
-<p>Prüfe die Internetverbindung oder die Adresse und versuche es noch einmal.</p>
-<a href="${esc(target)}">Erneut versuchen</a></main></body></html>`;
+<p>${T('Prüfe die Internetverbindung oder die Adresse und versuche es noch einmal.')}</p>
+<a href="${esc(target)}">${T('Erneut versuchen')}</a></main></body></html>`;
 }
 
 const ERRORS = {
-  '-105': 'Die Adresse wurde nicht gefunden (DNS).',
-  '-106': 'Keine Internetverbindung.',
-  '-102': 'Die Verbindung wurde abgelehnt.',
-  '-118': 'Die Verbindung hat zu lange gedauert.',
-  '-137': 'Die Adresse wurde nicht gefunden.',
-  '-200': 'Das Sicherheitszertifikat der Seite ist ungültig.',
-  '-201': 'Das Sicherheitszertifikat der Seite ist abgelaufen oder noch nicht gültig.',
-  '-202': 'Das Sicherheitszertifikat der Seite stammt von keiner vertrauenswürdigen Stelle.',
+  '-105': T('Die Adresse wurde nicht gefunden (DNS).'),
+  '-106': T('Keine Internetverbindung.'),
+  '-102': T('Die Verbindung wurde abgelehnt.'),
+  '-118': T('Die Verbindung hat zu lange gedauert.'),
+  '-137': T('Die Adresse wurde nicht gefunden.'),
+  '-200': T('Das Sicherheitszertifikat der Seite ist ungültig.'),
+  '-201': T('Das Sicherheitszertifikat der Seite ist abgelaufen oder noch nicht gültig.'),
+  '-202': T('Das Sicherheitszertifikat der Seite stammt von keiner vertrauenswürdigen Stelle.'),
 };
 
 // ---- Chrome-Erweiterungen -----------------------------------------------------------------------
@@ -244,7 +245,7 @@ function prepareSession(ses, isPrivate) {
     if (u.host === 'lesen') {
       const html = readerPages.get(u.pathname.replace(/^\/+/, ''));
       return html ? new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8' } })
-        : new Response('Leseansicht abgelaufen – Seite neu öffnen.', { status: 404 });
+        : new Response(T('Leseansicht abgelaufen – Seite neu öffnen.'), { status: 404 });
     }
     if (u.host === 'fehler') {
       return new Response(errorPage(req.url), { headers: { 'content-type': 'text/html; charset=utf-8' } });
@@ -257,7 +258,8 @@ function prepareSession(ses, isPrivate) {
     if (name === 'index.html') {
       // Suchfeld der Startseite nutzt die eingestellte Suchmaschine
       const engine = store.engine().url.split('?')[0];
-      const html = fs.readFileSync(file, 'utf8').replace(/action="[^"]*"/, `action="${engine}"`);
+      const html = fs.readFileSync(file, 'utf8').replace(/action="[^"]*"/, `action="${engine}"`)
+        .replace('</body>', `${require('./i18n').scriptTag()}</body>`);   // Englisch: Übersetzer dazu
       return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8' } });
     }
     return net.fetch(pathToFileURL(file).toString());
@@ -358,9 +360,9 @@ function displayUrl(u) {
 }
 
 const PERMISSION_NAMES = {
-  media: 'Kamera und Mikrofon', notifications: 'Mitteilungen anzeigen', geolocation: 'Deinen Standort',
-  midi: 'MIDI-Geräte', midiSysex: 'MIDI-Geräte', 'display-capture': 'Deinen Bildschirm', openExternal: 'Ein anderes Programm öffnen',
-  'idle-detection': 'Erkennen, ob du am PC bist', 'clipboard-read': 'Die Zwischenablage lesen', hid: 'Ein USB-Gerät', serial: 'Ein serielles Gerät', usb: 'Ein USB-Gerät',
+  media: T('Kamera und Mikrofon'), notifications: 'Mitteilungen anzeigen', geolocation: 'Deinen Standort',
+  midi: T('MIDI-Geräte'), midiSysex: T('MIDI-Geräte'), 'display-capture': T('Deinen Bildschirm'), openExternal: T('Ein anderes Programm öffnen'),
+  'idle-detection': 'Erkennen, ob du am PC bist', 'clipboard-read': 'Die Zwischenablage lesen', hid: T('Ein USB-Gerät'), serial: T('Ein serielles Gerät'), usb: T('Ein USB-Gerät'),
 };
 
 // ---- Fenster ---------------------------------------------------------------------------------
@@ -386,6 +388,7 @@ class Win {
     });
     this.ui.setBackgroundColor('#00000000');
     this.win.contentView.addChildView(this.ui);
+    attachI18n(this.ui.webContents);      // Leiste und Menüs in der Sprache der Sitzung
     this.ui.webContents.loadFile(path.join(APP_DIR, 'ui', 'index.html'), { query: { privat: isPrivate ? '1' : '0', app: appMode ? '1' : '0' } });
     this.ui.webContents.on('before-input-event', (e, input) => { if (this.shortcut(input, null)) e.preventDefault(); });
     // Sobald die Leiste geladen ist, den vollen Stand schicken. Wichtig für herausgezogene Tabs:
@@ -455,7 +458,7 @@ class Win {
     const view = webContents
       ? new WebContentsView({ webContents })
       : new WebContentsView({ webPreferences: { session: this.ses, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: true } });
-    const tab = { id: nextTabId++, view, wc: view.webContents, title: 'Neuer Tab', url, favicon: '',
+    const tab = { id: nextTabId++, view, wc: view.webContents, title: T('Neuer Tab'), url, favicon: '',
       loading: false, audible: false, muted: false, crashed: false, find: null, boost: 1, win: this,
       sleeping: false, lastActive: Date.now(), hasVideo: false, darkKey: null };
     view.setBackgroundColor(look.light ? '#ffffff' : '#12151b');
@@ -666,7 +669,7 @@ class Win {
     if (!tab || tab.wc.isDestroyed()) return;
     let art = null;
     try { art = await tab.wc.executeJavaScript(tools.READER_EXTRACT); } catch (_) { /* geht nicht */ }
-    if (!art) { this.send('toast', 'Für diese Seite gibt es keine Leseansicht.'); return; }
+    if (!art) { this.send('toast', T('Für diese Seite gibt es keine Leseansicht.')); return; }
     const id = String(nextReaderId++);
     readerPages.set(id, tools.readerPage(art, look));
     if (readerPages.size > 20) readerPages.delete(readerPages.keys().next().value);
@@ -677,14 +680,14 @@ class Win {
     if (!tab || tab.wc.isDestroyed()) return;
     try {
       const file = await tools.fullPageShot(tab.wc, path.join(app.getPath('pictures'), 'Bildschirmfotos'));
-      this.send('toast', `Ganze Seite gespeichert: Bilder › Bildschirmfotos › ${path.basename(file)}`);
+      this.send('toast', T('Ganze Seite gespeichert: Bilder › Bildschirmfotos › {v0}', { v0: path.basename(file) }));
       if (Notification.isSupported() && !SELFTEST) {
-        const n = new Notification({ title: 'Ganze Seite als Bild gespeichert', body: path.basename(file), silent: true });
+        const n = new Notification({ title: T('Ganze Seite als Bild gespeichert'), body: path.basename(file), silent: true });
         n.on('click', () => shell.showItemInFolder(file));
         n.show();
       }
       return file;
-    } catch (e) { this.send('toast', `Seitenfoto ging nicht: ${e.message}`); return null; }
+    } catch (e) { this.send('toast', T('Seitenfoto ging nicht: {message}', { message: e.message })); return null; }
   }
 
   async pip(tab) {
@@ -726,7 +729,7 @@ class Win {
   }
 
   setTitle() {
-    const t = this.active ? (this.active.title || 'Neuer Tab') : '';
+    const t = this.active ? (this.active.title || T('Neuer Tab')) : '';
     if (this.appMode) { this.win.setTitle(t); return; }
     this.win.setTitle(`${t} – ${this.isPrivate ? 'Privates Fenster' : 'Browser'}`);
   }
@@ -781,7 +784,7 @@ class Win {
         look,
         private: this.isPrivate,
         fullscreen: this.fullscreen,
-        tabs: this.tabs.map((t) => ({ id: t.id, title: t.title || displayUrl(t.url) || 'Neuer Tab',
+        tabs: this.tabs.map((t) => ({ id: t.id, title: t.title || displayUrl(t.url) || T('Neuer Tab'),
           favicon: t.favicon, loading: t.loading, audible: t.audible, muted: t.wc.isDestroyed() ? false : t.wc.isAudioMuted(),
           crashed: t.crashed, start: t.url.startsWith(START_URL), sleeping: !!t.sleeping })),
         active: a ? {
@@ -816,8 +819,8 @@ class Win {
     let label = PERMISSION_NAMES[permission] || permission;
     if (permission === 'media' && details.mediaTypes) {
       const t = details.mediaTypes;
-      if (t.includes('video') && !t.includes('audio')) label = 'Deine Kamera';
-      else if (t.includes('audio') && !t.includes('video')) label = 'Dein Mikrofon';
+      if (t.includes('video') && !t.includes('audio')) label = T('Deine Kamera');
+      else if (t.includes('audio') && !t.includes('video')) label = T('Dein Mikrofon');
     }
     this.send('permission', { id, origin: origin.replace(/^https?:\/\//, ''), label });
   }
@@ -834,54 +837,54 @@ class Win {
     const sep = () => { if (items.length && items[items.length - 1].id !== '-') items.push({ id: '-' }); };
     if (p.misspelledWord && p.dictionarySuggestions.length) {
       p.dictionarySuggestions.slice(0, 4).forEach((s) => add(`spell:${s}`, s));
-      add('learn', 'Zum Wörterbuch hinzufügen');
+      add('learn', T('Zum Wörterbuch hinzufügen'));
       sep();
     }
     if (p.linkURL) {
-      add('link-tab', 'Link in neuem Tab öffnen');
-      add('link-window', 'Link in neuem Fenster öffnen');
-      if (!this.isPrivate) add('link-private', 'Link in privatem Fenster öffnen');
+      add('link-tab', T('Link in neuem Tab öffnen'));
+      add('link-window', T('Link in neuem Fenster öffnen'));
+      if (!this.isPrivate) add('link-private', T('Link in privatem Fenster öffnen'));
       add('link-copy', 'Link-Adresse kopieren');
       sep();
     }
     if (p.mediaType === 'image' && p.srcURL) {
-      add('img-tab', 'Bild in neuem Tab öffnen');
-      add('img-save', 'Bild speichern');
-      add('img-copy', 'Bild kopieren');
+      add('img-tab', T('Bild in neuem Tab öffnen'));
+      add('img-save', T('Bild speichern'));
+      add('img-copy', T('Bild kopieren'));
       add('img-copy-url', 'Bildadresse kopieren');
       sep();
     }
     if (p.mediaType === 'video') {
-      add('pip', 'Bild im Bild');
+      add('pip', T('Bild im Bild'));
       if (p.srcURL && !p.srcURL.startsWith('blob:')) add('video-save', 'Video speichern');
       sep();
     }
     if (p.isEditable) {
-      add('cut', 'Ausschneiden', p.editFlags.canCut);
-      add('copy', 'Kopieren', p.editFlags.canCopy);
-      add('paste', 'Einfügen', p.editFlags.canPaste);
+      add('cut', T('Ausschneiden'), p.editFlags.canCut);
+      add('copy', T('Kopieren'), p.editFlags.canCopy);
+      add('paste', T('Einfügen'), p.editFlags.canPaste);
       add('select-all', 'Alles markieren');
       sep();
     } else if (p.selectionText) {
-      add('copy', 'Kopieren');
+      add('copy', T('Kopieren'));
       const s = p.selectionText.trim().replace(/\s+/g, ' ');
       add('search', `Mit ${store.engine().name} suchen: „${s.length > 24 ? `${s.slice(0, 24)}…` : s}“`);
-      add('translate-text', 'Auswahl übersetzen');
+      add('translate-text', T('Auswahl übersetzen'));
       sep();
     }
     if (!p.linkURL && p.mediaType === 'none' && !p.isEditable && !p.selectionText) {
-      add('back', 'Zurück', tab.wc.navigationHistory.canGoBack());
-      add('forward', 'Vorwärts', tab.wc.navigationHistory.canGoForward());
-      add('reload', 'Neu laden');
+      add('back', T('Zurück'), tab.wc.navigationHistory.canGoBack());
+      add('forward', T('Vorwärts'), tab.wc.navigationHistory.canGoForward());
+      add('reload', T('Neu laden'));
       sep();
       if (/^https?:/.test(tab.url)) {
         add('reader', 'Leseansicht');
-        add('translate', 'Seite übersetzen');
-        add('fullshot', 'Ganze Seite als Bild speichern');
+        add('translate', T('Seite übersetzen'));
+        add('fullshot', T('Ganze Seite als Bild speichern'));
         sep();
       }
-      add('save-page', 'Seite speichern');
-      add('print', 'Drucken …');
+      add('save-page', T('Seite speichern'));
+      add('print', T('Drucken …'));
       sep();
     }
     // Einträge der Chrome-Erweiterungen

@@ -7,6 +7,7 @@
 // Start: creative-whatsapp [--hidden]   (wird über main.js mit --whatsapp geladen)
 
 const path = require('path');
+const { T, attach: attachI18n } = require('../i18n');
 const fs = require('fs');
 const { execFile, execFileSync, spawn } = require('child_process');
 const {
@@ -160,7 +161,7 @@ const isWhatsApp = (url) => {
 };
 
 function uniquePath(dir, name) {
-  const safe = (name || 'Datei').replace(/[/\\\0]/g, '_').slice(0, 200) || 'Datei';
+  const safe = (name || T('Datei')).replace(/[/\\\0]/g, '_').slice(0, 200) || T('Datei');
   const ext = path.extname(safe);
   const base = safe.slice(0, safe.length - ext.length);
   let p = path.join(dir, safe);
@@ -185,7 +186,7 @@ function prepareSession(ses) {
     item.setSavePath(target);
     item.once('done', (_ev, state) => {
       if (state === 'completed' && Notification.isSupported() && !SELFTEST) {
-        const n = new Notification({ title: 'Gespeichert in Downloads', body: path.basename(target), silent: true, icon: iconPath() || undefined });
+        const n = new Notification({ title: T('Gespeichert in Downloads'), body: path.basename(target), silent: true, icon: iconPath() || undefined });
         n.on('click', () => shell.showItemInFolder(target));
         n.show();
       }
@@ -205,43 +206,43 @@ function contextMenu(wc, p) {
   const items = [];
   if (p.misspelledWord) {
     for (const s of p.dictionarySuggestions.slice(0, 5)) items.push({ label: s, click: () => wc.replaceMisspelling(s) });
-    if (!p.dictionarySuggestions.length) items.push({ label: 'Keine Vorschläge', enabled: false });
-    items.push({ label: `„${p.misspelledWord}“ ins Wörterbuch`, click: () => wc.session.addWordToSpellCheckerDictionary(p.misspelledWord) });
+    if (!p.dictionarySuggestions.length) items.push({ label: T('Keine Vorschläge'), enabled: false });
+    items.push({ label: T('„{misspelledWord}“ ins Wörterbuch', { misspelledWord: p.misspelledWord }), click: () => wc.session.addWordToSpellCheckerDictionary(p.misspelledWord) });
     items.push({ type: 'separator' });
   }
   if (p.linkURL && /^https?:/i.test(p.linkURL)) {
-    items.push({ label: 'Link im Browser öffnen', click: () => openExternal(p.linkURL) });
+    items.push({ label: T('Link im Browser öffnen'), click: () => openExternal(p.linkURL) });
     items.push({ label: 'Link kopieren', click: () => clipboard.writeText(p.linkURL) });
     items.push({ type: 'separator' });
   }
   if (p.mediaType === 'image' && p.srcURL) {
-    items.push({ label: 'Bild kopieren', click: () => wc.copyImageAt(p.x, p.y) });
+    items.push({ label: T('Bild kopieren'), click: () => wc.copyImageAt(p.x, p.y) });
     items.push({ type: 'separator' });
   }
   const f = p.editFlags;
   if (p.isEditable) {
-    items.push({ label: 'Ausschneiden', role: 'cut', enabled: f.canCut });
-    items.push({ label: 'Kopieren', role: 'copy', enabled: f.canCopy });
-    items.push({ label: 'Einfügen', role: 'paste', enabled: f.canPaste });
-    items.push({ label: 'Alles auswählen', role: 'selectAll' });
+    items.push({ label: T('Ausschneiden'), role: 'cut', enabled: f.canCut });
+    items.push({ label: T('Kopieren'), role: 'copy', enabled: f.canCopy });
+    items.push({ label: T('Einfügen'), role: 'paste', enabled: f.canPaste });
+    items.push({ label: T('Alles auswählen'), role: 'selectAll' });
     items.push({ type: 'separator' });
   } else if (p.selectionText) {
-    items.push({ label: 'Kopieren', role: 'copy' });
+    items.push({ label: T('Kopieren'), role: 'copy' });
     items.push({ type: 'separator' });
   }
-  items.push({ label: 'Nicht stören', type: 'checkbox', checked: settings.dnd, click: (m) => setSettings({ dnd: m.checked }) });
-  items.push({ label: 'Einstellungen …', click: openSettings });
+  items.push({ label: T('Nicht stören'), type: 'checkbox', checked: settings.dnd, click: (m) => setSettings({ dnd: m.checked }) });
+  items.push({ label: T('Einstellungen …'), click: openSettings });
   Menu.buildFromTemplate(items).popup({ window: win });
 }
 
 // ---- Tray ------------------------------------------------------------------------------------------
 function trayMenu() {
   return Menu.buildFromTemplate([
-    { label: 'WhatsApp öffnen', click: showWindow },
-    { label: 'Nicht stören', type: 'checkbox', checked: settings.dnd, click: (m) => setSettings({ dnd: m.checked }) },
-    { label: 'Einstellungen …', click: openSettings },
+    { label: T('WhatsApp öffnen'), click: showWindow },
+    { label: T('Nicht stören'), type: 'checkbox', checked: settings.dnd, click: (m) => setSettings({ dnd: m.checked }) },
+    { label: T('Einstellungen …'), click: openSettings },
     { type: 'separator' },
-    { label: 'Beenden', click: () => { quitting = true; app.quit(); } },
+    { label: T('Beenden'), click: () => { quitting = true; app.quit(); } },
   ]);
 }
 function updateTray() {
@@ -295,12 +296,13 @@ const publicSettings = () => { const { bounds, hintShown, ...rest } = settings; 
 function openSettings() {
   if (settingsWin && !settingsWin.isDestroyed()) { settingsWin.show(); settingsWin.focus(); return; }
   settingsWin = new BrowserWindow({
-    width: 520, height: 680, minWidth: 440, minHeight: 480, title: 'WhatsApp – Einstellungen',
+    width: 520, height: 680, minWidth: 440, minHeight: 480, title: T('WhatsApp – Einstellungen'),
     parent: win && win.isVisible() ? win : undefined, backgroundColor: look.ground, autoHideMenuBar: true,
     icon: iconPath() || undefined, show: false,
     webPreferences: { preload: path.join(__dirname, 'settings-preload.js'), contextIsolation: true, sandbox: true },
   });
   settingsWin.setMenu(null);
+  attachI18n(settingsWin.webContents);
   settingsWin.loadFile(path.join(__dirname, 'settings.html'), { query: { design: look.design, accent: look.accent } });
   settingsWin.once('ready-to-show', () => settingsWin.show());
   settingsWin.on('closed', () => { settingsWin = null; });
@@ -383,8 +385,8 @@ function createWindow({ hidden }) {
       if (!settings.hintShown && Notification.isSupported() && !SELFTEST) {
         settings.hintShown = true;
         saveSettings();
-        new Notification({ title: 'WhatsApp läuft im Hintergrund weiter',
-          body: 'Neue Nachrichten kommen weiter an. Beenden über das Tray-Symbol oder Strg+Q.', icon: iconPath() || undefined, silent: true }).show();
+        new Notification({ title: T('WhatsApp läuft im Hintergrund weiter'),
+          body: T('Neue Nachrichten kommen weiter an. Beenden über das Tray-Symbol oder Strg+Q.'), icon: iconPath() || undefined, silent: true }).show();
       }
     }
   });

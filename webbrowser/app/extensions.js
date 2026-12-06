@@ -3,6 +3,7 @@
 // Kontextmenü-Einträge. Grundlage sind electron-chrome-extensions und electron-chrome-web-store
 // (beide MIT, Samuel Maddock). Nur im normalen Browserfenster – nicht privat, nicht in Web-Apps.
 const path = require('path');
+const { T, attach: attachI18n } = require('./i18n');
 const fs = require('fs');
 const { dialog, BaseWindow } = require('electron');
 
@@ -71,13 +72,13 @@ class Extensions {
     const win = d.browserWindow || BaseWindow.getFocusedWindow() || undefined;
     const opts = {
       type: 'question',
-      buttons: ['Hinzufügen', 'Abbrechen'],
+      buttons: [T('Hinzufügen'), T('Abbrechen')],
       defaultId: 0,
       cancelId: 1,
-      title: 'Erweiterung hinzufügen',
-      message: `„${d.localizedName}“ hinzufügen?`,
+      title: T('Erweiterung hinzufügen'),
+      message: T('„{localizedName}“ hinzufügen?', { localizedName: d.localizedName }),
       detail: (all ? 'Die Erweiterung darf alle Webseiten lesen und ändern, die du besuchst.\n\n' : '')
-        + 'Erweiterungen kommen von fremden Anbietern. Füge nur Erweiterungen hinzu, denen du vertraust.',
+        + T('Erweiterungen kommen von fremden Anbietern. Füge nur Erweiterungen hinzu, denen du vertraust.'),
       icon: d.icon && !d.icon.isEmpty() ? d.icon : undefined,
     };
     const r = win ? await dialog.showMessageBox(win, opts) : await dialog.showMessageBox(opts);

@@ -107,6 +107,38 @@ def tr_auto(text):
         return text
 
 
+def web_script():
+    """JavaScript für eigene Web-Oberflächen (QWebEngine): Übersetzer (gibeon-i18n-dom.js) samt
+    Katalog. Leer in der deutschen Sitzung."""
+    code = lang()
+    if code == "de":
+        return ""
+    for d in DIRS:
+        src = d / "gibeon-i18n-dom.js"
+        if src.is_file():
+            try:
+                return (src.read_text(encoding="utf-8") + "\n;GibeonI18n.start("
+                        + json.dumps(table(code), ensure_ascii=False) + ", " + json.dumps(code) + ");")
+            except OSError:
+                return ""
+    return ""
+
+
+def webengine_install(page):
+    """Übersetzer in eine QWebEnginePage legen (vor dem Laden aufrufen) – nur für eigene Seiten."""
+    js = web_script()
+    if not js:
+        return
+    from PySide6.QtWebEngineCore import QWebEngineScript
+    script = QWebEngineScript()
+    script.setName("gibeon-i18n")
+    script.setSourceCode(js)
+    script.setInjectionPoint(QWebEngineScript.InjectionPoint.DocumentReady)
+    script.setWorldId(QWebEngineScript.ScriptWorldId.MainWorld)
+    script.setRunsOnSubFrames(False)
+    page.scripts().insert(script)
+
+
 def install_qml(engine):
     """Für QML-Apps: dieselbe Sprache wie Python (auch wenn GIBEON_LANG gesetzt ist)."""
     engine.rootContext().setContextProperty("gibeonLang", lang())

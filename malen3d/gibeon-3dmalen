@@ -124,6 +124,15 @@ if WEB:
             self.fenster.speichern(base64.b64decode(b64))
 
 
+
+def i18n_web(page):
+    """Eigene Web-Oberfläche in der Sprache der Sitzung (Deutsch/Englisch)."""
+    try:
+        from gibeon_i18n import webengine_install
+        webengine_install(page)
+    except Exception:
+        pass
+
 class Fenster(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -142,6 +151,7 @@ class Fenster(QMainWindow):
         self.kanal.registerObject("gibeon", self.bruecke)
         self.view.page().setWebChannel(self.kanal)
         self.setCentralWidget(self.view)
+        i18n_web(self.view.page())
         self.view.setUrl(QUrl("m3d://app/malen.html"))
 
     def seite_bereit(self):

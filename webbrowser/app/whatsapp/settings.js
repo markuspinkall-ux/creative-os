@@ -31,7 +31,8 @@ for (const input of [from, to]) {
   input.addEventListener('change', () => { if (/^\d\d:\d\d$/.test(input.value)) set({ [input.id]: input.value }); });
 }
 document.getElementById('logout').addEventListener('click', async () => {
-  if (confirm('Von WhatsApp auf diesem PC abmelden? Deine Chats bleiben auf dem Handy erhalten.')) await window.wa.logout();
+  const tr = (t) => (window.GibeonI18n ? window.GibeonI18n.T(t) : t);
+  if (confirm(tr('Von WhatsApp auf diesem PC abmelden? Deine Chats bleiben auf dem Handy erhalten.'))) await window.wa.logout();
 });
 window.wa.onChange(render);
 window.wa.get().then(render);

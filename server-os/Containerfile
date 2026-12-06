@@ -55,6 +55,10 @@ COPY server-os/system/10-gibeon-splash.toml /usr/lib/bootc/kargs.d/10-gibeon-spl
 # ---------------------------------------------------------------------------
 COPY server-os/center/gibeon_center /usr/lib/gibeon-center/gibeon_center
 COPY server-os/center/web /usr/share/gibeon-center/web
+# Englisch: Katalog und Übersetzer für die Web-Oberfläche, Python-Hilfe für Meldungen
+COPY i18n/en.json i18n/gibeon-i18n-dom.js /usr/share/gibeon-center/web/i18n/
+COPY i18n/ /usr/share/gibeon/i18n/
+COPY dialogs/gibeon_i18n.py /usr/lib/gibeon-center/gibeon_i18n.py
 COPY server-os/center/neuerungen.json /usr/share/gibeon-center/neuerungen.json
 COPY server-os/system/standard /usr/share/gibeon-center/standard
 COPY server-os/system/gibeon-center.service server-os/system/gibeon-kiosk.service \

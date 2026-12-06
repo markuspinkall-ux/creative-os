@@ -48,6 +48,64 @@ def shell_keys(text):
     return out
 
 
+# Web-Oberflächen, die gibeon-i18n-dom.js auf der Seite übersetzt (Texte, title, placeholder …)
+DOM_FILES = ["webbrowser/app/ui/index.html", "webbrowser/app/ui/ui.js", "webbrowser/app/whatsapp/settings.html",
+             "webbrowser/app/whatsapp/settings.js", "server-os/center/web/index.html", "server-os/center/web/app.js",
+             "malen3d/malen.html", "browser/startpage/index.html", "creative3d/viewer.html",
+             "viewer3d/creative-3dansicht"]
+JS_T = re.compile(r"\bT\(\s*'((?:[^'\\]|\\.)*)'")
+_LOOKS = None
+
+
+def _looks(text):
+    global _LOOKS
+    if _LOOKS is None:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("pyw", ROOT / "tools" / "i18n-py-einpacken.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _LOOKS = mod.looks_ui
+    return _LOOKS(text)
+
+
+def dom_keys(text, suffix):
+    """Sichtbare Texte einer Web-Oberfläche – so, wie gibeon-i18n-dom.js sie im DOM sucht."""
+    chunks = []
+    if suffix not in (".html", ".js"):           # Python-Datei mit eingebettetem HTML ("""<!DOCTYPE …""")
+        return [k for block in re.findall(r'"""(.*?)"""', text, flags=re.S) if "<" in block and "</" in block
+                for k in dom_keys(block, ".html")]
+    if suffix == ".html":
+        body = re.sub(r"<script\b.*?</script>|<style\b.*?</style>|<!--.*?-->", " ", text, flags=re.S)
+        chunks += re.findall(r">([^<>]+)<", body)
+        chunks += re.findall(r'\b(?:title|placeholder|aria-label|alt)="([^"]+)"', body)
+        for js in re.findall(r"<script\b[^>]*>(.*?)</script>", text, flags=re.S):
+            chunks += _js_chunks(js)
+    else:
+        chunks += _js_chunks(text)
+    out = []
+    for c in chunks:
+        c = re.sub(r"\s+", " ", c.replace("&nbsp;", " ")).strip()
+        c = c.replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"')
+        if not c or "${" in c or not _looks(c):
+            continue
+        n = iter(range(100))
+        out.append(AUTO_PART.sub(lambda _: "{%d}" % next(n), c))
+    return out
+
+
+def _js_chunks(js):
+    js = re.sub(r"/\*.*?\*/", " ", js, flags=re.S)
+    js = re.sub(r"(?m)^\s*//.*$", " ", js)
+    lits = re.findall(r"'((?:[^'\\\n]|\\.)*)'|\"((?:[^\"\\\n]|\\.)*)\"|`((?:[^`\\]|\\.)*)`", js, flags=re.S)
+    out = []
+    for a, b, c in lits:
+        lit = a or b or c
+        lit = re.sub(r"\$\{(?:[^{}]|\{[^{}]*\})*\}", "0", lit)          # ${…} wie eine Zahl
+        out += [x for x in re.split(r"<[^>]*>", lit)]
+        out += re.findall(r'\b(?:title|placeholder|aria-label|alt)="([^"]+)"', lit)
+    return out
+
+
 def unescape(s):
     try:
         return json.loads('"' + s + '"')
@@ -81,6 +139,20 @@ def used():
             key = unescape(m.group(1))
             if key:
                 keys.setdefault(key, str(path.relative_to(ROOT)))
+    for rel in DOM_FILES:
+        path = ROOT / rel
+        if path.is_file():
+            for key in dom_keys(path.read_text(encoding="utf-8", errors="replace"), path.suffix):
+                keys.setdefault(key, rel)
+    for path in (ROOT / "webbrowser" / "app").rglob("*.js"):
+        if "node_modules" in path.parts:
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if "require('./i18n')" in text or "require('../i18n')" in text:
+            for m in JS_T.finditer(text):
+                key = unescape(m.group(1).replace("\\'", "'"))
+                if key:
+                    keys.setdefault(key, str(path.relative_to(ROOT)))
     return keys
 
 

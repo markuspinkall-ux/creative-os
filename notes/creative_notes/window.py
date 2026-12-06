@@ -1400,7 +1400,5 @@ class NotesWindow(QMainWindow):
     def show_about(self):
         from . import __version__
         QMessageBox.about(self, tr("Über Notes"),
-                          f"<b>Notes {__version__}</b><br>Der Texteditor von Gibeon OS.<br><br>"
-                          "Reiter, Syntaxfarben für viele Sprachen, Suchen und Ersetzen<br>"
-                          "(auch mit regulären Ausdrücken) – und nichts geht verloren:<br>"
-                          "ungespeicherte Texte sind beim nächsten Start wieder da.")
+                          f"<b>Notes {__version__}</b><br>"
+                          + tr("Der Texteditor von Gibeon OS.<br><br>Reiter, Syntaxfarben für viele Sprachen, Suchen und Ersetzen<br>(auch mit regulären Ausdrücken) – und nichts geht verloren:<br>ungespeicherte Texte sind beim nächsten Start wieder da."))  # noqa: E501

@@ -226,6 +226,15 @@ if WEB:
                 self.message.emit("error " + text)
 
 
+
+def i18n_web(page):
+    """Eigene Web-Oberfläche in der Sprache der Sitzung (Deutsch/Englisch)."""
+    try:
+        from gibeon_i18n import webengine_install
+        webengine_install(page)
+    except Exception:
+        pass
+
 class SoftView(QLabel):
     """Ausweich-Vorschau ohne Grafikkarte: ziehen dreht, Mausrad zoomt."""
 
@@ -455,6 +464,7 @@ class Creative3D(QMainWindow):
             self.view.setPage(page)
             self.view.page().setBackgroundColor(QColor(T("#12151b")))
             self.view.loadFinished.connect(self.web_loaded)
+            i18n_web(self.view.page())
             self.view.setUrl(QUrl("c3d://app/viewer.html"))
             self.preview_stack.addWidget(self.view)
         else:
