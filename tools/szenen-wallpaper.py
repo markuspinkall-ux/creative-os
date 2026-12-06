@@ -332,50 +332,59 @@ WELLE_FARBEN = {
 }
 
 
-def _band(seed, y0, amp, waves, thick, lines, color, op, phase=0.0):
-    """Ein Lichtband: viele feine Linien, die gemeinsam wogen, mit zarter Füllung."""
+WELLE_PUNKTE = 72        # Stützpunkte je Kurve (live in Wallpaper.qml genauso viele)
+
+
+def _band(seed, y0, amp, waves, thick, lines, op, phase=0.0):
+    """Ein Lichtband als Liste von Streifen (je obere und untere Kurve): zarte Füllung + feine Linien.
+    Kurve: y = y0 + o + amp·a·sin(2π·wv·x/W + p + T1) + 0,35·amp·sin(2π·2,3·wv·x/W + 1,7·p + T2)
+    – T1/T2 sind die Zeit (Wallpaper.qml lässt die Bänder damit wogen; im Standbild 0)."""
     rnd = random.Random(seed)
-    out = []
-    n = 64
-    def curve(off, a_mul, ph):
-        pts = []
-        for i in range(n + 1):
-            x = -200 + (W + 400) * i / n
-            t = x / W
-            y = (y0 + off + amp * a_mul * math.sin(2 * math.pi * (waves * t) + ph)
-                 + amp * 0.35 * math.sin(2 * math.pi * (waves * 2.3 * t) + ph * 1.7))
-            pts.append((x, y))
-        d = f"M{pts[0][0]:.0f} {pts[0][1]:.1f}"
-        for (x0, y0_), (x1, y1) in zip(pts, pts[1:]):
-            d += f" Q{x0:.0f} {y0_:.1f} {(x0 + x1) / 2:.0f} {(y0_ + y1) / 2:.1f}"
-        return d, pts
-    top, ptop = curve(-thick / 2, 1.0, phase)
-    bot, pbot = curve(thick / 2, 0.82, phase + 0.6)
-    fill = top + "".join(f" L{x:.0f} {y:.1f}" for x, y in reversed(pbot)) + " Z"
-    out.append(f'<path d="{fill}" fill="{color}" fill-opacity="{op * 0.10:.3f}"/>')
+    out = [{"y0": y0, "amp": amp, "wv": waves, "o1": -thick / 2, "a1": 1.0, "p1": phase,
+            "o2": thick / 2, "a2": 0.82, "p2": phase + 0.6, "op": round(op * 0.10, 3)}]
     for k in range(lines):
         f = k / max(1, lines - 1)
-        d, _ = curve(-thick / 2 + thick * f, 1.0 - 0.18 * f, phase + 0.6 * f + rnd.uniform(-0.05, 0.05))
+        off = -thick / 2 + thick * f
+        a = 1.0 - 0.18 * f
+        ph = round(phase + 0.6 * f + rnd.uniform(-0.05, 0.05), 3)
         w = 1.4 + 2.2 * (1 - abs(f - 0.5) * 2)
-        out.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{w:.1f}" stroke-opacity="{op * (0.25 + 0.5 * (1 - abs(f - 0.5) * 2)):.3f}"/>')
-    return "\n  ".join(out)
+        out.append({"y0": y0, "amp": amp, "wv": waves, "o1": round(off - w / 2, 2), "a1": round(a, 3), "p1": ph,
+                    "o2": round(off + w / 2, 2), "a2": round(a, 3), "p2": ph,
+                    "op": round(op * (0.25 + 0.5 * (1 - abs(f - 0.5) * 2)), 3)})
+    return out
+
+
+def _wellen_streifen(variant):
+    ph = 0.0 if variant == "a" else 1.9
+    return (_band(11, 1180, 150, 1.15, 220, 9, 0.95, ph)
+            + _band(23, 1330, 110, 0.9, 140, 6, 0.7, ph + 0.8)
+            + _band(37, 1020, 90, 1.4, 90, 4, 0.45, ph + 2.1))
+
+
+def _kurve(r, o, a, p):
+    pts = []
+    for i in range(WELLE_PUNKTE + 1):
+        x = -200 + (W + 400) * i / WELLE_PUNKTE
+        y = (r["y0"] + o + r["amp"] * a * math.sin(2 * math.pi * r["wv"] * x / W + p)
+             + r["amp"] * 0.35 * math.sin(2 * math.pi * r["wv"] * 2.3 * x / W + 1.7 * p))
+        pts.append((x, y))
+    return pts
 
 
 def _wellen_ebene(design, variant):
-    """Bänder, die links und rechts sanft ausblenden – so fallen beim Wiegen keine Kanten auf."""
-    c = WELLE_FARBEN[design]
-    light = c[3]
-    mask = (f'<linearGradient id="rand{variant}" x1="0" y1="0" x2="1" y2="0">'
-            f'<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.12" stop-color="#fff" stop-opacity="1"/>'
-            f'<stop offset="0.88" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>'
-            f'</linearGradient><mask id="m{variant}"><rect x="-200" width="{W + 400}" height="{H}" fill="url(#rand{variant})"/></mask>')
-    ph = 0.0 if variant == "a" else 1.9
-    bands = [
-        _band(11, 1180, 150, 1.15, 220, 9, light, 0.95, ph),
-        _band(23, 1330, 110, 0.9, 140, 6, light, 0.7, ph + 0.8),
-        _band(37, 1020, 90, 1.4, 90, 4, light, 0.45, ph + 2.1),
-    ]
-    return f'<defs>{mask}</defs>\n  <g mask="url(#m{variant})">\n  ' + "\n  ".join(bands) + "\n  </g>"
+    """Bänder als Standbild (für Anmeldung, Sperre, Installer …). Ränder blenden über einen
+    Farbverlauf aus – keine SVG-Maske (die zeichnet Qt nicht sauber: eckige Kästen)."""
+    light = WELLE_FARBEN[design][3]
+    grad = (f'<linearGradient id="rand{variant}" gradientUnits="userSpaceOnUse" x1="-200" y1="0" x2="{W + 200}" y2="0">'
+            f'<stop offset="0" stop-color="{light}" stop-opacity="0"/><stop offset="0.12" stop-color="{light}"/>'
+            f'<stop offset="0.88" stop-color="{light}"/><stop offset="1" stop-color="{light}" stop-opacity="0"/></linearGradient>')
+    paths = []
+    for r in _wellen_streifen(variant):
+        top = _kurve(r, r["o1"], r["a1"], r["p1"])
+        bot = _kurve(r, r["o2"], r["a2"], r["p2"])
+        d = "M" + " L".join(f"{x:.0f} {y:.1f}" for x, y in top + list(reversed(bot))) + " Z"
+        paths.append(f'<path d="{d}" fill="url(#rand{variant})" fill-opacity="{r["op"]}"/>')
+    return f'<defs>{grad}</defs>\n  ' + "\n  ".join(paths)
 
 
 def _rakete_v1(p):
@@ -403,7 +412,6 @@ def welle(design):
   <rect width="{W}" height="{H}" fill="url(#tief)"/>
   <ellipse cx="{W * 0.62:.0f}" cy="{H * 0.6:.0f}" rx="{W * 0.55:.0f}" ry="{H * 0.42:.0f}" fill="url(#schein)"/>'''
     a = _wellen_ebene(design, "a")
-    b = _wellen_ebene(design, "b")
     rnd = random.Random(7)
     # Lichtpunkte: kleine, weich funkelnde Punkte vor allem rund um die Bänder
     stars = []
@@ -418,8 +426,11 @@ def welle(design):
         "size": [W, H], "duration": 40000, "starColor": c[4], "stars": stars,
         "layers": [
             {"file": "grund.svg", "kind": "static"},
-            {"file": "wellen-a.svg", "kind": "sway", "amp": 140, "speed": 1, "ph": 0, "min": 0.55, "max": 1},
-            {"file": "wellen-b.svg", "kind": "sway", "amp": -110, "speed": 1, "ph": 0.5, "min": 0.15, "max": 0.85},
+            # Lichtbänder werden live gezeichnet und wogen (Wallpaper.qml, Art „waves“)
+            {"kind": "waves", "color": c[3], "points": WELLE_PUNKTE, "dir": 1, "k2": 2, "breath": 0.12,
+             "speed": 1, "ph": 0, "min": 0.7, "max": 1, "ribbons": _wellen_streifen("a")},
+            {"kind": "waves", "color": c[3], "points": WELLE_PUNKTE, "dir": -1, "k2": 1, "breath": 0.18,
+             "speed": 1, "ph": 0.5, "min": 0.2, "max": 0.75, "ribbons": _wellen_streifen("b")},
             {"file": "rakete.svg", "kind": "line", "x0": -200, "y0": 1500, "x1": 4100, "y1": 760,
              "w": 150, "h": 75, "angle": -10, "speed": 0.5, "ph": 0.15},
         ],
@@ -429,8 +440,6 @@ def welle(design):
   <g transform="translate(1900 1060) rotate(-10)">{_rakete_v1(p).split("-->", 1)[1].rsplit("</svg>", 1)[0]}</g>'''
     return {
         "grund.svg": wrap(grund, f"Welle, Grund ({design})"),
-        "wellen-a.svg": wrap(a, f"Welle, Bänder A ({design})"),
-        "wellen-b.svg": wrap(b, f"Welle, Bänder B ({design})"),
         "rakete.svg": _rakete_v1(p),
         "bild.svg": wrap(still, f"Welle ({design})"),
         "ebenen.json": json.dumps(meta, indent=1) + "\n",

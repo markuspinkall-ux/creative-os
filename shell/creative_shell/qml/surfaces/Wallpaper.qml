@@ -4,6 +4,7 @@ import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import QtQuick.Window
 import QtQuick.Effects
+import QtQuick.Shapes
 import Creative
 
 // Hintergrundbild – liegt hinter allen Fenstern, auf jedem Monitor.
@@ -482,14 +483,67 @@ Item {
                         readonly property bool behindNow: Math.sin(lay.t) < 0
                     }
                     opacity: ly.kind === "fade" ? 0.5 - 0.5 * Math.cos(t)
-                           : ly.kind === "sway" ? (ly.min || 0.4) + ((ly.max || 1) - (ly.min || 0.4)) * (0.5 + 0.5 * Math.sin(t))
+                           : ly.kind === "sway" || ly.kind === "waves" ? (ly.min || 0.4) + ((ly.max || 1) - (ly.min || 0.4)) * (0.5 + 0.5 * Math.sin(t))
                            : ly.kind === "blink" ? 0.35 + 0.65 * Math.max(0, Math.sin(t))
                            : ly.kind === "orbit" ? (behind > 0 ? 0.85 : 1)
                            : 1
-                    Image {
-                        visible: !lay.sprite
+                    // Art „waves“ (Welle): Lichtbänder live als Kurven, die wie bei einer Konsole sanft wogen.
+                    // Je Streifen eine Fläche zwischen oberer und unterer Kurve; die Ränder blenden über
+                    // einen Farbverlauf aus. 25 Bilder pro Sekunde reichen für die ruhige Bewegung.
+                    Item {
+                        id: waveBox
+                        readonly property bool active: lay.ly.kind === "waves"
+                        visible: active
                         anchors.fill: parent
-                        source: wallAnim.scene && !lay.sprite && lay.ly.kind !== "static" ? wallAnim.d.folder + lay.ly.file : ""
+                        readonly property real dur: wallAnim.d.duration || 24000
+                        readonly property int frame: active ? Math.floor(wallAnim.phase * dur / 40) : 0
+                        readonly property real T: 2 * Math.PI * frame * 40 / dur
+                        readonly property color col: lay.ly.color || "#bcd4ff"
+                        readonly property int n: lay.ly.points || 72
+                        function curve(r, o, a, p, T, out, back) {
+                            const W = 3840, sc = lay.sc, dir = lay.ly.dir || 1, k2 = lay.ly.k2 || 1
+                            const amp = r.amp * (1 + (lay.ly.breath || 0) * Math.sin(T + r.p1))
+                            for (let j = 0; j <= n; ++j) {
+                                const i = back ? n - j : j
+                                const x = -200 + (W + 400) * i / n
+                                const y = r.y0 + o + amp * a * Math.sin(2 * Math.PI * r.wv * x / W + p + dir * T)
+                                        + r.amp * 0.35 * Math.sin(2 * Math.PI * r.wv * 2.3 * x / W + 1.7 * p - dir * k2 * T)
+                                out.push(Qt.point(x * sc, y * sc))
+                            }
+                        }
+                        Repeater {
+                            model: waveBox.active ? lay.ly.ribbons : []
+                            delegate: Shape {
+                                id: rib
+                                required property var modelData
+                                anchors.fill: parent
+                                opacity: modelData.op
+                                preferredRendererType: Shape.CurveRenderer
+                                readonly property var pts: {
+                                    const out = []
+                                    waveBox.curve(modelData, modelData.o1, modelData.a1, modelData.p1, waveBox.T, out, false)
+                                    waveBox.curve(modelData, modelData.o2, modelData.a2, modelData.p2, waveBox.T, out, true)
+                                    return out
+                                }
+                                ShapePath {
+                                    strokeWidth: -1
+                                    strokeColor: "transparent"
+                                    fillGradient: LinearGradient {
+                                        x1: -200 * lay.sc; y1: 0; x2: 4040 * lay.sc; y2: 0
+                                        GradientStop { position: 0; color: Qt.rgba(waveBox.col.r, waveBox.col.g, waveBox.col.b, 0) }
+                                        GradientStop { position: 0.12; color: waveBox.col }
+                                        GradientStop { position: 0.88; color: waveBox.col }
+                                        GradientStop { position: 1; color: Qt.rgba(waveBox.col.r, waveBox.col.g, waveBox.col.b, 0) }
+                                    }
+                                    PathPolyline { path: rib.pts }
+                                }
+                            }
+                        }
+                    }
+                    Image {
+                        visible: !lay.sprite && lay.ly.kind !== "waves"
+                        anchors.fill: parent
+                        source: wallAnim.scene && !lay.sprite && lay.ly.kind !== "static" && lay.ly.kind !== "waves" ? wallAnim.d.folder + lay.ly.file : ""
                         sourceSize: Qt.size(width, height)
                         asynchronous: true
                         transform: Translate {
