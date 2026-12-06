@@ -17,8 +17,8 @@ def _e(did, cats):
 
 
 def test_einteilung():
-    assert apps.category_of(_e("steam.desktop", ["Game"])) == "Spiele"
-    assert apps.category_of(_e("creative-mail.desktop", ["Network", "Email"])) == "Internet"
+    assert apps.category_of(_e("x-spiel.desktop", ["Game"])) == "Spiele"
+    assert apps.category_of(_e("x-mail.desktop", ["Network", "Email"])) == "Internet"
     assert apps.category_of(_e("gibeon-studio.desktop", ["AudioVideo", "Video"])) == "Kreativ und Medien"
     assert apps.category_of(_e("orbit-tabellen.desktop", ["Office", "Spreadsheet"])) == "Büro"
     assert apps.category_of(_e("creative-notes.desktop", ["Utility", "TextEditor", "Development"])) == "Büro"
@@ -52,3 +52,18 @@ def test_eigene_gruppen_ki_und_gamelauncher():
     for app in ("gibeon-epic.desktop", "steam.desktop"):
         assert apps.category_of(_e(app, ["Game"])) == "Gamelauncher", app
     assert set(apps.CATEGORY_OVERRIDE.values()) | {g for _, g in apps.FREEDESKTOP} <= set(apps.CATEGORY_ORDER)
+
+
+def test_gruppen_kommunikation_support_android_und_stern():
+    assert apps.category_of(_e("creative-gamelauncher.desktop", ["Game"])) == "Gamelauncher"
+    for app in ("creative-whatsapp.desktop", "discord.desktop", "creative-mail.desktop"):
+        assert apps.category_of(_e(app, ["Network"])) == "Kommunikation", app
+    for app in ("gibeon-forum.desktop", "gibeon-fehler-melden.desktop"):
+        assert apps.category_of(_e(app, ["Network"])) == "Support", app
+    assert apps.category_of(_e("gibeon-android.desktop", ["System"])) == "Android"
+    assert apps.category_of(_e("waydroid.com.whatsapp.desktop", ["X-WayDroid-App"])) == "Android"
+    assert apps.is_foreign(_e("steam.desktop", ["Game"]))
+    assert apps.is_foreign(_e("gibeon-epic.desktop", ["Game"]))
+    assert apps.is_foreign(_e("org.gimp.GIMP.desktop", ["Graphics"]))
+    assert not apps.is_foreign(_e("creative-writer.desktop", ["Office"]))
+    assert not apps.is_foreign(_e("discord.desktop", ["Network"]))

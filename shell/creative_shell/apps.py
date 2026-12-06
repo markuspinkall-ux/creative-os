@@ -100,8 +100,9 @@ def N_(text):
     return text
 
 
-CATEGORY_ORDER = [N_("Internet"), N_("Kreativ und Medien"), N_("KI Tools"), N_("Büro"), N_("Spiele"), N_("Gamelauncher"), N_("Werkzeuge"),
-                  N_("Entwicklung"), N_("System"), N_("Sonstige")]
+CATEGORY_ORDER = [N_("Internet"), N_("Kommunikation"), N_("Kreativ und Medien"), N_("KI Tools"), N_("Büro"), N_("Spiele"),
+                  N_("Gamelauncher"), N_("Android"), N_("Werkzeuge"), N_("Entwicklung"), N_("System"), N_("Support"),
+                  N_("Sonstige")]
 FREEDESKTOP = [            # erste passende Hauptkategorie gewinnt (Reihenfolge = Vorrang)
     ("Game", "Spiele"),
     ("WebBrowser", "Internet"), ("Email", "Internet"), ("InstantMessaging", "Internet"), ("Chat", "Internet"),
@@ -117,11 +118,17 @@ CATEGORY_OVERRIDE = {      # eigene Apps, wo die Freedesktop-Kategorie nicht pas
     "creative-notes.desktop": "Büro",
     "creative-deck.desktop": "Kreativ und Medien",
     "creative-shots.desktop": "Kreativ und Medien",
-    "gibeon-android.desktop": "Werkzeuge",
+    "gibeon-android.desktop": "Android",
     "creative-iso.desktop": "Werkzeuge",
     "creative-files.desktop": "Werkzeuge",
-    "gibeon-fehler-melden.desktop": "System",
-    "creative-gamelauncher.desktop": "Spiele",
+    # Hilfe und Rückmeldung
+    "gibeon-fehler-melden.desktop": "Support",
+    "gibeon-forum.desktop": "Support",
+    # Kommunikation
+    "creative-whatsapp.desktop": "Kommunikation",
+    "discord.desktop": "Kommunikation",
+    "creative-mail.desktop": "Kommunikation",
+    "creative-gamelauncher.desktop": "Gamelauncher",
     # KI-Werkzeuge in einer eigenen Gruppe
     "creative-3d.desktop": "KI Tools",
     "gibeon-3dmalen.desktop": "KI Tools",
@@ -137,9 +144,33 @@ CATEGORY_OVERRIDE = {      # eigene Apps, wo die Freedesktop-Kategorie nicht pas
 STYLES = ("kategorien", "alphabet", "kacheln")
 
 
+# Programme von Gibeon OS selbst – alles andere bekommt im Startmenü einen Stern (★)
+OWN_PREFIXES = ("creative-", "gibeon-", "orbit-", "m3u8-grabber")
+OWN_IDS = {"discord.desktop", "creative.desktop"}
+NOT_OWN = {"gibeon-epic.desktop"}           # startet nur den Launcher eines anderen Herstellers
+
+
+def is_foreign(entry):
+    """Nicht von Gibeon OS (Steam, Epic, Flatpaks, Android-Apps …) – wird im Startmenü mit ★ markiert."""
+    if getattr(entry, "members", None) is not None:
+        return False
+    did = entry.desktop_id
+    if did in NOT_OWN:
+        return True
+    return not (did in OWN_IDS or did.startswith(OWN_PREFIXES))
+
+
+def is_android(entry):
+    """Apps aus dem Android-Teil (Waydroid) und Waydroid selbst."""
+    did = entry.desktop_id.lower()
+    return did.startswith("waydroid") or "X-WayDroid-App" in (entry.categories or ())
+
+
 def category_of(entry):
     if entry.desktop_id in CATEGORY_OVERRIDE:
         return CATEGORY_OVERRIDE[entry.desktop_id]
+    if is_android(entry):
+        return "Android"
     cats = set(entry.categories or ())
     for key, group in FREEDESKTOP:
         if key in cats:
@@ -441,7 +472,7 @@ class AppModel(QAbstractListModel):
             return None
         e = self._shown[index.row()]
         if role in (NAME, Qt.ItemDataRole.DisplayRole):
-            return e.name
+            return e.name + "  ★" if is_foreign(e) else e.name
         if role == ICON:
             return e.icon
         if role == DESKTOP_ID:
