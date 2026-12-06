@@ -743,7 +743,7 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
       <div class="card"><div class="badge g"><svg class="i"><use href="#server"/></svg></div><h3>Tu propia web con un interruptor</h3><p>«Mi servidor» convierte tu PC en un servidor web para tu red doméstica. Si quieres, también accesible desde Internet.</p></div>
       <div class="card"><div class="badge"><svg class="i"><use href="#pad"/></svg></div><h3>Apps de Android</h3><p>Las apps del móvil funcionan en sus propias ventanas en el PC, con o sin Google Play Store.</p></div>
       <div class="card"><div class="badge f"><svg class="i"><use href="#image"/></svg></div><h3>Imágenes y canciones con IA</h3><p>El generador de imágenes IA, el generador de música IA y el estudio de canciones IA funcionan en tu tarjeta gráfica NVIDIA. Ninguna imagen ni canción sale a Internet.</p></div>
-      <div class="card"><div class="badge g"><svg class="i"><use href="#globe"/></svg></div><h3>Alemán o inglés</h3><p>Eliges el idioma durante la instalación y puedes cambiarlo después en el panel de control. Un widget traductor traduce sin conexión.</p></div>
+      <div class="card"><div class="badge g"><svg class="i"><use href="#globe"/></svg></div><h3>Totalmente en alemán o inglés</h3><p>Desde el menú de arranque de la ISO, pasando por el instalador, hasta cada programa: todo está también en inglés. Puedes cambiarlo cuando quieras en el Panel de control. Un widget traductor traduce sin conexión.</p></div>
       <div class="card"><div class="badge"><svg class="i"><use href="#tv"/></svg></div><h3>Tu propia app de TV para Fire TV</h3><p>Con un clic, tu lista de canales IPTV del Player se convierte en la app Gibeon TV para Android y Fire TV, con exactamente tus canales.</p></div>
     </div>
   </div>
@@ -1242,6 +1242,7 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
       <ul class="checks">
         <li><span class="n"><svg class="i"><use href="#tv"/></svg></span><div><b>Game Launcher</b><span>Tus juegos de Steam a pantalla completa, manejables con mando.</span></div></li>
         <li><span class="n"><svg class="i"><use href="#pad"/></svg></span><div><b>Steam + Proton de fábrica</b><span>Steam Play ya está activado. Tras iniciar sesión, tu biblioteca está ahí.</span></div></li>
+        <li><span class="n"><svg class="i"><use href="#gamepad"/></svg></span><div><b>Epic Games Launcher</b><span>De fábrica en el menú de inicio, en el grupo «Gamelauncher», justo al lado de Steam. En el primer inicio descarga la versión oficial de Epic para Linux.</span></div></li>
         <li><span class="n"><svg class="i"><use href="#chart"/></svg></span><div><b>GameMode</b><span>Pone el ordenador automáticamente en modo rendimiento mientras juegas.</span></div></li>
         <li><span class="n"><svg class="i"><use href="#pc"/></svg></span><div><b>Controlador NVIDIA integrado</b><span>La edición NVIDIA trae el controlador incluido. AMD e Intel no necesitan uno aparte.</span></div></li>
               </ul>
@@ -1324,6 +1325,10 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
         <p>Abre modelos 3D con doble clic, igual que un visor de imágenes abre fotos.</p>
         <ul><li>Girar, hacer zoom y pasar por la carpeta</li></ul>
         <span class="based">Con model-viewer de Google</span></div>
+      <div class="app2"><div class="top"><span class="ai"><svg class="i"><use href="#pen"/></svg></span><div><b>3D Painter <span class="soon">NUEVO</span></b><span class="typ">Pintar figuras GLB</span></div></div>
+        <p>Pinta directamente sobre modelos 3D, por ejemplo sobre figuras de 3D Studio.</p>
+        <ul><li>Pincel con tamaño, opacidad y dureza, cuentagotas y deshacer</li><li>Las figuras con esqueleto siguen siendo animables</li></ul>
+        <span class="based">Con three.js</span></div>
       <div class="app2"><div class="top"><span class="ai"><svg class="i"><use href="#image"/></svg></span><div><b>Generador de imágenes IA <span class="soon">NUEVO</span></b><span class="typ">Imágenes a partir de una descripción</span></div></div>
         <p>Crea imágenes en tu propia tarjeta gráfica NVIDIA. Con una imagen de referencia, las nuevas imágenes salen con el mismo estilo.</p>
         <ul><li>El modo «Para 3D Studio» ofrece plantillas adecuadas para figuras 3D</li><li>Requiere una tarjeta NVIDIA de 12 GB, descarga única ≈ 40 GB</li></ul>
@@ -1414,7 +1419,7 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
       <div class="kicker">Descarga</div>
       <h2 style="margin-bottom:10px">Descargar</h2>
       <p class="sub" style="margin-bottom:6px"><b style="color:var(--accent)">Gibeon OS 3 «Emerald Earth»</b>. La ISO de instalación descarga automáticamente la última versión publicada durante la instalación.</p>
-      <p class="sub">Elige la edición que corresponda a tu tarjeta gráfica. Graba la ISO en un USB y arranca el PC desde él. El sistema se descarga de Internet durante la instalación, así que siempre tienes la versión más reciente. El idioma – alemán, inglés y otros – lo eliges al principio de la instalación.</p>
+      <p class="sub">Elige la edición que corresponda a tu tarjeta gráfica. Graba la ISO en un USB y arranca el PC desde él. El sistema se descarga de Internet durante la instalación, así que siempre tienes la versión más reciente. En el menú de arranque del USB eliges «Install Gibeon OS (English)» para una instalación totalmente en inglés, o «Gibeon OS installieren (Deutsch)», que también ofrece otros idiomas.</p>
       <div class="dlgrid">
         <div class="dlc"><h3>Para NVIDIA</h3><p>Para ordenadores con tarjeta gráfica GeForce. El controlador ya viene incluido.</p><a class="btn primary" href="https://github.com/markuspinkall-ux/creative-os/releases/download/installer/creative-os-nvidia.iso"><svg class="i"><use href="#down"/></svg>ISO para NVIDIA</a></div>
         <div class="dlc"><h3>Para AMD / Intel</h3><p>Para gráficos AMD e Intel. Usa también esta edición para una máquina virtual.</p><a class="btn ghost" href="https://github.com/markuspinkall-ux/creative-os/releases/download/installer/creative-os-amd.iso"><svg class="i"><use href="#down"/></svg>ISO para AMD / Intel</a></div>
