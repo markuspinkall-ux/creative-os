@@ -21,11 +21,11 @@ QtObject {
 
     // Flächen
     readonly property color ground: light ? "#e9eef6" : black ? "#000000" : "#12151b"
-    readonly property color surface: light ? "#ffffff" : black ? "#01040a" : "#1c2029"
-    readonly property color footer: light ? "#f4f6fa" : black ? "#000307" : "#171a22"
-    readonly property color raised: light ? "#eef1f6" : black ? "#060a14" : "#232836"
+    readonly property color surface: light ? "#ffffff" : black ? "#040404" : "#1c2029"
+    readonly property color footer: light ? "#f4f6fa" : black ? "#020202" : "#171a22"
+    readonly property color raised: light ? "#eef1f6" : black ? "#0a0a0a" : "#232836"
     readonly property color bar: light ? Qt.rgba(1, 1, 1, 0.86) : black ? Qt.rgba(0, 0, 0, 0.94) : Qt.rgba(26 / 255, 30 / 255, 38 / 255, 0.94)
-    readonly property color track: light ? "#cdd5e2" : black ? "#171d29" : "#3a4252"
+    readonly property color track: light ? "#cdd5e2" : black ? "#1d1d1d" : "#3a4252"
     // Fluid-Glas: durchscheinend; KWin zeichnet den Hintergrund dahinter weich.
     // Ohne Weichzeichnen (glassSolid) etwas dichter, damit Schrift lesbar bleibt.
     readonly property color glass: light ? Qt.rgba(1, 1, 1, 0.52) : black ? Qt.rgba(0, 0, 0, 0.55) : Qt.rgba(28 / 255, 33 / 255, 46 / 255, 0.50)
@@ -47,7 +47,7 @@ QtObject {
         "gruen":  { dark: "#6fdcc0", light: "#1f9e7f" },
         "orange": { dark: "#ffb07a", light: "#d9773a" },
         "lila":   { dark: "#c3a6ff", light: "#7c4ddb" },
-        "grau":   { dark: "#3f4552", light: "#4a5160" }
+        "grau":   { dark: "#444448", light: "#505055" }
     })
     readonly property color accent: light ? accents[accentName].light : accents[accentName].dark
     readonly property color accentText: light || accentName === "grau" ? (light ? "#ffffff" : "#eef1f6") : black ? "#000000" : "#12151b"

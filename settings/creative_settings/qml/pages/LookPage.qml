@@ -19,7 +19,7 @@ SettingsPage {
             Repeater {
                 model: [
                     { id: "graphit", name: I18n.tr("Graphit"), hint: I18n.tr("dunkel"), ground: "#12151b", win: "#1c2029", bar: "#232836", line: "#2a303d" },
-                    { id: "obsidian", name: I18n.tr("Obsidian"), hint: I18n.tr("schwarz"), ground: "#000000", win: "#01040a", bar: "#060a14", line: "#171d29" },
+                    { id: "obsidian", name: I18n.tr("Obsidian"), hint: I18n.tr("schwarz"), ground: "#000000", win: "#040404", bar: "#0a0a0a", line: "#1d1d1d" },
                     { id: "porzellan", name: I18n.tr("Porzellan"), hint: I18n.tr("hell"), ground: "#e9eef6", win: "#ffffff", bar: "#ffffff", line: "#d9dfe9" }
                 ]
                 delegate: Rectangle {
@@ -58,7 +58,7 @@ SettingsPage {
                         { id: "gruen", name: I18n.tr("Grün"), dark: "#6fdcc0", light: "#1f9e7f" },
                         { id: "orange", name: I18n.tr("Orange"), dark: "#ffb07a", light: "#d9773a" },
                         { id: "lila", name: I18n.tr("Lila"), dark: "#c3a6ff", light: "#7c4ddb" },
-                        { id: "grau", name: I18n.tr("Grau"), dark: "#3f4552", light: "#4a5160" }
+                        { id: "grau", name: I18n.tr("Grau"), dark: "#444448", light: "#505055" }
                     ]
                     delegate: Rectangle {
                         readonly property bool current: look.accent === modelData.id

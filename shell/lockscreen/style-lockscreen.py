@@ -22,7 +22,7 @@ STYLE = '''    // BEGIN CREATIVE LOCKSCREEN STYLE
     readonly property bool creativeLight: creativeLook.design === "porzellan"
     readonly property var creativeAccents: ({ "blau": ["#8fb3ff", "#3d6fe0"], "gruen": ["#6fdcc0", "#1f9e7f"],
                                               "orange": ["#ffb07a", "#d9773a"], "lila": ["#c3a6ff", "#7c4ddb"],
-                                              "grau": ["#3f4552", "#4a5160"] })
+                                              "grau": ["#444448", "#505055"] })
     Kirigami.Theme.textColor: creativeLight ? "#1c2433" : "#dce6ff"
     Kirigami.Theme.backgroundColor: creativeLight ? "#ffffff" : "#1c2029"
     Kirigami.Theme.highlightColor: (creativeAccents[creativeLook.accent] || creativeAccents["blau"])[creativeLight ? 1 : 0]
