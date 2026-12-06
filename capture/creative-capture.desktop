@@ -6,6 +6,7 @@ GenericName[en]=Show capture card
 Comment=Bild und Ton einer Capture-Karte (HDMI-Grabber) anzeigen – mit Vollbild, Bildschirmfoto und Aufnahme
 Comment[en]=Show picture and sound of a capture card (HDMI grabber) – with full screen
 Keywords=Capture;Capturekarte;HDMI;Grabber;Elgato;Cam Link;Konsole;PlayStation;Xbox;Switch;Video;Aufnahme;
+Keywords[en]=Capture;Capture card;HDMI;Grabber;Elgato;Cam Link;Console;PlayStation;Xbox;Switch;Video;Recording;
 Exec=creative-capture
 Icon=creative-capture
 Terminal=false

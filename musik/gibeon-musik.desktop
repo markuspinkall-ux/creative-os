@@ -11,4 +11,5 @@ Icon=gibeon-musik
 Terminal=false
 Categories=AudioVideo;Audio;Music;
 Keywords=KI;AI;Musik;Hintergrundmusik;Geräusche;Atmosphäre;Spiele;Soundtrack;Vogelgezwitscher;ACE-Step;Stable Audio;
+Keywords[en]=AI;Music;Background music;Sounds;Sound effects;Ambience;Games;Soundtrack;Birdsong;ACE-Step;Stable Audio;
 StartupWMClass=gibeon-musik

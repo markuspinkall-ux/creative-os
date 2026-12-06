@@ -10,4 +10,5 @@ Icon=m3u8-grabber
 Terminal=false
 Categories=AudioVideo;Network;
 Keywords=IPTV;M3U;M3U8;Stream;Sender;TV;
+Keywords[en]=IPTV;M3U;M3U8;Stream;Channels;TV;
 StartupWMClass=m3u8-grabber

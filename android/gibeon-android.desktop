@@ -7,6 +7,7 @@ GenericName[en]=Android apps on your PC
 Comment=Android-Apps und den Google Play Store auf Gibeon OS nutzen (mit Waydroid)
 Comment[en]=Use Android apps and the Google Play Store on Gibeon OS (with Waydroid)
 Keywords=Android;Apps;Play Store;Google Play;APK;Waydroid;Handy;Smartphone;
+Keywords[en]=Android;Apps;Play Store;Google Play;APK;Waydroid;Phone;Smartphone;
 Exec=gibeon-android
 Icon=gibeon-android
 Terminal=false
@@ -16,4 +17,5 @@ Actions=store;
 
 [Desktop Action store]
 Name=Play Store öffnen
+Name[en]=Open Play Store
 Exec=gibeon-android --store

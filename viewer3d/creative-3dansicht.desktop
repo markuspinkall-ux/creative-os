@@ -12,5 +12,6 @@ Terminal=false
 Categories=Graphics;Viewer;3DGraphics;
 MimeType=model/gltf-binary;model/gltf+json;
 Keywords=3D;GLB;glTF;Modell;Figur;Betrachter;Viewer;Ansicht;
+Keywords[en]=3D;GLB;glTF;Model;Figure;Viewer;View;
 StartupWMClass=creative-3dansicht
 NoDisplay=true

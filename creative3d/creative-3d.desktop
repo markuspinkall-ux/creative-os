@@ -10,4 +10,5 @@ Icon=creative-3d
 Terminal=false
 Categories=Graphics;3DGraphics;
 Keywords=3D;Figur;Modell;GLB;OBJ;STL;PLY;3D-Druck;TRELLIS;KI;Textur;
+Keywords[en]=3D;Figure;Model;GLB;OBJ;STL;PLY;3D printing;TRELLIS;AI;Texture;
 StartupWMClass=creative-3d

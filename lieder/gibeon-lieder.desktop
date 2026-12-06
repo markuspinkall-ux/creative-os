@@ -11,4 +11,5 @@ Icon=gibeon-lieder
 Terminal=false
 Categories=AudioVideo;Audio;Music;
 Keywords=KI;AI;Lied;Song;Songtext;Gesang;Musik;Suno;ACE-Step;MP3;
+Keywords[en]=AI;Song;Lyrics;Vocals;Singing;Music;Suno;ACE-Step;MP3;
 StartupWMClass=gibeon-lieder

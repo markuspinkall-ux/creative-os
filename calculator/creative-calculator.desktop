@@ -7,6 +7,7 @@ GenericName[en]=Calculator
 Comment=Rechnen – mit Verlauf, Prozent und Wurzel
 Comment[en]=Calculate – with history, percent and square root
 Keywords=Calculator;Rechner;Taschenrechner;Calculator;Rechnen;Prozent;
+Keywords[en]=Calculator;Calculate;Math;Percent;
 Exec=creative-calculator
 Icon=creative-calculator
 Terminal=false

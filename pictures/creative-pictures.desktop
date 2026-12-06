@@ -6,6 +6,7 @@ GenericName[en]=Image viewer
 Comment=Fotos und Bilder ansehen, drehen, sammeln
 Comment[en]=View, rotate and collect photos and pictures
 Keywords=Pictures;Bilder;Fotos;Bildbetrachter;Galerie;Foto;Diashow;
+Keywords[en]=Pictures;Images;Photos;Image viewer;Gallery;Photo;Slideshow;
 Exec=creative-pictures %f
 Icon=creative-pictures
 Terminal=false

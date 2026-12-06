@@ -6,6 +6,7 @@ GenericName[en]=Improve microphone and camera
 Comment=Rauschfreies Mikrofon und virtueller Hintergrund für Discord, Teams, OBS und Co.
 Comment[en]=Noise-free microphone and virtual background for Discord, Teams and more
 Keywords=Rauschentfernung;Mikrofon;Kamera;Greenscreen;Hintergrund;Broadcast;Streaming;Webcam;
+Keywords[en]=Noise removal;Microphone;Camera;Green screen;Background;Broadcast;Streaming;Webcam;
 Exec=creative-broadcast
 Icon=creative-broadcast
 Terminal=false

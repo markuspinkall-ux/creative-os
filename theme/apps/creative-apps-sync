@@ -99,6 +99,15 @@ def read(path):
         return None
 
 
+# Englische Namen für die englische Sitzung (Name[en] in der Desktop-Datei)
+EN_LABELS = {
+    "Dateien": "Files", "Systemsteuerung": "Control Panel", "Texteditor": "Text Editor",
+    "Bildbetrachter": "Image Viewer", "Taschenrechner": "Calculator", "Rechner": "Calculator",
+    "Android-Apps": "Android Apps", "Fehler melden": "Report a Problem", "Bildschirmfoto": "Screenshot",
+    "Taskmanager": "Task Manager", "Laufwerke (Erweitert)": "Drives (Advanced)",
+}
+
+
 def set_key(text, key, value):
     """Setzt einen Schlüssel im Abschnitt [Desktop Entry] (nicht in Actions)."""
     head, sep, rest = text.partition("\n[Desktop Action")
@@ -154,6 +163,8 @@ def main():
             text = drop_translations(text, "Name")
             text = drop_translations(text, "GenericName")
             text = set_key(text, "Name", label)
+            if EN_LABELS.get(label, label) != label:     # englische Sitzung (Systemsteuerung › Sprache)
+                text = set_key(text, "Name[en]", EN_LABELS[label])
             # Das Originalprogramm wird genannt (Dank an die Entwickler)
             if orig and orig.casefold() != label.casefold():
                 text = drop_translations(text, "Comment")

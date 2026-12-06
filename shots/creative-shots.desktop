@@ -6,6 +6,7 @@ GenericName[en]=Screenshot
 Comment=Bildschirmfotos aufnehmen und beschriften – oder den Desktop als Video aufnehmen
 Comment[en]=Take and annotate screenshots – or record the desktop as a video
 Keywords=Bildschirmfoto;Screenshot;Snipping;Ausschneiden;Druck;Aufnahme;Video;Bildschirmaufnahme;Recorder;
+Keywords[en]=Screenshot;Snipping;Snip;Print;Recording;Video;Screen recording;Recorder;
 Exec=creative-shots
 Icon=creative-shots
 Terminal=false
@@ -17,12 +18,15 @@ X-Orbit-Tray=true
 
 [Desktop Action Snip]
 Name=Bereich aufnehmen
+Name[en]=Capture area
 Exec=creative-shots --snip
 
 [Desktop Action Screen]
 Name=Ganzen Bildschirm aufnehmen
+Name[en]=Capture whole screen
 Exec=creative-shots --snip --screen
 
 [Desktop Action Record]
 Name=Desktop als Video aufnehmen
+Name[en]=Record desktop as video
 Exec=creative-shots --record
