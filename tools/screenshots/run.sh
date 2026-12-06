@@ -39,5 +39,16 @@ for app in files mail claude welcome taskmanager calculator software notes art c
     [ -x "$bin" ] || bin="/usr/lib/creative-$app/creative-$app"
     shot "hell-$app" "$bin"
 done
+# Schwarzes Design „Obsidian“ mit Akzent Grau (Name mit „schwarz-“)
+printf '[Look]\ndesign=obsidian\naccent=grau\n' > "$HOME/.config/creative-os/look.conf"
+for page in look system updates; do
+    shot "schwarz-einstellungen-$page" /usr/bin/creative-settings --page "$page"
+done
+shot "schwarz-writer-beispiel" /usr/bin/creative-writer --beispiel
+for app in files mail claude welcome taskmanager calculator software notes art cut ftp 3d widgets; do
+    bin="/usr/bin/creative-$app"
+    [ -x "$bin" ] || bin="/usr/lib/creative-$app/creative-$app"
+    shot "schwarz-$app" "$bin"
+done
 rm -f "$HOME/.config/creative-os/look.conf"
 python3 /tools/contact.py "$out"
