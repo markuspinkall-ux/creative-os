@@ -144,8 +144,9 @@ def load_changelog(path=CHANGELOG):
             tag = f"{d}. {MONTHS[m - 1]} {y}"
         except (ValueError, IndexError):
             tag = str(e["datum"])
-        result.append({"datum": str(e["datum"]), "tag": tag, "titel": str(e.get("titel") or ""),
-                       **{k: [str(x) for x in e.get(k) or []] for k in ("neu", "verbessert", "behoben")}})
+        # Übersetzt, soweit i18n/en.json den Eintrag kennt (sonst bleibt der deutsche Text)
+        result.append({"datum": str(e["datum"]), "tag": tag, "titel": tr(str(e.get("titel") or "")),
+                       **{k: [tr(str(x)) for x in e.get(k) or []] for k in ("neu", "verbessert", "behoben")}})
     return sorted(result, key=lambda e: e["datum"], reverse=True)
 
 

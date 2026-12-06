@@ -77,6 +77,6 @@ def test_obsidian_ist_schwarz(tmp_path, monkeypatch):
     look.write("obsidian", "blau")
     assert look.read() == ("obsidian", "blau") and not look.is_light()
     pal = look.palette()
-    assert pal["ground"] == "#000000" and pal["text"] == "#e8ecf5" and pal["accent"] == "#8fb3ff"
+    assert pal["ground"] == "#000000" and pal["text"] == "#e8e8ea" and pal["accent"] == "#8fb3ff"
     assert look.themed("background: #12151b; color: #dce6ff") == "background: #000000; color: #dce6ff"
     assert look.darken("#ffb07a") == "#ffb07a"
