@@ -11,7 +11,8 @@
       "Gibeon OS Server: Das Server Center richtet sich nach der Sprache des Browsers (Deutsch, sonst Englisch).",
       "Startmenü: neue Gruppen „KI Tools“ (3D Studio, 3D Painter, KI-Bildgenerator, Musik- und Liedgenerator, Thumbnail Studio) und „Gamelauncher“ (Steam, Epic Games Launcher).",
       "„3D Malen“ heißt jetzt „3D Painter“.",
-      "Schreibtisch: Rechtsklick auf eine Datei oder einen Ordner › „Eigenschaften“ zeigt Art, Ort, Größe (mit genauer Byte-Zahl), bei Ordnern den Inhalt, dazu Erstellt/Geändert/Letzter Zugriff und die Rechte."
+      "Schreibtisch: Rechtsklick auf eine Datei oder einen Ordner › „Eigenschaften“ zeigt Art, Ort, Größe (mit genauer Byte-Zahl), bei Ordnern den Inhalt, dazu Erstellt/Geändert/Letzter Zugriff und die Rechte.",
+      "Installations-ISO: Im Startmenü des Sticks gibt es jetzt „Install Gibeon OS (English)“ – Installer, Tastatur (UK), Zeitzone und das installierte System sind dann komplett englisch."
     ],
     "behoben": [
       "Iso › Bootfähiger USB-Stick: Meldete fälschlich „schreibgeschützt“. Ursache war meist, dass das System den Stick während des Schreibens wieder eingehängt hat – das wird jetzt für die Dauer des Schreibens ganz unterbunden (auch durch den Desktop). Ein vom Kernel nach einem Fehler gemerkter Schreibschutz wird zurückgesetzt; „schreibgeschützt“ erscheint nur noch, wenn der Stick es wirklich ist.",
