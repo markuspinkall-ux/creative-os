@@ -30,8 +30,14 @@ PORZELLAN = {"ground": "#e9eef6", "surface": "#ffffff", "side": "#f4f6fa", "rais
 
 
 
+# Seitenleisten bleiben eine Spur heller als die Fenster, sonst wirken sie wie ein Loch
+_OBSIDIAN_FEST = {"#171a22": "#0b0f18", "#171b22": "#0b0f18"}
+
+
 def darken(value):
     """Graphit-Fläche → Obsidian (fast schwarz). Helle Farben (Schrift, Signalfarben) bleiben."""
+    if value.lower() in _OBSIDIAN_FEST:
+        return _OBSIDIAN_FEST[value.lower()]
     h = value.lstrip("#")
     if len(h) != 6:
         return value
