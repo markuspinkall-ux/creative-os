@@ -22,7 +22,7 @@ QtObject {
     // Flächen
     readonly property color ground: light ? "#e9eef6" : black ? "#000000" : "#12151b"
     readonly property color surface: light ? "#ffffff" : black ? "#01040a" : "#1c2029"
-    readonly property color footer: light ? "#f4f6fa" : black ? "#0b0f18" : "#171a22"
+    readonly property color footer: light ? "#f4f6fa" : black ? "#000307" : "#171a22"
     readonly property color raised: light ? "#eef1f6" : black ? "#060a14" : "#232836"
     readonly property color bar: light ? Qt.rgba(1, 1, 1, 0.86) : black ? Qt.rgba(0, 0, 0, 0.94) : Qt.rgba(26 / 255, 30 / 255, 38 / 255, 0.94)
     readonly property color track: light ? "#cdd5e2" : black ? "#171d29" : "#3a4252"

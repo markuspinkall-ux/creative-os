@@ -30,8 +30,8 @@ PORZELLAN = {"ground": "#e9eef6", "surface": "#ffffff", "side": "#f4f6fa", "rais
 
 
 
-# Seitenleisten bleiben eine Spur heller als die Fenster, sonst wirken sie wie ein Loch
-_OBSIDIAN_FEST = {"#171a22": "#0b0f18", "#171b22": "#0b0f18"}
+# Seitenleisten: wie die Fensterfläche (#01040a), nur einen Ticken dunkler
+_OBSIDIAN_FEST = {"#171a22": "#000307", "#171b22": "#000307"}
 
 
 def darken(value):
