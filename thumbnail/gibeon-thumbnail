@@ -41,7 +41,7 @@ LIB = Path(os.environ.get("GIBEON_PREFIX") or "/usr") / "lib/gibeon-thumbnail"
 if not (LIB / "thumb_render.py").is_file():
     LIB = Path(__file__).resolve().parent
 sys.path.insert(0, str(LIB))
-import thumb_render as tr  # noqa: E402
+import thumb_render as render  # noqa: E402
 
 APP = "Thumbnail Studio"
 STEPS = [tr("Vorlage"), tr("Hintergrund"), tr("Bilder"), tr("Text"), tr("Rahmen"), tr("Extras"), tr("Fertig")]
@@ -120,7 +120,7 @@ class ColorRow(QWidget):
         lay = QHBoxLayout(self)
         lay.setContentsMargins(0, 2, 0, 2)
         lay.setSpacing(5)
-        for color in tr.SWATCHES:
+        for color in render.SWATCHES:
             b = QPushButton(objectName="swatch")
             b.setToolTip(color)
             b.setAccessibleName(f"{label} {color}")
@@ -181,8 +181,8 @@ class Canvas(QWidget):
 
     def target(self):
         w, h = self.width() - 8, self.height() - 8
-        scale = min(w / tr.W, h / tr.H)
-        dw, dh = tr.W * scale, tr.H * scale
+        scale = min(w / render.W, h / render.H)
+        dw, dh = render.W * scale, render.H * scale
         return (self.width() - dw) / 2, (self.height() - dh) / 2, scale
 
     def to_design(self, pos):
@@ -194,12 +194,12 @@ class Canvas(QWidget):
         p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
         x0, y0, s = self.target()
         if not self.image.isNull():
-            p.drawImage(int(x0), int(y0), self.image.scaled(int(tr.W * s), int(tr.H * s),
+            p.drawImage(int(x0), int(y0), self.image.scaled(int(render.W * s), int(render.H * s),
                                                             Qt.AspectRatioMode.IgnoreAspectRatio,
                                                             Qt.TransformationMode.SmoothTransformation))
         kind, item = self.app.selected_layer()
         if item is not None:
-            r = tr.layer_rect(kind, item)
+            r = render.layer_rect(kind, item)
             p.setPen(QColor(143, 179, 255, 200))
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.drawRect(int(x0 + r.x() * s), int(y0 + r.y() * s), int(r.width() * s), int(r.height() * s))
@@ -212,7 +212,7 @@ class Canvas(QWidget):
             return
         items = self.app.design.get(kind, [])
         for i in range(len(items) - 1, -1, -1):
-            if tr.layer_rect(kind, items[i]).contains(pt):
+            if render.layer_rect(kind, items[i]).contains(pt):
                 self.app.select_layer(i)
                 self.drag = (i, pt, items[i]["x"], items[i]["y"])
                 return
@@ -221,15 +221,15 @@ class Canvas(QWidget):
         kind = self.app.layer_kind()
         if kind:
             pt = self.to_design(event.position())
-            hit = any(tr.layer_rect(kind, it).contains(pt) for it in self.app.design.get(kind, []))
+            hit = any(render.layer_rect(kind, it).contains(pt) for it in self.app.design.get(kind, []))
             self.setCursor(Qt.CursorShape.SizeAllCursor if hit or self.drag else Qt.CursorShape.ArrowCursor)
         if not self.drag or not kind:
             return
         i, start, x, y = self.drag
         pt = self.to_design(event.position())
         item = self.app.design[kind][i]
-        item["x"] = max(0, min(tr.W, x + pt.x() - start.x()))
-        item["y"] = max(0, min(tr.H, y + pt.y() - start.y()))
+        item["x"] = max(0, min(render.W, x + pt.x() - start.x()))
+        item["y"] = max(0, min(render.H, y + pt.y() - start.y()))
         self.moved.emit()
 
     def mouseReleaseEvent(self, _event):
@@ -255,7 +255,7 @@ class Studio(QMainWindow):
         self.setWindowTitle(APP)
         self.resize(1360, 820)
         self.setStyleSheet(STYLE)
-        self.design = tr.new_design()
+        self.design = render.new_design()
         self.template_id = None          # geladen aus dieser Vorlage
         self.template_name = ""
         self.step = 0
@@ -364,7 +364,7 @@ class Studio(QMainWindow):
             self.timer.start()
 
     def redraw(self):
-        self.canvas.image = tr.render(self.design)
+        self.canvas.image = render.render(self.design)
         self.canvas.update()
 
     def layer_kind(self):
@@ -436,7 +436,7 @@ class Studio(QMainWindow):
 
     def refresh_templates(self):
         self.templates.clear()
-        items = tr.list_templates()
+        items = render.list_templates()
         for t in items:
             it = QListWidgetItem(QIcon(QPixmap(t["preview"])), t["name"])
             it.setData(Qt.ItemDataRole.UserRole, t["id"])
@@ -456,7 +456,7 @@ class Studio(QMainWindow):
         return it.data(Qt.ItemDataRole.UserRole) if it else None
 
     def start_new(self):
-        self.design, self.template_id, self.template_name = tr.new_design(), None, ""
+        self.design, self.template_id, self.template_name = render.new_design(), None, ""
         self.sel = {"images": -1, "texts": -1, "stickers": -1}
         self.redraw()
         self.go(1)
@@ -466,7 +466,7 @@ class Studio(QMainWindow):
         if not tid:
             return
         try:
-            self.design = tr.load_template(tid)
+            self.design = render.load_template(tid)
         except (OSError, ValueError) as error:
             QMessageBox.warning(self, APP, f"Die Vorlage ließ sich nicht öffnen:\n{error}")
             return
@@ -484,7 +484,7 @@ class Studio(QMainWindow):
             return
         name, ok = QInputDialog.getText(self, tr("Vorlage umbenennen"), tr("Name:"), text=self.templates.currentItem().text())
         if ok and name.strip():
-            tr.rename_template(tid, name)
+            render.rename_template(tid, name)
             self.refresh_templates()
 
     def delete_template(self):
@@ -494,7 +494,7 @@ class Studio(QMainWindow):
         name = self.templates.currentItem().text()
         if QMessageBox.question(self, "Vorlage löschen", f"Die Vorlage „{name}“ wirklich löschen?") \
                 == QMessageBox.StandardButton.Yes:
-            tr.delete_template(tid)
+            render.delete_template(tid)
             if self.template_id == tid:
                 self.template_id, self.template_name = None, ""
             self.refresh_templates()
@@ -508,7 +508,7 @@ class Studio(QMainWindow):
         lay.addWidget(QLabel("ART", objectName="section"))
         row = QHBoxLayout()
         self.bg_choice = {}
-        for key, label in tr.BACKGROUNDS:
+        for key, label in render.BACKGROUNDS:
             b = QPushButton(label, objectName="choice")
             b.clicked.connect(lambda _=False, k=key: self.set_bg("type", k))
             row.addWidget(b)
@@ -643,9 +643,9 @@ class Studio(QMainWindow):
     def add_image(self):
         paths, _ = QFileDialog.getOpenFileNames(self, tr("Bild einfügen"), str(pictures_dir()), IMAGE_TYPES)
         for path in paths:
-            if tr.load_image(path).isNull():
+            if render.load_image(path).isNull():
                 continue
-            self.design["images"].append(tr.new_image(path))
+            self.design["images"].append(render.new_image(path))
             self.sel["images"] = len(self.design["images"]) - 1
         self.refresh_lists()
         self.load_layer_controls()
@@ -752,9 +752,9 @@ class Studio(QMainWindow):
             self.changed()
 
     def add_text(self):
-        t = tr.new_text(tr("DEIN TITEL") if not self.design["texts"] else tr("Neuer Text"))
+        t = render.new_text(tr("DEIN TITEL") if not self.design["texts"] else tr("Neuer Text"))
         if self.design["texts"]:
-            t["size"], t["y"] = 70, tr.H * 0.78
+            t["size"], t["y"] = 70, render.H * 0.78
         self.design["texts"].append(t)
         self.sel["texts"] = len(self.design["texts"]) - 1
         self.refresh_lists()
@@ -771,7 +771,7 @@ class Studio(QMainWindow):
         grid = QGridLayout()
         grid.setSpacing(8)
         self.fr_choice = {}
-        for i, (key, label) in enumerate(tr.FRAMES):
+        for i, (key, label) in enumerate(render.FRAMES):
             b = QPushButton(label, objectName="choice")
             b.clicked.connect(lambda _=False, k=key: self.set_frame("style", k))
             grid.addWidget(b, i // 2, i % 2)
@@ -806,7 +806,7 @@ class Studio(QMainWindow):
         lay.addWidget(QLabel(tr("STICKER HINZUFÜGEN"), objectName="section"))
         grid = QGridLayout()
         grid.setSpacing(8)
-        for i, (key, label, _c) in enumerate(tr.STICKERS):
+        for i, (key, label, _c) in enumerate(render.STICKERS):
             b = QPushButton(label, objectName="choice")
             b.clicked.connect(lambda _=False, k=key: self.add_sticker(k))
             grid.addWidget(b, i // 3, i % 3)
@@ -839,7 +839,7 @@ class Studio(QMainWindow):
         return w
 
     def add_sticker(self, kind):
-        self.design["stickers"].append(tr.new_sticker(kind))
+        self.design["stickers"].append(render.new_sticker(kind))
         self.sel["stickers"] = len(self.design["stickers"]) - 1
         self.refresh_lists()
         self.load_layer_controls()
@@ -893,7 +893,7 @@ class Studio(QMainWindow):
         while target.exists():
             target = folder / f"{self.file_stem()} ({n}).png"
             n += 1
-        ok = tr.render(self.design).save(str(target))
+        ok = render.render(self.design).save(str(target))
         self.done_status.setText(tr("Gespeichert: Bilder › Thumbnails › {name}", name=target.name) if ok else tr("Speichern fehlgeschlagen."))
 
     def export_as(self):
@@ -904,7 +904,7 @@ class Studio(QMainWindow):
             return
         if not path.lower().endswith((".png", ".jpg", ".jpeg")):
             path += ".jpg" if "jpg" in (chosen or "").lower() else ".png"
-        img = tr.render(self.design)
+        img = render.render(self.design)
         if path.lower().endswith((".jpg", ".jpeg")):
             img = img.convertToFormat(QImage.Format.Format_RGB32)
             ok = img.save(path, "JPG", 92)
@@ -919,12 +919,12 @@ class Studio(QMainWindow):
             self.tpl_name.setFocus()
             return
         try:
-            tid = tr.save_template(self.design, name, self.template_id if update else None)
+            tid = render.save_template(self.design, name, self.template_id if update else None)
         except OSError as error:
             self.done_status.setText(tr("Vorlage konnte nicht gespeichert werden: {error}", error=error))
             return
         self.template_id, self.template_name = tid, name
-        self.design = tr.load_template(tid)                 # Bilder zeigen jetzt auf die Kopien der Vorlage
+        self.design = render.load_template(tid)                 # Bilder zeigen jetzt auf die Kopien der Vorlage
         self.load_controls()
         self.done_status.setText(tr("Vorlage „{name}“ gespeichert – sie steht ab jetzt im ersten Schritt zur Wahl.", name=name))
 
@@ -939,7 +939,7 @@ class Studio(QMainWindow):
                 elif kind == "texts":
                     label = (item.get("text") or "").split("\n")[0][:30] or tr("Text {v0}", v0=i + 1)
                 else:
-                    label = tr.sticker_info(item.get("kind"))[0]
+                    label = render.sticker_info(item.get("kind"))[0]
                 lst.addItem(label)
             if self.sel[kind] >= len(self.design[kind]):
                 self.sel[kind] = len(self.design[kind]) - 1
@@ -1016,7 +1016,7 @@ class Studio(QMainWindow):
             else:
                 self.st_scale.setValue(int(item.get("scale", 1) * 100))
                 self.st_rot.setValue(int(item.get("rotation", 0)))
-                self.st_color.set(item.get("color") or tr.sticker_info(item.get("kind"))[1])
+                self.st_color.set(item.get("color") or render.sticker_info(item.get("kind"))[1])
         self.loading = False
 
     def set_layer(self, key, value):
@@ -1036,14 +1036,14 @@ class Studio(QMainWindow):
 # ---- Start --------------------------------------------------------------------------
 def example(window):
     """Beispiel-Design für Fotos und Selbsttest."""
-    d = tr.new_design()
+    d = render.new_design()
     d["background"].update({"type": "verlauf", "color1": "#0f2027", "color2": "#e5484d", "angle": 120, "dim": 10})
-    t = tr.new_text("MEIN ERSTES\nTHUMBNAIL")
+    t = render.new_text("MEIN ERSTES\nTHUMBNAIL")
     t.update({"x": 470, "y": 330, "size": 120, "rotation": -4, "outline": 12, "glow": True})
     d["texts"] = [t]
-    s = tr.new_sticker("neu")
+    s = render.new_sticker("neu")
     s.update({"x": 1080, "y": 120})
-    d["stickers"] = [s, tr.new_sticker("pfeil") | {"x": 960, "y": 520, "rotation": 160}]
+    d["stickers"] = [s, render.new_sticker("pfeil") | {"x": 960, "y": 520, "rotation": 160}]
     d["frame"] = {"style": "neon", "color": "#ffd400", "width": 14}
     window.design = d
     window.redraw()
@@ -1062,15 +1062,15 @@ def main():
         import tempfile
         os.environ["XDG_DATA_HOME"] = tempfile.mkdtemp(prefix="thumb-test-")
         example(window)
-        img = tr.render(window.design)
-        assert (img.width(), img.height()) == (tr.W, tr.H)
-        tid = tr.save_template(window.design, "Test")
-        assert [t["id"] for t in tr.list_templates()] == [tid]
-        assert tr.load_template(tid)["texts"][0]["text"].startswith("MEIN")
+        img = render.render(window.design)
+        assert (img.width(), img.height()) == (render.W, render.H)
+        tid = render.save_template(window.design, "Test")
+        assert [t["id"] for t in render.list_templates()] == [tid]
+        assert render.load_template(tid)["texts"][0]["text"].startswith("MEIN")
         for n in range(len(STEPS)):
             window.go(n)
-        tr.delete_template(tid)
-        assert not tr.list_templates()
+        render.delete_template(tid)
+        assert not render.list_templates()
         window.close()
         print("Thumbnail Studio: Selbsttest ok")
         # Qt beim Aufräumen nicht mehr anfassen – das stürzte gelegentlich ab, nachdem alles geprüft war
@@ -1081,7 +1081,7 @@ def main():
             import tempfile
             os.environ["XDG_DATA_HOME"] = tempfile.mkdtemp(prefix="thumb-foto-")
             example(window)
-            tr.save_template(window.design, tr("Let's Play Serie"))      # damit „Meine Vorlagen“ etwas zeigt
+            render.save_template(window.design, tr("Let's Play Serie"))      # damit „Meine Vorlagen“ etwas zeigt
         window.resize(1360, 820)
         window.show()
         window.go(step)
@@ -1090,7 +1090,7 @@ def main():
 
         def grab():
             window.grab().save(shot)
-            tr.render(window.design).save(shot.replace(".png", "-bild.png"))
+            render.render(window.design).save(shot.replace(".png", "-bild.png"))
             app.quit()
         QTimer.singleShot(600, grab)
         return app.exec()

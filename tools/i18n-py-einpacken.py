@@ -239,6 +239,9 @@ def binds_tr(tree):
             return True
         if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and n.name == "tr":
             return True
+        if isinstance(n, (ast.Import, ast.ImportFrom)) and not (isinstance(n, ast.ImportFrom) and n.module == "gibeon_i18n"):
+            if any((a.asname or a.name.split(".")[0]) == "tr" for a in n.names):
+                return True
     return False
 
 
