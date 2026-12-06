@@ -121,23 +121,52 @@ usb() {
     [ "$devsize" -ge "$isosize" ] || fail "Der Stick ist zu klein ($((devsize/1000000000)) GB) für diese ISO ($((isosize/1000000000+1)) GB)."
 
     say 2 "Stick wird vorbereitet …"
-    for part in $(lsblk -lnpo NAME "$dev" | tail -n +2); do umount "$part" 2>/dev/null; done
+    # Automatisches Verbinden pausieren, solange geschrieben wird – sonst hängt
+    # creative-automount die halb geschriebenen Partitionen mitten im Vorgang ein.
+    touch /run/creative-drives-busy
+    trap 'rm -f /run/creative-drives-busy' EXIT
+    for part in $(lsblk -lnpo NAME "$dev" | tail -n +2); do
+        udisksctl unmount --no-user-interaction -b "$part" >/dev/null 2>&1 || umount "$part" 2>/dev/null
+    done
     for m in $(lsblk -lnpo MOUNTPOINTS "$dev" | grep -v '^$'); do umount "$m" 2>/dev/null || fail "Der Stick wird gerade benutzt – bitte Dateien darauf schließen."; done
     wipefs -a "$dev" >/dev/null 2>&1
+    udevadm settle 2>/dev/null
 
     say 4 "ISO wird auf den Stick geschrieben …"
-    local total_mb=$((isosize/1000000))
-    dd if="$iso" of="$dev" bs=4M oflag=direct conv=fsync status=progress 2>&1 | tr '\r' '\n' | while IFS= read -r line; do
-        case "$line" in
-            [0-9]*" bytes"*)
-                b=${line%% *}
-                pct=$(( 4 + b * 92 / isosize ))
-                say "$pct" "Schreibe … $((b/1000000)) von ${total_mb} MB"
-                ;;
-            *) [ -n "$line" ] && echo "$line" ;;
-        esac
+    local total_mb=$((isosize/1000000)) errlog="/run/creative-iso-dd.log" rc=1 mode
+    # Erst direkt (ehrlicher Fortschritt), bei Fehler noch einmal ohne Direktzugriff –
+    # manche Sticks/Kartenleser vertragen O_DIRECT mit großen Blöcken nicht.
+    for mode in direct normal; do
+        [ -b "$dev" ] || break
+        local flags="oflag=direct"; [ "$mode" = normal ] && flags="oflag=dsync"
+        [ "$mode" = normal ] && { echo "Zweiter Versuch ohne Direktzugriff …"; say 4 "Neuer Versuch …"; }
+        : > "$errlog"
+        LC_ALL=C dd if="$iso" of="$dev" bs=4M iflag=fullblock $flags conv=fsync status=progress 2>&1 \
+          | tr '\r' '\n' | while IFS= read -r line; do
+            case "$line" in
+                [0-9]*" bytes"*)
+                    b=${line%% *}
+                    pct=$(( 4 + b * 92 / isosize ))
+                    say "$pct" "Schreibe … $((b/1000000)) von ${total_mb} MB"
+                    ;;
+                *) [ -n "$line" ] && { echo "$line"; echo "$line" >> "$errlog"; } ;;
+            esac
+        done
+        rc=${PIPESTATUS[0]}
+        [ "$rc" -eq 0 ] && break
     done
-    [ "${PIPESTATUS[0]}" -eq 0 ] || fail "Schreiben fehlgeschlagen – Stick abgezogen oder defekt?"
+    if [ "$rc" -ne 0 ]; then
+        local why; why=$(grep -m1 -i "^dd: " "$errlog" 2>/dev/null | sed 's/^dd: //')
+        rm -f "$errlog"
+        [ -b "$dev" ] || fail "Schreiben fehlgeschlagen – der Stick wurde abgezogen."
+        case "$why" in
+            *"Input/output error"*)  fail "Schreiben fehlgeschlagen – der Stick meldet einen Lesefehler/Schreibfehler (wahrscheinlich defekt). Bitte einen anderen Stick oder USB-Anschluss versuchen." ;;
+            *"Read-only"*|*"Operation not permitted"*|*"Permission denied"*) fail "Schreiben fehlgeschlagen – der Stick ist schreibgeschützt (Schalter am Stick/an der Karte prüfen)." ;;
+            *"No space"*)            fail "Schreiben fehlgeschlagen – auf dem Stick ist nicht genug Platz." ;;
+            *)                       fail "Schreiben fehlgeschlagen${why:+ ($why)} – Details im Protokoll." ;;
+        esac
+    fi
+    rm -f "$errlog"
     say 97 "Letzte Daten werden auf den Stick übertragen …"
     sync; blockdev --flushbufs "$dev" 2>/dev/null; partprobe "$dev" 2>/dev/null
     rm -f "$PIDFILE"

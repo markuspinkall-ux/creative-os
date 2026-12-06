@@ -341,6 +341,32 @@ def parse_lsblk(data, user=None):
             walk(n.get("children"), removable, tran, rota, disk)
 
     walk(data.get("blockdevices"))
+
+    # Wechseldatenträger ohne lesbares Dateisystem (leer, frisch gelöscht oder nach
+    # einem abgebrochenen Schreibvorgang) trotzdem zeigen – sonst „verschwindet“ der
+    # Stick einfach. Ein Klick darauf öffnet Systemsteuerung › Laufwerke zum Einrichten.
+    def subtree(n):
+        yield n
+        for c in n.get("children") or []:
+            yield from subtree(c)
+
+    shown = {d["device"] for d in drives}
+    for n in data.get("blockdevices") or []:
+        if n.get("type") != "disk" or not (n.get("rm") or n.get("hotplug")) or not n.get("size"):
+            continue
+        paths = {x.get("path") or "/dev/" + x.get("name", "") for x in subtree(n)}
+        if paths & shown:
+            continue
+        mps = [m for x in subtree(n) for m in (x.get("mountpoints") or [x.get("mountpoint")]) if m]
+        if any(m in HIDDEN_MOUNTS or m in ("/", "/sysroot") for m in mps):
+            continue
+        drives.append({
+            "device": n.get("path") or "/dev/" + n.get("name", ""),
+            "name": "USB-Stick", "tag": "Nicht formatiert", "system": False, "removable": True,
+            "mounted": False, "mountPath": "", "unformatted": True,
+            "size": int(n["size"]), "used": None,
+        })
+
     drives.sort(key=lambda d: (not d["system"], d["removable"], d["name"].casefold()))
     # Gleich benannte durchnummerieren: „SSD“, „SSD 2“, …
     count = {}

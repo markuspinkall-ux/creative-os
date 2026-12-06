@@ -1,5 +1,14 @@
 [
   {
+    "datum": "2026-12-06",
+    "titel": "USB-Sticks: Schreiben zuverlässiger, Sticks wieder sichtbar",
+    "behoben": [
+      "Iso › Bootfähiger USB-Stick: Während des Schreibens wird das automatische Verbinden von Laufwerken jetzt pausiert – vorher konnte das System den Stick mitten im Vorgang wieder einhängen, und das Schreiben brach mit „Stick abgezogen oder defekt?“ ab.",
+      "Iso: Klappt das Schreiben nicht, folgt automatisch ein zweiter Versuch ohne Direktzugriff (manche Sticks und Kartenleser vertragen den nicht). Die Fehlermeldung nennt jetzt den echten Grund – abgezogen, schreibgeschützt, Schreibfehler/defekt oder zu wenig Platz.",
+      "Dateien › Dieser PC: USB-Sticks ohne lesbares Dateisystem (leer, frisch gelöscht oder nach einem abgebrochenen Schreibvorgang) werden wieder angezeigt – als „USB-Stick · Nicht formatiert“. Ein Klick öffnet Systemsteuerung › Laufwerke zum Einrichten."
+    ]
+  },
+  {
     "datum": "2026-12-03",
     "titel": "3D Malen, Epic Games Launcher, saubere 3D-Figuren",
     "behoben": [
