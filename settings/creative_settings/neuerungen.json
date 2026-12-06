@@ -15,6 +15,7 @@
       "Installations-ISO: Im Startmenü des Sticks gibt es jetzt „Install Gibeon OS (English)“ – Installer, Tastatur (UK), Zeitzone und das installierte System sind dann komplett englisch."
     ],
     "behoben": [
+      "Iso › Bootfähiger USB-Stick: Lässt sich die ISO-Datei selbst nicht lesen (z. B. auf Google Drive oder einem Netzlaufwerk, oder beschädigt), sagt Iso das jetzt, statt dem Stick die Schuld zu geben. Im Protokoll steht immer der genaue Grund.",
       "Iso › Bootfähiger USB-Stick: Meldete fälschlich „schreibgeschützt“. Ursache war meist, dass das System den Stick während des Schreibens wieder eingehängt hat – das wird jetzt für die Dauer des Schreibens ganz unterbunden (auch durch den Desktop). Ein vom Kernel nach einem Fehler gemerkter Schreibschutz wird zurückgesetzt; „schreibgeschützt“ erscheint nur noch, wenn der Stick es wirklich ist.",
       "Iso › Bootfähiger USB-Stick: Während des Schreibens wird das automatische Verbinden von Laufwerken jetzt pausiert – vorher konnte das System den Stick mitten im Vorgang wieder einhängen, und das Schreiben brach mit „Stick abgezogen oder defekt?“ ab.",
       "Iso: Klappt das Schreiben nicht, folgt automatisch ein zweiter Versuch ohne Direktzugriff (manche Sticks und Kartenleser vertragen den nicht). Die Fehlermeldung nennt jetzt den echten Grund – abgezogen, schreibgeschützt, Schreibfehler/defekt oder zu wenig Platz.",

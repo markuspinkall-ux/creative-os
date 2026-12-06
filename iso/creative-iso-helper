@@ -117,6 +117,9 @@ usb() {
     if lsblk -lnpo MOUNTPOINTS "$dev" | grep -qE '^(/|/boot.*|/sysroot.*|/var|/home|/var/home|/usr|/etc|/efi)$'; then
         fail "Das ist das System-Laufwerk – es wird nicht beschrieben."
     fi
+    # Die ISO muss sich als Administrator lesen lassen (z. B. nicht auf Google Drive/Netzlaufwerk)
+    head -c 1048576 "$iso" > /dev/null 2>&1 || \
+        fail "Die ISO-Datei lässt sich nicht lesen. Liegt sie auf einem Netz- oder Cloud-Laufwerk? Bitte erst in den Ordner Downloads kopieren."
     local isosize devsize
     isosize=$(stat -c %s "$iso"); devsize=$(blockdev --getsize64 "$dev")
     [ "$devsize" -ge "$isosize" ] || fail "Der Stick ist zu klein ($((devsize/1000000000)) GB) für diese ISO ($((isosize/1000000000+1)) GB)."
@@ -177,14 +180,19 @@ usb() {
     if [ "$rc" -ne 0 ]; then
         local why; why=$(grep -m1 -i "^dd: " "$errlog" 2>/dev/null | sed 's/^dd: //')
         rm -f "$errlog"
+        echo "Grund (dd): ${why:-unbekannt, Rückgabewert $rc}"
         [ -b "$dev" ] || fail "Schreiben fehlgeschlagen – der Stick wurde abgezogen."
+        # Fehler beim Lesen der ISO-Datei, nicht beim Stick
+        case "$why" in *"$iso"*|*"error reading"*|*"failed to open '$iso'"*)
+            fail "Die ISO-Datei ließ sich nicht vollständig lesen – sie ist beschädigt oder liegt auf einem Laufwerk, das gerade nicht erreichbar ist. Bitte neu herunterladen." ;;
+        esac
         case "$why" in
             *"Input/output error"*)  fail "Schreiben fehlgeschlagen – der Stick meldet einen Lesefehler/Schreibfehler (wahrscheinlich defekt). Bitte einen anderen Stick oder USB-Anschluss versuchen." ;;
             *"Read-only"*)           fail "Schreiben fehlgeschlagen – der Stick ist schreibgeschützt (Schalter am Stick/an der Karte prüfen)." ;;
             *"Operation not permitted"*|*"Permission denied"*|*"Device or resource busy"*)
                                      fail "Schreiben fehlgeschlagen – das System hat den Zugriff verweigert, meist weil der Stick noch eingehängt war (Details im Protokoll). Bitte den Stick ab- und wieder anstecken und erneut versuchen." ;;
             *"No space"*)            fail "Schreiben fehlgeschlagen – auf dem Stick ist nicht genug Platz." ;;
-            *)                       fail "Schreiben fehlgeschlagen${why:+ ($why)} – Details im Protokoll." ;;
+            *)                       fail "Schreiben fehlgeschlagen – Details im Protokoll." ;;
         esac
     fi
     rm -f "$errlog"
