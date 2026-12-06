@@ -497,7 +497,7 @@ Item {
                         anchors.fill: parent
                         readonly property real dur: wallAnim.d.duration || 24000
                         readonly property int frame: active ? Math.floor(wallAnim.phase * dur / 40) : 0
-                        readonly property real T: 2 * Math.PI * frame * 40 / dur
+                        readonly property real tt: 2 * Math.PI * frame * 40 / dur
                         readonly property color col: lay.ly.color || "#bcd4ff"
                         readonly property int n: lay.ly.points || 72
                         function curve(r, o, a, p, T, out, back) {
@@ -521,8 +521,8 @@ Item {
                                 preferredRendererType: Shape.CurveRenderer
                                 readonly property var pts: {
                                     const out = []
-                                    waveBox.curve(modelData, modelData.o1, modelData.a1, modelData.p1, waveBox.T, out, false)
-                                    waveBox.curve(modelData, modelData.o2, modelData.a2, modelData.p2, waveBox.T, out, true)
+                                    waveBox.curve(modelData, modelData.o1, modelData.a1, modelData.p1, waveBox.tt, out, false)
+                                    waveBox.curve(modelData, modelData.o2, modelData.a2, modelData.p2, waveBox.tt, out, true)
                                     return out
                                 }
                                 ShapePath {
