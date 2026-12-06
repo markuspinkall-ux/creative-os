@@ -1,21 +1,26 @@
 [
   {
     "datum": "2026-12-06",
-    "titel": "Gibeon OS komplett auf Englisch, USB-Sticks zuverlässiger",
+    "titel": "Gibeon OS auf Englisch, neue Startmenü-Gruppen, USB-Sticks zuverlässiger",
     "neu": [
       "Englisch für das ganze System: Systemsteuerung › System › Sprache › „English“, danach ab- und wieder anmelden. Übersetzt sind jetzt alle Programme – Writer, Tabellen, Notes, Mail, Art, Cut, 3D Studio, 3D Malen, 3D-Ansicht, Thumbnail Studio, KI-Bildgenerator, Musik- und Liedgenerator, Studio, Broadcast, Capture, Deck, FTP, Software, Game Launcher, M3U8 Grabber, Taskmanager und alle übrigen – samt Fehler- und Statusmeldungen (rund 2.800 neue Texte).",
       "Browser, WhatsApp und Discord: Leiste, Menüs, Einstellungen, Fehlerseite, Leseansicht und Startseite folgen der Sprache der Sitzung.",
       "Startmenü: englische Namen, Suchbegriffe und Schnellaktionen für alle Einträge.",
       "Anmelde- und Sperrbildschirm erscheinen in der Systemsprache bzw. der Sprache der Sitzung.",
       "Meldungen aus Hilfsprogrammen (Iso, Android-Apps, Kontenverwaltung, Einrichtung der KI-Apps) und aus den KI-Containern kommen ebenfalls auf Englisch.",
-      "Gibeon OS Server: Das Server Center richtet sich nach der Sprache des Browsers (Deutsch, sonst Englisch)."
+      "Gibeon OS Server: Das Server Center richtet sich nach der Sprache des Browsers (Deutsch, sonst Englisch).",
+      "Startmenü: neue Gruppen „KI Tools“ (3D Studio, 3D Painter, KI-Bildgenerator, Musik- und Liedgenerator, Thumbnail Studio) und „Gamelauncher“ (Steam, Epic Games Launcher).",
+      "„3D Malen“ heißt jetzt „3D Painter“.",
+      "Schreibtisch: Rechtsklick auf eine Datei oder einen Ordner › „Eigenschaften“ zeigt Art, Ort, Größe (mit genauer Byte-Zahl), bei Ordnern den Inhalt, dazu Erstellt/Geändert/Letzter Zugriff und die Rechte.",
+      "Installations-ISO: Im Startmenü des Sticks gibt es jetzt „Install Gibeon OS (English)“ – Installer, Tastatur (UK), Zeitzone und das installierte System sind dann komplett englisch."
     ],
     "behoben": [
       "Iso › Bootfähiger USB-Stick: Meldete fälschlich „schreibgeschützt“. Ursache war meist, dass das System den Stick während des Schreibens wieder eingehängt hat – das wird jetzt für die Dauer des Schreibens ganz unterbunden (auch durch den Desktop). Ein vom Kernel nach einem Fehler gemerkter Schreibschutz wird zurückgesetzt; „schreibgeschützt“ erscheint nur noch, wenn der Stick es wirklich ist.",
       "Iso › Bootfähiger USB-Stick: Während des Schreibens wird das automatische Verbinden von Laufwerken jetzt pausiert – vorher konnte das System den Stick mitten im Vorgang wieder einhängen, und das Schreiben brach mit „Stick abgezogen oder defekt?“ ab.",
       "Iso: Klappt das Schreiben nicht, folgt automatisch ein zweiter Versuch ohne Direktzugriff (manche Sticks und Kartenleser vertragen den nicht). Die Fehlermeldung nennt jetzt den echten Grund – abgezogen, schreibgeschützt, Schreibfehler/defekt oder zu wenig Platz.",
       "Dateien › Dieser PC: USB-Sticks ohne lesbares Dateisystem (leer, frisch gelöscht oder nach einem abgebrochenen Schreibvorgang) werden wieder angezeigt – als „USB-Stick · Nicht formatiert“. Ein Klick öffnet Systemsteuerung › Laufwerke zum Einrichten.",
-      "Notes und Writer haben Qt-Standardtexte und Zahlenformat bisher immer auf Deutsch gestellt – jetzt nur in der deutschen Sitzung; die Rechtschreibprüfung in Writer nimmt auf Englisch das englische Wörterbuch."
+      "Notes und Writer haben Qt-Standardtexte und Zahlenformat bisher immer auf Deutsch gestellt – jetzt nur in der deutschen Sitzung; die Rechtschreibprüfung in Writer nimmt auf Englisch das englische Wörterbuch.",
+      "Englische Sitzung: Das Startmenü (Ansicht „Kategorien“), die Orte im Dateidialog und die Hinweise in Thumbnail Studio funktionieren jetzt auch auf Englisch."
     ]
   },
   {

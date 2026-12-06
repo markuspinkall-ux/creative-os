@@ -100,28 +100,39 @@ def N_(text):
     return text
 
 
-CATEGORY_ORDER = [N_("Internet"), N_("Kreativ und Medien"), N_("Büro"), N_("Spiele"), N_("Werkzeuge"),
+CATEGORY_ORDER = [N_("Internet"), N_("Kreativ und Medien"), N_("KI Tools"), N_("Büro"), N_("Spiele"), N_("Gamelauncher"), N_("Werkzeuge"),
                   N_("Entwicklung"), N_("System"), N_("Sonstige")]
 FREEDESKTOP = [            # erste passende Hauptkategorie gewinnt (Reihenfolge = Vorrang)
-    ("Game", tr("Spiele")),
+    ("Game", "Spiele"),
     ("WebBrowser", "Internet"), ("Email", "Internet"), ("InstantMessaging", "Internet"), ("Chat", "Internet"),
     ("Network", "Internet"),
-    ("Office", tr("Büro")), ("WordProcessor", tr("Büro")), ("Spreadsheet", tr("Büro")), ("Presentation", tr("Büro")),
-    ("AudioVideo", tr("Kreativ und Medien")), ("Audio", tr("Kreativ und Medien")), ("Video", tr("Kreativ und Medien")),
-    ("Graphics", tr("Kreativ und Medien")), ("Photography", tr("Kreativ und Medien")),
+    ("Office", "Büro"), ("WordProcessor", "Büro"), ("Spreadsheet", "Büro"), ("Presentation", "Büro"),
+    ("AudioVideo", "Kreativ und Medien"), ("Audio", "Kreativ und Medien"), ("Video", "Kreativ und Medien"),
+    ("Graphics", "Kreativ und Medien"), ("Photography", "Kreativ und Medien"),
     ("Development", "Entwicklung"), ("IDE", "Entwicklung"),
     ("Settings", "System"), ("System", "System"), ("PackageManager", "System"), ("Monitor", "System"),
-    ("Utility", tr("Werkzeuge")), ("Accessories", tr("Werkzeuge")), ("Education", tr("Büro")), ("Science", tr("Werkzeuge")),
+    ("Utility", "Werkzeuge"), ("Accessories", "Werkzeuge"), ("Education", "Büro"), ("Science", "Werkzeuge"),
 ]
 CATEGORY_OVERRIDE = {      # eigene Apps, wo die Freedesktop-Kategorie nicht passt
-    "creative-notes.desktop": tr("Büro"),
-    "creative-deck.desktop": tr("Kreativ und Medien"),
-    "creative-shots.desktop": tr("Kreativ und Medien"),
-    "gibeon-android.desktop": tr("Werkzeuge"),
-    "creative-iso.desktop": tr("Werkzeuge"),
-    "creative-files.desktop": tr("Werkzeuge"),
+    "creative-notes.desktop": "Büro",
+    "creative-deck.desktop": "Kreativ und Medien",
+    "creative-shots.desktop": "Kreativ und Medien",
+    "gibeon-android.desktop": "Werkzeuge",
+    "creative-iso.desktop": "Werkzeuge",
+    "creative-files.desktop": "Werkzeuge",
     "gibeon-fehler-melden.desktop": "System",
-    "creative-gamelauncher.desktop": tr("Spiele"),
+    "creative-gamelauncher.desktop": "Spiele",
+    # KI-Werkzeuge in einer eigenen Gruppe
+    "creative-3d.desktop": "KI Tools",
+    "gibeon-3dmalen.desktop": "KI Tools",
+    "gibeon-bildgenerator.desktop": "KI Tools",
+    "gibeon-musik.desktop": "KI Tools",
+    "gibeon-lieder.desktop": "KI Tools",
+    "gibeon-thumbnail.desktop": "KI Tools",
+    # Spiele-Plattformen bekommen eine eigene Gruppe
+    "gibeon-epic.desktop": "Gamelauncher",
+    "steam.desktop": "Gamelauncher",
+    "com.valvesoftware.Steam.desktop": "Gamelauncher",
 }
 STYLES = ("kategorien", "alphabet", "kacheln")
 

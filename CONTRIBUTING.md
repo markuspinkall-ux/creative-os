@@ -32,3 +32,12 @@ erneuern die Systembasis für AMD und NVIDIA.
 
 In der Actions-Zusammenfassung steht die Größe der neuen komprimierten
 Schichten gegenüber dem vorherigen Test- und Stable-Abbild.
+
+### Englisch immer mitpflegen
+
+Gibeon OS gibt es auf Deutsch und Englisch – vom ISO-Startmenü über den Installer bis zu jedem
+Programm. Jeder neue sichtbare Text wird sofort übersetzbar geschrieben (`I18n.tr("…")` in QML,
+`tr("…")` aus `gibeon_i18n` in Python, `T('…')` in den Electron-Apps; Web-Oberflächen übersetzt
+`i18n/gibeon-i18n-dom.js`) und in `i18n/en.json` übersetzt. Danach `python3 tools/i18n.py --js`;
+`python3 tools/i18n.py --streng` muss grün sein. Texte, die als Kennung verglichen oder gespeichert
+werden (Kategorien, Ordnernamen, Protokollzeilen), bleiben deutsch und werden erst bei der Anzeige übersetzt.

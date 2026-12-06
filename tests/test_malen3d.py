@@ -1,4 +1,4 @@
-"""3D Malen: Mal-Seite, Startmenü-Eintrag und Speichername."""
+"""3D Painter: Mal-Seite, Startmenü-Eintrag und Speichername."""
 
 import importlib.machinery
 import importlib.util

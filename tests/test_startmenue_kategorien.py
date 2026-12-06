@@ -41,3 +41,14 @@ def test_kategorien_aus_desktop_datei(tmp_path):
     f.write_text("[Desktop Entry]\nType=Application\nName=X\nExec=true\nCategories=Graphics;3DGraphics;\n", encoding="utf-8")
     e = apps.parse_desktop_file(f, "x.desktop", ["de"])
     assert e.categories == ["Graphics", "3DGraphics"] and apps.category_of(e) == "Kreativ und Medien"
+
+
+def test_eigene_gruppen_ki_und_gamelauncher():
+    """KI-Werkzeuge und Spiele-Plattformen haben eigene Gruppen; Kategorien bleiben deutsche Kennungen
+    (übersetzt wird erst bei der Anzeige – sonst passt die Sortierung auf Englisch nicht)."""
+    for app in ("creative-3d.desktop", "gibeon-3dmalen.desktop", "gibeon-bildgenerator.desktop",
+                "gibeon-musik.desktop", "gibeon-lieder.desktop", "gibeon-thumbnail.desktop"):
+        assert apps.category_of(_e(app, ["Graphics"])) == "KI Tools", app
+    for app in ("gibeon-epic.desktop", "steam.desktop"):
+        assert apps.category_of(_e(app, ["Game"])) == "Gamelauncher", app
+    assert set(apps.CATEGORY_OVERRIDE.values()) | {g for _, g in apps.FREEDESKTOP} <= set(apps.CATEGORY_ORDER)

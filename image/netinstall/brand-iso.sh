@@ -46,6 +46,12 @@ fi
 # 2) Kickstart + updates.img einbauen
 mkksiso --ks "$ks" --updates "$work/updates.img" "$src" "$work/stage1.iso"
 
+# 2b) Englische Installation: eigener Kickstart (Sprache, britische Tastatur, Zeitzone London) –
+#     der Startmenü-Eintrag „Install Gibeon OS (English)“ nutzt ihn, Installer und System sind dann englisch
+sed -e 's/^keyboard .*/keyboard --vckeymap=gb --xlayouts=gb/' \
+    -e 's|^timezone .*|timezone Europe/London --utc|' "$ks" > "$work/creative-en.ks"
+grep -q '^lang ' "$work/creative-en.ks" || sed -i '1i lang en_GB.UTF-8' "$work/creative-en.ks"
+
 # 3) Menüeinträge umbenennen (BIOS-, UEFI-Menü und das UEFI-Startabbild)
 brand() {
     sed -i -E '/menuentry|submenu|menu label|^\s*label/ {
@@ -58,6 +64,26 @@ brand() {
         s/Boot first drive/Erste Festplatte \/ First drive/
         s/Return to main menu/Zurueck \/ Back/
     }' "$1"
+    # Englischer Eintrag direkt unter dem deutschen: gleicher Start, englischer Kickstart
+    case "$1" in *grub*.cfg)
+        awk '
+            /^[ \t]*menuentry .Gibeon OS installieren \/ Install/ && !done { inblk=1; blk="" }
+            inblk { blk = blk $0 "\n" }
+            { print }
+            inblk && /^[ \t]*}/ {
+                inblk=0; done=1
+                en = blk
+                gsub(/Gibeon OS installieren \/ Install/, "Install Gibeon OS (English)", en)
+                gsub(/\/ks\.cfg/, "/creative-en.ks", en)
+                n = split(en, lines, "\n")
+                for (i = 1; i < n; i++) {
+                    l = lines[i]
+                    if (l ~ /^[ \t]*linux(efi)?[ \t]/) l = l " inst.lang=en_GB.UTF-8 inst.keymap=gb"
+                    print l
+                }
+            }' "$1" > "$1.neu" && mv "$1.neu" "$1"
+        sed -i -E "s/menuentry '?Gibeon OS installieren \/ Install'?/menuentry 'Gibeon OS installieren (Deutsch)'/" "$1" ;;
+    esac
     # ohne Datenträgerprüfung starten (die dauert mehrere Minuten)
     sed -i -E 's/^set default="1"/set default="0"/' "$1"
     # Graphit-Startmenü: nur wenn GRUB Schrift und Thema findet, sonst bleibt das Textmenü
@@ -90,7 +116,7 @@ if [ -d "$here/grub-theme" ] && command -v grub2-mkfont >/dev/null 2>&1; then
     fi
 fi
 
-args=()
+args=(-map "$work/creative-en.ks" /creative-en.ks)
 [ -z "$theme_dir" ] || args+=(-map "$theme_dir" /boot/grub2/themes/creative)
 for f in /EFI/BOOT/grub.cfg /boot/grub2/grub.cfg /isolinux/isolinux.cfg; do
     local_f="$work/$(echo "$f" | tr '/' '_')"

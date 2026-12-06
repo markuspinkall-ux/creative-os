@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""3D Malen – GLB-Dateien nachkolorieren mit Pinsel und Pipette.
+"""3D Painter – GLB-Dateien nachkolorieren mit Pinsel und Pipette.
 
 Malt direkt auf die Textur des Modells oder – wenn es keine hat – auf die Punktfarben.
 Figuren mit Skelett bleiben beim Speichern beweglich (Skelett und Animationen werden mitgeschrieben).
@@ -41,7 +41,7 @@ try:
 except ImportError:
     WEB = False
 
-APP = tr("3D Malen")
+APP = "3D Painter"
 HIER = Path(__file__).resolve().parent
 ORDNER = next((p for p in (Path(os.environ.get("GIBEON_3DMALEN", "")), Path("/usr/lib/gibeon-3dmalen"), HIER)
                if (p / "malen.html").is_file() and (p / "three/build/three.module.js").is_file()), HIER)
@@ -200,9 +200,9 @@ def selbsttest():
                          "three/examples/jsm/loaders/GLTFLoader.js", "three/examples/jsm/exporters/GLTFExporter.js",
                          "three/examples/jsm/controls/OrbitControls.js") if not (ORDNER / f).is_file()]
     if fehlt:
-        print("3D Malen: Dateien fehlen:", ", ".join(fehlt))
+        print("3D Painter: Dateien fehlen:", ", ".join(fehlt))
         return 1
-    print("3D Malen: Selbsttest bestanden")
+    print("3D Painter: Selbsttest bestanden")
     return 0
 
 
@@ -211,7 +211,7 @@ def main():
     if "--selftest" in args:
         return selbsttest()
     if not WEB:
-        print("3D Malen braucht PySide6 mit QtWebEngine.", file=sys.stderr)
+        print("3D Painter braucht PySide6 mit QtWebEngine.", file=sys.stderr)
         return 1
     flags = os.environ.get("QTWEBENGINE_CHROMIUM_FLAGS", "")
     if "--ignore-gpu-blocklist" not in flags:

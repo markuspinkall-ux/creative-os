@@ -395,8 +395,8 @@ def _single_suffix(patterns):
 def _places():
     L = QStandardPaths.StandardLocation
     home = QDir.homePath()
-    entries = [("Persönlicher Ordner", home, "home"), (tr("Schreibtisch"), None, "pc"), (tr("Dokumente"), None, "editor"),
-               (tr("Downloads"), None, "download"), (tr("Bilder"), None, "image"), (tr("Musik"), None, "music"),
+    entries = [("Persönlicher Ordner", home, "home"), ("Schreibtisch", None, "pc"), ("Dokumente", None, "editor"),
+               ("Downloads", None, "download"), ("Bilder", None, "image"), ("Musik", None, "music"),
                ("Videos", None, "video")]
     keys = {"Schreibtisch": L.DesktopLocation, "Dokumente": L.DocumentsLocation, "Downloads": L.DownloadLocation,
             "Bilder": L.PicturesLocation, "Musik": L.MusicLocation, "Videos": L.MoviesLocation}
@@ -404,7 +404,7 @@ def _places():
     for name, path, icon in entries:
         path = path or QStandardPaths.writableLocation(keys[name])
         if path and os.path.isdir(path) and (name == "Persönlicher Ordner" or os.path.realpath(path) != os.path.realpath(home)):
-            out.append((name, path, icon))
+            out.append((tr(name), path, icon))     # angezeigt in der Sprache der Sitzung
     return out
 
 
