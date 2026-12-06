@@ -14,6 +14,11 @@ Aufbau
 Weil jeder Ausgang eine eigene Pipeline ist, reißt ein abgebrochener Stream weder Vorschau noch
 Aufnahme mit, und das Beenden schließt Dateien sauber ab.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import re
 import threading
@@ -261,7 +266,7 @@ class Feeder:
         self.bus = gst.get_bus(self.pipe)
         self.handler = gst.connect_new_sample(self.sink, self._on_sample)
         if gst.set_state(self.pipe, gst.STATE_PLAYING) == 0:
-            self._failed("lässt sich nicht starten")
+            self._failed(tr("lässt sich nicht starten"))
 
     tap = None                          # fn(bytes, b, h): Bild zusätzlich auf einen Monitor (Projektor)
 
@@ -436,7 +441,7 @@ class Output:
         self.gpu = bool(venc) and venc[0] in GPU_ENCODERS
         aenc = pick(AUDIO_ENCODERS)
         if not venc or not aenc:
-            raise RuntimeError("Kein passender Kodierer für Bild oder Ton gefunden.")
+            raise RuntimeError(tr("Kein passender Kodierer für Bild oder Ton gefunden."))
         self.encoder_name = venc[1]
         if kind == "live":
             # Multistream: einmal kodieren, Ergebnis an alle Ziele (Sender) verteilen
@@ -474,7 +479,7 @@ class Output:
         self.lock = threading.Lock()
         self._setup()
         if gst.set_state(self.pipe, gst.STATE_PLAYING) == 0:
-            raise RuntimeError("Der Ausgang ließ sich nicht starten.")
+            raise RuntimeError(tr("Der Ausgang ließ sich nicht starten."))
 
     def _setup(self):
         pass
@@ -557,7 +562,7 @@ class Monitor:
     def __init__(self, device=""):
         dev = f" device={_q(device)}" if device else ""
         sink = "pulsesink" if gst.has("pulsesink") else "autoaudiosink"
-        extra = (f'{dev} sync=false buffer-time=40000 latency-time=10000 client-name="Studio (Mithören)"'
+        extra = (f"{dev} sync=false buffer-time=40000 latency-time=10000 client-name=\"Studio (Mithören)\""
                  if sink == "pulsesink" else " sync=false")
         self.pipe = gst.launch(f"appsrc name=src is-live=true do-timestamp=true format=time block=false "
                                f"caps={_q(AUDIO_CAPS)} ! queue max-size-time=100000000 leaky=downstream "
@@ -568,7 +573,7 @@ class Monitor:
         self.error = ""
         if gst.set_state(self.pipe, gst.STATE_PLAYING) == 0:
             self.close()
-            raise RuntimeError("Mithören lässt sich nicht starten.")
+            raise RuntimeError(tr("Mithören lässt sich nicht starten."))
 
     def push(self, sink):
         with self.lock:
@@ -626,7 +631,7 @@ class Sender:
         self._peak = []                  # (zeit, rückstau) der letzten Sekunden
         if gst.set_state(self.pipe, gst.STATE_PLAYING) == 0:
             self.close()
-            raise RuntimeError("Das Ziel ließ sich nicht starten.")
+            raise RuntimeError(tr("Das Ziel ließ sich nicht starten."))
 
     def health(self):
         """Wie gut kommt der Upload hinterher? „gut“, „wackelig“ oder „schlecht“ (+ Rückstau in s).
@@ -796,7 +801,7 @@ class Mixer:
     # ---- Aufbau ----------------------------------------------------------------------------
     def build(self, cfg, sources, audio, layout=None, rounds=None, rec_layout=None):
         if self.outputs:
-            raise RuntimeError("Während Aufnahme oder Stream lassen sich die Quellen nicht tauschen.")
+            raise RuntimeError(tr("Während Aufnahme oder Stream lassen sich die Quellen nicht tauschen."))
         self.stop()
         self.cfg = cfg
         desc, self.size, pads = build_description(cfg, sources, audio, layout, rec_layout)
@@ -807,7 +812,7 @@ class Mixer:
             if not sources:
                 raise
             good = [s for s in sources if self._branch_ok(s)]
-            self.errors.append("Eine Bildquelle ist gerade nicht verfügbar.")
+            self.errors.append(tr("Eine Bildquelle ist gerade nicht verfügbar."))
             desc, self.size, pads = build_description(cfg, good, audio, layout, rec_layout)
             self.pipe = gst.launch(desc)
         self.pads = pads
@@ -1062,7 +1067,7 @@ class Mixer:
     # ---- Ausgänge ----------------------------------------------------------------------------
     def start_output(self, key, target, kbps, fmt="mp4", cpu_only=False):
         if not self.pipe:
-            raise RuntimeError("Studio ist noch nicht bereit.")
+            raise RuntimeError(tr("Studio ist noch nicht bereit."))
         out = Output(key, target, self.size[2], kbps, fmt, cpu_only)
         with self._lock:
             self.outputs[key] = out
@@ -1079,7 +1084,7 @@ class Mixer:
         """Multistream an alle Ziele {schlüssel: adresse}. out: (b, h, fps) für den Stream oder None
         (= wie die Leinwand). Rückgabe: der Kodierer."""
         if not self.pipe:
-            raise RuntimeError("Studio ist noch nicht bereit.")
+            raise RuntimeError(tr("Studio ist noch nicht bereit."))
         if out and tuple(out) == tuple(self.size):
             out = None
         enc = LiveEncoder(targets, self.size[2], kbps, cpu_only, out)

@@ -1,4 +1,9 @@
 """HTTP-Server des Gibeon Server Center (nur Python-Standardbibliothek)."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 import base64
 import ipaddress
 import json
@@ -33,16 +38,16 @@ def route(methode, muster, offen=False):
 @route("GET", "/api/zustand", offen=True)
 def zustand(h, q, b):
     return {"eingerichtet": auth.eingerichtet(), "angemeldet": h.angemeldet(), "lokal": h.lokal(),
-            "system": system.os_release().get("PRETTY_NAME", "Gibeon OS Server"), "hostname": os.uname().nodename}
+            "system": system.os_release().get("PRETTY_NAME", tr("Gibeon OS Server")), "hostname": os.uname().nodename}
 
 
 @route("POST", "/api/einrichten", offen=True)
 def einrichten(h, q, b):
     if auth.eingerichtet():
-        raise Fehler("Das Server Center ist schon eingerichtet.", 409)
+        raise Fehler(tr("Das Server Center ist schon eingerichtet."), 409)
     if not h.lokal() and str(b.get("code", "")).strip() != auth.einrichtungscode():
         time.sleep(1)
-        raise Fehler("Der Einrichtungscode stimmt nicht. Er steht am Bildschirm des Servers.", 403)
+        raise Fehler(tr("Der Einrichtungscode stimmt nicht. Er steht am Bildschirm des Servers."), 403)
     auth.setze_passwort(b.get("passwort"))
     token, dauer = auth.neue_sitzung(lang=h.lokal())
     h.neues_cookie = (token, dauer)
@@ -53,11 +58,11 @@ def einrichten(h, q, b):
 def anmelden(h, q, b):
     ip = h.client_address[0]
     if auth.zu_viele_versuche(ip):
-        raise Fehler("Zu viele Versuche. Bitte 5 Minuten warten.", 429)
+        raise Fehler(tr("Zu viele Versuche. Bitte 5 Minuten warten."), 429)
     if not auth.pruefe_passwort(b.get("passwort")):
         auth.fehlversuch(ip)
         time.sleep(1)
-        raise Fehler("Das Passwort stimmt nicht.", 403)
+        raise Fehler(tr("Das Passwort stimmt nicht."), 403)
     token, dauer = auth.neue_sitzung(lang=bool(b.get("angemeldet_bleiben")))
     h.neues_cookie = (token, dauer)
     return {"ok": True}
@@ -73,7 +78,7 @@ def abmelden(h, q, b):
 @route("POST", "/api/passwort")
 def passwort(h, q, b):
     if not auth.pruefe_passwort(b.get("alt")):
-        raise Fehler("Das bisherige Passwort stimmt nicht.", 403)
+        raise Fehler(tr("Das bisherige Passwort stimmt nicht."), 403)
     auth.setze_passwort(b.get("neu"))
     token, dauer = auth.neue_sitzung(lang=h.lokal())
     h.neues_cookie = (token, dauer)
@@ -92,7 +97,7 @@ def uebersicht(h, q, b):
 def auftrag(h, q, b, jid):
     job = AUFTRAEGE.hole(jid)
     if not job:
-        raise Fehler("Auftrag nicht gefunden.", 404)
+        raise Fehler(tr("Auftrag nicht gefunden."), 404)
     return job
 
 
@@ -198,7 +203,7 @@ def db_neu(h, q, b):
 @route("POST", "/api/db/([A-Za-z0-9_]+)/loeschen")
 def db_loeschen(h, q, b, name):
     if b.get("bestaetigung") != name:
-        raise Fehler("Zum Löschen bitte den Namen der Datenbank eintippen.")
+        raise Fehler(tr("Zum Löschen bitte den Namen der Datenbank eintippen."))
     db.loesche_datenbank(name)
     return {"ok": True}
 
@@ -440,12 +445,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._antwort(403, {"fehler": "Anfrage abgelehnt."})
             laenge = int(self.headers.get("Content-Length") or 0)
             if laenge > MAX_BODY:
-                return self._antwort(413, {"fehler": "Zu groß."})
+                return self._antwort(413, {"fehler": tr("Zu groß.")})
             if laenge:
                 try:
                     body = json.loads(self.rfile.read(laenge) or b"{}")
                 except json.JSONDecodeError:
-                    return self._antwort(400, {"fehler": "Ungültige Anfrage."})
+                    return self._antwort(400, {"fehler": tr("Ungültige Anfrage.")})
                 if not isinstance(body, dict):
                     body = {}
         for m, muster, fn, offen in ROUTEN:
@@ -461,8 +466,8 @@ class Handler(BaseHTTPRequestHandler):
             except Fehler as e:
                 return self._antwort(e.status, {"fehler": e.meldung})
             except Exception as e:  # noqa: BLE001
-                self.log_error("Fehler in %s: %r", url.path, e)
-                return self._antwort(500, {"fehler": f"Interner Fehler: {e}"})
+                self.log_error(tr("Fehler in %s: %r"), url.path, e)
+                return self._antwort(500, {"fehler": tr("Interner Fehler: {e}", e=e)})
             if ergebnis is None:
                 return None
             return self._antwort(200, ergebnis)

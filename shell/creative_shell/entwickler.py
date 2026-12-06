@@ -16,6 +16,11 @@ Angezeigt wird:
 * Offene Fehlermeldungen (GitHub-Issues mit dem Label „fehlermeldung“) – aus dem OS
   („Fehler melden“ im Startmenü) und von der Webseite
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import os
@@ -75,11 +80,11 @@ def check_token(token, repo=REPO):
     try:
         login = (_get(f"{API}/user", token).get("login") or "").lower()
     except urllib.error.HTTPError as e:
-        return False, f"GitHub lehnt den Zugang ab ({e.code})."
+        return False, tr("GitHub lehnt den Zugang ab ({code}).", code=e.code)
     except (OSError, ValueError) as e:
-        return False, f"GitHub nicht erreichbar ({e})."
+        return False, tr("GitHub nicht erreichbar ({e}).", e=e)
     if login != owner_of(repo):
-        return False, f"Der Zugang gehört „{login}“ – das Widget ist nur für den Besitzer von {repo}."
+        return False, tr("Der Zugang gehört „{login}“ – das Widget ist nur für den Besitzer von {repo}.", login=login, repo=repo)
     return True, login
 
 
@@ -127,7 +132,7 @@ def reports_from(issues):
         body = i.get("body") or ""
         m = re.search(r"###\s*Quelle\s*\n+\s*([^\n]+)", body)
         q = (m.group(1) if m else "").strip().lower()
-        quelle = "Webseite" if "web" in q else ("OS" if ("gibeon" in q or q == "os") else "")
+        quelle = tr("Webseite") if "web" in q else ("OS" if ("gibeon" in q or q == "os") else "")
         out.append({"title": (i.get("title") or "").strip()[:140], "url": i.get("html_url") or "",
                     "number": int(i.get("number") or 0), "quelle": quelle,
                     "datum": (i.get("created_at") or "")[:10]})
@@ -152,7 +157,7 @@ def fetch(token, repo=REPO, regionen_url="", regionen_key=""):
         rels = _get(f"{API}/repos/{repo}/releases?per_page=100", token)
         data["iso"], data["apps"] = release_downloads(rels)
     except (OSError, ValueError) as e:
-        data["fehler"].append(f"Downloads: {e}")
+        data["fehler"].append(tr("Downloads: {e}", e=e))
     try:
         data["image"] = package_downloads(_get(PACKAGE_PAGE.format(repo=repo), raw=True, accept="text/html"))
     except (OSError, ValueError) as e:
@@ -166,14 +171,14 @@ def fetch(token, repo=REPO, regionen_url="", regionen_key=""):
 
 
 LAENDER = {
-    "DE": "Deutschland", "AT": "Österreich", "CH": "Schweiz", "NL": "Niederlande", "BE": "Belgien",
+    "DE": "Deutschland", "AT": tr("Österreich"), "CH": "Schweiz", "NL": "Niederlande", "BE": "Belgien",
     "LU": "Luxemburg", "FR": "Frankreich", "IT": "Italien", "ES": "Spanien", "PT": "Portugal",
-    "GB": "Großbritannien", "IE": "Irland", "PL": "Polen", "CZ": "Tschechien", "SK": "Slowakei",
-    "HU": "Ungarn", "DK": "Dänemark", "SE": "Schweden", "NO": "Norwegen", "FI": "Finnland",
-    "GR": "Griechenland", "RO": "Rumänien", "BG": "Bulgarien", "HR": "Kroatien", "SI": "Slowenien",
-    "RS": "Serbien", "TR": "Türkei", "UA": "Ukraine", "RU": "Russland", "US": "USA", "CA": "Kanada",
+    "GB": tr("Großbritannien"), "IE": "Irland", "PL": "Polen", "CZ": "Tschechien", "SK": "Slowakei",
+    "HU": "Ungarn", "DK": tr("Dänemark"), "SE": "Schweden", "NO": "Norwegen", "FI": "Finnland",
+    "GR": "Griechenland", "RO": tr("Rumänien"), "BG": "Bulgarien", "HR": "Kroatien", "SI": "Slowenien",
+    "RS": "Serbien", "TR": tr("Türkei"), "UA": "Ukraine", "RU": "Russland", "US": "USA", "CA": "Kanada",
     "MX": "Mexiko", "BR": "Brasilien", "AR": "Argentinien", "AU": "Australien", "NZ": "Neuseeland",
-    "JP": "Japan", "CN": "China", "KR": "Südkorea", "IN": "Indien", "ZA": "Südafrika",
+    "JP": "Japan", "CN": "China", "KR": tr("Südkorea"), "IN": "Indien", "ZA": tr("Südafrika"),
 }
 
 
@@ -197,7 +202,7 @@ def regionen_rows(data, limit=8):
             for c in codes[:limit]]
     rest = codes[limit:]
     if rest:
-        rows.append({"land": f"{len(rest)} weitere Länder", "code": "",
+        rows.append({"land": tr("{v0} weitere Länder", v0=len(rest)), "code": "",
                      "inst": sum(int(inst.get(c, 0)) for c in rest), "aktiv": sum(int(aktiv.get(c, 0)) for c in rest)})
     return rows
 
@@ -208,7 +213,7 @@ def _fmt(n):
 
 def rows_from(data):
     rows = [
-        {"label": "GitHub-Seite (14 Tage)", "value": f"{_fmt(data.get('views'))} Besuche"
+        {"label": tr("GitHub-Seite (14 Tage)"), "value": f"{_fmt(data.get('views'))} Besuche"
                                                     + (f" · {_fmt(data['uniques'])} Personen" if data.get("uniques") is not None else "")},
         {"label": "System geladen (Updates + Installationen)", "value": _fmt(data.get("image"))},
         {"label": "Installations-ISOs", "value": _fmt(data.get("iso"))},
@@ -262,7 +267,7 @@ if QObject is not None:
             if self._busy or not self._enabled():
                 return
             self._busy = True
-            self._message = "Wird geladen …" if not self._rows else ""
+            self._message = tr("Wird geladen …") if not self._rows else ""
             self.changed.emit()
             token, repo = self._conf["token"], self._conf.get("repo") or REPO
             rurl, rkey = self._conf.get("regionen_url", ""), self._conf.get("regionen_key", "")

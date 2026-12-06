@@ -1,5 +1,10 @@
 #!/usr/bin/python3
 """FTP desktop client."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import os
@@ -66,7 +71,7 @@ class FilePane(QWidget):
             header.addWidget(button)
         self.layout.addLayout(header)
         self.tree = QTreeWidget()
-        self.tree.setHeaderLabels(["Name", "Größe"])
+        self.tree.setHeaderLabels([tr("Name"), tr("Größe")])
         self.tree.setRootIsDecorated(False)
         self.tree.setUniformRowHeights(True)
         self.tree.setSelectionMode(QTreeWidget.SelectionMode.ExtendedSelection)
@@ -147,33 +152,33 @@ class CreativeFTP(QMainWindow):
         self.port.setRange(1, 65535)
         self.port.setValue(22)
         self.protocol.currentTextChanged.connect(lambda protocol: self.port.setValue(PORTS[protocol]))
-        self.host = QLineEdit(placeholderText="Server")
-        self.user = QLineEdit(placeholderText="Benutzer")
-        self.password = QLineEdit(placeholderText="Passwort / Schlüssel-Passphrase")
+        self.host = QLineEdit(placeholderText=tr("Server"))
+        self.user = QLineEdit(placeholderText=tr("Benutzer"))
+        self.password = QLineEdit(placeholderText=tr("Passwort / Schlüssel-Passphrase"))
         self.password.setEchoMode(QLineEdit.EchoMode.Password)
         self.password.returnPressed.connect(self.connect_server)
         for title, widget, stretch in (
-            ("Protokoll", self.protocol, 0), ("Server", self.host, 2), ("Port", self.port, 0),
-            ("Benutzer", self.user, 1), ("Passwort", self.password, 2),
+            (tr("Protokoll"), self.protocol, 0), (tr("Server"), self.host, 2), ("Port", self.port, 0),
+            (tr("Benutzer"), self.user, 1), (tr("Passwort"), self.password, 2),
         ):
             widget.setAccessibleName(title)
             connection.addWidget(widget, stretch)
-        self.connect_button = QPushButton("Verbinden", objectName="primary")
+        self.connect_button = QPushButton(tr("Verbinden"), objectName="primary")
         self.connect_button.clicked.connect(self.connect_server)
         connection.addWidget(self.connect_button)
-        self.disconnect_button = QPushButton("Trennen")
+        self.disconnect_button = QPushButton(tr("Trennen"))
         self.disconnect_button.clicked.connect(self.disconnect)
         connection.addWidget(self.disconnect_button)
         layout.addLayout(connection)
 
         sites = QHBoxLayout()
         self.site_picker = QComboBox()
-        self.site_picker.setAccessibleName("Gespeicherte Server")
+        self.site_picker.setAccessibleName(tr("Gespeicherte Server"))
         self.site_picker.activated.connect(self.load_site)
         self.refresh_sites()
         sites.addWidget(self.site_picker, 1)
-        for label, callback in (("Server speichern", self.save_site), ("Server entfernen", self.remove_site),
-                                ("SSH-Schlüssel wählen …", self.choose_key)):
+        for label, callback in ((tr("Server speichern"), self.save_site), (tr("Server entfernen"), self.remove_site),
+                                (tr("SSH-Schlüssel wählen …"), self.choose_key)):
             button = QPushButton(label)
             button.clicked.connect(callback)
             sites.addWidget(button)
@@ -187,21 +192,21 @@ class CreativeFTP(QMainWindow):
         vertical.addWidget(self.log)
 
         panes = QSplitter()
-        self.local = FilePane("LOKAL", [("↑", self.local_up), ("Ordner …", self.choose_local)])
-        self.remote = FilePane("SERVER", [("↑", self.remote_up), ("Neu laden", self.refresh_remote)])
+        self.local = FilePane("LOKAL", [("↑", self.local_up), (tr("Ordner …"), self.choose_local)])
+        self.remote = FilePane("SERVER", [("↑", self.remote_up), (tr("Neu laden"), self.refresh_remote)])
         self.local.path.returnPressed.connect(lambda: self.show_local(Path(self.local.path.text()).expanduser()))
         self.remote.path.returnPressed.connect(lambda: self.show_remote(self.remote.path.text()))
         self.local.tree.itemDoubleClicked.connect(self.open_local)
         self.remote.tree.itemDoubleClicked.connect(self.open_remote)
-        self.upload_button = QPushButton("Auswahl hochladen →")
+        self.upload_button = QPushButton(tr("Auswahl hochladen →"))
         self.upload_button.clicked.connect(lambda: self.enqueue("Upload"))
         self.local.layout.addWidget(self.upload_button)
         remote_actions = QHBoxLayout()
-        self.download_button = QPushButton("← Auswahl herunterladen")
+        self.download_button = QPushButton(tr("← Auswahl herunterladen"))
         self.download_button.clicked.connect(lambda: self.enqueue("Download"))
         remote_actions.addWidget(self.download_button)
         self.remote_buttons = [self.download_button]
-        for label, callback in (("Neuer Ordner", self.new_folder), ("Umbenennen", self.rename), ("Löschen", self.delete)):
+        for label, callback in ((tr("Neuer Ordner"), self.new_folder), (tr("Umbenennen"), self.rename), (tr("Löschen"), self.delete)):
             button = QPushButton(label)
             button.clicked.connect(callback)
             self.remote_buttons.append(button)
@@ -216,7 +221,7 @@ class CreativeFTP(QMainWindow):
         transfer_layout.addWidget(QLabel("TRANSFERWARTESCHLANGE", objectName="section"))
         self.queue = QTreeWidget()
         self.queue.setRootIsDecorated(False)
-        self.queue.setHeaderLabels(["Richtung", "Quelle", "Ziel", "Status"])
+        self.queue.setHeaderLabels(["Richtung", "Quelle", "Ziel", tr("Status")])
         self.queue.setColumnWidth(1, 320)
         self.queue.setColumnWidth(2, 320)
         transfer_layout.addWidget(self.queue)
@@ -251,20 +256,20 @@ class CreativeFTP(QMainWindow):
 
     def refresh_sites(self):
         self.site_picker.clear()
-        self.site_picker.addItem("Gespeicherte Server …")
+        self.site_picker.addItem(tr("Gespeicherte Server …"))
         self.site_picker.addItems(sorted(self.sites, key=str.casefold))
 
     def fields(self):
         host = self.host.text().strip()
         if not host or any(char.isspace() for char in host) or "/" in host:
-            raise ValueError("Gib einen Servernamen oder eine IP-Adresse ohne Protokoll ein.")
+            raise ValueError(tr("Gib einen Servernamen oder eine IP-Adresse ohne Protokoll ein."))
         return dict(protocol=self.protocol.currentText(), host=host, port=self.port.value(),
                     user=self.user.text().strip(), key=self.keyfile)
 
     def save_site(self):
         try:
             profile = self.fields()
-            name, ok = QInputDialog.getText(self, "Server speichern", "Name:", text=profile["host"])
+            name, ok = QInputDialog.getText(self, tr("Server speichern"), tr("Name:"), text=profile["host"])
             if ok and name.strip():
                 self.write_sites({**self.sites, name.strip(): profile})
         except (ValueError, OSError) as error:
@@ -299,10 +304,10 @@ class CreativeFTP(QMainWindow):
             self.log.appendPlainText(f"Serverprofil geladen: {self.site_picker.currentText()}")
 
     def choose_key(self):
-        path, _ = QFileDialog.getOpenFileName(self, "Privaten SSH-Schlüssel wählen", str(Path.home() / ".ssh"))
+        path, _ = QFileDialog.getOpenFileName(self, tr("Privaten SSH-Schlüssel wählen"), str(Path.home() / ".ssh"))
         if path:
             self.keyfile = path
-            self.log.appendPlainText(f"SSH-Schlüssel gewählt: {Path(path).name}")
+            self.log.appendPlainText(tr("SSH-Schlüssel gewählt: {name}", name=Path(path).name))
 
     def run(self, work, callback):
         if self.busy:
@@ -343,7 +348,7 @@ class CreativeFTP(QMainWindow):
 
     def open_connection(self, profile, secret):
         known = CONFIG / "known_hosts"
-        self.log.appendPlainText(f"Verbinde per {profile['protocol']} mit {profile['host']}:{profile['port']} …")
+        self.log.appendPlainText(tr("Verbinde per {v0} mit {v1}:{v2} …", v0=profile['protocol'], v1=profile['host'], v2=profile['port']))
 
         def work():
             session = Session(profile, secret, known)
@@ -416,7 +421,7 @@ class CreativeFTP(QMainWindow):
         self.show_local(self.local_dir.parent)
 
     def choose_local(self):
-        folder = QFileDialog.getExistingDirectory(self, "Lokaler Ordner", str(self.local_dir))
+        folder = QFileDialog.getExistingDirectory(self, tr("Lokaler Ordner"), str(self.local_dir))
         if folder:
             self.show_local(Path(folder))
 
@@ -454,7 +459,7 @@ class CreativeFTP(QMainWindow):
             self.run(operation, lambda _result, _error: self.refresh_remote())
 
     def new_folder(self):
-        name, ok = QInputDialog.getText(self, "Serverordner erstellen", "Name:")
+        name, ok = QInputDialog.getText(self, "Serverordner erstellen", tr("Name:"))
         if ok and safe_name(name):
             self.remote_action(lambda: self.session.mkdir(posixpath.join(self.remote_dir, name)))
 
@@ -463,13 +468,13 @@ class CreativeFTP(QMainWindow):
         if len(items) != 1:
             return
         old, _dir, _size = items[0].data(0, Qt.ItemDataRole.UserRole)
-        name, ok = QInputDialog.getText(self, "Serverdatei umbenennen", "Neuer Name:", text=old)
+        name, ok = QInputDialog.getText(self, "Serverdatei umbenennen", tr("Neuer Name:"), text=old)
         if not ok or not safe_name(name) or name == old:
             return
 
         def work():
             if any(entry[0] == name for entry in self.session.list(self.remote_dir)):
-                raise FileExistsError(f"Der Name {name} ist bereits vergeben.")
+                raise FileExistsError(tr("Der Name {name} ist bereits vergeben.", name=name))
             self.session.rename(posixpath.join(self.remote_dir, old), posixpath.join(self.remote_dir, name))
         self.remote_action(work)
 
@@ -489,7 +494,7 @@ class CreativeFTP(QMainWindow):
         for item in pane.tree.selectedItems():
             name, directory, size = item.data(0, Qt.ItemDataRole.UserRole)
             if not safe_name(name):
-                self.log.appendPlainText(f"Nicht übertragbarer Dateiname: {name!r}")
+                self.log.appendPlainText(tr("Nicht übertragbarer Dateiname: {name!r}", name=name))
                 continue
             local = str(self.local_dir / name)
             remote = posixpath.join(self.remote_dir, name)
@@ -514,7 +519,7 @@ class CreativeFTP(QMainWindow):
             return
         self.active = job
         self.cancel.clear()
-        self.set_status(job, "Läuft …")
+        self.set_status(job, tr("Läuft …"))
         profile, secret = self.profile, self.secret
 
         def work():
@@ -540,8 +545,8 @@ class CreativeFTP(QMainWindow):
 
         def transferred(_result, error):
             self.active = None
-            self.set_status(job, "Abgebrochen" if isinstance(error, InterruptedError)
-                            else "Fehlgeschlagen" if error else "Fertig")
+            self.set_status(job, tr("Abgebrochen") if isinstance(error, InterruptedError)
+                            else tr("Fehlgeschlagen") if error else tr("Fertig"))
             if not error and job.direction == "Download":
                 self.show_local(self.local_dir)
             self.next_transfer()
@@ -589,7 +594,7 @@ class CreativeFTP(QMainWindow):
     def closeEvent(self, event):
         if self.busy:
             self.stop_transfer()
-            self.log.appendPlainText("Warte, bis der laufende Vorgang beendet ist.")
+            self.log.appendPlainText(tr("Warte, bis der laufende Vorgang beendet ist."))
             event.ignore()
             return
         if self.session:

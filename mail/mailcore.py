@@ -4,6 +4,11 @@ Anmeldung wie in jedem Mailprogramm: Adresse + Passwort (bei Gmail, Yahoo, iClou
 ein App-Passwort). Die Serverdaten der bekanntesten Anbieter sind eingebaut; für alle
 anderen lassen sie sich von Hand eintragen. Das Passwort liegt im Schlüsselbund des PCs.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import base64
 import email.utils
@@ -26,61 +31,54 @@ from pathlib import Path
 PROVIDERS = {
     "gmail": {"name": "Gmail", "domains": ["gmail.com", "googlemail.com"],
               "imap": ("imap.gmail.com", 993), "smtp": ("smtp.gmail.com", 465, "ssl"), "saves_sent": True,
-              "help": "Gmail braucht ein App-Passwort (nicht dein normales Passwort): myaccount.google.com → "
-                      "Sicherheit → Bestätigung in zwei Schritten einschalten → App-Passwörter → neues anlegen.",
+              "help": tr("Gmail braucht ein App-Passwort (nicht dein normales Passwort): myaccount.google.com → Sicherheit → Bestätigung in zwei Schritten einschalten → App-Passwörter → neues anlegen."),
               "link": "https://myaccount.google.com/apppasswords"},
     "gmx": {"name": "GMX", "domains": ["gmx.de", "gmx.net", "gmx.at", "gmx.ch", "gmx.com"],
             "imap": ("imap.gmx.net", 993), "smtp": ("mail.gmx.net", 587, "starttls"),
-            "help": "Bei GMX einmalig freischalten: E-Mail-Einstellungen → POP3 & IMAP Abruf → "
-                    "„E-Mails über externe Programme senden und empfangen“ aktivieren.",
+            "help": tr("Bei GMX einmalig freischalten: E-Mail-Einstellungen → POP3 & IMAP Abruf → „E-Mails über externe Programme senden und empfangen“ aktivieren."),
             "link": "https://www.gmx.net/"},
     "webde": {"name": "WEB.DE", "domains": ["web.de"],
               "imap": ("imap.web.de", 993), "smtp": ("smtp.web.de", 587, "starttls"),
-              "help": "Bei WEB.DE einmalig freischalten: Einstellungen → POP3/IMAP Abruf → "
-                      "„POP3 und IMAP Zugriff erlauben“ aktivieren.",
+              "help": tr("Bei WEB.DE einmalig freischalten: Einstellungen → POP3/IMAP Abruf → „POP3 und IMAP Zugriff erlauben“ aktivieren."),
               "link": "https://web.de/"},
     "tonline": {"name": "T-Online", "domains": ["t-online.de", "magenta.de"],
                 "imap": ("secureimap.t-online.de", 993), "smtp": ("securesmtp.t-online.de", 465, "ssl"),
-                "help": "T-Online braucht ein eigenes E-Mail-Passwort für Mailprogramme: E-Mail-Center → "
-                        "Einstellungen → Passwörter → E-Mail-Passwort anlegen.",
+                "help": tr("T-Online braucht ein eigenes E-Mail-Passwort für Mailprogramme: E-Mail-Center → Einstellungen → Passwörter → E-Mail-Passwort anlegen."),
                 "link": "https://email.t-online.de/"},
     "yahoo": {"name": "Yahoo", "domains": ["yahoo.com", "yahoo.de", "ymail.com", "rocketmail.com"],
               "imap": ("imap.mail.yahoo.com", 993), "smtp": ("smtp.mail.yahoo.com", 465, "ssl"),
-              "help": "Yahoo braucht ein App-Passwort: Kontosicherheit → App-Passwort generieren.",
+              "help": tr("Yahoo braucht ein App-Passwort: Kontosicherheit → App-Passwort generieren."),
               "link": "https://login.yahoo.com/account/security"},
     "icloud": {"name": "iCloud", "domains": ["icloud.com", "me.com", "mac.com"],
                "imap": ("imap.mail.me.com", 993), "smtp": ("smtp.mail.me.com", 587, "starttls"),
                "user": "local",
-               "help": "iCloud braucht ein app-spezifisches Passwort: account.apple.com → Anmeldung und "
-                       "Sicherheit → App-spezifische Passwörter.",
+               "help": tr("iCloud braucht ein app-spezifisches Passwort: account.apple.com → Anmeldung und Sicherheit → App-spezifische Passwörter."),
                "link": "https://account.apple.com/"},
     "aol": {"name": "AOL", "domains": ["aol.com", "aol.de", "aim.com"],
             "imap": ("imap.aol.com", 993), "smtp": ("smtp.aol.com", 465, "ssl"),
-            "help": "AOL braucht ein App-Passwort: Kontosicherheit → App-Passwort generieren.",
+            "help": tr("AOL braucht ein App-Passwort: Kontosicherheit → App-Passwort generieren."),
             "link": "https://login.aol.com/account/security"},
     "freenet": {"name": "freenet", "domains": ["freenet.de"],
                 "imap": ("mx.freenet.de", 993), "smtp": ("mx.freenet.de", 587, "starttls"),
-                "help": "Bei freenet einmalig in den Mail-Einstellungen den Zugriff über externe Programme (IMAP) erlauben.",
+                "help": tr("Bei freenet einmalig in den Mail-Einstellungen den Zugriff über externe Programme (IMAP) erlauben."),
                 "link": "https://www.freenet.de/"},
     "ionos": {"name": "IONOS / 1&1", "domains": ["online.de", "onlinehome.de", "ionos.de"],
               "imap": ("imap.ionos.de", 993), "smtp": ("smtp.ionos.de", 465, "ssl"),
-              "help": "Benutzername ist die volle E-Mail-Adresse, Passwort das des Postfachs.",
+              "help": tr("Benutzername ist die volle E-Mail-Adresse, Passwort das des Postfachs."),
               "link": "https://mail.ionos.de/"},
     "posteo": {"name": "Posteo", "domains": ["posteo.de", "posteo.net"],
                "imap": ("posteo.de", 993), "smtp": ("posteo.de", 587, "starttls"),
-               "help": "Normales Posteo-Passwort.", "link": "https://posteo.de/"},
+               "help": tr("Normales Posteo-Passwort."), "link": "https://posteo.de/"},
     "mailboxorg": {"name": "mailbox.org", "domains": ["mailbox.org"],
                    "imap": ("imap.mailbox.org", 993), "smtp": ("smtp.mailbox.org", 465, "ssl"),
-                   "help": "Normales mailbox.org-Passwort.", "link": "https://mailbox.org/"},
+                   "help": tr("Normales mailbox.org-Passwort."), "link": "https://mailbox.org/"},
     "outlook": {"name": "Outlook / Hotmail", "domains": ["outlook.com", "outlook.de", "hotmail.com", "hotmail.de",
                                                          "live.com", "live.de", "msn.com"],
                 "imap": ("outlook.office365.com", 993), "smtp": ("smtp-mail.outlook.com", 587, "starttls"),
-                "unsupported": "Microsoft erlaubt seit September 2024 keine Anmeldung mit Passwort mehr "
-                               "(auch nicht mit App-Passwort). Outlook-/Hotmail-Konten gehen in Mail "
-                               "deshalb im Moment nicht – bitte outlook.live.com im Browser nutzen.",
+                "unsupported": tr("Microsoft erlaubt seit September 2024 keine Anmeldung mit Passwort mehr (auch nicht mit App-Passwort). Outlook-/Hotmail-Konten gehen in Mail deshalb im Moment nicht – bitte outlook.live.com im Browser nutzen."),
                 "help": "", "link": "https://outlook.live.com/"},
     "custom": {"name": "Anderer Anbieter", "domains": [], "imap": ("", 993), "smtp": ("", 587, "starttls"),
-               "help": "Die Serverdaten findest du in der Hilfe deines Anbieters (Stichwort „IMAP“ und „SMTP“).",
+               "help": tr("Die Serverdaten findest du in der Hilfe deines Anbieters (Stichwort „IMAP“ und „SMTP“)."),
                "link": ""},
 }
 ORDER = ["gmail", "gmx", "webde", "tonline", "outlook", "yahoo", "icloud", "aol", "freenet", "ionos",
@@ -172,14 +170,14 @@ ROLE_FLAGS = {"\\sent": "SENT", "\\drafts": "DRAFT", "\\trash": "TRASH", "\\junk
 ROLE_NAMES = {
     "SENT": ["gesendet", "gesendete objekte", "gesendete elemente", "sent", "sent items", "sent messages",
              "inbox.sent", "inbox.gesendet"],
-    "DRAFT": ["entwürfe", "drafts", "entwurf", "inbox.drafts", "inbox.entwürfe"],
-    "TRASH": ["papierkorb", "gelöscht", "gelöschte objekte", "gelöschte elemente", "trash", "deleted",
+    "DRAFT": [tr("entwürfe"), "drafts", "entwurf", "inbox.drafts", tr("inbox.entwürfe")],
+    "TRASH": ["papierkorb", tr("gelöscht"), tr("gelöschte objekte"), tr("gelöschte elemente"), "trash", "deleted",
               "deleted items", "deleted messages", "inbox.trash"],
-    "SPAM": ["spam", "junk", "spamverdacht", "junk-e-mail", "junk e-mail", "inbox.spam", "unerwünscht"],
+    "SPAM": ["spam", "junk", "spamverdacht", "junk-e-mail", "junk e-mail", "inbox.spam", tr("unerwünscht")],
     "ARCHIVE": ["archiv", "archive", "inbox.archive", "inbox.archiv"],
 }
-SYSTEM = [("INBOX", "Posteingang"), ("STARRED", "Markiert"), ("SENT", "Gesendet"), ("DRAFT", "Entwürfe"),
-          ("ARCHIVE", "Archiv"), ("ALL", "Alle E-Mails"), ("SPAM", "Spam"), ("TRASH", "Papierkorb")]
+SYSTEM = [("INBOX", tr("Posteingang")), ("STARRED", "Markiert"), ("SENT", tr("Gesendet")), ("DRAFT", tr("Entwürfe")),
+          ("ARCHIVE", "Archiv"), ("ALL", tr("Alle E-Mails")), ("SPAM", "Spam"), ("TRASH", tr("Papierkorb"))]
 
 
 def folder_roles(entries):
@@ -322,16 +320,16 @@ class MailAccount:
         try:
             result = subprocess.run(args, input=value, text=True, capture_output=True, timeout=45)
         except (OSError, subprocess.TimeoutExpired):
-            raise RuntimeError("Der Schlüsselbund dieses PCs ist nicht erreichbar.") from None
+            raise RuntimeError(tr("Der Schlüsselbund dieses PCs ist nicht erreichbar.")) from None
         if result.returncode != 0 and action != "clear":
-            raise RuntimeError("Das Passwort ist nicht im Schlüsselbund. Bitte erneut anmelden.")
+            raise RuntimeError(tr("Das Passwort ist nicht im Schlüsselbund. Bitte erneut anmelden."))
         return result.stdout.strip()
 
     def password(self):
         if not self._password:
             self._password = self._keyring("lookup")
         if not self._password:
-            raise RuntimeError("Das Passwort fehlt. Bitte erneut anmelden.")
+            raise RuntimeError(tr("Das Passwort fehlt. Bitte erneut anmelden."))
         return self._password
 
     def forget(self):
@@ -346,7 +344,7 @@ class MailAccount:
         try:
             conn = imaplib.IMAP4_SSL(self.cfg["imap_host"], int(self.cfg["imap_port"]), ssl_context=ctx, timeout=30)
         except (OSError, imaplib.IMAP4.error) as exc:
-            raise RuntimeError(f"Der Mailserver {self.cfg['imap_host']} ist nicht erreichbar ({exc}).") from None
+            raise RuntimeError(tr("Der Mailserver {v0} ist nicht erreichbar ({exc}).", v0=self.cfg['imap_host'], exc=exc)) from None
         try:
             conn.login(self.cfg.get("user") or self.address, self.password())
         except imaplib.IMAP4.error:
@@ -365,7 +363,7 @@ class MailAccount:
 
     def _login_hint(self):
         p = PROVIDERS.get(self.cfg.get("provider"), PROVIDERS["custom"])
-        hint = "Anmeldung abgelehnt – Adresse oder Passwort stimmen nicht."
+        hint = tr("Anmeldung abgelehnt – Adresse oder Passwort stimmen nicht.")
         if p.get("help"):
             hint += "\n\n" + p["help"]
         return hint
@@ -384,7 +382,7 @@ class MailAccount:
         if self._selected != (folder, readonly):
             typ, data = conn.select(quote(folder), readonly=readonly)
             if typ != "OK":
-                raise RuntimeError(f"Ordner „{utf7_decode(folder)}“ lässt sich nicht öffnen.")
+                raise RuntimeError(tr("Ordner „{v0}“ lässt sich nicht öffnen.", v0=utf7_decode(folder)))
             self._selected = (folder, readonly)
         return conn
 
@@ -392,7 +390,7 @@ class MailAccount:
         conn = self._imap()
         typ, data = conn.list()
         if typ != "OK":
-            raise RuntimeError("Die Ordnerliste lässt sich nicht laden.")
+            raise RuntimeError(tr("Die Ordnerliste lässt sich nicht laden."))
         self.roles, self.user_folders = folder_roles(parse_list(data))
 
     def folder_for(self, folder_id):
@@ -456,7 +454,7 @@ class MailAccount:
             else:
                 typ, data = conn.uid("SEARCH", *(criteria or ["ALL"]))
             if typ != "OK":
-                raise RuntimeError("Die Suche ist fehlgeschlagen.")
+                raise RuntimeError(tr("Die Suche ist fehlgeschlagen."))
             uids = sorted((int(x) for x in (data[0] or b"").split()), reverse=True)
             start = int(page or 0)
             chunk = uids[start:start + size]
@@ -486,7 +484,7 @@ class MailAccount:
             typ, data = conn.uid("FETCH", uid, "(UID FLAGS BODY.PEEK[])")
             items = parse_fetch(data) if typ == "OK" else []
             if not items:
-                raise RuntimeError("Die E-Mail ist nicht mehr da.")
+                raise RuntimeError(tr("Die E-Mail ist nicht mehr da."))
             mail = parse_message(items[0]["literal"])
             flags = {f.lower() for f in items[0]["flags"]}
             if unread:
@@ -528,7 +526,7 @@ class MailAccount:
                 return
         typ, _ = conn.uid("COPY", uid, quote(target))
         if typ != "OK":
-            raise RuntimeError(f"Verschieben nach „{utf7_decode(target)}“ hat nicht geklappt.")
+            raise RuntimeError(tr("Verschieben nach „{v0}“ hat nicht geklappt.", v0=utf7_decode(target)))
         conn.uid("STORE", uid, "+FLAGS.SILENT", "(\\Deleted)")
         if "UIDPLUS" in self.caps:
             conn.uid("EXPUNGE", uid)
@@ -566,9 +564,9 @@ class MailAccount:
             smtp.login(self.cfg.get("user") or self.address, self.password())
             return smtp
         except smtplib.SMTPAuthenticationError:
-            raise RuntimeError("Der Postausgang (SMTP) lehnt die Anmeldung ab.\n\n" + self._login_hint()) from None
+            raise RuntimeError(tr("Der Postausgang (SMTP) lehnt die Anmeldung ab.\n\n") + self._login_hint()) from None
         except (OSError, smtplib.SMTPException) as exc:
-            raise RuntimeError(f"Der Postausgang {host} ist nicht erreichbar ({exc}).") from None
+            raise RuntimeError(tr("Der Postausgang {host} ist nicht erreichbar ({exc}).", host=host, exc=exc)) from None
 
     def send(self, recipient, subject, body, cc="", bcc="", html=None, attachments=(), reply=None):
         message = build_message(self.address, recipient, subject, body, cc, bcc, html, attachments, reply)
@@ -578,7 +576,7 @@ class MailAccount:
         try:
             smtp.send_message(message)
         except smtplib.SMTPException as exc:
-            raise RuntimeError(f"Senden fehlgeschlagen: {exc}") from None
+            raise RuntimeError(tr("Senden fehlgeschlagen: {exc}", exc=exc)) from None
         finally:
             try:
                 smtp.quit()

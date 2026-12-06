@@ -9,6 +9,11 @@ Byte-genauen Fortschritt innerhalb einer Schicht gibt es nicht. Deshalb wird
 zusätzlich gemessen, wie viele Bytes die Netzwerkkarte gerade empfängt; daraus
 ergeben sich ein gleichmäßiger Balken, die Geschwindigkeit und die Restzeit.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import re
 
@@ -42,12 +47,12 @@ def human_eta(seconds):
         return ""
     seconds = int(round(seconds))
     if seconds < 45:
-        return "noch wenige Sekunden"
+        return tr("noch wenige Sekunden")
     minutes = round(seconds / 60)
     if minutes < 60:
-        return f"noch etwa {max(1, minutes)} Min."
+        return tr("noch etwa {v0} Min.", v0=max(1, minutes))
     hours, rest = divmod(minutes, 60)
-    return f"noch etwa {hours} Std. {rest} Min." if rest else f"noch etwa {hours} Std."
+    return tr("noch etwa {hours} Std. {rest} Min.", hours=hours, rest=rest) if rest else tr("noch etwa {hours} Std.", hours=hours)
 
 
 def human_duration(seconds):
@@ -213,25 +218,25 @@ class UpdateProgress:
 
     def state(self):
         if self.phase == "done":
-            return {"progress": 100, "text": "Kein neues Update." if self.no_update else "Fertig."}
+            return {"progress": 100, "text": "Kein neues Update." if self.no_update else tr("Fertig.")}
         if self.phase == "stage":
             elapsed = (self.last_t or 0) - (self.stage_t if self.stage_t is not None else (self.last_t or 0))
             share = min(1.0, elapsed / max(10.0, self.stage_secs))
-            parts = ["Wird für den nächsten Neustart eingerichtet", f"läuft seit {human_duration(elapsed)}"]
+            parts = [tr("Wird für den nächsten Neustart eingerichtet"), tr("läuft seit {v0}", v0=human_duration(elapsed))]
             rest = self.stage_secs - elapsed
-            parts.append(human_eta(rest) if rest > 0 else "dauert etwas länger als sonst – bitte warten")
+            parts.append(human_eta(rest) if rest > 0 else tr("dauert etwas länger als sonst – bitte warten"))
             if self.write_speed and self.write_speed > 1e6:
                 parts.append(f"schreibt {human_bytes(self.write_speed)}/s")
             return {"progress": self.DOWNLOAD_SHARE + int(share * (99 - self.DOWNLOAD_SHARE)),
                     "text": "  ·  ".join(parts)}
         if self.phase == "wait" or not self.total:
-            return {"progress": -1, "text": "Update wird gesucht …" if self.phase == "wait" else "Update wird geladen …"}
+            return {"progress": -1, "text": tr("Update wird gesucht …") if self.phase == "wait" else tr("Update wird geladen …")}
         share = (self.loaded + self.processed) / 2 / self.total
         progress = min(self.DOWNLOAD_SHARE - 1, int(share * self.DOWNLOAD_SHARE))
         if self.unpacking:
             n = self.layers_done + 1
-            parts = [f"Wird entpackt und gespeichert – Teil {n} von {self.layers_needed}" if self.layers_needed
-                     else "Wird entpackt und gespeichert"]
+            parts = [tr("Wird entpackt und gespeichert – Teil {n} von {layers_needed}", n=n, layers_needed=self.layers_needed) if self.layers_needed
+                     else tr("Wird entpackt und gespeichert")]
             if self.write_speed and self.write_speed > 1e6:
                 parts.append(f"schreibt {human_bytes(self.write_speed)}/s")
             parts.append(human_eta(self.eta()))
@@ -241,7 +246,7 @@ class UpdateProgress:
             parts.append(f"{human_bytes(self.speed)}/s")
             parts.append(human_eta(self.eta()))
         else:
-            parts.append("Restzeit wird berechnet …")
+            parts.append(tr("Restzeit wird berechnet …"))
         return {"progress": progress, "text": "  ·  ".join(p for p in parts if p)}
 
 

@@ -6,13 +6,18 @@ Zwei Wege, damit es in jeder Sitzung greift:
 - systemd-inhibit --what=idle:sleep, gekoppelt an unsere Prozessnummer: stürzt Capture ab,
   endet auch die Sperre (tail --pid).
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import os
 import shutil
 import subprocess
 
 WHO = "Capture"
-WHY = "Capture-Karte wird angezeigt"
+WHY = tr("Capture-Karte wird angezeigt")
 
 
 def inhibit_cmd(pid=None):

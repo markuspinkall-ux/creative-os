@@ -4,6 +4,11 @@ Apps = Programme mit einem offenen Fenster (die Shell schreibt die Fensterliste
 nach $XDG_RUNTIME_DIR/creative-shell/windows.json). Alle Unterprozesse einer App
 (z. B. die vielen Brave-Prozesse) werden darunter zusammengefasst.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import os
@@ -26,24 +31,24 @@ HIDE_FROM_APPS = {"creative-shell", "creative-taskmanager"}
 # Freundliche Namen für bekannte Hintergrund- und Systemprozesse
 FRIENDLY = {
     "creative-shell": "Shell (Taskleiste)",
-    "creative-automount": "Laufwerke automatisch verbinden",
+    "creative-automount": tr("Laufwerke automatisch verbinden"),
     "kwin_wayland": "Fensterverwaltung (KWin)",
     "kwin_wayland_wrapper": "Fensterverwaltung (KWin)",
     "pipewire": "Audio-Dienst (PipeWire)",
     "pipewire-pulse": "Audio-Dienst (PipeWire)",
     "wireplumber": "Audio-Sitzung (WirePlumber)",
     "kded6": "KDE-Hintergrunddienst",
-    "Xwayland": "Kompatibilität für ältere Programme (Xwayland)",
+    "Xwayland": tr("Kompatibilität für ältere Programme (Xwayland)"),
     "polkit-kde-authentication-agent-1": "Passwortabfrage",
     "dbus-broker": "Systembus (D-Bus)",
     "dbus-daemon": "Systembus (D-Bus)",
-    "NetworkManager": "Netzwerk",
+    "NetworkManager": tr("Netzwerk"),
     "systemd": "Systemstart (systemd)",
     "systemd-journald": "Systemprotokoll",
     "systemd-logind": "Anmeldung",
-    "systemd-udevd": "Geräteerkennung",
-    "systemd-resolved": "Namensauflösung (DNS)",
-    "systemd-oomd": "Speicherwächter",
+    "systemd-udevd": tr("Geräteerkennung"),
+    "systemd-resolved": tr("Namensauflösung (DNS)"),
+    "systemd-oomd": tr("Speicherwächter"),
     "sddm": "Anmeldebildschirm",
     "cupsd": "Druckdienst",
     "udisksd": "Laufwerksdienst",
@@ -52,20 +57,20 @@ FRIENDLY = {
     "firewalld": "Firewall",
     "chronyd": "Uhrzeit-Abgleich",
     "rpm-ostreed": "Update-Dienst",
-    "caddy": "Mein Server (Webserver)",
-    "php-fpm": "Mein Server (PHP)",
+    "caddy": tr("Mein Server (Webserver)"),
+    "php-fpm": tr("Mein Server (PHP)"),
     "gvfsd": "Dateisystem-Dienst",
     "xdg-desktop-portal": "Programm-Schnittstellen (Portal)",
     "xdg-desktop-portal-kde": "Programm-Schnittstellen (Portal)",
     "baloo_file": "Dateisuche",
     "steamwebhelper": "Steam",
-    "mpv": "Musik (Sprachassistent)",
+    "mpv": tr("Musik (Sprachassistent)"),
     "bluetoothd": "Bluetooth",
     "avahi-daemon": "Netzwerkerkennung",
     "ModemManager": "Mobilfunk",
     "abrtd": "Fehlerberichte",
     "packagekitd": "Software-Dienst",
-    "gnome-software": "Software (Hintergrund)",
+    "gnome-software": tr("Software (Hintergrund)"),
     "sshd": "Fernzugriff (SSH)",
     "flatpak-session-helper": "Flatpak",
 }

@@ -3,6 +3,11 @@
 Der Dienst (messenger/daemon, systemd: orbit-messenger.service) hält Verbindungen, Kontakte und die
 Warteschlange; dieses Modell zeigt nur an und schickt Befehle (JSON-Zeilen).
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import os
@@ -109,7 +114,7 @@ class MessengerModel(QObject):
                 continue
             cb = self._pending.pop(msg.get("re"), None)
             if not msg.get("ok"):
-                self._set_error(msg.get("error") or "Unbekannter Fehler")
+                self._set_error(msg.get("error") or tr("Unbekannter Fehler"))
             elif cb:
                 cb(msg.get("result"))
 
@@ -117,7 +122,7 @@ class MessengerModel(QObject):
         if not self._connected:
             # Abfragen holt _on_connected nach; nur echte Aktionen melden den Fehler
             if user:
-                self._set_error("Der Messenger-Dienst läuft gerade nicht – gleich noch einmal versuchen.")
+                self._set_error(tr("Der Messenger-Dienst läuft gerade nicht – gleich noch einmal versuchen."))
             return
         self._req += 1
         obj = dict(obj, req=self._req)
@@ -148,8 +153,8 @@ class MessengerModel(QObject):
             out.append({
                 "id": c.get("id", ""), "name": c.get("name", ""), "status": c.get("status", ""),
                 "online": bool(c.get("online")), "unread": int(c.get("unread") or 0),
-                "preview": preview or ("Anfrage gesendet – wartet auf Annahme" if c.get("status") == "outgoing"
-                                       else "Noch keine Nachrichten"),
+                "preview": preview or (tr("Anfrage gesendet – wartet auf Annahme") if c.get("status") == "outgoing"
+                                       else tr("Noch keine Nachrichten")),
                 "time": clock(last.get("ts") or c.get("since")),
                 "initial": initials(c.get("name")), "color": color_for(c.get("id")),
                 "fingerprint": c.get("fingerprint", ""),

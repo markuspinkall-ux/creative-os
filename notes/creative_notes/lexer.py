@@ -4,6 +4,11 @@ highlight_line(lang, text, state) → (spans, neuer_state)
   spans: Liste von (start, länge, art) – art z. B. "keyword", "string", "comment"
   state: 0 = normal, 1 = in Blockkommentar, 2/3 = in ''' / \"\"\" (Python), 4 = in `…` (JS)
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import re
 
@@ -17,7 +22,7 @@ def _w(words):
 
 
 LANGUAGES = {
-    "text": {"name": "Normaler Text", "ext": ["txt", "log", "text"]},
+    "text": {"name": tr("Normaler Text"), "ext": ["txt", "log", "text"]},
     "python": {
         "name": "Python", "ext": ["py", "pyw", "pyi"], "first": r"^#!.*python",
         "keywords": _w("and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield match case"),

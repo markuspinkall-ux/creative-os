@@ -10,6 +10,11 @@ und sich ohne Bildschirm testen lässt.
   `xdg-mime default` in ~/.config/mimeapps.list.
 - launch(desktop_id, paths): startet die App mit den Dateien.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import configparser
 import locale
@@ -88,7 +93,7 @@ def parse(path, desktop_id, langs=None):
     try_exec = s.get("TryExec")
     if try_exec and shutil.which(try_exec) is None and not os.path.exists(try_exec):
         return None
-    name, exec_line = _localized(s, "Name", langs), s.get("Exec", "")
+    name, exec_line = _localized(s, tr("Name"), langs), s.get("Exec", "")
     if not name or not exec_line:
         return None
     app = App()

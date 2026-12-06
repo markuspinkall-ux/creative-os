@@ -3,6 +3,11 @@
 Ohne Akku (Desktop-PC) ist alles unsichtbar. Bei 15 % und 5 % (nur beim Entladen) kommt
 je einmal eine Mitteilung; nach dem Einstecken beginnt das von vorn.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import os
 import shutil
@@ -92,7 +97,7 @@ def status_text(s):
     if not s.get("present"):
         return ""
     if s["charging"]:
-        return f"Lädt – voll in {dauer(s['minutes'])}" if s["minutes"] else "Lädt"
+        return tr("Lädt – voll in {v0}", v0=dauer(s['minutes'])) if s["minutes"] else tr("Lädt")
     if s["full"]:
         return "Voll geladen"
     if s["plugged"]:
@@ -137,8 +142,8 @@ class Akku(QObject):
             self._warned.clear()             # eingesteckt: Warnungen wieder scharf
             return
         p = s["percent"]
-        for level, title, body in ((CRITICAL, "Akku fast leer", "Nur noch {p} %. Bitte jetzt das Netzteil anschließen."),
-                                   (LOW, "Akku schwach", "Noch {p} %{t}. Am besten bald das Netzteil anschließen.")):
+        for level, title, body in ((CRITICAL, "Akku fast leer", tr("Nur noch {p} %. Bitte jetzt das Netzteil anschließen.")),
+                                   (LOW, "Akku schwach", tr("Noch {p} %{t}. Am besten bald das Netzteil anschließen."))):
             if p <= level and level not in self._warned:
                 self._warned.update(x for x in (LOW, CRITICAL) if x >= level)
                 rest = f" (etwa {dauer(s['minutes'])})" if s.get("minutes") else ""

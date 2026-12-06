@@ -10,6 +10,11 @@ Meldet sich zeilenweise (wie bisher), damit 3D Studio mitlesen kann:
   run.py --image /in/bild.png --out /out [--quality normal|hoch|sehr-hoch] [--seed 1]
   run.py --selftest                         Prüfung beim Bauen (ohne Grafikkarte)
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import argparse
 import json
@@ -140,7 +145,7 @@ def esrgan_weights(cache=Path(os.environ.get("TORCH_HOME", "/cache/torch")) / "e
         digest = hashlib.sha256(part.read_bytes()).hexdigest()
         if digest != ESRGAN_SHA256:
             part.unlink(missing_ok=True)
-            raise RuntimeError("Real-ESRGAN: Prüfsumme passt nicht")
+            raise RuntimeError(tr("Real-ESRGAN: Prüfsumme passt nicht"))
         part.replace(path)
     return path
 
@@ -209,7 +214,7 @@ def freistellen(pipeline, image):
     alpha = np.asarray(output)[:, :, 3]
     pts = np.argwhere(alpha > 0.8 * 255)
     if len(pts) == 0:
-        raise ValueError("Im Bild wurde kein Motiv gefunden.")
+        raise ValueError(tr("Im Bild wurde kein Motiv gefunden."))
     x0, y0, x1, y1 = pts[:, 1].min(), pts[:, 0].min(), pts[:, 1].max(), pts[:, 0].max()
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
     size = int(max(x1 - x0, y1 - y0) * 1.2)
@@ -321,13 +326,13 @@ def staged(pipeline):
 
 
 def prepare():
-    progress(5, "Lade TRELLIS (≈ 3 GB) …")
+    progress(5, tr("Lade TRELLIS (≈ 3 GB) …"))
     pipeline = load_pipeline()                 # lädt auch DINOv2 (torch.hub)
-    progress(85, "Lade die Hintergrund-Entfernung …")
+    progress(85, tr("Lade die Hintergrund-Entfernung …"))
     import rembg
     rembg.new_session("u2net")
     del pipeline
-    progress(100, "Modelle bereit")
+    progress(100, tr("Modelle bereit"))
     say("OK", json.dumps({"prepared": True}))
     return 0
 
@@ -338,7 +343,7 @@ def generate(args):
     from PIL import Image
 
     if not torch.cuda.is_available():
-        say("ERR", "Keine NVIDIA-Grafikkarte im Container. Ist das NVIDIA-Abbild von Gibeon OS installiert?")
+        say("ERR", tr("Keine NVIDIA-Grafikkarte im Container. Ist das NVIDIA-Abbild von Gibeon OS installiert?"))
         return 3
     settings = QUALITY.get(args.quality, QUALITY["normal"])
     out = Path(args.out)
@@ -346,19 +351,19 @@ def generate(args):
     name = safe_name(Path(args.image).stem)
     started = time.time()
 
-    progress(2, "Lade TRELLIS in die Grafikkarte …")
+    progress(2, tr("Lade TRELLIS in die Grafikkarte …"))
     pipeline = load_pipeline()
     staged(pipeline)
     gpu = torch.cuda.get_device_name(0)
     progress(15, f"KI bereit ({gpu})")
 
-    progress(17, "Entferne den Hintergrund und schneide zu …")
+    progress(17, tr("Entferne den Hintergrund und schneide zu …"))
     image = Image.open(args.image)
     image.load()
     photo, prepared = freistellen(pipeline, image)
     photo.save(out / "eingabe.png")
 
-    hook_sampler_progress([(20, 45, "Erzeuge die Grundform"), (45, 70, "Erzeuge Details und Farben")])
+    hook_sampler_progress([(20, 45, tr("Erzeuge die Grundform")), (45, 70, tr("Erzeuge Details und Farben"))])
     with torch.no_grad():
         gpu_only(pipeline, "image_cond_model")
         cond = pipeline.get_cond([prepared])
@@ -367,7 +372,7 @@ def generate(args):
         coords = pipeline.sample_sparse_structure(cond, 1, {"steps": settings["ss_steps"]})
         gpu_only(pipeline, "slat_flow_model")
         slat = pipeline.sample_slat(cond, coords, {"steps": settings["slat_steps"]})
-        progress(72, "Baue Netz und Farbwolke …")
+        progress(72, tr("Baue Netz und Farbwolke …"))
         gpu_only(pipeline, "slat_decoder_mesh")
         mesh = pipeline.models["slat_decoder_mesh"](slat)
         gpu_only(pipeline, "slat_decoder_gs")
@@ -377,22 +382,22 @@ def generate(args):
     # Modelle aus dem Grafikspeicher, damit das Texturbacken auf 12 GB passt
     gpu_only(pipeline)
 
-    progress(78, "Backe die Textur (das dauert etwas) …")
+    progress(78, tr("Backe die Textur (das dauert etwas) …"))
     from trellis.utils import postprocessing_utils
     glb = postprocessing_utils.to_glb(outputs["gaussian"][0], outputs["mesh"][0], simplify=settings["simplify"],
                                       texture_size=settings["texture"], verbose=False)
     if glb is None or len(glb.faces) == 0:
-        say("ERR", "Aus diesem Bild ließ sich keine Figur formen. Versuch ein Bild mit klarem Motiv.")
+        say("ERR", tr("Aus diesem Bild ließ sich keine Figur formen. Versuch ein Bild mit klarem Motiv."))
         return 2
-    progress(84, "Lege das Originalfoto auf die Vorderseite …")
+    progress(84, tr("Lege das Originalfoto auf die Vorderseite …"))
     try:
         info = foto_auf_front(glb, photo)
         if not info.get("projiziert"):
-            progress(85, "Foto passt nicht genau genug auf die Form – behalte die gebackene Textur")
+            progress(85, tr("Foto passt nicht genau genug auf die Form – behalte die gebackene Textur"))
     except Exception as error:  # noqa: BLE001 – lieber ohne Projektion als gar keine Figur
-        progress(85, f"Foto-Projektion ging nicht ({error})")
+        progress(85, tr("Foto-Projektion ging nicht ({error})", error=error))
     if settings.get("upscale"):
-        progress(86, f"Rechne die Textur per KI auf {settings['upscale']} × {settings['upscale']} hoch …")
+        progress(86, tr("Rechne die Textur per KI auf {v0} × {v0} hoch …", v0=settings['upscale']))
         try:
             material = glb.visual.material
             texture = material.baseColorTexture if getattr(material, "baseColorTexture", None) is not None \
@@ -403,11 +408,11 @@ def generate(args):
             else:
                 material.image = sharp
         except Exception as error:  # noqa: BLE001 – lieber normale Textur als gar keine Figur
-            progress(88, f"Hochrechnen ging nicht ({error}) – nehme die normale Textur")
-    progress(92, "Speichere GLB, OBJ, STL und PLY …")
+            progress(88, tr("Hochrechnen ging nicht ({error}) – nehme die normale Textur", error=error))
+    progress(92, tr("Speichere GLB, OBJ, STL und PLY …"))
     files = export_all(glb, out, name)
     seconds = round(time.time() - started)
-    progress(100, f"Fertig in {seconds} s")
+    progress(100, tr("Fertig in {seconds} s", seconds=seconds))
     say("OK", json.dumps({"files": files, "input": "eingabe.png", "faces": int(len(glb.faces)),
                           "device": gpu, "seconds": seconds, "model": "TRELLIS"}))
     return 0
@@ -470,7 +475,6 @@ if __name__ == "__main__":
     except Exception as error:  # noqa: BLE001 – Meldung für die Oberfläche
         text = str(error).splitlines()[0] if str(error) else type(error).__name__
         if "out of memory" in text.lower():
-            text = ("Zu wenig Grafikspeicher. Schließ andere Programme mit Grafikkarten-Nutzung "
-                    "(Spiele, Browser-Tabs mit 3D) und stell die Qualität auf „Normal“.")
+            text = (tr("Zu wenig Grafikspeicher. Schließ andere Programme mit Grafikkarten-Nutzung (Spiele, Browser-Tabs mit 3D) und stell die Qualität auf „Normal“."))
         say("ERR", text[:300])
         sys.exit(1)

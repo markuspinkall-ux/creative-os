@@ -1,4 +1,9 @@
 """Dateien lesen und schreiben – mit Kodierung und Zeilenende wie in Notepad++."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import os
 import subprocess
@@ -8,7 +13,7 @@ from pathlib import Path
 ENCODINGS = [
     # (Schlüssel, Anzeige, Python-Codec, BOM)
     ("utf-8", "UTF-8", "utf-8", b""),
-    ("utf-8-bom", "UTF-8 mit BOM", "utf-8", b"\xef\xbb\xbf"),
+    ("utf-8-bom", tr("UTF-8 mit BOM"), "utf-8", b"\xef\xbb\xbf"),
     ("utf-16-le", "UTF-16 LE", "utf-16-le", b"\xff\xfe"),
     ("utf-16-be", "UTF-16 BE", "utf-16-be", b"\xfe\xff"),
     ("cp1252", "ANSI (Windows-1252)", "cp1252", b""),

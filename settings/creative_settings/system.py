@@ -1,4 +1,9 @@
 """System-Infos, Gerätename, Updates, Drucker-Liste und Hintergrundbild."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import os
@@ -47,7 +52,7 @@ def release_info():
 
 def cpu_name():
     m = re.search(r"^model name\s*:\s*(.+)$", _read("/proc/cpuinfo"), re.M)
-    name = m.group(1) if m else platform.processor() or "Unbekannt"
+    name = m.group(1) if m else platform.processor() or tr("Unbekannt")
     name = re.sub(r"\((R|TM)\)|CPU|@.*$", "", name).strip()
     cores = os.cpu_count() or 0
     return f"{re.sub(' +', ' ', name)} ({cores} Kerne)" if cores else name
@@ -56,18 +61,18 @@ def cpu_name():
 def ram_text():
     m = re.search(r"^MemTotal:\s+(\d+)", _read("/proc/meminfo"), re.M)
     if not m:
-        return "Unbekannt"
+        return tr("Unbekannt")
     gb = int(m.group(1)) / 1024 / 1024
     return f"{round(gb)} GB" if gb >= 3 else f"{gb:.1f} GB".replace(".", ",")
 
 
 def gpu_names():
     if not shutil.which("lspci"):
-        return "Unbekannt"
+        return tr("Unbekannt")
     try:
         out = subprocess.run(["lspci"], capture_output=True, text=True, timeout=5).stdout
     except (OSError, subprocess.SubprocessError):
-        return "Unbekannt"
+        return tr("Unbekannt")
     gpus = []
     for line in out.splitlines():
         if re.search(r"VGA compatible|3D controller|Display controller", line):
@@ -75,7 +80,7 @@ def gpu_names():
             name = re.sub(r"\s*\(rev [0-9a-f]+\)$", "", name)
             name = name.replace("Corporation ", "").replace("[", "").replace("]", "")
             gpus.append(name.strip())
-    return " · ".join(gpus) or "Unbekannt"
+    return " · ".join(gpus) or tr("Unbekannt")
 
 
 def disk_text():
@@ -84,10 +89,10 @@ def disk_text():
             u = shutil.disk_usage(p)
             free = u.free / 1024 ** 3
             total = u.total / 1024 ** 3
-            return f"{free:.0f} GB frei von {total:.0f} GB"
+            return tr("{free:.0f} GB frei von {total:.0f} GB", free=free, total=total)
         except OSError:
             continue
-    return "Unbekannt"
+    return tr("Unbekannt")
 
 
 
@@ -109,7 +114,7 @@ def _save_update_history(data):
     except OSError:
         pass
 
-MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober",
+MONTHS = ["Januar", "Februar", tr("März"), "April", "Mai", "Juni", "Juli", "August", "September", "Oktober",
           "November", "Dezember"]
 CHANGELOG = Path(__file__).resolve().parent / "neuerungen.json"
 IMPRESSUM = Path(__file__).with_name("impressum.json")
@@ -225,7 +230,7 @@ class SystemModel(QObject):
         if self._accountBusy or uid == os.getuid():
             return
         if not any(account["uid"] == uid and account["name"] == name for account in self._localAccounts()):
-            self._set_message("Dieses lokale Konto ist nicht mehr verfügbar.")
+            self._set_message(tr("Dieses lokale Konto ist nicht mehr verfügbar."))
             self.accountsChanged.emit()
             return
         try:
@@ -239,8 +244,8 @@ class SystemModel(QObject):
         def done(code, _out, _err):
             self._accountBusy = False
             self.accountsChanged.emit()
-            self._set_message("Das Konto wurde gelöscht. Der persönliche Ordner bleibt erhalten."
-                              if code == 0 else "Das Konto konnte nicht gelöscht werden. Prüfe, ob es noch angemeldet ist und ob du Administratorrechte hast.")
+            self._set_message(tr("Das Konto wurde gelöscht. Der persönliche Ordner bleibt erhalten.")
+                              if code == 0 else tr("Das Konto konnte nicht gelöscht werden. Prüfe, ob es noch angemeldet ist und ob du Administratorrechte hast."))
 
         self._run.run(["busctl", "--allow-interactive-authorization=yes", "call",
                        "org.freedesktop.Accounts", "/org/freedesktop/Accounts",
@@ -267,7 +272,7 @@ class SystemModel(QObject):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(code + "\n", encoding="utf-8")
         self.changed.emit()
-        self._set_message("Die Sprache wechselt nach dem nächsten Abmelden und Anmelden."
+        self._set_message(tr("Die Sprache wechselt nach dem nächsten Abmelden und Anmelden.")
                           if code == "de" else "The language changes after you sign out and back in.")
 
     # ---- Gerätename -------------------------------------------------------------
@@ -275,15 +280,15 @@ class SystemModel(QObject):
     def rename(self, name):
         name = name.strip()
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,62}", name):
-            return "Bitte nur Buchstaben (ohne Umlaute), Ziffern und Bindestriche verwenden."
+            return tr("Bitte nur Buchstaben (ohne Umlaute), Ziffern und Bindestriche verwenden.")
 
         def done(code, _out, err):
             if code == 0:
                 self._host = name
                 self.changed.emit()
-                self._set_message("Der Gerätename wurde geändert.")
+                self._set_message(tr("Der Gerätename wurde geändert."))
             else:
-                self._set_message("Der Name konnte nicht geändert werden.")
+                self._set_message(tr("Der Name konnte nicht geändert werden."))
         self._run.run(["hostnamectl", "set-hostname", name], done, timeout_ms=0)
         return ""
 
@@ -295,7 +300,7 @@ class SystemModel(QObject):
     @Slot()
     def checkStatus(self):
         if not self._atomic:
-            self._set_upd(state="classic", text="Updates kommen über die App „Software“.")
+            self._set_upd(state="classic", text=tr("Updates kommen über die App „Software“."))
             return
         self._run.run(["rpm-ostree", "status", "--json"], self._on_status)
 
@@ -303,7 +308,7 @@ class SystemModel(QObject):
         try:
             deps = json.loads(out).get("deployments", [])
         except ValueError:
-            self._set_upd(state="unknown", text="Der Update-Status konnte nicht gelesen werden.")
+            self._set_upd(state="unknown", text=tr("Der Update-Status konnte nicht gelesen werden."))
             return
         booted = next((d for d in deps if d.get("booted")), {})
         staged = next((d for d in deps if d.get("staged")), None)
@@ -322,32 +327,32 @@ class SystemModel(QObject):
             self._upd["rolledBack"] = ""
         if staged and self._upd["pendingChannel"]:
             name = "Test" if self._upd["pendingChannel"] == "test" else "Stabil"
-            self._set_upd(state="reboot", text=f"Der Kanal „{name}“ ist vorbereitet – er wird beim nächsten Neustart aktiv.")
+            self._set_upd(state="reboot", text=tr("Der Kanal „{name}“ ist vorbereitet – er wird beim nächsten Neustart aktiv.", name=name))
         elif staged:
-            self._set_upd(state="reboot", text="Ein Update ist bereit. Es wird beim nächsten Neustart aktiv.")
+            self._set_upd(state="reboot", text=tr("Ein Update ist bereit. Es wird beim nächsten Neustart aktiv."))
         else:
-            self._set_upd(state="current", text="Gibeon OS ist auf dem neuesten Stand.")
+            self._set_upd(state="current", text=tr("Gibeon OS ist auf dem neuesten Stand."))
 
     @Slot()
     def checkUpdates(self):
         if not self._atomic:
             self.openSoftware()
             return
-        self._set_upd(busy=True, text="Suche nach Updates …")
+        self._set_upd(busy=True, text=tr("Suche nach Updates …"))
 
         def done(code, out, err):
             self._upd["busy"] = False
             if code == 77 or "No updates available" in out:
-                self._set_upd(state="current", text="Gibeon OS ist auf dem neuesten Stand.")
+                self._set_upd(state="current", text=tr("Gibeon OS ist auf dem neuesten Stand."))
             elif code == 0:
-                self._set_upd(state="available", text="Ein Update ist verfügbar.")
+                self._set_upd(state="available", text=tr("Ein Update ist verfügbar."))
             else:
                 detail = (err.strip().splitlines() or [""])[-1][:160]
                 if "authoriz" in detail.lower() or "polkit" in detail.lower() or "not allowed" in detail.lower():
-                    text = "Für die Update-Suche fehlt noch die Berechtigung – sie kommt mit dem nächsten Update."
+                    text = tr("Für die Update-Suche fehlt noch die Berechtigung – sie kommt mit dem nächsten Update.")
                 else:
-                    text = "Die Update-Suche hat nicht geklappt." + (f" ({detail})" if detail else
-                                                                    " Besteht eine Internetverbindung?")
+                    text = tr("Die Update-Suche hat nicht geklappt.") + (f" ({detail})" if detail else
+                                                                    tr(" Besteht eine Internetverbindung?"))
                 self._set_upd(state="error", text=text)
         self._run.run(self._update_cmd("--check"), done, timeout_ms=0)
 
@@ -362,7 +367,7 @@ class SystemModel(QObject):
         p.setProcessEnvironment(env)
         p.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
         st = {"buf": "", "out": [], "progress": UpdateProgress(_load_update_history()), "started": time.monotonic()}
-        self._set_upd(progress=-1, progressText="Warte auf dein Passwort …")
+        self._set_upd(progress=-1, progressText=tr("Warte auf dein Passwort …"))
 
         def show():
             state = st["progress"].state()
@@ -419,10 +424,10 @@ class SystemModel(QObject):
         elif code == 0:
             self.checkStatus()
         elif code in (126, 127):
-            self._set_upd(state="available", text="Abgebrochen – das Update wurde nicht geladen.")
+            self._set_upd(state="available", text=tr("Abgebrochen – das Update wurde nicht geladen."))
         else:
             detail = (err.strip().splitlines() or [""])[-1][:160]
-            self._set_upd(state="error", text="Das Update konnte nicht geladen werden."
+            self._set_upd(state="error", text=tr("Das Update konnte nicht geladen werden.")
                           + (f" ({detail})" if detail else ""))
 
     @Slot()
@@ -430,7 +435,7 @@ class SystemModel(QObject):
         if _running_update():
             self._attach_running()
             return
-        self._set_upd(busy=True, text="Update wird heruntergeladen – du kannst normal weiterarbeiten …")
+        self._set_upd(busy=True, text=tr("Update wird heruntergeladen – du kannst normal weiterarbeiten …"))
         self._stream(self._update_cmd(), self._download_done)
 
     def _attach_running(self):
@@ -440,9 +445,9 @@ class SystemModel(QObject):
         if not run or self._upd.get("busy") or getattr(self, "_follow", None):
             return
         pid, kind, started = run
-        self._set_upd(busy=True, progress=-1, progressText="Lese den Fortschritt …",
-                      text="Das automatische Update lädt gerade – du kannst normal weiterarbeiten …" if kind == "--auto"
-                      else "Update wird heruntergeladen – du kannst normal weiterarbeiten …")
+        self._set_upd(busy=True, progress=-1, progressText=tr("Lese den Fortschritt …"),
+                      text=tr("Das automatische Update lädt gerade – du kannst normal weiterarbeiten …") if kind == "--auto"
+                      else tr("Update wird heruntergeladen – du kannst normal weiterarbeiten …"))
         st = {"pos": 0, "buf": "", "out": [], "progress": UpdateProgress(_load_update_history()),
               "t0": time.monotonic() - max(0.0, time.time() - started)}
         timer = QTimer(self)
@@ -498,7 +503,7 @@ class SystemModel(QObject):
         if name == shown or name not in ("stabil", "test") or self._upd.get("busy"):
             return
         self._set_upd(channelBusy=True, busy=True, wantChannel=name,
-                      text="Wechsle zu „" + ("Test" if name == "test" else "Stabil") + "“ – die passende Version wird geladen …")
+                      text=tr("Wechsle zu „") + ("Test" if name == "test" else "Stabil") + tr("“ – die passende Version wird geladen …"))
 
         def done(code, _out, err):
             self._upd["busy"] = False
@@ -507,10 +512,10 @@ class SystemModel(QObject):
             if code == 0:
                 self.checkStatus()
             elif code in (126, 127):
-                self._set_upd(text="Abgebrochen – der Kanal bleibt, wie er ist.")
+                self._set_upd(text=tr("Abgebrochen – der Kanal bleibt, wie er ist."))
             else:
                 detail = (err.strip().splitlines() or [""])[-1][:160]
-                self._set_upd(state="error", text="Der Kanal konnte nicht gewechselt werden."
+                self._set_upd(state="error", text=tr("Der Kanal konnte nicht gewechselt werden.")
                               + (f" ({detail})" if detail else ""))
         self._stream(self._update_cmd("--channel", name), done)
 
@@ -537,17 +542,16 @@ class SystemModel(QObject):
 
     @Slot()
     def enrollSecureBoot(self):
-        self._sb_msg = "Warte auf dein Passwort …"
+        self._sb_msg = tr("Warte auf dein Passwort …")
         self.sbChanged.emit()
 
         def done(code, out, err):
             if code == 0:
-                self._sb_msg = ("Vorgemerkt. Beim nächsten Neustart erscheint ein blauer Bildschirm: "
-                                "„Enroll MOK“ › „Continue“ › „Yes“ wählen, Passwort creative eingeben, dann „Reboot“.")
+                self._sb_msg = (tr("Vorgemerkt. Beim nächsten Neustart erscheint ein blauer Bildschirm: „Enroll MOK“ › „Continue“ › „Yes“ wählen, Passwort creative eingeben, dann „Reboot“."))
             elif code in (126, 127):
-                self._sb_msg = "Abgebrochen."
+                self._sb_msg = tr("Abgebrochen.")
             else:
-                self._sb_msg = "Das hat nicht geklappt: " + ((err or out).strip().splitlines() or [""])[-1][:140]
+                self._sb_msg = tr("Das hat nicht geklappt: ") + ((err or out).strip().splitlines() or [""])[-1][:140]
             self.refreshSecureBoot()
         self._run.run(["pkexec", "/usr/libexec/creative-secureboot", "enroll"], done, timeout_ms=0)
 
@@ -622,8 +626,8 @@ class PrinterListModel(QObject):
             if not line.startswith("printer "):
                 continue
             name = line.split()[1]
-            state = "Ausgeschaltet oder gestört" if "disabled" in line else \
-                    ("Druckt gerade" if "now printing" in line else "Bereit")
+            state = tr("Ausgeschaltet oder gestört") if "disabled" in line else \
+                    ("Druckt gerade" if "now printing" in line else tr("Bereit"))
             printers.append({"name": name, "label": name.replace("_", " "), "state": state,
                              "isDefault": name == self._default, "problem": "disabled" in line})
         printers.sort(key=lambda p: (not p["isDefault"], p["label"].casefold()))
@@ -691,7 +695,7 @@ class LookModel(QObject):
         default = _look.default_wallpaper(self._builtin.parent.parent)
         if default.exists():
             images.append({"path": "", "url": QUrl.fromLocalFile(str(default)).toString(),
-                           "label": "Emerald Earth (passt zum Design)"})
+                           "label": tr("Emerald Earth (passt zum Design)")})
         # Bewegte Szenen im Stil von Emerald Earth
         qml_dir = self._builtin.parent.parent
         for name, label in _look.SCENES:
@@ -701,7 +705,7 @@ class LookModel(QObject):
                                "url": QUrl.fromLocalFile(str(folder / "bild.svg")).toString(),
                                "label": label + " (bewegt)"})
         home = Path.home()
-        pics = home / "Bilder"
+        pics = home / tr("Bilder")
         if not pics.exists() and not pics.is_symlink():
             legacy = home / "Pictures"
             if legacy.is_dir() and not legacy.is_symlink():

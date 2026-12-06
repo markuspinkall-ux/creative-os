@@ -1,4 +1,9 @@
 """FTP, explicit FTPS and SFTP operations for FTP."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import base64
 import ftplib
@@ -17,7 +22,7 @@ import paramiko
 
 class UnknownHostKey(paramiko.SSHException):
     def __init__(self, host, key):
-        super().__init__(f"Unbekannter SSH-Schlüssel für {host}")
+        super().__init__(tr("Unbekannter SSH-Schlüssel für {host}", host=host))
         self.host = host
         self.key = key
         self.fingerprint = "SHA256:" + base64.b64encode(hashlib.sha256(key.asbytes()).digest()).decode().rstrip("=")
@@ -102,7 +107,7 @@ class Session:
                 size, name = dos.groups()
                 entries.append((name, size.upper() == "<DIR>", int(size) if size.isdigit() else None))
         if lines and not entries and any(not line.startswith("total ") for line in lines):
-            raise OSError("Der Server liefert ein unbekanntes Verzeichnisformat.")
+            raise OSError(tr("Der Server liefert ein unbekanntes Verzeichnisformat."))
         return entries
 
     def mkdir(self, path):
@@ -137,9 +142,9 @@ class Session:
                 completed.add(dst)
                 return
             if depth > 64:
-                raise OSError("Zu viele verschachtelte Ordner.")
+                raise OSError(tr("Zu viele verschachtelte Ordner."))
             if upload and Path(src).is_symlink():
-                raise OSError(f"Verknüpfter Ordner wird nicht hochgeladen: {src}")
+                raise OSError(tr("Verknüpfter Ordner wird nicht hochgeladen: {src}", src=src))
             if dst not in created:
                 if upload:
                     self.mkdir(dst)
@@ -186,7 +191,7 @@ class Session:
             with open(source, "rb", opener=lambda path, flags: os.open(path, flags | os.O_NONBLOCK)) as data:
                 info = os.fstat(data.fileno())
                 if not stat.S_ISREG(info.st_mode):
-                    raise OSError(f"Keine reguläre Datei: {source}")
+                    raise OSError(tr("Keine reguläre Datei: {source}", source=source))
                 if self.sftp:
                     self.sftp.putfo(data, temporary, info.st_size,
                                     lambda done, _: progress(done))

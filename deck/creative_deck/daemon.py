@@ -4,6 +4,11 @@ und führt beim Drücken die Aktionen aus. Startet mit der Sitzung (creative-she
 Änderungen aus dem Editor (config.json) werden innerhalb einer Sekunde übernommen.
 Status für den Editor: $XDG_RUNTIME_DIR/creative-deck/status.json
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import io
 import queue
@@ -23,7 +28,7 @@ try:
     LIB_ERROR = ""
 except Exception as exc:  # noqa: BLE001 – Bibliothek oder hidapi fehlt
     DeviceManager = PILHelper = Image = None
-    LIB_ERROR = f"Stream-Deck-Bibliothek fehlt ({exc})"
+    LIB_ERROR = tr("Stream-Deck-Bibliothek fehlt ({exc})", exc=exc)
 
 POLL_MS = 2000
 
@@ -57,7 +62,7 @@ class Daemon:
             try:
                 self.manager = DeviceManager()
             except Exception as exc:  # noqa: BLE001 – hidapi-Bibliothek nicht ladbar
-                self.error = f"USB-Zugriff nicht möglich ({exc})"
+                self.error = tr("USB-Zugriff nicht möglich ({exc})", exc=exc)
 
     # ---- Geräte -----------------------------------------------------------------
     def poll(self):
@@ -67,7 +72,7 @@ class Daemon:
         try:
             found = self.manager.enumerate()
         except Exception as exc:  # noqa: BLE001
-            self.error = f"Suche nach Stream Decks fehlgeschlagen ({exc})"
+            self.error = tr("Suche nach Stream Decks fehlgeschlagen ({exc})", exc=exc)
             found = []
         ids = set()
         for deck in found:
@@ -106,7 +111,7 @@ class Daemon:
             self.cfg["letztes_geraet"] = {"modell": model_name(deck), "spalten": cols, "zeilen": rows}
             self.error = ""
         except Exception as exc:  # noqa: BLE001 – meist fehlende Rechte (udev)
-            self.error = f"{model_name(deck)} gefunden, aber kein Zugriff ({exc}). Einmal aus- und einstecken."
+            self.error = tr("{v0} gefunden, aber kein Zugriff ({exc}). Einmal aus- und einstecken.", v0=model_name(deck), exc=exc)
             try:
                 deck.close()
             except Exception:  # noqa: BLE001

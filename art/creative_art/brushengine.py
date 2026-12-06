@@ -5,6 +5,11 @@ Farbauftrag („Fluss“) sammelt sich in einem Strichpuffer; dieser wird mit de
 „Deckkraft“ als Obergrenze auf die Ebene gelegt. So verhalten sich Fluss und
 Deckkraft wie in Photoshop.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import math
 import os
@@ -126,12 +131,12 @@ class BrushLibrary:
                                                 Qt.TransformationMode.SmoothTransformation)
             arr = qimage_to_array(scaled, QImage.Format.Format_Grayscale8, 1)
             h, w = arr.shape
-        preset = B.Preset(name=name or "Pinsel", source=source, size=int(size or min(max(h, w), 500)),
+        preset = B.Preset(name=name or tr("Pinsel"), source=source, size=int(size or min(max(h, w), 500)),
                           spacing=spacing)
         preset.tip = f"{preset.id}.png"
         self.folder.mkdir(parents=True, exist_ok=True)
         if not gray_to_qimage(arr).save(str(self.folder / preset.tip), "PNG"):
-            raise OSError("Die Pinselspitze ließ sich nicht speichern.")
+            raise OSError(tr("Die Pinselspitze ließ sich nicht speichern."))
         self.presets.append(preset)
         return preset
 
@@ -141,14 +146,14 @@ class BrushLibrary:
         source = path.name
         if path.suffix.lower() in (".abr", ".gbr"):
             if path.stat().st_size > 400 * 1024 * 1024:
-                raise B.BrushError("Die Pinseldatei ist zu groß (über 400 MB).")
+                raise B.BrushError(tr("Die Pinseldatei ist zu groß (über 400 MB)."))
             tips = B.parse_brush_file(path.name, path.read_bytes())
         else:
             reader = QImageReader(str(path))
             reader.setAutoTransform(True)
             image = reader.read()
             if image.isNull():
-                raise B.BrushError(f"„{path.name}“ ist kein unterstütztes Bild: {reader.errorString()}")
+                raise B.BrushError(tr("„{name}“ ist kein unterstütztes Bild: {v1}", name=path.name, v1=reader.errorString()))
             rgba = qimage_to_array(image)
             gray = (rgba[:, :, :3].astype(np.float32) @ np.array([.299, .587, .114], np.float32))
             tips = [(path.stem, B.image_to_tip(gray, rgba[:, :, 3]))]
@@ -389,7 +394,7 @@ def selection_tip(image, path):
     """„Pinsel festlegen“: Auswahl der Ebene als Spitze (dunkel = Farbe)."""
     rect = path.boundingRect().toAlignedRect() & image.rect()
     if rect.isEmpty():
-        raise B.BrushError("Wähle zuerst einen Bereich aus.")
+        raise B.BrushError(tr("Wähle zuerst einen Bereich aus."))
     part = QImage(rect.size(), FORMAT)
     part.fill(Qt.GlobalColor.transparent)
     with QPainter(part) as painter:

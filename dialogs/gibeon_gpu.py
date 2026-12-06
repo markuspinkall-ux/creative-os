@@ -11,6 +11,11 @@ aber fest – deshalb:
 
 Ohne NVIDIA-Karte bzw. ohne nvidia-smi tut make_room nichts.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import shutil
 import subprocess
@@ -141,10 +146,9 @@ def make_room(parent, app, need_mb=None):
         u = usage() or u
         procs = [f"{n} ({mb / 1024:.1f} GB)" for n, mb in processes()][:6]
         free_gb = u["free"] / 1024
-    text = (f"Frei sind nur {free_gb:.1f} GB Grafikspeicher, gebraucht werden etwa {need_gb:.0f} GB.\n\n"
+    text = (tr("Frei sind nur {free_gb:.1f} GB Grafikspeicher, gebraucht werden etwa {need_gb:.0f} GB.\n\n", free_gb=free_gb, need_gb=need_gb)
             + ("Belegt durch: " + ", ".join(procs) + "\n\n" if procs else "")
-            + "Schließ Spiele, Videoschnitt, OBS oder Browser mit vielen Videos und versuch es dann noch einmal. "
-              "Trotzdem starten?")
+            + tr("Schließ Spiele, Videoschnitt, OBS oder Browser mit vielen Videos und versuch es dann noch einmal. Trotzdem starten?"))
     return QMessageBox.question(parent, "Grafikspeicher knapp", text) == QMessageBox.StandardButton.Yes
 
 

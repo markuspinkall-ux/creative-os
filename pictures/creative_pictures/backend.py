@@ -5,6 +5,11 @@ Sammlung: alle Bilder aus „Bilder“ (mit Unterordnern), „Downloads“ und
 Ansicht: Zoom, Drehen (wird gespeichert), Löschen (Papierkorb),
 Infos (Abmessungen, Kamera, Aufnahmedatum), Diashow, als Hintergrund.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import os
@@ -25,7 +30,7 @@ except ImportError:
 
 EXTS = {"jpg", "jpeg", "png", "gif", "webp", "bmp", "tif", "tiff", "svg", "heic", "heif", "avif", "jxl", "ico", "tga", "jfif"}
 ANIMATED = {"gif", "webp"}
-MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]
+MONTHS = ["Januar", "Februar", tr("März"), "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]
 
 
 def _user_dir(kind, fallback):
@@ -43,8 +48,8 @@ def _user_dir(kind, fallback):
 
 
 def library_folders():
-    return [("Bilder", _user_dir("PICTURES", ["Bilder", "Pictures"])),
-            ("Downloads", _user_dir("DOWNLOAD", ["Downloads"])),
+    return [(tr("Bilder"), _user_dir("PICTURES", [tr("Bilder"), "Pictures"])),
+            (tr("Downloads"), _user_dir("DOWNLOAD", [tr("Downloads")])),
             ("Schreibtisch", _user_dir("DESKTOP", ["Schreibtisch", "Desktop"]))]
 
 
@@ -137,15 +142,15 @@ def image_info(path):
         except ValueError:
             taken = None
     d = taken or datetime.fromtimestamp(st.st_mtime)
-    info.append(("Aufgenommen" if taken else "Geändert", d.strftime("%d.%m.%Y, %H:%M")))
+    info.append(("Aufgenommen" if taken else tr("Geändert"), d.strftime("%d.%m.%Y, %H:%M")))
     if size.isValid() and size.width() > 0:
         mp = size.width() * size.height() / 1e6
         info.append(("Abmessungen", f"{size.width()} × {size.height()} Pixel" + (f"  ·  {mp:.1f} MP".replace(".", ",") if mp >= 0.5 else "")))
-    info.append(("Dateigröße", fmt_size(st.st_size)))
+    info.append((tr("Dateigröße"), fmt_size(st.st_size)))
     info.append(("Format", path.rsplit(".", 1)[-1].upper() if "." in path else "?"))
     cam = " ".join(str(x).strip() for x in (exif.get("Make"), exif.get("Model")) if x)
     if cam:
-        info.append(("Kamera", cam))
+        info.append((tr("Kamera"), cam))
     parts = []
     if exif.get("FNumber"):
         try:
@@ -167,7 +172,7 @@ def image_info(path):
             pass
     if parts:
         info.append(("Belichtung", "  ·  ".join(parts)))
-    info.append(("Ordner", str(Path(path).parent)))
+    info.append((tr("Ordner"), str(Path(path).parent)))
     return [{"label": a, "value": b} for a, b in info]
 
 
@@ -382,7 +387,7 @@ class Pictures(QObject):
             self._load_info()
             self.viewChanged.emit()
         else:
-            self._set_message("Dieses Bild lässt sich nicht drehen.")
+            self._set_message(tr("Dieses Bild lässt sich nicht drehen."))
 
     @Slot()
     def deleteCurrent(self):
@@ -392,14 +397,14 @@ class Pictures(QObject):
         ok = QFile.moveToTrash(path)
         ok = ok[0] if isinstance(ok, tuple) else ok
         if not ok:
-            self._set_message("Das Bild konnte nicht in den Papierkorb gelegt werden.")
+            self._set_message(tr("Das Bild konnte nicht in den Papierkorb gelegt werden."))
             return
         self._list.pop(self._index)
         if path in self._favs:
             self._favs.remove(path)
             self._save_favs()
             self.favoritesChanged.emit()
-        self._set_message("In den Papierkorb gelegt.")
+        self._set_message(tr("In den Papierkorb gelegt."))
         if not self._list:
             self._index = -1
         else:
@@ -413,7 +418,7 @@ class Pictures(QObject):
         img = QImage(self._current())
         if not img.isNull():
             QGuiApplication.clipboard().setImage(img)
-            self._set_message("Bild kopiert.")
+            self._set_message(tr("Bild kopiert."))
 
     @Slot()
     def setWallpaper(self):
@@ -435,7 +440,7 @@ class Pictures(QObject):
             tmp.replace(cfg)
             self._set_message("Als Hintergrundbild festgelegt.")
         except OSError:
-            self._set_message("Hintergrundbild konnte nicht gesetzt werden.")
+            self._set_message(tr("Hintergrundbild konnte nicht gesetzt werden."))
 
     @Slot()
     def showInFolder(self):
@@ -462,7 +467,7 @@ class Pictures(QObject):
         try:
             os.rename(path, target)
         except OSError as exc:
-            self._set_message(f"Umbenennen nicht möglich: {exc.strerror}")
+            self._set_message(tr("Umbenennen nicht möglich: {strerror}", strerror=exc.strerror))
             return False
         self._list[self._index] = target
         if path in self._favs:

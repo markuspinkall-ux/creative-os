@@ -1,4 +1,9 @@
 """Zoomable image canvas and raster tools."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import math
 
@@ -191,7 +196,7 @@ class Canvas(QWidget):
         point = event.position() / self.zoom
         if self.tool == "clone" and event.modifiers() & (Qt.KeyboardModifier.AltModifier | Qt.KeyboardModifier.ShiftModifier):
             self.clone_source = point
-            self.hint.emit("Kopierquelle gesetzt. Male über die Stelle, die du retuschieren willst.")
+            self.hint.emit(tr("Kopierquelle gesetzt. Male über die Stelle, die du retuschieren willst."))
             self.update()
             return
         if self.tool in self.tools_select:
@@ -206,7 +211,7 @@ class Canvas(QWidget):
                 self.colorChanged.emit()
             return
         if not self.document.layer.visible:
-            self.hint.emit("Blende die aktive Ebene ein, um darauf zu malen.")
+            self.hint.emit(tr("Blende die aktive Ebene ein, um darauf zu malen."))
             return
         if self.tool in self.tools_shape or self.tool in ("move", "gradient"):
             self.origin = point
@@ -222,11 +227,11 @@ class Canvas(QWidget):
             self.update()
             return
         if self.tool in self.tools_mask and self.document.layer.mask is None:
-            self.hint.emit("Lege zuerst eine Ebenenmaske an.")
+            self.hint.emit(tr("Lege zuerst eine Ebenenmaske an."))
             return
         if self.tool == "clone":
             if self.clone_source is None:
-                self.hint.emit("Mit Alt oder Umschalt + Klick zuerst eine Kopierquelle wählen.")
+                self.hint.emit(tr("Mit Alt oder Umschalt + Klick zuerst eine Kopierquelle wählen."))
                 return
             self.clone_image = QImage(self.document.layer.image)
             self.clone_offset = self.clone_source - point

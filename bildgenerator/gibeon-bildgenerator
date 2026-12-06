@@ -12,6 +12,11 @@ Modus „Für 3D Studio“: die Beschreibung wird automatisch um Vorgaben ergän
   gibeon-bildgenerator              App starten
   gibeon-bildgenerator --selftest   Prüfung beim Bauen (ohne Grafikkarte)
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import os
@@ -50,9 +55,9 @@ import bildgen_prompt as bp  # noqa: E402
 APP = "KI-Bildgenerator"
 # Stilvorlage: was übernommen wird (Stärke = wie frei die KI neu malt; 0 = nur der beschriebene Stil)
 REF_MODES = [
-    ("Nur den Stil übernehmen", 0.0, "Die KI beschreibt den Stil der Vorlage und malt dein Motiv in diesem Stil."),
-    ("Stil und Farben übernehmen", 0.9, "Zusätzlich Farbstimmung und Licht der Vorlage – das Motiv bleibt frei."),
-    ("Stil, Farben und Bildaufbau", 0.78, "Auch Aufbau und Perspektive der Vorlage – ähnlicher, aber weniger frei."),
+    (tr("Nur den Stil übernehmen"), 0.0, tr("Die KI beschreibt den Stil der Vorlage und malt dein Motiv in diesem Stil.")),
+    (tr("Stil und Farben übernehmen"), 0.9, tr("Zusätzlich Farbstimmung und Licht der Vorlage – das Motiv bleibt frei.")),
+    (tr("Stil, Farben und Bildaufbau"), 0.78, tr("Auch Aufbau und Perspektive der Vorlage – ähnlicher, aber weniger frei.")),
 ]
 DATA = Path(os.environ.get("BILDGEN_HOME") or Path.home() / ".local/share/gibeon-bildgenerator")
 SETUP = LIB / "gibeon-bildgenerator-setup"
@@ -103,15 +108,28 @@ def gpu_name():
 
 def pictures_dir():
     base = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.PicturesLocation) \
-        or str(Path.home() / "Bilder")
+        or str(Path.home() / tr("Bilder"))
     return Path(base) / "KI-Bildgenerator"
 
+
+
+def i18n_mount(dest):
+    """Sprache und Übersetzungen in den Container geben – so erscheinen auch die Meldungen
+    des Rechenteils in der Sprache der Sitzung (Deutsch/Englisch)."""
+    try:
+        import gibeon_i18n
+        args = ["-e", f"GIBEON_LANG={gibeon_i18n.lang()}", "-v", f"{gibeon_i18n.__file__}:{dest}/gibeon_i18n.py:ro"]
+        if Path("/usr/share/gibeon/i18n").is_dir():
+            args += ["-v", "/usr/share/gibeon/i18n:/usr/share/gibeon/i18n:ro"]
+        return args
+    except Exception:
+        return []
 
 def run_override():
     """Neuere Fassung des Rechenteils aus dem System in den Container legen – Verbesserungen
     kommen so mit dem System-Update, ohne den Container neu zu laden."""
     newer = LIB / "bildgenerator-run.py"
-    return ["-v", f"{newer}:/opt/gibeon/run.py:ro"] if newer.is_file() else []
+    return (["-v", f"{newer}:/opt/gibeon/run.py:ro"] if newer.is_file() else []) + i18n_mount("/opt/gibeon")
 
 
 class Thumb(QLabel):
@@ -129,7 +147,7 @@ class Thumb(QLabel):
             self.setPixmap(pix.scaled(QSize(250, 250), Qt.AspectRatioMode.KeepAspectRatio,
                                       Qt.TransformationMode.SmoothTransformation))
         self.setToolTip(Path(path).name)
-        self.setAccessibleName(f"Bild {Path(path).name}")
+        self.setAccessibleName(tr("Bild {name}", name=Path(path).name))
 
     def set_picked(self, on):
         self.setProperty("picked", "true" if on else "false")
@@ -170,7 +188,7 @@ class Generator(QMainWindow):
         box.setSpacing(12)
         top = QHBoxLayout()
         top.addWidget(QLabel(APP, objectName="title"))
-        top.addWidget(QLabel("Beschreibung → Bild · auch als Vorlage für 3D Studio", objectName="muted"))
+        top.addWidget(QLabel(tr("Beschreibung → Bild · auch als Vorlage für 3D Studio"), objectName="muted"))
         top.addStretch()
         self.chip = QLabel(objectName="chip")
         top.addWidget(self.chip)
@@ -233,21 +251,21 @@ class Generator(QMainWindow):
         lay.setSpacing(8)
         lay.addWidget(QLabel("BESCHREIBUNG", objectName="section"))
         self.prompt = QPlainTextEdit(objectName="prompt")
-        self.prompt.setPlaceholderText("z. B. ein Ritter mit rotem Umhang und Schwert")
+        self.prompt.setPlaceholderText(tr("z. B. ein Ritter mit rotem Umhang und Schwert"))
         self.prompt.setFixedHeight(120)
-        self.prompt.setAccessibleName("Beschreibung des Bildes")
+        self.prompt.setAccessibleName(tr("Beschreibung des Bildes"))
         lay.addWidget(self.prompt)
-        tip = QLabel("Tipp: Englische Beschreibungen setzt die KI am genauesten um.", objectName="muted")
+        tip = QLabel(tr("Tipp: Englische Beschreibungen setzt die KI am genauesten um."), objectName="muted")
         tip.setWordWrap(True)
         lay.addWidget(tip)
 
         lay.addSpacing(6)
-        lay.addWidget(QLabel("WOFÜR", objectName="section"))
+        lay.addWidget(QLabel(tr("WOFÜR"), objectName="section"))
         self.modus = QComboBox()
         for key, label, hint in bp.MODES:
             self.modus.addItem(label, key)
             self.modus.setItemData(self.modus.count() - 1, hint, Qt.ItemDataRole.ToolTipRole)
-        self.modus.setAccessibleName("Wofür")
+        self.modus.setAccessibleName(tr("Wofür"))
         self.modus.currentIndexChanged.connect(self.refresh)
         lay.addWidget(self.modus)
         self.modus_hint = QLabel("", objectName="muted")
@@ -271,11 +289,11 @@ class Generator(QMainWindow):
         self.ref_thumb.setFixedSize(52, 52)
         self.ref_thumb.setAlignment(Qt.AlignmentFlag.AlignCenter)
         refrow.addWidget(self.ref_thumb)
-        self.ref_name = QLabel("Keine – das Bild entsteht nur aus der Beschreibung.", objectName="muted")
+        self.ref_name = QLabel(tr("Keine – das Bild entsteht nur aus der Beschreibung."), objectName="muted")
         self.ref_name.setWordWrap(True)
         refrow.addWidget(self.ref_name, 1)
-        self.ref_pick = QPushButton("Bild …")
-        self.ref_pick.setToolTip("Ein Bild wählen, dessen Stil übernommen werden soll")
+        self.ref_pick = QPushButton(tr("Bild …"))
+        self.ref_pick.setToolTip(tr("Ein Bild wählen, dessen Stil übernommen werden soll"))
         self.ref_pick.clicked.connect(self.choose_reference)
         refrow.addWidget(self.ref_pick)
         self.ref_clear = QPushButton("✕")
@@ -288,7 +306,7 @@ class Generator(QMainWindow):
         for label, strength, tip in REF_MODES:
             self.ref_mode.addItem(label, strength)
             self.ref_mode.setItemData(self.ref_mode.count() - 1, tip, Qt.ItemDataRole.ToolTipRole)
-        self.ref_mode.setAccessibleName("Was von der Stilvorlage übernommen wird")
+        self.ref_mode.setAccessibleName(tr("Was von der Stilvorlage übernommen wird"))
         lay.addWidget(self.ref_mode)
 
         lay.addSpacing(6)
@@ -303,21 +321,21 @@ class Generator(QMainWindow):
         grid.addWidget(self.format, 1, 0)
         self.anzahl = QComboBox()
         for n in (1, 2, 3, 4):
-            self.anzahl.addItem(f"{n} Bild" + ("er" if n > 1 else ""), n)
+            self.anzahl.addItem(tr("{n} Bild", n=n) + ("er" if n > 1 else ""), n)
         self.anzahl.setCurrentIndex(3)
-        self.anzahl.setAccessibleName("Anzahl der Bilder")
+        self.anzahl.setAccessibleName(tr("Anzahl der Bilder"))
         grid.addWidget(self.anzahl, 1, 1)
         lay.addLayout(grid)
 
         lay.addSpacing(6)
         lay.addWidget(QLabel("STARTWERT (OPTIONAL)", objectName="section"))
         self.seed = QLineEdit()
-        self.seed.setPlaceholderText("zufällig – gleiche Zahl ergibt das gleiche Bild")
+        self.seed.setPlaceholderText(tr("zufällig – gleiche Zahl ergibt das gleiche Bild"))
         self.seed.setAccessibleName("Startwert")
         lay.addWidget(self.seed)
 
         lay.addStretch()
-        self.go = QPushButton("Bilder erzeugen", objectName="primary")
+        self.go = QPushButton(tr("Bilder erzeugen"), objectName="primary")
         self.go.clicked.connect(self.start_generate)
         lay.addWidget(self.go)
         self.progress = QProgressBar()
@@ -354,13 +372,13 @@ class Generator(QMainWindow):
         rlay.addWidget(self.scroll, 1)
         buttons = QHBoxLayout()
         self.as_ref = QPushButton("Als Stilvorlage")
-        self.as_ref.setToolTip("Dieses Bild als Stilvorlage für die nächsten Bilder nehmen")
+        self.as_ref.setToolTip(tr("Dieses Bild als Stilvorlage für die nächsten Bilder nehmen"))
         self.as_ref.clicked.connect(lambda: self.picked and self.set_reference(self.picked.path))
-        self.to3d = QPushButton("In 3D Studio öffnen", objectName="primary")
+        self.to3d = QPushButton(tr("In 3D Studio öffnen"), objectName="primary")
         self.to3d.clicked.connect(self.open_in_3d)
-        self.save = QPushButton("Speichern unter …")
+        self.save = QPushButton(tr("Speichern unter …"))
         self.save.clicked.connect(self.save_as)
-        self.folder = QPushButton("Ordner öffnen")
+        self.folder = QPushButton(tr("Ordner öffnen"))
         self.folder.clicked.connect(lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.out_dir()))))
         for b in (self.to3d, self.as_ref, self.save, self.folder):
             buttons.addWidget(b)
@@ -380,11 +398,11 @@ class Generator(QMainWindow):
 
     def refresh(self):
         gpu = gpu_name()
-        self.chip.setText(("Grafikkarte: " + gpu.split(",")[0]) if gpu else "Keine NVIDIA-Grafikkarte gefunden")
+        self.chip.setText(("Grafikkarte: " + gpu.split(",")[0]) if gpu else tr("Keine NVIDIA-Grafikkarte gefunden"))
         self.pages.setCurrentIndex(1 if ready() and self.mode != "setup" else 0)
         mode = self.modus.currentData()
         hints = {k: h for k, _, h in bp.MODES}
-        self.modus_hint.setText(hints.get(mode, "") + (" · immer quadratisch, heller Hintergrund"
+        self.modus_hint.setText(hints.get(mode, "") + (tr(" · immer quadratisch, heller Hintergrund")
                                                        if mode != "frei" else ""))
         self.format.setEnabled(mode == "frei")
         busy = self.busy()
@@ -397,7 +415,7 @@ class Generator(QMainWindow):
         self.format.setEnabled(not busy and mode == "frei")
         has = self.picked is not None
         self.to3d.setEnabled(has and shutil.which("creative-3d") is not None)
-        self.to3d.setToolTip("" if shutil.which("creative-3d") else "3D Studio ist nicht installiert.")
+        self.to3d.setToolTip("" if shutil.which("creative-3d") else tr("3D Studio ist nicht installiert."))
         self.save.setEnabled(has)
         self.as_ref.setEnabled(has and not busy)
 
@@ -410,7 +428,7 @@ class Generator(QMainWindow):
         self.log.show()
         self.setup_progress.setValue(0)
         self.setup_progress.show()
-        self.setup_status.setText("Starte …")
+        self.setup_status.setText(tr("Starte …"))
         self.proc.start("sh", [str(SETUP)])
         self.refresh()
 
@@ -436,15 +454,15 @@ class Generator(QMainWindow):
     # ---- Stilvorlage ------------------------------------------------------------
     def choose_reference(self):
         start = str(self.ref.parent if self.ref else pictures_dir())
-        path, _ = QFileDialog.getOpenFileName(self, "Stilvorlage wählen", start,
-                                              "Bilder (*.png *.jpg *.jpeg *.webp *.bmp)")
+        path, _ = QFileDialog.getOpenFileName(self, tr("Stilvorlage wählen"), start,
+                                              tr("Bilder (*.png *.jpg *.jpeg *.webp *.bmp)"))
         if path:
             self.set_reference(path)
 
     def set_reference(self, path):
         pix = QPixmap(str(path)) if path else QPixmap()
         if path and pix.isNull():
-            self.status.setText("Dieses Bild lässt sich nicht öffnen.")
+            self.status.setText(tr("Dieses Bild lässt sich nicht öffnen."))
             return
         self.ref = Path(path) if path else None
         if self.ref:
@@ -452,10 +470,10 @@ class Generator(QMainWindow):
                                                 Qt.TransformationMode.SmoothTransformation).copy(0, 0, 48, 48))
             self.ref_name.setText(self.ref.name)
             self.ref_name.setToolTip(str(self.ref))
-            self.status.setText("Stilvorlage gesetzt – beschreibe jetzt das neue Motiv, z. B. „ein Holzsägewerk“.")
+            self.status.setText(tr("Stilvorlage gesetzt – beschreibe jetzt das neue Motiv, z. B. „ein Holzsägewerk“."))
         else:
             self.ref_thumb.clear()
-            self.ref_name.setText("Keine – das Bild entsteht nur aus der Beschreibung.")
+            self.ref_name.setText(tr("Keine – das Bild entsteht nur aus der Beschreibung."))
             self.ref_name.setToolTip("")
         self.refresh()
 
@@ -472,7 +490,7 @@ class Generator(QMainWindow):
         self.mode, self.error, self.buffer = "style-setup", "", b""
         self.progress.setValue(0)
         self.progress.show()
-        self.status.setText("Lade einmalig die Stil-Erkennung (≈ 4,5 GB) …")
+        self.status.setText(tr("Lade einmalig die Stil-Erkennung (≈ 4,5 GB) …"))
         self.proc.start("podman", args)
         self.refresh()
 
@@ -480,7 +498,7 @@ class Generator(QMainWindow):
     def start_generate(self):
         text = self.prompt.toPlainText().strip()
         if not text:
-            self.status.setText("Bitte beschreibe zuerst, was auf dem Bild sein soll.")
+            self.status.setText(tr("Bitte beschreibe zuerst, was auf dem Bild sein soll."))
             self.prompt.setFocus()
             return
         if not ready() or self.busy():
@@ -504,7 +522,7 @@ class Generator(QMainWindow):
         if self.ref:
             # als PNG in den Arbeitsordner: jedes Format, Sonderzeichen im Pfad stören podman nicht
             if not QPixmap(str(self.ref)).save(str(self.work / "vorlage.png"), "PNG"):
-                self.status.setText("Die Stilvorlage ließ sich nicht lesen.")
+                self.status.setText(tr("Die Stilvorlage ließ sich nicht lesen."))
                 return
             ref_args = ["--ref", "/out/vorlage.png", "--ref-strength", str(self.ref_mode.currentData())]
         args = ["run", "--rm", *(gibeon_gpu.run_args("bildgenerator") if gibeon_gpu else []),
@@ -521,7 +539,7 @@ class Generator(QMainWindow):
         self.clear_results()
         self.progress.setValue(0)
         self.progress.show()
-        self.status.setText("Starte die KI … (das erste Bild dauert am längsten)")
+        self.status.setText(tr("Starte die KI … (das erste Bild dauert am längsten)"))
         self.proc.start("podman", args)
         self.refresh()
 
@@ -591,8 +609,7 @@ class Generator(QMainWindow):
         elif kind == "OK":
             try:
                 info = json.loads(rest)
-                self.info.setText(f"{len(self.thumbs)} Bild{'er' if len(self.thumbs) != 1 else ''} · "
-                                  f"{info.get('seconds', 0)} s")
+                self.info.setText(tr("{v0} Bild{v1} · {v2} s", v0=len(self.thumbs), v1='er' if len(self.thumbs) != 1 else '', v2=info.get('seconds', 0)))
             except ValueError:
                 pass
         elif kind == "STYLE":
@@ -611,23 +628,23 @@ class Generator(QMainWindow):
                 self.refresh()
                 self.start_generate()                    # gleich mit den Bildern weitermachen
                 return
-            self.status.setText(self.error or "Die Stil-Erkennung ließ sich nicht laden. Internetverbindung prüfen.")
+            self.status.setText(self.error or tr("Die Stil-Erkennung ließ sich nicht laden. Internetverbindung prüfen."))
         elif mode == "setup":
             ok = code == 0 and ready()
             self.setup_progress.setValue(100 if ok else self.setup_progress.value())
             if ok:
-                self.setup_status.setText("Fertig – der Bildgenerator ist bereit.")
-                self.status.setText("KI bereit. Beschreibe links dein Bild.")
+                self.setup_status.setText(tr("Fertig – der Bildgenerator ist bereit."))
+                self.status.setText(tr("KI bereit. Beschreibe links dein Bild."))
             elif not self.setup_status.text() or self.setup_status.text().startswith("Starte"):
-                self.setup_status.setText("Einrichtung fehlgeschlagen – Details siehe unten. Erneut versuchen?")
+                self.setup_status.setText(tr("Einrichtung fehlgeschlagen – Details siehe unten. Erneut versuchen?"))
         else:
             self.progress.hide()
             if self.error:
                 self.status.setText(self.error)
             elif code != 0:
-                self.status.setText("Die KI wurde unerwartet beendet. Bitte erneut versuchen.")
+                self.status.setText(tr("Die KI wurde unerwartet beendet. Bitte erneut versuchen."))
             else:
-                self.status.setText(f"Fertig – gespeichert unter Bilder › {pictures_dir().name}.")
+                self.status.setText(tr("Fertig – gespeichert unter Bilder › {name}.", name=pictures_dir().name))
             if self.work:
                 shutil.rmtree(self.work, ignore_errors=True)
         self.refresh()
@@ -635,21 +652,21 @@ class Generator(QMainWindow):
     # ---- Ergebnisse -------------------------------------------------------------
     def open_in_3d(self):
         if self.picked and not QProcess.startDetached("creative-3d", [str(self.picked.path)]):
-            self.status.setText("3D Studio ließ sich nicht starten.")
+            self.status.setText(tr("3D Studio ließ sich nicht starten."))
 
     def save_as(self):
         if not self.picked:
             return
-        path, _ = QFileDialog.getSaveFileName(self, "Bild speichern unter",
-                                              str(Path.home() / Path(self.picked.path).name), "PNG-Bild (*.png)")
+        path, _ = QFileDialog.getSaveFileName(self, tr("Bild speichern unter"),
+                                              str(Path.home() / Path(self.picked.path).name), tr("PNG-Bild (*.png)"))
         if path:
             if not path.lower().endswith(".png"):
                 path += ".png"
             try:
                 shutil.copyfile(self.picked.path, path)
-                self.status.setText(f"Gespeichert: {Path(path).name}")
+                self.status.setText(tr("Gespeichert: {name}", name=Path(path).name))
             except OSError as error:
-                self.status.setText(f"Speichern fehlgeschlagen: {error}")
+                self.status.setText(tr("Speichern fehlgeschlagen: {error}", error=error))
 
     def closeEvent(self, event):
         if self.busy():

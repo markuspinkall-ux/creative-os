@@ -4,6 +4,11 @@ Studio braucht nur wenig von GStreamer: Pipelines aus Beschreibungen bauen, Eige
 Pads verbinden, Meldungen vom Bus lesen und Vorschaubilder abholen. Das geht direkt über die
 C-Bibliothek – so läuft derselbe Code im System und in den Tests.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import ctypes
 import ctypes.util
@@ -113,7 +118,7 @@ def init():
     global _ready, EVENT_EOS
     if not _ready:
         if not init_check(None, None, None):
-            raise RuntimeError("GStreamer lässt sich nicht starten")
+            raise RuntimeError(tr("GStreamer lässt sich nicht starten"))
         m = message_new_eos(None)
         ok = _type_after_mini(m) == MSG_EOS
         mini_unref(m)

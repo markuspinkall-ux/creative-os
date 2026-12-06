@@ -8,6 +8,11 @@ Ausgabe zeilenweise:  P <prozent> <text>  ·  L <protokollzeile>  ·  OK  ·  ER
 
 CREATIVE_INSTALLER_DRYRUN=1 spielt die Installation nur vor (für Tests und Fotos).
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import os
@@ -108,7 +113,7 @@ def install(cfg):
     with os.fdopen(fd, "w") as f:
         f.write(ks)
 
-    out("P 1 Installation wird vorbereitet")
+    out(tr("P 1 Installation wird vorbereitet"))
     # wie liveinst: SELinux für die Dauer der Installation auf permissive
     if shutil.which("setenforce"):
         subprocess.run(["setenforce", "0"], capture_output=True)
@@ -133,7 +138,7 @@ def run_anaconda(env, bound):
     log = open(LOG, "w")
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env, bufsize=1)
 
-    state = {"pct": 1, "text": "Installation wird vorbereitet", "copy_since": None}
+    state = {"pct": 1, "text": tr("Installation wird vorbereitet"), "copy_since": None}
 
     def creep():
         # Während Gibeon OS kopiert wird, meldet Anaconda lange nichts – langsam weiterzählen,
@@ -185,7 +190,7 @@ def run_anaconda(env, bound):
             pass
         out(f"ERR Anaconda hat mit Fehler {code} abgebrochen. {reason}".strip())
         return 1
-    out("P 100 Fertig")
+    out(tr("P 100 Fertig"))
     out("OK")
     return 0
 
@@ -200,7 +205,7 @@ def main():
     try:
         cfg = json.loads(sys.stdin.readline() or "{}")
     except ValueError:
-        out("ERR Ungültige Eingabe.")
+        out(tr("ERR Ungültige Eingabe."))
         return 2
     return install(cfg)
 

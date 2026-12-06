@@ -16,6 +16,11 @@ Persönliche App (nicht Teil von Gibeon OS) – Installation: siehe install.sh.
   m3u8-grabber               App starten
   m3u8-grabber --selftest    kurze Prüfung (ohne Netz)
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import concurrent.futures
 import html
@@ -47,8 +52,8 @@ except ImportError:
 
 APP = "M3U8 Grabber"
 DEFAULT_SOURCES = [
-    {"url": "https://iptv-org.github.io/iptv/index.language.m3u", "name": "iptv-org (nach Sprache)"},
-    {"url": "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8", "name": "Free-TV (nach Land)"},
+    {"url": "https://iptv-org.github.io/iptv/index.language.m3u", "name": tr("iptv-org (nach Sprache)")},
+    {"url": "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8", "name": tr("Free-TV (nach Land)")},
 ]
 CACHE_DIR = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "m3u8-grabber"
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "m3u8-grabber.json"
@@ -62,40 +67,40 @@ OG_RE = re.compile(r"""<meta[^>]+property=["']og:(?:title|site_name)["'][^>]+con
 LANG_RE = re.compile(r"""<html[^>]*\blang=["']([a-zA-Z]{2,3})""", re.I)
 SKIP_EXT = (".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg", ".css", ".ico", ".pdf", ".zip", ".mp3", ".mp4",
             ".woff", ".woff2", ".ttf", ".ts", ".xml")
-LANG_CODES = {"de": "Deutsch", "en": "Englisch", "fr": "Französisch", "es": "Spanisch", "it": "Italienisch",
+LANG_CODES = {"de": "Deutsch", "en": "Englisch", "fr": tr("Französisch"), "es": "Spanisch", "it": "Italienisch",
               "tr": "Türkisch", "ar": "Arabisch", "ru": "Russisch", "pl": "Polnisch", "pt": "Portugiesisch",
-              "nl": "Niederländisch", "el": "Griechisch", "hr": "Kroatisch", "sr": "Serbisch", "bs": "Bosnisch",
-              "sq": "Albanisch", "ro": "Rumänisch", "hu": "Ungarisch", "cs": "Tschechisch", "sk": "Slowakisch",
+              "nl": tr("Niederländisch"), "el": "Griechisch", "hr": "Kroatisch", "sr": "Serbisch", "bs": "Bosnisch",
+              "sq": "Albanisch", "ro": tr("Rumänisch"), "hu": "Ungarisch", "cs": "Tschechisch", "sk": "Slowakisch",
               "uk": "Ukrainisch", "fa": "Persisch", "zh": "Chinesisch", "ja": "Japanisch", "ko": "Koreanisch",
-              "hi": "Hindi", "sv": "Schwedisch", "no": "Norwegisch", "da": "Dänisch", "fi": "Finnisch"}
+              "hi": "Hindi", "sv": "Schwedisch", "no": "Norwegisch", "da": tr("Dänisch"), "fi": "Finnisch"}
 # Free-TV ordnet nach Ländern – Hauptsprache des Landes
 COUNTRY_LANG = {"Germany": "Deutsch", "Austria": "Deutsch", "Switzerland": "Deutsch", "Liechtenstein": "Deutsch",
-                "France": "Französisch", "Belgium": "Französisch", "Italy": "Italienisch", "Spain": "Spanisch",
+                "France": tr("Französisch"), "Belgium": tr("Französisch"), "Italy": "Italienisch", "Spain": "Spanisch",
                 "Mexico": "Spanisch", "Argentina": "Spanisch", "Turkey": "Türkisch", "Poland": "Polnisch",
                 "Russia": "Russisch", "Portugal": "Portugiesisch", "Brazil": "Portugiesisch",
-                "Netherlands": "Niederländisch", "Greece": "Griechisch", "Croatia": "Kroatisch", "Serbia": "Serbisch",
-                "Albania": "Albanisch", "Romania": "Rumänisch", "Hungary": "Ungarisch",
+                "Netherlands": tr("Niederländisch"), "Greece": "Griechisch", "Croatia": "Kroatisch", "Serbia": "Serbisch",
+                "Albania": "Albanisch", "Romania": tr("Rumänisch"), "Hungary": "Ungarisch",
                 "Czech Republic": "Tschechisch", "Slovakia": "Slowakisch", "Ukraine": "Ukrainisch",
                 "United Kingdom": "Englisch", "UK": "Englisch", "USA": "Englisch", "United States": "Englisch",
                 "Canada": "Englisch", "Australia": "Englisch", "Ireland": "Englisch", "Sweden": "Schwedisch",
-                "Norway": "Norwegisch", "Denmark": "Dänisch", "Finland": "Finnisch", "Japan": "Japanisch",
+                "Norway": "Norwegisch", "Denmark": tr("Dänisch"), "Finland": "Finnisch", "Japan": "Japanisch",
                 "China": "Chinesisch", "South Korea": "Koreanisch", "India": "Hindi", "Iran": "Persisch"}
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) M3U8-Grabber/1.0"}
 ATTR = re.compile(r'([\w-]+)="([^"]*)"')
-ALL = "Alle Sprachen"
+ALL = tr("Alle Sprachen")
 
 # Sprachnamen aus iptv-org (Englisch) → Deutsch; unbekannte bleiben, wie sie sind
 DE = {
-    "German": "Deutsch", "English": "Englisch", "French": "Französisch", "Spanish": "Spanisch",
+    "German": "Deutsch", "English": "Englisch", "French": tr("Französisch"), "Spanish": "Spanisch",
     "Italian": "Italienisch", "Turkish": "Türkisch", "Arabic": "Arabisch", "Russian": "Russisch",
-    "Polish": "Polnisch", "Portuguese": "Portugiesisch", "Dutch": "Niederländisch", "Greek": "Griechisch",
+    "Polish": "Polnisch", "Portuguese": "Portugiesisch", "Dutch": tr("Niederländisch"), "Greek": "Griechisch",
     "Croatian": "Kroatisch", "Serbian": "Serbisch", "Bosnian": "Bosnisch", "Albanian": "Albanisch",
-    "Romanian": "Rumänisch", "Hungarian": "Ungarisch", "Czech": "Tschechisch", "Slovak": "Slowakisch",
+    "Romanian": tr("Rumänisch"), "Hungarian": "Ungarisch", "Czech": "Tschechisch", "Slovak": "Slowakisch",
     "Slovenian": "Slowenisch", "Bulgarian": "Bulgarisch", "Ukrainian": "Ukrainisch", "Persian": "Persisch",
     "Kurdish": "Kurdisch", "Chinese": "Chinesisch", "Japanese": "Japanisch", "Korean": "Koreanisch",
-    "Hindi": "Hindi", "Urdu": "Urdu", "Swedish": "Schwedisch", "Norwegian": "Norwegisch", "Danish": "Dänisch",
-    "Finnish": "Finnisch", "Icelandic": "Isländisch", "Hebrew": "Hebräisch", "Vietnamese": "Vietnamesisch",
-    "Thai": "Thailändisch", "Indonesian": "Indonesisch", "Malay": "Malaiisch", "Tamil": "Tamil",
+    "Hindi": "Hindi", "Urdu": "Urdu", "Swedish": "Schwedisch", "Norwegian": "Norwegisch", "Danish": tr("Dänisch"),
+    "Finnish": "Finnisch", "Icelandic": tr("Isländisch"), "Hebrew": tr("Hebräisch"), "Vietnamese": "Vietnamesisch",
+    "Thai": tr("Thailändisch"), "Indonesian": "Indonesisch", "Malay": "Malaiisch", "Tamil": "Tamil",
     "Bengali": "Bengalisch", "Macedonian": "Mazedonisch", "Lithuanian": "Litauisch", "Latvian": "Lettisch",
     "Estonian": "Estnisch", "Catalan": "Katalanisch", "Basque": "Baskisch", "Galician": "Galicisch",
     "Armenian": "Armenisch", "Georgian": "Georgisch", "Azerbaijani": "Aserbaidschanisch", "Kazakh": "Kasachisch",
@@ -309,9 +314,9 @@ class Worker(QObject):
                     self.found.emit(chans)
                     return f"{src.get('name') or host}: {len(chans)}"
             except Exception as exc:  # noqa: BLE001
-                return f"{src.get('name') or host}: nicht erreichbar ({type(exc).__name__})"
+                return tr("{v0}: nicht erreichbar ({name__})", v0=src.get('name') or host, name__=type(exc).__name__)
             # keine Liste → Webseite durchsuchen
-            self.progress.emit(f"Durchsuche {host} …")
+            self.progress.emit(tr("Durchsuche {host} …", host=host))
             hits = []
             batch = []
 
@@ -324,7 +329,7 @@ class Worker(QObject):
             pages = scan_site(url, emit, stop=lambda: self._stop)
             if batch:
                 self.found.emit(list(batch))
-            return f"{host}: {len(hits)} Streams auf {pages} Seiten"
+            return tr("{host}: {v1} Streams auf {pages} Seiten", host=host, v1=len(hits), pages=pages)
 
         def go():
             try:
@@ -395,16 +400,16 @@ class Window(QMainWindow):
         title = QLabel(APP)
         title.setObjectName("title")
         head.addWidget(title)
-        self.info = QLabel("Senderliste wird geladen …")
+        self.info = QLabel(tr("Senderliste wird geladen …"))
         self.info.setObjectName("muted")
         head.addWidget(self.info, 1)
-        self.sources_btn = QPushButton("Quellen …")
-        self.sources_btn.setToolTip("Senderlisten und Webseiten, die durchsucht werden")
+        self.sources_btn = QPushButton(tr("Quellen …"))
+        self.sources_btn.setToolTip(tr("Senderlisten und Webseiten, die durchsucht werden"))
         self.sources_btn.clicked.connect(self.toggle_sources)
         head.addWidget(self.sources_btn)
-        self.reload_btn = QPushButton("Suchen")
+        self.reload_btn = QPushButton(tr("Suchen"))
         self.reload_btn.setObjectName("primary")
-        self.reload_btn.setToolTip("Alle Quellen neu laden und alle Webseiten durchsuchen")
+        self.reload_btn.setToolTip(tr("Alle Quellen neu laden und alle Webseiten durchsuchen"))
         self.reload_btn.clicked.connect(lambda: self.load(True))
         head.addWidget(self.reload_btn)
         outer.addLayout(head)
@@ -415,8 +420,7 @@ class Window(QMainWindow):
         self.src_panel.setObjectName("panel")
         sv = QVBoxLayout(self.src_panel)
         sv.setContentsMargins(14, 12, 14, 12)
-        lab = QLabel("Quellen – M3U-Senderlisten werden geladen, alle anderen Adressen als Webseite samt "
-                     "Unterseiten, eingebetteter Player und Skripte nach .m3u8-Streams durchsucht.")
+        lab = QLabel(tr("Quellen – M3U-Senderlisten werden geladen, alle anderen Adressen als Webseite samt Unterseiten, eingebetteter Player und Skripte nach .m3u8-Streams durchsucht."))
         lab.setObjectName("muted")
         lab.setWordWrap(True)
         sv.addWidget(lab)
@@ -425,14 +429,14 @@ class Window(QMainWindow):
         sv.addWidget(self.src_list)
         addrow = QHBoxLayout()
         self.src_field = QLineEdit()
-        self.src_field.setPlaceholderText("Webseite oder M3U-Liste, z. B. https://www.beispiel-tv.de")
+        self.src_field.setPlaceholderText(tr("Webseite oder M3U-Liste, z. B. https://www.beispiel-tv.de"))
         self.src_field.returnPressed.connect(self.add_source)
         addrow.addWidget(self.src_field, 1)
-        b = QPushButton("Hinzufügen")
+        b = QPushButton(tr("Hinzufügen"))
         b.setObjectName("primary")
         b.clicked.connect(self.add_source)
         addrow.addWidget(b)
-        b = QPushButton("Entfernen")
+        b = QPushButton(tr("Entfernen"))
         b.clicked.connect(self.remove_source)
         addrow.addWidget(b)
         b = QPushButton("Nur diese durchsuchen")
@@ -454,7 +458,7 @@ class Window(QMainWindow):
         lv = QVBoxLayout(left)
         lv.setContentsMargins(10, 12, 10, 12)
         self.lang_filter = QLineEdit()
-        self.lang_filter.setPlaceholderText("Sprache suchen")
+        self.lang_filter.setPlaceholderText(tr("Sprache suchen"))
         self.lang_filter.textChanged.connect(self.fill_languages)
         lv.addWidget(self.lang_filter)
         self.languages = QListWidget()
@@ -469,11 +473,11 @@ class Window(QMainWindow):
         rv.setContentsMargins(14, 12, 14, 12)
         bar = QHBoxLayout()
         self.search = QLineEdit()
-        self.search.setPlaceholderText("Sender suchen (Name oder Adresse)")
+        self.search.setPlaceholderText(tr("Sender suchen (Name oder Adresse)"))
         self.search.textChanged.connect(self.fill_table)
         bar.addWidget(self.search, 1)
-        self.check_btn = QPushButton("Erreichbarkeit prüfen")
-        self.check_btn.setToolTip("Prüft die angezeigten Sender (höchstens 500) – nicht erreichbare werden markiert")
+        self.check_btn = QPushButton(tr("Erreichbarkeit prüfen"))
+        self.check_btn.setToolTip(tr("Prüft die angezeigten Sender (höchstens 500) – nicht erreichbare werden markiert"))
         self.check_btn.clicked.connect(self.check_shown)
         bar.addWidget(self.check_btn)
         self.only_ok = QPushButton("Nur erreichbare")
@@ -487,7 +491,7 @@ class Window(QMainWindow):
         rv.addLayout(bar)
 
         self.table = QTableWidget(0, 5)
-        self.table.setHorizontalHeaderLabels(["Sender", "Sprache", "Quelle", "Link", ""])
+        self.table.setHorizontalHeaderLabels([tr("Sender"), tr("Sprache"), "Quelle", "Link", ""])
         self.table.verticalHeader().setVisible(False)
         self.table.setShowGrid(False)
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
@@ -505,7 +509,7 @@ class Window(QMainWindow):
         self.table.verticalHeader().setDefaultSectionSize(38)
         self.table.cellDoubleClicked.connect(lambda row, _c: self.copy(self.shown[row]["url"]))
         rv.addWidget(self.table, 1)
-        hint = QLabel("Doppelklick kopiert den Link. Ob ein Stream genutzt werden darf, entscheidet der Anbieter.")
+        hint = QLabel(tr("Doppelklick kopiert den Link. Ob ein Stream genutzt werden darf, entscheidet der Anbieter."))
         hint.setObjectName("muted")
         rv.addWidget(hint)
         body.addWidget(right, 1)
@@ -560,8 +564,8 @@ class Window(QMainWindow):
         if self.worker.busy or not sources:
             return
         self.reload_btn.setEnabled(False)
-        self.reload_btn.setText("Sucht …")
-        self.info.setText("Quellen werden geladen und durchsucht …")
+        self.reload_btn.setText(tr("Sucht …"))
+        self.info.setText(tr("Quellen werden geladen und durchsucht …"))
         self.worker.run(list(sources), force)
 
     def on_found(self, chans):
@@ -578,9 +582,9 @@ class Window(QMainWindow):
 
     def on_finished(self, summary):
         self.reload_btn.setEnabled(True)
-        self.reload_btn.setText("Suchen")
+        self.reload_btn.setText(tr("Suchen"))
         langs = {c["language"] for c in self.channels}
-        self.info.setText(f"{len(self.channels)} Sender in {len(langs)} Sprachen   ({summary})")
+        self.info.setText(tr("{v0} Sender in {v1} Sprachen   ({summary})", v0=len(self.channels), v1=len(langs), summary=summary))
         self.info.setToolTip(summary)
         self.fill_languages()
 
@@ -588,7 +592,7 @@ class Window(QMainWindow):
         """Für die Prüfung: Senderliste direkt übernehmen."""
         self.channels, self.known, self.status_of = [], set(), {}
         self.on_found(parse(text) if text else [])
-        self.on_finished(error or "Prüfliste")
+        self.on_finished(error or tr("Prüfliste"))
 
     def fill_languages(self):
         current = self.languages.currentItem().data(Qt.ItemDataRole.UserRole) if self.languages.currentItem() else "Deutsch"
@@ -643,7 +647,7 @@ class Window(QMainWindow):
             state = self.status_of.get(c["url"])
             mark = "" if state is None else ("●  " if state else "○  ")
             name = QTableWidgetItem(mark + c["name"])
-            name.setToolTip(c["name"] + ("" if state is None else (" – erreichbar" if state else " – nicht erreichbar")))
+            name.setToolTip(c["name"] + ("" if state is None else (" – erreichbar" if state else tr(" – nicht erreichbar"))))
             if state is False:
                 name.setForeground(Qt.GlobalColor.gray)
             self.table.setItem(row, 0, name)
@@ -670,7 +674,7 @@ class Window(QMainWindow):
         if not urls:
             return
         self.check_btn.setEnabled(False)
-        self.info.setText(f"Prüfe {len(urls)} Sender …")
+        self.info.setText(tr("Prüfe {v0} Sender …", v0=len(urls)))
         self.worker.check(urls)
 
     def on_checked(self, url, ok):
@@ -682,15 +686,15 @@ class Window(QMainWindow):
 
     def _after_check(self):
         ok = sum(1 for v in self.status_of.values() if v)
-        self.info.setText(f"Geprüft: {len(self.status_of)} · erreichbar: {ok}")
+        self.info.setText(tr("Geprüft: {v0} · erreichbar: {ok}", v0=len(self.status_of), ok=ok))
         self.fill_table()
 
     def save_m3u(self):
         if not self.shown:
             return
         lang = self.current_language()
-        name = re.sub(r"[^\w -]", "", "Sender" if lang == ALL else lang).strip() or "Sender"
-        folder = Path.home() / "Downloads"
+        name = re.sub(r"[^\w -]", "", "Sender" if lang == ALL else lang).strip() or tr("Sender")
+        folder = Path.home() / tr("Downloads")
         start = str((folder if folder.is_dir() else Path.home()) / f"{name}.m3u")
         path, _ = QFileDialog.getSaveFileName(self, "M3U speichern", start, "M3U-Senderliste (*.m3u *.m3u8)")
         if not path:
@@ -698,7 +702,7 @@ class Window(QMainWindow):
         if not path.lower().endswith((".m3u", ".m3u8")):
             path += ".m3u"
         Path(path).write_text(to_m3u(self.shown), encoding="utf-8")
-        self.info.setText(f"{len(self.shown)} Sender gespeichert: {path}")
+        self.info.setText(tr("{v0} Sender gespeichert: {path}", v0=len(self.shown), path=path))
 
 
 def selftest():

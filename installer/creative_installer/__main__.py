@@ -4,6 +4,11 @@ Die Oberfläche (QML) sammelt Festplatte und Benutzerkonto; installiert wird üb
 `pkexec creative-installer-helper install` (Anaconda im Hintergrund).
 Mit `--demo` wird nur vorgespielt (keine Festplatte wird angefasst).
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import os
@@ -32,7 +37,7 @@ DEMO_DISKS = {"blockdevices": [
      "tran": "nvme", "type": "disk", "rm": False, "ro": False,
      "children": [{"fstype": "vfat", "label": "SYSTEM"}, {"fstype": "ntfs", "label": "Windows"}]},
     {"name": "sda", "path": "/dev/sda", "size": 2000398934016, "model": "WDC WD20EZBX", "tran": "sata",
-     "type": "disk", "rm": False, "ro": False, "children": [{"fstype": "ext4", "label": "Spiele"}]},
+     "type": "disk", "rm": False, "ro": False, "children": [{"fstype": "ext4", "label": tr("Spiele")}]},
     {"name": "sdb", "path": "/dev/sdb", "size": 15376000000, "model": "SanDisk Ultra", "tran": "usb",
      "type": "disk", "rm": True, "ro": False, "children": [{"fstype": "iso9660", "label": "Creative-OS"}]},
 ]}
@@ -156,7 +161,7 @@ class Installer(QObject):
             self.changed.emit()
             return
         self._busy, self._done, self._error, self._percent, self._log = True, False, "", 0, []
-        self._stage = "Installation wird vorbereitet"
+        self._stage = tr("Installation wird vorbereitet")
         self.changed.emit()
         helper = next((p for p in HELPER_PATHS if os.path.exists(p)), HELPER_PATHS[0])
         self._proc = QProcess(self)
@@ -200,8 +205,8 @@ class Installer(QObject):
     def _finished(self, code, _status):
         self._busy = False
         if not self._done and not self._error:
-            self._error = ("Die Installation wurde abgebrochen." if code in (126, 127)
-                           else f"Die Installation ist fehlgeschlagen (Code {code}).")
+            self._error = (tr("Die Installation wurde abgebrochen.") if code in (126, 127)
+                           else tr("Die Installation ist fehlgeschlagen (Code {code}).", code=code))
         self.changed.emit()
 
     @Slot()

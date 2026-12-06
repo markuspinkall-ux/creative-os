@@ -6,6 +6,11 @@ Vorlagen liegen in ~/.local/share/gibeon-thumbnail/vorlagen/<id>/ – mit vorlag
 vorschau.png und den benutzten Bildern (kopiert, damit die Vorlage auch dann
 funktioniert, wenn die Originale verschoben werden).
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import copy
 import json
@@ -23,12 +28,12 @@ from PySide6.QtGui import (
 
 W, H = 1280, 720
 
-BACKGROUNDS = [("farbe", "Einfarbig"), ("verlauf", "Farbverlauf"), ("bild", "Eigenes Bild")]
-FRAMES = [("kein", "Kein Rahmen"), ("schlicht", "Schlicht"), ("abgerundet", "Abgerundet"),
-          ("neon", "Neon-Leuchten"), ("comic", "Comic-Kante"), ("doppelt", "Doppelte Linie")]
+BACKGROUNDS = [("farbe", "Einfarbig"), ("verlauf", "Farbverlauf"), ("bild", tr("Eigenes Bild"))]
+FRAMES = [("kein", tr("Kein Rahmen")), ("schlicht", "Schlicht"), ("abgerundet", "Abgerundet"),
+          ("neon", "Neon-Leuchten"), ("comic", "Comic-Kante"), ("doppelt", tr("Doppelte Linie"))]
 STICKERS = [("neu", "NEU", "#e5484d"), ("live", "LIVE", "#e5484d"), ("teil", "TEIL 2", "#3d6fe0"),
             ("exklusiv", "EXKLUSIV", "#d9a400"), ("tipp", "TIPP", "#1f9e7f"), ("pfeil", "Pfeil", "#ffd400"),
-            ("kreis", "Kreis", "#ffd400")]
+            ("kreis", tr("Kreis"), "#ffd400")]
 # Farbvorschläge (kräftig, wie auf YouTube üblich)
 SWATCHES = ["#ffffff", "#111111", "#e5484d", "#ffd400", "#2ecc71", "#3d9bff", "#8e44ad", "#ff7a00",
             "#ff3fa4", "#00d1d1"]
@@ -415,7 +420,7 @@ def save_template(design, name, template_id=None):
     data["background"]["image"] = own(data["background"].get("image", ""))
     for item in data.get("images", []):
         item["path"] = own(item.get("path", ""))
-    data["name"] = name.strip() or "Vorlage"
+    data["name"] = name.strip() or tr("Vorlage")
     data["changed"] = time.time()
     tmp = folder / "vorlage.json.tmp"
     tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -453,5 +458,5 @@ def delete_template(template_id):
 def rename_template(template_id, name):
     f = templates_dir() / template_id / "vorlage.json"
     data = json.loads(f.read_text(encoding="utf-8"))
-    data["name"] = name.strip() or data.get("name", "Vorlage")
+    data["name"] = name.strip() or data.get("name", tr("Vorlage"))
     f.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")

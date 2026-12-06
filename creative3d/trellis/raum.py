@@ -16,6 +16,11 @@ Ergebnis im Ausgabeordner:
   raum.json                       Kamera, Boden-Ebene und Figurengröße je Bildzeile
 Ausgabe: Zeilen „P <prozent> <text>“, am Ende „OK <json>“ oder „ERR <text>“.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import argparse
 import json
@@ -163,16 +168,16 @@ def to_gltf(v):
 # ---- Einrichten ------------------------------------------------------------------------
 
 def prepare():
-    progress(5, "Lade MoGe-2 (Microsoft, MIT) …")
+    progress(5, tr("Lade MoGe-2 (Microsoft, MIT) …"))
     LIB.mkdir(parents=True, exist_ok=True)
     cmd = [sys.executable, "-m", "pip", "install", "--quiet", "--no-deps", "--upgrade", "--target", str(LIB),
            f"git+https://github.com/microsoft/MoGe.git@{MOGE_COMMIT}",
            f"git+https://github.com/EasternJournalist/utils3d.git@{UTILS3D_COMMIT}"]
     if subprocess.run(cmd).returncode != 0:
-        say("ERR", "MoGe-2 ließ sich nicht laden.")
+        say("ERR", tr("MoGe-2 ließ sich nicht laden."))
         return 1
     sys.path.insert(0, str(LIB))
-    progress(40, "Lade das Raum-Modell (≈ 1,3 GB) …")
+    progress(40, tr("Lade das Raum-Modell (≈ 1,3 GB) …"))
     from huggingface_hub import hf_hub_download
     path = hf_hub_download(MODEL, "model.pt")
     import importlib
@@ -191,7 +196,7 @@ def generate(image_path, out):
     try:
         from moge.model.v2 import MoGeModel
     except ImportError:
-        say("ERR", "Der Raum-Modus ist noch nicht eingerichtet. Bitte in 3D Studio „Raum einrichten“ wählen.")
+        say("ERR", tr("Der Raum-Modus ist noch nicht eingerichtet. Bitte in 3D Studio „Raum einrichten“ wählen."))
         return 1
     started = time.time()
     out = Path(out)
@@ -202,9 +207,9 @@ def generate(image_path, out):
     image.save(out / "eingabe.png")
     w, h = image.size
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    progress(10, "Lade das Raum-Modell …")
+    progress(10, tr("Lade das Raum-Modell …"))
     model = MoGeModel.from_pretrained(MODEL).to(device).eval()
-    progress(30, "Schätze die Raumtiefe …")
+    progress(30, tr("Schätze die Raumtiefe …"))
     tensor = torch.tensor(np.asarray(image) / 255.0, dtype=torch.float32, device=device).permute(2, 0, 1)
     with torch.no_grad():
         result = model.infer(tensor, use_fp16=device == "cuda")
@@ -218,12 +223,12 @@ def generate(image_path, out):
         torch.cuda.empty_cache()
     points[~valid] = 0
 
-    progress(55, "Suche den Boden …")
+    progress(55, tr("Suche den Boden …"))
     floor, up, floor_h = find_floor(points, normals, valid)
     floor = clean_mask(floor) & valid
     scale = figure_scale(points, floor, up, intrinsics)
 
-    progress(65, "Speichere Tiefe und Laufbereich …")
+    progress(65, tr("Speichere Tiefe und Laufbereich …"))
     mm = np.where(valid, np.clip(depth * 1000, 1, 65535), 0).astype(np.uint16)
     Image.fromarray(mm).save(out / "tiefe.png")
     if valid.any():
@@ -233,7 +238,7 @@ def generate(image_path, out):
         Image.fromarray(np.nan_to_num(vis).astype(np.uint8)).save(out / "tiefe-vorschau.png")
     Image.fromarray((floor * 255).astype(np.uint8)).save(out / "boden.png")
 
-    progress(75, "Baue die Kulisse als 3D-Modell …")
+    progress(75, tr("Baue die Kulisse als 3D-Modell …"))
     import trimesh
     step = max(1, int(np.ceil(max(w, h) / MAX_NETZ)))
     verts, faces, uv = grid_mesh(points, valid, step)
@@ -253,7 +258,7 @@ def generate(image_path, out):
     info = {
         "bild": "eingabe.png", "breite": w, "hoehe": h,
         "kamera": {"fov_x_grad": round(fov_x, 2), "intrinsik_normiert": intrinsics.round(6).tolist(),
-                   "koordinaten": "OpenCV: x rechts, y unten, z nach vorne, Meter"},
+                   "koordinaten": tr("OpenCV: x rechts, y unten, z nach vorne, Meter")},
         "boden": {"normale_oben": up.round(5).tolist(), "abstand": round(float(floor_h), 4),
                   "anteil": round(float(floor.mean()), 4)},
         "figur": {"bezugsgroesse_m": FIGUR_M,
@@ -265,7 +270,7 @@ def generate(image_path, out):
     }
     (out / "raum.json").write_text(json.dumps(info, ensure_ascii=False, indent=1))
     seconds = round(time.time() - started)
-    progress(100, f"Fertig in {seconds} s")
+    progress(100, tr("Fertig in {seconds} s", seconds=seconds))
     say("OK", json.dumps({"files": files, "input": "eingabe.png", "faces": int(len(faces)), "seconds": seconds,
                           "model": "MoGe-2", "kind": "raum", "floor": round(float(floor.mean()), 3)}))
     return 0
@@ -298,7 +303,7 @@ def selftest():
     assert up[1] < -0.99, up
     assert floor[truth].mean() > 0.95 and floor[on_tab].mean() < 0.05 and not floor[~(t_floor < t_wall)].any()
     scale = figure_scale(pts, floor, up, intr)
-    assert scale and all(a[1] > b[1] for a, b in zip(scale[1:], scale[:-1])), "vorne muss die Figur größer sein"
+    assert scale and all(a[1] > b[1] for a, b in zip(scale[1:], scale[:-1])), tr("vorne muss die Figur größer sein")
     near = scale[-1]                               # unterste Zeile: Figur steht nah → passt die Projektion?
     assert near[1] * FIGUR_M > 0 and near[2] > 0
     verts, faces, uv = grid_mesh(pts, valid, 2)
@@ -323,7 +328,7 @@ def main(argv=None):
     try:
         return generate(args.image, args.out)
     except Exception as error:  # noqa: BLE001 – Meldung für 3D Studio
-        say("ERR", f"Raum ließ sich nicht berechnen: {error}")
+        say("ERR", tr("Raum ließ sich nicht berechnen: {error}", error=error))
         raise
 
 

@@ -6,6 +6,11 @@ Links und Adressen fallen weg. Beim Streamen wird Satz für Satz gesprochen, sob
 Piper läuft als ein Prozess pro Stimme/Tempo: jede Zeile auf stdin wird eine WAV-Datei, deren Pfad
 Piper auf stdout meldet. Ein zweiter Faden spielt die Dateien der Reihe nach ab (pw-play/paplay/aplay).
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import os
@@ -27,7 +32,7 @@ PIPER = Path(os.environ.get("CREATIVE_PIPER", str(LIB / "piper" / "piper")))
 STIMMEN_LISTE = LIB / "stimmen.json"
 ORDNER = [LIB / "stimmen", Path(os.environ.get("CREATIVE_KI_STIMMEN", "/var/lib/creative-ki/stimmen"))]
 SETUP = "/usr/libexec/creative-ki-setup"
-CODE_HINWEIS = "Den Code siehst du im Fenster."
+CODE_HINWEIS = tr("Den Code siehst du im Fenster.")
 
 # ---- Text fürs Vorlesen ------------------------------------------------------------------------
 _FENCE = re.compile(r"```.*?(```|\Z)", re.S)
@@ -322,7 +327,7 @@ class Sprecher(QObject):
             return
         key = self._stimme()
         if not key or not self._piper_starten(key):
-            self._status = "Keine Stimme verfügbar."
+            self._status = tr("Keine Stimme verfügbar.")
             self.changed.emit()
             return
         try:
@@ -360,7 +365,7 @@ class Sprecher(QObject):
             alt = self._settings.get("kiStimme")
             self.stop()
             self._settings = {**self._settings, "kiStimme": key}
-            self.sag([f"Hallo, ich bin {self._liste[key]['name']}. So klinge ich, wenn ich dir Antworten vorlese."])
+            self.sag([tr("Hallo, ich bin {v0}. So klinge ich, wenn ich dir Antworten vorlese.", v0=self._liste[key]['name'])])
             self._settings = {**self._settings, "kiStimme": alt}
 
     # vom KI-Helfer beim Streamen
@@ -388,7 +393,7 @@ class Sprecher(QObject):
             return
         self._laedt = key
         self._progress = 0
-        self._status = "Download startet …"
+        self._status = tr("Download startet …")
         self.changed.emit()
         argv = ["pkexec", SETUP, "stimme", key] if os.geteuid() != 0 else [SETUP, "stimme", key]
         try:
@@ -396,7 +401,7 @@ class Sprecher(QObject):
         except OSError as exc:
             self._setup = None
             self._laedt = ""
-            self._status = f"Laden nicht möglich: {exc}"
+            self._status = tr("Laden nicht möglich: {exc}", exc=exc)
             self.changed.emit()
             return
 
@@ -426,9 +431,9 @@ class Sprecher(QObject):
             self._status = ""
             self._save(kiStimme=key)
         elif code in (126, 127):
-            self._status = "Laden wurde abgebrochen."
+            self._status = tr("Laden wurde abgebrochen.")
         elif not self._status:
-            self._status = "Laden fehlgeschlagen."
+            self._status = tr("Laden fehlgeschlagen.")
         self.changed.emit()
 
     # ---- QML -----------------------------------------------------------------------------

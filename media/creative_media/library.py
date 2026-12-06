@@ -4,6 +4,11 @@ Durchsucht im Hintergrund die Ordner „Musik“ bzw. „Videos“ (so wie sie i
 System eingestellt sind). Titel, Künstler, Album und Dauer kommen aus den
 Datei-Tags, sonst aus dem Dateinamen.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import os
 import shutil
@@ -90,7 +95,7 @@ class LibraryModel(QAbstractListModel):
         super().__init__(parent)
         self._video = kind == "video"
         self._folder = user_dir("VIDEOS" if self._video else "MUSIC",
-                                ["Videos"] if self._video else ["Musik", "Music"])
+                                ["Videos"] if self._video else [tr("Musik"), "Music"])
         self._all, self._shown, self._filter = [], [], ""
         self._scanning = False
         self.scanned.connect(self._on_scanned)

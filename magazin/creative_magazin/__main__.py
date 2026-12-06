@@ -1,3 +1,8 @@
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -52,20 +57,20 @@ def demo(store):
     store.add_source("https://example.org/feed", "Beispielseite", "https://example.org/")
     entries = []
     for number, (title, rubric) in enumerate([
-            ("Grafikkarte im Test: leise und schnell", "Tests"), ("Review: Das neue Rollenspiel", "Reviews"),
-            ("Neue Treiber erschienen", "News"), ("Ratgeber: Der richtige Monitor", "Artikel"),
+            (tr("Grafikkarte im Test: leise und schnell"), "Tests"), ("Review: Das neue Rollenspiel", "Reviews"),
+            (tr("Neue Treiber erschienen"), "News"), ("Ratgeber: Der richtige Monitor", "Artikel"),
             ("Prozessor im Test", "Tests"), ("Kurzmeldung", "News")]):
         entries.append(dict(id=f"demo{number}", title=title, link=f"https://example.org/{number}",
-                            summary="Ein kurzer Anriss des Artikels. " * 4, content="",
+                            summary=tr("Ein kurzer Anriss des Artikels. ") * 4, content="",
                             image="", author="Redaktion", published=now - timedelta(minutes=number),
                             categories=[], rubric=rubric))
     store.add_articles("https://example.org/feed", entries)
     store.save_body("demo0", dict(blocks=[
-        dict(type="p", text="Erster Absatz des Artikels. " * 10, src=""),
-        dict(type="h", text="Zwischenüberschrift", src=""),
+        dict(type="p", text=tr("Erster Absatz des Artikels. ") * 10, src=""),
+        dict(type="h", text=tr("Zwischenüberschrift"), src=""),
         dict(type="img", text="Bildunterschrift", src=demo_image()),
-        dict(type="quote", text="Ein Zitat.", src=""),
-        dict(type="li", text="Ein Punkt", src="")], image="", author="", site="", short=False))
+        dict(type="quote", text=tr("Ein Zitat."), src=""),
+        dict(type="li", text=tr("Ein Punkt"), src="")], image="", author="", site="", short=False))
 
 
 class Magazine(QObject):
@@ -181,7 +186,7 @@ class Magazine(QObject):
         if self._busy or not self._sources:
             return
         self._busy = "refresh"
-        self._message = "Neue Artikel werden geholt …"
+        self._message = tr("Neue Artikel werden geholt …")
         self.changed.emit()
         sources = list(self._sources)
 
@@ -206,7 +211,7 @@ class Magazine(QObject):
             if result is None:
                 return
             new, failed = result
-            self._message = (f"{new} neue Artikel." if new else "Keine neuen Artikel.")
+            self._message = (f"{new} neue Artikel." if new else tr("Keine neuen Artikel."))
             if failed:
                 self._message += " Nicht erreichbar: " + ", ".join(failed) + "."
             self.reload(follow_latest=True)
@@ -219,13 +224,13 @@ class Magazine(QObject):
         if not query or self._busy:
             return
         self._busy = "add"
-        self._message = "Seite wird gesucht …"
+        self._message = tr("Seite wird gesucht …")
         self.changed.emit()
 
         def work():
             info = web.discover(query)
             if any(source["url"] == info["url"] for source in self._sources):
-                raise ValueError(f"{info['title']} ist schon in deinem Magazin.")
+                raise ValueError(tr("{v0} ist schon in deinem Magazin.", v0=info['title']))
             data, final, _ = web.fetch(info["url"])
             _, _, entries = web.parse_feed(data, final)
             self.store.add_source(info["url"], info["title"], info["home"])
@@ -235,7 +240,7 @@ class Magazine(QObject):
         def done(info):
             self._busy = ""
             if info is not None:
-                self._message = f"{info['title']} wurde hinzugefügt."
+                self._message = tr("{v0} wurde hinzugefügt.", v0=info['title'])
                 self.reload(follow_latest=True)
 
         self.run(work, done, "Hinzufügen fehlgeschlagen")
@@ -285,7 +290,7 @@ class Magazine(QObject):
                 return
             if body is None:
                 self._reader = dict(self._reader, loading=False, short=True,
-                                    error="Der Artikel konnte nicht geladen werden. Du kannst ihn im Original lesen.")
+                                    error=tr("Der Artikel konnte nicht geladen werden. Du kannst ihn im Original lesen."))
             else:
                 self._reader = self._merge(self._reader, body)
             self.readerChanged.emit()
@@ -374,7 +379,7 @@ def main():
         return 1
     if selftest:
         def timeout():
-            problems.append("Zeitüberschreitung: Der QML-Selbsttest wurde nicht beendet.")
+            problems.append(tr("Zeitüberschreitung: Der QML-Selbsttest wurde nicht beendet."))
             app.quit()
         QTimer.singleShot(30000, timeout)
     result = app.exec()

@@ -9,6 +9,11 @@ Angezeigt wird mit <model-viewer> (Google, Apache 2.0) in der eingebauten Browse
   creative-3dansicht --foto BILD [DATEI]   nach dem Laden ein Bildschirmfoto speichern (Prüfung)
   creative-3dansicht --selftest
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import os
 import sys
@@ -197,27 +202,27 @@ class Viewer(QMainWindow):
         row.setContentsMargins(16, 10, 16, 10)
         row.setSpacing(8)
         self.prev = QPushButton("‹")
-        self.prev.setToolTip("Vorherige 3D-Datei im Ordner (Pfeil links)")
+        self.prev.setToolTip(tr("Vorherige 3D-Datei im Ordner (Pfeil links)"))
         self.next = QPushButton("›")
-        self.next.setToolTip("Nächste 3D-Datei im Ordner (Pfeil rechts)")
+        self.next.setToolTip(tr("Nächste 3D-Datei im Ordner (Pfeil rechts)"))
         for b in (self.prev, self.next):
             b.setFixedWidth(40)
             row.addWidget(b)
         names = QVBoxLayout()
         names.setSpacing(0)
-        self.name = QLabel("Keine Datei geöffnet", objectName="name")
+        self.name = QLabel(tr("Keine Datei geöffnet"), objectName="name")
         self.info = QLabel("", objectName="muted")
         names.addWidget(self.name)
         names.addWidget(self.info)
         row.addSpacing(6)
         row.addLayout(names, 1)
-        self.rotate = QPushButton("Drehen")
+        self.rotate = QPushButton(tr("Drehen"))
         self.rotate.setCheckable(True)
         self.rotate.setChecked(self.settings.value("drehen", True, type=bool))
-        self.rotate.setToolTip("Figur langsam drehen lassen (Leertaste)")
-        self.reset = QPushButton("Ansicht zurücksetzen")
-        self.folder = QPushButton("Im Ordner zeigen")
-        self.open = QPushButton("Öffnen …", objectName="primary")
+        self.rotate.setToolTip(tr("Figur langsam drehen lassen (Leertaste)"))
+        self.reset = QPushButton(tr("Ansicht zurücksetzen"))
+        self.folder = QPushButton(tr("Im Ordner zeigen"))
+        self.open = QPushButton(tr("Öffnen …"), objectName="primary")
         for b in (self.rotate, self.reset, self.folder, self.open):
             row.addWidget(b)
         box.addWidget(bar)
@@ -258,8 +263,8 @@ class Viewer(QMainWindow):
     def load(self, path):
         path = Path(path).expanduser()
         if path.suffix.lower() not in TYPES or not path.is_file():
-            self.name.setText("Keine 3D-Datei")
-            self.info.setText(f"{path.name} ist keine GLB- oder glTF-Datei.")
+            self.name.setText(tr("Keine 3D-Datei"))
+            self.info.setText(tr("{name} ist keine GLB- oder glTF-Datei.", name=path.name))
             return
         self.files = siblings(path)
         self.index = next((i for i, p in enumerate(self.files) if p == path), 0)
@@ -294,7 +299,7 @@ class Viewer(QMainWindow):
 
     def choose(self):
         start = str(self.files[self.index].parent) if self.files else str(Path.home())
-        path, _ = QFileDialog.getOpenFileName(self, "3D-Datei öffnen", start, "3D-Modelle (*.glb *.gltf)")
+        path, _ = QFileDialog.getOpenFileName(self, tr("3D-Datei öffnen"), start, tr("3D-Modelle (*.glb *.gltf)"))
         if path:
             self.load(path)
 
@@ -326,7 +331,7 @@ class Viewer(QMainWindow):
             if self.pending:
                 self.js(f"show({self.pending!r})")
         elif text == "nowebgl":
-            self.info.setText("Die Grafikkarte steht der Anzeige nicht zur Verfügung – starte mit Software-Darstellung neu …")
+            self.info.setText(tr("Die Grafikkarte steht der Anzeige nicht zur Verfügung – starte mit Software-Darstellung neu …"))
             self.settings.setValue("software", True)
             self.settings.sync()
             if not os.environ.get("V3D_SOFTGL"):
@@ -338,7 +343,7 @@ class Viewer(QMainWindow):
                     x, y, z = (float(v) for v in dims)
                     extra = f"{x:.2f} × {y:.2f} × {z:.2f} m".replace(".", ",")
                     base = self.info.text().split(" · Größe")[0]
-                    self.info.setText(f"{base} · Größe {extra}")
+                    self.info.setText(tr("{base} · Größe {extra}", base=base, extra=extra))
                 except ValueError:
                     pass
 

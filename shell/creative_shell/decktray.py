@@ -3,6 +3,11 @@
 Der Gerätedienst (creative-deck --hintergrund) startet mit der Sitzung über den
 Supervisor; hier wird nur seine Statusdatei gelesen – kostet nichts.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import os
@@ -60,7 +65,7 @@ class DeckTray(QObject):
 
     def _tip(self):
         if not self._devices:
-            return "Deck · kein Stream Deck verbunden"
+            return tr("Deck · kein Stream Deck verbunden")
         return "Deck · " + ", ".join(self._devices) + " verbunden"
 
     available = Property(bool, lambda self: self._available, constant=True)

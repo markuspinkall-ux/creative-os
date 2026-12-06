@@ -11,6 +11,11 @@ Auf stdout kommen JSON-Zeilen: {"recording": true} sobald es läuft, {"error": "
 Problemen und zum Schluss {"done": "Pfad"}. Schließt Shots stdin (Stopp), wird die Aufnahme
 sauber beendet (EOS), damit die Datei vollständig ist.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import os
@@ -95,7 +100,7 @@ def selftest(out, seconds=4):
         proc.kill()
         _o, err = proc.communicate()
     ok = os.path.exists(out) and os.path.getsize(out) > 10000
-    say({"done": out} if ok else {"error": (err or "").strip()[-400:] or "keine Datei"})
+    say({"done": out} if ok else {"error": (err or "").strip()[-400:] or tr("keine Datei")})
     return 0 if ok else 1
 
 
@@ -105,14 +110,14 @@ def main(argv):
     out = argv[argv.index("--out") + 1]
     audio = "--no-audio" not in argv
     if not shutil.which("gst-launch-1.0"):
-        say({"error": "GStreamer fehlt – Aufnehmen geht nicht."})
+        say({"error": tr("GStreamer fehlt – Aufnehmen geht nicht.")})
         return 1
     try:
         import dbus
         from dbus.mainloop.glib import DBusGMainLoop
         from gi.repository import GLib
     except ImportError as e:
-        say({"error": f"Bildschirmfreigabe nicht verfügbar ({e})"})
+        say({"error": tr("Bildschirmfreigabe nicht verfügbar ({e})", e=e)})
         return 1
 
     DBusGMainLoop(set_as_default=True)
@@ -121,7 +126,7 @@ def main(argv):
     try:
         obj = bus.get_object("org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop")
     except dbus.DBusException as e:
-        say({"error": f"Bildschirmfreigabe nicht erreichbar ({e.get_dbus_message()})"})
+        say({"error": tr("Bildschirmfreigabe nicht erreichbar ({v0})", v0=e.get_dbus_message())})
         return 1
     sc = dbus.Interface(obj, "org.freedesktop.portal.ScreenCast")
     props = dbus.Interface(obj, "org.freedesktop.DBus.Properties")
@@ -143,7 +148,7 @@ def main(argv):
             elif code == 1:
                 fail("abgebrochen")
             else:
-                fail("Die Bildschirmfreigabe wurde nicht erteilt.")
+                fail(tr("Die Bildschirmfreigabe wurde nicht erteilt."))
 
         bus.add_signal_receiver(on_response, "Response", "org.freedesktop.portal.Request",
                                 "org.freedesktop.portal.Desktop", path)
@@ -171,7 +176,7 @@ def main(argv):
     def started(results):
         streams = results.get("streams") or []
         if not streams:
-            fail("Es wurde kein Bildschirm gewählt.")
+            fail(tr("Es wurde kein Bildschirm gewählt."))
             return
         node = int(streams[0][0])
         try:
@@ -186,7 +191,7 @@ def main(argv):
                                              stderr=subprocess.PIPE, text=True)
         except OSError as e:
             os.close(fd)
-            fail(f"Aufnahme konnte nicht starten ({e})")
+            fail(tr("Aufnahme konnte nicht starten ({e})", e=e))
             return
         os.close(fd)
         GLib.child_watch_add(GLib.PRIORITY_DEFAULT, state["proc"].pid, ended)
@@ -202,9 +207,9 @@ def main(argv):
             err = ""
         ok = os.path.exists(state["file"]) and os.path.getsize(state["file"]) > 0
         if not state["stopping"] and not ok:
-            fail("Die Aufnahme ist abgebrochen." + (f" ({err})" if err else ""))
+            fail(tr("Die Aufnahme ist abgebrochen.") + (f" ({err})" if err else ""))
             return
-        say({"done": state["file"]} if ok else {"error": "Die Aufnahme ist leer geblieben."})
+        say({"done": state["file"]} if ok else {"error": tr("Die Aufnahme ist leer geblieben.")})
         loop.quit()
 
     def stop(*_a):

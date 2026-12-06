@@ -1,4 +1,9 @@
 """Art desktop application."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import math
 import sys
@@ -30,7 +35,7 @@ except ImportError:
 
 
 PROJECT = "Art (*.cart)"
-IMAGES = "Bilder (*.png *.jpg *.jpeg *.webp *.bmp *.tif *.tiff *.gif)"
+IMAGES = tr("Bilder (*.png *.jpg *.jpeg *.webp *.bmp *.tif *.tiff *.gif)")
 HANDLED_ERRORS = (OSError, ValueError, RuntimeError)
 
 
@@ -75,58 +80,58 @@ class Window(QMainWindow):
 
     def make_actions(self):
         standard = QKeySequence.StandardKey
-        file = self.menuBar().addMenu("&Datei")
-        edit = self.menuBar().addMenu("&Bearbeiten")
-        view = self.menuBar().addMenu("&Ansicht")
-        self.action("Neu …", self.new, standard.New, file)
-        self.action("Öffnen …", self.open, standard.Open, file)
-        self.action("Projekt speichern", self.save, standard.Save, file)
-        self.action("Projekt speichern unter …", self.save_as, standard.SaveAs, file)
-        self.action("PNG exportieren …", self.export, "Ctrl+Shift+E", file)
+        file = self.menuBar().addMenu(tr("&Datei"))
+        edit = self.menuBar().addMenu(tr("&Bearbeiten"))
+        view = self.menuBar().addMenu(tr("&Ansicht"))
+        self.action(tr("Neu …"), self.new, standard.New, file)
+        self.action(tr("Öffnen …"), self.open, standard.Open, file)
+        self.action(tr("Projekt speichern"), self.save, standard.Save, file)
+        self.action(tr("Projekt speichern unter …"), self.save_as, standard.SaveAs, file)
+        self.action(tr("PNG exportieren …"), self.export, "Ctrl+Shift+E", file)
         file.addSeparator()
-        self.action("Pinsel laden (.abr, .gbr, Bild) …", lambda: self.brush_panel.import_brushes(), menu=file)
-        self.undo_action = self.action("Rückgängig", lambda: self.history(True), standard.Undo, edit)
-        self.redo_action = self.action("Wiederholen", lambda: self.history(False), standard.Redo, edit)
+        self.action(tr("Pinsel laden (.abr, .gbr, Bild) …"), lambda: self.brush_panel.import_brushes(), menu=file)
+        self.undo_action = self.action(tr("Rückgängig"), lambda: self.history(True), standard.Undo, edit)
+        self.redo_action = self.action(tr("Wiederholen"), lambda: self.history(False), standard.Redo, edit)
         edit.addSeparator()
-        self.copy_action = self.action("Auswahl kopieren", self.copy, standard.Copy, edit)
-        self.cut_action = self.action("Auswahl ausschneiden", self.cut, standard.Cut, edit)
-        self.action("Bild als Ebene einfügen", self.paste, standard.Paste, edit)
-        self.delete_action = self.action("Auswahl löschen", self.delete_selection, "Delete", edit)
-        self.action("Alles auswählen", self.select_all, standard.SelectAll, edit)
-        self.action("Auswahl aufheben", self.deselect, "Ctrl+D", edit)
-        self.action("Auswahl aufheben", self.deselect, "Escape")
-        self.crop_action = self.action("Auf Auswahl zuschneiden", self.crop, "Return", edit)
-        self.action("Mit Vordergrundfarbe füllen", self.fill, "Alt+Backspace", edit)
-        self.transform_action = self.action("Ebene frei transformieren …", self.transform_layer, "Ctrl+T", edit)
+        self.copy_action = self.action(tr("Auswahl kopieren"), self.copy, standard.Copy, edit)
+        self.cut_action = self.action(tr("Auswahl ausschneiden"), self.cut, standard.Cut, edit)
+        self.action(tr("Bild als Ebene einfügen"), self.paste, standard.Paste, edit)
+        self.delete_action = self.action(tr("Auswahl löschen"), self.delete_selection, "Delete", edit)
+        self.action(tr("Alles auswählen"), self.select_all, standard.SelectAll, edit)
+        self.action(tr("Auswahl aufheben"), self.deselect, "Ctrl+D", edit)
+        self.action(tr("Auswahl aufheben"), self.deselect, "Escape")
+        self.crop_action = self.action(tr("Auf Auswahl zuschneiden"), self.crop, "Return", edit)
+        self.action(tr("Mit Vordergrundfarbe füllen"), self.fill, "Alt+Backspace", edit)
+        self.transform_action = self.action(tr("Ebene frei transformieren …"), self.transform_layer, "Ctrl+T", edit)
         edit.addSeparator()
-        self.add_mask_action = self.action("Ebenenmaske hinzufügen", self.add_mask, menu=edit)
+        self.add_mask_action = self.action(tr("Ebenenmaske hinzufügen"), self.add_mask, menu=edit)
         self.remove_mask_action = self.action("Ebenenmaske entfernen", self.remove_mask, menu=edit)
         self.action("Einpassen", self.fit, "Ctrl+0", view)
         self.action("100 %", lambda: self.canvas.set_zoom(1), "Ctrl+1", view)
-        self.action("Vergrößern", lambda: self.canvas.set_zoom(self.canvas.zoom * 1.25), "Ctrl++", view)
+        self.action(tr("Vergrößern"), lambda: self.canvas.set_zoom(self.canvas.zoom * 1.25), "Ctrl++", view)
         self.action("Verkleinern", lambda: self.canvas.set_zoom(self.canvas.zoom * .8), "Ctrl+-", view)
 
-        tools = QToolBar("Werkzeuge")
+        tools = QToolBar(tr("Werkzeuge"))
         tools.setMovable(False)
         self.addToolBar(Qt.ToolBarArea.LeftToolBarArea, tools)
         group = QActionGroup(self)
         for key, label, shortcut, shape in (
-            ("move", "Ebene verschieben", "V", '<path d="M12 3v18M3 12h18m-12-6 3-3 3 3m-9 3-3 3 3 3m3 3 3 3 3-3m3-9 3 3-3 3"/>'),
-            ("brush", "Pinsel", "B", '<path d="m10 14 8-10q3-2 2 2l-6 11m-4-3c-4 0-2 5-6 6 4 2 9 0 10-3z"/>'),
+            ("move", tr("Ebene verschieben"), "V", '<path d="M12 3v18M3 12h18m-12-6 3-3 3 3m-9 3-3 3 3 3m3 3 3 3 3-3m3-9 3 3-3 3"/>'),
+            ("brush", tr("Pinsel"), "B", '<path d="m10 14 8-10q3-2 2 2l-6 11m-4-3c-4 0-2 5-6 6 4 2 9 0 10-3z"/>'),
             ("mask_hide", "Maske: ausblenden", None, '<rect x="4" y="5" width="16" height="14"/><path d="M8 12h8"/>'),
             ("mask_show", "Maske: einblenden", None, '<rect x="4" y="5" width="16" height="14"/><path d="M8 12h8m-4-4v8"/>'),
-            ("eraser", "Radierer", "E", '<path d="m4 14 9-10 7 6-8 10H9zm3-4 8 7m-4 3h10"/>'),
+            ("eraser", tr("Radierer"), "E", '<path d="m4 14 9-10 7 6-8 10H9zm3-4 8 7m-4 3h10"/>'),
             ("smudge", "Wischfinger", "W", '<path d="M9 21v-7l-3-3a2 2 0 0 1 3-3l2 2V4a2 2 0 0 1 4 0v6l3 1c2 1 2 3 1 5l-2 5"/>'),
-            ("bucket", "Füllwerkzeug", "G", '<path d="m5 11 7-7 7 7-7 7zm0 0h14m1 4s-2 2.5-2 3.5a2 2 0 0 0 4 0c0-1-2-3.5-2-3.5"/>'),
-            ("gradient", "Verlauf", "Shift+G", '<rect x="4" y="5" width="16" height="14"/><path d="M8 5v14m4-14v14m4-14v14" stroke-opacity=".5"/>'),
+            ("bucket", tr("Füllwerkzeug"), "G", '<path d="m5 11 7-7 7 7-7 7zm0 0h14m1 4s-2 2.5-2 3.5a2 2 0 0 0 4 0c0-1-2-3.5-2-3.5"/>'),
+            ("gradient", tr("Verlauf"), "Shift+G", '<rect x="4" y="5" width="16" height="14"/><path d="M8 5v14m4-14v14m4-14v14" stroke-opacity=".5"/>'),
             ("clone", "Kopierstempel", "S", '<path d="M5 18h14v3H5zm1-3c0-3 4-2 4-5L9 6a3 3 0 0 1 6 0l-1 4c0 3 4 2 4 5z"/>'),
             ("rectangle", "Rechteckauswahl", "M", '<rect x="4" y="5" width="16" height="14" stroke-dasharray="2 3"/>'),
             ("ellipse", "Ellipsenauswahl", "O", '<ellipse cx="12" cy="12" rx="8" ry="7" stroke-dasharray="2 3"/>'),
             ("lasso", "Lasso", "L", '<path d="M8 17c-8 0-6-12 4-12 11 0 12 13 2 13-4 0-7-3-8-1s1 4 5 3"/>'),
-            ("crop", "Zuschneiden", "C", '<path d="M7 3v14h14M3 7h14v14m-7-7 9-9"/>'),
+            ("crop", tr("Zuschneiden"), "C", '<path d="M7 3v14h14M3 7h14v14m-7-7 9-9"/>'),
             ("picker", "Pipette", "I", '<path d="m9 9 6 6m-4-5 6-6a2 2 0 0 1 3 3l-6 6m-4-3-6 7v3h3l7-6"/>'),
-            ("line", "Linie", "U", '<path d="m5 19 14-14"/>'),
-            ("box", "Rechteck zeichnen", "R", '<rect x="4" y="5" width="16" height="14"/>'),
+            ("line", tr("Linie"), "U", '<path d="m5 19 14-14"/>'),
+            ("box", tr("Rechteck zeichnen"), "R", '<rect x="4" y="5" width="16" height="14"/>'),
             ("oval", "Ellipse zeichnen", "P", '<ellipse cx="12" cy="12" rx="8" ry="7"/>'),
         ):
             action = self.action(label, lambda checked, tool=key, name=label: self.select_tool(tool, name),
@@ -145,28 +150,28 @@ class Window(QMainWindow):
 
         options = self.addToolBar("Werkzeugoptionen")
         options.setMovable(False)
-        self.tool_name = QLabel("Pinsel")
+        self.tool_name = QLabel(tr("Pinsel"))
         self.tool_name.setMinimumWidth(108)
         options.addWidget(self.tool_name)
         self.color_button = QToolButton()
-        self.color_button.setText("Farbe …")
+        self.color_button.setText(tr("Farbe …"))
         self.color_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
         self.color_button.clicked.connect(self.choose_color)
         options.addWidget(self.color_button)
         self.update_color()
         self.brush_button = QToolButton()
-        self.brush_button.setToolTip("Pinsel wählen und einstellen")
+        self.brush_button.setToolTip(tr("Pinsel wählen und einstellen"))
         self.brush_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
         self.brush_button.clicked.connect(lambda: (self.brush_dock.show(), self.brush_dock.raise_()))
         self.brush_widgets = [options.addWidget(self.brush_button)]
-        options.addWidget(QLabel("  Größe "))
+        options.addWidget(QLabel(tr("  Größe ")))
         self.size_spin = QSpinBox()
         self.size_spin.setRange(1, 2500)
         self.size_spin.setSuffix(" px")
         self.size_spin.setValue(self.canvas.diameter)
         self.size_spin.valueChanged.connect(lambda value: setattr(self.canvas, "diameter", value))
         options.addWidget(self.size_spin)
-        options.addWidget(QLabel("  Deckkraft "))
+        options.addWidget(QLabel(tr("  Deckkraft ")))
         self.opacity_spin = QSpinBox()
         self.opacity_spin.setRange(1, 100)
         self.opacity_spin.setSuffix(" %")
@@ -195,15 +200,15 @@ class Window(QMainWindow):
         kind.addItem("Linear", "linear")
         kind.addItem("Radial", "radial")
         kind.currentIndexChanged.connect(lambda _i: setattr(self.canvas, "gradient_kind", kind.currentData()))
-        self.gradient_widgets = [options.addWidget(QLabel("  Verlauf: Vordergrund → transparent ")),
+        self.gradient_widgets = [options.addWidget(QLabel(tr("  Verlauf: Vordergrund → transparent "))),
                                  options.addWidget(kind)]
         self.canvas.presetChanged.connect(self.sync_preset)
         options.addSeparator()
-        self.action("Auswahl zuschneiden", self.crop, toolbar=options)
+        self.action(tr("Auswahl zuschneiden"), self.crop, toolbar=options)
         self.action("Einpassen", self.fit, toolbar=options)
 
     def make_layers(self):
-        dock = QDockWidget("Ebenen", self)
+        dock = QDockWidget(tr("Ebenen"), self)
         dock.setMinimumWidth(240)
         panel = QWidget()
         layout = QVBoxLayout(panel)
@@ -234,11 +239,11 @@ class Window(QMainWindow):
         self.layer_opacity.setTracking(False)
         self.layer_opacity.valueChanged.connect(self.set_layer_opacity)
         toolbar = QToolBar()
-        self.action("+", self.add_layer, toolbar=toolbar).setToolTip("Neue Ebene")
-        self.action("Bild", self.import_layer, toolbar=toolbar).setToolTip("Bild als Ebene öffnen")
-        self.action("↑", lambda: self.move_layer(1), toolbar=toolbar).setToolTip("Ebene nach oben")
-        self.action("↓", lambda: self.move_layer(-1), toolbar=toolbar).setToolTip("Ebene nach unten")
-        self.action("−", self.remove_layer, toolbar=toolbar).setToolTip("Aktive Ebene entfernen")
+        self.action("+", self.add_layer, toolbar=toolbar).setToolTip(tr("Neue Ebene"))
+        self.action("Bild", self.import_layer, toolbar=toolbar).setToolTip(tr("Bild als Ebene öffnen"))
+        self.action("↑", lambda: self.move_layer(1), toolbar=toolbar).setToolTip(tr("Ebene nach oben"))
+        self.action("↓", lambda: self.move_layer(-1), toolbar=toolbar).setToolTip(tr("Ebene nach unten"))
+        self.action("−", self.remove_layer, toolbar=toolbar).setToolTip(tr("Aktive Ebene entfernen"))
         layout.addWidget(toolbar)
         masks = QToolBar()
         masks.addAction(self.add_mask_action)
@@ -314,15 +319,15 @@ class Window(QMainWindow):
             self.tool_name.setText(name)
         self.show_options(tool)
         if tool == "bucket":
-            self.statusBar().showMessage("Füllwerkzeug: klicken, um zusammenhängende Flächen ähnlicher Farbe zu füllen.", 6000)
+            self.statusBar().showMessage(tr("Füllwerkzeug: klicken, um zusammenhängende Flächen ähnlicher Farbe zu füllen."), 6000)
         elif tool == "gradient":
-            self.statusBar().showMessage("Verlauf: von Start- zu Endpunkt ziehen.", 6000)
+            self.statusBar().showMessage(tr("Verlauf: von Start- zu Endpunkt ziehen."), 6000)
         elif tool == "smudge":
-            self.statusBar().showMessage("Wischfinger: Farbe verwischen – „Fluss“ ist die Stärke.", 6000)
+            self.statusBar().showMessage(tr("Wischfinger: Farbe verwischen – „Fluss“ ist die Stärke."), 6000)
         if tool == "clone":
-            self.statusBar().showMessage("Kopierstempel: Alt oder Umschalt + Klick setzt die Quelle.", 7000)
+            self.statusBar().showMessage(tr("Kopierstempel: Alt oder Umschalt + Klick setzt die Quelle."), 7000)
         elif tool == "crop":
-            self.statusBar().showMessage("Rahmen ziehen und Eingabetaste drücken.", 5000)
+            self.statusBar().showMessage(tr("Rahmen ziehen und Eingabetaste drücken."), 5000)
 
     def show_options(self, tool):
         brushy = tool in Canvas.tools_brush
@@ -351,7 +356,7 @@ class Window(QMainWindow):
             self.canvas.presetChanged.emit()
 
     def make_brushes(self):
-        self.brush_dock = QDockWidget("Pinsel", self)
+        self.brush_dock = QDockWidget(tr("Pinsel"), self)
         self.brush_dock.setObjectName("brushes")
         self.brush_panel = BrushPanel(self.canvas, self)
         self.brush_dock.setWidget(self.brush_panel)
@@ -405,7 +410,7 @@ class Window(QMainWindow):
         with QPainter(swatch) as painter:
             painter.fillRect(1, 1, 16, 16, self.canvas.color)
         self.color_button.setIcon(QIcon(swatch))
-        self.color_button.setToolTip(f"Vordergrundfarbe wählen ({self.canvas.color.name()})")
+        self.color_button.setToolTip(tr("Vordergrundfarbe wählen ({v0})", v0=self.canvas.color.name()))
 
     def choose_color(self):
         color = QColorDialog.getColor(self.canvas.color, self, "Vordergrundfarbe")
@@ -429,7 +434,7 @@ class Window(QMainWindow):
 
     def rename_layer(self, item):
         layer = self.doc.layers[item.data(Qt.ItemDataRole.UserRole)]
-        name, ok = QInputDialog.getText(self, "Ebene umbenennen", "Name", text=layer.name)
+        name, ok = QInputDialog.getText(self, tr("Ebene umbenennen"), tr("Name"), text=layer.name)
         if ok and name.strip() and name.strip() != layer.name:
             self.doc.checkpoint()
             layer.name = name.strip()[:120]
@@ -474,7 +479,7 @@ class Window(QMainWindow):
 
     def add_layer(self, name=None, image=None):
         try:
-            self.doc.add_layer(name or f"Ebene {len(self.doc.layers) + 1}", image)
+            self.doc.add_layer(name or tr("Ebene {v0}", v0=len(self.doc.layers) + 1), image)
         except HANDLED_ERRORS as exc:
             self.error(exc)
             return
@@ -573,7 +578,7 @@ class Window(QMainWindow):
         if not self.doc.modified:
             return True
         buttons = QMessageBox.StandardButton
-        choice = QMessageBox.question(self, "Änderungen speichern?", "Das Projekt enthält ungespeicherte Änderungen.",
+        choice = QMessageBox.question(self, tr("Änderungen speichern?"), tr("Das Projekt enthält ungespeicherte Änderungen."),
                                       buttons.Save | buttons.Discard | buttons.Cancel, buttons.Save)
         return choice == buttons.Discard or (choice == buttons.Save and self.save())
 
@@ -586,10 +591,10 @@ class Window(QMainWindow):
 
     def new(self):
         dialog = QDialog(self)
-        dialog.setWindowTitle("Neues transparentes Bild")
+        dialog.setWindowTitle(tr("Neues transparentes Bild"))
         form = QFormLayout(dialog)
         dimensions = []
-        for name, default in (("Breite", 1000), ("Höhe", 700)):
+        for name, default in ((tr("Breite"), 1000), (tr("Höhe"), 700)):
             spin = QSpinBox()
             spin.setRange(1, MAX_SIDE)
             spin.setValue(default)
@@ -609,7 +614,7 @@ class Window(QMainWindow):
                 self.error(exc)
 
     def open(self):
-        name, _ = QFileDialog.getOpenFileName(self, "Bild oder Projekt öffnen", "", f"{PROJECT};;{IMAGES}")
+        name, _ = QFileDialog.getOpenFileName(self, tr("Bild oder Projekt öffnen"), "", f"{PROJECT};;{IMAGES}")
         if name and self.confirm_discard():
             self.open_path(Path(name))
 
@@ -625,7 +630,7 @@ class Window(QMainWindow):
             self.error(exc)
 
     def import_layer(self):
-        name, _ = QFileDialog.getOpenFileName(self, "Bild als Ebene öffnen", "", IMAGES)
+        name, _ = QFileDialog.getOpenFileName(self, tr("Bild als Ebene öffnen"), "", IMAGES)
         if name:
             try:
                 self.add_layer(Path(name).stem, read_image(QImageReader(name)))
@@ -647,7 +652,7 @@ class Window(QMainWindow):
         return path
 
     def save_as(self):
-        path = self.output_path("Projekt speichern", ".cart", PROJECT)
+        path = self.output_path(tr("Projekt speichern"), ".cart", PROJECT)
         return self.save_project(path) if path else False
 
     def save(self):
@@ -665,7 +670,7 @@ class Window(QMainWindow):
         return True
 
     def export(self):
-        path = self.output_path("PNG mit Transparenz exportieren", ".png", "PNG (*.png)")
+        path = self.output_path(tr("PNG mit Transparenz exportieren"), ".png", "PNG (*.png)")
         if path:
             try:
                 self.doc.export_png(path)

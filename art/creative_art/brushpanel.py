@@ -1,4 +1,9 @@
 """Bedienfeld „Pinsel“: Bibliothek, Import (.abr/.gbr/Bilder) und Pinseleinstellungen."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 from pathlib import Path
 
@@ -25,8 +30,7 @@ except ImportError:
         return value
 
 
-BRUSH_FILTER = ("Alle Pinsel (*.abr *.gbr *.png *.jpg *.jpeg *.webp *.bmp *.tif *.tiff);;"
-                "Photoshop-Pinsel (*.abr);;GIMP-Pinsel (*.gbr);;Bilder (*.png *.jpg *.jpeg *.webp *.bmp *.tif *.tiff)")
+BRUSH_FILTER = (tr("Alle Pinsel (*.abr *.gbr *.png *.jpg *.jpeg *.webp *.bmp *.tif *.tiff);;Photoshop-Pinsel (*.abr);;GIMP-Pinsel (*.gbr);;Bilder (*.png *.jpg *.jpeg *.webp *.bmp *.tif *.tiff)"))
 THUMB = QSize(132, 54)
 
 STYLE = """
@@ -42,27 +46,27 @@ QSpinBox { background: #12151b; border: 1px solid #2c3242; border-radius: 6px; p
 
 # (Beschriftung, Feld, min, max, Einheit)
 NUMBERS = [
-    ("Größe", "size", 1, 2500, " px"),
-    ("Härte", "hardness", 0, 100, " %"),
-    ("Deckkraft", "opacity", 1, 100, " %"),
+    (tr("Größe"), "size", 1, 2500, " px"),
+    (tr("Härte"), "hardness", 0, 100, " %"),
+    (tr("Deckkraft"), "opacity", 1, 100, " %"),
     ("Fluss", "flow", 1, 100, " %"),
     ("Abstand", "spacing", 1, 1000, " %"),
     ("Winkel", "angle", -180, 180, "°"),
     ("Rundheit", "roundness", 1, 100, " %"),
 ]
 DYNAMICS = [
-    ("Größen-Jitter", "size_jitter", 0, 100, " %"),
+    (tr("Größen-Jitter"), "size_jitter", 0, 100, " %"),
     ("Winkel-Jitter", "angle_jitter", 0, 100, " %"),
     ("Rundheits-Jitter", "roundness_jitter", 0, 100, " %"),
     ("Streuung", "scatter", 0, 1000, " %"),
     ("Anzahl", "count", 1, 16, ""),
-    ("Deckkraft-Jitter", "opacity_jitter", 0, 100, " %"),
+    (tr("Deckkraft-Jitter"), "opacity_jitter", 0, 100, " %"),
 ]
 SWITCHES = [
-    ("Stiftdruck steuert Größe", "pressure_size"),
-    ("Stiftdruck steuert Deckkraft", "pressure_opacity"),
-    ("Spitze folgt der Strichrichtung", "follow_stroke"),
-    ("Zufällig spiegeln", "flip_jitter"),
+    (tr("Stiftdruck steuert Größe"), "pressure_size"),
+    (tr("Stiftdruck steuert Deckkraft"), "pressure_opacity"),
+    (tr("Spitze folgt der Strichrichtung"), "follow_stroke"),
+    (tr("Zufällig spiegeln"), "flip_jitter"),
 ]
 
 
@@ -96,10 +100,10 @@ class BrushPanel(QWidget):
         buttons = QGridLayout()
         buttons.setSpacing(6)
         for i, (text, tip, slot) in enumerate((
-            ("Pinsel laden …", "Photoshop (.abr), GIMP (.gbr) oder ein Bild als Pinselspitze", self.import_brushes),
-            ("Aus Auswahl", "Auswahl der aktiven Ebene als neue Pinselspitze festlegen", self.from_selection),
-            ("Als neuen Pinsel sichern", "Aktuelle Einstellungen als eigenen Pinsel speichern", self.duplicate),
-            ("Löschen", "Eigenen Pinsel entfernen", self.remove),
+            (tr("Pinsel laden …"), tr("Photoshop (.abr), GIMP (.gbr) oder ein Bild als Pinselspitze"), self.import_brushes),
+            (tr("Aus Auswahl"), tr("Auswahl der aktiven Ebene als neue Pinselspitze festlegen"), self.from_selection),
+            (tr("Als neuen Pinsel sichern"), tr("Aktuelle Einstellungen als eigenen Pinsel speichern"), self.duplicate),
+            (tr("Löschen"), tr("Eigenen Pinsel entfernen"), self.remove),
         )):
             button = QPushButton(text)
             button.setToolTip(tip)
@@ -112,9 +116,9 @@ class BrushPanel(QWidget):
         form.setContentsMargins(0, 0, 0, 0)
         form.addWidget(QLabel("Pinselspitze", objectName="section"))
         form.addLayout(self.number_rows(NUMBERS))
-        form.addWidget(QLabel("Formeigenschaften und Streuung", objectName="section"))
+        form.addWidget(QLabel(tr("Formeigenschaften und Streuung"), objectName="section"))
         form.addLayout(self.number_rows(DYNAMICS))
-        form.addWidget(QLabel("Stift und Richtung", objectName="section"))
+        form.addWidget(QLabel(tr("Stift und Richtung"), objectName="section"))
         for label, key in SWITCHES:
             box = QCheckBox(label)
             box.toggled.connect(lambda value, k=key: self.set_value(k, value))
@@ -233,7 +237,7 @@ class BrushPanel(QWidget):
 
     # Aktionen
     def import_brushes(self):
-        paths, _ = QFileDialog.getOpenFileNames(self.window, "Pinsel laden", "", BRUSH_FILTER)
+        paths, _ = QFileDialog.getOpenFileNames(self.window, tr("Pinsel laden"), "", BRUSH_FILTER)
         if paths:
             self.import_paths(paths)
 
@@ -251,7 +255,7 @@ class BrushPanel(QWidget):
         if added:
             self.select(added[0])
             self.window.statusBar().showMessage(
-                f"{len(added)} Pinsel geladen." if len(added) != 1 else f"Pinsel „{added[0].name}“ geladen.", 6000)
+                tr("{v0} Pinsel geladen.", v0=len(added)) if len(added) != 1 else tr("Pinsel „{name}“ geladen.", name=added[0].name), 6000)
         if problems:
             QMessageBox.warning(self.window, "Pinsel laden", "\n".join(problems[:12]))
         return added
@@ -259,19 +263,18 @@ class BrushPanel(QWidget):
     def from_selection(self):
         doc = self.canvas.document
         if doc.selection.isEmpty():
-            QMessageBox.information(self.window, "Pinsel aus Auswahl",
-                                    "Wähle zuerst mit einem Auswahlwerkzeug den Bereich aus, der zur Pinselspitze "
-                                    "werden soll. Dunkle Stellen malen, helle und durchsichtige nicht.")
+            QMessageBox.information(self.window, tr("Pinsel aus Auswahl"),
+                                    tr("Wähle zuerst mit einem Auswahlwerkzeug den Bereich aus, der zur Pinselspitze werden soll. Dunkle Stellen malen, helle und durchsichtige nicht."))
             return
-        name, ok = QInputDialog.getText(self.window, "Pinsel aus Auswahl", "Name des Pinsels:",
-                                        text=f"Eigener Pinsel {len(self.library.presets) + 1}")
+        name, ok = QInputDialog.getText(self.window, tr("Pinsel aus Auswahl"), tr("Name des Pinsels:"),
+                                        text=tr("Eigener Pinsel {v0}", v0=len(self.library.presets) + 1))
         if not ok:
             return
         try:
             tip = selection_tip(doc.layer.image, doc.selection)
             if tip.max() == 0:
-                raise B.BrushError("Die Auswahl ist leer oder ganz weiß.")
-            preset = self.library.add_tip(name.strip() or "Eigener Pinsel", tip)
+                raise B.BrushError(tr("Die Auswahl ist leer oder ganz weiß."))
+            preset = self.library.add_tip(name.strip() or tr("Eigener Pinsel"), tip)
             self.library.save()
         except (B.BrushError, OSError) as error:
             QMessageBox.warning(self.window, "Pinsel aus Auswahl", str(error))
@@ -279,7 +282,7 @@ class BrushPanel(QWidget):
         self.select(preset)
 
     def duplicate(self):
-        name, ok = QInputDialog.getText(self.window, "Als neuen Pinsel sichern", "Name des Pinsels:",
+        name, ok = QInputDialog.getText(self.window, tr("Als neuen Pinsel sichern"), tr("Name des Pinsels:"),
                                         text=f"{self.canvas.preset.name} (eigene)")
         if ok and name.strip():
             self.select(self.library.duplicate(self.canvas.preset, name.strip()))
@@ -287,7 +290,7 @@ class BrushPanel(QWidget):
     def remove(self):
         preset = self.canvas.preset
         if self.library.is_builtin(preset):
-            QMessageBox.information(self.window, "Pinsel löschen", "Eingebaute Pinsel lassen sich nicht löschen.")
+            QMessageBox.information(self.window, tr("Pinsel löschen"), tr("Eingebaute Pinsel lassen sich nicht löschen."))
             return
         if QMessageBox.question(self.window, "Pinsel löschen",
                                 f"Den Pinsel „{preset.name}“ löschen?") != QMessageBox.StandardButton.Yes:

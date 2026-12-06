@@ -6,6 +6,11 @@
 - Kickstart-Datei für Anaconda erzeugen (ganze Platte, Btrfs, Gibeon OS aus dem
   Abbild auf dem USB-Stick, danach Updates aus der GitHub-Registry)
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import re
@@ -39,7 +44,7 @@ LOCALES = {"de": "de_DE.UTF-8", "en": "en_GB.UTF-8"}
 TIMEZONE_RE = re.compile(r"^[A-Za-z]+(/[A-Za-z_+-]+){0,2}$")
 
 FS_NAMES = {"ntfs": "Windows", "BitLocker": "Windows (BitLocker)", "vfat": "FAT", "exfat": "exFAT",
-            "ext4": "Linux", "btrfs": "Linux", "xfs": "Linux", "crypto_LUKS": "verschlüsselt",
+            "ext4": "Linux", "btrfs": "Linux", "xfs": "Linux", "crypto_LUKS": tr("verschlüsselt"),
             "swap": "Linux", "LVM2_member": "Linux", "apfs": "macOS", "hfsplus": "macOS"}
 
 
@@ -169,7 +174,7 @@ def validate(cfg, disks=None):
     if not USERNAME_RE.match(user or ""):
         return N_("Der Benutzername darf nur Kleinbuchstaben, Ziffern, - und _ enthalten und muss mit einem Buchstaben beginnen.")
     if user in RESERVED_USERS:
-        return f"Der Benutzername „{user}“ ist reserviert."
+        return tr("Der Benutzername „{user}“ ist reserviert.", user=user)
     pw = cfg.get("password", "")
     if len(pw) < 6:
         return N_("Das Passwort muss mindestens 6 Zeichen haben.")
@@ -273,17 +278,17 @@ STAGES = [
     # Anaconda spricht Deutsch, sobald der Kickstart „lang de_DE“ setzt
     ("Speicher konfigurieren", 6, N_("Festplatte wird eingerichtet")),
     ("Vor-Installations-Aufgaben", 11, N_("Installation wird vorbereitet")),
-    ("Installieren der Software", 12, N_("Gibeon OS wird kopiert")),
+    (tr("Installieren der Software"), 12, N_("Gibeon OS wird kopiert")),
     ("Deployment startet", 14, N_("Gibeon OS wird kopiert")),
     ("Deployment abgeschlossen", 75, N_("Gibeon OS ist kopiert")),
     ("Bootloader installieren", 78, N_("Startmenü wird eingerichtet")),
     ("Post-Installationsaufgaben", 80, N_("System wird eingerichtet")),
     ("Installiertes System konfigurieren", 82, N_("System wird eingerichtet")),
-    ("Erstelle Benutzer", 84, N_("Dein Benutzerkonto wird angelegt")),
+    (tr("Erstelle Benutzer"), 84, N_("Dein Benutzerkonto wird angelegt")),
     ("erzeuge initramfs", 88, N_("Startdateien werden erzeugt")),
     ("Speichere Kickstart", 92, N_("Einstellungen werden gespeichert")),
     ("Post-Installationsskripte", 94, N_("Letzte Schritte")),
-    ("Fertig!", 100, N_("Fertig")),
+    (tr("Fertig!"), 100, N_("Fertig")),
 ]
 
 

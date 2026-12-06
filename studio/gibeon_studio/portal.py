@@ -10,6 +10,11 @@ Ablauf: CreateSession → SelectSources (Bildschirm oder Fenster, Mauszeiger im 
 Über den Socket FD gehen eine JSON-Zeile ({"node":…, "token":…} oder {"error":…}) und der
 PipeWire-Dateideskriptor an Studio. Der Prozess bleibt, bis Studio stdin schließt.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import os
@@ -81,7 +86,7 @@ def main(argv):
         import dbus
         from dbus.mainloop.glib import DBusGMainLoop
     except ImportError as e:
-        send({"error": f"Bildschirmfreigabe nicht verfügbar ({e})"})
+        send({"error": tr("Bildschirmfreigabe nicht verfügbar ({e})", e=e)})
         return 1
     try:
         from gi.repository import GLib
@@ -94,7 +99,7 @@ def main(argv):
     try:
         obj = bus.get_object("org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop")
     except dbus.DBusException as e:
-        send({"error": f"Bildschirmfreigabe nicht erreichbar ({e.get_dbus_message()})"})
+        send({"error": tr("Bildschirmfreigabe nicht erreichbar ({v0})", v0=e.get_dbus_message())})
         return 1
     sc = dbus.Interface(obj, "org.freedesktop.portal.ScreenCast")
     props = dbus.Interface(obj, "org.freedesktop.DBus.Properties")
@@ -115,7 +120,7 @@ def main(argv):
             elif code == 1:
                 fail("abgebrochen")
             else:
-                fail("Die Freigabe wurde nicht erteilt.")
+                fail(tr("Die Freigabe wurde nicht erteilt."))
 
         bus.add_signal_receiver(on_response, "Response", "org.freedesktop.portal.Request",
                                 "org.freedesktop.portal.Desktop", path)
@@ -146,7 +151,7 @@ def main(argv):
     def started(results):
         streams = results.get("streams") or []
         if not streams:
-            fail("Es wurde nichts zum Freigeben gewählt.")
+            fail(tr("Es wurde nichts zum Freigeben gewählt."))
             return
         node, info = streams[0]
         size = info.get("size") or (0, 0)

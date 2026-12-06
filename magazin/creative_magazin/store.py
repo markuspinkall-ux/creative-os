@@ -1,4 +1,9 @@
 """Quellen, Ausgaben und zwischengespeicherte Artikel (SQLite)."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import sqlite3
@@ -8,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 
 KEEP_DAYS = 60
 WEEKDAYS = ("Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag")
-MONTHS = ("Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August",
+MONTHS = ("Januar", "Februar", tr("März"), "April", "Mai", "Juni", "Juli", "August",
           "September", "Oktober", "November", "Dezember")
 
 SCHEMA = """

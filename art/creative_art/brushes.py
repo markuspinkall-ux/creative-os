@@ -7,6 +7,11 @@
 
 Eine Spitze ist ein numpy-Array (Höhe × Breite, uint8): 255 = volle Farbe.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import math
@@ -82,7 +87,7 @@ class Preset:
         self.opacity_jitter = lim(self.opacity_jitter, 0, 100)
         for key in ("pressure_size", "pressure_opacity", "follow_stroke", "flip_jitter"):
             setattr(self, key, bool(getattr(self, key)))
-        self.name = str(self.name or "Pinsel")[:80]
+        self.name = str(self.name or tr("Pinsel"))[:80]
         self.tip = str(self.tip or "round")
         return self
 
@@ -204,7 +209,7 @@ class _Reader:
 
     def take(self, n):
         if n < 0 or self.pos + n > len(self.data):
-            raise BrushError("Die Pinseldatei ist unvollständig.")
+            raise BrushError(tr("Die Pinseldatei ist unvollständig."))
         chunk = self.data[self.pos:self.pos + n]
         self.pos += n
         return chunk
@@ -261,7 +266,7 @@ def _sampled(reader, name):
     compressed = reader.u8()
     width, height = right - left, bottom - top
     if not (0 < width <= 30000 and 0 < height <= 30000) or depth not in (8, 16):
-        raise BrushError("Unbekanntes Pinselformat in der Datei.")
+        raise BrushError(tr("Unbekanntes Pinselformat in der Datei."))
     bpp = depth // 8
     row_bytes = width * bpp
     raw = _packbits(reader, height, row_bytes) if compressed else reader.take(row_bytes * height)
@@ -274,7 +279,7 @@ def _sampled(reader, name):
 def _ucs2(reader):
     count = reader.u32()
     if count > 4096:
-        raise BrushError("Ungültiger Pinselname.")
+        raise BrushError(tr("Ungültiger Pinselname."))
     return reader.take(count * 2).decode("utf-16-be", "replace").rstrip("\0")
 
 
@@ -335,7 +340,7 @@ def _abr_names(data, start, end):
 def _abr_v6(data, subversion, stem):
     sections = _abr_sections(data, 4)
     if "samp" not in sections:
-        raise BrushError("Diese .abr-Datei enthält keine Bild-Pinsel (nur berechnete Spitzen).")
+        raise BrushError(tr("Diese .abr-Datei enthält keine Bild-Pinsel (nur berechnete Spitzen)."))
     names = _abr_names(data, *sections["desc"]) if "desc" in sections else {}
     start, end = sections["samp"]
     reader = _Reader(data, start)
@@ -356,28 +361,28 @@ def _abr_v6(data, subversion, stem):
     return tips
 
 
-def parse_abr(data, stem="Pinsel"):
+def parse_abr(data, stem=tr("Pinsel")):
     """Gibt [(Name, Spitze)] zurück. Spitze: uint8-Array, 255 = Farbe."""
     if len(data) < 4:
-        raise BrushError("Das ist keine Photoshop-Pinseldatei.")
+        raise BrushError(tr("Das ist keine Photoshop-Pinseldatei."))
     version, sub = struct.unpack(">HH", data[:4])
     if version in (1, 2):
         tips = _abr_v12(_Reader(data, 2), version, stem)
     elif 6 <= version <= 10:
         tips = _abr_v6(data, sub, stem)
     else:
-        raise BrushError(f"Photoshop-Pinsel der Version {version} werden nicht unterstützt.")
+        raise BrushError(tr("Photoshop-Pinsel der Version {version} werden nicht unterstützt.", version=version))
     tips = [(name, tip) for name, tip in tips if tip.size and tip.max() > 0]
     if not tips:
-        raise BrushError("In der Datei wurden keine verwendbaren Pinsel gefunden.")
+        raise BrushError(tr("In der Datei wurden keine verwendbaren Pinsel gefunden."))
     return tips
 
 
 # ── GIMP .gbr ──────────────────────────────────────────────────────────────
 
-def parse_gbr(data, stem="Pinsel"):
+def parse_gbr(data, stem=tr("Pinsel")):
     if len(data) < 28:
-        raise BrushError("Das ist keine GIMP-Pinseldatei.")
+        raise BrushError(tr("Das ist keine GIMP-Pinseldatei."))
     header_size, version, width, height, depth = struct.unpack(">IIIII", data[:20])
     if version not in (1, 2) or depth not in (1, 4) or not (0 < width <= 30000 and 0 < height <= 30000):
         raise BrushError("Unbekanntes GIMP-Pinselformat.")
@@ -387,20 +392,20 @@ def parse_gbr(data, stem="Pinsel"):
     name = data[name_start:header_size].split(b"\0")[0].decode("utf-8", "replace").strip() or stem
     body = data[header_size:header_size + width * height * depth]
     if len(body) < width * height * depth:
-        raise BrushError("Die Pinseldatei ist unvollständig.")
+        raise BrushError(tr("Die Pinseldatei ist unvollständig."))
     pixels = np.frombuffer(body, np.uint8).reshape(height, width, depth)
     tip = pixels[:, :, 0] if depth == 1 else pixels[:, :, 3]
     return [(name, np.ascontiguousarray(tip))]
 
 
 def parse_brush_file(name, data):
-    stem = name.rsplit("/", 1)[-1].rsplit(".", 1)[0] or "Pinsel"
+    stem = name.rsplit("/", 1)[-1].rsplit(".", 1)[0] or tr("Pinsel")
     lower = name.lower()
     if lower.endswith(".abr"):
         return parse_abr(data, stem)
     if lower.endswith(".gbr"):
         return parse_gbr(data, stem)
-    raise BrushError("Unterstützt werden Photoshop (.abr), GIMP (.gbr) und Bilder (.png, .jpg).")
+    raise BrushError(tr("Unterstützt werden Photoshop (.abr), GIMP (.gbr) und Bilder (.png, .jpg)."))
 
 
 def image_to_tip(gray, alpha):

@@ -1,4 +1,9 @@
 """Local MariaDB workspace using the current user's Unix-socket identity."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import os
 import pwd
@@ -28,21 +33,21 @@ class DatabaseWindow(QMainWindow):
         content = QWidget()
         self.setCentralWidget(content)
         layout = QVBoxLayout(content)
-        layout.addWidget(QLabel(f"Angemeldet als {user} · Eigene Datenbanken: creative_{os.getuid()}_…"))
+        layout.addWidget(QLabel(tr("Angemeldet als {user} · Eigene Datenbanken: creative_{v1}_…", user=user, v1=os.getuid())))
         toolbar = QHBoxLayout()
         layout.addLayout(toolbar)
         self.databases = QComboBox()
         self.tables = QComboBox()
         toolbar.addWidget(self.databases, 1)
         toolbar.addWidget(self.tables, 1)
-        for title, action in [("Aktualisieren", self.refresh), ("Tabelle anzeigen", self.show_table)]:
+        for title, action in [(tr("Aktualisieren"), self.refresh), (tr("Tabelle anzeigen"), self.show_table)]:
             button = QPushButton(title)
             button.clicked.connect(action)
             toolbar.addWidget(button)
         self.sql = QPlainTextEdit()
-        self.sql.setPlaceholderText("SQL-Abfrage eingeben, z. B. SELECT, CREATE TABLE oder UPDATE")
+        self.sql.setPlaceholderText(tr("SQL-Abfrage eingeben, z. B. SELECT, CREATE TABLE oder UPDATE"))
         layout.addWidget(self.sql, 1)
-        run = QPushButton("SQL ausführen")
+        run = QPushButton(tr("SQL ausführen"))
         run.clicked.connect(self.execute_sql)
         layout.addWidget(run)
         self.results = QTableWidget()
@@ -100,7 +105,7 @@ class DatabaseWindow(QMainWindow):
                 cur.execute(statement)
                 columns = [field[0] for field in cur.description or ()]
                 rows = cur.fetchmany(501) if columns else []
-                message = ("Anzeige auf 500 Zeilen begrenzt." if len(rows) > 500 else
+                message = (tr("Anzeige auf 500 Zeilen begrenzt.") if len(rows) > 500 else
                            f"{len(rows)} Zeilen." if columns else f"Betroffene Zeilen: {cur.rowcount}")
             self.results.clear()
             self.results.setColumnCount(len(columns))

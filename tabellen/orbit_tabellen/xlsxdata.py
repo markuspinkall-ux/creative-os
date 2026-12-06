@@ -4,6 +4,11 @@ Liefert je Blatt: Zellwerte als fertigen Text (deutsche Zahlen- und Datumsformat
 Schrift/Farben/Ausrichtung, Spaltenbreiten, Zeilenhöhen, verbundene Zellen, ausgeblendete
 Zeilen/Spalten. Nur lesen – die Datei wird nie verändert.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import datetime as dt
 import re
@@ -103,7 +108,7 @@ def _decimals(fmt):
 
 DATE_MAP = [("yyyy", "%Y"), ("yy", "%y"), ("mmmm", "%B"), ("mmm", "%b"), ("dddd", "%A"), ("ddd", "%a"),
             ("dd", "%d"), ("hh", "%H"), ("ss", "%S")]
-MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September",
+MONTHS = ["Januar", "Februar", tr("März"), "April", "Mai", "Juni", "Juli", "August", "September",
           "Oktober", "November", "Dezember"]
 DAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
 
@@ -239,8 +244,8 @@ def load(path):
     except Exception as exc:                                  # noqa: BLE001 – Meldung für den Menschen
         msg = str(exc)
         if "encrypt" in msg.lower() or "zip" in msg.lower() and "not a zip" in msg.lower():
-            raise ValueError("Die Datei ist kennwortgeschützt oder keine Excel-Datei (.xlsx).") from exc
-        raise ValueError(f"Die Datei lässt sich nicht lesen: {msg}") from exc
+            raise ValueError(tr("Die Datei ist kennwortgeschützt oder keine Excel-Datei (.xlsx).")) from exc
+        raise ValueError(tr("Die Datei lässt sich nicht lesen: {msg}", msg=msg)) from exc
     theme = theme_colors(wb_for)
     sheets = []
     for ws_v, ws_f in zip(wb_val.worksheets, wb_for.worksheets):

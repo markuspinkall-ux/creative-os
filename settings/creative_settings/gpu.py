@@ -8,6 +8,11 @@ Beleuchtung: über OpenRGB (Kommandozeile), sofern die Karte RGB-Beleuchtung hat
 erkennt. Die gewählte Farbe wird gespeichert und beim Anmelden wieder gesetzt
 (python3 -m creative_settings.gpu --licht-wiederherstellen).
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import os
@@ -24,7 +29,7 @@ NVSMI_FIELDS = ("name", "memory.total", "memory.used", "driver_version", "temper
 
 # Modi, die wir anbieten (OpenRGB-Name → Anzeige). Es erscheinen nur die, die die Karte kann.
 MODES = (("static", "Statisch"), ("breathing", "Atmen"), ("spectrum cycle", "Farbwechsel"),
-         ("rainbow", "Regenbogen"), ("off", "Aus"))
+         ("rainbow", "Regenbogen"), ("off", tr("Aus")))
 COLORS = ("#3d7bff", "#00c2ff", "#30d158", "#ffd60a", "#ff9f0a", "#ff375f", "#bf5af2", "#ffffff")
 
 
@@ -300,18 +305,17 @@ if QObject is not None:
         @Slot()
         def scanLight(self):
             self._light_devs = None
-            self._light_note = "Suche nach steuerbarer Beleuchtung …"
+            self._light_note = tr("Suche nach steuerbarer Beleuchtung …")
             self.changed.emit()
             threading.Thread(target=lambda: self._gotLight.emit(openrgb_gpus()), daemon=True).start()
 
         def _set_light(self, devs):
             if devs is None:
                 self._light_devs = []
-                self._light_note = "OpenRGB fehlt – die Beleuchtung lässt sich nicht steuern."
+                self._light_note = tr("OpenRGB fehlt – die Beleuchtung lässt sich nicht steuern.")
             else:
                 self._light_devs = devs
-                self._light_note = "" if devs else ("Bei deiner Grafikkarte wurde keine steuerbare Beleuchtung gefunden. "
-                                                    "Viele Karten haben keine oder nur eine feste Beleuchtung.")
+                self._light_note = "" if devs else (tr("Bei deiner Grafikkarte wurde keine steuerbare Beleuchtung gefunden. Viele Karten haben keine oder nur eine feste Beleuchtung."))
                 if devs and not any(d["index"] == self._dev for d in devs):
                     self._dev = devs[0]["index"]
             self.changed.emit()
@@ -345,7 +349,7 @@ if QObject is not None:
 
         def _done(self, ok, msg):
             self._busy = False
-            self._light_note = "" if ok else ("Die Beleuchtung ließ sich nicht setzen. " + (msg or ""))
+            self._light_note = "" if ok else (tr("Die Beleuchtung ließ sich nicht setzen. ") + (msg or ""))
             self.changed.emit()
 
         def _modes(self):

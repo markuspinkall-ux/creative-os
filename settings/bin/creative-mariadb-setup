@@ -1,5 +1,10 @@
 #!/usr/bin/python3
 """Start MariaDB and authorize the calling local user for their own databases."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import os
@@ -15,7 +20,7 @@ def main():
     uid = int(os.environ["PKEXEC_UID"])
     name = pwd.getpwuid(uid).pw_name
     if os.geteuid() != 0 or uid < 1000 or not re.fullmatch(r"[a-zA-Z0-9_-]{1,32}", name):
-        raise ValueError("Dieses Gibeon-OS-Konto kann nicht eingerichtet werden.")
+        raise ValueError(tr("Dieses Gibeon-OS-Konto kann nicht eingerichtet werden."))
     subprocess.run(["/usr/bin/systemctl", "start", "mariadb.service"], check=True)
     with pymysql.connect(user="root", unix_socket="/var/lib/mysql/mysql.sock", autocommit=True) as db:
         with db.cursor() as cur:
@@ -24,7 +29,7 @@ def main():
             if row:
                 auth = json.loads(row[0])
                 if auth.get("plugin") != "unix_socket" or auth.get("authentication_string") or auth.get("auth_or"):
-                    raise ValueError("Ein gleichnamiges MariaDB-Konto mit anderer Anmeldung existiert bereits.")
+                    raise ValueError(tr("Ein gleichnamiges MariaDB-Konto mit anderer Anmeldung existiert bereits."))
             else:
                 cur.execute("CREATE USER %s@'localhost' IDENTIFIED VIA unix_socket", (name,))
             namespace = f"creative_{uid}_"

@@ -7,6 +7,11 @@
 DDC ist langsam (bis ~0,5 s pro Befehl), darum laufen die Befehle in einer
 Warteschlange und Schieberegler-Bewegungen werden zusammengefasst.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 from collections import deque
 
@@ -51,7 +56,7 @@ class BrightnessModel(QObject):
                 except ValueError:
                     continue
                 self._found.append(
-                    {"key": "bl:" + parts[0], "name": "Eingebauter Bildschirm", "value": value,
+                    {"key": "bl:" + parts[0], "name": tr("Eingebauter Bildschirm"), "value": value,
                      "kind": "backlight", "target": parts[0], "max": 100}
                 )
         self._enqueue_ddc(["ddcutil", "detect", "--terse"], self._on_ddc_detect)

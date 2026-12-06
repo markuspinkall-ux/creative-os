@@ -7,6 +7,11 @@ die App über eine vorhandene Gibeon-TV- bzw. Orbit-TV-Installation aktualisiere
 
 Ganz ohne Android-Werkzeuge: nur Python und „cryptography“.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import hashlib
 import os
@@ -15,7 +20,7 @@ import zipfile
 from pathlib import Path
 
 TEMPLATE_DIRS = ("/usr/share/gibeon-tv",)
-TEMPLATE_NAME = "GibeonTV-Vorlage.apk"
+TEMPLATE_NAME = tr("GibeonTV-Vorlage.apk")
 KEYSTORE_NAME = "gibeon-tv.keystore"
 KEYSTORE_PASSWORD = b"orbittv"        # steht ohnehin im öffentlichen Quelltext (gibeon-tv/app/build.gradle.kts)
 PLAYLIST_ENTRY = "assets/playlist.m3u"

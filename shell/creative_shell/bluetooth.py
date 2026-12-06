@@ -1,4 +1,9 @@
 """Bluetooth tray controls. Commands run off the UI thread through BlueZ."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 import os
 import re
 import shutil
@@ -42,8 +47,8 @@ def set_power(enabled):
                     return
             except RuntimeError:
                 pass
-    raise RuntimeError(("Bluetooth ließ sich nicht einschalten." if enabled else
-                        "Bluetooth ließ sich nicht ausschalten.") + " Bitte gleich noch einmal versuchen.") from last
+    raise RuntimeError((tr("Bluetooth ließ sich nicht einschalten.") if enabled else
+                        tr("Bluetooth ließ sich nicht ausschalten.")) + tr(" Bitte gleich noch einmal versuchen.")) from last
 
 
 def friendly(error):
@@ -53,7 +58,7 @@ def friendly(error):
     if re.search(r"No default controller|not available", error):
         return "Kein Bluetooth-Adapter gefunden."
     if re.search(r"\[CHG\]|\[NEW\]|\[DEL\]|org\.bluez|Failed to|Controller [0-9A-F:]{17}", error):
-        return "Bluetooth hat gerade nicht reagiert. Bitte noch einmal versuchen."
+        return tr("Bluetooth hat gerade nicht reagiert. Bitte noch einmal versuchen.")
     return error
 
 
@@ -142,7 +147,7 @@ class BluetoothModel(QObject):
         # KDE handles PIN/passkey confirmation and agent registration securely.
         program = shutil.which("bluedevil-wizard")
         if not program:
-            self._error = "Die Bluetooth-Kopplung ist nicht installiert."
+            self._error = tr("Die Bluetooth-Kopplung ist nicht installiert.")
             self.changed.emit()
             return
         try:

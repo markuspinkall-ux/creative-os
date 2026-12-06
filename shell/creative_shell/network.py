@@ -3,6 +3,11 @@
 Ändert sich am Netz etwas, meldet `nmcli monitor` das sofort; die Anzeige
 ist also immer aktuell, ohne ständig abzufragen.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 from PySide6.QtCore import Property, QObject, QProcess, QTimer, Signal, Slot
 
@@ -141,7 +146,7 @@ class NetworkModel(QObject):
     @Slot(str, str)
     def connectTo(self, ssid, password):
         self._set_busy(True)
-        self._set_message(f"Verbinde mit {ssid} …")
+        self._set_message(tr("Verbinde mit {ssid} …", ssid=ssid))
         if ssid in self._known and not password:
             args = ["nmcli", "connection", "up", "id", ssid]
         else:
@@ -154,7 +159,7 @@ class NetworkModel(QObject):
             if code == 0:
                 self._set_message("")
             elif "Secrets were required" in err or "802-11-wireless-security" in err:
-                self._set_message("Das Passwort stimmt nicht.")
+                self._set_message(tr("Das Passwort stimmt nicht."))
             else:
                 self._set_message("Verbindung fehlgeschlagen.")
             self._debounce.start()

@@ -21,14 +21,41 @@ DIRS = [Path(os.environ.get("GIBEON_I18N_DIR", "/usr/share/gibeon/i18n")),
 _cache = {}
 
 
+def _code(value):
+    if not value or value in ("C", "POSIX") or value.startswith("C."):
+        return ""
+    code = value.split(":")[0][:2].lower()
+    return code if code in LANGS else "en"
+
+
+def _fallback():
+    """Ohne Sprache in der Umgebung (Hilfsprogramme über pkexec, Systemdienste):
+    Sprachwahl des aufrufenden Kontos, sonst die Systemsprache aus /etc/locale.conf."""
+    uid = os.environ.get("PKEXEC_UID") or os.environ.get("SUDO_UID")
+    if uid and uid.isdigit():
+        try:
+            import pwd
+            home = Path(pwd.getpwuid(int(uid)).pw_dir)
+            choice = (home / ".config" / "gibeon" / "sprache").read_text(encoding="utf-8").strip()
+            if choice in LANGS:
+                return choice
+        except (KeyError, OSError, ImportError):
+            pass
+    try:
+        for line in Path("/etc/locale.conf").read_text(encoding="utf-8").splitlines():
+            if line.startswith("LANG="):
+                return _code(line.split("=", 1)[1].strip().strip('"'))
+    except OSError:
+        pass
+    return ""
+
+
 def lang():
     for var in ("GIBEON_LANG", "LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"):
-        value = os.environ.get(var, "")
-        if not value or value in ("C", "POSIX") or value.startswith("C."):
-            continue
-        code = value.split(":")[0][:2].lower()
-        return code if code in LANGS else "en"
-    return "de"
+        code = _code(os.environ.get(var, ""))
+        if code:
+            return code
+    return _fallback() or "de"
 
 
 def table(code=None):

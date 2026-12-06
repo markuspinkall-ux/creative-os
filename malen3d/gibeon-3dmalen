@@ -8,6 +8,11 @@ Angezeigt und gemalt wird mit three.js (MIT) in der eingebauten Browser-Engine.
   gibeon-3dmalen [DATEI.glb]
   gibeon-3dmalen --selftest
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import base64
 import os
@@ -36,7 +41,7 @@ try:
 except ImportError:
     WEB = False
 
-APP = "3D Malen"
+APP = tr("3D Malen")
 HIER = Path(__file__).resolve().parent
 ORDNER = next((p for p in (Path(os.environ.get("GIBEON_3DMALEN", "")), Path("/usr/lib/gibeon-3dmalen"), HIER)
                if (p / "malen.html").is_file() and (p / "three/build/three.module.js").is_file()), HIER)
@@ -146,7 +151,7 @@ class Fenster(QMainWindow):
 
     def oeffnen(self):
         start = str(Path(self.datei).parent) if self.datei else str(Path.home())
-        pfad, _ = QFileDialog.getOpenFileName(self, "GLB-Datei öffnen", start, "3D-Modelle (*.glb)")
+        pfad, _ = QFileDialog.getOpenFileName(self, tr("GLB-Datei öffnen"), start, tr("3D-Modelle (*.glb)"))
         if pfad:
             self.laden(pfad)
 
@@ -163,7 +168,7 @@ class Fenster(QMainWindow):
 
     def speichern(self, daten):
         vorschlag = ziel_name(self.datei) if self.datei else str(Path.home() / "bemalt.glb")
-        pfad, _ = QFileDialog.getSaveFileName(self, "Bemalte Figur speichern", vorschlag, "3D-Modelle (*.glb)")
+        pfad, _ = QFileDialog.getSaveFileName(self, tr("Bemalte Figur speichern"), vorschlag, tr("3D-Modelle (*.glb)"))
         if not pfad:
             self.bruecke.status.emit("Nicht gespeichert.")
             return
@@ -175,7 +180,7 @@ class Fenster(QMainWindow):
             QMessageBox.warning(self, APP, f"Konnte nicht speichern:\n{exc}")
             return
         groesse = f"{len(daten) / 1e6:.1f}".replace(".", ",")
-        self.bruecke.status.emit(f"Gespeichert: {Path(pfad).name} ({groesse} MB)")
+        self.bruecke.status.emit(tr("Gespeichert: {name} ({groesse} MB)", name=Path(pfad).name, groesse=groesse))
 
 
 def selbsttest():

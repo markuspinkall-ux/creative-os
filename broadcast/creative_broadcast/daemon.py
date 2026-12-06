@@ -11,6 +11,11 @@ unscharf / Bild / Grün → virtuelle Kamera „Gibeon Kamera“ (v4l2loopback).
 Gerechnet wird nur, solange ein Programm die Gibeon Kamera benutzt (oder die
 Vorschau offen ist); sonst wird die echte Kamera freigegeben.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import os
@@ -76,7 +81,7 @@ def loopback_device():
     """/dev/videoN der virtuellen „Gibeon Kamera“."""
     for d in sorted(Path("/sys/class/video4linux").glob("video*")):
         try:
-            if any(k in (d / "name").read_text() for k in ("Gibeon Kamera", "Orbit Kamera", "Creative Kamera")):
+            if any(k in (d / "name").read_text() for k in (tr("Gibeon Kamera"), tr("Orbit Kamera"), tr("Creative Kamera"))):
                 return f"/dev/{d.name}"
         except OSError:
             pass
@@ -233,7 +238,7 @@ context.modules = [
         real = cfg.get("voiceInput") or ""
         if not real or not any(source["id"] == real for source in list_microphones()):
             self.stop(cfg)
-            STATUS.set(voice="Mikrofon wählen" if not real else "Mikrofon nicht verfügbar")
+            STATUS.set(voice=tr("Mikrofon wählen") if not real else tr("Mikrofon nicht verfügbar"))
             return
         key = (real, cfg["voiceStrength"])
         if self.proc and self.proc.poll() is None and key == self.key:
@@ -380,14 +385,14 @@ class Camera:
             return None, "aus"
         from . import upscale
         if self.H >= upscale.OUT_H:
-            return None, f"nicht nötig – Kamera liefert schon {self.H}p"
+            return None, tr("nicht nötig – Kamera liefert schon {H}p", H=self.H)
         ok, why = upscale.available()
         if not ok:
-            return None, f"nicht möglich: {why}"
+            return None, tr("nicht möglich: {why}", why=why)
         try:
             return upscale.Upscaler(level), "aktiv"
         except Exception as exc:
-            return None, f"nicht möglich: {exc.__class__.__name__}"
+            return None, tr("nicht möglich: {name__}", name__=exc.__class__.__name__)
 
     def _run(self, cfg):
         try:
@@ -398,10 +403,10 @@ class Camera:
             return
         dev = loopback_device()
         if not dev:
-            STATUS.set(camera="fehlt: virtuelle Kamera (Neustart nötig?)")
+            STATUS.set(camera=tr("fehlt: virtuelle Kamera (Neustart nötig?)"))
             return
         if not MODEL.exists():
-            STATUS.set(camera="fehlt: KI-Modell")
+            STATUS.set(camera=tr("fehlt: KI-Modell"))
             return
         try:
             matting = Matting(cfg["quality"])
@@ -416,7 +421,7 @@ class Camera:
         budget_ms = 1000.0 / self.FPS
         STATUS.set(mode=(f"{self.W}×{self.H} · {self.FPS:g} Bilder/s ({self.FOURCC})" if mode
                          else f"{self.W}×{self.H} · {self.FPS:g} Bilder/s (Standard)"),
-                   output=f"{self.OW}×{self.OH} · {self.FPS:g} Bilder/s", upscale=up_state, upscaleMs=0,
+                   output=tr("{OW}×{OH} · {FPS:g} Bilder/s", OW=self.OW, OH=self.OH, FPS=self.FPS), upscale=up_state, upscaleMs=0,
                    budgetMs=round(budget_ms, 1))
         ff = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24",
                                "-s", f"{self.OW}x{self.OH}", "-r", f"{self.FPS:g}", "-i", "-",
@@ -445,7 +450,7 @@ class Camera:
                         cap.release()
                         cap = None
                         prev_alpha = None
-                    STATUS.set(camera="bereit (wird gerade nicht benutzt)", fps=0)
+                    STATUS.set(camera=tr("bereit (wird gerade nicht benutzt)"), fps=0)
                     ff.stdin.write(idle.tobytes())
                     ff.stdin.flush()
                     time.sleep(0.5)
@@ -453,8 +458,8 @@ class Camera:
                 if cap is None:
                     cap = self._open(cv2, cfg["cameraDevice"])
                     if cap is None:
-                        STATUS.set(camera=("Kamera wird gerade von einem anderen Programm benutzt"
-                                           if getattr(self, "busy_device", "") else "keine Kamera gefunden"), fps=0)
+                        STATUS.set(camera=(tr("Kamera wird gerade von einem anderen Programm benutzt")
+                                           if getattr(self, "busy_device", "") else tr("keine Kamera gefunden")), fps=0)
                         ff.stdin.write(idle.tobytes())
                         ff.stdin.flush()
                         time.sleep(1)
@@ -521,7 +526,7 @@ class Camera:
                                slow=(processing_ms + upscale_ms + output_ms) > budget_ms * 0.95)
                     t_frames, n_frames = measured_at, 0
         except (BrokenPipeError, OSError) as exc:
-            STATUS.set(camera=f"Fehler: {exc.__class__.__name__}")
+            STATUS.set(camera=tr("Fehler: {name__}", name__=exc.__class__.__name__))
         finally:
             if cap is not None:
                 cap.release()

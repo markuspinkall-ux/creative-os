@@ -9,6 +9,11 @@ Stufen:
   schnell – Bild zuerst auf 960×540 verkleinert, KI verdoppelt auf 1920×1080
   beste   – KI verdoppelt das volle Kamerabild, danach sauber auf 1080p verkleinert
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import os
 import sys
@@ -21,13 +26,13 @@ OUT_W, OUT_H = 1920, 1080
 def available():
     """(ja/nein, Grund) – ob KI-Upscaling auf diesem Rechner geht."""
     if not MODEL.exists():
-        return False, "KI-Modell fehlt"
+        return False, tr("KI-Modell fehlt")
     try:
         import onnxruntime as ort
     except ImportError:
         return False, "ONNX Runtime fehlt"
     if "CUDAExecutionProvider" not in ort.get_available_providers():
-        return False, "nur mit NVIDIA-Grafikkarte"
+        return False, tr("nur mit NVIDIA-Grafikkarte")
     return True, ""
 
 

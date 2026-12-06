@@ -8,6 +8,11 @@
   es ohne eigene Maske anzeigen können. Zusätzlich bekommt der Kontodienst
   (AccountsService) das Bild – daher kommt es auf den Anmeldebildschirm.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import getpass
 import json
@@ -75,10 +80,10 @@ def make_preview(source):
     """Rundes Vorschaubild erzeugen → Pfad oder Fehlertext (beginnt mit „!“)."""
     image = round_image(source)
     if image is None:
-        return "!Diese Datei ist kein Bild, das sich öffnen lässt."
+        return tr("!Diese Datei ist kein Bild, das sich öffnen lässt.")
     PREVIEW.parent.mkdir(parents=True, exist_ok=True)
     if not image.save(str(PREVIEW), "PNG"):
-        return "!Die Vorschau konnte nicht gespeichert werden."
+        return tr("!Die Vorschau konnte nicht gespeichert werden.")
     return str(PREVIEW)
 
 
@@ -106,7 +111,7 @@ def _accounts_call(icon_file):
 def apply_preview():
     """Vorschau als Profilbild übernehmen → Fehlertext oder ""."""
     if not PREVIEW.is_file():
-        return "Bitte zuerst ein Bild wählen."
+        return tr("Bitte zuerst ein Bild wählen.")
     try:
         tmp = FACE.with_name(".face.creative-tmp")
         shutil.copyfile(PREVIEW, tmp)
@@ -117,7 +122,7 @@ def apply_preview():
         FACE_ICON.symlink_to(".face")
         PREVIEW.unlink(missing_ok=True)
     except OSError as error:
-        return f"Das Bild konnte nicht gespeichert werden: {error.strerror or error}"
+        return tr("Das Bild konnte nicht gespeichert werden: {v0}", v0=error.strerror or error)
     _accounts_service(str(FACE))
     return ""
 

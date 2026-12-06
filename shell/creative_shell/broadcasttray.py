@@ -2,6 +2,11 @@
 
 Liest nur die Dateien des Hintergrunddienstes (creative-broadcastd) – kostet nichts.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import os
@@ -61,11 +66,11 @@ class BroadcastTray(QObject):
     def _tip(self):
         voice, cam, vst, cst = self._state
         parts = ["Broadcast"]
-        parts.append("Mikrofon: " + ("rauschfrei" if voice else "aus"))
+        parts.append(tr("Mikrofon: ") + ("rauschfrei" if voice else "aus"))
         if cam:
-            parts.append("Kamera: " + ("wird benutzt" if cst.startswith("aktiv") else "bereit"))
+            parts.append(tr("Kamera: ") + (tr("wird benutzt") if cst.startswith("aktiv") else "bereit"))
         else:
-            parts.append("Kamera: aus")
+            parts.append(tr("Kamera: aus"))
         return " · ".join(parts)
 
     available = Property(bool, lambda self: self._available, constant=True)

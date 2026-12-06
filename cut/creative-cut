@@ -5,6 +5,11 @@ Medien links, Vorschau in der Mitte, Inspektor rechts, unten die magnetische
 Zeitleiste mit Titel-, Video- und Musikspur. Effekte: Looks, Tempo, Rückwärts,
 Ken Burns, Übergänge, Titel-Vorlagen und Musik mit Blenden.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import os
@@ -150,10 +155,10 @@ class CreativeCut(QMainWindow):
         top = QHBoxLayout()
         top.addWidget(QLabel("Cut", objectName="title"))
         top.addStretch()
-        self.button(top, "Neu", self.new_project)
-        self.button(top, "Öffnen …", self.open_project)
-        self.button(top, "Speichern", self.save_project)
-        self.export_button = self.button(top, "Exportieren …", self.start_export, primary=True)
+        self.button(top, tr("Neu"), self.new_project)
+        self.button(top, tr("Öffnen …"), self.open_project)
+        self.button(top, tr("Speichern"), self.save_project)
+        self.export_button = self.button(top, tr("Exportieren …"), self.start_export, primary=True)
         layout_.addLayout(top)
 
         vertical = QSplitter(Qt.Orientation.Vertical)
@@ -163,11 +168,11 @@ class CreativeCut(QMainWindow):
 
         # ---- Medien ----
         library, bin_layout = self.panel("MEDIEN")
-        self.import_button = self.button(bin_layout, "Importieren …", self.import_media, primary=True)
+        self.import_button = self.button(bin_layout, tr("Importieren …"), self.import_media, primary=True)
         self.library = QListWidget()
         self.library.itemDoubleClicked.connect(self.preview_media)
         bin_layout.addWidget(self.library, 1)
-        self.button(bin_layout, "Zur Zeitleiste", self.append_media)
+        self.button(bin_layout, tr("Zur Zeitleiste"), self.append_media)
         bin_layout.addWidget(QLabel("Videos kommen in die Hauptspur,\nMusik in die Musikspur.", objectName="hint"))
         workspace.addWidget(library)
 
@@ -179,7 +184,7 @@ class CreativeCut(QMainWindow):
         playback = QHBoxLayout()
         self.play_button = self.button(playback, "▶", self.toggle_play)
         self.play_button.setFixedWidth(46)
-        self.play_button.setToolTip("Abspielen / Pause (Leertaste)")
+        self.play_button.setToolTip(tr("Abspielen / Pause (Leertaste)"))
         self.seek = QSlider(Qt.Orientation.Horizontal)
         self.seek.setAccessibleName("Position im Vorschauclip")
         self.seek.setRange(0, 0)
@@ -188,7 +193,7 @@ class CreativeCut(QMainWindow):
         self.clock = QLabel("00:00.000")
         playback.addWidget(self.clock)
         self.effects_preview = self.button(playback, "Mit Effekten ansehen", self.render_preview)
-        self.effects_preview.setToolTip("Rendert eine kleine Vorschau mit allen Effekten, Übergängen, Titeln und Musik")
+        self.effects_preview.setToolTip(tr("Rendert eine kleine Vorschau mit allen Effekten, Übergängen, Titeln und Musik"))
         viewer_layout.addLayout(playback)
         workspace.addWidget(viewer)
 
@@ -221,13 +226,13 @@ class CreativeCut(QMainWindow):
         # ---- Zeitleiste ----
         timeline, timeline_layout = self.panel("ZEITLEISTE")
         edit = QHBoxLayout()
-        self.button(edit, "Titel +", self.add_title).setToolTip("Titel am Abspielkopf einfügen")
-        self.button(edit, "Teilen", self.split).setToolTip("Clip am Abspielkopf teilen (Strg+B)")
-        self.button(edit, "Entfernen", self.remove_selected).setToolTip("Auswahl entfernen (Entf)")
+        self.button(edit, "Titel +", self.add_title).setToolTip(tr("Titel am Abspielkopf einfügen"))
+        self.button(edit, "Teilen", self.split).setToolTip(tr("Clip am Abspielkopf teilen (Strg+B)"))
+        self.button(edit, "Entfernen", self.remove_selected).setToolTip(tr("Auswahl entfernen (Entf)"))
         self.undo_button = self.button(edit, "↶", lambda: self.restore(self.undo_stack, self.redo_stack))
-        self.undo_button.setToolTip("Rückgängig (Strg+Z)")
+        self.undo_button.setToolTip(tr("Rückgängig (Strg+Z)"))
         self.redo_button = self.button(edit, "↷", lambda: self.restore(self.redo_stack, self.undo_stack))
-        self.redo_button.setToolTip("Wiederholen (Strg+Umschalt+Z)")
+        self.redo_button.setToolTip(tr("Wiederholen (Strg+Umschalt+Z)"))
         edit.addStretch()
         self.length = QLabel()
         edit.addWidget(self.length)
@@ -254,7 +259,7 @@ class CreativeCut(QMainWindow):
         progress = QHBoxLayout()
         self.progress = QProgressBar()
         self.progress.setAccessibleName("Exportfortschritt")
-        self.cancel_button = self.button(progress, "Abbrechen", self.cancel_export)
+        self.cancel_button = self.button(progress, tr("Abbrechen"), self.cancel_export)
         progress.insertWidget(0, self.progress, 1)
         layout_.addLayout(progress)
         self.progress.hide()
@@ -272,7 +277,7 @@ class CreativeCut(QMainWindow):
             action.triggered.connect(callback)
             self.addAction(action)
         self.refresh()
-        self.statusBar().showMessage("Importiere Videos und Musik und füge sie zur Zeitleiste hinzu.")
+        self.statusBar().showMessage(tr("Importiere Videos und Musik und füge sie zur Zeitleiste hinzu."))
 
     # ---- Bausteine ---------------------------------------------------------------------
     def panel(self, title):
@@ -303,7 +308,7 @@ class CreativeCut(QMainWindow):
     def empty_page(self):
         page = QWidget()
         box = QVBoxLayout(page)
-        label = QLabel("Wähle einen Clip, Titel oder ein Musikstück in der Zeitleiste.", objectName="hint")
+        label = QLabel(tr("Wähle einen Clip, Titel oder ein Musikstück in der Zeitleiste."), objectName="hint")
         label.setWordWrap(True)
         box.addWidget(label)
         box.addStretch()
@@ -318,39 +323,39 @@ class CreativeCut(QMainWindow):
         form.addRow(QLabel("SCHNITT", objectName="section"))
         form.addRow("Start", self.start)
         form.addRow("Ende", self.end)
-        form.addRow("Lautstärke", self.volume)
+        form.addRow(tr("Lautstärke"), self.volume)
         form.addRow(QLabel("LOOK", objectName="section"))
         self.look = self.live(combo(LOOKS.items()))
         form.addRow("Farb-Look", self.look)
         self.brightness = self.live(QSpinBox(minimum=-100, maximum=100, suffix=" %"))
         self.contrast = self.live(QSpinBox(minimum=50, maximum=150, suffix=" %"))
         self.saturation = self.live(QSpinBox(minimum=0, maximum=200, suffix=" %"))
-        form.addRow("Helligkeit", self.brightness)
-        form.addRow("Kontrast", self.contrast)
-        form.addRow("Sättigung", self.saturation)
+        form.addRow(tr("Helligkeit"), self.brightness)
+        form.addRow(tr("Kontrast"), self.contrast)
+        form.addRow(tr("Sättigung"), self.saturation)
         form.addRow(QLabel("BEWEGUNG & TEMPO", objectName="section"))
         self.speed = self.live(combo([(s, {25: "Zeitlupe 25 %", 50: "Zeitlupe 50 %", 75: "75 %", 100: "Normal",
                                            150: "150 %", 200: "Zeitraffer 2×", 400: "Zeitraffer 4×"}[s])
                                       for s in SPEEDS]))
         form.addRow("Tempo", self.speed)
-        self.reverse = self.live(QCheckBox("Rückwärts abspielen"))
+        self.reverse = self.live(QCheckBox(tr("Rückwärts abspielen")))
         form.addRow("", self.reverse)
         self.kenburns = self.live(combo(KENBURNS.items()))
         form.addRow("Ken Burns", self.kenburns)
-        form.addRow(QLabel("BLENDEN & ÜBERGANG", objectName="section"))
+        form.addRow(QLabel(tr("BLENDEN & ÜBERGANG"), objectName="section"))
         self.fade_in, self.fade_out = self.seconds(), self.seconds()
         form.addRow("Einblenden", self.fade_in)
-        form.addRow("Ausblenden", self.fade_out)
+        form.addRow(tr("Ausblenden"), self.fade_out)
         self.transition = self.live(combo(TRANSITIONS.items()))
-        self.transition.setToolTip("Übergang vom vorherigen Clip in diesen")
+        self.transition.setToolTip(tr("Übergang vom vorherigen Clip in diesen"))
         self.transition_s = self.seconds(5.0)
         self.transition_s.setMinimum(0.1)
-        form.addRow("Übergang davor", self.transition)
-        form.addRow("Übergangsdauer", self.transition_s)
+        form.addRow(tr("Übergang davor"), self.transition)
+        form.addRow(tr("Übergangsdauer"), self.transition_s)
         form.addRow(QLabel("TEXT IM CLIP", objectName="section"))
-        self.title_text = self.live(QLineEdit(placeholderText="Optionaler Untertitel"))
+        self.title_text = self.live(QLineEdit(placeholderText=tr("Optionaler Untertitel")))
         self.title_text.setMaxLength(160)
-        form.addRow("Text", self.title_text)
+        form.addRow(tr("Text"), self.title_text)
         return page
 
     def title_page(self):
@@ -363,10 +368,10 @@ class CreativeCut(QMainWindow):
         self.t_style = self.live(combo(TITLE_STYLES.items()))
         self.t_at, self.t_duration = self.seconds(), self.seconds(600)
         self.t_duration.setMinimum(0.3)
-        form.addRow("Text", self.t_text)
-        form.addRow("Vorlage", self.t_style)
-        form.addRow("Beginnt bei", self.t_at)
-        form.addRow("Dauer", self.t_duration)
+        form.addRow(tr("Text"), self.t_text)
+        form.addRow(tr("Vorlage"), self.t_style)
+        form.addRow(tr("Beginnt bei"), self.t_at)
+        form.addRow(tr("Dauer"), self.t_duration)
         return page
 
     def music_page(self):
@@ -380,12 +385,12 @@ class CreativeCut(QMainWindow):
         self.m_at, self.m_start, self.m_end = self.seconds(), self.seconds(), self.seconds()
         self.m_volume = self.live(QSpinBox(minimum=0, maximum=100, suffix=" %"))
         self.m_fade_in, self.m_fade_out = self.seconds(60), self.seconds(60)
-        form.addRow("Beginnt bei", self.m_at)
+        form.addRow(tr("Beginnt bei"), self.m_at)
         form.addRow("Ab Stelle", self.m_start)
         form.addRow("Bis Stelle", self.m_end)
-        form.addRow("Lautstärke", self.m_volume)
+        form.addRow(tr("Lautstärke"), self.m_volume)
         form.addRow("Einblenden", self.m_fade_in)
-        form.addRow("Ausblenden", self.m_fade_out)
+        form.addRow(tr("Ausblenden"), self.m_fade_out)
         return page
 
     # ---- Zustand -----------------------------------------------------------------------
@@ -408,7 +413,7 @@ class CreativeCut(QMainWindow):
                 self.library.addItem(f"{icon}  {media.name}  ·  {timecode(media.duration)}")
             self.library.setCurrentRow(min(row, len(self.media) - 1))
         _, total = layout(self.clips)
-        self.length.setText("Länge  " + timecode(total))
+        self.length.setText(tr("Länge  ") + timecode(total))
         self.undo_button.setEnabled(bool(self.undo_stack))
         self.redo_button.setEnabled(bool(self.redo_stack))
         self.export_button.setEnabled(bool(self.clips) and self.export is None)
@@ -416,7 +421,7 @@ class CreativeCut(QMainWindow):
         self.timeline.selection = self.selection
         self.timeline.relayout()
         self.show_inspector()
-        name = self.project.stem if self.project else "Neues Projekt"
+        name = self.project.stem if self.project else tr("Neues Projekt")
         self.setWindowTitle(f"{name}{' *' if self.snapshot() != self.saved else ''} – Cut")
 
     def checkpoint(self):
@@ -435,13 +440,13 @@ class CreativeCut(QMainWindow):
         if self.importing:
             return
         files, _ = QFileDialog.getOpenFileNames(
-            self, "Videos und Musik importieren", str(Path.home()),
-            f"Videos und Musik ({VIDEO_TYPES} {AUDIO_TYPES});;Videos ({VIDEO_TYPES});;Musik ({AUDIO_TYPES});;Alle Dateien (*)")
+            self, tr("Videos und Musik importieren"), str(Path.home()),
+            tr("Videos und Musik ({VIDEO_TYPES} {AUDIO_TYPES});;Videos ({VIDEO_TYPES});;Musik ({AUDIO_TYPES});;Alle Dateien (*)", VIDEO_TYPES=VIDEO_TYPES, AUDIO_TYPES=AUDIO_TYPES))
         if not files:
             return
         self.importing = True
         self.import_button.setEnabled(False)
-        self.statusBar().showMessage("Dateien werden geprüft …")
+        self.statusBar().showMessage(tr("Dateien werden geprüft …"))
 
         def work():
             found, errors = [], []
@@ -451,7 +456,7 @@ class CreativeCut(QMainWindow):
                 except (ValueError, OSError, TypeError, KeyError) as error:
                     errors.append(f"{Path(path).name}: {error}")
                 except Exception:
-                    errors.append(f"{Path(path).name}: Datei konnte nicht gelesen werden.")
+                    errors.append(tr("{name}: Datei konnte nicht gelesen werden.", name=Path(path).name))
             self.imported.emit(found, errors)
         self.pool.submit(work)
 
@@ -465,14 +470,14 @@ class CreativeCut(QMainWindow):
             self.media.extend(new)
             self.refresh()
             self.library.setCurrentRow(len(self.media) - len(new))
-        self.statusBar().showMessage(f"{len(new)} Dateien importiert.", 5000)
+        self.statusBar().showMessage(tr("{v0} Dateien importiert.", v0=len(new)), 5000)
         if errors:
             QMessageBox.warning(self, "Import", "\n".join(errors))
 
     def append_media(self):
         row = self.library.currentRow()
         if row < 0:
-            self.statusBar().showMessage("Wähle zuerst links ein Video oder Musikstück.", 5000)
+            self.statusBar().showMessage(tr("Wähle zuerst links ein Video oder Musikstück."), 5000)
             return
         media = self.media[row]
         self.checkpoint()
@@ -563,7 +568,7 @@ class CreativeCut(QMainWindow):
             old = self.clips[index]
             start, end = ms(self.start), ms(self.end)
             if end - start < 50:
-                self.statusBar().showMessage("Das Ende muss mindestens 0,05 s nach dem Start liegen.", 6000)
+                self.statusBar().showMessage(tr("Das Ende muss mindestens 0,05 s nach dem Start liegen."), 6000)
                 return
             new = replace(
                 old, start=start, end=end, volume=self.volume.value(), look=self.look.currentData(),
@@ -576,7 +581,7 @@ class CreativeCut(QMainWindow):
                 title=self.title_text.text().replace("\x00", "").replace("\r", " ").replace("\n", " ").strip(),
             )
             if new.fade_in + new.fade_out > new.length:
-                self.statusBar().showMessage("Ein- und Ausblenden müssen zusammen in den Clip passen.", 6000)
+                self.statusBar().showMessage(tr("Ein- und Ausblenden müssen zusammen in den Clip passen."), 6000)
                 return
             if new != old:
                 self.checkpoint()
@@ -597,7 +602,7 @@ class CreativeCut(QMainWindow):
             old = self.music[index]
             start, end = ms(self.m_start), ms(self.m_end)
             if end - start < 50:
-                self.statusBar().showMessage("„Bis Stelle“ muss nach „Ab Stelle“ liegen.", 6000)
+                self.statusBar().showMessage(tr("„Bis Stelle“ muss nach „Ab Stelle“ liegen."), 6000)
                 return
             new = replace(old, at=ms(self.m_at), start=start, end=end, volume=self.m_volume.value(),
                           fade_in=min(ms(self.m_fade_in), end - start), fade_out=min(ms(self.m_fade_out), end - start))
@@ -611,7 +616,7 @@ class CreativeCut(QMainWindow):
     # ---- Bearbeiten --------------------------------------------------------------------
     def add_title(self):
         self.checkpoint()
-        self.titles.append(Title("Mein Titel", self.timeline.playhead, 3000, "mitte"))
+        self.titles.append(Title(tr("Mein Titel"), self.timeline.playhead, 3000, "mitte"))
         self.refresh(("title", len(self.titles) - 1))
         self.t_text.setFocus()
         self.t_text.selectAll()
@@ -634,12 +639,12 @@ class CreativeCut(QMainWindow):
     def split(self):
         index = self.clip_at(self.timeline.playhead)
         if index < 0:
-            self.statusBar().showMessage("Setze den Abspielkopf auf einen Clip.", 5000)
+            self.statusBar().showMessage(tr("Setze den Abspielkopf auf einen Clip."), 5000)
             return
         clip = self.clips[index]
         position = self.source_pos(index, self.timeline.playhead)
         if not clip.start + 50 <= position <= clip.end - 50 or clip.reverse:
-            self.statusBar().showMessage("Hier kann nicht geteilt werden.", 5000)
+            self.statusBar().showMessage(tr("Hier kann nicht geteilt werden."), 5000)
             return
         self.checkpoint()
         first = replace(clip, end=position, fade_out=0)
@@ -758,11 +763,11 @@ class CreativeCut(QMainWindow):
     # ---- Projekt -----------------------------------------------------------------------
     def permit_project_change(self):
         if self.importing or self.export:
-            self.statusBar().showMessage("Warte auf den Import oder Export.", 5000)
+            self.statusBar().showMessage(tr("Warte auf den Import oder Export."), 5000)
             return False
         if self.snapshot() == self.saved:
             return True
-        choice = QMessageBox.question(self, "Ungespeicherte Änderungen", "Projekt speichern?",
+        choice = QMessageBox.question(self, tr("Ungespeicherte Änderungen"), tr("Projekt speichern?"),
                                       QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Discard
                                       | QMessageBox.StandardButton.Cancel)
         return choice == QMessageBox.StandardButton.Discard or (choice == QMessageBox.StandardButton.Save and self.save_project())
@@ -783,7 +788,7 @@ class CreativeCut(QMainWindow):
     def open_project(self):
         if not self.permit_project_change():
             return
-        path, _ = QFileDialog.getOpenFileName(self, "Projekt öffnen", str(Path.home()), "Cut (*.creativecut)")
+        path, _ = QFileDialog.getOpenFileName(self, tr("Projekt öffnen"), str(Path.home()), "Cut (*.creativecut)")
         if path:
             try:
                 self.load_state(Path(path), *read_project(path))
@@ -793,7 +798,7 @@ class CreativeCut(QMainWindow):
     def save_project(self):
         path = self.project
         if path is None:
-            name, _ = QFileDialog.getSaveFileName(self, "Projekt speichern", str(Path.home() / "Neues Projekt.creativecut"),
+            name, _ = QFileDialog.getSaveFileName(self, tr("Projekt speichern"), str(Path.home() / tr("Neues Projekt.creativecut")),
                                                   "Cut (*.creativecut)")
             if not name:
                 return False
@@ -855,7 +860,7 @@ class CreativeCut(QMainWindow):
         clips = job["clips"]
         try:
             if index < len(clips):
-                self.statusBar().showMessage(f"Rendere Clip {index + 1} von {len(clips)} …")
+                self.statusBar().showMessage(tr("Rendere Clip {v0} von {v1} …", v0=index + 1, v1=len(clips)))
                 clip = clips[index]
                 title_file = None
                 if clip.title:
@@ -865,7 +870,7 @@ class CreativeCut(QMainWindow):
                                     job["width"], job["height"], job["fps"], title_file)
             elif needs_finish(clips, job["titles"], job["music"]):
                 job["stage"] = "finish"
-                self.statusBar().showMessage("Übergänge, Titel und Musik werden eingefügt …")
+                self.statusBar().showMessage(tr("Übergänge, Titel und Musik werden eingefügt …"))
                 files = []
                 for k, title in enumerate(job["titles"]):
                     files.append(f"track-title-{k}.txt")
@@ -877,7 +882,7 @@ class CreativeCut(QMainWindow):
                 job["stage"] = "finish"
                 manifest = root / "segments.txt"
                 manifest.write_text("".join(f"file segment-{i}.mp4\n" for i in range(index)), encoding="utf-8")
-                self.statusBar().showMessage("Füge die gerenderten Clips zusammen …")
+                self.statusBar().showMessage(tr("Füge die gerenderten Clips zusammen …"))
                 args = join_args(manifest, root / "export.mp4")
         except OSError as error:
             self.end_export(str(error))
@@ -909,7 +914,7 @@ class CreativeCut(QMainWindow):
             return
         error = bytes(self.process.readAllStandardError()).decode(errors="replace").strip()
         if job["cancelled"] or code:
-            self.end_export(error or ("Export abgebrochen." if job["cancelled"] else "FFmpeg konnte nicht exportieren."))
+            self.end_export(error or ("Export abgebrochen." if job["cancelled"] else tr("FFmpeg konnte nicht exportieren.")))
         elif job["stage"] == "clips":
             job["index"] += 1
             self.next_render()
@@ -954,7 +959,7 @@ class CreativeCut(QMainWindow):
             QMessageBox.warning(self, "Export fehlgeschlagen", error)
         self.statusBar().showMessage(
             "Export abgebrochen." if job["cancelled"] else "Export fehlgeschlagen." if error
-            else "Vorschau mit allen Effekten läuft." if preview_ready
+            else tr("Vorschau mit allen Effekten läuft.") if preview_ready
             else f"Export fertig: {job['target']}", 10000)
 
     def closeEvent(self, event):

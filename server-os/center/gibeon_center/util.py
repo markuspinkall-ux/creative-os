@@ -1,4 +1,9 @@
 """Kleine Helfer für das Gibeon Server Center: Befehle, Dateien, Hintergrund-Aufträge."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 import json
 import os
 import re
@@ -40,11 +45,11 @@ def run(cmd, timeout=60, input_text=None, check=False):
         return 127, f"Programm fehlt: {cmd[0]}"
     except subprocess.TimeoutExpired:
         if check:
-            raise Fehler(f"Zeitüberschreitung: {' '.join(cmd[:3])}", 500)
-        return 124, "Zeitüberschreitung"
+            raise Fehler(tr("Zeitüberschreitung: {v0}", v0=' '.join(cmd[:3])), 500)
+        return 124, tr("Zeitüberschreitung")
     out = (p.stdout or "") + (p.stderr or "")
     if check and p.returncode != 0:
-        raise Fehler(out.strip()[-600:] or f"{cmd[0]} ist fehlgeschlagen", 500)
+        raise Fehler(out.strip()[-600:] or tr("{v0} ist fehlgeschlagen", v0=cmd[0]), 500)
     return p.returncode, out
 
 
@@ -77,15 +82,15 @@ def schreibe_json(pfad, daten, modus=0o600):
     schreibe_datei(pfad, json.dumps(daten, ensure_ascii=False, indent=2), modus)
 
 
-def pruefe_name(name, was="Name"):
+def pruefe_name(name, was=tr("Name")):
     if not isinstance(name, str) or not NAME_RE.match(name):
-        raise Fehler(f"{was}: nur Kleinbuchstaben, Ziffern und Bindestriche (höchstens 40 Zeichen).")
+        raise Fehler(tr("{was}: nur Kleinbuchstaben, Ziffern und Bindestriche (höchstens 40 Zeichen).", was=was))
     return name
 
 
-def pruefe_sql_name(name, was="Name"):
+def pruefe_sql_name(name, was=tr("Name")):
     if not isinstance(name, str) or not SQL_NAME_RE.match(name):
-        raise Fehler(f"{was}: nur Buchstaben, Ziffern und _ (höchstens 64 Zeichen).")
+        raise Fehler(tr("{was}: nur Buchstaben, Ziffern und _ (höchstens 64 Zeichen).", was=was))
     return name
 
 

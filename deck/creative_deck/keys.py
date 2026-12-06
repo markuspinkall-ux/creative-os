@@ -3,6 +3,11 @@
 Kürzel werden als Text gespeichert, z. B. "ctrl+shift+m" oder "meta+l". Buchstaben sind die
 Zeichen auf der deutschen Tastatur: "z" drückt die Taste mit dem Z (auf der US-Belegung „Y“).
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import os
 import subprocess
@@ -27,11 +32,11 @@ NAMED = {
     "minus": "KEY_SLASH", "plus": "KEY_RIGHTBRACE", "comma": "KEY_COMMA", "period": "KEY_DOT",
 }
 GERMAN = {"MODS": {"ctrl": "Strg", "shift": "Umschalt", "alt": "Alt", "altgr": "AltGr", "meta": "Windows"},
-          "enter": "Eingabe", "esc": "Esc", "tab": "Tab", "space": "Leertaste", "backspace": "Rücktaste",
-          "delete": "Entf", "insert": "Einfg", "home": "Pos1", "end": "Ende", "pageup": "Bild↑",
-          "pagedown": "Bild↓", "up": "↑", "down": "↓", "left": "←", "right": "→", "print": "Druck",
-          "pause": "Pause", "playpause": "Wiedergabe", "next": "Nächster Titel", "previous": "Voriger Titel",
-          "stop": "Stopp", "volumeup": "Lauter", "volumedown": "Leiser", "mute": "Stumm",
+          "enter": "Eingabe", "esc": "Esc", "tab": "Tab", "space": "Leertaste", "backspace": tr("Rücktaste"),
+          "delete": "Entf", "insert": "Einfg", "home": "Pos1", "end": "Ende", "pageup": tr("Bild↑"),
+          "pagedown": tr("Bild↓"), "up": "↑", "down": "↓", "left": "←", "right": "→", "print": "Druck",
+          "pause": tr("Pause"), "playpause": "Wiedergabe", "next": tr("Nächster Titel"), "previous": tr("Voriger Titel"),
+          "stop": tr("Stopp"), "volumeup": "Lauter", "volumedown": "Leiser", "mute": tr("Stumm"),
           "micmute": "Mikro stumm", "minus": "-", "plus": "+", "comma": ",", "period": "."}
 
 
@@ -94,7 +99,7 @@ class Keyboard:
         try:
             self._ui = UInput({ecodes.EV_KEY: codes}, name="Deck")
         except (OSError, PermissionError) as exc:
-            self.error = f"Virtuelle Tastatur nicht verfügbar ({exc})"
+            self.error = tr("Virtuelle Tastatur nicht verfügbar ({exc})", exc=exc)
             return None
         time.sleep(0.3)   # bis der Compositor das neue Gerät kennt
         return self._ui
@@ -102,7 +107,7 @@ class Keyboard:
     def press(self, combo):
         codes = parse(combo)
         if not codes:
-            self.error = f"Unbekanntes Tastenkürzel: {combo}"
+            self.error = tr("Unbekanntes Tastenkürzel: {combo}", combo=combo)
             return False
         ui = self._device()
         if ui is None:

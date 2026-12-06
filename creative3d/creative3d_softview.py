@@ -5,6 +5,11 @@ wenn die eingebaute Browser-Engine die Grafikkarte abschaltet. Die Figur wird
 als dichte, beleuchtete Punktwolke mit Tiefenpuffer gezeichnet (numpy), das
 ist schnell genug zum Drehen mit der Maus.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import math
 
@@ -32,7 +37,7 @@ class Mesh:
     def __init__(self, vertices, faces, normals=None, colors=None):
         v = np.asarray(vertices, np.float32)
         if not len(v):
-            raise ValueError("Die Figur hat keine Punkte.")
+            raise ValueError(tr("Die Figur hat keine Punkte."))
         lo, hi = v.min(axis=0), v.max(axis=0)
         self.center = (lo + hi) / 2
         self.vertices = v - self.center

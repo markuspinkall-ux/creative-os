@@ -1,4 +1,9 @@
 """Asynchronous RSS and weather data for the desktop."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import threading
@@ -17,7 +22,7 @@ def read(url):
     with urllib.request.urlopen(request, timeout=8) as response:
         data = response.read(2_000_001)
     if len(data) > 2_000_000:
-        raise ValueError("Antwort zu groß")
+        raise ValueError(tr("Antwort zu groß"))
     return data
 
 
@@ -28,7 +33,7 @@ def rss(feeds):
         try:
             data = read(url)
             if b"<!DOCTYPE" in data.upper():
-                raise ValueError("DTD nicht unterstützt")
+                raise ValueError(tr("DTD nicht unterstützt"))
             root = ET.fromstring(data)
             for entry in (root.findall("./channel/item") or root.findall("{*}entry"))[:4]:
                 title = entry.find("{*}title")
@@ -38,7 +43,7 @@ def rss(feeds):
                     rows.append({"title": "".join(title.itertext()).strip()[:220], "url": href})
         except (OSError, ValueError, ET.ParseError):
             failed += 1
-    return rows[:12], "Einige Feeds konnten nicht geladen werden." if failed else ""
+    return rows[:12], tr("Einige Feeds konnten nicht geladen werden.") if failed else ""
 
 
 def weather(place):
@@ -46,7 +51,7 @@ def weather(place):
         {"name": place, "count": 5, "language": "de"})
     results = json.loads(read(url)).get("results", [])
     if not results:
-        raise ValueError("Ort nicht gefunden. Ort oder Postleitzahl eingeben.")
+        raise ValueError(tr("Ort nicht gefunden. Ort oder Postleitzahl eingeben."))
     location = results[0]
     url = "https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode({
         "latitude": location["latitude"], "longitude": location["longitude"],
@@ -61,7 +66,7 @@ def weather(place):
         if code == 0:
             return "Sonnig"
         if code <= 3:
-            return "Bewölkt"
+            return tr("Bewölkt")
         if code <= 48:
             return "Nebel"
         if code in (71, 73, 75, 77, 85, 86):
@@ -122,7 +127,7 @@ class DesktopWidget(QObject):
         if not self._weather:
             urls = list(dict.fromkeys(value.split()))
             if len(urls) > 5 or any(not u.startswith(("https://", "http://")) for u in urls):
-                return "Bis zu fünf HTTP- oder HTTPS-Feed-Adressen eingeben."
+                return tr("Bis zu fünf HTTP- oder HTTPS-Feed-Adressen eingeben.")
             value = "\n".join(urls)
         self._rows = []
         self._message = ""
@@ -136,7 +141,7 @@ class DesktopWidget(QObject):
         if self._busy or not self.enabled or not value:
             return
         self._busy = True
-        self._message = "Wird geladen …"
+        self._message = tr("Wird geladen …")
         self.changed.emit()
 
         def run():
@@ -158,7 +163,7 @@ class DesktopWidget(QObject):
             return
         if rows:
             self._rows = rows
-        self._message = message or ("Keine Einträge gefunden." if not rows else "")
+        self._message = message or (tr("Keine Einträge gefunden.") if not rows else "")
         self.changed.emit()
 
     enabled = Property(bool, lambda self: bool(self._settings.get("enabled")), notify=changed)

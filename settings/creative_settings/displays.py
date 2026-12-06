@@ -5,6 +5,11 @@ Wie bei Windows: Nach „Übernehmen“ fragt das System 15 Sekunden lang, ob
 alles passt. Ohne Bestätigung wird automatisch zurückgestellt – so bleibt
 man nie mit einem schwarzen Bildschirm sitzen.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import copy
 import json
@@ -142,14 +147,14 @@ class DisplayModel(QObject):
     def _on_json(self, code, out, _err):
         if code == 127:
             self._available = False
-            self._set_message("Die Bildschirm-Steuerung (kscreen-doctor) ist nicht installiert.")
+            self._set_message(tr("Die Bildschirm-Steuerung (kscreen-doctor) ist nicht installiert."))
             self.changed.emit()
             return
         try:
             start = out.index("{")
             data = json.loads(out[start:])
         except ValueError:
-            self._set_message("Die Bildschirme konnten nicht gelesen werden.")
+            self._set_message(tr("Die Bildschirme konnten nicht gelesen werden."))
             return
         self._applied = parse_outputs(data)
         if self._seconds == 0:
@@ -221,7 +226,7 @@ class DisplayModel(QObject):
         if not o:
             return
         if not on and sum(1 for x in self._edit if x["enabled"]) <= 1:
-            self._set_message("Mindestens ein Bildschirm muss eingeschaltet bleiben.")
+            self._set_message(tr("Mindestens ein Bildschirm muss eingeschaltet bleiben."))
             return
         o["enabled"] = on
         if not on and o["primary"]:
@@ -248,7 +253,7 @@ class DisplayModel(QObject):
         tidy_layout(self._edit)
         args = build_commands(self._applied, self._edit)
         if not args:
-            self._set_message("Es gibt keine Änderungen.")
+            self._set_message(tr("Es gibt keine Änderungen."))
             return
         self._backup = copy.deepcopy(self._applied)
         self._set_message("")
@@ -256,7 +261,7 @@ class DisplayModel(QObject):
 
     def _after_apply(self, code, _out, err):
         if code != 0:
-            self._set_message("Das hat nicht geklappt – die Einstellung wird nicht unterstützt.")
+            self._set_message(tr("Das hat nicht geklappt – die Einstellung wird nicht unterstützt."))
             self._backup = None
             self.refresh()
             return
@@ -292,7 +297,7 @@ class DisplayModel(QObject):
             if args:
                 self._run.run(["kscreen-doctor"] + args, lambda *_: (QTimer.singleShot(800, self.refresh),
                                                                       QTimer.singleShot(900, tell_shell)))
-            self._set_message("Die vorherige Einstellung wurde wiederhergestellt.")
+            self._set_message(tr("Die vorherige Einstellung wurde wiederhergestellt."))
         self.changed.emit()
 
     def _set_message(self, text):

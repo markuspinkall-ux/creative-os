@@ -10,6 +10,11 @@ Ausgabe Zeile für Zeile: „fortschritt 42“, am Ende „fertig“ oder „feh
             auf 4K. Braucht eine NVIDIA-Grafikkarte; deutlich schärfer, dauert länger als die Aufnahme.
 Kodiert wird in HEVC (H.265) – bei 4K halb so groß wie H.264 – auf der Grafikkarte, wenn möglich.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import os
@@ -101,25 +106,25 @@ def schnell(src, dst, info):
                 last = pct
     err = p.stderr.read()
     if p.wait() != 0:
-        raise RuntimeError(err.strip().splitlines()[-1] if err.strip() else "ffmpeg ist abgebrochen")
+        raise RuntimeError(err.strip().splitlines()[-1] if err.strip() else tr("ffmpeg ist abgebrochen"))
 
 
 def ki_available():
     if not MODEL.exists():
-        return False, "KI-Modell fehlt"
+        return False, tr("KI-Modell fehlt")
     try:
         import onnxruntime as ort
     except ImportError:
         return False, "ONNX Runtime fehlt"
     if "CUDAExecutionProvider" not in ort.get_available_providers():
-        return False, "nur mit NVIDIA-Grafikkarte"
+        return False, tr("nur mit NVIDIA-Grafikkarte")
     return True, ""
 
 
 def ki(src, dst, info):
     ok, why = ki_available()
     if not ok:
-        raise RuntimeError(f"KI-Hochskalieren geht hier nicht ({why})")
+        raise RuntimeError(tr("KI-Hochskalieren geht hier nicht ({why})", why=why))
     import numpy as np
     import onnxruntime as ort
     opts = ort.SessionOptions()
@@ -161,7 +166,7 @@ def ki(src, dst, info):
         reader.stdout.close()
         reader.wait()
     if writer.wait() != 0:
-        raise RuntimeError("Kodieren in 4K ist fehlgeschlagen")
+        raise RuntimeError(tr("Kodieren in 4K ist fehlgeschlagen"))
 
 
 def main(argv):
@@ -178,7 +183,7 @@ def main(argv):
     try:
         info = probe(src)
         if not info["w"]:
-            raise RuntimeError("Die Aufnahme lässt sich nicht lesen")
+            raise RuntimeError(tr("Die Aufnahme lässt sich nicht lesen"))
         tmp = str(Path(dst).with_name(".teil-" + Path(dst).name))
         (ki if art == "ki" else schnell)(src, tmp, info)
         os.replace(tmp, dst)

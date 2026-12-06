@@ -10,6 +10,11 @@ passenden Geräten /etc/modprobe.d/creative-ton-fix.conf – andere PCs bleiben 
     sudo creative-ton-fix aus        Korrektur abschalten
 Änderungen wirken nach einem Neustart.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 import os
 import sys
 from pathlib import Path
@@ -66,9 +71,9 @@ def wanted():
     if choice == "aus":
         return None, "abgeschaltet"
     if choice in MODELS:
-        return choice, "von Hand gewählt"
+        return choice, tr("von Hand gewählt")
     amps, product = detect()
-    return amps, (f"erkannt: {product}" if amps else "nicht nötig")
+    return amps, (f"erkannt: {product}" if amps else tr("nicht nötig"))
 
 
 def config_text(amps):

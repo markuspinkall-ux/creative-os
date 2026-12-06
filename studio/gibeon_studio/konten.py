@@ -9,6 +9,11 @@ Die App-Kennungen (Client-IDs) stehen in dienste.json (bei Twitch und Google ein
 Die Anmeldedaten liegen nur für den Benutzer lesbar in ~/.local/share/gibeon-studio/konten.json.
 Nur Standardbibliothek (urllib, ssl).
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import os
@@ -94,7 +99,7 @@ def http(method, url, data=None, headers=None, form=False):
             info = {"message": raw.decode("utf-8", "replace")[:200]}
         raise ApiError(e.code, info) from None
     except (urllib.error.URLError, socket.timeout, TimeoutError) as e:
-        raise ApiError(0, {"message": f"keine Verbindung ({getattr(e, 'reason', e)})"}) from None
+        raise ApiError(0, {"message": tr("keine Verbindung ({v0})", v0=getattr(e, 'reason', e))}) from None
 
 
 def _msg(err):
@@ -158,19 +163,19 @@ class Account:
             self._set_tokens(tok)
             self.after_login()
             return
-        raise ApiError(0, {"message": "Der Code ist abgelaufen. Bitte noch einmal anmelden."})
+        raise ApiError(0, {"message": tr("Der Code ist abgelaufen. Bitte noch einmal anmelden.")})
 
     def token(self):
         if self._token_ok():
             return self.store["access_token"]
         if not self.store.get("refresh_token"):
-            raise ApiError(401, {"message": "Bitte neu anmelden."})
+            raise ApiError(401, {"message": tr("Bitte neu anmelden.")})
         try:
             self._set_tokens(self._refresh(self.store["refresh_token"]))
         except ApiError as e:
             if e.status in (400, 401):
                 self.logout()
-                raise ApiError(401, {"message": "Die Anmeldung ist abgelaufen. Bitte neu anmelden."}) from None
+                raise ApiError(401, {"message": tr("Die Anmeldung ist abgelaufen. Bitte neu anmelden.")}) from None
             raise
         return self.store["access_token"]
 
@@ -308,7 +313,7 @@ class YouTube(Account):
     def set_channel(self, title, category_id=None):
         b = self.broadcast()
         if not b:
-            raise ApiError(404, {"message": "Keine YouTube-Übertragung gefunden. Ist Livestreaming im Kanal freigeschaltet?"})
+            raise ApiError(404, {"message": tr("Keine YouTube-Übertragung gefunden. Ist Livestreaming im Kanal freigeschaltet?")})
         sn = b.get("snippet", {})
         snippet = {"title": title[:100], "description": sn.get("description", "")}
         if sn.get("scheduledStartTime"):
@@ -366,4 +371,4 @@ class TwitchChat:
                     time.sleep(0.3)
                     s.sendall(b"QUIT\r\n")
             except OSError as e:
-                raise ApiError(0, {"message": f"Twitch-Chat nicht erreichbar ({e})"}) from None
+                raise ApiError(0, {"message": tr("Twitch-Chat nicht erreichbar ({e})", e=e)}) from None

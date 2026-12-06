@@ -4,6 +4,11 @@ Pro Monitor entsteht eine eigene Taskleiste. Startmenü und Schnellzugriff
 werden pro Monitor bei Bedarf erzeugt und öffnen sich auf dem Monitor, auf
 dem geklickt wurde. Werden Monitore an- oder abgesteckt, passt sich alles an.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import argparse
 import json
@@ -613,7 +618,7 @@ class ShellController(QObject):
     @Slot(str, str, result=str)
     def setWidgetScreen(self, widget, name):
         if widget not in DESKTOP_WIDGETS or (name and name not in self._surfaces):
-            return "Dieser Monitor ist gerade nicht verfügbar."
+            return tr("Dieser Monitor ist gerade nicht verfügbar.")
         if self._widget_screens.get(widget, "") == name:
             return ""
         targets = self._widget_screens.copy()
@@ -622,7 +627,7 @@ class ShellController(QObject):
         else:
             targets.pop(widget, None)
         if not config.set_value("desktopWidgetScreens", targets):
-            return "Die Monitor-Auswahl konnte nicht gespeichert werden."
+            return tr("Die Monitor-Auswahl konnte nicht gespeichert werden.")
         self._widget_screens = targets
         self.widgetScreensChanged.emit()
         return ""

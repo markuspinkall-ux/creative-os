@@ -6,6 +6,11 @@ Programm lädt deshalb beim ersten Start die offizielle Linux-Fassung (AppImage)
 Epic herunter, legt sie im eigenen Benutzerordner ab und startet sie. Das Logo im Startmenü
 wird dabei aus dem heruntergeladenen Launcher übernommen.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import os
 import shutil
@@ -82,7 +87,7 @@ def herunterladen(fortschritt=None, abbruch=None):
                 fortschritt(geladen, gesamt)
     if not ist_appimage(teil):
         teil.unlink(missing_ok=True)
-        raise ValueError("Die heruntergeladene Datei ist kein AppImage.")
+        raise ValueError(tr("Die heruntergeladene Datei ist kein AppImage."))
     teil.chmod(0o755)
     teil.replace(APP)
 
@@ -117,7 +122,7 @@ def einrichten_mit_fenster():
         fertig = Signal(str)
 
     bote = Bote()
-    dlg = QProgressDialog("Lade den Epic Games Launcher …", "Abbrechen", 0, 0)
+    dlg = QProgressDialog(tr("Lade den Epic Games Launcher …"), tr("Abbrechen"), 0, 0)
     dlg.setWindowTitle("Epic Games Launcher")
     dlg.setWindowModality(Qt.WindowModality.ApplicationModal)
     dlg.setMinimumDuration(0)
@@ -128,9 +133,9 @@ def einrichten_mit_fenster():
         if gesamt:
             dlg.setMaximum(gesamt // 1024)
             dlg.setValue(geladen // 1024)
-            dlg.setLabelText(f"Lade den Epic Games Launcher … {geladen / 1e6:.0f} von {gesamt / 1e6:.0f} MB")
+            dlg.setLabelText(tr("Lade den Epic Games Launcher … {v0:.0f} von {v1:.0f} MB", v0=geladen / 1e6, v1=gesamt / 1e6))
         else:
-            dlg.setLabelText(f"Lade den Epic Games Launcher … {geladen / 1e6:.0f} MB")
+            dlg.setLabelText(tr("Lade den Epic Games Launcher … {v0:.0f} MB", v0=geladen / 1e6))
 
     def fertig(fehler):
         ergebnis["fehler"] = fehler

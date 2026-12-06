@@ -4,6 +4,11 @@ In Gibeon OS kommt Studio mit den System-Updates – dort ist das hier aus. Im A
 beim Start im Release „appimages“ nach studio.json. Gibt es eine neuere Version, zeigt Studio oben
 eine Leiste; „Jetzt aktualisieren“ lädt das neue AppImage (Studio und Broadcast stecken zusammen
 darin), ersetzt die Datei und startet neu. Einstellungen und Szenen bleiben, die liegen in ~/.config."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import os
@@ -90,7 +95,7 @@ class AppUpdate(QObject):
                         if total:
                             self._done.emit("progress", json.dumps(got / total))
                 if total and part.stat().st_size != total:
-                    raise OSError("Download unvollständig")
+                    raise OSError(tr("Download unvollständig"))
                 os.chmod(part, 0o755)
                 os.replace(part, target)       # die laufende Fassung bleibt bis zum Neustart gültig
                 self._done.emit("ready", "{}")

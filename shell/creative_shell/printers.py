@@ -1,4 +1,9 @@
 """Druckerstatus über CUPS (lpstat)."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 from PySide6.QtCore import Property, QObject, QTimer, Signal, Slot
 
@@ -61,12 +66,12 @@ class PrinterModel(QObject):
 
     def _status_text(self):
         if not self._available:
-            return "Kein Drucker eingerichtet"
-        text = {"idle": "Bereit", "printing": "Druckt gerade", "disabled": "Angehalten"}.get(self._state, "Unbekannt")
+            return tr("Kein Drucker eingerichtet")
+        text = {"idle": "Bereit", "printing": "Druckt gerade", "disabled": "Angehalten"}.get(self._state, tr("Unbekannt"))
         if self._jobs == 1:
             text += " · 1 Auftrag"
         elif self._jobs > 1:
-            text += f" · {self._jobs} Aufträge"
+            text += tr(" · {jobs} Aufträge", jobs=self._jobs)
         return text
 
     @Slot()

@@ -6,6 +6,11 @@ ACE-Step erwartet:
 Im Liedstudio schreibt man deutsch („Strophe“, „Refrain“ …); to_ace() übersetzt die
 Abschnittsnamen, der Text selbst bleibt in der Sprache, in der er geschrieben ist.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import re
 
@@ -28,14 +33,14 @@ STYLES = [
 
 VOICES = [
     ("frau", "Frauenstimme", "female vocals"),
-    ("mann", "Männerstimme", "male vocals"),
-    ("duett", "Duett (Frau und Mann)", "duet, female and male vocals"),
+    ("mann", tr("Männerstimme"), "male vocals"),
+    ("duett", tr("Duett (Frau und Mann)"), "duet, female and male vocals"),
     ("chor", "Chor", "choir vocals"),
 ]
 
 MOODS = [
     ("", "Ohne Vorgabe", ""),
-    ("froehlich", "Fröhlich", "happy, uplifting"),
+    ("froehlich", tr("Fröhlich"), "happy, uplifting"),
     ("traurig", "Traurig", "sad, melancholic"),
     ("romantisch", "Romantisch", "romantic, tender"),
     ("energisch", "Energisch", "energetic, driving"),
@@ -44,11 +49,11 @@ MOODS = [
 ]
 
 LANGUAGES = [("deutsch", "Deutsch", "german"), ("englisch", "Englisch", "english"),
-             ("spanisch", "Spanisch", "spanish"), ("franzoesisch", "Französisch", "french"),
+             ("spanisch", "Spanisch", "spanish"), ("franzoesisch", tr("Französisch"), "french"),
              ("italienisch", "Italienisch", "italian")]
 
-LENGTHS = [(60, "1 Minute"), (90, "1½ Minuten"), (120, "2 Minuten"), (150, "2½ Minuten"),
-           (180, "3 Minuten"), (210, "3½ Minuten"), (240, "4 Minuten")]
+LENGTHS = [(60, "1 Minute"), (90, tr("1½ Minuten")), (120, tr("2 Minuten")), (150, tr("2½ Minuten")),
+           (180, tr("3 Minuten")), (210, tr("3½ Minuten")), (240, tr("4 Minuten"))]
 
 # deutsche Abschnittsnamen → ACE-Step
 SECTIONS = {
@@ -137,4 +142,4 @@ def suggest_length(lyrics):
 
 def safe_name(title):
     s = re.sub(r"[^\w äöüÄÖÜß-]+", " ", (title or "").strip())
-    return re.sub(r"\s+", " ", s)[:60].strip() or "Mein Lied"
+    return re.sub(r"\s+", " ", s)[:60].strip() or tr("Mein Lied")

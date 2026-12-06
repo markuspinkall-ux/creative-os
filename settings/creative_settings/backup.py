@@ -9,6 +9,11 @@ Auch als Befehl nutzbar:  creative-backup --run | --auto
   --auto sichert nur, wenn automatisch eingeschaltet ist, das Ziel eingesteckt ist
   und die letzte Sicherung über einen Tag her ist (läuft stündlich im Hintergrund).
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import os
@@ -72,7 +77,7 @@ def drives():
             name = n.get("label") or Path(m).name
             res.append({"path": m, "uuid": n.get("uuid") or "", "label": name,
                         "free": free, "size": size,
-                        "text": f"{name} · {free / 1e9:.0f} GB frei von {size / 1e9:.0f} GB"})
+                        "text": tr("{name} · {v1:.0f} GB frei von {v2:.0f} GB", name=name, v1=free / 1e9, v2=size / 1e9)})
     return res
 
 
@@ -95,7 +100,7 @@ def run(progress=None):
     cfg = load()
     mount = find_target(cfg)
     if not mount:
-        return False, "Das Sicherungs-Laufwerk ist nicht eingesteckt."
+        return False, tr("Das Sicherungs-Laufwerk ist nicht eingesteckt.")
     if not shutil.which("rsync"):
         return False, "rsync fehlt."
     dest = target_dir(mount)
@@ -119,7 +124,7 @@ def run(progress=None):
             m = re.search(r"(\d+)%", buf)
             if m and progress:
                 speed = re.search(r"([\d.,]+[kMG]B/s)", buf)
-                progress(int(m.group(1)), "Sichere … " + (speed.group(1) if speed else ""))
+                progress(int(m.group(1)), tr("Sichere … ") + (speed.group(1) if speed else ""))
             buf = ""
         else:
             buf += ch
@@ -130,8 +135,8 @@ def run(progress=None):
     cfg["lastResult"] = "ok" if code == 0 else ("teilweise" if ok else "fehler")
     save(cfg)
     if ok:
-        return True, "Sicherung fertig." if code == 0 else "Sicherung fertig – einige Dateien waren gesperrt und fehlen."
-    return False, "Sicherung fehlgeschlagen: " + (err.strip().splitlines() or ["unbekannter Fehler"])[-1][:160]
+        return True, "Sicherung fertig." if code == 0 else tr("Sicherung fertig – einige Dateien waren gesperrt und fehlen.")
+    return False, "Sicherung fehlgeschlagen: " + (err.strip().splitlines() or [tr("unbekannter Fehler")])[-1][:160]
 
 
 def _is_fat(mount):
@@ -157,7 +162,7 @@ def cli():
         cfg = load()
         if not cfg.get("auto") or time.time() - cfg.get("last", 0) < 23 * 3600 or not find_target(cfg):
             return 0
-        _notify("Datensicherung läuft", "Deine Dateien werden auf „" + (cfg.get("label") or "das Laufwerk") + "“ gesichert.")
+        _notify(tr("Datensicherung läuft"), tr("Deine Dateien werden auf „") + (cfg.get("label") or tr("das Laufwerk")) + tr("“ gesichert."))
         ok, text = run()
         _notify("Datensicherung fertig" if ok else "Datensicherung fehlgeschlagen", text)
         return 0 if ok else 1
@@ -218,7 +223,7 @@ if QObject is not None:
         def start(self):
             if self._running:
                 return
-            self._running, self._percent, self._text = True, 0, "Sicherung startet …"
+            self._running, self._percent, self._text = True, 0, tr("Sicherung startet …")
             self.changed.emit()
             p = QProcess(self)
             p.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
@@ -266,9 +271,9 @@ if QObject is not None:
         def _last_text(self):
             last = self._cfg.get("last", 0)
             if not last:
-                return "Noch keine Sicherung"
+                return tr("Noch keine Sicherung")
             t = time.strftime("%d.%m.%Y um %H:%M Uhr", time.localtime(last))
-            return f"Letzte Sicherung: {t}" + (" (einige Dateien fehlten)" if self._cfg.get("lastResult") == "teilweise" else "")
+            return f"Letzte Sicherung: {t}" + (tr(" (einige Dateien fehlten)") if self._cfg.get("lastResult") == "teilweise" else "")
 
         drives = Property("QVariantList", lambda self: self._drives, notify=changed)
         target = Property(str, lambda self: find_target(self._cfg), notify=changed)
