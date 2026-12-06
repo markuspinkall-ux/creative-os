@@ -2,14 +2,14 @@
 """Merkt sich das Design für den Anmeldebildschirm (der läuft vor der Anmeldung und kann
 die Einstellungen im Benutzerordner nicht lesen).
 
-  pkexec /usr/libexec/creative-login-look <graphit|porzellan> <blau|gruen|orange|lila>
+  pkexec /usr/libexec/creative-login-look <graphit|porzellan|obsidian> <blau|gruen|orange|lila>
 """
 import json
 import os
 import sys
 
-DESIGNS = ("graphit", "porzellan")
-ACCENTS = ("blau", "gruen", "orange", "lila")
+DESIGNS = ("graphit", "porzellan", "obsidian")   # Obsidian: Anmeldung dunkel wie Graphit
+ACCENTS = ("blau", "gruen", "orange", "lila", "grau")
 TARGET = "/var/lib/creative-os/login-look.json"
 
 if len(sys.argv) != 3 or sys.argv[1] not in DESIGNS or sys.argv[2] not in ACCENTS:

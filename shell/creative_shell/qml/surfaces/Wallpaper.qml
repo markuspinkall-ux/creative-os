@@ -378,7 +378,7 @@ Item {
             cache: true
         }
 
-        // „Emerald Earth“ bewegt sich: Wolken ziehen, die Rakete schwebt, Sterne funkeln.
+        // Bewegte Hintergründe („Welle“, „Emerald Earth“, Szenen): Ebenen ziehen, die Rakete fliegt, Sterne funkeln.
         // Sehr ruhig (eine Runde = 24 s) und nur, solange man den Schreibtisch auch sieht.
         Item {
             id: wallAnim

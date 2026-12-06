@@ -18,8 +18,9 @@ SettingsPage {
             bottomPadding: 6
             Repeater {
                 model: [
-                    { id: "graphit", name: I18n.tr("Graphit"), hint: "dunkel", ground: "#12151b", win: "#1c2029", bar: "#232836", line: "#2a303d" },
-                    { id: "porzellan", name: I18n.tr("Porzellan"), hint: "hell", ground: "#e9eef6", win: "#ffffff", bar: "#ffffff", line: "#d9dfe9" }
+                    { id: "graphit", name: I18n.tr("Graphit"), hint: I18n.tr("dunkel"), ground: "#12151b", win: "#1c2029", bar: "#232836", line: "#2a303d" },
+                    { id: "obsidian", name: I18n.tr("Obsidian"), hint: I18n.tr("schwarz"), ground: "#000000", win: "#01040a", bar: "#060a14", line: "#171d29" },
+                    { id: "porzellan", name: I18n.tr("Porzellan"), hint: I18n.tr("hell"), ground: "#e9eef6", win: "#ffffff", bar: "#ffffff", line: "#d9dfe9" }
                 ]
                 delegate: Rectangle {
                     readonly property bool current: look.design === modelData.id
@@ -56,7 +57,8 @@ SettingsPage {
                         { id: "blau", name: I18n.tr("Blau"), dark: "#8fb3ff", light: "#3d6fe0" },
                         { id: "gruen", name: I18n.tr("Grün"), dark: "#6fdcc0", light: "#1f9e7f" },
                         { id: "orange", name: I18n.tr("Orange"), dark: "#ffb07a", light: "#d9773a" },
-                        { id: "lila", name: I18n.tr("Lila"), dark: "#c3a6ff", light: "#7c4ddb" }
+                        { id: "lila", name: I18n.tr("Lila"), dark: "#c3a6ff", light: "#7c4ddb" },
+                        { id: "grau", name: I18n.tr("Grau"), dark: "#3f4552", light: "#4a5160" }
                     ]
                     delegate: Rectangle {
                         readonly property bool current: look.accent === modelData.id
@@ -129,9 +131,10 @@ SettingsPage {
         }
         SettingRow {
             label: I18n.tr("Hintergrund bewegt")
-            hint: look.current === "" ? I18n.tr("Die Rakete schwebt, Sterne funkeln, Wolken ziehen – pausiert, sobald ein Fenster den Schreibtisch verdeckt")
-                                      : I18n.tr("Nur beim mitgelieferten Bild „Emerald Earth“")
-            enabled: look.current === ""
+            readonly property bool moving: look.current === "" || look.current.indexOf("szene:") === 0
+            hint: moving ? I18n.tr("Lichtbänder ziehen, die Rakete fliegt, Sterne funkeln – pausiert, sobald ein Fenster den Schreibtisch verdeckt")
+                         : I18n.tr("Nur bei den mitgelieferten bewegten Hintergründen")
+            enabled: moving
             opacity: enabled ? 1 : 0.45
             last: true
             CSwitch {

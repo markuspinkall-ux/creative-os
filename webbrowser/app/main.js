@@ -71,7 +71,7 @@ process.on('unhandledRejection', (e) => console.error('Browser – Fehler:', e &
 
 // ---- Design von Gibeon OS: Graphit (dunkel) / Porzellan (hell) + Akzentfarbe -------------------
 // Gleiche Quelle wie Taskleiste und Systemsteuerung: ~/.config/creative-os/look.conf
-const ACCENTS = { blau: ['#8fb3ff', '#3d6fe0'], gruen: ['#6fdcc0', '#1f9e7f'], orange: ['#ffb07a', '#d9773a'], lila: ['#c3a6ff', '#7c4ddb'] };
+const ACCENTS = { blau: ['#8fb3ff', '#3d6fe0'], gruen: ['#6fdcc0', '#1f9e7f'], orange: ['#ffb07a', '#d9773a'], lila: ['#c3a6ff', '#7c4ddb'], grau: ['#3f4552', '#4a5160'] };
 const lookFile = () => path.join(process.env.XDG_CONFIG_HOME || path.join(app.getPath('home'), '.config'), 'creative-os', 'look.conf');
 function readLook() {
   let design = 'graphit';
@@ -81,6 +81,7 @@ function readLook() {
     const d = /^\s*design\s*=\s*(\w+)/m.exec(text);
     const a = /^\s*accent\s*=\s*(\w+)/m.exec(text);
     if (d && (d[1] === 'graphit' || d[1] === 'porzellan')) design = d[1];
+    if (d && d[1] === 'obsidian') design = 'graphit';   // Obsidian: dunkel wie Graphit
     if (a && ACCENTS[a[1]]) accent = a[1];
   } catch (_) { /* noch nie geändert: Graphit/blau */ }
   return lookFor(design, accent);

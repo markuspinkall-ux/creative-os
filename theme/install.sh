@@ -47,12 +47,15 @@ install -Dm644 breezerc "$XDG/breezerc"
 install -Dm644 kdeglobals "$XDG/kdeglobals"
 install -Dm644 CreativeGraphit.colors /usr/share/color-schemes/CreativeGraphit.colors
 install -Dm644 CreativePorzellan.colors /usr/share/color-schemes/CreativePorzellan.colors
+install -Dm644 CreativeObsidian.colors /usr/share/color-schemes/CreativeObsidian.colors
 
 # Terminal im Graphit-Look: Farben, Schrift, Ränder, Cursor, Reiter, Eingabezeile
 install -Dm644 konsole/CreativeGraphit.colorscheme /usr/share/konsole/CreativeGraphit.colorscheme
 install -Dm644 konsole/CreativeGraphit.profile /usr/share/konsole/CreativeGraphit.profile
 install -Dm644 konsole/CreativePorzellan.colorscheme /usr/share/konsole/CreativePorzellan.colorscheme
 install -Dm644 konsole/CreativePorzellan.profile /usr/share/konsole/CreativePorzellan.profile
+install -Dm644 konsole/CreativeObsidian.colorscheme /usr/share/konsole/CreativeObsidian.colorscheme
+install -Dm644 konsole/CreativeObsidian.profile /usr/share/konsole/CreativeObsidian.profile
 install -Dm644 konsole/creative-tabs.css /usr/share/konsole/creative-tabs.css
 install -Dm644 konsole/creative-prompt.sh /etc/profile.d/zz-creative-prompt.sh
 cat > "$XDG/konsolerc" <<'KONSOLERC'
@@ -88,6 +91,7 @@ install -Dm644 gtk/gtk-3.0/settings.ini "$XDG/gtk-3.0/settings.ini"
 install -Dm644 gtk/gtk-4.0/settings.ini "$XDG/gtk-4.0/settings.ini"
 install -Dm644 gtk/gtk.css /usr/share/creative-os/gtk/gtk.css
 install -Dm644 gtk/gtk-light.css /usr/share/creative-os/gtk/gtk-light.css
+install -Dm644 gtk/gtk-obsidian.css /usr/share/creative-os/gtk/gtk-obsidian.css
 # KDE soll die GTK-Einstellungen nicht mit eigenen Farben überschreiben
 mkdir -p /etc/xdg
 cat > /etc/xdg/kded6rc <<'KDED'

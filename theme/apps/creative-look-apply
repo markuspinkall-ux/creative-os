@@ -1,13 +1,17 @@
 #!/bin/sh
-# Wendet das gewählte Design (graphit/porzellan) auf GTK-, KDE- und Terminal-Programme an.
+# Wendet das gewählte Design (graphit/porzellan/obsidian) auf GTK-, KDE- und Terminal-Programme an.
 # Aufruf aus den Einstellungen nach dem Umschalten und bei jeder Anmeldung (--no-gtk:
 # GTK erledigt dann creative-theme-user selbst).
 conf="${XDG_CONFIG_HOME:-$HOME/.config}"
 design=$(sed -n 's/^design=//p' "$conf/creative-os/look.conf" 2>/dev/null | head -1)
-[ "$design" = porzellan ] || design=graphit
+case "$design" in porzellan|obsidian) ;; *) design=graphit ;; esac
 if [ "$design" = porzellan ]; then
     scheme=CreativePorzellan; css=/usr/share/creative-os/gtk/gtk-light.css; dark=false; gtk=Adwaita; cs=prefer-light
     icons=CreativePorzellan
+elif [ "$design" = obsidian ] && [ -f /usr/share/color-schemes/CreativeObsidian.colors ]; then
+    # Obsidian: wie Graphit, nur mit schwarzen Flächen
+    scheme=CreativeObsidian; css=/usr/share/creative-os/gtk/gtk-obsidian.css; dark=true; gtk=Adwaita-dark; cs=prefer-dark
+    icons=Creative
 else
     scheme=CreativeGraphit; css=/usr/share/creative-os/gtk/gtk.css; dark=true; gtk=Adwaita-dark; cs=prefer-dark
     icons=Creative
@@ -44,7 +48,7 @@ fi
 
 # KDE-/Qt-Programme (Dolphin, Kate, Systemeinstellungen …)
 current=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme 2>/dev/null)
-if [ "$design" = porzellan ] || [ -n "$current" ]; then
+if [ "$design" != graphit ] || [ -n "$current" ]; then
     if [ "$current" != "$scheme" ] && command -v plasma-apply-colorscheme >/dev/null 2>&1; then
         plasma-apply-colorscheme "$scheme" >/dev/null 2>&1 || true
     fi
