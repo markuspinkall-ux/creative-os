@@ -12,8 +12,8 @@ ChangeSelectionColor=false
 Enable=false
 
 [Colors:Button]
-BackgroundAlternate=1,4,10
-BackgroundNormal=6,10,20
+BackgroundAlternate=4,4,4
+BackgroundNormal=10,10,10
 DecorationFocus=143,179,255
 DecorationHover=143,179,255
 ForegroundActive=143,179,255
@@ -26,7 +26,7 @@ ForegroundPositive=111,220,192
 ForegroundVisited=183,155,255
 
 [Colors:Complementary]
-BackgroundAlternate=1,4,10
+BackgroundAlternate=4,4,4
 BackgroundNormal=0,0,0
 DecorationFocus=143,179,255
 DecorationHover=143,179,255
@@ -40,8 +40,8 @@ ForegroundPositive=111,220,192
 ForegroundVisited=183,155,255
 
 [Colors:Header]
-BackgroundAlternate=6,10,20
-BackgroundNormal=1,4,10
+BackgroundAlternate=10,10,10
+BackgroundNormal=4,4,4
 DecorationFocus=143,179,255
 DecorationHover=143,179,255
 ForegroundActive=143,179,255
@@ -54,8 +54,8 @@ ForegroundPositive=111,220,192
 ForegroundVisited=183,155,255
 
 [Colors:Header][Inactive]
-BackgroundAlternate=1,4,10
-BackgroundNormal=0,3,7
+BackgroundAlternate=4,4,4
+BackgroundNormal=2,2,2
 DecorationFocus=143,179,255
 DecorationHover=143,179,255
 ForegroundActive=143,179,255
@@ -82,8 +82,8 @@ ForegroundPositive=111,220,192
 ForegroundVisited=183,155,255
 
 [Colors:Tooltip]
-BackgroundAlternate=6,10,20
-BackgroundNormal=11,16,28
+BackgroundAlternate=10,10,10
+BackgroundNormal=16,16,16
 DecorationFocus=143,179,255
 DecorationHover=143,179,255
 ForegroundActive=143,179,255
@@ -96,8 +96,8 @@ ForegroundPositive=111,220,192
 ForegroundVisited=183,155,255
 
 [Colors:View]
-BackgroundAlternate=0,3,10
-BackgroundNormal=0,0,4
+BackgroundAlternate=3,3,3
+BackgroundNormal=0,0,0
 DecorationFocus=143,179,255
 DecorationHover=143,179,255
 ForegroundActive=143,179,255
@@ -110,8 +110,8 @@ ForegroundPositive=111,220,192
 ForegroundVisited=183,155,255
 
 [Colors:Window]
-BackgroundAlternate=6,10,20
-BackgroundNormal=1,4,10
+BackgroundAlternate=10,10,10
+BackgroundNormal=4,4,4
 DecorationFocus=143,179,255
 DecorationHover=143,179,255
 ForegroundActive=143,179,255
@@ -133,9 +133,9 @@ accentColorFromWallpaper=false
 contrast=4
 
 [WM]
-activeBackground=1,4,10
-activeBlend=1,4,10
+activeBackground=4,4,4
+activeBlend=4,4,4
 activeForeground=220,230,255
-inactiveBackground=0,3,7
-inactiveBlend=0,3,7
+inactiveBackground=2,2,2
+inactiveBlend=2,2,2
 inactiveForeground=140,150,175

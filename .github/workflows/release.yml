@@ -60,14 +60,9 @@ jobs:
           tag="version-$(date +%Y%m%d)-${{ github.run_number }}"
           prev="$(git tag --list 'version-*' --sort=-creatordate | head -n1)"
           range="${prev:+$prev..}HEAD"
-          {
-            echo "## Neu in Gibeon OS ${name} (${date})"
-            echo
-            git log --no-merges --pretty='%s' $range \
-              | grep -v '^Werkzeug\|^Probe\|^wip\|^Bauen für' \
-              | sed -E 's/ \[(skip ci|freigeben)\]//g; s/^/- /' | head -n 80
-            echo
-            echo "Update: Systemsteuerung › Software & Updates › Nach Updates suchen."
-          } > notes.md
+          # Patch Notes aus „Neuerungen ansehen“ (Deutsch + Englisch), Commits eingeklappt darunter
+          since="$(echo "${prev#version-}" | sed -E 's/^([0-9]{4})([0-9]{2})([0-9]{2}).*/\1-\2-\3/')"
+          python3 tools/release-notes.py "${since:-2000-01-01}" "$name" "$date" "$range" > notes.md
+          cat notes.md
           git tag "$tag" && git push origin "$tag"
           gh release create "$tag" --title "Gibeon OS ${name} (${date})" --notes-file notes.md --repo "${{ github.repository }}"

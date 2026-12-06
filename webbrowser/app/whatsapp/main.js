@@ -79,7 +79,7 @@ const isQuiet = () => settings.dnd || inQuietTimes(settings);
 
 // ---- Design von Gibeon OS --------------------------------------------------------------------
 const lookFile = () => path.join(process.env.XDG_CONFIG_HOME || path.join(app.getPath('home'), '.config'), 'creative-os', 'look.conf');
-const ACCENTS = { blau: ['#8fb3ff', '#3d6fe0'], gruen: ['#6fdcc0', '#1f9e7f'], orange: ['#ffb07a', '#d9773a'], lila: ['#c3a6ff', '#7c4ddb'], grau: ['#3f4552', '#4a5160'] };
+const ACCENTS = { blau: ['#8fb3ff', '#3d6fe0'], gruen: ['#6fdcc0', '#1f9e7f'], orange: ['#ffb07a', '#d9773a'], lila: ['#c3a6ff', '#7c4ddb'], grau: ['#444448', '#505055'] };
 function readLook() {
   let design = 'graphit';
   let accent = 'blau';

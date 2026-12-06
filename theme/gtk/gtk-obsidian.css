@@ -12,25 +12,25 @@
   --success-color: #6fdcc0;
   --warning-color: #ffb07a;
   --error-color: #ff8a8e;
-  --window-bg-color: #01040a;
+  --window-bg-color: #040404;
   --window-fg-color: #dce6ff;
-  --view-bg-color: #000004;
+  --view-bg-color: #000000;
   --view-fg-color: #dce6ff;
-  --headerbar-bg-color: #01040a;
+  --headerbar-bg-color: #040404;
   --headerbar-fg-color: #dce6ff;
-  --headerbar-backdrop-color: #000307;
+  --headerbar-backdrop-color: #020202;
   --headerbar-shade-color: rgba(0, 0, 0, 0.25);
-  --sidebar-bg-color: #000307;
+  --sidebar-bg-color: #020202;
   --sidebar-fg-color: #dce6ff;
-  --sidebar-backdrop-color: #000307;
-  --secondary-sidebar-bg-color: #000307;
+  --sidebar-backdrop-color: #020202;
+  --secondary-sidebar-bg-color: #020202;
   --card-bg-color: rgba(255, 255, 255, 0.04);
   --card-fg-color: #dce6ff;
-  --dialog-bg-color: #060a14;
+  --dialog-bg-color: #0a0a0a;
   --dialog-fg-color: #dce6ff;
-  --popover-bg-color: #060a14;
+  --popover-bg-color: #0a0a0a;
   --popover-fg-color: #dce6ff;
-  --thumbnail-bg-color: #060a14;
+  --thumbnail-bg-color: #0a0a0a;
   --window-radius: 10px;
 }
 
@@ -38,20 +38,20 @@
 @define-color accent_bg_color #8fb3ff;
 @define-color accent_fg_color #000000;
 @define-color accent_color #8fb3ff;
-@define-color window_bg_color #01040a;
+@define-color window_bg_color #040404;
 @define-color window_fg_color #dce6ff;
-@define-color view_bg_color #000004;
+@define-color view_bg_color #000000;
 @define-color view_fg_color #dce6ff;
-@define-color headerbar_bg_color #01040a;
+@define-color headerbar_bg_color #040404;
 @define-color headerbar_fg_color #dce6ff;
-@define-color headerbar_backdrop_color #000307;
-@define-color sidebar_bg_color #000307;
+@define-color headerbar_backdrop_color #020202;
+@define-color sidebar_bg_color #020202;
 @define-color card_bg_color rgba(255, 255, 255, 0.04);
-@define-color dialog_bg_color #060a14;
-@define-color popover_bg_color #060a14;
-@define-color theme_bg_color #01040a;
+@define-color dialog_bg_color #0a0a0a;
+@define-color popover_bg_color #0a0a0a;
+@define-color theme_bg_color #040404;
 @define-color theme_fg_color #dce6ff;
-@define-color theme_base_color #000004;
+@define-color theme_base_color #000000;
 @define-color theme_text_color #dce6ff;
 @define-color theme_selected_bg_color #8fb3ff;
 @define-color theme_selected_fg_color #000000;
@@ -82,12 +82,12 @@ windowcontrols button > image, .titlebar button.titlebutton > image {
 
 /* Kopfleiste wie die Fensterrahmen von Gibeon OS: flach, Graphit */
 headerbar, .titlebar {
-  background-color: #01040a;
+  background-color: #040404;
   color: #dce6ff;
   box-shadow: inset 0 -1px rgba(255, 255, 255, 0.06);
   min-height: 42px;
 }
-headerbar:backdrop, .titlebar:backdrop { background-color: #000307; }
+headerbar:backdrop, .titlebar:backdrop { background-color: #020202; }
 headerbar .title, .titlebar .title { font-weight: bold; }
 
 /* Knöpfe, Eingabefelder, Schalter */
@@ -132,12 +132,12 @@ row:hover { background-color: rgba(255, 255, 255, 0.05); }
 
 /* Menüs und Dialoge */
 popover > contents, popover.menu > contents, menu {
-  background-color: #060a14;
+  background-color: #0a0a0a;
   border-radius: 14px;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 popover modelbutton:hover, menuitem:hover { background-color: rgba(255, 255, 255, 0.08); border-radius: 8px; }
-messagedialog, dialog, .dialog-contents { background-color: #060a14; }
+messagedialog, dialog, .dialog-contents { background-color: #0a0a0a; }
 
 /* Bildlaufleisten schmal */
 scrollbar slider { background-color: rgba(255, 255, 255, 0.2); border-radius: 4px; min-width: 6px; min-height: 6px; }
@@ -145,11 +145,11 @@ scrollbar slider:hover { background-color: rgba(255, 255, 255, 0.3); }
 
 /* ---- GTK-3-Programme (z. B. „Laufwerke (Erweitert)“): feste Farben, da Adwaita 3 keine Variablen nutzt ---- */
 window, .background, dialog, messagedialog, assistant {
-  background-color: #01040a;
+  background-color: #040404;
   color: #dce6ff;
 }
 .view, treeview.view, iconview, textview text, list, listview, columnview, .content-view, flowbox {
-  background-color: #000004;
+  background-color: #000000;
   color: #dce6ff;
 }
 treeview.view:selected, .view:selected, iconview:selected, list row:selected {
@@ -157,12 +157,12 @@ treeview.view:selected, .view:selected, iconview:selected, list row:selected {
   color: #dce6ff;
 }
 treeview.view header button {
-  background-color: #01040a;
+  background-color: #040404;
   color: rgba(220, 230, 255, 0.7);
   border-color: rgba(255, 255, 255, 0.06);
 }
 .sidebar, placessidebar, .navigation-sidebar, stacksidebar, .sidebar-pane, paned > separator {
-  background-color: #000307;
+  background-color: #020202;
   color: #dce6ff;
 }
 paned > separator { min-width: 1px; min-height: 1px; background-image: none; }
@@ -186,11 +186,11 @@ button:hover:not(.suggested-action):not(.destructive-action) { background-color:
 button:active, button:checked { background-color: rgba(143, 179, 255, 0.22); }
 button:disabled { color: rgba(220, 230, 255, 0.35); background-color: rgba(255, 255, 255, 0.03); }
 actionbar, .toolbar, toolbar, statusbar, searchbar > revealer > box {
-  background-color: #000307;
+  background-color: #020202;
   border-color: rgba(255, 255, 255, 0.06);
 }
 menu, .menu, .context-menu, menubar > menuitem menu {
-  background-color: #060a14;
+  background-color: #0a0a0a;
   color: #dce6ff;
   border: 1px solid rgba(255, 255, 255, 0.08);
   padding: 6px;
@@ -198,20 +198,20 @@ menu, .menu, .context-menu, menubar > menuitem menu {
 menuitem { padding: 6px 12px; border-radius: 8px; }
 menuitem:hover { background-color: rgba(255, 255, 255, 0.08); color: #dce6ff; }
 tooltip, tooltip.background {
-  background-color: #060a14;
+  background-color: #0a0a0a;
   color: #dce6ff;
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 frame > border, .frame { border-color: rgba(255, 255, 255, 0.08); border-radius: 12px; }
-notebook > header { background-color: #000307; border-color: rgba(255, 255, 255, 0.06); }
+notebook > header { background-color: #020202; border-color: rgba(255, 255, 255, 0.06); }
 notebook > header tab:checked { color: #dce6ff; box-shadow: inset 0 -3px #8fb3ff; }
-notebook > stack:not(:only-child) { background-color: #01040a; }
+notebook > stack:not(:only-child) { background-color: #040404; }
 selection, *:selected, entry selection, textview text selection {
   background-color: rgba(143, 179, 255, 0.35);
   color: #ffffff;
 }
-infobar, .app-notification { background-color: #060a14; color: #dce6ff; }
+infobar, .app-notification { background-color: #0a0a0a; color: #dce6ff; }
 spinner { color: #8fb3ff; }
 link, *:link, label:link { color: #8fb3ff; }
 
@@ -222,12 +222,12 @@ headerbar, headerbar:backdrop, .titlebar, .titlebar:backdrop {
   text-shadow: none;
 }
 headerbar, .titlebar {
-  background-color: #01040a;
+  background-color: #040404;
   color: #dce6ff;
   border-color: rgba(220, 230, 255, 0.10);
 }
 headerbar:backdrop, .titlebar:backdrop {
-  background-color: #000307;
+  background-color: #020202;
   color: #bac6df;
 }
 headerbar label, .titlebar label {
@@ -245,7 +245,7 @@ headerbar button.suggested-action:hover, .titlebar button.suggested-action:hover
 }
 headerbar button:disabled, .titlebar button:disabled {
   background-image: none;
-  background-color: #070a14;
+  background-color: #0a0a0a;
   color: #929db3;
 }
 headerbar entry, .titlebar entry, filechooser entry {
@@ -261,7 +261,7 @@ headerbar entry:focus, .titlebar entry:focus, filechooser entry:focus {
 }
 filechooser, filechooser .dialog-action-box, filechooser actionbar {
   background-image: none;
-  background-color: #01040a;
+  background-color: #040404;
   color: #dce6ff;
 }
 filechooser .path-bar button {
@@ -270,7 +270,7 @@ filechooser .path-bar button {
 }
 filechooser treeview.view header button {
   background-image: none;
-  background-color: #070a14;
+  background-color: #0a0a0a;
   color: #bac6df;
   border-radius: 0;
   padding: 7px 10px;

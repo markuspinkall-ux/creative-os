@@ -18,7 +18,7 @@ from pathlib import Path
 DESIGNS = ("graphit", "porzellan", "obsidian")
 ACCENTS = {"blau": ("#8fb3ff", "#3d6fe0"), "gruen": ("#6fdcc0", "#1f9e7f"),
            "orange": ("#ffb07a", "#d9773a"), "lila": ("#c3a6ff", "#7c4ddb"),
-           "grau": ("#3f4552", "#4a5160")}      # dunkles Grau (Standard bei Obsidian), helle Schrift darauf
+           "grau": ("#444448", "#505055")}      # dunkles Grau (Standard bei Obsidian), helle Schrift darauf
 
 GRAPHIT = {"ground": "#12151b", "surface": "#1c2029", "side": "#171a22", "raised": "#232836",
            "track": "#3a4252", "line": "#2a303d", "text": "#dce6ff", "muted": "#9aa6c4", "dim": "#6f7a92",
@@ -31,12 +31,13 @@ PORZELLAN = {"ground": "#e9eef6", "surface": "#ffffff", "side": "#f4f6fa", "rais
 
 
 
-# Seitenleisten: wie die Fensterfläche (#01040a), nur einen Ticken dunkler
-_OBSIDIAN_FEST = {"#171a22": "#000307", "#171b22": "#000307"}
+# Seitenleisten: wie die Fensterfläche (#040404), nur einen Ticken dunkler
+_OBSIDIAN_FEST = {"#171a22": "#020202", "#171b22": "#020202"}
 
 
 def darken(value):
-    """Graphit-Fläche → Obsidian (fast schwarz). Helle Farben (Schrift, Signalfarben) bleiben."""
+    """Graphit-Fläche → Obsidian: neutrales Fast-Schwarz ohne Blaustich (aus der Helligkeit der
+    Graphit-Farbe). Helle Farben (Schrift, Signalfarben) bleiben."""
     if value.lower() in _OBSIDIAN_FEST:
         return _OBSIDIAN_FEST[value.lower()]
     h = value.lstrip("#")
@@ -45,12 +46,13 @@ def darken(value):
     r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
     if max(r, g, b) > 0x5c:
         return value
-    r, g, b = (max(0, round((c - 27) * 0.75)) for c in (r, g, b))
+    v = max(0, round((0.299 * r + 0.587 * g + 0.114 * b - 27) * 0.75))
+    r = g = b = v
     return f"#{r:02x}{g:02x}{b:02x}"
 
 
 OBSIDIAN = {k: (darken(v) if k not in ("text", "muted", "dim") else v) for k, v in GRAPHIT.items()}
-OBSIDIAN.update({"text": "#e8ecf5", "accentText": "#000000"})
+OBSIDIAN.update({"text": "#e8e8ea", "muted": "#a2a2a8", "dim": "#78787e", "accentText": "#000000"})
 
 
 def path():
@@ -96,7 +98,7 @@ def palette(base=None):
         pal["accentHover"] = pal["accent"]
     if accent == "grau":
         pal["accentText"] = "#eef1f6"       # auf dunklem Grau helle Schrift
-        pal["select"] = "#262b36" if design != "porzellan" else "#dfe3ea"
+        pal["select"] = "#2a2a2d" if design != "porzellan" else "#e2e2e6"
     if base is None:
         return pal
     out = dict(base)

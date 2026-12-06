@@ -15,7 +15,7 @@ Item {
     readonly property bool light: look.design === "porzellan"
     readonly property var accents: ({ "blau": ["#8fb3ff", "#3d6fe0"], "gruen": ["#6fdcc0", "#1f9e7f"],
                                       "orange": ["#ffb07a", "#d9773a"], "lila": ["#c3a6ff", "#7c4ddb"],
-                                      "grau": ["#3f4552", "#4a5160"] })
+                                      "grau": ["#444448", "#505055"] })
     readonly property color textColor: light ? "#1c2433" : "#dce6ff"
     readonly property color muted: light ? Qt.rgba(28 / 255, 36 / 255, 51 / 255, 0.62) : Qt.rgba(220 / 255, 230 / 255, 255 / 255, 0.6)
     readonly property color accent: (accents[look.accent] || accents["blau"])[light ? 1 : 0]
