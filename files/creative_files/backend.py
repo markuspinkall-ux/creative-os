@@ -738,6 +738,9 @@ class FileManager(QObject):
                 free = d.get("free", max(0, size - used)) if used is not None else d["free"]
                 info = f"{fsops.format_size(free)} frei von {fsops.format_size(size)}"
                 frac = max(0, min(1, (used or 0) / size))
+            elif d.get("unformatted"):
+                info = f"{fsops.format_size(size)} · nicht lesbar – zum Einrichten anklicken" if size else "Nicht lesbar – zum Einrichten anklicken"
+                frac = 0
             elif d["mounted"]:
                 info = "Speicherbelegung nicht verfügbar"
                 frac = 0
@@ -773,6 +776,11 @@ class FileManager(QObject):
                     subprocess.Popen(["creative-settings", "--page", "google-drive"])
             except OSError:
                 self._show_toast("Google Drive ist nicht erreichbar.")
+            return
+        if d.get("unformatted"):
+            subprocess.Popen(["creative-settings", "--page", "drives"], start_new_session=True,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            self._show_toast(f"„{d['name']}“ hat kein lesbares Dateisystem – in der Systemsteuerung einrichten.")
             return
         if d["system"]:
             self.navigate(str(fsops.HOME))
