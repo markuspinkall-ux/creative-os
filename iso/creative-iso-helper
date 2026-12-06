@@ -122,16 +122,34 @@ usb() {
     [ "$devsize" -ge "$isosize" ] || fail "Der Stick ist zu klein ($((devsize/1000000000)) GB) für diese ISO ($((isosize/1000000000+1)) GB)."
 
     say 2 "Stick wird vorbereitet …"
-    # Automatisches Verbinden pausieren, solange geschrieben wird – sonst hängt
-    # creative-automount die halb geschriebenen Partitionen mitten im Vorgang ein.
+    # Solange geschrieben wird, darf niemand den Stick einhängen: weder creative-automount noch
+    # udisks/der Desktop (eine eingehängte Partition sperrt das Schreiben – „Operation not permitted“).
+    local kname rule=/run/udev/rules.d/90-gibeon-iso-schreiben.rules
+    kname=$(basename "$dev")
     touch /run/creative-drives-busy
-    trap 'rm -f /run/creative-drives-busy' EXIT
+    mkdir -p /run/udev/rules.d
+    printf 'KERNEL=="%s*", ENV{UDISKS_IGNORE}="1", ENV{UDISKS_AUTO}="0"\n' "$kname" > "$rule"
+    trap 'rm -f /run/creative-drives-busy "'"$rule"'"; udevadm control --reload 2>/dev/null; udevadm trigger --action=change "'"$dev"'" 2>/dev/null' EXIT
+    udevadm control --reload 2>/dev/null
+    udevadm trigger --action=change "$dev" 2>/dev/null
+    udevadm settle 2>/dev/null
     for part in $(lsblk -lnpo NAME "$dev" | tail -n +2); do
         udisksctl unmount --no-user-interaction -b "$part" >/dev/null 2>&1 || umount "$part" 2>/dev/null
     done
-    for m in $(lsblk -lnpo MOUNTPOINTS "$dev" | grep -v '^$'); do umount "$m" 2>/dev/null || fail "Der Stick wird gerade benutzt – bitte Dateien darauf schließen."; done
+    for m in $(lsblk -lnpo MOUNTPOINTS "$dev" | grep -v '^$'); do
+        umount "$m" 2>/dev/null || umount -l "$m" 2>/dev/null || fail "Der Stick wird gerade benutzt – bitte Dateien darauf schließen."
+    done
+    # Schreibschutz: der Kernel merkt ihn sich manchmal nach einem Fehler – einmal zurücksetzen
+    if [ "$(blockdev --getro "$dev" 2>/dev/null)" = 1 ]; then
+        blockdev --setrw "$dev" 2>/dev/null
+        [ "$(blockdev --getro "$dev" 2>/dev/null)" = 1 ] && \
+            fail "Der Stick meldet sich als schreibgeschützt. Bitte den Schalter am Stick/an der Speicherkarte prüfen oder einen anderen Stick nehmen."
+    fi
     wipefs -a "$dev" >/dev/null 2>&1
     udevadm settle 2>/dev/null
+    if lsblk -lnpo MOUNTPOINTS "$dev" | grep -q .; then
+        fail "Der Stick wurde gerade wieder eingehängt – bitte noch einmal versuchen."
+    fi
 
     say 4 "ISO wird auf den Stick geschrieben …"
     local total_mb=$((isosize/1000000)) errlog="/run/creative-iso-dd.log" rc=1 mode
@@ -162,7 +180,9 @@ usb() {
         [ -b "$dev" ] || fail "Schreiben fehlgeschlagen – der Stick wurde abgezogen."
         case "$why" in
             *"Input/output error"*)  fail "Schreiben fehlgeschlagen – der Stick meldet einen Lesefehler/Schreibfehler (wahrscheinlich defekt). Bitte einen anderen Stick oder USB-Anschluss versuchen." ;;
-            *"Read-only"*|*"Operation not permitted"*|*"Permission denied"*) fail "Schreiben fehlgeschlagen – der Stick ist schreibgeschützt (Schalter am Stick/an der Karte prüfen)." ;;
+            *"Read-only"*)           fail "Schreiben fehlgeschlagen – der Stick ist schreibgeschützt (Schalter am Stick/an der Karte prüfen)." ;;
+            *"Operation not permitted"*|*"Permission denied"*|*"Device or resource busy"*)
+                                     fail "Schreiben fehlgeschlagen – das System hat den Zugriff verweigert, meist weil der Stick noch eingehängt war (Details im Protokoll). Bitte den Stick ab- und wieder anstecken und erneut versuchen." ;;
             *"No space"*)            fail "Schreiben fehlgeschlagen – auf dem Stick ist nicht genug Platz." ;;
             *)                       fail "Schreiben fehlgeschlagen${why:+ ($why)} – Details im Protokoll." ;;
         esac
