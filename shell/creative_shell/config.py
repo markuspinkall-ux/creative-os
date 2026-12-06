@@ -12,9 +12,9 @@ from pathlib import Path
 # die auf dem System existiert, wird verwendet. So funktioniert die Taskleiste
 # auch, solange z. B. der eigene Dateimanager noch nicht installiert ist.
 DEFAULTS = {
-    # Eigenes Hintergrundbild: Pfad zu einer Bild-Datei, leer = Gibeon-Graphit
+    # Eigenes Hintergrundbild: Pfad zu einer Bild-Datei oder „szene:<name>“, leer = Standard „Welle“
     "wallpaper": "",
-    "wallpaperAnimated": True,     # „Emerald Earth“ bewegt sich (Rakete, Sterne, Wolken)
+    "wallpaperAnimated": True,     # mitgelieferte Hintergründe bewegen sich (Lichtbänder, Rakete, Sterne)
     # Leistungsanzeige (CPU, Speicher …) oben rechts auf dem Schreibtisch
     "desktopStats": True,
     "desktopWidgetRSS": {},

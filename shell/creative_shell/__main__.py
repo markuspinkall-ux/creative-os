@@ -738,6 +738,9 @@ def main():
     def _scene():
         from creative_shell import look
         raw = config.load().get("wallpaper") or ""
+        if not raw:
+            # Standard: bewegte Szene „Welle“ (Gibeon OS 4 „Mellow Mars“)
+            return look.scene_dir(QML_DIR, look.DEFAULT_SCENE)
         if raw.startswith(look.SCENE_PREFIX):
             return look.scene_dir(QML_DIR, raw[len(look.SCENE_PREFIX):])
         return None
@@ -753,7 +756,7 @@ def main():
         return QUrl.fromLocalFile(path)
 
     def wallpaper_anim():
-        """Bewegter Hintergrund (mitgeliefertes „Emerald Earth“ oder eine Szene, wenn eingeschaltet):
+        """Bewegter Hintergrund (Standard „Welle“ oder eine gewählte Szene, wenn eingeschaltet):
         Ebenen-Ordner + Daten (Sterne, Ebenen) aus ebenen.json – sonst {}."""
         cfg = config.load()
         if not cfg.get("wallpaperAnimated", True):
@@ -763,7 +766,9 @@ def main():
         if scene is None and path and (os.path.exists(path) or path.startswith("szene:")):
             return {}
         from creative_shell import look
-        folder = scene if scene is not None else look.wallpaper_dir(QML_DIR) / "erde"
+        if scene is None:
+            return {}
+        folder = scene
         try:
             data = json.loads((folder / "ebenen.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):

@@ -1,4 +1,4 @@
-"""Bewegte Hintergründe für Gibeon OS 3 – im Stil von „Emerald Earth“ (je Graphit und Porzellan).
+"""Bewegte Hintergründe für Gibeon OS – im Stil von „Emerald Earth“ (je Graphit und Porzellan).
 
   python3 tools/szenen-wallpaper.py --creative     → in Gibeon OS einsetzen
   python3 tools/szenen-wallpaper.py <ordner>       → Vorschaubilder (bild-<szene>-<design>.svg)
@@ -438,6 +438,7 @@ def welle(design):
 
 
 SZENEN = {"umlaufbahn": umlaufbahn, "nordlicht": nordlicht, "mondbasis": mondbasis, "welle": welle}
+STANDARD = "welle"   # Standard-Hintergrund seit Gibeon OS 4 „Mellow Mars“
 
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "--creative":
     qml = ROOT / "shell/creative_shell/qml/Creative"
@@ -448,6 +449,35 @@ if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "--creative":
             for fname, text in fn(design).items():
                 (folder / fname).write_text(text, encoding="utf-8")
             print("geschrieben:", folder.relative_to(ROOT))
+    # Gibeon OS 4 „Mellow Mars“: „Welle“ ist der Standard – als Standbild auf Schreibtisch (ohne
+    # Bewegung), Anmelde- und Sperrbildschirm, Installer und Startseite des Browsers
+    welle = {d: SZENEN[STANDARD](d)["bild.svg"] for d in ("graphit", "porzellan")}
+    for path, design in ((qml / "wallpapers/graphit.svg", "graphit"), (qml / "wallpapers-light/porzellan.svg", "porzellan"),
+                         (ROOT / "browser/startpage/graphit.svg", "graphit"), (ROOT / "browser/startpage/porzellan.svg", "porzellan"),
+                         (ROOT / "login/creative/background.svg", "graphit"), (ROOT / "login/creative/background-light.svg", "porzellan"),
+                         (ROOT / "shell/lockscreen/graphit.svg", "graphit")):
+        path.write_text(welle[design], encoding="utf-8")
+        print("geschrieben:", path.relative_to(ROOT))
+    sys.exit(0)
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "--iso":
+    # Bilder der Installations-ISO (GRUB-Startmenü, Anaconda) aus „Welle“ – braucht rsvg-convert
+    import subprocess
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        svg = Path(tmp) / "welle.svg"
+        svg.write_text(SZENEN[STANDARD]("graphit")["bild.svg"], encoding="utf-8")
+        for out, w, h in ((ROOT / "image/netinstall/grub-theme/background.png", 1920, 1080),
+                          (ROOT / "image/netinstall/installer/pixmaps/creative-wallpaper.png", 1920, 1200)):
+            big = Path(tmp) / "gross.png"
+            scale = max(w / 3840, h / 2160)
+            subprocess.run(["rsvg-convert", "-w", str(round(3840 * scale)), "-h", str(round(2160 * scale)),
+                            str(svg), "-o", str(big)], check=True)
+            from PIL import Image
+            im = Image.open(big).convert("RGB")
+            x, y = (im.width - w) // 2, (im.height - h) // 2
+            im.crop((x, y, x + w, y + h)).save(out, optimize=True)
+            print("geschrieben:", out.relative_to(ROOT))
     sys.exit(0)
 
 if __name__ == "__main__":

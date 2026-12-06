@@ -111,9 +111,12 @@ def wallpaper_dir(qml_dir):
 
 
 # Bewegte Szenen (tools/szenen-wallpaper.py): in den Einstellungen wählbar, gespeichert als „szene:<name>“
-SCENES = (("umlaufbahn", tr("Umlaufbahn")), ("nordlicht", tr("Nordlicht")), ("mondbasis", tr("Mondbasis")),
-          ("welle", tr("Welle")))
+# „welle“ ist seit Gibeon OS 4 „Mellow Mars“ der Standard (leerer Eintrag „wallpaper“),
+# „erde“ ist der bisherige Standard „Emerald Earth“ aus Gibeon OS 3.
+SCENES = (("welle", tr("Welle")), ("erde", tr("Emerald Earth")), ("umlaufbahn", tr("Umlaufbahn")),
+          ("nordlicht", tr("Nordlicht")), ("mondbasis", tr("Mondbasis")))
 SCENE_PREFIX = "szene:"
+DEFAULT_SCENE = "welle"
 
 
 def scene_dir(qml_dir, name):

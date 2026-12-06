@@ -1,7 +1,8 @@
 """Hintergrundbilder „Emerald Earth“ (Gibeon OS 3) – drei Motive, je Graphit und Porzellan.
 
   python3 tools/earth-wallpaper.py <ordner>      → erde-<motiv>-<design>.svg
-  python3 tools/earth-wallpaper.py --creative    → in Gibeon OS einsetzen (Schreibtisch, Anmeldung, …)
+  python3 tools/earth-wallpaper.py --creative    → in Gibeon OS einsetzen (seit Gibeon OS 4 „Mellow Mars“ als
+                                                  bewegte Szene „Emerald Earth“, wählbar in Darstellung › Hintergrund)
 
 Motive:
   wolken   die Erde groß rechts mit Wolkenwirbeln, die Rakete kommt von der Venus
@@ -411,19 +412,16 @@ if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--frames":
     sys.exit(0)
 
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "--creative":
-    # in Gibeon OS einsetzen: Hintergrund „Horizont“ für Schreibtisch, Anmeldung, Sperre, Startseite
+    # in Gibeon OS einsetzen: Motiv „Horizont“ als bewegte Szene „erde“ (Ebenen + Standbild bild.svg).
+    # Schreibtisch, Anmeldung, Sperre und Startseite nehmen seit Gibeon OS 4 die Szene „Welle“
+    # (tools/szenen-wallpaper.py --creative).
     root = Path(__file__).resolve().parent.parent
     qml = root / "shell/creative_shell/qml/Creative"
     T = 0.0
-    full = {d: build("horizont", d) for d in PAL}
-    targets = {
-        qml / "wallpapers/graphit.svg": full["graphit"], qml / "wallpapers-light/porzellan.svg": full["porzellan"],
-        root / "browser/startpage/graphit.svg": full["graphit"], root / "browser/startpage/porzellan.svg": full["porzellan"],
-        root / "login/creative/background.svg": full["graphit"], root / "login/creative/background-light.svg": full["porzellan"],
-        root / "shell/lockscreen/graphit.svg": full["graphit"],
-    }
-    for d, folder in (("graphit", qml / "wallpapers/erde"), ("porzellan", qml / "wallpapers-light/erde")):
+    targets = {}
+    for d, folder in (("graphit", qml / "wallpapers/szenen/erde"), ("porzellan", qml / "wallpapers-light/szenen/erde")):
         folder.mkdir(parents=True, exist_ok=True)
+        targets[folder / "bild.svg"] = build("horizont", d)
         for name, text in layers(d).items():
             targets[folder / name] = text
     for path, text in targets.items():

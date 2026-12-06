@@ -42,7 +42,7 @@ def os_name():
 
 
 def release_info():
-    """Versionsnummer und Codename von Gibeon OS, z. B. „Gibeon OS 3 · Emerald Earth“."""
+    """Versionsnummer und Codename von Gibeon OS, z. B. „Gibeon OS 4 · Mellow Mars“."""
     try:
         data = json.loads(Path("/usr/share/creative-os/version.json").read_text(encoding="utf-8"))
         return f"Gibeon OS {data['nummer']} · {data['codename']}"
@@ -695,10 +695,12 @@ class LookModel(QObject):
         default = _look.default_wallpaper(self._builtin.parent.parent)
         if default.exists():
             images.append({"path": "", "url": QUrl.fromLocalFile(str(default)).toString(),
-                           "label": tr("Emerald Earth (passt zum Design)")})
-        # Bewegte Szenen im Stil von Emerald Earth
+                           "label": tr("Welle – Standard (bewegt)")})
+        # Weitere bewegte Szenen, darunter „Emerald Earth“ aus Gibeon OS 3
         qml_dir = self._builtin.parent.parent
         for name, label in _look.SCENES:
+            if name == _look.DEFAULT_SCENE:
+                continue
             folder = _look.scene_dir(qml_dir, name)
             if folder is not None:
                 images.append({"path": _look.SCENE_PREFIX + name,

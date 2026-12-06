@@ -131,9 +131,10 @@ SettingsPage {
         }
         SettingRow {
             label: I18n.tr("Hintergrund bewegt")
-            hint: look.current === "" ? I18n.tr("Die Rakete schwebt, Sterne funkeln, Wolken ziehen – pausiert, sobald ein Fenster den Schreibtisch verdeckt")
-                                      : I18n.tr("Nur beim mitgelieferten Bild „Emerald Earth“")
-            enabled: look.current === ""
+            readonly property bool moving: look.current === "" || look.current.indexOf("szene:") === 0
+            hint: moving ? I18n.tr("Lichtbänder ziehen, die Rakete fliegt, Sterne funkeln – pausiert, sobald ein Fenster den Schreibtisch verdeckt")
+                         : I18n.tr("Nur bei den mitgelieferten bewegten Hintergründen")
+            enabled: moving
             opacity: enabled ? 1 : 0.45
             last: true
             CSwitch {
