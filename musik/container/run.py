@@ -9,6 +9,11 @@ Alle Dateien werden als 16-Bit-WAV gespeichert (Musik 48 kHz, Geräusche 44,1 kH
 Ausgabe für die App, eine Zeile je Meldung:
   P <prozent> <text> · AUDIO <datei> <seed> · OK <json> · ERR <text>
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import argparse
 import json
@@ -46,7 +51,7 @@ def prepare(which):
         if (ACE_DIR / "bereit").is_file():
             say("OK", '{"musik": true}')
             return 0
-        say("P", "5 Lade ACE-Step (≈ 8 GB, einmalig) …")
+        say("P", tr("5 Lade ACE-Step (≈ 8 GB, einmalig) …"))
         snapshot_download(ACE_REPO, local_dir=str(ACE_DIR))
         (ACE_DIR / "bereit").write_text(str(int(time.time())))
         say("OK", '{"musik": true}')
@@ -56,17 +61,17 @@ def prepare(which):
         return 0
     token = os.environ.get("HF_TOKEN") or None
     if not token:
-        say("ERR", "ZUGANG_FEHLT Für Geräusche fehlt der Hugging-Face-Schlüssel.")
+        say("ERR", tr("ZUGANG_FEHLT Für Geräusche fehlt der Hugging-Face-Schlüssel."))
         return 1
-    say("P", "5 Lade Stable Audio Open (≈ 5 GB, einmalig) …")
+    say("P", tr("5 Lade Stable Audio Open (≈ 5 GB, einmalig) …"))
     try:
         snapshot_download(SAO_REPO, local_dir=str(SAO_DIR), allow_patterns=SAO_PATTERNS, token=token)
     except Exception as error:  # noqa: BLE001
         name = type(error).__name__
         if "Gated" in name or "401" in str(error) or "403" in str(error):
-            say("ERR", "ZUGANG_GESPERRT Stable Audio Open ist für dein Hugging-Face-Konto noch nicht freigegeben.")
+            say("ERR", tr("ZUGANG_GESPERRT Stable Audio Open ist für dein Hugging-Face-Konto noch nicht freigegeben."))
         else:
-            say("ERR", f"Stable Audio Open ließ sich nicht laden ({name}).")
+            say("ERR", tr("Stable Audio Open ließ sich nicht laden ({name}).", name=name))
         return 1
     (SAO_DIR / "bereit").write_text(str(int(time.time())))
     say("OK", '{"atmo": true}')
@@ -75,11 +80,11 @@ def prepare(which):
 
 def gen_music(args, out):
     if not (ACE_DIR / "bereit").is_file():
-        say("ERR", "Die Musik-KI ist noch nicht eingerichtet.")
+        say("ERR", tr("Die Musik-KI ist noch nicht eingerichtet."))
         return 1
     from acestep.pipeline_ace_step import ACEStepPipeline
 
-    say("P", "3 Lade die Musik-KI auf die Grafikkarte …")
+    say("P", tr("3 Lade die Musik-KI auf die Grafikkarte …"))
     pipe = ACEStepPipeline(checkpoint_dir=str(ACE_DIR), dtype="bfloat16", torch_compile=False,
                            cpu_offload=True, overlapped_decode=True)
     seed = args.seed if args.seed >= 0 else random.randrange(2 ** 31)
@@ -91,7 +96,7 @@ def gen_music(args, out):
     sung = lyrics != "[instrumental]"
     files = []
     for i in range(args.count):
-        say("P", f"{10 + int(85 * i / args.count)} {'Singe Lied' if sung else 'Komponiere Stück'} {i + 1} von {args.count} …")
+        say("P", (tr("{v0} Singe Lied {v2} von {count} …", v0=10 + int(85 * i / args.count), v2=i + 1, count=args.count) if sung else tr("{v0} Komponiere Stück {v2} von {count} …", v0=10 + int(85 * i / args.count), v2=i + 1, count=args.count)))
         target = out / f"{args.prefix}-{i + 1}.wav"
         pipe(format="wav", audio_duration=seconds, prompt=args.prompt, lyrics=lyrics, infer_step=60,
              guidance_scale=15.0, scheduler_type="euler", cfg_type="apg", omega_scale=10.0,
@@ -108,13 +113,13 @@ def gen_music(args, out):
 
 def gen_atmo(args, out):
     if not (SAO_DIR / "bereit").is_file():
-        say("ERR", "Die Geräusch-KI ist noch nicht eingerichtet.")
+        say("ERR", tr("Die Geräusch-KI ist noch nicht eingerichtet."))
         return 1
     import soundfile as sf
     import torch
     from diffusers import StableAudioPipeline
 
-    say("P", "3 Lade die Geräusch-KI auf die Grafikkarte …")
+    say("P", tr("3 Lade die Geräusch-KI auf die Grafikkarte …"))
     pipe = StableAudioPipeline.from_pretrained(str(SAO_DIR), torch_dtype=torch.float16).to("cuda")
     pipe.set_progress_bar_config(disable=True)
     rate = pipe.vae.sampling_rate
@@ -122,7 +127,7 @@ def gen_atmo(args, out):
     seconds = max(1.0, min(47.0, float(args.seconds)))
     files = []
     for i in range(args.count):
-        say("P", f"{10 + int(85 * i / args.count)} Erzeuge Klang {i + 1} von {args.count} …")
+        say("P", tr("{v0} Erzeuge Klang {v1} von {count} …", v0=10 + int(85 * i / args.count), v1=i + 1, count=args.count))
         generator = torch.Generator("cuda").manual_seed(seed + i)
         audio = pipe(args.prompt, negative_prompt="low quality, distorted, music, speech",
                      num_inference_steps=100, audio_end_in_s=seconds, num_waveforms_per_prompt=1,
@@ -153,24 +158,23 @@ def main():
         if args.prepare:
             return prepare(args.prepare)
         if not args.prompt.strip():
-            say("ERR", "Bitte beschreibe, was du hören möchtest.")
+            say("ERR", tr("Bitte beschreibe, was du hören möchtest."))
             return 1
         out = Path(args.out)
         out.mkdir(parents=True, exist_ok=True)
         started = time.time()
         import torch
         if not torch.cuda.is_available():
-            say("ERR", "Keine NVIDIA-Grafikkarte im Container gefunden.")
+            say("ERR", tr("Keine NVIDIA-Grafikkarte im Container gefunden."))
             return 1
         try:
             files = gen_music(args, out) if args.musik else gen_atmo(args, out)
         except torch.cuda.OutOfMemoryError:
-            say("ERR", "Der Grafikspeicher reicht nicht. Bitte Spiele und andere KI-Programme schließen "
-                       "oder eine kürzere Länge wählen.")
+            say("ERR", tr("Der Grafikspeicher reicht nicht. Bitte Spiele und andere KI-Programme schließen oder eine kürzere Länge wählen."))
             return 1
         if isinstance(files, int):
             return files
-        say("P", "100 Fertig")
+        say("P", tr("100 Fertig"))
         say("OK", json.dumps({"files": files, "seconds": int(time.time() - started)}))
         return 0
     except Exception as error:  # noqa: BLE001

@@ -12,6 +12,11 @@ Ausgabe für die App, eine Zeile je Meldung:
   OK <json>               fertig
   ERR <text>              Fehler (verständlich formuliert)
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import argparse
 import json
@@ -81,8 +86,7 @@ def quantize(part):
                                                    quantization_config=TransformersBnb(load_in_8bit=True))
         model.save_pretrained(str(SMALL / part))
     except torch.cuda.OutOfMemoryError:
-        say("ERR", "Der Grafikspeicher reicht zum Einrichten nicht. Bitte alle Programme mit Grafikkarte "
-                   "(Spiele, 3D Studio, Browser mit Videos, OBS) schließen und die Einrichtung erneut starten.")
+        say("ERR", tr("Der Grafikspeicher reicht zum Einrichten nicht. Bitte alle Programme mit Grafikkarte (Spiele, 3D Studio, Browser mit Videos, OBS) schließen und die Einrichtung erneut starten."))
         return 1
     return 0
 
@@ -95,28 +99,28 @@ def prepare():
     from huggingface_hub import snapshot_download
 
     if not torch.cuda.is_available():
-        say("ERR", "Keine NVIDIA-Grafikkarte im Container gefunden.")
+        say("ERR", tr("Keine NVIDIA-Grafikkarte im Container gefunden."))
         return 1
     CACHE.mkdir(parents=True, exist_ok=True)
     used = None
     for repo in REPOS:
-        say("P", f"5 Lade FLUX.1 [schnell] von {repo} (≈ 33 GB, einmalig) …")
+        say("P", tr("5 Lade FLUX.1 [schnell] von {repo} (≈ 33 GB, einmalig) …", repo=repo))
         try:
             snapshot_download(repo, local_dir=str(RAW), allow_patterns=PATTERNS,
                               token=os.environ.get("HF_TOKEN") or None)
             used = repo
             break
         except Exception as error:  # noqa: BLE001 – freischaltpflichtig, nicht erreichbar …
-            say("P", f"5 {repo} nicht ladbar ({type(error).__name__}) – versuche die nächste Quelle …")
+            say("P", tr("5 {repo} nicht ladbar ({name__}) – versuche die nächste Quelle …", repo=repo, name__=type(error).__name__))
     if used is None:
-        say("ERR", "Das Modell ließ sich nicht herunterladen. Bitte Internetverbindung prüfen und erneut versuchen.")
+        say("ERR", tr("Das Modell ließ sich nicht herunterladen. Bitte Internetverbindung prüfen und erneut versuchen."))
         return 1
 
     # Jeder Teil in einem eigenen Prozess: erst wenn der Prozess endet, gibt CUDA den
     # Grafikspeicher sicher frei. In einem Prozess blieb der 4-Bit-Bildteil (~10 GB) belegt,
     # und das Textmodell passte danach nicht mehr auf 12-GB-Karten.
-    for part, step in (("transformer", "70 Verkleinere den Bildteil auf 4 Bit (damit er auf 12 GB passt) …"),
-                       ("text_encoder_2", "85 Verkleinere das Textmodell auf 8 Bit …")):
+    for part, step in (("transformer", tr("70 Verkleinere den Bildteil auf 4 Bit (damit er auf 12 GB passt) …")),
+                       ("text_encoder_2", tr("85 Verkleinere das Textmodell auf 8 Bit …"))):
         if part_done(SMALL / part):
             continue
         say("P", step)
@@ -124,10 +128,10 @@ def prepare():
         code = subprocess.call([sys.executable, os.path.abspath(__file__), "--quantize", part])
         if code != 0 or not part_done(SMALL / part):
             if code == 0:
-                say("ERR", "Das verkleinerte Modell wurde nicht vollständig gespeichert.")
+                say("ERR", tr("Das verkleinerte Modell wurde nicht vollständig gespeichert."))
             return 1
 
-    say("P", "95 Räume die großen Originaldateien auf …")
+    say("P", tr("95 Räume die großen Originaldateien auf …"))
     for big in ("transformer", "text_encoder_2"):
         shutil.rmtree(RAW / big, ignore_errors=True)
     shutil.rmtree(CACHE / "hf", ignore_errors=True)
@@ -143,12 +147,12 @@ def prepare_style():
         say("OK", "{}")
         return 0
     from huggingface_hub import snapshot_download
-    say("P", "5 Lade die Stil-Erkennung (Qwen2-VL, ≈ 4,5 GB, einmalig) …")
+    say("P", tr("5 Lade die Stil-Erkennung (Qwen2-VL, ≈ 4,5 GB, einmalig) …"))
     try:
         snapshot_download(STYLE_REPO, local_dir=str(STYLE_DIR),
                           allow_patterns=["*.json", "*.safetensors", "*.txt", "*.model", "LICENSE*", "README.md"])
     except Exception as error:  # noqa: BLE001
-        say("ERR", f"Die Stil-Erkennung ließ sich nicht laden ({type(error).__name__}). Internetverbindung prüfen.")
+        say("ERR", tr("Die Stil-Erkennung ließ sich nicht laden ({name__}). Internetverbindung prüfen.", name__=type(error).__name__))
         return 1
     STYLE_READY.write_text(STYLE_REPO + "\n")
     say("P", "100 Stil-Erkennung bereit")
@@ -219,12 +223,12 @@ def load_pipeline():
 
 def generate(args):
     if not READY.is_file():
-        say("ERR", "Das Modell ist noch nicht eingerichtet.")
+        say("ERR", tr("Das Modell ist noch nicht eingerichtet."))
         return 1
     import torch
 
     if not torch.cuda.is_available():
-        say("ERR", "Keine NVIDIA-Grafikkarte im Container gefunden.")
+        say("ERR", tr("Keine NVIDIA-Grafikkarte im Container gefunden."))
         return 1
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -236,31 +240,31 @@ def generate(args):
     ref = Path(args.ref) if args.ref else None
     if ref is not None:
         if not STYLE_READY.is_file():
-            say("ERR", "Die Stil-Erkennung ist noch nicht eingerichtet.")
+            say("ERR", tr("Die Stil-Erkennung ist noch nicht eingerichtet."))
             return 1
-        say("P", "1 Erkenne den Stil der Vorlage …")
+        say("P", tr("1 Erkenne den Stil der Vorlage …"))
         style_file = out / f".{args.prefix}-stil.txt"
         code = subprocess.call([sys.executable, os.path.abspath(__file__), "--describe-style", str(ref),
                                 "--emb", str(style_file)])
         if code != 0 or not style_file.is_file():
             if code == 0:
-                say("ERR", "Der Stil der Vorlage ließ sich nicht erkennen.")
+                say("ERR", tr("Der Stil der Vorlage ließ sich nicht erkennen."))
             return 1
         style = style_file.read_text(encoding="utf-8").strip()
         style_file.unlink(missing_ok=True)
         if style:
             prompt = f"{prompt}. Art style: {style}"
             say("STYLE", style)
-    say("P", "2 Verstehe die Beschreibung …")
+    say("P", tr("2 Verstehe die Beschreibung …"))
     emb_file = out / f".{args.prefix}-text.pt"
     code = subprocess.call([sys.executable, os.path.abspath(__file__), "--encode", prompt, "--emb", str(emb_file)])
     if code != 0 or not emb_file.is_file():
         if code == 0:
-            say("ERR", "Die Beschreibung konnte nicht verarbeitet werden.")
+            say("ERR", tr("Die Beschreibung konnte nicht verarbeitet werden."))
         return 1
     emb = torch.load(emb_file, weights_only=True)
     emb_file.unlink(missing_ok=True)
-    say("P", "6 Lade das Modell auf die Grafikkarte …")
+    say("P", tr("6 Lade das Modell auf die Grafikkarte …"))
     try:
         pipe = load_pipeline()
         embeds, pooled = emb["embeds"].to("cuda"), emb["pooled"].to("cuda")
@@ -276,7 +280,7 @@ def generate(args):
             init = Image.open(ref).convert("RGB").resize((width, height), Image.LANCZOS)
         files = []
         for i in range(count):
-            say("P", f"{10 + int(85 * i / count)} Male Bild {i + 1} von {count} …")
+            say("P", tr("{v0} Male Bild {v1} von {count} …", v0=10 + int(85 * i / count), v1=i + 1, count=count))
             generator = torch.Generator("cpu").manual_seed(seed + i)
             if init is not None:
                 image = pipe(prompt_embeds=embeds, pooled_prompt_embeds=pooled, guidance_scale=0.0, image=init,
@@ -291,10 +295,9 @@ def generate(args):
             files.append({"file": name, "seed": seed + i})
             say("IMG", f"{name} {seed + i}")
     except torch.cuda.OutOfMemoryError:
-        say("ERR", "Der Grafikspeicher reicht nicht. Bitte andere Programme mit Grafikkarte (Spiele, 3D Studio) "
-                   "schließen oder ein kleineres Format wählen.")
+        say("ERR", tr("Der Grafikspeicher reicht nicht. Bitte andere Programme mit Grafikkarte (Spiele, 3D Studio) schließen oder ein kleineres Format wählen."))
         return 1
-    say("P", "100 Fertig")
+    say("P", tr("100 Fertig"))
     say("OK", json.dumps({"files": files, "seconds": int(time.time() - started), "width": width, "height": height}))
     return 0
 
@@ -324,16 +327,14 @@ def main():
             try:
                 return encode(args.encode, args.emb)
             except torch.cuda.OutOfMemoryError:
-                say("ERR", "Der Grafikspeicher reicht nicht. Bitte andere Programme mit Grafikkarte (Spiele, "
-                           "3D Studio, OBS) schließen und es noch einmal versuchen.")
+                say("ERR", tr("Der Grafikspeicher reicht nicht. Bitte andere Programme mit Grafikkarte (Spiele, 3D Studio, OBS) schließen und es noch einmal versuchen."))
                 return 1
         if args.describe_style:
             import torch
             try:
                 return describe_style(args.describe_style, args.emb)
             except torch.cuda.OutOfMemoryError:
-                say("ERR", "Der Grafikspeicher reicht für die Stil-Erkennung nicht. Bitte andere Programme mit "
-                           "Grafikkarte schließen.")
+                say("ERR", tr("Der Grafikspeicher reicht für die Stil-Erkennung nicht. Bitte andere Programme mit Grafikkarte schließen."))
                 return 1
         if args.prepare_style:
             return prepare_style()
@@ -342,7 +343,7 @@ def main():
         if args.prepare:
             return prepare()
         if not args.prompt.strip():
-            say("ERR", "Bitte beschreibe, was auf dem Bild sein soll.")
+            say("ERR", tr("Bitte beschreibe, was auf dem Bild sein soll."))
             return 1
         return generate(args)
     except Exception as error:  # noqa: BLE001 – lesbare Meldung statt Python-Ablaufverfolgung

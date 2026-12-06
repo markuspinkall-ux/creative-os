@@ -1,5 +1,10 @@
 #!/usr/bin/python3
 """Gibeon OS Software: App-Katalog (Flathub) mit Kategorien und Vorschaubildern."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import gzip
 import hashlib
@@ -39,12 +44,12 @@ except ImportError:
 
 # Name, Zeichen, Farbe, Untertitel, freedesktop-Hauptkategorien (in dieser Reihenfolge geprüft)
 CATEGORIES = [
-    ("Kreativ & Design", "✎", "#d9772b", "Malen, Fotos, 3D und Grafik", ("Graphics",)),
-    ("Video & Audio", "▶", "#4f78ad", "Schneiden, aufnehmen, streamen und abspielen", ("AudioVideo", "Audio", "Video")),
-    ("Spiele", "◆", "#5a4fb0", "Spiele und Spielebibliotheken", ("Game",)),
-    ("Büro & Lernen", "▤", "#23905a", "Texte, Tabellen, Notizen und Wissen", ("Office", "Education", "Science")),
-    ("Internet & Chat", "◎", "#d4572e", "Surfen, schreiben und telefonieren", ("Network", "Email", "Chat", "WebBrowser")),
-    ("Werkzeuge", "⚙", "#3d86c6", "System, Entwicklung und kleine Helfer", ("Utility", "System", "Development", "Settings")),
+    (tr("Kreativ & Design"), "✎", "#d9772b", tr("Malen, Fotos, 3D und Grafik"), ("Graphics",)),
+    (tr("Video & Audio"), "▶", "#4f78ad", tr("Schneiden, aufnehmen, streamen und abspielen"), ("AudioVideo", "Audio", "Video")),
+    (tr("Spiele"), "◆", "#5a4fb0", tr("Spiele und Spielebibliotheken"), ("Game",)),
+    (tr("Büro & Lernen"), "▤", "#23905a", tr("Texte, Tabellen, Notizen und Wissen"), ("Office", "Education", "Science")),
+    (tr("Internet & Chat"), "◎", "#d4572e", tr("Surfen, schreiben und telefonieren"), ("Network", "Email", "Chat", "WebBrowser")),
+    (tr("Werkzeuge"), "⚙", "#3d86c6", tr("System, Entwicklung und kleine Helfer"), ("Utility", "System", "Development", "Settings")),
 ]
 CATEGORY = {c[0]: c for c in CATEGORIES}
 ORDER = ("Game", "AudioVideo", "Audio", "Video", "Graphics", "Network", "Email", "Chat", "WebBrowser",
@@ -56,7 +61,7 @@ def category_of(cats):
     for key in ORDER:
         if key in cats:
             return next(name for name, _, _, _, keys in CATEGORIES if key in keys)
-    return "Werkzeuge"
+    return tr("Werkzeuge")
 
 
 # Beliebte Apps (feste Auswahl – Flathub liefert ohne Netzabfrage keine Zahlen)
@@ -71,32 +76,32 @@ POPULAR = [
 # Empfehlungen oben (App, Schild)
 SPOTLIGHT = [
     ("org.blender.Blender", "EMPFEHLUNG"),
-    ("com.obsproject.Studio", "FÜR CREATOR"),
+    ("com.obsproject.Studio", tr("FÜR CREATOR")),
     ("com.valvesoftware.Steam", "BELIEBT"),
     ("org.kde.krita", "KREATIV"),
-    ("org.libreoffice.LibreOffice", "BÜRO"),
+    ("org.libreoffice.LibreOffice", tr("BÜRO")),
 ]
 
 # Beispieldaten für --preview / --selftest (App, Name, Kurzbeschreibung, Kategorie)
 DEMO = [
-    ("org.blender.Blender", "Blender", "3D-Modelle, Animation und Rendering", "Graphics"),
-    ("org.gimp.GIMP", "GIMP", "Fotos bearbeiten und Grafiken gestalten", "Graphics"),
-    ("org.kde.krita", "Krita", "Digital malen und zeichnen", "Graphics"),
-    ("org.inkscape.Inkscape", "Inkscape", "Vektorgrafiken und Illustrationen erstellen", "Graphics"),
-    ("com.obsproject.Studio", "OBS Studio", "Bildschirm aufnehmen und live streamen", "AudioVideo"),
-    ("org.videolan.VLC", "VLC", "Videos, Musik und Streams abspielen", "AudioVideo"),
-    ("org.kde.kdenlive", "Kdenlive", "Videos schneiden", "AudioVideo"),
-    ("org.audacityteam.Audacity", "Audacity", "Audio aufnehmen und bearbeiten", "AudioVideo"),
-    ("com.valvesoftware.Steam", "Steam", "Spielebibliothek", "Game"),
-    ("com.heroicgameslauncher.hgl", "Heroic", "Epic- und GOG-Spiele", "Game"),
-    ("net.lutris.Lutris", "Lutris", "Spiele verwalten", "Game"),
-    ("org.libreoffice.LibreOffice", "LibreOffice", "Texte, Tabellen und Folien", "Office"),
-    ("md.obsidian.Obsidian", "Obsidian", "Notizen verknüpfen", "Office"),
-    ("org.mozilla.firefox", "Firefox", "Im Web surfen", "Network"),
-    ("com.discordapp.Discord", "Discord", "Chat und Sprache", "Network"),
-    ("org.signal.Signal", "Signal", "Sicher schreiben", "Network"),
-    ("com.github.tchx84.Flatseal", "Flatseal", "Rechte von Apps verwalten", "Utility"),
-    ("io.missioncenter.MissionCenter", "Mission Center", "Systemauslastung ansehen", "System"),
+    ("org.blender.Blender", "Blender", tr("3D-Modelle, Animation und Rendering"), "Graphics"),
+    ("org.gimp.GIMP", "GIMP", tr("Fotos bearbeiten und Grafiken gestalten"), "Graphics"),
+    ("org.kde.krita", "Krita", tr("Digital malen und zeichnen"), "Graphics"),
+    ("org.inkscape.Inkscape", "Inkscape", tr("Vektorgrafiken und Illustrationen erstellen"), "Graphics"),
+    ("com.obsproject.Studio", "OBS Studio", tr("Bildschirm aufnehmen und live streamen"), "AudioVideo"),
+    ("org.videolan.VLC", "VLC", tr("Videos, Musik und Streams abspielen"), "AudioVideo"),
+    ("org.kde.kdenlive", "Kdenlive", tr("Videos schneiden"), "AudioVideo"),
+    ("org.audacityteam.Audacity", "Audacity", tr("Audio aufnehmen und bearbeiten"), "AudioVideo"),
+    ("com.valvesoftware.Steam", "Steam", tr("Spielebibliothek"), "Game"),
+    ("com.heroicgameslauncher.hgl", "Heroic", tr("Epic- und GOG-Spiele"), "Game"),
+    ("net.lutris.Lutris", "Lutris", tr("Spiele verwalten"), "Game"),
+    ("org.libreoffice.LibreOffice", "LibreOffice", tr("Texte, Tabellen und Folien"), "Office"),
+    ("md.obsidian.Obsidian", "Obsidian", tr("Notizen verknüpfen"), "Office"),
+    ("org.mozilla.firefox", "Firefox", tr("Im Web surfen"), "Network"),
+    ("com.discordapp.Discord", "Discord", tr("Chat und Sprache"), "Network"),
+    ("org.signal.Signal", "Signal", tr("Sicher schreiben"), "Network"),
+    ("com.github.tchx84.Flatseal", "Flatseal", tr("Rechte von Apps verwalten"), "Utility"),
+    ("io.missioncenter.MissionCenter", "Mission Center", tr("Systemauslastung ansehen"), "System"),
 ]
 ID = re.compile(r"[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+){2,}")
 PALETTE = ["#4f78ad", "#7a4e8c", "#2f7a6b", "#9a5b3c", "#5a6b2f", "#8c3e52", "#3c6f9a", "#6b5a43"]
@@ -292,7 +297,7 @@ def download_screenshot(url):
     with urlopen(url, timeout=10) as response:
         payload = response.read(limit + 1)
     if len(payload) > limit:
-        raise ValueError("Screenshot zu groß")
+        raise ValueError(tr("Screenshot zu groß"))
     return payload
 
 
@@ -511,7 +516,7 @@ class CategoryTile(Clickable):
         p.setFont(font)
         p.setPen(QColor(255, 255, 255, 175))
         p.drawText(QRectF(r.x() + 18, r.y() + 82, r.width() - 36, 18), Qt.AlignmentFlag.AlignLeft,
-                   f"{self.count} Apps" if self.count else "Katalog wird geladen …")
+                   f"{self.count} Apps" if self.count else tr("Katalog wird geladen …"))
         x = r.right() - 14
         for app in reversed(self.apps[:4]):
             x -= 26
@@ -751,27 +756,27 @@ class AppDetails(QDialog):
         self.action.clicked.connect(lambda: (self.accept(), store.apply(verb, app)))
         top.addWidget(self.action, 0, Qt.AlignmentFlag.AlignTop)
         if verb in ("run",) and app.get("installed"):
-            remove = QPushButton("Entfernen")
+            remove = QPushButton(tr("Entfernen"))
             remove.setEnabled(store.can("uninstall", app))
             remove.clicked.connect(lambda: (self.accept(), store.apply("uninstall", app)))
             top.addWidget(remove, 0, Qt.AlignmentFlag.AlignTop)
         layout.addLayout(top)
         layout.addSpacing(10)
-        self.image = QLabel("Screenshots werden gesucht …", objectName="gallery")
+        self.image = QLabel(tr("Screenshots werden gesucht …"), objectName="gallery")
         self.image.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.image.setMinimumSize(460, 260)
         self.image.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
         layout.addWidget(self.image, 1)
         controls = QHBoxLayout()
-        self.previous = QPushButton("‹ Zurück")
-        self.next = QPushButton("Weiter ›")
-        self.counter = QLabel("Screenshots · Flathub", objectName="muted")
+        self.previous = QPushButton(tr("‹ Zurück"))
+        self.next = QPushButton(tr("Weiter ›"))
+        self.counter = QLabel(tr("Screenshots · Flathub"), objectName="muted")
         controls.addWidget(self.previous)
         controls.addWidget(self.counter)
         controls.addWidget(self.next)
         controls.addStretch()
         controls.addWidget(QLabel(app["id"], objectName="muted"))
-        close = QPushButton("Schließen")
+        close = QPushButton(tr("Schließen"))
         close.clicked.connect(self.accept)
         controls.addWidget(close)
         layout.addLayout(controls)
@@ -805,7 +810,7 @@ class AppDetails(QDialog):
         if self.urls:
             self.show_shot(0)
         else:
-            self.image.setText("Für diese App sind keine Screenshots im lokalen Katalog verfügbar.")
+            self.image.setText(tr("Für diese App sind keine Screenshots im lokalen Katalog verfügbar."))
 
     def show_shot(self, index):
         self.index = index
@@ -813,7 +818,7 @@ class AppDetails(QDialog):
         self.next.setEnabled(False)
         self.counter.setText(f"{index + 1} / {len(self.urls)} · Flathub")
         self.original = QPixmap()
-        self.image.setText("Screenshot wird geladen …")
+        self.image.setText(tr("Screenshot wird geladen …"))
         self.future = self.pool.submit(download_screenshot, self.urls[index])
         self.callback = self.image_loaded
         self.timer.start(50)
@@ -822,7 +827,7 @@ class AppDetails(QDialog):
         if payload and self.original.loadFromData(payload):
             self.scale_image()
         else:
-            self.image.setText("Screenshot konnte nicht geladen werden.")
+            self.image.setText(tr("Screenshot konnte nicht geladen werden."))
         self.previous.setEnabled(self.index > 0)
         self.next.setEnabled(self.index + 1 < len(self.urls))
 
@@ -885,7 +890,7 @@ class Store(QWidget):
             bar.addWidget(button)
             self.tabs[section] = button
         bar.addStretch()
-        self.search = QLineEdit(placeholderText="⌕   Apps suchen …")
+        self.search = QLineEdit(placeholderText=tr("⌕   Apps suchen …"))
         self.search.setClearButtonEnabled(True)
         self.search_timer = QTimer(self, singleShot=True, interval=250)
         self.search_timer.timeout.connect(self.render)
@@ -894,10 +899,10 @@ class Store(QWidget):
         more = QToolButton(text="⋯")
         more.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         menu = QMenu(more)
-        menu.addAction("Paket öffnen …", self.open_package)
-        menu.addAction("Flatpak-Link öffnen …", self.open_ref)
+        menu.addAction(tr("Paket öffnen …"), self.open_package)
+        menu.addAction(tr("Flatpak-Link öffnen …"), self.open_ref)
         menu.addSeparator()
-        self.refresh = menu.addAction("Katalog aktualisieren", self.scan)
+        self.refresh = menu.addAction(tr("Katalog aktualisieren"), self.scan)
         more.setMenu(menu)
         bar.addWidget(more)
         layout.addLayout(bar)
@@ -921,7 +926,7 @@ class Store(QWidget):
         lower.setSpacing(22)
         left = QVBoxLayout()
         left.setSpacing(12)
-        left.addWidget(QLabel("Wofür brauchst du eine App?", objectName="section"))
+        left.addWidget(QLabel(tr("Wofür brauchst du eine App?"), objectName="section"))
         self.category_grid = QGridLayout()
         self.category_grid.setSpacing(14)
         left.addLayout(self.category_grid)
@@ -948,7 +953,7 @@ class Store(QWidget):
         lv = QVBoxLayout(listing)
         lv.setContentsMargins(0, 0, 0, 0)
         lv.setSpacing(4)
-        self.back = QPushButton("‹  Übersicht", objectName="back")
+        self.back = QPushButton(tr("‹  Übersicht"), objectName="back")
         self.back.setCursor(Qt.CursorShape.PointingHandCursor)
         self.back.clicked.connect(self.go_home)
         lv.addWidget(self.back, 0, Qt.AlignmentFlag.AlignLeft)
@@ -968,7 +973,7 @@ class Store(QWidget):
         lv.addWidget(self.grid, 1)
         self.stack.addWidget(listing)
 
-        self.status = QLabel("Flathub · Beispielansicht" if preview else "Lokaler Katalog · Flathub wird geprüft …",
+        self.status = QLabel(tr("Flathub · Beispielansicht") if preview else tr("Lokaler Katalog · Flathub wird geprüft …"),
                              objectName="muted")
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
@@ -1005,7 +1010,7 @@ class Store(QWidget):
             name = info.get("name") or (row[1] if row else app_id.split(".")[-1])
             summary = info.get("summary") or (row[2] if row and len(row) > 2 else "") or ""
             app = {"id": app_id, "name": name, "summary": summary,
-                   "category": info.get("category") or "Werkzeuge",
+                   "category": info.get("category") or tr("Werkzeuge"),
                    "icon": info.get("icon"), "thumb": info.get("thumb")}
             self.apps[app_id] = app
         installed = next((s for s in ("user", "system") if (s, app_id) in self.installed), None)
@@ -1019,10 +1024,10 @@ class Store(QWidget):
 
     def action_for(self, app):
         if app.get("update"):
-            return "Aktualisieren", "update", "primary"
+            return tr("Aktualisieren"), "update", "primary"
         if app.get("installed"):
             return "Öffnen", "run", "soft"
-        return "Holen", "install", "primary"
+        return tr("Holen"), "install", "primary"
 
     def can(self, verb, app):
         if self.preview:
@@ -1098,7 +1103,7 @@ class Store(QWidget):
             apps = [a for a in self.catalog_apps() if a["category"] == name]
             apps.sort(key=lambda a: (a["id"] not in POPULAR, POPULAR.index(a["id"]) if a["id"] in POPULAR else 0,
                                      a["thumb"] is None, not a["name"][:1].isalpha(), a["name"].casefold()))
-            return apps, "KATEGORIE", name, f"{sub} · {len(apps)} Apps", base, "In dieser Kategorie ist noch nichts im Katalog."
+            return apps, "KATEGORIE", name, f"{sub} · {len(apps)} Apps", base, tr("In dieser Kategorie ist noch nichts im Katalog.")
         if view[0] == "search":
             query = view[2]
             pool = self.section_apps(view[1]) if view[1] != "Entdecken" else self.catalog_apps()
@@ -1106,15 +1111,15 @@ class Store(QWidget):
             apps.sort(key=lambda a: (not a["name"].casefold().startswith(query), a["id"] not in POPULAR,
                                      a["name"].casefold()))
             return (apps, "SUCHE", f"„{self.search.text().strip()}“", f"{len(apps)} Treffer", plain,
-                    "Keine passenden Apps. Versuch einen anderen Begriff.")
+                    tr("Keine passenden Apps. Versuch einen anderen Begriff."))
         section = view[1]
         apps = self.section_apps(section)
         if section == "Meine Apps":
-            return apps, "INSTALLIERT", "Meine Apps", f"{len(apps)} Apps auf diesem Rechner", plain, \
-                "Noch keine Apps aus dem Katalog installiert."
+            return apps, "INSTALLIERT", "Meine Apps", tr("{v0} Apps auf diesem Rechner", v0=len(apps)), plain, \
+                tr("Noch keine Apps aus dem Katalog installiert.")
         return apps, "AKTUALISIERUNGEN", "Updates", \
-            (f"{len(apps)} Apps können aktualisiert werden" if apps else "Alles aktuell"), plain, \
-            "Alle Apps sind auf dem neuesten Stand."
+            (tr("{v0} Apps können aktualisiert werden", v0=len(apps)) if apps else tr("Alles aktuell")), plain, \
+            tr("Alle Apps sind auf dem neuesten Stand.")
 
     def section_apps(self, section):
         if section == "Meine Apps":
@@ -1154,7 +1159,7 @@ class Store(QWidget):
         for rank, app in enumerate(top, 1):
             self.popular.addWidget(PopularRow(self, rank, app))
         if not top:
-            waiting = QLabel("Der Katalog wird geladen …", objectName="muted")
+            waiting = QLabel(tr("Der Katalog wird geladen …"), objectName="muted")
             self.popular.addWidget(waiting)
         updates = len({app for _, app in self.updates})
         self.tabs["Updates"].setText(f"Updates  {updates}" if updates else "Updates")
@@ -1163,7 +1168,7 @@ class Store(QWidget):
 
     def closeEvent(self, event):
         if self.operation:
-            self.status.setText("Flatpak arbeitet noch. Warte, bis der Auftrag abgeschlossen ist.")
+            self.status.setText(tr("Flatpak arbeitet noch. Warte, bis der Auftrag abgeschlossen ist."))
             event.ignore()
         else:
             self.images.stop()
@@ -1244,7 +1249,7 @@ class Store(QWidget):
                          lambda result, rows: self.find_remote("system", result, rows))
         else:
             self.remote_scope = None
-            self.status.setText("Flathub ist nicht erreichbar oder in Flatpak nicht eingerichtet.")
+            self.status.setText(tr("Flathub ist nicht erreichbar oder in Flatpak nicht eingerichtet."))
             self.scan_finished()
             self.render()
 
@@ -1259,7 +1264,7 @@ class Store(QWidget):
                 except OSError:
                     pass
         if not self.operation:
-            self.status.setText(f"Flathub · {len(self.catalog)} Apps" if code == 0 else "Flathub · Gespeicherter Katalog")
+            self.status.setText(f"Flathub · {len(self.catalog)} Apps" if code == 0 else tr("Flathub · Gespeicherter Katalog"))
         self.render(rebuild=self.view[0] != "home")
         self.scan_finished()
 
@@ -1286,7 +1291,7 @@ class Store(QWidget):
         if self.preview or self.operation:
             return
         path, _ = QFileDialog.getOpenFileName(
-            self, "Flatpak-Paket öffnen", "", "Flatpak-Dateien (*.flatpak *.flatpakref)"
+            self, tr("Flatpak-Paket öffnen"), "", tr("Flatpak-Dateien (*.flatpak *.flatpakref)")
         )
         if not path:
             return
@@ -1297,12 +1302,12 @@ class Store(QWidget):
     def open_ref(self):
         if self.preview or self.operation:
             return
-        url = self.ask_url("Flatpak-Link öffnen", ".flatpakref")
+        url = self.ask_url(tr("Flatpak-Link öffnen"), ".flatpakref")
         if url:
             self.import_package(url, "--from", url)
 
     def ask_url(self, title, suffix):
-        value, accepted = QInputDialog.getText(self, title, f"HTTPS-Link zu einer {suffix}-Datei:")
+        value, accepted = QInputDialog.getText(self, title, tr("HTTPS-Link zu einer {suffix}-Datei:", suffix=suffix))
         if not accepted:
             return None
         url = value.strip()
@@ -1333,10 +1338,10 @@ Verwende nur Quellen, denen du vertraust."""
         if verb == "run":
             ok, _ = QProcess.startDetached("flatpak", ["run", f"--{scope}", app_id])
             if not ok:
-                self.status.setText("Die App konnte nicht gestartet werden.")
+                self.status.setText(tr("Die App konnte nicht gestartet werden."))
             return
         labels = {"install": "installieren", "uninstall": "entfernen", "update": "aktualisieren"}
-        target = "nur für dich" if scope == "user" else "systemweit"
+        target = tr("nur für dich") if scope == "user" else tr("systemweit")
         message = f"{name} {target} {labels[verb]}?"
         if QMessageBox.question(self, "Software", message) != QMessageBox.StandardButton.Yes:
             return
@@ -1350,7 +1355,7 @@ Verwende nur Quellen, denen du vertraust."""
         if self.operation:
             return
         self.operation = args[0]
-        self.status.setText(f"{name} · wird ausgeführt …")
+        self.status.setText(tr("{name} · wird ausgeführt …", name=name))
         self.log.clear()
         self.log.show()
         self.render()
@@ -1359,7 +1364,7 @@ Verwende nur Quellen, denen du vertraust."""
             if cleanup:
                 cleanup()
             self.operation = None
-            self.status.setText(f"{name} · " + ("Fertig" if code == 0 else f"Fehlgeschlagen (Code {code})"))
+            self.status.setText(f"{name} · " + (tr("Fertig") if code == 0 else tr("Fehlgeschlagen (Code {code})", code=code)))
             if code == 0:
                 self.log.hide()
             self.render()
@@ -1383,7 +1388,7 @@ def main():
         assert len(tiles) == len(CATEGORIES), len(tiles)
         assert sum(t.count for t in tiles) == len(DEMO)
         assert len(window.findChildren(FeatureCard)) == 3
-        window.open_category("Spiele")
+        window.open_category(tr("Spiele"))
         assert len(window.grid.apps) == 3 and window.stack.currentIndex() == 1
         window.search.setText("blend")
         window.render()

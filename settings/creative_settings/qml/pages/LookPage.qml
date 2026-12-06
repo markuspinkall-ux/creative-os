@@ -147,7 +147,7 @@ SettingsPage {
         subtitle: I18n.tr("Balken hinter der Taskleiste, wenn Musik läuft")
         SettingRow {
             label: I18n.tr("Visualizer anzeigen")
-            hint: "Aus = keine Balken und keine Messung im Hintergrund"
+            hint: I18n.tr("Aus = keine Balken und keine Messung im Hintergrund")
             CSwitch {
                 checked: look.visualizer
                 label: I18n.tr("Musik-Visualizer anzeigen")

@@ -12,6 +12,11 @@ die gleiche Kachel: dunkles Rechteck mit runden Ecken und blauem Rand.
 Symbole, die schon Kacheln sind (viewBox größer als 32), bleiben unverändert.
 Es entsteht nur einfaches SVG (Gruppe mit transform), das auch Qt darstellen kann.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import re
 import sys
@@ -31,7 +36,7 @@ def is_tile(svg):
 def tile(svg):
     m = re.match(r'\s*(?:<\?xml[^>]*>\s*)?(?:<!--.*?-->\s*)*<svg\b([^>]*)>(.*)</svg>\s*$', svg, re.S)
     if not m:
-        raise ValueError("kein einfaches SVG")
+        raise ValueError(tr("kein einfaches SVG"))
     attrs = dict(re.findall(r'([\w:-]+)="([^"]*)"', m.group(1)))
     box = [float(v) for v in attrs.get("viewBox", "0 0 24 24").replace(",", " ").split()]
     size = max(box[2], box[3])

@@ -11,4 +11,5 @@ Icon=gibeon-bildgenerator
 Terminal=false
 Categories=Graphics;2DGraphics;RasterGraphics;
 Keywords=KI;AI;Bild;Bildgenerator;Prompt;FLUX;Text zu Bild;3D;Vorlage;
+Keywords[en]=AI;Image;Image generator;Prompt;FLUX;Text to image;3D;Template;
 StartupWMClass=gibeon-bildgenerator

@@ -1,4 +1,12 @@
 """Benutzerkonten: anzeigen (ohne Rechte), anlegen/löschen/ändern über /usr/libexec/creative-users-helper (pkexec)."""
+try:
+    from gibeon_i18n import tr, tr_auto
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
+
+    def tr_auto(text):
+        return text
 
 import grp
 import os
@@ -106,12 +114,12 @@ class UsersModel(QObject):
     def check(self, login):
         """Leer = in Ordnung, sonst ein Hinweis zum Benutzernamen."""
         if not login:
-            return "Bitte einen Benutzernamen eingeben."
+            return tr("Bitte einen Benutzernamen eingeben.")
         if not LOGIN_RE.match(login):
-            return "Nur Kleinbuchstaben, Ziffern, - und _, Anfang mit einem Buchstaben."
+            return tr("Nur Kleinbuchstaben, Ziffern, - und _, Anfang mit einem Buchstaben.")
         try:
             pwd.getpwnam(login)
-            return "Diesen Benutzernamen gibt es schon."
+            return tr("Diesen Benutzernamen gibt es schon.")
         except KeyError:
             return ""
 
@@ -119,7 +127,7 @@ class UsersModel(QObject):
         if self._busy:
             return
         if not Path(HELPER).exists():
-            self._finish(False, "Die Kontenverwaltung fehlt – bitte Gibeon OS aktualisieren.")
+            self._finish(False, tr("Die Kontenverwaltung fehlt – bitte Gibeon OS aktualisieren."))
             return
         self._busy = True
         self._message = ""
@@ -132,11 +140,11 @@ class UsersModel(QObject):
             err = bytes(proc.readAllStandardError()).decode("utf-8", "replace").strip()
             self._busy = False
             if code == 0:
-                self._finish(True, out.splitlines()[-1] if out else ok_text)
+                self._finish(True, tr_auto(out.splitlines()[-1]) if out else ok_text)
             elif code in (126, 127):   # pkexec: abgebrochen / nicht berechtigt
-                self._finish(False, "Abgebrochen – ohne Administrator-Passwort geht es nicht.")
+                self._finish(False, tr("Abgebrochen – ohne Administrator-Passwort geht es nicht."))
             else:
-                self._finish(False, err.splitlines()[-1] if err else "Das hat nicht geklappt.")
+                self._finish(False, tr_auto(err.splitlines()[-1]) if err else tr("Das hat nicht geklappt."))
         proc.finished.connect(finished)
         proc.start("pkexec", [HELPER, *args])
         if stdin:

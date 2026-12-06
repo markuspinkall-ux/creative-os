@@ -7,6 +7,11 @@ UVC-Geräte und laufen mit dem Kernel-Treiber. Studio wählt für sie das beste 
 die PCIe-Karten 4K60 Pro MK.2, 4K Pro und Cam Link Pro brauchen einen eigenen Treiber.
 Studio erkennt solche Karten und sagt es, statt still nichts zu zeigen.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 from pathlib import Path
 
@@ -98,14 +103,13 @@ def unsupported():
     for d in (SYS / "bus" / "usb" / "devices").glob("*"):
         if _read(d / "idVendor") != ELGATO_USB:
             continue
-        product = _read(d / "product") or "Elgato-Gerät"
+        product = _read(d / "product") or tr("Elgato-Gerät")
         if not any(w in product.lower() for w in CAPTURE_WORDS) or has_node(d):
             continue
-        out.append(f"{product}: Für diese Karte gibt es keinen Linux-Treiber – sie funktioniert leider nur "
-                   "unter Windows/macOS. Unterstützt werden Cam Link, HD60 S+, HD60 X, 4K60 S+, 4K S, 4K X und Neo.")
+        out.append(tr("{product}: Für diese Karte gibt es keinen Linux-Treiber – sie funktioniert leider nur unter Windows/macOS. Unterstützt werden Cam Link, HD60 S+, HD60 X, 4K60 S+, 4K S, 4K X und Neo.", product=product))
     for d in (SYS / "bus" / "pci" / "devices").glob("*"):
         if _read(d / "vendor") != ELGATO_PCI or has_node(d):
             continue
         name = PCI_NAMES.get(_read(d / "device"), "Elgato-PCIe-Karte")
-        out.append(f"{name}: Die Karte ist eingebaut, aber Gibeon OS hat dafür noch keinen Treiber.")
+        out.append(tr("{name}: Die Karte ist eingebaut, aber Gibeon OS hat dafür noch keinen Treiber.", name=name))
     return out

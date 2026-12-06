@@ -3,6 +3,11 @@
 Studio lauscht auf einem lokalen Socket ($XDG_RUNTIME_DIR/gibeon-studio.sock) auf einzelne
 Textzeilen, z. B. „szene Pause“. Läuft Studio nicht, wird es gestartet; der Befehl folgt, sobald
 es bereit ist."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import os
 import socket
@@ -10,8 +15,8 @@ import subprocess
 import time
 from pathlib import Path
 
-NAMES = {"live": "Live gehen/beenden", "aufnahme": "Aufnahme starten/stoppen", "szene": "Szene wechseln",
-         "naechste": "Nächste Szene", "mikrofon": "Mikrofon stumm/an", "desktop": "Desktop-Ton stumm/an"}
+NAMES = {"live": tr("Live gehen/beenden"), "aufnahme": tr("Aufnahme starten/stoppen"), "szene": tr("Szene wechseln"),
+         "naechste": tr("Nächste Szene"), "mikrofon": tr("Mikrofon stumm/an"), "desktop": tr("Desktop-Ton stumm/an")}
 
 
 class StudioError(Exception):
@@ -26,13 +31,13 @@ def socket_path():
 def command(was, name=""):
     if was == "szene":
         if not name.strip():
-            raise StudioError("Welche Szene? Namen eintragen (oder 1, 2, 3 …).")
+            raise StudioError(tr("Welche Szene? Namen eintragen (oder 1, 2, 3 …)."))
         return f"szene {name.strip()}"
     if was in ("live", "aufnahme", "naechste"):
         return was
     if was in ("mikrofon", "desktop"):
         return "stumm " + {"mikrofon": "mic", "desktop": "desktop"}[was]
-    raise StudioError("Unbekannte Studio-Aktion")
+    raise StudioError(tr("Unbekannte Studio-Aktion"))
 
 
 def _send(line, timeout=2.0):
@@ -55,12 +60,12 @@ def run(was, name="", start=True):
         answer = _send(line)
     except OSError:
         if not start:
-            raise StudioError("Studio läuft nicht.")
+            raise StudioError(tr("Studio läuft nicht."))
         try:
             subprocess.Popen(["gibeon-studio"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                              stderr=subprocess.DEVNULL, start_new_session=True)
         except OSError as exc:
-            raise StudioError("Studio ließ sich nicht starten.") from exc
+            raise StudioError(tr("Studio ließ sich nicht starten.")) from exc
         deadline = time.monotonic() + 15
         while True:
             time.sleep(0.5)
@@ -69,7 +74,7 @@ def run(was, name="", start=True):
                 break
             except OSError:
                 if time.monotonic() > deadline:
-                    raise StudioError("Studio antwortet nicht.")
+                    raise StudioError(tr("Studio antwortet nicht."))
     if answer.startswith("fehler"):
-        raise StudioError(answer.partition(" ")[2] or "Studio konnte das nicht.")
+        raise StudioError(answer.partition(" ")[2] or tr("Studio konnte das nicht."))
     return answer

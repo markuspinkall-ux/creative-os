@@ -6,6 +6,11 @@
 - Kickstart-Datei für Anaconda erzeugen (ganze Platte, Btrfs, Gibeon OS aus dem
   Abbild auf dem USB-Stick, danach Updates aus der GitHub-Registry)
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import re
@@ -39,7 +44,7 @@ LOCALES = {"de": "de_DE.UTF-8", "en": "en_GB.UTF-8"}
 TIMEZONE_RE = re.compile(r"^[A-Za-z]+(/[A-Za-z_+-]+){0,2}$")
 
 FS_NAMES = {"ntfs": "Windows", "BitLocker": "Windows (BitLocker)", "vfat": "FAT", "exfat": "exFAT",
-            "ext4": "Linux", "btrfs": "Linux", "xfs": "Linux", "crypto_LUKS": "verschlüsselt",
+            "ext4": "Linux", "btrfs": "Linux", "xfs": "Linux", "crypto_LUKS": tr("verschlüsselt"),
             "swap": "Linux", "LVM2_member": "Linux", "apfs": "macOS", "hfsplus": "macOS"}
 
 
@@ -169,7 +174,7 @@ def validate(cfg, disks=None):
     if not USERNAME_RE.match(user or ""):
         return N_("Der Benutzername darf nur Kleinbuchstaben, Ziffern, - und _ enthalten und muss mit einem Buchstaben beginnen.")
     if user in RESERVED_USERS:
-        return f"Der Benutzername „{user}“ ist reserviert."
+        return tr("Der Benutzername „{user}“ ist reserviert.", user=user)
     pw = cfg.get("password", "")
     if len(pw) < 6:
         return N_("Das Passwort muss mindestens 6 Zeichen haben.")

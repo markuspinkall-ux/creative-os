@@ -7,6 +7,11 @@ deutsch mit Komma, Punkt vor Strich, Klammern, Prozent wie bei Windows:
   50 %        = 0,5
 Kein eval(): ein eigener kleiner Parser, damit nur gerechnet wird.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 from decimal import Decimal, DivisionByZero, InvalidOperation, Overflow, getcontext
 
@@ -31,12 +36,12 @@ def tokenize(text):
             while j < n and (text[j].isdigit() or text[j] in ",." or text[j] == " "):
                 if text[j] in ",.":
                     if seen_comma:
-                        raise CalcError("Zahl mit zwei Kommas")
+                        raise CalcError(tr("Zahl mit zwei Kommas"))
                     seen_comma = True
                 j += 1
             raw = text[i:j].replace(" ", "").replace(",", ".")
             if raw == ".":
-                raise CalcError("Komma ohne Zahl")
+                raise CalcError(tr("Komma ohne Zahl"))
             tokens.append(("num", Decimal(raw)))
             i = j
             continue
@@ -49,7 +54,7 @@ def tokenize(text):
         elif c == "√":
             tokens.append(("sqrt", c))
         else:
-            raise CalcError(f"Unbekanntes Zeichen „{c}“")
+            raise CalcError(tr("Unbekanntes Zeichen „{c}“", c=c))
         i += 1
     return tokens
 
@@ -71,7 +76,7 @@ class Parser:
             raise CalcError("leer")
         value = self.expr()
         if self.i < len(self.t):
-            raise CalcError("Ausdruck unvollständig")
+            raise CalcError(tr("Ausdruck unvollständig"))
         return value
 
     # expr := term (('+'|'-') term ['%'])*
@@ -97,7 +102,7 @@ class Parser:
                 value = value * right
             else:
                 if right == 0:
-                    raise CalcError("Teilen durch 0 geht nicht")
+                    raise CalcError(tr("Teilen durch 0 geht nicht"))
                 value = value / right
             percent = False
         if percent_aware:
@@ -117,10 +122,10 @@ class Parser:
                     base = base ** int(exp)
                 else:
                     if base < 0:
-                        raise CalcError("Ungültige Eingabe")
+                        raise CalcError(tr("Ungültige Eingabe"))
                     base = Decimal(float(base) ** float(exp))
             except (Overflow, OverflowError):
-                raise CalcError("Zahl zu groß")
+                raise CalcError(tr("Zahl zu groß"))
         percent = False
         if self.peek()[0] == "%":
             self.take()
@@ -142,7 +147,7 @@ class Parser:
             v, p = self.power()
             v = v / 100 if p else v
             if v < 0:
-                raise CalcError("Wurzel aus einer negativen Zahl geht nicht")
+                raise CalcError(tr("Wurzel aus einer negativen Zahl geht nicht"))
             return v.sqrt()
         return self.atom()
 
@@ -155,9 +160,9 @@ class Parser:
             if self.peek()[0] == ")":
                 self.take()
             elif not self.partial:
-                raise CalcError("Klammer nicht geschlossen")
+                raise CalcError(tr("Klammer nicht geschlossen"))
             return v
-        raise CalcError("Ausdruck unvollständig")
+        raise CalcError(tr("Ausdruck unvollständig"))
 
 
 def evaluate(text, partial=False):
@@ -165,17 +170,17 @@ def evaluate(text, partial=False):
     try:
         return Parser(tokenize(text), partial=partial).parse()
     except (DivisionByZero, ZeroDivisionError):
-        raise CalcError("Teilen durch 0 geht nicht")
+        raise CalcError(tr("Teilen durch 0 geht nicht"))
     except (InvalidOperation, Overflow, OverflowError):
-        raise CalcError("Ungültige Eingabe")
+        raise CalcError(tr("Ungültige Eingabe"))
     except RecursionError:
-        raise CalcError("Zu viele Klammern")
+        raise CalcError(tr("Zu viele Klammern"))
 
 
 def format_number(value, group=True):
     """Deutsche Schreibweise: 1 234 567,89 – lange Zahlen wissenschaftlich."""
     if value.is_nan() or value.is_infinite():
-        return "Fehler"
+        return tr("Fehler")
     q = value.normalize()
     if q == 0:
         return "0"

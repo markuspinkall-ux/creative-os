@@ -2,6 +2,7 @@
 Type=Application
 Name=Mail
 Keywords=Mail;E-Mail;Post;Nachrichten;
+Keywords[en]=Mail;E-mail;Email;Messages;Inbox;
 Comment=Gmail im Gibeon-OS-Design
 Comment[en]=Email in the Gibeon OS design
 Exec=/usr/lib/creative-mail/creative-mail

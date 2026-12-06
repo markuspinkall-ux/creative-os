@@ -1,4 +1,9 @@
 """Layered raster documents and the Art project format."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import os
@@ -23,13 +28,13 @@ def check_size(size, count=1, max_layers=MAX_LAYERS):
     if (not 1 <= size.width() <= MAX_SIDE or not 1 <= size.height() <= MAX_SIDE
             or not 1 <= count <= max_layers
             or size.width() * size.height() * count * 4 > MAX_LAYER_BYTES):
-        raise ValueError("Bild oder Ebenenstapel ist zu groß.")
+        raise ValueError(tr("Bild oder Ebenenstapel ist zu groß."))
 
 
 def transparent(size):
     image = QImage(size, FORMAT)
     if image.isNull():
-        raise ValueError("Bildspeicher konnte nicht angelegt werden.")
+        raise ValueError(tr("Bildspeicher konnte nicht angelegt werden."))
     image.fill(Qt.GlobalColor.transparent)
     return image
 
@@ -99,7 +104,7 @@ def layer_matrix(center, offset, width, height, angle, flip_x=False, flip_y=Fals
 
 
 class Document:
-    def __init__(self, image, name="Ebene 1"):
+    def __init__(self, image, name=tr("Ebene 1")):
         check_size(image.size())
         self.layers = [Layer(name, image)]
         self.active = 0
@@ -242,7 +247,7 @@ class Document:
         if not target.open(QIODevice.OpenModeFlag.WriteOnly):
             raise OSError(target.errorString())
         if not self.render().save(target, "PNG") or not target.commit():
-            raise OSError("PNG konnte nicht gespeichert werden.")
+            raise OSError(tr("PNG konnte nicht gespeichert werden."))
 
     def save_project(self, path):
         with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".creative-art-", delete=False) as handle:
@@ -264,7 +269,7 @@ class Document:
                         data = QByteArray()
                         buffer = QBuffer(data)
                         if not buffer.open(QIODevice.OpenModeFlag.WriteOnly) or not image.save(buffer, "PNG"):
-                            raise OSError("Eine Ebene oder Maske konnte nicht gespeichert werden.")
+                            raise OSError(tr("Eine Ebene oder Maske konnte nicht gespeichert werden."))
                         buffer.close()
                         archive.writestr(f"{folder}/{index}.png", bytes(data))
             os.replace(temporary, path)
@@ -277,10 +282,10 @@ class Document:
         try:
             with zipfile.ZipFile(path) as archive:
                 if archive.getinfo("project.json").file_size > 64 * 1024:
-                    raise ValueError("Projektinformationen sind zu groß.")
+                    raise ValueError(tr("Projektinformationen sind zu groß."))
                 meta = json.loads(archive.read("project.json"))
                 if meta["version"] not in (1, 2):
-                    raise ValueError("Unbekannte Gibeon-Art-Projektversion.")
+                    raise ValueError(tr("Unbekannte Gibeon-Art-Projektversion."))
                 size = QSize(meta["width"], meta["height"])
                 check_size(size, len(meta["layers"]))
                 check_size(size, len(meta["layers"]) + sum(
@@ -289,17 +294,17 @@ class Document:
 
                 def read_raster(filename):
                     if archive.getinfo(filename).file_size > size.width() * size.height() * 5 + 1024 * 1024:
-                        raise ValueError("Ebenendatei ist zu groß.")
+                        raise ValueError(tr("Ebenendatei ist zu groß."))
                     data = QByteArray(archive.read(filename))
                     buffer = QBuffer(data)
                     if not buffer.open(QIODevice.OpenModeFlag.ReadOnly):
-                        raise ValueError("Eine Ebene konnte nicht gelesen werden.")
+                        raise ValueError(tr("Eine Ebene konnte nicht gelesen werden."))
                     reader = QImageReader(buffer, b"png")
                     if reader.size() != size:
-                        raise ValueError("Eine Ebene hat ungültige Abmessungen.")
+                        raise ValueError(tr("Eine Ebene hat ungültige Abmessungen."))
                     image = read_image(reader)
                     if image.size() != size:
-                        raise ValueError("Eine Ebene hat ungültige Abmessungen.")
+                        raise ValueError(tr("Eine Ebene hat ungültige Abmessungen."))
                     buffer.close()
                     return image
 
@@ -315,4 +320,4 @@ class Document:
                 document.active = min(len(layers) - 1, max(0, int(meta["active"])))
                 return document
         except (AttributeError, KeyError, TypeError, OverflowError, zipfile.BadZipFile) as error:
-            raise ValueError("Ungültiges Gibeon-Art-Projekt.") from error
+            raise ValueError(tr("Ungültiges Gibeon-Art-Projekt.")) from error

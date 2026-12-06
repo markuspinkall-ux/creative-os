@@ -1,4 +1,9 @@
 """Downloadable widget data and the desktop Twitch/clock models."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import os
@@ -25,7 +30,7 @@ def read_small(url):
     with urlopen(request, timeout=5) as response:
         data = response.read(4097)
     if len(data) > 4096:
-        raise ValueError("Antwort zu groß.")
+        raise ValueError(tr("Antwort zu groß."))
     return data.decode("utf-8").strip()
 
 
@@ -34,7 +39,7 @@ def clock_descriptor(raw):
     if not isinstance(data, dict) or data != {
         "id": "analog-clock", "version": 1, "face": "graphit"
     }:
-        raise ValueError("Dieses Widget-Paket wird von Gibeon OS nicht unterstützt.")
+        raise ValueError(tr("Dieses Widget-Paket wird von Gibeon OS nicht unterstützt."))
     return data
 
 
@@ -71,11 +76,11 @@ def channels_from(text):
             continue
         name = re.sub(r"^https://(?:www\.)?twitch\.tv/", "", token).rstrip("/")
         if not CHANNEL.fullmatch(name):
-            raise ValueError("Bitte Twitch-Benutzernamen oder Twitch-Kanal-Links eingeben.")
+            raise ValueError(tr("Bitte Twitch-Benutzernamen oder Twitch-Kanal-Links eingeben."))
         if name not in names:
             names.append(name)
     if len(names) > 8:
-        raise ValueError("Bis zu acht Twitch-Kanäle sind möglich.")
+        raise ValueError(tr("Bis zu acht Twitch-Kanäle sind möglich."))
     return names
 
 
@@ -119,29 +124,29 @@ class WidgetExtras(QObject):
 
     def installClock(self, raw):
         if not self._save(clock=clock_descriptor(raw), clockEnabled=True):
-            raise ValueError("Das Widget konnte nicht gespeichert werden.")
+            raise ValueError(tr("Das Widget konnte nicht gespeichert werden."))
 
     def removeClock(self):
         # wie bei den Notizen: Position bleibt gespeichert, beim erneuten Herunterladen ist die Uhr wieder dort
         if not self._save(clock=None, clockEnabled=False):
-            raise ValueError("Das Widget konnte nicht entfernt werden.")
+            raise ValueError(tr("Das Widget konnte nicht entfernt werden."))
 
     def installNotes(self):
         if not self._save(notesInstalled=True, notesEnabled=True):
-            raise ValueError("Das Widget konnte nicht gespeichert werden.")
+            raise ValueError(tr("Das Widget konnte nicht gespeichert werden."))
 
     def installAkku(self):
         if not self._save(akkuInstalled=True, akkuEnabled=True):
-            raise ValueError("Das Widget konnte nicht gespeichert werden.")
+            raise ValueError(tr("Das Widget konnte nicht gespeichert werden."))
 
     def removeAkku(self):
         if not self._save(akkuInstalled=False, akkuEnabled=False):
-            raise ValueError("Das Widget konnte nicht entfernt werden.")
+            raise ValueError(tr("Das Widget konnte nicht entfernt werden."))
 
     def removeNotes(self):
         # Der Text bleibt in notizen.json – beim erneuten Installieren ist er wieder da.
         if not self._save(notesInstalled=False, notesEnabled=False):
-            raise ValueError("Das Widget konnte nicht entfernt werden.")
+            raise ValueError(tr("Das Widget konnte nicht entfernt werden."))
 
     @Slot(str, result=str)
     def saveNotes(self, text):
@@ -151,29 +156,29 @@ class WidgetExtras(QObject):
         try:
             write_notes(text)
         except OSError:
-            return "Die Notizen konnten nicht gespeichert werden."
+            return tr("Die Notizen konnten nicht gespeichert werden.")
         self._notes = text
         self.changed.emit()
         return ""
 
     def setEnabled(self, name, enabled):
         if name == "clock" and not self.clockInstalled:
-            raise ValueError("Lade zuerst die analoge Uhr herunter.")
+            raise ValueError(tr("Lade zuerst die analoge Uhr herunter."))
         if name == "notes" and not self.notesInstalled:
-            raise ValueError("Installiere zuerst das Notizen-Widget.")
+            raise ValueError(tr("Installiere zuerst das Notizen-Widget."))
         if name == "akku" and not self.akkuInstalled:
-            raise ValueError("Installiere zuerst das Akku-Widget.")
+            raise ValueError(tr("Installiere zuerst das Akku-Widget."))
         if name not in ("clock", "twitch", "notes", "akku"):
-            raise ValueError("Unbekanntes Widget.")
+            raise ValueError(tr("Unbekanntes Widget."))
         if not self._save(**{name + "Enabled": enabled}):
-            raise ValueError("Die Einstellung konnte nicht gespeichert werden.")
+            raise ValueError(tr("Die Einstellung konnte nicht gespeichert werden."))
         if name == "twitch" and enabled:
             self.refresh()
 
     def saveChannels(self, text):
         names = channels_from(text)
         if not self._save(channels=names):
-            raise ValueError("Die Kanäle konnten nicht gespeichert werden.")
+            raise ValueError(tr("Die Kanäle konnten nicht gespeichert werden."))
         self._rows = []
         self.changed.emit()
         self.refresh()

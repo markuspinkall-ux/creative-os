@@ -3,6 +3,11 @@
 Maße rechnen in „Bildschirmpixeln bei 100 %“ (96 dpi) wie die Ansicht; beim Zeichnen
 wird auf die Auflösung des Druckers umgerechnet.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 from dataclasses import dataclass
 
@@ -222,7 +227,7 @@ def zeichnen(printer, sheet, bereich, anpassen=True, gitter=True, kopfzeilen=Tru
                              int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter), links)
             painter.drawText(QRectF(0, fy, paint_rect.width(), FOOTER_PX * k_dev * 0.8),
                              int(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter),
-                             f"Seite {i + 1} von {len(pages)}")
+                             tr("Seite {v0} von {v1}", v0=i + 1, v1=len(pages)))
     finally:
         painter.end()
     return len(pages)
@@ -244,10 +249,10 @@ def dialog(parent, sheet, titel, auswahl=None):
                                else QPageLayout.Orientation.Portrait)
     from PySide6.QtCore import QMarginsF
     printer.setPageMargins(QMarginsF(12, 12, 12, 10), QPageLayout.Unit.Millimeter)
-    printer.setDocName(titel or "Tabelle")
+    printer.setDocName(titel or tr("Tabelle"))
 
     dlg = QDialog(parent)
-    dlg.setWindowTitle("Drucken – " + (titel or sheet.name))
+    dlg.setWindowTitle(tr("Drucken – ") + (titel or sheet.name))
     dlg.resize(1080, 760)
     root = QHBoxLayout(dlg)
     root.setContentsMargins(0, 0, 0, 0)
@@ -261,7 +266,7 @@ def dialog(parent, sheet, titel, auswahl=None):
     sl = QVBoxLayout(side)
     sl.setContentsMargins(18, 18, 18, 18)
     sl.setSpacing(10)
-    head = QLabel("Drucken", objectName="title")
+    head = QLabel(tr("Drucken"), objectName="title")
     sl.addWidget(head)
     info = QLabel("", objectName="muted")
     sl.addWidget(info)
@@ -281,24 +286,24 @@ def dialog(parent, sheet, titel, auswahl=None):
         sl.addLayout(row)
         return g
 
-    g_orient = group("Ausrichtung", ["Hochformat", "Querformat"], 1 if sheet.landscape else 0)
+    g_orient = group(tr("Ausrichtung"), [tr("Hochformat"), tr("Querformat")], 1 if sheet.landscape else 0)
     g_bereich = None
     if auswahl:
-        g_bereich = group("Bereich", ["Ganzes Blatt", "Auswahl"], 0)
-    cb_fit = QCheckBox("Alle Spalten auf eine Seitenbreite")
+        g_bereich = group(tr("Bereich"), [tr("Ganzes Blatt"), tr("Auswahl")], 0)
+    cb_fit = QCheckBox(tr("Alle Spalten auf eine Seitenbreite"))
     cb_fit.setChecked(True)
-    cb_grid = QCheckBox("Gitternetzlinien")
+    cb_grid = QCheckBox(tr("Gitternetzlinien"))
     cb_grid.setChecked(True)
-    cb_head = QCheckBox("Fixierte Kopfzeilen auf jeder Seite")
+    cb_head = QCheckBox(tr("Fixierte Kopfzeilen auf jeder Seite"))
     cb_head.setChecked(True)
     cb_head.setVisible(sheet.freeze[0] > 0)
     sl.addSpacing(4)
     for cb in (cb_fit, cb_grid, cb_head):
         sl.addWidget(cb)
     sl.addStretch(1)
-    btn_pdf = QPushButton("Als PDF speichern …")
-    btn_print = QPushButton("Drucken …", objectName="primary")
-    btn_close = QPushButton("Schließen")
+    btn_pdf = QPushButton(tr("Als PDF speichern …"))
+    btn_print = QPushButton(tr("Drucken …"), objectName="primary")
+    btn_close = QPushButton(tr("Schließen"))
     for b in (btn_print, btn_pdf, btn_close):
         sl.addWidget(b)
     root.addWidget(side)
@@ -314,7 +319,7 @@ def dialog(parent, sheet, titel, auswahl=None):
         state["pages"] = zeichnen(dev, sheet, bereich(), cb_fit.isChecked(), cb_grid.isChecked(),
                                   cb_head.isChecked(), titel)
         n = state["pages"]
-        info.setText(f"A4 · {n} Seite{'n' if n != 1 else ''}")
+        info.setText((tr("A4 · {n} Seiten", n=n) if n != 1 else tr("A4 · 1 Seite")))
 
     def refresh(*_):
         printer.setPageOrientation(QPageLayout.Orientation.Landscape if g_orient.checkedId() == 1
@@ -331,7 +336,7 @@ def dialog(parent, sheet, titel, auswahl=None):
 
     def do_print():
         pd = QPrintDialog(printer, dlg)
-        pd.setWindowTitle("Drucker wählen")
+        pd.setWindowTitle(tr("Drucker wählen"))
         if pd.exec() == QDialog.DialogCode.Accepted:
             paint(printer)
             dlg.accept()
@@ -339,7 +344,7 @@ def dialog(parent, sheet, titel, auswahl=None):
     def do_pdf():
         from pathlib import Path
         start = str(Path.home() / ((titel.rsplit(".", 1)[0] if titel else sheet.name) + ".pdf"))
-        path, _ = QFileDialog.getSaveFileName(dlg, "Als PDF speichern", start, "PDF (*.pdf)")
+        path, _ = QFileDialog.getSaveFileName(dlg, tr("Als PDF speichern"), start, tr("PDF (*.pdf)"))
         if not path:
             return
         if not path.lower().endswith(".pdf"):
@@ -350,7 +355,7 @@ def dialog(parent, sheet, titel, auswahl=None):
         pdf.setPageLayout(printer.pageLayout())
         pdf.setDocName(printer.docName())
         paint(pdf)
-        info.setText(f"Gespeichert: {Path(path).name}")
+        info.setText(tr("Gespeichert: {name}", name=Path(path).name))
 
     btn_print.clicked.connect(do_print)
     btn_pdf.clicked.connect(do_pdf)
@@ -376,5 +381,5 @@ def pdf_speichern(path, sheet, titel="", quer=None, anpassen=True):
     return zeichnen(pdf, sheet, ganzes_blatt(sheet) or Bereich(0, 0, 0, 0), anpassen, True, True, titel)
 
 
-__all__ = ["Bereich", "Seite", "ganzes_blatt", "massstab", "seiten", "zeichnen", "dialog", "pdf_speichern",
+__all__ = [tr("Bereich"), tr("Seite"), "ganzes_blatt", "massstab", "seiten", "zeichnen", "dialog", "pdf_speichern",
            "PX_PER_MM"]

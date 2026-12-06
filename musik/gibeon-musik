@@ -13,6 +13,14 @@ nahtlos wiederholen (für Spiele) und als WAV, OGG oder MP3 speichern.
   gibeon-musik --selftest   Prüfung beim Bauen (ohne Grafikkarte)
   gibeon-musik --screenshot=a.png [--seite=haupt|einrichten] [--art=musik|atmo]
 """
+try:
+    from gibeon_i18n import tr, tr_auto
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
+
+    def tr_auto(text):
+        return text
 
 import os
 import shutil
@@ -61,8 +69,8 @@ WORK = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "gibeo
 IMAGE = os.environ.get("MUSIK_IMAGE", "ghcr.io/markuspinkall-ux/gibeon-musik:latest")
 SAO_URL = "https://huggingface.co/stabilityai/stable-audio-open-1.0"
 HF_TOKEN_URL = "https://huggingface.co/settings/tokens"
-MUSIC_LENGTHS = [(30, "30 Sekunden"), (60, "1 Minute"), (120, "2 Minuten"), (180, "3 Minuten"), (240, "4 Minuten")]
-ATMO_LENGTHS = [(60, "1 Minute"), (120, "2 Minuten"), (300, "5 Minuten"), (600, "10 Minuten")]
+MUSIC_LENGTHS = [(30, tr("30 Sekunden")), (60, "1 Minute"), (120, tr("2 Minuten")), (180, tr("3 Minuten")), (240, tr("4 Minuten"))]
+ATMO_LENGTHS = [(60, "1 Minute"), (120, tr("2 Minuten")), (300, tr("5 Minuten")), (600, tr("10 Minuten"))]
 
 STYLE = """
     QWidget { background:#12151b; color:#dce6ff; font-family:Arial; font-size:13px; }
@@ -126,14 +134,27 @@ def music_dir():
         path.mkdir(parents=True, exist_ok=True)
         return path
     base = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.MusicLocation) or str(Path.home() / "Musik")
-    path = Path(base) / "KI-Musik"
+    path = Path(base) / tr("KI-Musik")
     path.mkdir(parents=True, exist_ok=True)
     return path
 
 
+
+def i18n_mount(dest):
+    """Sprache und Übersetzungen in den Container geben – so erscheinen auch die Meldungen
+    des Rechenteils in der Sprache der Sitzung (Deutsch/Englisch)."""
+    try:
+        import gibeon_i18n
+        args = ["-e", f"GIBEON_LANG={gibeon_i18n.lang()}", "-v", f"{gibeon_i18n.__file__}:{dest}/gibeon_i18n.py:ro"]
+        if Path("/usr/share/gibeon/i18n").is_dir():
+            args += ["-v", "/usr/share/gibeon/i18n:/usr/share/gibeon/i18n:ro"]
+        return args
+    except Exception:
+        return []
+
 def run_override():
     newer = LIB / "musik-run.py"
-    return ["-v", f"{newer}:/opt/gibeon/run.py:ro"] if newer.is_file() else []
+    return (["-v", f"{newer}:/opt/gibeon/run.py:ro"] if newer.is_file() else []) + i18n_mount("/opt/gibeon")
 
 
 def stem_from(text):
@@ -183,7 +204,7 @@ class Generator(QMainWindow):
         box.setSpacing(12)
         top = QHBoxLayout()
         top.addWidget(QLabel(APP, objectName="title"))
-        top.addWidget(QLabel("Hintergrundmusik und Geräusche für Spiele und Videos", objectName="muted"))
+        top.addWidget(QLabel(tr("Hintergrundmusik und Geräusche für Spiele und Videos"), objectName="muted"))
         top.addStretch()
         self.chip = QLabel(objectName="chip")
         top.addWidget(self.chip)
@@ -201,34 +222,30 @@ class Generator(QMainWindow):
         lay = QVBoxLayout(page)
         lay.setContentsMargins(28, 24, 28, 24)
         lay.setSpacing(10)
-        lay.addWidget(QLabel("KI einrichten", objectName="h2"))
+        lay.addWidget(QLabel(tr("KI einrichten"), objectName="h2"))
         text = QLabel(
-            "Alles läuft auf deinem PC, nichts geht ins Internet. Einmalig werden der Container (≈ 10 GB) und die "
-            "Modelle geladen. Während der Einrichtung braucht es ≈ 30 GB freien Platz.", objectName="muted")
+            tr("Alles läuft auf deinem PC, nichts geht ins Internet. Einmalig werden der Container (≈ 10 GB) und die Modelle geladen. Während der Einrichtung braucht es ≈ 30 GB freien Platz."), objectName="muted")
         text.setWordWrap(True)
         lay.addWidget(text)
         lay.addSpacing(6)
-        lay.addWidget(QLabel("MUSIK – ACE-STEP (APACHE 2.0, ≈ 8 GB)", objectName="section"))
-        m = QLabel("Instrumentale Musik in vielen Stilen – frei nutzbar, auch kommerziell.", objectName="muted")
+        lay.addWidget(QLabel(tr("MUSIK – ACE-STEP (APACHE 2.0, ≈ 8 GB)"), objectName="section"))
+        m = QLabel(tr("Instrumentale Musik in vielen Stilen – frei nutzbar, auch kommerziell."), objectName="muted")
         m.setWordWrap(True)
         lay.addWidget(m)
-        self.setup_music = QPushButton("Musik-KI einrichten", objectName="primary")
+        self.setup_music = QPushButton(tr("Musik-KI einrichten"), objectName="primary")
         self.setup_music.clicked.connect(lambda: self.start_setup(None))
         row = QHBoxLayout()
         row.addWidget(self.setup_music)
         row.addStretch()
         lay.addLayout(row)
         lay.addSpacing(10)
-        lay.addWidget(QLabel("GERÄUSCHE – STABLE AUDIO OPEN (OPTIONAL, ≈ 5 GB)", objectName="section"))
+        lay.addWidget(QLabel(tr("GERÄUSCHE – STABLE AUDIO OPEN (OPTIONAL, ≈ 5 GB)"), objectName="section"))
         a = QLabel(
-            "Für Vogelgezwitscher, Regen, Feuer und andere Atmosphären. Kostenlos; kommerziell erlaubt für Personen "
-            "und Firmen unter 1 Mio. US-Dollar Jahresumsatz (Stability AI Community License). Stability AI verlangt "
-            "dafür ein kostenloses Hugging-Face-Konto: 1. auf der Modellseite „Agree“ klicken, 2. einen "
-            "Lese-Schlüssel anlegen und hier einfügen.", objectName="muted")
+            tr("Für Vogelgezwitscher, Regen, Feuer und andere Atmosphären. Kostenlos; kommerziell erlaubt für Personen und Firmen unter 1 Mio. US-Dollar Jahresumsatz (Stability AI Community License). Stability AI verlangt dafür ein kostenloses Hugging-Face-Konto: 1. auf der Modellseite „Agree“ klicken, 2. einen Lese-Schlüssel anlegen und hier einfügen."), objectName="muted")
         a.setWordWrap(True)
         lay.addWidget(a)
         links = QHBoxLayout()
-        for label, url in (("1. Modellseite öffnen", SAO_URL), ("2. Schlüssel anlegen", HF_TOKEN_URL)):
+        for label, url in ((tr("1. Modellseite öffnen"), SAO_URL), (tr("2. Schlüssel anlegen"), HF_TOKEN_URL)):
             b = QPushButton(label)
             b.clicked.connect(lambda _=False, u=url: QDesktopServices.openUrl(QUrl(u)))
             links.addWidget(b)
@@ -236,11 +253,11 @@ class Generator(QMainWindow):
         lay.addLayout(links)
         krow = QHBoxLayout()
         self.token = QLineEdit()
-        self.token.setPlaceholderText("Hugging-Face-Schlüssel (beginnt mit hf_)")
+        self.token.setPlaceholderText(tr("Hugging-Face-Schlüssel (beginnt mit hf_)"))
         self.token.setEchoMode(QLineEdit.EchoMode.Password)
-        self.token.setAccessibleName("Hugging-Face-Schlüssel")
+        self.token.setAccessibleName(tr("Hugging-Face-Schlüssel"))
         krow.addWidget(self.token, 1)
-        self.setup_atmo = QPushButton("Geräusch-KI einrichten")
+        self.setup_atmo = QPushButton(tr("Geräusch-KI einrichten"))
         self.setup_atmo.clicked.connect(lambda: self.start_setup("atmo"))
         krow.addWidget(self.setup_atmo)
         lay.addLayout(krow)
@@ -256,7 +273,7 @@ class Generator(QMainWindow):
         self.log.hide()
         lay.addWidget(self.log, 1)
         back = QHBoxLayout()
-        self.to_main = QPushButton("‹  Zum Generator")
+        self.to_main = QPushButton(tr("‹  Zum Generator"))
         self.to_main.clicked.connect(lambda: self.pages.setCurrentIndex(1))
         back.addWidget(self.to_main)
         back.addStretch()
@@ -271,7 +288,7 @@ class Generator(QMainWindow):
         key = self.token.text().strip()
         if part == "atmo" or key:
             if not key.startswith("hf_"):
-                self.setup_status.setText("Bitte zuerst deinen Hugging-Face-Schlüssel einfügen (beginnt mit hf_).")
+                self.setup_status.setText(tr("Bitte zuerst deinen Hugging-Face-Schlüssel einfügen (beginnt mit hf_)."))
                 return
             DATA.mkdir(parents=True, exist_ok=True)
             path = DATA / "hf-token"
@@ -285,7 +302,7 @@ class Generator(QMainWindow):
         self.log.show()
         self.setup_progress.setValue(0)
         self.setup_progress.show()
-        self.setup_status.setText("Starte …")
+        self.setup_status.setText(tr("Starte …"))
         self.proc.start("sh", args)
         self.refresh()
 
@@ -297,11 +314,11 @@ class Generator(QMainWindow):
                 self.setup_progress.setValue(int((int(parts[1]) - 1) * 100 / int(parts[2])))
             except (ValueError, IndexError):
                 pass
-            self.setup_status.setText(parts[3] if len(parts) > 3 else "")
+            self.setup_status.setText(tr_auto(parts[3]) if len(parts) > 3 else "")
         elif line.startswith("P "):
-            self.setup_status.setText(line[2:].partition(" ")[2])
+            self.setup_status.setText(tr_auto(line[2:].partition(" ")[2]))
         elif line.startswith("FEHLER:"):
-            self.setup_status.setText(line[7:].replace("ZUGANG_GESPERRT", "").strip())
+            self.setup_status.setText(tr_auto(line[7:].replace("ZUGANG_GESPERRT", "").strip()))
 
     # ---- Hauptseite -------------------------------------------------------------
     def build_main(self):
@@ -324,10 +341,10 @@ class Generator(QMainWindow):
         scroll.setWidget(holder)
         outer.addWidget(scroll, 1)
 
-        lay.addWidget(QLabel("WAS MÖCHTEST DU?", objectName="section"))
+        lay.addWidget(QLabel(tr("WAS MÖCHTEST DU?"), objectName="section"))
         kinds = QHBoxLayout()
         self.kind_buttons = {}
-        for key, label in ((mv.MUSIK, "Musik"), (mv.ATMO, "Geräusche && Atmosphäre")):
+        for key, label in ((mv.MUSIK, tr("Musik")), (mv.ATMO, tr("Geräusche && Atmosphäre"))):
             b = QPushButton(label, objectName="choice")
             b.clicked.connect(lambda _=False, k=key: self.set_kind(k))
             kinds.addWidget(b)
@@ -336,7 +353,7 @@ class Generator(QMainWindow):
         self.atmo_missing = QLabel("", objectName="muted")
         self.atmo_missing.setWordWrap(True)
         lay.addWidget(self.atmo_missing)
-        self.atmo_setup_btn = QPushButton("Geräusch-KI einrichten …")
+        self.atmo_setup_btn = QPushButton(tr("Geräusch-KI einrichten …"))
         self.atmo_setup_btn.clicked.connect(lambda: self.pages.setCurrentIndex(0))
         lay.addWidget(self.atmo_setup_btn)
 
@@ -344,14 +361,14 @@ class Generator(QMainWindow):
         lay.addWidget(QLabel("BESCHREIBUNG", objectName="section"))
         self.prompt = QPlainTextEdit(objectName="prompt")
         self.prompt.setFixedHeight(80)
-        self.prompt.setAccessibleName("Beschreibung")
+        self.prompt.setAccessibleName(tr("Beschreibung"))
         self.prompt.textChanged.connect(self.update_suggestions)
         lay.addWidget(self.prompt)
         self.picked_label = QLabel("", objectName="muted")
         self.picked_label.setWordWrap(True)
         lay.addWidget(self.picked_label)
 
-        lay.addWidget(QLabel("VORSCHLÄGE", objectName="section"))
+        lay.addWidget(QLabel(tr("VORSCHLÄGE"), objectName="section"))
         self.tags = QWidget()
         self.tags_grid = QGridLayout(self.tags)
         self.tags_grid.setContentsMargins(0, 0, 0, 0)
@@ -362,61 +379,61 @@ class Generator(QMainWindow):
         self.music_box = QWidget()
         ml = QGridLayout(self.music_box)
         ml.setContentsMargins(0, 0, 0, 0)
-        ml.addWidget(QLabel("LÄNGE", objectName="section"), 0, 0)
+        ml.addWidget(QLabel(tr("LÄNGE"), objectName="section"), 0, 0)
         ml.addWidget(QLabel("VARIANTEN", objectName="section"), 0, 1)
         self.music_len = QComboBox()
         for sec, label in MUSIC_LENGTHS:
             self.music_len.addItem(label, sec)
         self.music_len.setCurrentIndex(2)
-        self.music_len.setAccessibleName("Länge der Musik")
+        self.music_len.setAccessibleName(tr("Länge der Musik"))
         ml.addWidget(self.music_len, 1, 0)
         self.music_count = QComboBox()
         for n in (1, 2, 3):
-            self.music_count.addItem(f"{n} Stück" + ("e" if n > 1 else ""), n)
+            self.music_count.addItem(tr("{n} Stück", n=n) + ("e" if n > 1 else ""), n)
         self.music_count.setCurrentIndex(1)
-        self.music_count.setAccessibleName("Anzahl der Varianten")
+        self.music_count.setAccessibleName(tr("Anzahl der Varianten"))
         ml.addWidget(self.music_count, 1, 1)
         lay.addWidget(self.music_box)
 
         self.atmo_box = QWidget()
         al = QGridLayout(self.atmo_box)
         al.setContentsMargins(0, 0, 0, 0)
-        al.addWidget(QLabel("GESAMTLÄNGE", objectName="section"), 0, 0)
+        al.addWidget(QLabel(tr("GESAMTLÄNGE"), objectName="section"), 0, 0)
         al.addWidget(QLabel("PAUSEN", objectName="section"), 0, 1)
         self.atmo_len = QComboBox()
         for sec, label in ATMO_LENGTHS:
             self.atmo_len.addItem(label, sec)
         self.atmo_len.setCurrentIndex(2)
-        self.atmo_len.setAccessibleName("Gesamtlänge")
+        self.atmo_len.setAccessibleName(tr("Gesamtlänge"))
         al.addWidget(self.atmo_len, 1, 0)
         self.pause = QComboBox()
         for key, label, _lo, _hi in km.PAUSES:
             self.pause.addItem(label, key)
-        self.pause.setAccessibleName("Pausen")
+        self.pause.setAccessibleName(tr("Pausen"))
         al.addWidget(self.pause, 1, 1)
-        self.with_pauses = QCheckBox("Einzelne Klänge mit Pausen")
+        self.with_pauses = QCheckBox(tr("Einzelne Klänge mit Pausen"))
         al.addWidget(self.with_pauses, 2, 0, 1, 2)
-        self.with_bed = QCheckBox("Leiser Klangteppich darunter")
+        self.with_bed = QCheckBox(tr("Leiser Klangteppich darunter"))
         al.addWidget(self.with_bed, 3, 0, 1, 2)
         lay.addWidget(self.atmo_box)
         self.with_pauses.toggled.connect(lambda _v: self.refresh())
-        self.with_pauses.setToolTip("Statt eines durchgehenden Geräuschs: einzelne Klänge (z. B. Vogelrufe) mit Pausen")
-        self.with_bed.setToolTip("Leise Grundatmosphäre in den Pausen, z. B. Wind im Wald")
+        self.with_pauses.setToolTip(tr("Statt eines durchgehenden Geräuschs: einzelne Klänge (z. B. Vogelrufe) mit Pausen"))
+        self.with_bed.setToolTip(tr("Leise Grundatmosphäre in den Pausen, z. B. Wind im Wald"))
 
-        self.loop = QCheckBox("Nahtlose Schleife (für Spiele)")
+        self.loop = QCheckBox(tr("Nahtlose Schleife (für Spiele)"))
         self.loop.setChecked(True)
-        self.loop.setToolTip("Das Ende geht weich in den Anfang über – die Spur lässt sich endlos wiederholen")
+        self.loop.setToolTip(tr("Das Ende geht weich in den Anfang über – die Spur lässt sich endlos wiederholen"))
         lay.addWidget(self.loop)
-        lay.addWidget(QLabel("STARTWERT (OPTIONAL)", objectName="section"))
+        lay.addWidget(QLabel(tr("STARTWERT (OPTIONAL)"), objectName="section"))
         self.seed = QLineEdit()
-        self.seed.setPlaceholderText("zufällig – gleiche Zahl ergibt das gleiche Ergebnis")
-        self.seed.setAccessibleName("Startwert")
+        self.seed.setPlaceholderText(tr("zufällig – gleiche Zahl ergibt das gleiche Ergebnis"))
+        self.seed.setAccessibleName(tr("Startwert"))
         lay.addWidget(self.seed)
         lay.addStretch()
 
         bottom = QVBoxLayout()
         bottom.setContentsMargins(18, 0, 18, 18)
-        self.go = QPushButton("Erzeugen", objectName="primary")
+        self.go = QPushButton(tr("Erzeugen"), objectName="primary")
         self.go.clicked.connect(self.start_generate)
         bottom.addWidget(self.go)
         self.progress = QProgressBar()
@@ -435,22 +452,22 @@ class Generator(QMainWindow):
         rl.setSpacing(10)
         rl.addWidget(QLabel("ERGEBNISSE", objectName="section"))
         self.results = QListWidget()
-        self.results.setAccessibleName("Ergebnisse")
+        self.results.setAccessibleName(tr("Ergebnisse"))
         self.results.itemDoubleClicked.connect(lambda _i: self.play())
         self.results.currentRowChanged.connect(lambda _r: self.refresh())
         rl.addWidget(self.results, 1)
         btns = QHBoxLayout()
-        self.play_btn = QPushButton("▶  Anhören", objectName="primary")
+        self.play_btn = QPushButton(tr("▶  Anhören"), objectName="primary")
         self.play_btn.clicked.connect(self.play)
-        self.save_btn = QPushButton("Speichern unter … (WAV, OGG, MP3)")
+        self.save_btn = QPushButton(tr("Speichern unter … (WAV, OGG, MP3)"))
         self.save_btn.clicked.connect(self.save_as)
-        self.folder_btn = QPushButton("Ordner öffnen")
+        self.folder_btn = QPushButton(tr("Ordner öffnen"))
         self.folder_btn.clicked.connect(lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(music_dir()))))
         for b in (self.play_btn, self.save_btn, self.folder_btn):
             btns.addWidget(b)
         btns.addStretch()
         rl.addLayout(btns)
-        self.setup_more = QPushButton("KI einrichten / Geräusche freischalten …")
+        self.setup_more = QPushButton(tr("KI einrichten / Geräusche freischalten …"))
         self.setup_more.clicked.connect(lambda: self.pages.setCurrentIndex(0))
         rl.addWidget(self.setup_more)
         row.addWidget(right, 1)
@@ -471,7 +488,7 @@ class Generator(QMainWindow):
             b.setProperty("picked", "true" if k == kind else "false")
             b.style().unpolish(b)
             b.style().polish(b)
-        self.prompt.setPlaceholderText("z. B. ruhige Musik für ein Fantasy-Dorf" if kind == mv.MUSIK
+        self.prompt.setPlaceholderText(tr("z. B. ruhige Musik für ein Fantasy-Dorf") if kind == mv.MUSIK
                                        else "z. B. Vogelgezwitscher im Wald")
         self.update_suggestions()
         self.refresh()
@@ -489,7 +506,7 @@ class Generator(QMainWindow):
                 w.deleteLater()
         for i, s in enumerate(found):
             b = QPushButton(s["title"], objectName="tag")
-            b.setToolTip("Vorschlag übernehmen")
+            b.setToolTip(tr("Vorschlag übernehmen"))
             b.clicked.connect(lambda _=False, sug=s: self.pick(sug))
             self.tags_grid.addWidget(b, i // 2, i % 2)
         self.refresh()
@@ -511,7 +528,7 @@ class Generator(QMainWindow):
 
     def refresh(self):
         gpu = gpu_name()
-        self.chip.setText(("Grafikkarte: " + gpu.split(",")[0]) if gpu else "Keine NVIDIA-Grafikkarte gefunden")
+        self.chip.setText(("Grafikkarte: " + gpu.split(",")[0]) if gpu else tr("Keine NVIDIA-Grafikkarte gefunden"))
         busy = self.busy()
         music = self.kind == mv.MUSIK
         self.music_box.setVisible(music)
@@ -519,17 +536,16 @@ class Generator(QMainWindow):
         part_ready = ready(self.kind)
         self.atmo_missing.setVisible(not music and not part_ready)
         self.atmo_setup_btn.setVisible(not music and not part_ready)
-        self.atmo_missing.setText("Für Geräusche fehlt noch die Geräusch-KI (Stable Audio Open). Sie braucht einmalig "
-                                  "einen kostenlosen Hugging-Face-Schlüssel.")
+        self.atmo_missing.setText(tr("Für Geräusche fehlt noch die Geräusch-KI (Stable Audio Open). Sie braucht einmalig einen kostenlosen Hugging-Face-Schlüssel."))
         self.pause.setEnabled(self.with_pauses.isChecked())
         self.with_bed.setEnabled(self.with_pauses.isChecked())
         if self.picked:
             if self.picked["kind"] == mv.ATMO:
-                info = "Vorlage gewählt: Die KI erzeugt mehrere Varianten, die App setzt sie zu einer langen Spur zusammen."
+                info = tr("Vorlage gewählt: Die KI erzeugt mehrere Varianten, die App setzt sie zu einer langen Spur zusammen.")
             else:
-                info = "Vorlage gewählt – du kannst die Beschreibung noch ergänzen."
+                info = tr("Vorlage gewählt – du kannst die Beschreibung noch ergänzen.")
         else:
-            info = "Eigene Beschreibung – für Geräusche klappen englische Wörter am besten." if not music else ""
+            info = tr("Eigene Beschreibung – für Geräusche klappen englische Wörter am besten.") if not music else ""
         self.picked_label.setText(info)
         self.picked_label.setVisible(bool(info))
         self.go.setEnabled(not busy and part_ready)
@@ -537,7 +553,7 @@ class Generator(QMainWindow):
         self.setup_atmo.setEnabled(not busy)
         has = self.results.currentItem() is not None
         playing = self.player is not None and self.player.playbackState() == QMediaPlayer.PlaybackState.PlayingState
-        self.play_btn.setText("■  Stopp" if playing else "▶  Anhören")
+        self.play_btn.setText(tr("■  Stopp") if playing else tr("▶  Anhören"))
         self.play_btn.setEnabled(has or playing)
         self.save_btn.setEnabled(has)
 
@@ -545,7 +561,7 @@ class Generator(QMainWindow):
     def start_generate(self):
         text = self.prompt.toPlainText().strip()
         if not text:
-            self.status.setText("Bitte beschreibe zuerst, was du hören möchtest – oder wähle einen Vorschlag.")
+            self.status.setText(tr("Bitte beschreibe zuerst, was du hören möchtest – oder wähle einen Vorschlag."))
             return
         if self.busy() or not ready(self.kind):
             return
@@ -581,7 +597,7 @@ class Generator(QMainWindow):
             return
         self.progress.setValue(0)
         self.progress.show()
-        self.status.setText("Starte die KI … (beim ersten Mal dauert das Laden am längsten)")
+        self.status.setText(tr("Starte die KI … (beim ersten Mal dauert das Laden am längsten)"))
         self.next_job()
 
     def next_job(self):
@@ -632,24 +648,24 @@ class Generator(QMainWindow):
             ok = code == 0 and ready(mv.MUSIK)
             if ok or ready(mv.ATMO):
                 self.setup_progress.setValue(100)
-                self.setup_status.setText("Fertig – die KI ist bereit." + ("" if ready(mv.ATMO) else
-                                          " (Geräusche kannst du später mit einem Schlüssel freischalten.)"))
+                self.setup_status.setText(tr("Fertig – die KI ist bereit.") + ("" if ready(mv.ATMO) else
+                                          tr(" (Geräusche kannst du später mit einem Schlüssel freischalten.)")))
                 QTimer.singleShot(1200, self.show_page)
             elif not self.setup_status.text() or self.setup_status.text().startswith("Starte"):
-                self.setup_status.setText("Einrichtung fehlgeschlagen – Details siehe unten.")
+                self.setup_status.setText(tr("Einrichtung fehlgeschlagen – Details siehe unten."))
             self.refresh()
             return
         if code != 0 or self.error:
             self.jobs = []
             self.progress.hide()
-            self.status.setText(self.error or "Die KI wurde unerwartet beendet. Bitte erneut versuchen.")
+            self.status.setText(self.error or tr("Die KI wurde unerwartet beendet. Bitte erneut versuchen."))
             self.refresh()
             return
         self.next_job()
 
     def assemble(self):
         """Ergebnisse fertig machen: Musik kürzen/schließen, Geräusche zu einer langen Spur zusammensetzen."""
-        self.status.setText("Setze die Spur zusammen …")
+        self.status.setText(tr("Setze die Spur zusammen …"))
         QApplication.processEvents()
         stamp = time.strftime("%Y-%m-%d %H.%M")
         stem = stem_from(self.title)
@@ -675,7 +691,7 @@ class Generator(QMainWindow):
                 km.write_wav(target, audio)
                 made.append((target, len(audio) / km.RATE))
                 # Einzelklänge mit ablegen – praktisch, wenn ein Spiel sie selbst zufällig abspielen soll
-                parts = music_dir() / f"{stamp} {stem} – Einzelklänge"
+                parts = music_dir() / tr("{stamp} {stem} – Einzelklänge", stamp=stamp, stem=stem)
                 parts.mkdir(exist_ok=True)
                 for i, ev in enumerate(events, 1):
                     km.write_wav(parts / f"{stem}-{i}.wav", km.fade(km.trim_silence(ev), 0.05, 0.3))
@@ -693,7 +709,7 @@ class Generator(QMainWindow):
         self.load_results()
         self.results.setCurrentRow(0)
         names = ", ".join(t.name for t, _ in made)
-        self.status.setText(f"Fertig – gespeichert unter Musik › KI-Musik: {names}")
+        self.status.setText(tr("Fertig – gespeichert unter Musik › KI-Musik: {names}", names=names))
         self.refresh()
 
     # ---- Ergebnisse -------------------------------------------------------------
@@ -732,8 +748,8 @@ class Generator(QMainWindow):
         f = self.current_file()
         if not f:
             return
-        path, chosen = QFileDialog.getSaveFileName(self, "Speichern unter", str(Path.home() / f.name),
-                                                   "WAV (*.wav);;OGG Vorbis – für Spiele (*.ogg);;MP3 (*.mp3)")
+        path, chosen = QFileDialog.getSaveFileName(self, tr("Speichern unter"), str(Path.home() / f.name),
+                                                   tr("WAV (*.wav);;OGG Vorbis – für Spiele (*.ogg);;MP3 (*.mp3)"))
         if not path:
             return
         suffix = Path(path).suffix.lower()
@@ -747,9 +763,9 @@ class Generator(QMainWindow):
                 codec = ["-c:a", "libvorbis", "-q:a", "6"] if suffix == ".ogg" else ["-c:a", "libmp3lame", "-b:a", "256k"]
                 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(f), *codec, path],
                                check=True, timeout=600)
-            self.status.setText(f"Gespeichert: {Path(path).name}")
+            self.status.setText(tr("Gespeichert: {name}", name=Path(path).name))
         except (OSError, subprocess.SubprocessError) as error:
-            self.status.setText(f"Speichern fehlgeschlagen: {error}")
+            self.status.setText(tr("Speichern fehlgeschlagen: {error}", error=error))
 
     def closeEvent(self, event):
         if self.busy():
@@ -779,12 +795,12 @@ def selftest(window):
         km.write_wav(work / f"klang-{i}.wav", np.stack([s, s], 1))
     km.write_wav(work / "teppich-1.wav", np.random.default_rng(0).normal(0, .05, (5 * rate, 2)).astype(np.float32))
     window.work = work
-    window.title = "Vogelgezwitscher im Wald"
+    window.title = tr("Vogelgezwitscher im Wald")
     window.collected = {"event": sorted(work.glob("klang-*.wav")), "bed": [work / "teppich-1.wav"], "musik": []}
     window.plan = {"kind": mv.ATMO, "continuous": False, "pause": "kurz", "total": 60, "loop": True, "seed": 1}
     window.assemble()
     made = sorted(music_dir().glob("*vogelgezwitscher*.wav"))
-    assert made, "keine Spur entstanden"
+    assert made, tr("keine Spur entstanden")
     audio, r = km.read_wav(made[-1])
     assert r == rate and 55 * rate < len(audio) <= 60 * rate
     assert window.results.count() >= 1
@@ -814,7 +830,7 @@ def main():
         window.pages.setCurrentIndex(0 if page == "einrichten" else 1)
         window.set_kind(mv.ATMO if art == "atmo" else mv.MUSIK)
         if art == "atmo":
-            window.prompt.setPlainText("Vogel")
+            window.prompt.setPlainText(tr("Vogel"))
         QTimer.singleShot(600, lambda: (window.grab().save(shot), app.quit()))
         return app.exec()
     window.show()

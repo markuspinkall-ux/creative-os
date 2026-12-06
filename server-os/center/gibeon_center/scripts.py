@@ -1,4 +1,9 @@
 """Skripte: hochladen, starten und zeitgesteuert ausführen (systemd-Timer)."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 import json
 import os
 import re
@@ -36,7 +41,7 @@ def on_calendar(plan, uhrzeit="03:00", tag="mo"):
     if plan == "stuendlich":
         return "hourly"
     if not UHR_RE.match(uhrzeit or ""):
-        raise Fehler("Uhrzeit bitte als HH:MM angeben.")
+        raise Fehler(tr("Uhrzeit bitte als HH:MM angeben."))
     if plan == "taeglich":
         return f"*-*-* {uhrzeit}:00"
     if plan == "woechentlich":
@@ -99,7 +104,7 @@ def speichern(daten):
     liste = lade()
     datei = daten.get("datei", "")
     if not DATEINAME_RE.match(datei) or os.path.splitext(datei)[1] not in SPRACHEN:
-        raise Fehler("Dateiname bitte mit Endung .sh, .py, .js oder .php (ohne Leerzeichen).")
+        raise Fehler(tr("Dateiname bitte mit Endung .sh, .py, .js oder .php (ohne Leerzeichen)."))
     name = daten.get("name") or re.sub(r"[^a-z0-9-]+", "-", os.path.splitext(datei)[0].lower()).strip("-")
     pruefe_name(name, "Kurzname")
     plan = daten.get("plan", "manuell")
@@ -116,10 +121,10 @@ def speichern(daten):
     on_calendar(s["plan"], s["uhrzeit"], s["tag"])   # prüft die Angaben vor dem Schreiben
     inhalt = daten.get("inhalt")
     if inhalt is None and neu:
-        raise Fehler("Das Skript ist leer.")
+        raise Fehler(tr("Das Skript ist leer."))
     if inhalt is not None:
         if len(inhalt) > 2_000_000:
-            raise Fehler("Das Skript ist zu groß (höchstens 2 MB).")
+            raise Fehler(tr("Das Skript ist zu groß (höchstens 2 MB)."))
         schreibe_datei(_pfad(s), inhalt.replace("\r\n", "\n"), 0o700)
         if alte_datei and alte_datei != datei:
             try:
@@ -143,7 +148,7 @@ def inhalt(name):
 def _finde(name):
     s = next((x for x in lade() if x["name"] == name), None)
     if not s:
-        raise Fehler("Skript nicht gefunden.", 404)
+        raise Fehler(tr("Skript nicht gefunden."), 404)
     return s
 
 
@@ -181,7 +186,7 @@ def _zustand(s):
     dienst, timer = _units(s)
     _, out = run(["systemctl", "show", dienst, "-p", "ActiveState,Result,ExecMainExitTimestamp,ExecMainStatus", "--timestamp=unix"], timeout=10)
     werte = dict(z.split("=", 1) for z in out.splitlines() if "=" in z)
-    ergebnis = "noch nie"
+    ergebnis = tr("noch nie")
     zuletzt = ""
     ts = werte.get("ExecMainExitTimestamp", "").lstrip("@").strip()
     if ts.isdigit() and int(ts) > 0:
@@ -211,7 +216,7 @@ def protokoll(name):
     s = _finde(name)
     dienst, _ = _units(s)
     _, out = run(["journalctl", "-u", dienst, "-n", "200", "--no-pager", "-o", "short-iso"], timeout=20)
-    return out.strip() or "Noch kein Lauf."
+    return out.strip() or tr("Noch kein Lauf.")
 
 
 def export_json():

@@ -2,6 +2,11 @@
 
 Startpunkt: `creative-capture`. Die Anzeige läuft über Qt Multimedia (V4L2 + PipeWire).
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import shutil
@@ -93,11 +98,9 @@ class Capture(QObject):
         except (OSError, ValueError, subprocess.SubprocessError):
             others = []
         if others:
-            self.toast.emit(f"{others[0]} spielt den Ton der Capture-Karte schon ab – darum hörst du ihn doppelt "
-                            "(Echo). Dort das Mithören ausschalten.")
+            self.toast.emit(tr("{v0} spielt den Ton der Capture-Karte schon ab – darum hörst du ihn doppelt (Echo). Dort das Mithören ausschalten.", v0=others[0]))
         elif source and video_id and not is_capture_audio(source, video_id):
-            self.toast.emit("Als Tonquelle ist ein Mikrofon gewählt – das kann pfeifen (Rückkopplung). "
-                            "Unter „Tonquelle“ den HDMI-Ton der Capture-Karte wählen.")
+            self.toast.emit(tr("Als Tonquelle ist ein Mikrofon gewählt – das kann pfeifen (Rückkopplung). Unter „Tonquelle“ den HDMI-Ton der Capture-Karte wählen."))
 
     def _save(self):
         try:
@@ -196,7 +199,7 @@ class Capture(QObject):
     def _monitor_finished(self, *_args):
         if self._monitor_active:
             self._monitor_active = False
-            self.toast.emit("Der gewählte Tonkanal konnte nicht wiedergegeben werden.")
+            self.toast.emit(tr("Der gewählte Tonkanal konnte nicht wiedergegeben werden."))
 
     @Slot(str, int, int, float)
     def playChannel(self, source, channels, channel, volume):
@@ -205,7 +208,7 @@ class Capture(QObject):
             return
         from .audio_routing import is_capture_source_name
         if not is_capture_source_name(source):
-            self.toast.emit("Kein Ton: die gewählte Quelle ist keine Capture-Karte")
+            self.toast.emit(tr("Kein Ton: die gewählte Quelle ist keine Capture-Karte"))
             return
         gain = max(0.0, min(1.0, volume))
         if channel == 0:
@@ -281,11 +284,11 @@ class Capture(QObject):
                 if code == 0 and os.path.getsize(tmp) > 0:
                     os.replace(tmp, video_path)
                     os.remove(audio)
-                    self.toast.emit("Aufnahme gespeichert")
+                    self.toast.emit(tr("Aufnahme gespeichert"))
                 else:
-                    self.toast.emit("Aufnahme gespeichert – der Ton konnte nicht eingefügt werden")
+                    self.toast.emit(tr("Aufnahme gespeichert – der Ton konnte nicht eingefügt werden"))
             except OSError:
-                self.toast.emit("Aufnahme gespeichert – der Ton konnte nicht eingefügt werden")
+                self.toast.emit(tr("Aufnahme gespeichert – der Ton konnte nicht eingefügt werden"))
             finally:
                 if os.path.exists(tmp):
                     os.remove(tmp)
@@ -293,7 +296,7 @@ class Capture(QObject):
 
         mux.finished.connect(done)
         mux.start("ffmpeg", args)
-        self.toast.emit("Aufnahme wird gespeichert …")
+        self.toast.emit(tr("Aufnahme wird gespeichert …"))
         return True
 
     @Slot(str, result=str)

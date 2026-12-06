@@ -2,6 +2,14 @@
 (über pkexec, mit Administratorrechten). Die Ausgabe wird Zeile für Zeile gelesen:
 „@@ <prozent> <text>“ = Fortschritt, „@@ok <datei>“ = fertig, „@@fehler <text>“ = Fehler.
 """
+try:
+    from gibeon_i18n import tr, tr_auto
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
+
+    def tr_auto(text):
+        return text
 
 import json
 import os
@@ -161,7 +169,7 @@ class IsoMaker(QObject):
         if self._running:
             return
         self._running, self._percent, self._result, self._error = True, 0, "", ""
-        self._status = "Warte auf dein Passwort …"
+        self._status = tr("Warte auf dein Passwort …")
         self._log = []
         self._buf = ""
         self.changed.emit()
@@ -180,7 +188,7 @@ class IsoMaker(QObject):
     @Slot()
     def cancel(self):
         if self._running:
-            self._status = "Wird abgebrochen …"
+            self._status = tr("Wird abgebrochen …")
             self.changed.emit()
             QProcess.startDetached("pkexec", [HELPER, "cancel"])
 
@@ -194,7 +202,7 @@ class IsoMaker(QObject):
             if line.startswith("@@ok "):
                 self._result = line[5:].strip()
             elif line.startswith("@@fehler "):
-                self._error = line[9:].strip()
+                self._error = tr_auto(line[9:].strip())
             elif line.startswith("@@ "):
                 parts = line[3:].split(" ", 1)
                 try:
@@ -202,7 +210,7 @@ class IsoMaker(QObject):
                 except ValueError:
                     pass
                 if len(parts) > 1:
-                    self._status = parts[1]
+                    self._status = tr_auto(parts[1])
             else:
                 self._log.append(line[:400])
                 if len(self._log) > 400:
@@ -214,9 +222,9 @@ class IsoMaker(QObject):
         self._read()
         self._running = False
         if not self._result and not self._error:
-            self._error = ("Abgebrochen – es wurde nichts verändert." if code in (126, 127)
-                           else "Die ISO konnte nicht erstellt werden – Details im Protokoll.")
-        self._status = "Fertig!" if self._result else ""
+            self._error = (tr("Abgebrochen – es wurde nichts verändert.") if code in (126, 127)
+                           else tr("Die ISO konnte nicht erstellt werden – Details im Protokoll."))
+        self._status = tr("Fertig!") if self._result else ""
         self.changed.emit()
 
     @Slot()

@@ -7,6 +7,14 @@ laufen als normaler Benutzer direkt über `waydroid`.
 Ausgabe des Hilfsprogramms: „@@ <prozent> <text>“ = Fortschritt, „@@ok <text>“ = fertig,
 „@@fehler <text>“ = Fehler. Alles andere ist Protokoll.
 """
+try:
+    from gibeon_i18n import tr, tr_auto
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
+
+    def tr_auto(text):
+        return text
 
 import configparser
 import re
@@ -29,7 +37,7 @@ STORE = "com.android.vending"
 CONF_DIR = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "gibeon-android"
 APPS_DIR = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "applications"
 DL = re.compile(r"([\d.]+)\s*MB\s*/\s*([\d.]+)\s*MB")
-GOOD_DRIVERS = {"i915": "Intel-Grafik", "xe": "Intel-Grafik", "amdgpu": "AMD-Grafik", "radeon": "AMD-Grafik",
+GOOD_DRIVERS = {"i915": tr("Intel-Grafik"), "xe": tr("Intel-Grafik"), "amdgpu": "AMD-Grafik", "radeon": "AMD-Grafik",
                 "virtio-pci": "VM-Grafik", "virtio_gpu": "VM-Grafik"}
 
 
@@ -42,12 +50,12 @@ def graphics_probe():
         except OSError:
             continue
         if drv in GOOD_DRIVERS:
-            return "hw", f"{GOOD_DRIVERS[drv]} – mit Beschleunigung"
+            return "hw", tr("{v0} – mit Beschleunigung", v0=GOOD_DRIVERS[drv])
         if drv.startswith("nvidia") or drv == "nouveau":
             found_nvidia = True
     if found_nvidia:
-        return "sw", "Nur NVIDIA gefunden – Android läuft ohne Grafikbeschleunigung (für Apps okay, für Spiele zu langsam)"
-    return "none", "Keine passende Grafik gefunden"
+        return "sw", tr("Nur NVIDIA gefunden – Android läuft ohne Grafikbeschleunigung (für Apps okay, für Spiele zu langsam)")
+    return "none", tr("Keine passende Grafik gefunden")
 
 
 def read_cfg():
@@ -139,7 +147,7 @@ class Android(QObject):
             if self._starting_ticks > 40:           # etwa 2 Minuten
                 self._session = "STOPPED"
                 self._pending = []
-                self._error = "Android ist nicht gestartet. Einmal abmelden und wieder anmelden, dann nochmal versuchen."
+                self._error = tr("Android ist nicht gestartet. Einmal abmelden und wieder anmelden, dann nochmal versuchen.")
         else:
             self._session = "STOPPED"
         if self._session == "RUNNING" and old != "RUNNING":
@@ -222,7 +230,7 @@ class Android(QObject):
             self._when_running(("apk", path))
 
     def _install_apk(self, path):
-        self._message = f"Installiere {Path(path).name} …"
+        self._message = tr("Installiere {name} …", name=Path(path).name)
         self.changed.emit()
         p = QProcess(self)
         p.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
@@ -230,10 +238,10 @@ class Android(QObject):
         def done(code, _st):
             out = bytes(p.readAll()).decode("utf-8", "replace").strip()
             if code == 0 and "fail" not in out.lower():
-                self._message = f"{Path(path).name} ist installiert – die App steht gleich im Startmenü."
+                self._message = tr("{name} ist installiert – die App steht gleich im Startmenü.", name=Path(path).name)
             else:
                 self._message = ""
-                self._error = f"{Path(path).name} ließ sich nicht installieren." + (f" ({out[-200:]})" if out else "")
+                self._error = tr("{name} ließ sich nicht installieren.", name=Path(path).name) + (f" ({out[-200:]})" if out else "")
             p.deleteLater()
             self.changed.emit()
         p.finished.connect(done)
@@ -243,7 +251,7 @@ class Android(QObject):
     def copyGsf(self):
         if self._gsf:
             QGuiApplication.clipboard().setText(self._gsf)
-            self._message = "Geräte-ID kopiert."
+            self._message = tr("Geräte-ID kopiert.")
             self.changed.emit()
 
     @Slot()
@@ -265,9 +273,9 @@ class Android(QObject):
         try:
             fenster.save_config(self._win)
         except OSError:
-            self._error = "Die Einstellung ließ sich nicht speichern."
+            self._error = tr("Die Einstellung ließ sich nicht speichern.")
         if key == "rahmen" and self._session != "STOPPED":
-            self._message = "Gilt ab dem nächsten Start von Android – einmal „Beenden“ und wieder „Starten“."
+            self._message = tr("Gilt ab dem nächsten Start von Android – einmal „Beenden“ und wieder „Starten“.")
         self.changed.emit()
 
     @Slot(bool)
@@ -289,7 +297,7 @@ class Android(QObject):
         if self._busy:
             return
         self._busy, self._percent, self._result, self._error, self._message = kind, 0, "", "", ""
-        self._status = "Warte auf dein Passwort …"
+        self._status = tr("Warte auf dein Passwort …")
         self._log, self._buf = [], ""
         self._dl_phase, self._dl_last = 0, 0.0
         self.changed.emit()
@@ -308,7 +316,7 @@ class Android(QObject):
     @Slot()
     def fetchGsf(self):
         if self._session != "RUNNING":
-            self._error = "Starte zuerst Android und öffne einmal den Play Store."
+            self._error = tr("Starte zuerst Android und öffne einmal den Play Store.")
             self.changed.emit()
             return
         self._start("gsf", ["gsf"])
@@ -326,7 +334,7 @@ class Android(QObject):
     @Slot()
     def cancel(self):
         if self._busy:
-            self._status = "Wird abgebrochen …"
+            self._status = tr("Wird abgebrochen …")
             self.changed.emit()
             QProcess.startDetached("pkexec", [HELPER, "cancel"])
 
@@ -340,7 +348,7 @@ class Android(QObject):
             if line.startswith("@@ok "):
                 self._result = line[5:].strip()
             elif line.startswith("@@fehler "):
-                self._error = line[9:].strip()
+                self._error = tr_auto(line[9:].strip())
             elif line.startswith("@@ "):
                 parts = line[3:].split(" ", 1)
                 try:
@@ -348,7 +356,7 @@ class Android(QObject):
                 except ValueError:
                     pass
                 if len(parts) > 1:
-                    self._status = parts[1]
+                    self._status = tr_auto(parts[1])
             else:
                 m = DL.search(line)
                 if m and self._busy == "einrichten":
@@ -359,7 +367,7 @@ class Android(QObject):
                     self._dl_last = frac
                     lo, hi = (5, 80) if self._dl_phase == 0 else (80, 90)
                     self._percent = max(self._percent, int(lo + (hi - lo) * frac))
-                    self._status = f"Lade Android herunter … {done:.0f} von {total:.0f} MB"
+                    self._status = tr("Lade Android herunter … {done:.0f} von {total:.0f} MB", done=done, total=total)
                     continue
                 self._log.append(line[:400])
                 if len(self._log) > 400:
@@ -371,20 +379,20 @@ class Android(QObject):
         self._read()
         kind, self._busy = self._busy, ""
         if not self._result and not self._error:
-            self._error = ("Abgebrochen – es wurde nichts verändert." if code in (126, 127)
-                           else "Das hat nicht geklappt – Details im Protokoll.")
+            self._error = (tr("Abgebrochen – es wurde nichts verändert.") if code in (126, 127)
+                           else tr("Das hat nicht geklappt – Details im Protokoll."))
         if self._result:
             if kind == "gsf":
                 self._gsf = self._result
-                self._message = "Geräte-ID gefunden. Kopieren, auf der Google-Seite eintragen und etwa 15 Minuten warten."
+                self._message = tr("Geräte-ID gefunden. Kopieren, auf der Google-Seite eintragen und etwa 15 Minuten warten.")
             elif kind == "einrichten":
-                self._message = "Android ist eingerichtet. Beim ersten Start dauert es etwas länger."
+                self._message = tr("Android ist eingerichtet. Beim ersten Start dauert es etwas länger.")
             elif kind == "entfernen":
                 self._gsf = ""
                 self._session = "STOPPED"
-                self._message = "Android und alle Android-Apps sind entfernt."
+                self._message = tr("Android und alle Android-Apps sind entfernt.")
             elif kind == "grafik":
-                self._message = "Grafik neu eingestellt. Android einmal beenden und neu starten."
+                self._message = tr("Grafik neu eingestellt. Android einmal beenden und neu starten.")
         self._status = ""
         self._gfx, self._gfx_text = graphics_probe()
         self._refresh_static()

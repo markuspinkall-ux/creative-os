@@ -45,8 +45,24 @@ def test_python_hilfe(monkeypatch):
     assert g.lang() == "en" and g.tr("Abbrechen") == "Cancel"
     monkeypatch.setenv("LANG", "pl_PL.UTF-8")          # andere Sprachen → Englisch
     assert g.lang() == "en"
+    monkeypatch.setattr(g, "_fallback", lambda: "")
     monkeypatch.setenv("LANG", "C.UTF-8")              # ohne Gebietsschema → Deutsch
     assert g.lang() == "de"
+
+
+def test_python_hilfe_ohne_umgebung(monkeypatch, tmp_path):
+    """Hilfsprogramme über pkexec haben keine Sprache in der Umgebung: Wahl des Kontos zählt."""
+    spec = importlib.util.spec_from_file_location("gibeon_i18n", ROOT / "dialogs" / "gibeon_i18n.py")
+    g = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(g)
+    for var in ("GIBEON_LANG", "LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG", "SUDO_UID"):
+        monkeypatch.delenv(var, raising=False)
+    (tmp_path / ".config" / "gibeon").mkdir(parents=True)
+    (tmp_path / ".config" / "gibeon" / "sprache").write_text("en\n")
+    import pwd
+    monkeypatch.setattr(pwd, "getpwuid", lambda uid: type("P", (), {"pw_dir": str(tmp_path)})())
+    monkeypatch.setenv("PKEXEC_UID", "1000")
+    assert g.lang() == "en"
 
 
 def test_installer_sprache():

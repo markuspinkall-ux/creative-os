@@ -4,6 +4,11 @@ Der Effekt (shell/kwin/gibeon-fenster) lässt neue Fenster aus dem angeklickten 
 minimierte Fenster in ihr Taskleisten-Symbol schrumpfen. Die Lage der Symbole steht in kwinrc,
 Gruppe [Effect-gibeon-fenster]; danach wird der Effekt neu geladen (das dauert Millisekunden).
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import shutil
@@ -89,7 +94,7 @@ class WindowAnimation(QObject):
         text = json.dumps(data, separators=(",", ":"))
         if text != self._last:
             self._last = text
-            _write("Tasten", text)
+            _write(tr("Tasten"), text)
 
     @Slot(float, float)
     def noteLaunch(self, x, y):

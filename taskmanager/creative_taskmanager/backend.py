@@ -1,4 +1,9 @@
 """Daten für das Taskmanager-Fenster: Prozesse, Leistung, Autostart, Details."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import os
 import shlex
@@ -25,8 +30,8 @@ from creative_shell.sysstats import fmt_bits, fmt_bytes, fmt_rate, fmt_uptime
 
 from . import procs
 
-STATUS_DE = {"running": "Wird ausgeführt", "sleeping": "Bereit", "disk-sleep": "Wartet auf Datenträger",
-             "stopped": "Angehalten", "zombie": "Beendet (Zombie)", "idle": "Leerlauf", "tracing-stop": "Angehalten"}
+STATUS_DE = {"running": tr("Wird ausgeführt"), "sleeping": tr("Bereit"), "disk-sleep": tr("Wartet auf Datenträger"),
+             "stopped": tr("Angehalten"), "zombie": tr("Beendet (Zombie)"), "idle": tr("Leerlauf"), "tracing-stop": tr("Angehalten")}
 
 
 def fmt_pct(v):
@@ -206,7 +211,7 @@ class TaskManager(QObject):
         apps, bg, sysp = self._groups
         flt = self._filter.casefold()
         out = []
-        for title, kind, items in (("Apps", "app", apps), ("Hintergrundprozesse", "bg", bg), ("Systemprozesse", "sys", sysp)):
+        for title, kind, items in (("Apps", "app", apps), (tr("Hintergrundprozesse"), "bg", bg), (tr("Systemprozesse"), "sys", sysp)):
             items = [g for g in items if not flt or flt in g["name"].casefold()
                      or any(flt in m["name"].casefold() or flt == str(m["pid"]) for m in g["members"])]
             if not items:
@@ -288,9 +293,9 @@ class TaskManager(QObject):
         if admin:
             ok = procs.end_pids_admin(admin, force)
             if not ok:
-                self._set_message(f"„{name}“ wurde nicht beendet (keine Berechtigung).")
+                self._set_message(tr("„{name}“ wurde nicht beendet (keine Berechtigung).", name=name))
                 return
-        self._set_message(f"„{name}“ wird beendet …")
+        self._set_message(tr("„{name}“ wird beendet …", name=name))
         if not force:
             # Reagiert ein Programm nicht, wird es nach 4 Sekunden erzwungen beendet
             def later():
@@ -311,7 +316,7 @@ class TaskManager(QObject):
                 subprocess.Popen(["creative-files", folder], start_new_session=True,
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 return
-        self._set_message("Der Speicherort ist nicht bekannt.")
+        self._set_message(tr("Der Speicherort ist nicht bekannt."))
 
     @Slot(str, result=bool)
     def runTask(self, command):
@@ -329,9 +334,9 @@ class TaskManager(QObject):
                 subprocess.Popen(["xdg-open", command], start_new_session=True,
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             except OSError:
-                self._set_message(f"„{command}“ wurde nicht gefunden.")
+                self._set_message(tr("„{command}“ wurde nicht gefunden.", command=command))
                 return False
-        self._set_message(f"„{command}“ wird gestartet …")
+        self._set_message(tr("„{command}“ wird gestartet …", command=command))
         return True
 
     @Slot(bool)
@@ -372,32 +377,32 @@ class TaskManager(QObject):
         if key == "cpu":
             subtitle = s.get("model", "")
             threads = sum(r["threads"] for r in self._rows.values())
-            stats = [("Auslastung", f"{s['cpu']:.0f} %"),
-                     ("Geschwindigkeit", f"{(s.get('freq') or 0) / 1000:.2f} GHz".replace(".", ",")),
-                     ("Prozesse", str(len(self._rows))), ("Threads", f"{threads:,}".replace(",", ".")),
-                     ("Betriebszeit", fmt_uptime(s.get("uptime", 0)))]
-            extra = [("Max. Geschwindigkeit", f"{(s.get('maxfreq') or 0) / 1000:.2f} GHz".replace(".", ",") if s.get("maxfreq") else "–"),
-                     ("Kerne", str(s.get("physical", ""))), ("Logische Prozessoren", str(s.get("logical", ""))),
+            stats = [(tr("Auslastung"), f"{s['cpu']:.0f} %"),
+                     (tr("Geschwindigkeit"), f"{(s.get('freq') or 0) / 1000:.2f} GHz".replace(".", ",")),
+                     (tr("Prozesse"), str(len(self._rows))), ("Threads", f"{threads:,}".replace(",", ".")),
+                     (tr("Betriebszeit"), fmt_uptime(s.get("uptime", 0)))]
+            extra = [(tr("Max. Geschwindigkeit"), f"{(s.get('maxfreq') or 0) / 1000:.2f} GHz".replace(".", ",") if s.get("maxfreq") else "–"),
+                     (tr("Kerne"), str(s.get("physical", ""))), (tr("Logische Prozessoren"), str(s.get("logical", ""))),
                      ("Temperatur", f"{s['temp']:.0f} °C" if s.get("temp") else "–")]
-            unit = f"Auslastung in % über 60 Sekunden · {s.get('logical', '')} logische Prozessoren"
+            unit = tr("Auslastung in % über 60 Sekunden · {v0} logische Prozessoren", v0=s.get('logical', ''))
         elif key == "mem":
             m = s["mem"]
             subtitle = fmt_bytes(m["total"])
-            stats = [("In Verwendung", fmt_bytes(m["used"])), ("Verfügbar", fmt_bytes(m["available"])),
-                     ("Zwischengespeichert", fmt_bytes(m["cached"]))]
-            extra = [("Gesamt", fmt_bytes(m["total"])),
-                     ("Auslagerung", f"{fmt_bytes(m['swapUsed'])} / {fmt_bytes(m['swapTotal'])}" if m["swapTotal"] else "keine")]
+            stats = [("In Verwendung", fmt_bytes(m["used"])), (tr("Verfügbar"), fmt_bytes(m["available"])),
+                     (tr("Zwischengespeichert"), fmt_bytes(m["cached"]))]
+            extra = [(tr("Gesamt"), fmt_bytes(m["total"])),
+                     (tr("Auslagerung"), f"{fmt_bytes(m['swapUsed'])} / {fmt_bytes(m['swapTotal'])}" if m["swapTotal"] else "keine")]
             unit = "Speichernutzung in %"
         elif key.startswith("disk:"):
             d = next((x for x in s["disks"] if "disk:" + x["name"] == key), None)
             if d:
                 title = f"{tile['title']} ({'Gibeon OS' if d['system'] else d['kind']})"
                 subtitle = d["model"] or d["name"]
-                stats = [("Aktive Zeit", f"{d['busy']:.0f} %"), ("Lesegeschwindigkeit", fmt_rate(d["read"])),
-                         ("Schreibgeschwindigkeit", fmt_rate(d["write"]))]
-                extra = [("Kapazität", fmt_bytes(d["size"], 0)), ("Typ", d["kind"]),
-                         ("Systemdatenträger", "Ja" if d["system"] else "Nein"), ("Gerät", "/dev/" + d["name"])]
-                unit = "Aktive Zeit in %"
+                stats = [(tr("Aktive Zeit"), f"{d['busy']:.0f} %"), (tr("Lesegeschwindigkeit"), fmt_rate(d["read"])),
+                         (tr("Schreibgeschwindigkeit"), fmt_rate(d["write"]))]
+                extra = [(tr("Kapazität"), fmt_bytes(d["size"], 0)), (tr("Typ"), d["kind"]),
+                         (tr("Systemdatenträger"), tr("Ja") if d["system"] else tr("Nein")), (tr("Gerät"), "/dev/" + d["name"])]
+                unit = tr("Aktive Zeit in %")
         elif key == "net":
             n = s.get("net") or {}
             subtitle = n.get("name", "")
@@ -408,17 +413,17 @@ class TaskManager(QObject):
                         addrs.append(a.address.split("%")[0])
             except Exception:
                 pass
-            stats = [("Senden", fmt_bits(n.get("up", 0))), ("Empfangen", fmt_bits(n.get("down", 0)))]
-            extra = [("Adapter", n.get("name", "")), ("Verbindungstyp", n.get("label", "")),
-                     ("Geschwindigkeit", f"{n['speed']} Mbit/s" if n.get("speed") else "–")]
+            stats = [(tr("Senden"), fmt_bits(n.get("up", 0))), (tr("Empfangen"), fmt_bits(n.get("down", 0)))]
+            extra = [("Adapter", n.get("name", "")), (tr("Verbindungstyp"), n.get("label", "")),
+                     (tr("Geschwindigkeit"), f"{n['speed']} Mbit/s" if n.get("speed") else "–")]
             extra += [("IPv4-Adresse" if ":" not in a else "IPv6-Adresse", a) for a in addrs[:2]]
-            unit = "Durchsatz (relativ zum Höchstwert)"
+            unit = tr("Durchsatz (relativ zum Höchstwert)")
         elif key == "gpu":
             g = s.get("gpu") or {}
             subtitle = g.get("name", "")
-            stats = [("Auslastung", f"{g.get('util') or 0:.0f} %")]
+            stats = [(tr("Auslastung"), f"{g.get('util') or 0:.0f} %")]
             if g.get("total"):
-                stats.append(("Grafikspeicher", f"{fmt_bytes(g.get('used') or 0)} / {fmt_bytes(g['total'])}"))
+                stats.append((tr("Grafikspeicher"), f"{fmt_bytes(g.get('used') or 0)} / {fmt_bytes(g['total'])}"))
             extra = [("Temperatur", f"{g['temp']:.0f} °C" if g.get("temp") else "–")]
             unit = "Auslastung in %"
         return {"key": key, "title": title, "subtitle": subtitle, "unit": unit, "history": hist, "color": tile["color"],
@@ -439,7 +444,7 @@ class TaskManager(QObject):
     @Slot(str, bool)
     def setAutostart(self, fname, on):
         if procs.set_autostart(fname, on):
-            self._set_message("Beim nächsten Anmelden " + ("wird es mitgestartet." if on else "startet es nicht mehr mit."))
+            self._set_message(tr("Beim nächsten Anmelden ") + (tr("wird es mitgestartet.") if on else tr("startet es nicht mehr mit.")))
         self.refreshAutostart()
 
     # ---- Eigenschaften -------------------------------------------------------------------------------

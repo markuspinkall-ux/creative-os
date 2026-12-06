@@ -1,4 +1,9 @@
 """Anmeldung am Server Center: ein Passwort, Sitzungen per Cookie, Einrichtungscode beim ersten Start."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 import hashlib
 import hmac
 import os
@@ -42,7 +47,7 @@ def einrichtungscode():
 
 def setze_passwort(passwort):
     if not isinstance(passwort, str) or len(passwort) < 8:
-        raise Fehler("Das Passwort braucht mindestens 8 Zeichen.")
+        raise Fehler(tr("Das Passwort braucht mindestens 8 Zeichen."))
     salz = secrets.token_bytes(16)
     schreibe_json(AUTH, {"salz": salz.hex(), "hash": _hash(passwort, salz)})
     try:

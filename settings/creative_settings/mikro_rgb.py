@@ -6,6 +6,11 @@ fällt das Mikrofon auf seine eigene Farbe zurück). Ohne QuadcastRGB: OpenRGB (
 Die Wahl wird gespeichert und beim Anmelden wieder gesetzt
 (python3 -m creative_settings.mikro_rgb --licht-wiederherstellen).
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 import json
 import os
 import re
@@ -19,8 +24,8 @@ from pathlib import Path
 
 from . import gpu
 
-MODES = (("static", "Statisch"), ("breathing", "Atmen"), ("spectrum cycle", "Farbwechsel"),
-         ("rainbow", "Regenbogen"), ("off", "Aus"))
+MODES = (("static", tr("Statisch")), ("breathing", tr("Atmen")), ("spectrum cycle", tr("Farbwechsel")),
+         ("rainbow", tr("Regenbogen")), ("off", tr("Aus")))
 COLORS = gpu.COLORS
 AUTOSTART = gpu.AUTOSTART.replace("Grafikkarten-Beleuchtung", "Mikrofon-Beleuchtung").replace(
     "der Grafikkarte", "des Mikrofons").replace("creative_settings.gpu", "creative_settings.mikro_rgb")
@@ -81,7 +86,7 @@ def quadcast_set(mode, color):
     """Alte Einstellung beenden und neu setzen – QuadcastRGB bleibt im Hintergrund und hält die Farbe."""
     exe = shutil.which("quadcastrgb")
     if not exe:
-        return False, "QuadcastRGB fehlt"
+        return False, tr("QuadcastRGB fehlt")
     subprocess.run(["pkill", "-x", "quadcastrgb"], capture_output=True)
     for _ in range(30):   # warten, bis das Mikrofon frei ist – sonst „busy“
         if subprocess.run(["pgrep", "-x", "quadcastrgb"], capture_output=True).returncode:
@@ -101,9 +106,9 @@ def quadcast_set(mode, color):
     if code == 0:
         return True, ""
     if "busy" in text.lower():
-        return False, "Das Mikrofon ist gerade von einem anderen Programm belegt."
+        return False, tr("Das Mikrofon ist gerade von einem anderen Programm belegt.")
     if "code 4" in text or "ermission" in text or "ccess" in text:
-        return False, "Kein Zugriff auf das Mikrofon – einmal aus- und wieder einstecken."
+        return False, tr("Kein Zugriff auf das Mikrofon – einmal aus- und wieder einstecken.")
     return False, text
 
 
@@ -206,19 +211,18 @@ if QObject is not None:
             if quadcast_ready():
                 self._set_devs([QC_DEV])
                 return
-            self._note = "Mikrofon wird gesucht …"
+            self._note = tr("Mikrofon wird gesucht …")
             self.changed.emit()
             threading.Thread(target=lambda: self._gotDevs.emit(gpu.openrgb_devices("microphone")), daemon=True).start()
 
         def _set_devs(self, devs):
             self._scanned = True
             if devs is None:
-                self._dev, self._note = None, "OpenRGB fehlt – die Beleuchtung lässt sich nicht steuern."
+                self._dev, self._note = None, tr("OpenRGB fehlt – die Beleuchtung lässt sich nicht steuern.")
             else:
                 mine = [d for d in devs if d.get("via") or is_hyperx(d)]
                 self._dev = mine[0] if mine else None
-                self._note = "" if self._dev else ("Das Mikrofon wurde gefunden, aber seine Beleuchtung lässt sich noch "
-                                                   "nicht ansteuern. Kurz aus- und wieder einstecken und erneut versuchen.")
+                self._note = "" if self._dev else (tr("Das Mikrofon wurde gefunden, aber seine Beleuchtung lässt sich noch nicht ansteuern. Kurz aus- und wieder einstecken und erneut versuchen."))
             self.changed.emit()
 
         @Slot(str)
@@ -255,7 +259,7 @@ if QObject is not None:
             if getattr(self, "_pending", False):
                 self._apply()
                 return
-            self._note = "" if ok else ("Die Beleuchtung ließ sich nicht setzen. " + (msg or ""))
+            self._note = "" if ok else (tr("Die Beleuchtung ließ sich nicht setzen. ") + (msg or ""))
             self.changed.emit()
 
         startOpen = Property(bool, lambda self: bool(os.environ.get("CREATIVE_MIC_RGB_OPEN")), constant=True)

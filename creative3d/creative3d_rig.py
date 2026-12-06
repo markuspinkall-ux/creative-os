@@ -11,6 +11,11 @@
 Koordinaten wie im Export von 3D Studio: Y oben, die Figur schaut nach +Z,
 ihre linke Seite liegt bei +X.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import math
@@ -22,28 +27,28 @@ PREFIX = "mixamorig:"
 
 # Name, Elternteil, Anzeigename
 JOINTS = [
-    ("Hips", None, "Hüfte"),
-    ("Spine", "Hips", "Rücken unten"),
-    ("Spine1", "Spine", "Rücken Mitte"),
+    ("Hips", None, tr("Hüfte")),
+    ("Spine", "Hips", tr("Rücken unten")),
+    ("Spine1", "Spine", tr("Rücken Mitte")),
     ("Spine2", "Spine1", "Brust"),
     ("Neck", "Spine2", "Hals"),
     ("Head", "Neck", "Kopf"),
     ("HeadTop_End", "Head", "Scheitel"),
-    ("LeftShoulder", "Spine2", "Schlüsselbein links"),
+    ("LeftShoulder", "Spine2", tr("Schlüsselbein links")),
     ("LeftArm", "LeftShoulder", "Schulter links"),
     ("LeftForeArm", "LeftArm", "Ellbogen links"),
     ("LeftHand", "LeftForeArm", "Hand links"),
-    ("RightShoulder", "Spine2", "Schlüsselbein rechts"),
+    ("RightShoulder", "Spine2", tr("Schlüsselbein rechts")),
     ("RightArm", "RightShoulder", "Schulter rechts"),
     ("RightForeArm", "RightArm", "Ellbogen rechts"),
     ("RightHand", "RightForeArm", "Hand rechts"),
-    ("LeftUpLeg", "Hips", "Hüftgelenk links"),
+    ("LeftUpLeg", "Hips", tr("Hüftgelenk links")),
     ("LeftLeg", "LeftUpLeg", "Knie links"),
-    ("LeftFoot", "LeftLeg", "Knöchel links"),
+    ("LeftFoot", "LeftLeg", tr("Knöchel links")),
     ("LeftToeBase", "LeftFoot", "Zehen links"),
-    ("RightUpLeg", "Hips", "Hüftgelenk rechts"),
+    ("RightUpLeg", "Hips", tr("Hüftgelenk rechts")),
     ("RightLeg", "RightUpLeg", "Knie rechts"),
-    ("RightFoot", "RightLeg", "Knöchel rechts"),
+    ("RightFoot", "RightLeg", tr("Knöchel rechts")),
     ("RightToeBase", "RightFoot", "Zehen rechts"),
 ]
 NAMES = [j[0] for j in JOINTS]
@@ -419,9 +424,9 @@ def write_glb(path, vertices, faces, colors=None, normals=None, joints=None, ani
         attributes["COLOR_0"] = b.add(c, UBYTE, "VEC4", ARRAY, normalized=True)
     gltf = {"asset": {"version": "2.0", "generator": "3D Studio"},
             "scene": 0, "scenes": [{"nodes": [0]}],
-            "materials": [{"name": "Figur", "pbrMetallicRoughness": {
+            "materials": [{"name": tr("Figur"), "pbrMetallicRoughness": {
                 "baseColorFactor": [1, 1, 1, 1], "metallicFactor": 0.0, "roughnessFactor": 0.85}}],
-            "nodes": [{"name": "Figur", "mesh": 0}]}
+            "nodes": [{"name": tr("Figur"), "mesh": 0}]}
     if joints is not None:
         jidx, weights = skin if skin is not None else skin_weights(v, joints, faces=np.asarray(faces).reshape(-1, 3))
         attributes["JOINTS_0"] = b.add(jidx, USHORT, "VEC4", ARRAY)
@@ -440,7 +445,7 @@ def write_glb(path, vertices, faces, colors=None, normals=None, joints=None, ani
             m = np.eye(4, dtype=np.float32)
             m[:3, 3] = -joints[name]
             ibm[i] = m.T.reshape(-1)                 # glTF: Spalten zuerst
-        gltf["skins"] = [{"name": "Skelett", "skeleton": first + INDEX["Hips"],
+        gltf["skins"] = [{"name": tr("Skelett"), "skeleton": first + INDEX["Hips"],
                           "joints": [first + i for i in range(len(NAMES))],
                           "inverseBindMatrices": b.add(ibm, FLOAT, "MAT4")}]
         gltf["nodes"][0]["skin"] = 0
@@ -457,7 +462,7 @@ def write_glb(path, vertices, faces, colors=None, normals=None, joints=None, ani
                                      "target": {"node": first + INDEX[joint], "path": "rotation"}})
                 gltf["animations"].append({"name": anim_name, "samplers": samplers, "channels": channels})
     indices = b.add(f, UINT, "SCALAR", ELEMENTS)
-    gltf["meshes"] = [{"name": "Figur", "primitives": [{"attributes": attributes, "indices": indices, "material": 0}]}]
+    gltf["meshes"] = [{"name": tr("Figur"), "primitives": [{"attributes": attributes, "indices": indices, "material": 0}]}]
     gltf["bufferViews"] = b.views
     gltf["accessors"] = b.accessors
     while len(b.data) % 4:
@@ -479,7 +484,7 @@ def read_glb(path):
         data = f.read()
     magic, version, total = struct.unpack_from("<III", data, 0)
     if magic != 0x46546C67 or version != 2 or total != len(data):
-        raise ValueError("kein gültiges GLB")
+        raise ValueError(tr("kein gültiges GLB"))
     jlen, jtype = struct.unpack_from("<II", data, 12)
     gltf = json.loads(data[20:20 + jlen])
     blen, btype = struct.unpack_from("<II", data, 20 + jlen)

@@ -6,6 +6,7 @@ GenericName[en]=Create installation ISO
 Comment=Aus diesem System oder einer heruntergeladenen ISO eine Gibeon-OS-Installations-ISO machen
 Comment[en]=Create a Gibeon OS installation ISO from this system or a downloaded ISO
 Keywords=ISO;Abbild;Installation;Installer;Image;USB;Backup;
+Keywords[en]=ISO;Image;Installation;Installer;USB;Bootable;Backup;
 Exec=creative-iso
 Icon=creative-iso
 Terminal=false
@@ -15,4 +16,5 @@ Actions=usb;
 
 [Desktop Action usb]
 Name=Bootfähigen USB-Stick erstellen
+Name[en]=Create bootable USB stick
 Exec=creative-iso --usb

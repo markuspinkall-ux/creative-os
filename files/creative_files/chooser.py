@@ -1,4 +1,9 @@
 """Qt-Anbindung für „Öffnen mit“ (Dateien und Schreibtisch: `creative-files --open-with Datei`)."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 from pathlib import Path
 
@@ -36,7 +41,7 @@ class OpenWithChooser(QObject):
         first = Path(self._paths[0]).name
         return {
             "ok": True,
-            "title": first if len(self._paths) == 1 else f"{len(self._paths)} Dateien",
+            "title": first if len(self._paths) == 1 else tr("{v0} Dateien", v0=len(self._paths)),
             "typeName": mime.comment() or self._mime,
             "recommended": lists["recommended"],
             "others": lists["others"],
@@ -50,8 +55,8 @@ class OpenWithChooser(QObject):
             try:
                 openwith.set_default(self._mime, desktop_id)
             except OSError:
-                self.message.emit("Die Standard-App konnte nicht gespeichert werden.")
+                self.message.emit(tr("Die Standard-App konnte nicht gespeichert werden."))
         ok = openwith.launch(desktop_id, self._paths, self._apps)
         if not ok:
-            self.message.emit("Die App konnte nicht gestartet werden.")
+            self.message.emit(tr("Die App konnte nicht gestartet werden."))
         return ok

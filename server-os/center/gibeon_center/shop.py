@@ -3,6 +3,11 @@
 Das System ist schreibgeschützt (bootc). Erweiterungen werden mit rpm-ostree als zusätzliche
 Pakete eingespielt – sofort nutzbar (--apply-live) und bei Updates automatisch mitgenommen.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 import os
 import re
 
@@ -10,44 +15,44 @@ from .util import AUFTRAEGE, ETC, Fehler, run
 
 # grund: gehört fest zum System (nicht entfernbar)
 KATALOG = [
-    {"id": "python", "name": "Python", "kurz": "Py", "art": "Sprachen", "pakete": ["python3", "python3-pip"],
+    {"id": "python", "name": "Python", "kurz": "Py", "art": tr("Sprachen"), "pakete": ["python3", "python3-pip"],
      "pruef": "python3", "grund": True, "version": ["python3", "--version"],
-     "text": "Für Skripte, Web-Apps mit Flask oder FastAPI und Automatisierung."},
-    {"id": "php", "name": "PHP", "kurz": "PHP", "art": "Sprachen",
+     "text": tr("Für Skripte, Web-Apps mit Flask oder FastAPI und Automatisierung.")},
+    {"id": "php", "name": "PHP", "kurz": "PHP", "art": tr("Sprachen"),
      "pakete": ["php-fpm", "php-cli", "php-mysqlnd", "php-pgsql", "php-gd", "php-mbstring", "php-xml", "php-intl", "php-opcache", "php-pecl-zip"],
      "pruef": "php-fpm", "dienst": "php-fpm", "version": ["php", "--version"],
-     "text": "Für klassische Webseiten, WordPress und eigene Backends."},
-    {"id": "nodejs", "name": "Node.js", "kurz": "JS", "art": "Sprachen", "pakete": ["nodejs", "npm"],
+     "text": tr("Für klassische Webseiten, WordPress und eigene Backends.")},
+    {"id": "nodejs", "name": "Node.js", "kurz": "JS", "art": tr("Sprachen"), "pakete": ["nodejs", "npm"],
      "pruef": "nodejs", "version": ["node", "--version"],
-     "text": "JavaScript auf dem Server, mit npm für Pakete."},
-    {"id": "go", "name": "Go", "kurz": "Go", "art": "Sprachen", "pakete": ["golang"],
+     "text": tr("JavaScript auf dem Server, mit npm für Pakete.")},
+    {"id": "go", "name": "Go", "kurz": "Go", "art": tr("Sprachen"), "pakete": ["golang"],
      "pruef": "golang", "version": ["go", "version"],
-     "text": "Schnelle, kleine Server-Programme ohne Abhängigkeiten."},
-    {"id": "rust", "name": "Rust", "kurz": "Rs", "art": "Sprachen", "pakete": ["rust", "cargo"],
+     "text": tr("Schnelle, kleine Server-Programme ohne Abhängigkeiten.")},
+    {"id": "rust", "name": "Rust", "kurz": "Rs", "art": tr("Sprachen"), "pakete": ["rust", "cargo"],
      "pruef": "cargo", "version": ["rustc", "--version"],
-     "text": "Mit cargo, für sichere und sehr schnelle Programme."},
-    {"id": "java", "name": "Java", "kurz": "Jv", "art": "Sprachen", "pakete": ["java-21-openjdk-headless"],
+     "text": tr("Mit cargo, für sichere und sehr schnelle Programme.")},
+    {"id": "java", "name": "Java", "kurz": "Jv", "art": tr("Sprachen"), "pakete": ["java-21-openjdk-headless"],
      "pruef": "java-21-openjdk-headless", "version": ["java", "-version"],
-     "text": "OpenJDK 21 für Java-Anwendungen und Minecraft-Server."},
-    {"id": "mariadb", "name": "MariaDB", "kurz": "DB", "art": "Datenbanken", "pakete": ["mariadb-server"],
+     "text": tr("OpenJDK 21 für Java-Anwendungen und Minecraft-Server.")},
+    {"id": "mariadb", "name": "MariaDB", "kurz": "DB", "art": tr("Datenbanken"), "pakete": ["mariadb-server"],
      "pruef": "mariadb-server", "dienst": "mariadb", "grund": True, "version": ["mariadb", "--version"],
-     "text": "MySQL-kompatibel, mit eigener Verwaltung unter „Datenbanken“."},
-    {"id": "postgresql", "name": "PostgreSQL", "kurz": "PG", "art": "Datenbanken",
+     "text": tr("MySQL-kompatibel, mit eigener Verwaltung unter „Datenbanken“.")},
+    {"id": "postgresql", "name": "PostgreSQL", "kurz": "PG", "art": tr("Datenbanken"),
      "pakete": ["postgresql-server", "postgresql-contrib"], "pruef": "postgresql-server", "dienst": "postgresql",
      "version": ["postgres", "--version"],
-     "text": "Leistungsstarke Datenbank für größere Projekte."},
-    {"id": "valkey", "name": "Valkey (Redis)", "kurz": "Rd", "art": "Datenbanken", "pakete": ["valkey"],
+     "text": tr("Leistungsstarke Datenbank für größere Projekte.")},
+    {"id": "valkey", "name": tr("Valkey (Redis)"), "kurz": "Rd", "art": tr("Datenbanken"), "pakete": ["valkey"],
      "pruef": "valkey", "dienst": "valkey", "version": ["valkey-server", "--version"],
-     "text": "Schneller Zwischenspeicher, kompatibel zu Redis."},
-    {"id": "caddy", "name": "Caddy", "kurz": "Cd", "art": "Dienste", "pakete": ["caddy"], "pruef": "caddy",
+     "text": tr("Schneller Zwischenspeicher, kompatibel zu Redis.")},
+    {"id": "caddy", "name": "Caddy", "kurz": "Cd", "art": tr("Dienste"), "pakete": ["caddy"], "pruef": "caddy",
      "dienst": "caddy", "grund": True, "version": ["caddy", "version"],
-     "text": "Webserver mit automatischem HTTPS und Weiterleitungen."},
-    {"id": "git", "name": "Git", "kurz": "Git", "art": "Dienste", "pakete": ["git-core"], "pruef": "git-core",
+     "text": tr("Webserver mit automatischem HTTPS und Weiterleitungen.")},
+    {"id": "git", "name": "Git", "kurz": "Git", "art": tr("Dienste"), "pakete": ["git-core"], "pruef": "git-core",
      "grund": True, "version": ["git", "--version"],
-     "text": "Webseiten und Skripte direkt aus GitHub-Repositories holen."},
-    {"id": "composer", "name": "Composer", "kurz": "Cp", "art": "Dienste", "pakete": ["composer"],
+     "text": tr("Webseiten und Skripte direkt aus GitHub-Repositories holen.")},
+    {"id": "composer", "name": "Composer", "kurz": "Cp", "art": tr("Dienste"), "pakete": ["composer"],
      "pruef": "composer", "braucht": "php", "version": ["composer", "--version", "--no-ansi"],
-     "text": "Paketverwaltung für PHP-Projekte (z. B. Laravel)."},
+     "text": tr("Paketverwaltung für PHP-Projekte (z. B. Laravel).")},
 ]
 
 _NACH_ID = {e["id"]: e for e in KATALOG}
@@ -56,7 +61,7 @@ _NACH_ID = {e["id"]: e for e in KATALOG}
 def eintrag(eid):
     e = _NACH_ID.get(eid)
     if not e:
-        raise Fehler("Diese Erweiterung gibt es nicht.", 404)
+        raise Fehler(tr("Diese Erweiterung gibt es nicht."), 404)
     return e
 
 
@@ -127,7 +132,7 @@ def installiere(eid):
 def entferne(eid):
     e = eintrag(eid)
     if e.get("grund"):
-        raise Fehler(f"{e['name']} gehört fest zum System.")
+        raise Fehler(tr("{v0} gehört fest zum System.", v0=e['name']))
     schritte = []
     if e.get("dienst"):
         schritte.append(["systemctl", "disable", "--now", e["dienst"]])

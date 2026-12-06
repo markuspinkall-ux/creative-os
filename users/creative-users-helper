@@ -1,4 +1,5 @@
 #!/bin/bash
+# i18n: Meldungen werden in der Oberfläche übersetzt (tr_auto) – Zahlen, Pfade und „Namen“ werden dort eingesetzt.
 # Benutzerkonten verwalten – läuft als root über pkexec (polkit: org.creativeos.users.manage).
 #   creative-users-helper add <login> <name> <admin 0|1>   Passwort auf stdin (leer = ohne Passwort)
 #   creative-users-helper delete <login> <dateien-behalten 0|1>

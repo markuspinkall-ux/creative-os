@@ -4,6 +4,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { T } = require('./i18n');
 
 // ---- Bild im Bild ---------------------------------------------------------------------------------
 // Das größte laufende (sonst größte) Video der Seite – braucht eine „Nutzer-Geste“, darum
@@ -52,7 +53,7 @@ function readerPage(art, look) {
   if (h1 && norm(h1[1]) === norm(art.title)) body = body.replace(h1[0], h1[0].replace(/<h1[^>]*>[\s\S]*?<\/h1>/i, ''));
   return `<!doctype html><html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https: http: data:; style-src 'unsafe-inline'">
-<title>${esc(art.title)} – Leseansicht</title>
+<title>${esc(art.title)} – ${T('Leseansicht')}</title>
 <style>
 body{margin:0;background:${bg};color:${fg};font:19px/1.7 Georgia,"Liberation Serif",serif}
 main{max-width:720px;margin:0 auto;padding:48px 24px 96px}
@@ -100,7 +101,7 @@ function sponsorScript(id, segs) {
     const id = ${JSON.stringify(id)}, segs = ${JSON.stringify(segs)};
     window.__gibeonSB = { id, segs };
     if (window.__gibeonSBTimer) return;
-    const names = { sponsor: 'Sponsor', selfpromo: 'Eigenwerbung', interaction: 'Abo-Aufruf', intro: 'Intro', outro: 'Abspann' };
+    const names = ${JSON.stringify({ sponsor: T('Sponsor'), selfpromo: T('Eigenwerbung'), interaction: T('Abo-Aufruf'), intro: T('Intro'), outro: T('Abspann') })};
     const toast = (t) => {
       let el = document.getElementById('gibeon-sb'); if (!el) { el = document.createElement('div'); el.id = 'gibeon-sb';
         el.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:2147483647;background:#1c2029;color:#dce6ff;font:14px Arial,sans-serif;padding:9px 16px;border-radius:18px;border:1px solid #8fb3ff;pointer-events:none;transition:opacity .4s';
@@ -115,7 +116,7 @@ function sponsorScript(id, segs) {
       for (const g of s.segs) {
         if (v.currentTime >= g.start && v.currentTime < g.end - 0.3) {
           v.currentTime = g.end;
-          toast('Übersprungen: ' + (names[g.cat] || g.cat));
+          toast(${JSON.stringify(T('Übersprungen: '))} + (names[g.cat] || g.cat));
           break;
         }
       }

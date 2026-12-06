@@ -6,6 +6,7 @@ GenericName[en]=Set up Stream Deck
 Comment=Tasten des Elgato Stream Deck belegen: Programme, Tastenkürzel, Musik, Lautstärke, Studio
 Comment[en]=Assign Elgato Stream Deck keys: programs, shortcuts, music
 Keywords=Stream Deck;Elgato;Streamdeck;Makro;Tasten;Studio;Streaming;Hotkey;
+Keywords[en]=Stream Deck;Elgato;Streamdeck;Macro;Keys;Buttons;Studio;Streaming;Hotkey;
 Exec=creative-deck
 Icon=creative-deck
 Terminal=false

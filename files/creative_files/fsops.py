@@ -7,6 +7,11 @@ Grundsätze, damit man nichts kaputt machen kann:
   Papierkorb wie in allen anderen Linux-Programmen).
 - Jede Aktion merkt sich, wie sie rückgängig gemacht wird.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import datetime
 import json
@@ -59,13 +64,13 @@ def check_name(name):
     """Gibt eine Fehlermeldung zurück oder "" wenn der Name in Ordnung ist."""
     name = name.strip()
     if not name:
-        return "Bitte einen Namen eingeben."
+        return tr("Bitte einen Namen eingeben.")
     if name in (".", ".."):
-        return "Dieser Name ist nicht erlaubt."
+        return tr("Dieser Name ist nicht erlaubt.")
     if any(c in INVALID_CHARS for c in name):
-        return "Der Name darf kein „/“ enthalten."
+        return tr("Der Name darf kein „/“ enthalten.")
     if len(name.encode()) > 255:
-        return "Der Name ist zu lang."
+        return tr("Der Name ist zu lang.")
     return ""
 
 
@@ -133,7 +138,7 @@ def copy_into(sources, target_dir):
         dst = unique_path(target_dir, src.name)
         if src.is_dir() and not src.is_symlink():
             if Path(target_dir).resolve().is_relative_to(src.resolve()):
-                raise ValueError(f"„{src.name}“ kann nicht in sich selbst kopiert werden.")
+                raise ValueError(tr("„{name}“ kann nicht in sich selbst kopiert werden.", name=src.name))
             shutil.copytree(src, dst, symlinks=True)
         else:
             shutil.copy2(src, dst, follow_symlinks=False)
@@ -148,7 +153,7 @@ def move_into(sources, target_dir):
         if src.parent.resolve() == Path(target_dir).resolve():
             continue  # schon da
         if src.is_dir() and Path(target_dir).resolve().is_relative_to(src.resolve()):
-            raise ValueError(f"„{src.name}“ kann nicht in sich selbst verschoben werden.")
+            raise ValueError(tr("„{name}“ kann nicht in sich selbst verschoben werden.", name=src.name))
         dst = unique_path(target_dir, src.name)
         shutil.move(str(src), str(dst))
         done.append((str(src), str(dst)))
@@ -179,7 +184,7 @@ def move_to_trash(path):
     if is_google_drive(path):
         mount = google_drive_path()
         if path == mount or not mount.is_mount():
-            raise OSError("Google Drive ist nicht erreichbar.")
+            raise OSError(tr("Google Drive ist nicht erreichbar."))
         if path.is_dir():
             path.rmdir()
         else:
@@ -193,7 +198,7 @@ def move_to_trash(path):
             after = trash_items_raw()
             new = [k for k in after if k not in before and after[k]["original"] == str(path)]
             return new[0] if new else ""
-        raise OSError(r.stderr.strip() or "Konnte nicht in den Papierkorb verschieben.")
+        raise OSError(r.stderr.strip() or tr("Konnte nicht in den Papierkorb verschieben."))
     td = trash_dir()
     (td / "files").mkdir(parents=True, exist_ok=True)
     (td / "info").mkdir(parents=True, exist_ok=True)
@@ -251,7 +256,7 @@ def restore_from_trash(trash_name):
     """Holt eine Datei aus dem Papierkorb zurück an ihren alten Ort."""
     meta = trash_items_raw().get(trash_name)
     if not meta:
-        raise FileNotFoundError("Nicht mehr im Papierkorb.")
+        raise FileNotFoundError(tr("Nicht mehr im Papierkorb."))
     original = Path(meta["original"])
     original.parent.mkdir(parents=True, exist_ok=True)
     target = unique_path(original.parent, original.name)
@@ -271,7 +276,7 @@ def empty_trash():
     for sub in ("files", "info"):
         folder = root / sub
         if root.is_symlink() or folder.is_symlink():
-            raise OSError("Der Papierkorbordner ist eine symbolische Verknüpfung.")
+            raise OSError(tr("Der Papierkorbordner ist eine symbolische Verknüpfung."))
         try:
             entries = list(folder.iterdir())
         except FileNotFoundError:
@@ -301,8 +306,8 @@ def drive_kind(tran, rota, name=""):
     if rota in (False, 0, "0"):
         return "SSD"
     if rota in (True, 1, "1"):
-        return "Festplatte"
-    return "Laufwerk"
+        return tr("Festplatte")
+    return tr("Laufwerk")
 
 
 def parse_lsblk(data, user=None):
@@ -327,7 +332,7 @@ def parse_lsblk(data, user=None):
                     if system:
                         name, tag = "Gibeon OS", "System"
                     elif removable:
-                        name, tag = label or "USB-Stick", "Auswerfen" if mps else "Wechseldatenträger"
+                        name, tag = label or "USB-Stick", "Auswerfen" if mps else tr("Wechseldatenträger")
                     else:
                         name = drive_kind(tran, n.get("rota", rota), disk)
                         tag = label if label and label.lower() not in (name.lower(), "creative os") else ""
@@ -362,7 +367,7 @@ def parse_lsblk(data, user=None):
             continue
         drives.append({
             "device": n.get("path") or "/dev/" + n.get("name", ""),
-            "name": "USB-Stick", "tag": "Nicht formatiert", "system": False, "removable": True,
+            "name": "USB-Stick", "tag": tr("Nicht formatiert"), "system": False, "removable": True,
             "mounted": False, "mountPath": "", "unformatted": True,
             "size": int(n["size"]), "used": None,
         })

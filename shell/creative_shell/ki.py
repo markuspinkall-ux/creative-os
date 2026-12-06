@@ -8,6 +8,14 @@ Hintergrund mitgegeben – das macht die Antworten deutlich verlässlicher.
 Der Rechenteil (llama-server) startet erst bei der ersten Frage und beendet
 sich nach zehn Minuten Ruhe wieder, damit Spiele den Grafikspeicher bekommen.
 """
+try:
+    from gibeon_i18n import tr, tr_auto
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
+
+    def tr_auto(text):
+        return text
 
 import json
 import os
@@ -36,13 +44,7 @@ WIKI = "https://de.wikipedia.org/w/api.php"
 WIKI_AGENT = "CreativeOS-KI/1.0 (https://github.com/markuspinkall-ux/creative-os)"
 
 SYSTEM = (
-    "Du bist der KI-Helfer von Gibeon OS. Du antwortest immer auf Deutsch, freundlich, "
-    "klar und knapp – wie ein gut informierter Freund. Bei Wissensfragen nennst du zuerst "
-    "die direkte Antwort in einem Satz und ergänzt dann höchstens drei Sätze Hintergrund. "
-    "Wenn du dir nicht sicher bist, sag das ehrlich, statt etwas zu erfinden. "
-    "Wenn du E-Mails, Briefe oder Nachrichten formulierst, lieferst du direkt den fertigen "
-    "Text mit Betreff (bei E-Mails) und ohne lange Vorrede; Platzhalter in eckigen Klammern. "
-    "Nutze einfaches Markdown (fett, Listen) nur, wenn es hilft. Heute ist der {datum}."
+    tr("Du bist der KI-Helfer von Gibeon OS. Du antwortest immer auf Deutsch, freundlich, klar und knapp – wie ein gut informierter Freund. Bei Wissensfragen nennst du zuerst die direkte Antwort in einem Satz und ergänzt dann höchstens drei Sätze Hintergrund. Wenn du dir nicht sicher bist, sag das ehrlich, statt etwas zu erfinden. Wenn du E-Mails, Briefe oder Nachrichten formulierst, lieferst du direkt den fertigen Text mit Betreff (bei E-Mails) und ohne lange Vorrede; Platzhalter in eckigen Klammern. Nutze einfaches Markdown (fett, Listen) nur, wenn es hilft. Heute ist der {datum}.")
 )
 
 # Schreibaufträge brauchen kein Nachschlagen
@@ -213,7 +215,7 @@ class KiHelfer(QObject):
 
     def setEnabled(self, enabled):
         if not self._save(kiEnabled=bool(enabled)):
-            raise ValueError("Die Einstellung konnte nicht gespeichert werden.")
+            raise ValueError(tr("Die Einstellung konnte nicht gespeichert werden."))
         if not enabled:
             self.unload()
 
@@ -245,18 +247,18 @@ class KiHelfer(QObject):
             return
         info = self._liste.get(self._wahl)
         if not info:
-            self._fail("Die Modellliste fehlt – bitte Gibeon OS aktualisieren.")
+            self._fail(tr("Die Modellliste fehlt – bitte Gibeon OS aktualisieren."))
             return
         self._state = "laedt"
         self._progress = 0
-        self._status = "Download startet …"
+        self._status = tr("Download startet …")
         self.changed.emit()
         argv = ["pkexec", SETUP, "laden", self._wahl] if os.geteuid() != 0 else [SETUP, "laden", self._wahl]
         try:
             self._setup = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
         except OSError as exc:
             self._setup = None
-            self._fail(f"Einrichten nicht möglich: {exc}")
+            self._fail(tr("Einrichten nicht möglich: {exc}", exc=exc))
             return
 
         def lesen(proc):
@@ -273,9 +275,9 @@ class KiHelfer(QObject):
                 self._progress = int(parts[1])
             except ValueError:
                 pass
-            self._status = parts[2] if len(parts) > 2 else ""
+            self._status = tr_auto(parts[2]) if len(parts) > 2 else ""
         elif line.startswith("FEHLER "):
-            self._status = line[7:]
+            self._status = tr_auto(line[7:])
         self.changed.emit()
 
     def _on_setup_end(self, code):
@@ -287,9 +289,9 @@ class KiHelfer(QObject):
         else:
             self._state = "einrichten"
             if code in (126, 127):
-                self._status = "Einrichten wurde abgebrochen."
+                self._status = tr("Einrichten wurde abgebrochen.")
             elif not self._status:
-                self._status = "Einrichten fehlgeschlagen."
+                self._status = tr("Einrichten fehlgeschlagen.")
         self.changed.emit()
 
     # ---- Rechenteil (llama-server) ---------------------------------------------------
@@ -297,7 +299,7 @@ class KiHelfer(QObject):
         binary = server_binary()
         info = self._liste.get(self._modell)
         if binary is None or info is None:
-            raise RuntimeError("Der KI-Rechenteil fehlt – bitte Gibeon OS aktualisieren.")
+            raise RuntimeError(tr("Der KI-Rechenteil fehlt – bitte Gibeon OS aktualisieren."))
         self._port = freier_port()
         env = dict(os.environ)
         env["LD_LIBRARY_PATH"] = str(binary.parent) + (":" + env["LD_LIBRARY_PATH"] if env.get("LD_LIBRARY_PATH") else "")
@@ -332,7 +334,7 @@ class KiHelfer(QObject):
         if not self._stop.is_set() and self._start_server(gpu=False):
             return
         self.unload_now()
-        raise RuntimeError("Das KI-Modell ließ sich nicht starten. Details: ~/.cache/creative-ki.log")
+        raise RuntimeError(tr("Das KI-Modell ließ sich nicht starten. Details: ~/.cache/creative-ki.log"))
 
     def unload_now(self):
         proc, self._proc = self._proc, None
@@ -364,7 +366,7 @@ class KiHelfer(QObject):
         self._stop.clear()
         self._stimme.beginn()
         self._idle.stop()
-        self._status = "Denkt nach …" if self._proc is not None and self._proc.poll() is None else "KI wird geladen …"
+        self._status = tr("Denkt nach …") if self._proc is not None and self._proc.poll() is None else tr("KI wird geladen …")
         self.messagesChanged.emit()
         self.changed.emit()
         verlauf = [{"role": m["role"], "content": m["text"]} for m in self._messages[:-1] if m["text"]][-12:]
@@ -382,8 +384,7 @@ class KiHelfer(QObject):
                     treffer = []
                 if treffer:
                     quellen = [{"titel": t, "url": u} for t, _, u in treffer]
-                    system += ("\n\nHintergrund aus der Wikipedia (nur verwenden, wenn es zur Frage passt; "
-                               "nicht erwähnen, dass dir Text vorliegt):\n" +
+                    system += (tr("\n\nHintergrund aus der Wikipedia (nur verwenden, wenn es zur Frage passt; nicht erwähnen, dass dir Text vorliegt):\n") +
                                "\n\n".join(f"[{t}] {x}" for t, x, _ in treffer))
             post(self._chunk.emit, "")         # Status: denkt
             body = json.dumps({
@@ -417,7 +418,7 @@ class KiHelfer(QObject):
         if not self._messages:
             return
         if not text:
-            self._status = "Denkt nach …"
+            self._status = tr("Denkt nach …")
             self.changed.emit()
             return
         if self._status:

@@ -4,6 +4,11 @@ Durchsucht im Hintergrund die Ordner „Musik“ bzw. „Videos“ (so wie sie i
 System eingestellt sind). Titel, Künstler, Album und Dauer kommen aus den
 Datei-Tags, sonst aus dem Dateinamen.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import os
 import shutil

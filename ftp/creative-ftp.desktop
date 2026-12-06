@@ -10,3 +10,4 @@ Icon=creative-ftp
 Terminal=false
 Categories=Network;FileTransfer;
 Keywords=FTP;FTPS;SFTP;Server;Upload;Download;
+Keywords[en]=FTP;FTPS;SFTP;Server;Upload;Download;File transfer;

@@ -9,6 +9,11 @@ Dateien werden in den Player kopiert, damit sie auch nach dem Verschieben oder
 Löschen des Originals bleiben. Jede Liste wird zwischengespeichert, damit sie
 beim nächsten Start sofort da ist.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import hashlib
 import os
@@ -39,7 +44,7 @@ ATTR = re.compile(r'([\w-]+)="([^"]*)"')
 STREAM_SCHEMES = ("http://", "https://", "rtmp://", "rtmps://", "rtsp://", "rtp://", "udp://", "mms://", "srt://")
 M3U_SUFFIXES = (".m3u", ".m3u8")
 MAX_BYTES = 20 * 1024 * 1024
-DEFAULT_LIST_NAME = "Deutsche Sender (Standard)"
+DEFAULT_LIST_NAME = tr("Deutsche Sender (Standard)")
 
 
 def cache_dir():
@@ -124,7 +129,7 @@ def parse_m3u(text):
     for n, ch in enumerate(channels, 1):
         ch["number"] = n
         if not ch["name"]:
-            ch["name"] = f"Sender {n}"
+            ch["name"] = tr("Sender {n}", n=n)
     return channels
 
 
@@ -151,7 +156,7 @@ def list_name(source):
     """Anzeigename einer Quelle: Dateiname ohne Endung bzw. letzter Teil der Adresse."""
     path = local_path(source)
     tail = path.name if path else source.split("?", 1)[0].rstrip("/").rsplit("/", 1)[-1]
-    return re.sub(r"\.m3u8?$", "", tail, flags=re.I) or "Senderliste"
+    return re.sub(r"\.m3u8?$", "", tail, flags=re.I) or tr("Senderliste")
 
 
 def normalize_lists(stored, current, default):
@@ -309,7 +314,7 @@ class IptvModel(QAbstractListModel):
                     self._errors.pop(source, None)
                 except OSError:
                     self._per[source] = []
-                    self._errors[source] = "Datei nicht gefunden"
+                    self._errors[source] = tr("Datei nicht gefunden")
                 continue
             cached = cache_file(source)
             fresh = False
@@ -343,14 +348,14 @@ class IptvModel(QAbstractListModel):
                 text = decode(resp.read(MAX_BYTES))
             channels = parse_m3u(text)
             if not channels:
-                self.loaded.emit((generation, source, None, []), "keine Sender gefunden")
+                self.loaded.emit((generation, source, None, []), tr("keine Sender gefunden"))
                 return
             cached = cache_file(source)
             cached.parent.mkdir(parents=True, exist_ok=True)
             cached.write_text(text, encoding="utf-8")
             self.loaded.emit((generation, source, channels, epg_urls(text)), "")
         except Exception as exc:  # Netzwerkfehler sollen nie den Player stören
-            self.loaded.emit((generation, source, None, []), f"nicht erreichbar ({type(exc).__name__})")
+            self.loaded.emit((generation, source, None, []), tr("nicht erreichbar ({name__})", name__=type(exc).__name__))
 
     def _on_loaded(self, result, error):
         generation, source, channels, heads = result
@@ -373,13 +378,13 @@ class IptvModel(QAbstractListModel):
     def _update_status(self):
         n_lists = len(self._settings.iptvLists)
         if self._pending:
-            self._status = "Senderlisten werden geladen …"
+            self._status = tr("Senderlisten werden geladen …")
         else:
-            self._status = f"{len(self._all)} Sender aus {n_lists} {'Liste' if n_lists == 1 else 'Listen'}"
+            self._status = (tr("{v0} Sender aus 1 Liste", v0=len(self._all)) if n_lists == 1 else tr("{v0} Sender aus {n_lists} Listen", v0=len(self._all), n_lists=n_lists))
             names = {i["source"]: i["name"] for i in self._settings.iptvLists}
             bad = [names.get(src, list_name(src)) for src in self._errors if src in names]
             if bad:
-                self._status += " · nicht geladen: " + ", ".join(bad)
+                self._status += tr(" · nicht geladen: ") + ", ".join(bad)
         self.changed.emit()
 
     # ---- Zusammenführen -----------------------------------------------------------
@@ -552,11 +557,11 @@ class IptvModel(QAbstractListModel):
         from . import tvapk
         template = tvapk.template_path()
         if not template:
-            self._status = "Die Gibeon-TV-Vorlage fehlt im System – bitte das nächste Update abwarten."
+            self._status = tr("Die Gibeon-TV-Vorlage fehlt im System – bitte das nächste Update abwarten.")
             self.changed.emit()
             return
         self._apk_busy = True
-        self._status = "Gibeon TV wird erstellt …"
+        self._status = tr("Gibeon TV wird erstellt …")
         self.changed.emit()
         playlist = tvapk.playlist_for_tv(self._all)
         threading.Thread(target=self._apk_worker, args=(template, playlist), daemon=True).start()
@@ -567,9 +572,9 @@ class IptvModel(QAbstractListModel):
         from . import tvapk
         try:
             target = tvapk.build(template, playlist, tvapk.default_target())
-            msg = f"Gibeon TV mit {playlist.count('#EXTINF')} Sendern erstellt: {target}"
+            msg = tr("Gibeon TV mit {v0} Sendern erstellt: {target}", v0=playlist.count('#EXTINF'), target=target)
         except Exception as exc:  # noqa: BLE001
-            msg = f"Gibeon TV konnte nicht erstellt werden ({type(exc).__name__}: {exc})"
+            msg = tr("Gibeon TV konnte nicht erstellt werden ({name__}: {exc})", name__=type(exc).__name__, exc=exc)
         self.apkDone.emit(msg)
 
     def _on_apk(self, msg):
@@ -623,11 +628,11 @@ class IptvModel(QAbstractListModel):
         except OSError:
             channels, text = None, ""
         if channels is None:
-            self._status = "Die Datei konnte nicht gelesen werden."
+            self._status = tr("Die Datei konnte nicht gelesen werden.")
             self.changed.emit()
             return self._status
         if not channels:
-            self._status = f"In „{path.name}“ wurden keine Sender gefunden."
+            self._status = tr("In „{name}“ wurden keine Sender gefunden.", name=path.name)
             self.changed.emit()
             return self._status
         try:
@@ -643,8 +648,8 @@ class IptvModel(QAbstractListModel):
         self._merge()
         self._update_status()
         added = len(self._all) - before
-        self._status = (f"„{path.name}“: {added} neue Sender übernommen"
-                        + (f", {len(channels) - added} doppelte übersprungen" if len(channels) > added else ""))
+        self._status = (tr("„{name}“: {added} neue Sender übernommen", name=path.name, added=added)
+                        + (tr(", {v0} doppelte übersprungen", v0=len(channels) - added) if len(channels) > added else ""))
         self.changed.emit()
         return ""
 

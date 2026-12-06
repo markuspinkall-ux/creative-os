@@ -1,4 +1,5 @@
 #!/bin/sh
+# i18n: Meldungen werden in der Oberfläche übersetzt (tr_auto) – Zahlen, Pfade und „Namen“ werden dort eingesetzt.
 # 3D Studio – KI (TRELLIS) einmalig einrichten, ohne sudo.
 #   Container:  ghcr.io/markuspinkall-ux/creative-trellis:latest  (≈ 14 GB, fertig kompiliert)
 #   Modelle:    ~/.local/share/creative-3d/modelle  (≈ 4 GB: TRELLIS, DINOv2, Hintergrund-Entfernung)

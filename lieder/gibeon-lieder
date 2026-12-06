@@ -11,6 +11,14 @@ Nutzt Container und Modell des KI-Musikgenerators (kein zusätzlicher Download).
   gibeon-lieder --selftest   Prüfung beim Bauen (ohne Grafikkarte)
   gibeon-lieder --screenshot=a.png
 """
+try:
+    from gibeon_i18n import tr, tr_auto
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
+
+    def tr_auto(text):
+        return text
 
 import os
 import shutil
@@ -114,14 +122,27 @@ def songs_dir():
     else:
         base = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.MusicLocation) \
             or str(Path.home() / "Musik")
-        path = Path(base) / "KI-Lieder"
+        path = Path(base) / tr("KI-Lieder")
     path.mkdir(parents=True, exist_ok=True)
     return path
 
 
+
+def i18n_mount(dest):
+    """Sprache und Übersetzungen in den Container geben – so erscheinen auch die Meldungen
+    des Rechenteils in der Sprache der Sitzung (Deutsch/Englisch)."""
+    try:
+        import gibeon_i18n
+        args = ["-e", f"GIBEON_LANG={gibeon_i18n.lang()}", "-v", f"{gibeon_i18n.__file__}:{dest}/gibeon_i18n.py:ro"]
+        if Path("/usr/share/gibeon/i18n").is_dir():
+            args += ["-v", "/usr/share/gibeon/i18n:/usr/share/gibeon/i18n:ro"]
+        return args
+    except Exception:
+        return []
+
 def run_override():
     newer = MUSIK_LIB / "musik-run.py"
-    return ["-v", f"{newer}:/opt/gibeon/run.py:ro"] if newer.is_file() else []
+    return (["-v", f"{newer}:/opt/gibeon/run.py:ro"] if newer.is_file() else []) + i18n_mount("/opt/gibeon")
 
 
 def wav_seconds(path):
@@ -161,7 +182,7 @@ class Studio(QMainWindow):
         box.setSpacing(12)
         top = QHBoxLayout()
         top.addWidget(QLabel(APP, objectName="title"))
-        top.addWidget(QLabel("Eigene Lieder mit Gesang – Songtext rein, Lied raus", objectName="muted"))
+        top.addWidget(QLabel(tr("Eigene Lieder mit Gesang – Songtext rein, Lied raus"), objectName="muted"))
         top.addStretch()
         self.chip = QLabel(objectName="chip")
         top.addWidget(self.chip)
@@ -185,11 +206,10 @@ class Studio(QMainWindow):
         self.setup_box = QWidget()
         sl = QVBoxLayout(self.setup_box)
         sl.setContentsMargins(0, 0, 0, 8)
-        t = QLabel("Die Musik-KI ist noch nicht eingerichtet. Sie wird gemeinsam mit dem KI-Musikgenerator genutzt "
-                   "(einmalig ≈ 18 GB: Container und ACE-Step).", objectName="muted")
+        t = QLabel(tr("Die Musik-KI ist noch nicht eingerichtet. Sie wird gemeinsam mit dem KI-Musikgenerator genutzt (einmalig ≈ 18 GB: Container und ACE-Step)."), objectName="muted")
         t.setWordWrap(True)
         sl.addWidget(t)
-        self.setup_btn = QPushButton("Musik-KI einrichten", objectName="primary")
+        self.setup_btn = QPushButton(tr("Musik-KI einrichten"), objectName="primary")
         self.setup_btn.clicked.connect(self.start_setup)
         sl.addWidget(self.setup_btn)
         self.setup_status = QLabel("", objectName="muted")
@@ -200,16 +220,16 @@ class Studio(QMainWindow):
         lay.addWidget(QLabel("TITEL", objectName="section"))
         self.title = QLineEdit()
         self.title.setPlaceholderText("z. B. Sommer am See")
-        self.title.setAccessibleName("Titel des Liedes")
+        self.title.setAccessibleName(tr("Titel des Liedes"))
         lay.addWidget(self.title)
 
         grid = QGridLayout()
         grid.setHorizontalSpacing(10)
         grid.setVerticalSpacing(5)
-        self.style_box = self.combo(ls.STYLES, "Stil")
-        self.voice_box = self.combo(ls.VOICES, "Stimme")
-        self.mood_box = self.combo(ls.MOODS, "Stimmung")
-        self.lang_box = self.combo(ls.LANGUAGES, "Sprache")
+        self.style_box = self.combo(ls.STYLES, tr("Stil"))
+        self.voice_box = self.combo(ls.VOICES, tr("Stimme"))
+        self.mood_box = self.combo(ls.MOODS, tr("Stimmung"))
+        self.lang_box = self.combo(ls.LANGUAGES, tr("Sprache"))
         for i, (label, w) in enumerate((("STIL", self.style_box), ("STIMME", self.voice_box),
                                          ("STIMMUNG", self.mood_box), ("SPRACHE", self.lang_box))):
             grid.addWidget(QLabel(label, objectName="section"), (i // 2) * 2, i % 2)
@@ -221,7 +241,7 @@ class Studio(QMainWindow):
         self.bpm = QSlider(Qt.Orientation.Horizontal)
         self.bpm.setRange(0, 180)
         self.bpm.setValue(0)
-        self.bpm.setAccessibleName("Tempo in Schlägen pro Minute")
+        self.bpm.setAccessibleName(tr("Tempo in Schlägen pro Minute"))
         self.bpm_label = QLabel("automatisch", objectName="muted")
         self.bpm.valueChanged.connect(lambda v: self.bpm_label.setText("automatisch" if v < 60 else f"{v} BPM"))
         tempo.addWidget(self.bpm, 1)
@@ -231,40 +251,39 @@ class Studio(QMainWindow):
         head = QHBoxLayout()
         head.addWidget(QLabel("SONGTEXT", objectName="section"))
         head.addStretch()
-        skel = QPushButton("Aufbau einfügen")
-        skel.setToolTip("Strophe, Refrain, Bridge als Gerüst einfügen")
+        skel = QPushButton(tr("Aufbau einfügen"))
+        skel.setToolTip(tr("Strophe, Refrain, Bridge als Gerüst einfügen"))
         skel.clicked.connect(self.insert_skeleton)
         head.addWidget(skel)
         lay.addLayout(head)
         self.lyrics = QPlainTextEdit(objectName="lyrics")
         self.lyrics.setPlaceholderText("[Strophe]\nHier kommt deine erste Strophe …\n\n[Refrain]\nUnd hier der Refrain, "
                                        "der im Ohr bleibt …\n\nOhne Text wird das Lied instrumental.")
-        self.lyrics.setAccessibleName("Songtext")
+        self.lyrics.setAccessibleName(tr("Songtext"))
         self.lyrics.textChanged.connect(self.refresh)
         lay.addWidget(self.lyrics, 1)
-        self.lyrics_hint = QLabel("Abschnitte in eckigen Klammern: [Strophe], [Refrain], [Bridge], [Intro], [Outro], "
-                                  "[Solo].", objectName="muted")
+        self.lyrics_hint = QLabel(tr("Abschnitte in eckigen Klammern: [Strophe], [Refrain], [Bridge], [Intro], [Outro], [Solo]."), objectName="muted")
         self.lyrics_hint.setWordWrap(True)
         lay.addWidget(self.lyrics_hint)
 
         row = QHBoxLayout()
-        row.addWidget(QLabel("LÄNGE", objectName="section"))
+        row.addWidget(QLabel(tr("LÄNGE"), objectName="section"))
         self.length = QComboBox()
-        self.length.addItem("Passend zum Text", 0)
+        self.length.addItem(tr("Passend zum Text"), 0)
         for sec, label in ls.LENGTHS:
             self.length.addItem(label, sec)
-        self.length.setAccessibleName("Länge")
+        self.length.setAccessibleName(tr("Länge"))
         row.addWidget(self.length, 1)
         row.addWidget(QLabel("VARIANTEN", objectName="section"))
         self.count = QComboBox()
         for n in (1, 2):
             self.count.addItem(f"{n}", n)
         self.count.setCurrentIndex(1)
-        self.count.setAccessibleName("Anzahl der Varianten")
+        self.count.setAccessibleName(tr("Anzahl der Varianten"))
         row.addWidget(self.count)
         lay.addLayout(row)
 
-        self.go = QPushButton("Lied erzeugen", objectName="primary")
+        self.go = QPushButton(tr("Lied erzeugen"), objectName="primary")
         self.go.clicked.connect(self.start_generate)
         lay.addWidget(self.go)
         self.progress = QProgressBar()
@@ -300,38 +319,38 @@ class Studio(QMainWindow):
         lay = QVBoxLayout(panel)
         lay.setContentsMargins(18, 16, 18, 16)
         lay.setSpacing(10)
-        lay.addWidget(QLabel("MEINE LIEDER", objectName="section"))
+        lay.addWidget(QLabel(tr("MEINE LIEDER"), objectName="section"))
         self.songs = QListWidget()
-        self.songs.setAccessibleName("Meine Lieder")
+        self.songs.setAccessibleName(tr("Meine Lieder"))
         self.songs.itemDoubleClicked.connect(lambda _i: self.play())
         self.songs.currentRowChanged.connect(lambda _r: self.show_song())
         lay.addWidget(self.songs, 2)
-        self.empty = QLabel("Noch keine Lieder. Gib links Titel, Stil und Songtext ein und klick auf „Lied erzeugen“.",
+        self.empty = QLabel(tr("Noch keine Lieder. Gib links Titel, Stil und Songtext ein und klick auf „Lied erzeugen“."),
                             objectName="muted")
         self.empty.setWordWrap(True)
         lay.addWidget(self.empty)
         row = QHBoxLayout()
-        self.play_btn = QPushButton("▶  Anhören", objectName="primary")
+        self.play_btn = QPushButton(tr("▶  Anhören"), objectName="primary")
         self.play_btn.clicked.connect(self.play)
-        self.save_btn = QPushButton("Speichern als …  (MP3 / WAV)")
+        self.save_btn = QPushButton(tr("Speichern als …  (MP3 / WAV)"))
         self.save_btn.clicked.connect(self.save_as)
-        self.rename_btn = QPushButton("Umbenennen")
+        self.rename_btn = QPushButton(tr("Umbenennen"))
         self.rename_btn.clicked.connect(self.rename_song)
-        self.delete_btn = QPushButton("Löschen")
+        self.delete_btn = QPushButton(tr("Löschen"))
         self.delete_btn.clicked.connect(self.delete_song)
         for b in (self.play_btn, self.save_btn, self.rename_btn, self.delete_btn):
             row.addWidget(b)
         row.addStretch()
         lay.addLayout(row)
-        self.reuse_btn = QPushButton("Einstellungen und Text für ein neues Lied übernehmen")
+        self.reuse_btn = QPushButton(tr("Einstellungen und Text für ein neues Lied übernehmen"))
         self.reuse_btn.clicked.connect(self.reuse_song)
         lay.addWidget(self.reuse_btn)
-        lay.addWidget(QLabel("SONGTEXT DES LIEDES", objectName="section"))
+        lay.addWidget(QLabel(tr("SONGTEXT DES LIEDES"), objectName="section"))
         self.song_text = QPlainTextEdit()
         self.song_text.setReadOnly(True)
-        self.song_text.setAccessibleName("Songtext des gewählten Liedes")
+        self.song_text.setAccessibleName(tr("Songtext des gewählten Liedes"))
         lay.addWidget(self.song_text, 1)
-        folder = QPushButton("Ordner öffnen")
+        folder = QPushButton(tr("Ordner öffnen"))
         folder.clicked.connect(lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(songs_dir()))))
         lay.addWidget(folder, 0, Qt.AlignmentFlag.AlignLeft)
         return panel
@@ -384,7 +403,7 @@ class Studio(QMainWindow):
         if not f:
             return
         start = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.MusicLocation) or str(Path.home())
-        path, chosen = QFileDialog.getSaveFileName(self, "Lied speichern als", str(Path(start) / f"{f.stem}.mp3"),
+        path, chosen = QFileDialog.getSaveFileName(self, tr("Lied speichern als"), str(Path(start) / f"{f.stem}.mp3"),
                                                    "MP3 (*.mp3);;WAV – verlustfrei (*.wav)")
         if not path:
             return
@@ -399,21 +418,21 @@ class Studio(QMainWindow):
                 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(f), "-c:a", "libmp3lame", "-b:a", "320k",
                                 "-metadata", f"title={f.stem}", "-metadata", "comment=Erzeugt mit dem KI-Liedstudio",
                                 path], check=True, timeout=600)
-            self.status.setText(f"Gespeichert: {Path(path).name}")
+            self.status.setText(tr("Gespeichert: {name}", name=Path(path).name))
         except (OSError, subprocess.SubprocessError) as error:
-            self.status.setText(f"Speichern fehlgeschlagen: {error}")
+            self.status.setText(tr("Speichern fehlgeschlagen: {error}", error=error))
 
     def rename_song(self):
         f = self.current()
         if not f:
             return
-        name, ok = QInputDialog.getText(self, "Lied umbenennen", "Neuer Name:", text=f.stem)
+        name, ok = QInputDialog.getText(self, tr("Lied umbenennen"), tr("Neuer Name:"), text=f.stem)
         name = ls.safe_name(name) if ok else ""
         if not name or name == f.stem:
             return
         target = f.with_name(f"{name}.wav")
         if target.exists():
-            self.status.setText("Ein Lied mit diesem Namen gibt es schon.")
+            self.status.setText(tr("Ein Lied mit diesem Namen gibt es schon."))
             return
         self.stop_if_playing(f)
         f.rename(target)
@@ -457,27 +476,27 @@ class Studio(QMainWindow):
 
     def refresh(self):
         gpu = gpu_name()
-        self.chip.setText(("Grafikkarte: " + gpu) if gpu else "Keine NVIDIA-Grafikkarte gefunden")
+        self.chip.setText(("Grafikkarte: " + gpu) if gpu else tr("Keine NVIDIA-Grafikkarte gefunden"))
         busy = self.busy()
         self.setup_box.setVisible(not ready() or self.mode == "setup")
         self.setup_btn.setEnabled(not busy)
         self.go.setEnabled(ready() and not busy)
-        self.go.setText("Lied erzeugen" if ls.has_lyrics(self.lyrics.toPlainText()) else "Lied erzeugen (instrumental)")
+        self.go.setText(tr("Lied erzeugen") if ls.has_lyrics(self.lyrics.toPlainText()) else tr("Lied erzeugen (instrumental)"))
         has = self.current() is not None
         playing = self.player is not None and self.player.playbackState() == QMediaPlayer.PlaybackState.PlayingState
-        self.play_btn.setText("■  Stopp" if playing else "▶  Anhören")
+        self.play_btn.setText(tr("■  Stopp") if playing else tr("▶  Anhören"))
         self.play_btn.setEnabled(has or playing)
         for b in (self.save_btn, self.rename_btn, self.delete_btn, self.reuse_btn):
             b.setEnabled(has and not busy)
 
     def start_setup(self):
         if self.busy() or not SETUP.is_file():
-            self.setup_status.setText("Das Einrichtungsprogramm des Musikgenerators fehlt – bitte Gibeon OS aktualisieren.")
+            self.setup_status.setText(tr("Das Einrichtungsprogramm des Musikgenerators fehlt – bitte Gibeon OS aktualisieren."))
             return
         self.mode, self.buffer = "setup", b""
         self.log.clear()
         self.log.show()
-        self.setup_status.setText("Starte … (das dauert je nach Internet eine Weile)")
+        self.setup_status.setText(tr("Starte … (das dauert je nach Internet eine Weile)"))
         self.proc.start("sh", [str(SETUP), "--teil", "musik"])
         self.refresh()
 
@@ -515,7 +534,7 @@ class Studio(QMainWindow):
         self.mode, self.error, self.buffer = "job", "", b""
         self.progress.setValue(0)
         self.progress.show()
-        self.status.setText("Starte die KI … (beim ersten Lied dauert das Laden am längsten)")
+        self.status.setText(tr("Starte die KI … (beim ersten Lied dauert das Laden am längsten)"))
         self.proc.start("podman", podman)
         self.refresh()
 
@@ -529,9 +548,9 @@ class Studio(QMainWindow):
             if self.mode == "setup":
                 self.log.appendPlainText(line)
                 if line.startswith("STEP "):
-                    self.setup_status.setText(line.split(" ", 3)[-1])
+                    self.setup_status.setText(tr_auto(line.split(" ", 3)[-1]))
                 elif line.startswith("FEHLER:"):
-                    self.setup_status.setText(line[7:].strip())
+                    self.setup_status.setText(tr_auto(line[7:].strip()))
                 continue
             kind, _, rest = line.partition(" ")
             if kind == "P":
@@ -555,10 +574,12 @@ class Studio(QMainWindow):
             target = songs_dir() / f"{base} ({n}).wav"
             n += 1
         shutil.move(str(src), target)
+        voice = self.voice_box.currentText() if self.job['sung'] else tr("Ohne Gesang")
+        # Kopfzeilen bleiben deutsch (Dateiformat, wird beim Öffnen wieder eingelesen)
         info = [f"Titel: {target.stem}", f"Stil: {self.style_box.currentText()}",
-                f"Stimme: {self.voice_box.currentText() if self.job['sung'] else 'Ohne Gesang'}",
+                f"Stimme: {voice}",
                 f"Stimmung: {self.mood_box.currentText()}", f"Sprache: {self.lang_box.currentText()}",
-                f"Startwert: {seed}", "Modell: ACE-Step (ACE Studio & StepFun, Apache 2.0)"]
+                f"Startwert: {seed}", tr("Modell: ACE-Step (ACE Studio & StepFun, Apache 2.0)")]
         target.with_suffix(".txt").write_text("\n".join(info) + "\n\n" + (self.job["lyrics"] or "(instrumental)")
                                               + f"\n\n—\nKI-Stichwörter: {self.job['prompt']}\n", encoding="utf-8")
         self.made.append(target)
@@ -567,18 +588,18 @@ class Studio(QMainWindow):
         mode, self.mode = self.mode, None
         self.buffer = b""
         if mode == "setup":
-            self.setup_status.setText("Fertig – die Musik-KI ist bereit." if ready() else
-                                      (self.setup_status.text() or "Einrichtung fehlgeschlagen – Details siehe unten."))
+            self.setup_status.setText(tr("Fertig – die Musik-KI ist bereit.") if ready() else
+                                      (self.setup_status.text() or tr("Einrichtung fehlgeschlagen – Details siehe unten.")))
             self.refresh()
             return
         self.progress.hide()
         if self.work:
             shutil.rmtree(self.work, ignore_errors=True)
         if self.made:
-            self.status.setText(f"Fertig – {len(self.made)} Lied{'er' if len(self.made) > 1 else ''} in „Meine Lieder“.")
+            self.status.setText((tr("Fertig – {v0} Lieder in „Meine Lieder“.", v0=len(self.made)) if len(self.made) > 1 else tr("Fertig – 1 Lied in „Meine Lieder“.")))
             self.load_songs(self.made[0])
         else:
-            self.status.setText(self.error or "Die KI wurde unerwartet beendet. Bitte erneut versuchen.")
+            self.status.setText(self.error or tr("Die KI wurde unerwartet beendet. Bitte erneut versuchen."))
         self.refresh()
 
     def closeEvent(self, event):
@@ -603,7 +624,7 @@ def example_song(window):
         w.setsampwidth(2)
         w.setframerate(48000)
         w.writeframes(b"\0\0\0\0" * 48000 * 3)
-    window.title.setText("Sommer am See")
+    window.title.setText(tr("Sommer am See"))
     window.lyrics.setPlainText("[Strophe]\nDie Sonne steht hoch über'm Weinberg\nWir fahren los, das Fenster auf\n\n"
                                "[Refrain]\nSommer, Sommer, bleib noch hier\nSommer, tanz noch mal mit mir")
     window.job = {"title": ls.safe_name(window.title.text()), "prompt": "pop, female vocals",

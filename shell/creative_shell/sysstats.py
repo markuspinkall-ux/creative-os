@@ -4,6 +4,11 @@ Reines Python (psutil + /sys), damit es Schreibtisch-Anzeige und Taskmanager
 gemeinsam nutzen können. sample() liefert bei jedem Aufruf die Werte seit
 dem letzten Aufruf (Auslastung, Geschwindigkeiten).
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import os
 import re
@@ -63,7 +68,7 @@ def cpu_name():
                 return re.sub(r"\s+", " ", name).strip()
     except OSError:
         pass
-    return "Prozessor"
+    return tr("Prozessor")
 
 
 def _disk_kind(name):
@@ -73,10 +78,10 @@ def _disk_kind(name):
         rot = Path(f"/sys/block/{name}/queue/rotational").read_text().strip()
         removable = Path(f"/sys/block/{name}/removable").read_text().strip() == "1"
     except OSError:
-        return "Laufwerk"
+        return tr("Laufwerk")
     if removable:
         return "USB"
-    return "Festplatte" if rot == "1" else "SSD"
+    return tr("Festplatte") if rot == "1" else "SSD"
 
 
 def physical_disks():
@@ -310,13 +315,13 @@ def tiles(s, sampler, all_disks=False):
                 "sub": (f"{freq / 1000:.2f} GHz".replace(".", ",") if freq else s.get("model", "")),
                 "history": list(sampler.hist["cpu"]), "color": TILE_COLORS["cpu"]})
     m = s["mem"]
-    out.append({"key": "mem", "title": "Arbeitsspeicher", "value": _pct(m["percent"]),
+    out.append({"key": "mem", "title": tr("Arbeitsspeicher"), "value": _pct(m["percent"]),
                 "sub": f"{fmt_bytes(m['used'])} / {fmt_bytes(m['total'])}",
                 "history": list(sampler.hist["mem"]), "color": TILE_COLORS["mem"]})
     disks = s["disks"] if all_disks else [d for d in s["disks"] if d["system"]][:1] or s["disks"][:1]
     for i, d in enumerate(disks):
         label = "Gibeon OS" if d["system"] else d["kind"]
-        out.append({"key": "disk:" + d["name"], "title": f"Datenträger {i}" if all_disks else "Datenträger",
+        out.append({"key": "disk:" + d["name"], "title": tr("Datenträger {i}", i=i) if all_disks else tr("Datenträger"),
                     "value": _pct(d["busy"]), "sub": f"{label} · {fmt_bytes(d['size'], 0)}",
                     "history": d["history"], "color": TILE_COLORS["disk"]})
     n = s.get("net") or {}

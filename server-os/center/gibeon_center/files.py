@@ -1,4 +1,9 @@
 """Dateien: einfache Dateiverwaltung für Webseiten und Skripte (hochladen, bearbeiten, löschen)."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 import base64
 import os
 import shutil
@@ -17,11 +22,11 @@ MAX_UPLOAD = 200 * 1024 * 1024
 def _pfad(wurzel, rel):
     basis = WURZELN.get(wurzel)
     if not basis:
-        raise Fehler("Unbekannter Bereich.")
+        raise Fehler(tr("Unbekannter Bereich."))
     rel = (rel or "").strip("/")
     voll = os.path.realpath(os.path.join(basis, rel))
     if voll != os.path.realpath(basis) and not voll.startswith(os.path.realpath(basis) + os.sep):
-        raise Fehler("Dieser Pfad ist nicht erlaubt.")
+        raise Fehler(tr("Dieser Pfad ist nicht erlaubt."))
     return basis, voll
 
 
@@ -40,7 +45,7 @@ def liste(wurzel, rel=""):
     basis, voll = _pfad(wurzel, rel)
     os.makedirs(basis, exist_ok=True)
     if not os.path.isdir(voll):
-        raise Fehler("Ordner nicht gefunden.", 404)
+        raise Fehler(tr("Ordner nicht gefunden."), 404)
     eintraege = []
     for name in sorted(os.listdir(voll), key=str.lower):
         p = os.path.join(voll, name)
@@ -58,36 +63,36 @@ def liste(wurzel, rel=""):
 def lesen(wurzel, rel):
     _, voll = _pfad(wurzel, rel)
     if not os.path.isfile(voll):
-        raise Fehler("Datei nicht gefunden.", 404)
+        raise Fehler(tr("Datei nicht gefunden."), 404)
     if os.path.getsize(voll) > MAX_TEXT:
-        raise Fehler("Die Datei ist zu groß zum Bearbeiten – bitte herunterladen.")
+        raise Fehler(tr("Die Datei ist zu groß zum Bearbeiten – bitte herunterladen."))
     with open(voll, "rb") as f:
         roh = f.read()
     try:
         return roh.decode("utf-8")
     except UnicodeDecodeError as e:
-        raise Fehler("Keine Textdatei – bitte herunterladen.") from e
+        raise Fehler(tr("Keine Textdatei – bitte herunterladen.")) from e
 
 
 def roh(wurzel, rel):
     _, voll = _pfad(wurzel, rel)
     if not os.path.isfile(voll):
-        raise Fehler("Datei nicht gefunden.", 404)
+        raise Fehler(tr("Datei nicht gefunden."), 404)
     return voll
 
 
 def schreiben(wurzel, rel, text=None, b64=None):
     basis, voll = _pfad(wurzel, rel)
     if voll == os.path.realpath(basis):
-        raise Fehler("Bitte einen Dateinamen angeben.")
+        raise Fehler(tr("Bitte einen Dateinamen angeben."))
     os.makedirs(os.path.dirname(voll), exist_ok=True)
     if b64 is not None:
         daten = base64.b64decode(b64)
         if len(daten) > MAX_UPLOAD:
-            raise Fehler("Die Datei ist zu groß (höchstens 200 MB).")
+            raise Fehler(tr("Die Datei ist zu groß (höchstens 200 MB)."))
     else:
         if text is None or len(text) > MAX_TEXT:
-            raise Fehler("Kein oder zu viel Text.")
+            raise Fehler(tr("Kein oder zu viel Text."))
         daten = text.encode("utf-8")
     with open(voll, "wb") as f:
         f.write(daten)
@@ -103,10 +108,10 @@ def neuer_ordner(wurzel, rel):
 def loeschen(wurzel, rel):
     basis, voll = _pfad(wurzel, rel)
     if voll == os.path.realpath(basis):
-        raise Fehler("Der Hauptordner bleibt.")
+        raise Fehler(tr("Der Hauptordner bleibt."))
     if os.path.isdir(voll) and not os.path.islink(voll):
         shutil.rmtree(voll)
     elif os.path.exists(voll) or os.path.islink(voll):
         os.unlink(voll)
     else:
-        raise Fehler("Nicht gefunden.", 404)
+        raise Fehler(tr("Nicht gefunden."), 404)

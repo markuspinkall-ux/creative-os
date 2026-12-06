@@ -4,6 +4,11 @@ Ein Objekt „fm“ steuert ein Fenster: aktuelle Seite (Dieser PC, Ordner,
 Papierkorb), Verlauf, Auswahl, Zwischenablage und „Rückgängig“.
 Langsame Dinge (Kopieren, Ordnergröße) laufen im Hintergrund.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import os
 import shutil
@@ -34,11 +39,11 @@ ROLES = ["name", "path", "isDir", "typeName", "sizeText", "dateText", "tint", "e
 ROLE_IDS = {name: Qt.ItemDataRole.UserRole + 1 + i for i, name in enumerate(ROLES)}
 
 QUICK = [
-    ("DESKTOP", ["Schreibtisch", "Desktop"], "Desktop", "#5a6b8c"),
-    ("DOWNLOAD", ["Downloads"], "Downloads", "#6fdcc0"),
-    ("DOCUMENTS", ["Dokumente", "Documents"], "Dokumente", "#8fb3ff"),
-    ("PICTURES", ["Bilder", "Pictures"], "Bilder", "#ffb07a"),
-    ("MUSIC", ["Musik", "Music"], "Musik", "#f2a0b4"),
+    ("DESKTOP", [tr("Schreibtisch"), "Desktop"], "Desktop", "#5a6b8c"),
+    ("DOWNLOAD", ["Downloads"], tr("Downloads"), "#6fdcc0"),
+    ("DOCUMENTS", [tr("Dokumente"), "Documents"], tr("Dokumente"), "#8fb3ff"),
+    ("PICTURES", ["Bilder", "Pictures"], tr("Bilder"), "#ffb07a"),
+    ("MUSIC", ["Musik", "Music"], tr("Musik"), "#f2a0b4"),
     ("VIDEOS", ["Videos"], "Videos", "#b79bff"),
 ]
 
@@ -212,7 +217,7 @@ class FileManager(QObject):
     def navigate(self, path):
         p = Path(path).expanduser()
         if not fsops.is_google_drive(p) and not p.is_dir():
-            self._show_toast(f"„{p.name or path}“ ist nicht erreichbar.")
+            self._show_toast(tr("„{v0}“ ist nicht erreichbar.", v0=p.name or path))
             return
         self._go("folder", str(p))
 
@@ -251,7 +256,7 @@ class FileManager(QObject):
             try:
                 entries = fsops.list_folder(self._path)
             except OSError as exc:
-                self._show_toast(f"Ordner kann nicht geöffnet werden: {exc.strerror or exc}")
+                self._show_toast(tr("Ordner kann nicht geöffnet werden: {v0}", v0=exc.strerror or exc))
                 entries = []
             self.files.set_items([self._decorate(e) for e in entries])
         elif self._page == "trash":
@@ -273,7 +278,7 @@ class FileManager(QObject):
             try:
                 mount = fsops.google_drive_path()
                 if not mount or not mount.is_mount():
-                    raise OSError("Google Drive ist nicht eingebunden.")
+                    raise OSError(tr("Google Drive ist nicht eingebunden."))
                 entries, error = fsops.list_folder(path), ""
             except OSError as exc:
                 entries, error = [], exc.strerror or str(exc)
@@ -287,18 +292,18 @@ class FileManager(QObject):
         if request != self._folder_request:
             return
         if error:
-            self._show_toast(f"Ordner kann nicht geöffnet werden: {error}")
+            self._show_toast(tr("Ordner kann nicht geöffnet werden: {error}", error=error))
         self.files.set_items([self._decorate(entry, extension_only=True) for entry in entries])
         self.changed.emit()
         self.selectionChanged.emit()
 
     def _decorate(self, e, extension_only=False):
         if e["isDir"]:
-            type_name, color, ext = "Ordner", self._folder_color(e["path"]), ""
+            type_name, color, ext = tr("Ordner"), self._folder_color(e["path"]), ""
         else:
             mime = (self._mime.mimeTypeForFile(e["path"], QMimeDatabase.MatchMode.MatchExtension)
                     if extension_only else self._mime.mimeTypeForFile(e["path"]))
-            type_name = mime.comment() or "Datei"
+            type_name = mime.comment() or tr("Datei")
             color = file_color(mime.name())
             ext = Path(e["name"]).suffix[1:5].upper()
         return {
@@ -322,7 +327,7 @@ class FileManager(QObject):
             return
         item = rows[row]
         if self._page == "trash":
-            self._show_toast("Zum Öffnen erst wiederherstellen.")
+            self._show_toast(tr("Zum Öffnen erst wiederherstellen."))
         elif item["isDir"]:
             self.navigate(item["path"])
         else:
@@ -395,13 +400,13 @@ class FileManager(QObject):
     @Slot(str, result=str)
     def newFolder(self, name):
         if self._page != "folder":
-            return "Hier kann kein Ordner angelegt werden."
+            return tr("Hier kann kein Ordner angelegt werden.")
         err = fsops.check_name(name)
         if err:
             return err
         target = Path(self._path) / name.strip()
         if target.exists():
-            return "Diesen Namen gibt es hier schon."
+            return tr("Diesen Namen gibt es hier schon.")
         try:
             target.mkdir()
         except OSError as exc:
@@ -409,13 +414,13 @@ class FileManager(QObject):
         self._undo = ("newfolder", str(target))
         self.refresh()
         self._select_path(str(target))
-        self._show_toast(f"Ordner „{target.name}“ angelegt", undo=True)
+        self._show_toast(tr("Ordner „{name}“ angelegt", name=target.name), undo=True)
         return ""
 
     @Slot(str, result=str)
     def newTextFile(self, name):
         if self._page != "folder":
-            return "Hier kann keine Datei angelegt werden."
+            return tr("Hier kann keine Datei angelegt werden.")
         err = fsops.check_name(name)
         if err:
             return err
@@ -424,7 +429,7 @@ class FileManager(QObject):
             name += ".txt"
         target = Path(self._path) / name
         if target.exists():
-            return "Diesen Namen gibt es hier schon."
+            return tr("Diesen Namen gibt es hier schon.")
         try:
             target.touch()
         except OSError as exc:
@@ -438,7 +443,7 @@ class FileManager(QObject):
     def renameSelected(self, new_name):
         sel = self.files.selected()
         if len(sel) != 1:
-            return "Bitte genau eine Datei auswählen."
+            return tr("Bitte genau eine Datei auswählen.")
         err = fsops.check_name(new_name)
         if err:
             return err
@@ -447,7 +452,7 @@ class FileManager(QObject):
         if dst == src:
             return ""
         if dst.exists():
-            return "Diesen Namen gibt es hier schon."
+            return tr("Diesen Namen gibt es hier schon.")
         try:
             src.rename(dst)
         except OSError as exc:
@@ -483,7 +488,7 @@ class FileManager(QObject):
         self._clipboard.setMimeData(data)
         n = len(paths)
         what = f"„{Path(paths[0]).name}“" if n == 1 else f"{n} Elemente"
-        self._show_toast(f"{what} {'ausgeschnitten' if cut else 'kopiert'} – mit Einfügen ablegen")
+        self._show_toast(tr("{what} {v1} – mit Einfügen ablegen", what=what, v1='ausgeschnitten' if cut else 'kopiert'))
 
     def _clipboard_changed(self):
         self._clipboard_revision += 1
@@ -509,11 +514,11 @@ class FileManager(QObject):
             return
         target = self._path
         if cut and any(fsops.is_google_drive(p) for p in [target, *sources]):
-            self._show_toast("Für Google Drive bitte Kopieren statt Ausschneiden verwenden.")
+            self._show_toast(tr("Für Google Drive bitte Kopieren statt Ausschneiden verwenden."))
             return
         if cut:
             self._move_clipboard_revision = self._clipboard_revision
-        self._run_bg("Verschiebe …" if cut else "Kopiere …",
+        self._run_bg(tr("Verschiebe …") if cut else tr("Kopiere …"),
                      lambda: ("move" if cut else "copy", (fsops.move_into if cut else fsops.copy_into)(sources, target)))
 
     # ---- Ziehen & Ablegen -----------------------------------------------------
@@ -534,13 +539,13 @@ class FileManager(QObject):
         """Abgelegte Dateien: target = Zielordner ("" = aktueller Ordner, "trash" = Papierkorb).
         mode: auto (gleiches Laufwerk → verschieben, sonst kopieren) | copy | move."""
         if self._busy:
-            self._show_toast("Bitte warten – es läuft noch etwas.")
+            self._show_toast(tr("Bitte warten – es läuft noch etwas."))
             return
         sources = self._local_paths(urls)
         if target == "trash":
             sources = [s for s in sources if not s.startswith(str(fsops.trash_dir()))]
             if sources:
-                self._run_bg("In den Papierkorb …",
+                self._run_bg(tr("In den Papierkorb …"),
                              lambda: ("trash", [(p, fsops.move_to_trash(p)) for p in sources]))
             return
         target = target or (self._path if self._page == "folder" else "")
@@ -563,7 +568,7 @@ class FileManager(QObject):
                 copy = True
         if not copy and all(os.path.dirname(s) == target for s in sources):
             return  # liegt schon hier
-        self._run_bg("Kopiere …" if copy else "Verschiebe …",
+        self._run_bg(tr("Kopiere …") if copy else tr("Verschiebe …"),
                      lambda: ("copy" if copy else "move",
                               (fsops.copy_into if copy else fsops.move_into)(sources, target)))
 
@@ -582,7 +587,7 @@ class FileManager(QObject):
                 names.append(fsops.move_to_trash(p))
             return ("trash", list(zip(paths, names)))
 
-        self._run_bg("In den Papierkorb …", work)
+        self._run_bg(tr("In den Papierkorb …"), work)
 
     @Slot()
     def restoreSelection(self):
@@ -604,9 +609,9 @@ class FileManager(QObject):
         try:
             fsops.empty_trash()
         except OSError as exc:
-            self._show_toast(f"Papierkorb konnte nicht vollständig geleert werden: {exc}")
+            self._show_toast(tr("Papierkorb konnte nicht vollständig geleert werden: {exc}", exc=exc))
         else:
-            self._show_toast("Papierkorb geleert")
+            self._show_toast(tr("Papierkorb geleert"))
         self.refresh()
 
     # ---- Rückgängig -----------------------------------------------------------
@@ -637,9 +642,9 @@ class FileManager(QObject):
                 for src, dst in op[1]:
                     target = fsops.unique_path(Path(src).parent, Path(src).name)
                     shutil.move(dst, target)
-            self._show_toast("Rückgängig gemacht")
+            self._show_toast(tr("Rückgängig gemacht"))
         except OSError as exc:
-            self._show_toast("Konnte nicht rückgängig gemacht werden: " + self._friendly(exc))
+            self._show_toast(tr("Konnte nicht rückgängig gemacht werden: ") + self._friendly(exc))
         self.refresh()
 
     # ---- Hintergrund-Arbeit ---------------------------------------------------
@@ -673,7 +678,7 @@ class FileManager(QObject):
         if n == 0:
             return
         what = f"„{Path(pairs[0][0]).name}“" if n == 1 else f"{n} Elemente"
-        verb = {"copy": "kopiert", "move": "verschoben", "trash": "in den Papierkorb verschoben"}[kind]
+        verb = {"copy": "kopiert", "move": "verschoben", "trash": tr("in den Papierkorb verschoben")}[kind]
         self._show_toast(f"{what} {'wurde' if n == 1 else 'wurden'} {verb}", undo=True)
 
     # ---- Eigenschaften --------------------------------------------------------
@@ -690,9 +695,9 @@ class FileManager(QObject):
         except OSError:
             changed = ""
         info = {"name": item["name"] if len(sel) == 1 else f"{len(sel)} Elemente",
-                "type": item["typeName"] if len(sel) == 1 else "Mehrere",
+                "type": item["typeName"] if len(sel) == 1 else tr("Mehrere"),
                 "location": str(p.parent), "changed": changed if len(sel) == 1 else "",
-                "size": "wird berechnet …", "tint": item["tint"], "ext": item["ext"], "isDir": item["isDir"]}
+                "size": tr("wird berechnet …"), "tint": item["tint"], "ext": item["ext"], "isDir": item["isDir"]}
         self.propertiesReady.emit(info)
         paths = [i["path"] for i in sel]
 
@@ -736,16 +741,16 @@ class FileManager(QObject):
             size, used = d.get("size"), d.get("used")
             if d["mounted"] and size and (d.get("free") is not None or used is not None):
                 free = d.get("free", max(0, size - used)) if used is not None else d["free"]
-                info = f"{fsops.format_size(free)} frei von {fsops.format_size(size)}"
+                info = tr("{v0} frei von {v1}", v0=fsops.format_size(free), v1=fsops.format_size(size))
                 frac = max(0, min(1, (used or 0) / size))
             elif d.get("unformatted"):
-                info = f"{fsops.format_size(size)} · nicht lesbar – zum Einrichten anklicken" if size else "Nicht lesbar – zum Einrichten anklicken"
+                info = tr("{v0} · nicht lesbar – zum Einrichten anklicken", v0=fsops.format_size(size)) if size else tr("Nicht lesbar – zum Einrichten anklicken")
                 frac = 0
             elif d["mounted"]:
-                info = "Speicherbelegung nicht verfügbar"
+                info = tr("Speicherbelegung nicht verfügbar")
                 frac = 0
             else:
-                info = "Nicht verbunden – zum Öffnen anklicken"
+                info = tr("Nicht verbunden – zum Öffnen anklicken")
                 frac = 0
             out.append({**d, "info": info, "usedFraction": frac})
         cloud = fsops.google_drive_path()
@@ -757,7 +762,7 @@ class FileManager(QObject):
             out.append({"name": "Google Drive", "tag": "Cloud", "system": False,
                         "removable": False, "mounted": mounted, "mountPath": str(cloud),
                         "device": "", "cloud": True, "usedFraction": 0,
-                        "info": "Online-Speicher" if mounted else "Zum Einbinden anklicken"})
+                        "info": tr("Online-Speicher") if mounted else tr("Zum Einbinden anklicken")})
         if out != self._drives:
             self._drives = out
             self.drivesChanged.emit()
@@ -775,12 +780,12 @@ class FileManager(QObject):
                 else:
                     subprocess.Popen(["creative-settings", "--page", "google-drive"])
             except OSError:
-                self._show_toast("Google Drive ist nicht erreichbar.")
+                self._show_toast(tr("Google Drive ist nicht erreichbar."))
             return
         if d.get("unformatted"):
             subprocess.Popen(["creative-settings", "--page", "drives"], start_new_session=True,
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            self._show_toast(f"„{d['name']}“ hat kein lesbares Dateisystem – in der Systemsteuerung einrichten.")
+            self._show_toast(tr("„{v0}“ hat kein lesbares Dateisystem – in der Systemsteuerung einrichten.", v0=d['name']))
             return
         if d["system"]:
             self.navigate(str(fsops.HOME))
@@ -792,7 +797,7 @@ class FileManager(QObject):
                 self.navigate(r.stdout.strip().split(" at ", 1)[1].rstrip("."))
                 self._load_drives()
             else:
-                self._show_toast("Laufwerk konnte nicht geöffnet werden.")
+                self._show_toast(tr("Laufwerk konnte nicht geöffnet werden."))
 
     @Slot(int)
     def ejectDrive(self, index):
@@ -806,8 +811,8 @@ class FileManager(QObject):
             ok = subprocess.run(["gio", "mount", "-e", d["mountPath"]], capture_output=True).returncode == 0
         if not ok:
             ok = subprocess.run(["udisksctl", "unmount", "-b", d["device"]], capture_output=True).returncode == 0
-        self._show_toast(f"„{d['name']}“ kann jetzt sicher entfernt werden." if ok
-                         else f"„{d['name']}“ wird noch benutzt – bitte offene Dateien schließen.")
+        self._show_toast(tr("„{v0}“ kann jetzt sicher entfernt werden.", v0=d['name']) if ok
+                         else tr("„{v0}“ wird noch benutzt – bitte offene Dateien schließen.", v0=d['name']))
         self._load_drives()
 
     # ---- Hinweise ---------------------------------------------------------------
@@ -823,21 +828,21 @@ class FileManager(QObject):
     @staticmethod
     def _friendly(exc):
         if isinstance(exc, PermissionError):
-            return "Dafür fehlen die Berechtigungen."
+            return tr("Dafür fehlen die Berechtigungen.")
         if isinstance(exc, FileNotFoundError):
-            return "Die Datei gibt es nicht mehr."
+            return tr("Die Datei gibt es nicht mehr.")
         if isinstance(exc, ValueError):
             return str(exc)
         if isinstance(exc, OSError) and exc.errno == 28:
-            return "Auf dem Laufwerk ist nicht genug Platz."
+            return tr("Auf dem Laufwerk ist nicht genug Platz.")
         return str(getattr(exc, "strerror", None) or exc)
 
     # ---- Eigenschaften für QML --------------------------------------------------
     def _crumbs(self):
         if self._page == "pc":
-            return [{"name": "Dieser PC", "path": ""}]
+            return [{"name": tr("Dieser PC"), "path": ""}]
         if self._page == "trash":
-            return [{"name": "Papierkorb", "path": ""}]
+            return [{"name": tr("Papierkorb"), "path": ""}]
         p = Path(self._path)
         home = fsops.HOME
         crumbs = []
@@ -847,7 +852,7 @@ class FileManager(QObject):
                 crumbs.append({"name": part, "path": str(Path(crumbs[-1]["path"]) / part)})
         else:
             acc = Path(p.anchor)
-            crumbs.append({"name": "Dieser PC", "path": ""})
+            crumbs.append({"name": tr("Dieser PC"), "path": ""})
             for part in p.parts[1:]:
                 acc = acc / part
                 crumbs.append({"name": part, "path": str(acc)})
@@ -858,7 +863,7 @@ class FileManager(QObject):
         sel = self.files.selected()
         text = f"{n} {'Element' if n == 1 else 'Elemente'}"
         if sel:
-            text += f" · {len(sel)} ausgewählt"
+            text += tr(" · {v0} ausgewählt", v0=len(sel))
             sizes = [i for i in sel if not i["isDir"]]
             if len(sel) == 1 and sizes:
                 text += f" ({sel[0]['sizeText']})"

@@ -3,6 +3,11 @@ auf dem Hintergrundbild – wie bei Windows.
 
 Löschen geht immer in den Papierkorb, nichts wird überschrieben.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import os
 import shutil
@@ -32,10 +37,10 @@ def desktop_dir():
                 return Path(out)
         except (OSError, subprocess.SubprocessError):
             pass
-    for name in ("Schreibtisch", "Desktop"):
+    for name in (tr("Schreibtisch"), "Desktop"):
         if (Path.home() / name).is_dir():
             return Path.home() / name
-    return Path.home() / "Schreibtisch"
+    return Path.home() / tr("Schreibtisch")
 
 
 def file_color(mime):
@@ -450,7 +455,7 @@ class DesktopModel(QAbstractListModel):
 
     @Slot()
     def newFolder(self):
-        target = unique_path(self._dir, "Neuer Ordner")
+        target = unique_path(self._dir, tr("Neuer Ordner"))
         try:
             target.mkdir()
         except OSError:
@@ -470,16 +475,16 @@ class DesktopModel(QAbstractListModel):
         if name == src.name:
             return ""
         if not name or name in (".", "..") or "/" in name or "\0" in name:
-            return "Dieser Name geht nicht."
+            return tr("Dieser Name geht nicht.")
         if len(name.encode()) > 255:
-            return "Der Name ist zu lang."
+            return tr("Der Name ist zu lang.")
         target = src.with_name(name)
         if target.exists():
-            return f"„{name}“ gibt es auf dem Schreibtisch schon."
+            return tr("„{name}“ gibt es auf dem Schreibtisch schon.", name=name)
         try:
             src.rename(target)
         except OSError as exc:
-            return f"Umbenennen ging nicht ({exc.strerror or exc})."
+            return tr("Umbenennen ging nicht ({v0}).", v0=exc.strerror or exc)
         new = str(target)
         for cells in self._cells.values():
             if path in cells:

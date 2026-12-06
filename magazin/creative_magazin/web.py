@@ -1,4 +1,9 @@
 """Internetseiten laden, RSS-/Atom-Feeds finden und auslesen."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import hashlib
 import html
@@ -49,7 +54,7 @@ def site_name(url):
 def fetch(url, timeout=15):
     """Lädt eine Adresse; liefert (Bytes, endgültige Adresse, Zeichensatz)."""
     if not web_url(url):
-        raise ValueError("Bitte eine Internetadresse eingeben.")
+        raise ValueError(tr("Bitte eine Internetadresse eingeben."))
     request = Request(url, headers={
         "User-Agent": USER_AGENT,
         "Accept": "text/html,application/xhtml+xml,application/rss+xml,application/atom+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -58,7 +63,7 @@ def fetch(url, timeout=15):
     with urlopen(request, timeout=timeout) as response:
         data = response.read(MAX_BYTES + 1)
         if len(data) > MAX_BYTES:
-            raise ValueError("Die Seite ist zu groß.")
+            raise ValueError(tr("Die Seite ist zu groß."))
         return data, response.geturl(), response.headers.get_content_charset()
 
 
@@ -176,7 +181,7 @@ def parse_feed(data, url):
     root = parse_xml(data)
     kind = _local(root.tag)
     if kind not in ("rss", "feed", "RDF"):
-        raise ValueError("Unter dieser Adresse liegt kein RSS-Feed.")
+        raise ValueError(tr("Unter dieser Adresse liegt kein RSS-Feed."))
     channel = _child(root, "channel") if kind != "feed" else root
     if channel is None:
         channel = root
@@ -228,7 +233,7 @@ def parse_feed(data, url):
         if not image:
             image = _image_from_html(content or summary, link)
         published = parse_date(_text(element, "pubDate", "published", "date", "issued", "updated", "modified"))
-        heading = plain(_text(element, "title")) or "Ohne Titel"
+        heading = plain(_text(element, "title")) or tr("Ohne Titel")
         entries.append(dict(
             id=item_id(url, guid or link), title=heading, link=link,
             summary=plain(summary or content, 320), content=content,
@@ -288,7 +293,7 @@ def _candidates(query):
         return [f"https://{query}"]
     slug = re.sub(r"[^a-z0-9-]", "", query.lower().replace(" ", ""))
     if not slug:
-        raise ValueError("Bitte einen Seitennamen oder eine Adresse eingeben.")
+        raise ValueError(tr("Bitte einen Seitennamen oder eine Adresse eingeben."))
     return [f"https://www.{slug}.de/", f"https://www.{slug}.com/"]
 
 
@@ -327,5 +332,5 @@ def discover(query):
                     info["title"] = name
                 info["home"] = final
                 return info
-        errors.append(f"{site_name(final)} bietet keinen RSS-Feed an.")
-    raise ValueError(errors[-1] if errors else "Keine passende Seite gefunden.")
+        errors.append(tr("{v0} bietet keinen RSS-Feed an.", v0=site_name(final)))
+    raise ValueError(errors[-1] if errors else tr("Keine passende Seite gefunden."))

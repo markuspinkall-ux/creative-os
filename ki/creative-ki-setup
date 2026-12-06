@@ -10,6 +10,11 @@ Benutzerkonten dasselbe Modell und es liegt nur einmal auf der Platte.
 Ausgabe: Zeilen „FORTSCHRITT <prozent> <text>“, am Ende „FERTIG“ oder „FEHLER <text>“.
 Nur Modelle aus der festen Liste (modelle.json) mit geprüfter SHA-256-Summe.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import hashlib
 import json
@@ -51,7 +56,7 @@ def lade(info):
         teil.unlink()
         schon = 0
     if frei < info["groesse"] - schon + 512 * 1024 * 1024:
-        fehler(f"Zu wenig Speicherplatz: {info['groesse'] / 1e9:.1f} GB werden gebraucht.")
+        fehler(tr("Zu wenig Speicherplatz: {v0:.1f} GB werden gebraucht.", v0=info['groesse'] / 1e9))
     gesamt = info["groesse"]
     # Abgebrochene Downloads werden fortgesetzt (Range)
     for versuch in range(4):
@@ -77,27 +82,26 @@ def lade(info):
                             rate = (schon - start_bytes) / max(0.1, jetzt - start)
                             rest = (gesamt - schon) / rate if rate > 0 else 0
                             min_, sek = divmod(int(rest), 60)
-                            melde(f"FORTSCHRITT {schon * 95 // gesamt} {schon / 1e9:.1f} von {gesamt / 1e9:.1f} GB"
-                                  f" · noch {min_} min {sek:02d} s")
+                            melde(tr("FORTSCHRITT {v0} {v1:.1f} von {v2:.1f} GB · noch {min_} min {sek:02d} s", v0=schon * 95 // gesamt, v1=schon / 1e9, v2=gesamt / 1e9, min_=min_, sek=sek))
             if schon >= gesamt:
                 break
         except OSError as exc:
-            melde(f"FORTSCHRITT {schon * 95 // gesamt} Verbindung unterbrochen ({exc.__class__.__name__}) – neuer Versuch …")
+            melde(tr("FORTSCHRITT {v0} Verbindung unterbrochen ({name__}) – neuer Versuch …", v0=schon * 95 // gesamt, name__=exc.__class__.__name__))
             time.sleep(3 + versuch * 3)
             schon = teil.stat().st_size if teil.is_file() else 0
     if not teil.is_file() or teil.stat().st_size != gesamt:
-        fehler("Der Download ist nicht vollständig. Bitte später noch einmal versuchen.")
-    melde("FORTSCHRITT 96 Datei wird geprüft …")
+        fehler(tr("Der Download ist nicht vollständig. Bitte später noch einmal versuchen."))
+    melde(tr("FORTSCHRITT 96 Datei wird geprüft …"))
     h = hashlib.sha256()
     with open(teil, "rb") as f:
         for block in iter(lambda: f.read(1 << 22), b""):
             h.update(block)
     if h.hexdigest() != info["sha256"]:
         teil.unlink()
-        fehler("Die geladene Datei ist beschädigt (Prüfsumme falsch). Bitte noch einmal versuchen.")
+        fehler(tr("Die geladene Datei ist beschädigt (Prüfsumme falsch). Bitte noch einmal versuchen."))
     os.chmod(teil, 0o644)
     teil.replace(ziel)
-    melde("FORTSCHRITT 100 Fertig")
+    melde(tr("FORTSCHRITT 100 Fertig"))
     melde("FERTIG")
 
 
@@ -128,19 +132,18 @@ def stimme(info):
                             schon += len(block)
                             if time.monotonic() - zuletzt > 0.4:
                                 zuletzt = time.monotonic()
-                                melde(f"FORTSCHRITT {(fertig + schon) * 98 // gesamt} "
-                                      f"{(fertig + schon) / 1e6:.0f} von {gesamt / 1e6:.0f} MB")
+                                melde(tr("FORTSCHRITT {v0} {v1:.0f} von {v2:.0f} MB", v0=(fertig + schon) * 98 // gesamt, v1=(fertig + schon) / 1e6, v2=gesamt / 1e6))
                     break
                 except OSError as exc:
-                    melde(f"FORTSCHRITT {fertig * 98 // gesamt} Verbindung unterbrochen ({exc.__class__.__name__}) – neuer Versuch …")
+                    melde(tr("FORTSCHRITT {v0} Verbindung unterbrochen ({name__}) – neuer Versuch …", v0=fertig * 98 // gesamt, name__=exc.__class__.__name__))
                     time.sleep(2 + versuch * 3)
             if schon != d["groesse"] or h.hexdigest() != d["sha256"]:
                 teil.unlink(missing_ok=True)
-                fehler("Die Stimme ließ sich nicht vollständig laden. Bitte später noch einmal versuchen.")
+                fehler(tr("Die Stimme ließ sich nicht vollständig laden. Bitte später noch einmal versuchen."))
             os.chmod(teil, 0o644)
             teil.replace(ziel)
         fertig += d["groesse"]
-    melde("FORTSCHRITT 100 Fertig")
+    melde(tr("FORTSCHRITT 100 Fertig"))
     melde("FERTIG")
 
 
@@ -149,7 +152,7 @@ def main():
         stimmen = json.loads(STIMMEN_LISTE.read_text(encoding="utf-8"))
         info = stimmen.get(sys.argv[2])
         if info is None:
-            fehler("Unbekannte Stimme.")
+            fehler(tr("Unbekannte Stimme."))
         stimme(info)
         return
     if len(sys.argv) != 3 or sys.argv[1] != "laden":
@@ -157,7 +160,7 @@ def main():
     modelle = json.loads(LISTE.read_text(encoding="utf-8"))
     info = modelle.get(sys.argv[2])
     if info is None:
-        fehler("Unbekanntes Modell.")
+        fehler(tr("Unbekanntes Modell."))
     lade(info)
 
 

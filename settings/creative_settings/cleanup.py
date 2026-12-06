@@ -14,6 +14,11 @@ Bereiche:
 * Ungenutzte Flatpak-Laufzeiten – Reste deinstallierter Apps
 * Systemprotokolle (aus, braucht Passwort) – auf die letzten 100 MB kürzen
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import os
 import shutil
@@ -130,14 +135,14 @@ def _paths(key):
 
 
 CATEGORIES = [
-    {"key": "trash", "name": "Papierkorb", "hint": "Alles, was du schon gelöscht hast – auch auf externen Laufwerken", "on": True},
-    {"key": "thumbs", "name": "Vorschaubilder", "hint": "Miniaturansichten im Dateimanager – entstehen bei Bedarf neu", "on": True},
-    {"key": "browser", "name": "Browser-Zwischenspeicher", "hint": "Zwischengespeicherte Webseiten. Anmeldungen und Lesezeichen bleiben. Browser vorher schließen", "on": True},
-    {"key": "apps", "name": "Programm-Zwischenspeicher", "hint": "Zwischenspeicher aller Programme und Flatpak-Apps – bilden sich von selbst neu", "on": True},
-    {"key": "flatpak", "name": "Ungenutzte Flatpak-Laufzeiten", "hint": "Reste von Apps, die nicht mehr installiert sind", "on": True},
-    {"key": "shader", "name": "Shader-Cache von Spielen", "hint": "Spiele bauen ihn beim nächsten Start neu – kann anfangs kurz ruckeln", "on": False},
-    {"key": "models", "name": "KI-Modelle", "hint": "KI-Helfer, 3D Studio, Broadcast: werden bei der nächsten Nutzung neu geladen (dauert)", "on": False},
-    {"key": "journal", "name": "Systemprotokolle", "hint": "Auf die letzten 100 MB kürzen – fragt nach dem Passwort", "on": False},
+    {"key": "trash", "name": tr("Papierkorb"), "hint": tr("Alles, was du schon gelöscht hast – auch auf externen Laufwerken"), "on": True},
+    {"key": "thumbs", "name": tr("Vorschaubilder"), "hint": tr("Miniaturansichten im Dateimanager – entstehen bei Bedarf neu"), "on": True},
+    {"key": "browser", "name": tr("Browser-Zwischenspeicher"), "hint": tr("Zwischengespeicherte Webseiten. Anmeldungen und Lesezeichen bleiben. Browser vorher schließen"), "on": True},
+    {"key": "apps", "name": tr("Programm-Zwischenspeicher"), "hint": tr("Zwischenspeicher aller Programme und Flatpak-Apps – bilden sich von selbst neu"), "on": True},
+    {"key": "flatpak", "name": tr("Ungenutzte Flatpak-Laufzeiten"), "hint": tr("Reste von Apps, die nicht mehr installiert sind"), "on": True},
+    {"key": "shader", "name": tr("Shader-Cache von Spielen"), "hint": tr("Spiele bauen ihn beim nächsten Start neu – kann anfangs kurz ruckeln"), "on": False},
+    {"key": "models", "name": tr("KI-Modelle"), "hint": tr("KI-Helfer, 3D Studio, Broadcast: werden bei der nächsten Nutzung neu geladen (dauert)"), "on": False},
+    {"key": "journal", "name": tr("Systemprotokolle"), "hint": tr("Auf die letzten 100 MB kürzen – fragt nach dem Passwort"), "on": False},
 ]
 
 
@@ -158,7 +163,7 @@ def analyze(key):
     """(Bytes, Anzahl Einträge oder Hinweis)."""
     if key == "flatpak":
         # Flatpak kann nicht vorab zählen, ohne zu löschen – geprüft wird beim Bereinigen
-        return 0, "wird beim Bereinigen geprüft"
+        return 0, tr("wird beim Bereinigen geprüft")
     if key == "journal":
         size = journal_size()
         return max(0, size - 100 * 1024 ** 2), ""
@@ -241,7 +246,7 @@ if QObject is not None:
                 self._summary = f"Bereinigen gibt etwa {human(total)} frei."
             else:
                 freed = sum(v.get("freed", 0) for v in data.values())
-                self._summary = f"Fertig – {human(freed)} freigegeben."
+                self._summary = tr("Fertig – {v0} freigegeben.", v0=human(freed))
             self.changed.emit()
 
         @Slot()
@@ -267,7 +272,7 @@ if QObject is not None:
                     ok, note = clean(k)
                     size, _n = analyze(k)
                     out[k] = {"size": size, "sizeText": human(size) if k != "flatpak" else "",
-                              "note": note or ("bereinigt" if ok else "nicht alles ging"), "done": ok,
+                              "note": note or (tr("bereinigt") if ok else tr("nicht alles ging")), "done": ok,
                               "freed": max(0, before.get(k, 0) - size)}
                 return "clean", out
             self._run("Bereinige …", work)

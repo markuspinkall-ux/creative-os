@@ -5,6 +5,11 @@ kded6 bereit). Hier werden die angemeldeten Symbole gelesen und im Creative-
 Look angezeigt; Klick öffnet das Programm, Rechtsklick zeigt sein Menü.
 Abfragen laufen über `busctl` (JSON), damit nichts blockiert.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import glob
 import hashlib
@@ -231,7 +236,7 @@ class TrayItems(QObject):
         if not it:
             return
         result = {}
-        names = ["Id", "Title", "IconName", "IconThemePath", "Menu", "Status"]
+        names = ["Id", "Title", "IconName", "IconThemePath", "Menu", tr("Status")]
 
         def got(name):
             def done(code, out, _err):

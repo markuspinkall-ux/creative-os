@@ -3,6 +3,11 @@
 Zeigt Meldungen von Programmen (Steam, Discord, Downloads, Updates …) unten rechts
 über der Taskleiste im Gibeon-Look. Startpunkt: `creative-notifyd`.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import os
 import sys
@@ -173,7 +178,7 @@ def main():
     if not engine.rootObjects():
         return 1
     if "--selftest" in sys.argv:
-        center.notify("Test", 0, "dialog-information", "Selbsttest", "Benachrichtigungen funktionieren.", [], {}, 1000)
+        center.notify("Test", 0, "dialog-information", tr("Selbsttest"), tr("Benachrichtigungen funktionieren."), [], {}, 1000)
         print("Benachrichtigungen: Selbsttest bestanden")
         return 0
     keep = start_dbus(center)

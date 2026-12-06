@@ -14,7 +14,7 @@ SettingsPage {
         CButton { text: I18n.tr("Netzwerke suchen"); enabled: network.wifiEnabled; onClicked: network.rescan() }
     }
 
-    Message { text: network.available ? network.message : "Die Netzwerkverwaltung (NetworkManager) läuft nicht."; warning: !network.available || network.message.indexOf("nicht") >= 0 }
+    Message { text: network.available ? network.message : I18n.tr("Die Netzwerkverwaltung (NetworkManager) läuft nicht."); warning: !network.available || network.message.indexOf("nicht") >= 0 }
 
     Card {
         title: I18n.tr("WLAN")

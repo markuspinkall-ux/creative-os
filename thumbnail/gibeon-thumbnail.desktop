@@ -10,4 +10,5 @@ Icon=gibeon-thumbnail
 Terminal=false
 Categories=Graphics;2DGraphics;
 Keywords=Thumbnail;YouTube;Vorschaubild;Titelbild;Vorlage;Text;Rahmen;Sticker;
+Keywords[en]=Thumbnail;YouTube;Preview image;Cover;Template;Text;Frame;Sticker;
 StartupWMClass=gibeon-thumbnail

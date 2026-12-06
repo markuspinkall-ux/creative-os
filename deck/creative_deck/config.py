@@ -4,6 +4,11 @@ Ein Profil für alle Stream Decks: Seiten mit Tasten (Nummer → Taste). Jede Ta
 Beschriftung, Symbol, Hintergrundfarbe und eine Aktion. Der Hintergrunddienst liest die
 Datei neu, sobald der Editor sie speichert.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import copy
 import json
@@ -43,21 +48,21 @@ def _key(text, symbol, aktion, farbe=""):
 def default_config():
     """Erste Einrichtung: sinnvolle Beispiel-Tasten, die man sofort ausprobieren kann."""
     start = {
-        "0": _key("Dateien", "app:creative-files.desktop", {"typ": "app", "app": "creative-files.desktop"}),
+        "0": _key(tr("Dateien"), "app:creative-files.desktop", {"typ": "app", "app": "creative-files.desktop"}),
         "1": _key("Browser", "app:creative-browser.desktop", {"typ": "app", "app": "creative-browser.desktop"}),
         "2": _key("Terminal", "glyph:terminal", {"typ": "app", "app": "org.kde.konsole.desktop"}),
-        "3": _key("Bildschirm-foto", "glyph:screenshot", {"typ": "tasten", "tasten": "print"}),
+        "3": _key(tr("Bildschirm-foto"), "glyph:screenshot", {"typ": "tasten", "tasten": "print"}),
         "4": _key("Studio", "glyph:broadcast", {"typ": "seite", "seite": 1}, "#2b3550"),
-        "5": _key("Zurück", "glyph:prev", {"typ": "medien", "was": "zurueck"}),
+        "5": _key(tr("Zurück"), "glyph:prev", {"typ": "medien", "was": "zurueck"}),
         "6": _key("", "glyph:play", {"typ": "medien", "was": "play-pause"}),
-        "7": _key("Weiter", "glyph:next", {"typ": "medien", "was": "weiter"}),
-        "8": _key("Leiser", "glyph:speaker", {"typ": "lautstaerke", "was": "leiser"}),
-        "9": _key("Lauter", "glyph:volume", {"typ": "lautstaerke", "was": "lauter"}),
-        "10": _key("Ton aus", "glyph:volume-off", {"typ": "lautstaerke", "was": "stumm"}),
-        "11": _key("Mikro aus", "glyph:mic", {"typ": "mikrofon"}),
-        "12": _key("Kopieren", "glyph:copy", {"typ": "tasten", "tasten": "ctrl+c"}),
-        "13": _key("Einfügen", "glyph:paste", {"typ": "tasten", "tasten": "ctrl+v"}),
-        "14": _key("Sperren", "glyph:lock", {"typ": "tasten", "tasten": "meta+l"}),
+        "7": _key(tr("Weiter"), "glyph:next", {"typ": "medien", "was": "weiter"}),
+        "8": _key(tr("Leiser"), "glyph:speaker", {"typ": "lautstaerke", "was": "leiser"}),
+        "9": _key(tr("Lauter"), "glyph:volume", {"typ": "lautstaerke", "was": "lauter"}),
+        "10": _key(tr("Ton aus"), "glyph:volume-off", {"typ": "lautstaerke", "was": "stumm"}),
+        "11": _key(tr("Mikro aus"), "glyph:mic", {"typ": "mikrofon"}),
+        "12": _key(tr("Kopieren"), "glyph:copy", {"typ": "tasten", "tasten": "ctrl+c"}),
+        "13": _key(tr("Einfügen"), "glyph:paste", {"typ": "tasten", "tasten": "ctrl+v"}),
+        "14": _key(tr("Sperren"), "glyph:lock", {"typ": "tasten", "tasten": "meta+l"}),
     }
     studio = studio_page()
     return {
@@ -73,27 +78,27 @@ def default_config():
 def studio_page():
     """Seite für Studio (Gibeon): Live, Aufnahme, Szenen 1–3, nächste Szene, Mikro und Desktop-Ton."""
     return {
-        "0": _key("Zurück", "glyph:back", {"typ": "zurueck"}),
+        "0": _key(tr("Zurück"), "glyph:back", {"typ": "zurueck"}),
         "1": _key("Live", "glyph:broadcast", {"typ": "studio", "was": "live"}, "#5a2a32"),
-        "2": _key("Aufnahme", "glyph:video", {"typ": "studio", "was": "aufnahme"}, "#2b3550"),
-        "3": _key("Mikro", "glyph:mic", {"typ": "studio", "was": "mikrofon"}),
-        "4": _key("Desktop-Ton", "glyph:volume", {"typ": "studio", "was": "desktop"}),
-        "5": _key("Szene 1", "glyph:screen-tool", {"typ": "studio", "was": "szene", "name": "1"}),
-        "6": _key("Szene 2", "glyph:screen-tool", {"typ": "studio", "was": "szene", "name": "2"}),
-        "7": _key("Szene 3", "glyph:screen-tool", {"typ": "studio", "was": "szene", "name": "3"}),
-        "8": _key("Nächste Szene", "glyph:next", {"typ": "studio", "was": "naechste"}),
+        "2": _key(tr("Aufnahme"), "glyph:video", {"typ": "studio", "was": "aufnahme"}, "#2b3550"),
+        "3": _key(tr("Mikro"), "glyph:mic", {"typ": "studio", "was": "mikrofon"}),
+        "4": _key(tr("Desktop-Ton"), "glyph:volume", {"typ": "studio", "was": "desktop"}),
+        "5": _key(tr("Szene 1"), "glyph:screen-tool", {"typ": "studio", "was": "szene", "name": "1"}),
+        "6": _key(tr("Szene 2"), "glyph:screen-tool", {"typ": "studio", "was": "szene", "name": "2"}),
+        "7": _key(tr("Szene 3"), "glyph:screen-tool", {"typ": "studio", "was": "szene", "name": "3"}),
+        "8": _key(tr("Nächste Szene"), "glyph:next", {"typ": "studio", "was": "naechste"}),
     }
 
 
 def old_obs_page():
     """Die frühere OBS-Beispielseite – unverändert übernommen wird sie zur Studio-Seite."""
     return {
-        "0": _key("Zurück", "glyph:back", {"typ": "zurueck"}),
-        "1": _key("Aufnahme", "glyph:video", {"typ": "obs", "was": "aufnahme"}, "#5a2a32"),
+        "0": _key(tr("Zurück"), "glyph:back", {"typ": "zurueck"}),
+        "1": _key(tr("Aufnahme"), "glyph:video", {"typ": "obs", "was": "aufnahme"}, "#5a2a32"),
         "2": _key("Stream", "glyph:broadcast", {"typ": "obs", "was": "stream"}, "#2b3550"),
         "3": _key("Replay", "glyph:save", {"typ": "obs", "was": "replay"}),
-        "4": _key("Mikro", "glyph:mic", {"typ": "obs", "was": "stumm", "name": "Mikrofon/AUX"}),
-        "5": _key("Szene 1", "glyph:screen-tool", {"typ": "obs", "was": "szene", "name": "Szene"}),
+        "4": _key(tr("Mikro"), "glyph:mic", {"typ": "obs", "was": "stumm", "name": tr("Mikrofon/AUX")}),
+        "5": _key(tr("Szene 1"), "glyph:screen-tool", {"typ": "obs", "was": "szene", "name": tr("Szene")}),
     }
 
 
@@ -110,7 +115,7 @@ def _clean(cfg):
     seiten = cfg.get("seiten")
     if isinstance(seiten, list) and seiten:
         out["seiten"] = [
-            {"name": str(s.get("name") or f"Seite {i + 1}"),
+            {"name": str(s.get("name") or tr("Seite {v0}", v0=i + 1)),
              "tasten": {str(k): v for k, v in (s.get("tasten") or {}).items() if isinstance(v, dict)}}
             for i, s in enumerate(seiten) if isinstance(s, dict)
         ] or base["seiten"]

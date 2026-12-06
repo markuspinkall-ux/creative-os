@@ -2,6 +2,11 @@
 
     orbit-tabellen datei.xlsx
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import os
 import sys
@@ -15,7 +20,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QFileDialog, QFr
 
 from . import xlsxdata
 
-APP = "Tabellen-Ansicht"
+APP = tr("Tabellen-Ansicht")
 EXTS = (".xlsx", ".xlsm", ".xltx", ".xltm")
 
 # Graphit (wie das System)
@@ -115,9 +120,9 @@ class SheetModel(QAbstractTableModel):
         if role == Qt.ItemDataRole.ToolTipRole:
             tip = []
             if cell.formula:
-                tip.append(cell.formula + ("  (nachgerechnet)" if cell.computed else ""))
+                tip.append(cell.formula + (tr("  (nachgerechnet)") if cell.computed else ""))
             if cell.link:
-                tip.append("Link: " + cell.link + " – Doppelklick öffnet")
+                tip.append("Link: " + cell.link + tr(" – Doppelklick öffnet"))
             return "\n".join(tip) or None
         return None
 
@@ -183,20 +188,20 @@ class Viewer(QMainWindow):
         top.addWidget(self.title)
         top.addWidget(self.info)
         top.addStretch(1)
-        self.search = QLineEdit(placeholderText="Suchen (Strg+F)")
+        self.search = QLineEdit(placeholderText=tr("Suchen (Strg+F)"))
         self.search.setFixedWidth(240)
         self.search.returnPressed.connect(self.find_next)
         top.addWidget(self.search)
-        btn_copy = QPushButton("Kopieren")
-        btn_copy.setToolTip("Markierte Zellen kopieren (Strg+C)")
+        btn_copy = QPushButton(tr("Kopieren"))
+        btn_copy.setToolTip(tr("Markierte Zellen kopieren (Strg+C)"))
         btn_copy.clicked.connect(self.copy)
         top.addWidget(btn_copy)
-        self.btn_print = QPushButton("Drucken …")
-        self.btn_print.setToolTip("Drucken oder als PDF speichern – Hoch- oder Querformat (Strg+P)")
+        self.btn_print = QPushButton(tr("Drucken …"))
+        self.btn_print.setToolTip(tr("Drucken oder als PDF speichern – Hoch- oder Querformat (Strg+P)"))
         self.btn_print.clicked.connect(self.print_dialog)
         self.btn_print.setEnabled(False)
         top.addWidget(self.btn_print)
-        btn_open = QPushButton("Öffnen …", objectName="primary")
+        btn_open = QPushButton(tr("Öffnen …"), objectName="primary")
         btn_open.clicked.connect(self.choose)
         top.addWidget(btn_open)
         bl.addLayout(top)
@@ -208,7 +213,7 @@ class Viewer(QMainWindow):
         fx = QLabel("fx", objectName="muted")
         self.formula = QLineEdit(objectName="formula")
         self.formula.setReadOnly(True)
-        self.formula.setPlaceholderText("Inhalt der markierten Zelle")
+        self.formula.setPlaceholderText(tr("Inhalt der markierten Zelle"))
         fl.addWidget(self.cellname)
         fl.addWidget(fx)
         fl.addWidget(self.formula, 1)
@@ -230,7 +235,7 @@ class Viewer(QMainWindow):
         lay.addWidget(self.table, 1)
 
         # Leere Ansicht
-        self.empty = QLabel("Excel-Datei hierher ziehen oder „Öffnen …“ wählen", objectName="muted")
+        self.empty = QLabel(tr("Excel-Datei hierher ziehen oder „Öffnen …“ wählen"), objectName="muted")
         self.empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.empty.setStyleSheet("font-size: 15px;")
         lay.addWidget(self.empty, 1)
@@ -278,7 +283,7 @@ class Viewer(QMainWindow):
     # ---- Datei --------------------------------------------------------------------------------
     def choose(self):
         start = str(Path(self.book.path).parent) if self.book else str(Path.home())
-        path, _ = QFileDialog.getOpenFileName(self, "Excel-Datei öffnen", start, "Excel-Dateien (*.xlsx *.xlsm *.xltx *.xltm)")
+        path, _ = QFileDialog.getOpenFileName(self, tr("Excel-Datei öffnen"), start, tr("Excel-Dateien (*.xlsx *.xlsm *.xltx *.xltm)"))
         if path:
             self.open(path)
 
@@ -299,8 +304,8 @@ class Viewer(QMainWindow):
         if book.charts:
             extra.append(f"{book.charts} Diagramm{'e' if book.charts > 1 else ''}")
         if book.images:
-            extra.append(f"{book.images} Bild{'er' if book.images > 1 else ''}")
-        self.info.setText("Nur ansehen" + (" · " + ", ".join(extra) + " werden nicht angezeigt" if extra else ""))
+            extra.append((tr("{images} Bilder", images=book.images) if book.images > 1 else tr("1 Bild")))
+        self.info.setText(tr("Nur ansehen") + (" · " + ", ".join(extra) + tr(" werden nicht angezeigt") if extra else ""))
         self.tabs.blockSignals(True)
         while self.tabs.count():
             self.tabs.removeTab(0)
@@ -378,7 +383,7 @@ class Viewer(QMainWindow):
                 if cell.number and isinstance(cell.value, (int, float)) and not isinstance(cell.value, bool):
                     nums.append(float(cell.value))
         sh = self.model.sheet
-        size = f"{sh.rows} Zeilen × {sh.cols} Spalten" + (" (gekürzt)" if sh.truncated else "")
+        size = f"{sh.rows} Zeilen × {sh.cols} Spalten" + (tr(" (gekürzt)") if sh.truncated else "")
         if len(nums) > 1:
             fmt = lambda v: xlsxdata.format_value(v, "#,##0.00")
             self.status.setText(f"Summe: {fmt(sum(nums))}   Mittelwert: {fmt(sum(nums) / len(nums))}   Anzahl: {count}")
@@ -404,7 +409,7 @@ class Viewer(QMainWindow):
                 out.append((cell.text if cell else "").replace("\t", " ").replace("\n", " "))
             lines.append("\t".join(out))
         QGuiApplication.clipboard().setText("\n".join(lines))
-        self.status.setText(f"{len(chosen)} Zelle{'n' if len(chosen) > 1 else ''} kopiert")
+        self.status.setText((tr("{v0} Zellen kopiert", v0=len(chosen)) if len(chosen) > 1 else tr("1 Zelle kopiert")))
 
     def selected_range(self):
         """Auswahl als Druckbereich – nur wenn mehr als eine Zelle markiert ist."""
@@ -431,7 +436,7 @@ class Viewer(QMainWindow):
             return
         keys = sorted(k for k, c in self.model.sheet.cells.items() if text in c.text.lower() or text in c.formula.lower())
         if not keys:
-            self.status.setText(f"„{self.search.text()}“ nicht gefunden")
+            self.status.setText(tr("„{v0}“ nicht gefunden", v0=self.search.text()))
             return
         cur = self._find_pos
         nxt = next((k for k in keys if cur is None or k > cur), keys[0])
@@ -439,7 +444,7 @@ class Viewer(QMainWindow):
         idx = self.model.index(*nxt)
         self.table.setCurrentIndex(idx)
         self.table.scrollTo(idx, QAbstractItemView.ScrollHint.PositionAtCenter)
-        self.status.setText(f"Treffer {keys.index(nxt) + 1} von {len(keys)}")
+        self.status.setText(tr("Treffer {v0} von {v1}", v0=keys.index(nxt) + 1, v1=len(keys)))
 
     def open_link(self, index):
         cell = self.model.cell(index.row(), index.column()) if self.model else None

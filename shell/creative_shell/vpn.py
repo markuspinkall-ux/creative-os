@@ -13,6 +13,11 @@ eine .conf-Datei selbst und legt daraus eine NetworkManager-Verbindung an:
 
 Verbinden, Trennen und Entfernen laufen über nmcli (ohne Geheimnisse).
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import ipaddress
 import json
@@ -37,19 +42,19 @@ DOWNLOADS = "https://account.protonvpn.com/downloads"
 KEY = re.compile(r"[A-Za-z0-9+/]{42}[AEIMQUYcgkosw480]=")
 
 COUNTRIES = {
-    "AE": "Vereinigte Arabische Emirate", "AR": "Argentinien", "AT": "Österreich", "AU": "Australien",
-    "BE": "Belgien", "BG": "Bulgarien", "BR": "Brasilien", "CA": "Kanada", "CH": "Schweiz",
-    "CL": "Chile", "CO": "Kolumbien", "CY": "Zypern", "CZ": "Tschechien", "DE": "Deutschland",
-    "DK": "Dänemark", "EE": "Estland", "EG": "Ägypten", "ES": "Spanien", "FI": "Finnland",
-    "FR": "Frankreich", "GR": "Griechenland", "HK": "Hongkong", "HR": "Kroatien", "HU": "Ungarn",
-    "ID": "Indonesien", "IE": "Irland", "IL": "Israel", "IN": "Indien", "IS": "Island",
-    "IT": "Italien", "JP": "Japan", "KR": "Südkorea", "LT": "Litauen", "LU": "Luxemburg",
-    "LV": "Lettland", "MX": "Mexiko", "MY": "Malaysia", "NG": "Nigeria", "NL": "Niederlande",
-    "NO": "Norwegen", "NZ": "Neuseeland", "PE": "Peru", "PH": "Philippinen", "PL": "Polen",
-    "PT": "Portugal", "RO": "Rumänien", "RS": "Serbien", "SE": "Schweden", "SG": "Singapur",
-    "SI": "Slowenien", "SK": "Slowakei", "TH": "Thailand", "TR": "Türkei", "TW": "Taiwan",
-    "UA": "Ukraine", "UK": "Vereinigtes Königreich", "GB": "Vereinigtes Königreich",
-    "US": "USA", "VN": "Vietnam", "ZA": "Südafrika",
+    "AE": tr("Vereinigte Arabische Emirate"), "AR": tr("Argentinien"), "AT": tr("Österreich"), "AU": tr("Australien"),
+    "BE": tr("Belgien"), "BG": tr("Bulgarien"), "BR": tr("Brasilien"), "CA": tr("Kanada"), "CH": tr("Schweiz"),
+    "CL": tr("Chile"), "CO": tr("Kolumbien"), "CY": tr("Zypern"), "CZ": tr("Tschechien"), "DE": tr("Deutschland"),
+    "DK": tr("Dänemark"), "EE": tr("Estland"), "EG": tr("Ägypten"), "ES": tr("Spanien"), "FI": tr("Finnland"),
+    "FR": tr("Frankreich"), "GR": tr("Griechenland"), "HK": tr("Hongkong"), "HR": tr("Kroatien"), "HU": tr("Ungarn"),
+    "ID": tr("Indonesien"), "IE": tr("Irland"), "IL": tr("Israel"), "IN": tr("Indien"), "IS": tr("Island"),
+    "IT": tr("Italien"), "JP": "Japan", "KR": tr("Südkorea"), "LT": tr("Litauen"), "LU": tr("Luxemburg"),
+    "LV": tr("Lettland"), "MX": tr("Mexiko"), "MY": tr("Malaysia"), "NG": tr("Nigeria"), "NL": tr("Niederlande"),
+    "NO": tr("Norwegen"), "NZ": tr("Neuseeland"), "PE": tr("Peru"), "PH": tr("Philippinen"), "PL": tr("Polen"),
+    "PT": tr("Portugal"), "RO": tr("Rumänien"), "RS": tr("Serbien"), "SE": tr("Schweden"), "SG": tr("Singapur"),
+    "SI": tr("Slowenien"), "SK": tr("Slowakei"), "TH": tr("Thailand"), "TR": tr("Türkei"), "TW": tr("Taiwan"),
+    "UA": tr("Ukraine"), "UK": tr("Vereinigtes Königreich"), "GB": tr("Vereinigtes Königreich"),
+    "US": "USA", "VN": tr("Vietnam"), "ZA": tr("Südafrika"),
 }
 # DE-FREE-12, NL#3, US-NY#45, CH-DE#1 (Secure Core), wg-JP-FREE-7 …
 SERVER = re.compile(r"(?<![A-Za-z])([A-Z]{2})((?:-[A-Z]{2,4})*)[-#_ ]?#?(\d{1,4})(?!\d)")
@@ -61,7 +66,7 @@ SERVER = re.compile(r"(?<![A-Za-z])([A-Z]{2})((?:-[A-Z]{2,4})*)[-#_ ]?#?(\d{1,4}
 def parse_conf(text):
     """wg-quick-Datei → {"private_key", "addresses", "dns", "mtu", "peers"}; ValueError auf Deutsch."""
     if len(text) > MAX_CONF:
-        raise ValueError("Die Datei ist zu groß für eine WireGuard-Konfiguration.")
+        raise ValueError(tr("Die Datei ist zu groß für eine WireGuard-Konfiguration."))
     section, iface, peers = None, {}, []
     for raw in text.splitlines():
         line = raw.split("#", 1)[0].strip() if not raw.lstrip().startswith("#") else ""
@@ -75,7 +80,7 @@ def parse_conf(text):
                 raise ValueError(f"Unbekannter Abschnitt [{line[1:-1]}].")
             continue
         if "=" not in line or section is None:
-            raise ValueError("Das ist keine WireGuard-Konfiguration.")
+            raise ValueError(tr("Das ist keine WireGuard-Konfiguration."))
         key, value = (part.strip() for part in line.split("=", 1))
         key = key.lower()
         target = iface if section == "interface" else peers[-1]
@@ -85,19 +90,19 @@ def parse_conf(text):
             target[key] = value
     private = iface.get("privatekey", "")
     if not KEY.fullmatch(private):
-        raise ValueError("In der Datei fehlt der private Schlüssel (PrivateKey).")
+        raise ValueError(tr("In der Datei fehlt der private Schlüssel (PrivateKey)."))
     for unsupported in ("preup", "postup", "predown", "postdown", "table", "saveconfig"):
         if unsupported in iface:
-            raise ValueError("Die Datei enthält Befehle (PostUp …) – so etwas wird aus Sicherheitsgründen nicht übernommen.")
+            raise ValueError(tr("Die Datei enthält Befehle (PostUp …) – so etwas wird aus Sicherheitsgründen nicht übernommen."))
     addresses = []
     for value in iface.get("address", []):
         try:
             net = ipaddress.ip_interface(value if "/" in value else value + ("/128" if ":" in value else "/32"))
         except ValueError:
-            raise ValueError(f"Ungültige Adresse: {value}") from None
+            raise ValueError(tr("Ungültige Adresse: {value}", value=value)) from None
         addresses.append((str(net.ip), net.network.prefixlen, net.version))
     if not any(a[2] == 4 for a in addresses):
-        raise ValueError("In der Datei fehlt die IPv4-Adresse (Address).")
+        raise ValueError(tr("In der Datei fehlt die IPv4-Adresse (Address)."))
     dns = []
     for value in iface.get("dns", []):
         try:
@@ -109,38 +114,38 @@ def parse_conf(text):
         try:
             mtu = int(iface["mtu"])
         except ValueError:
-            raise ValueError("Ungültige MTU.") from None
+            raise ValueError(tr("Ungültige MTU.")) from None
         if not 576 <= mtu <= 9000:
-            raise ValueError("Ungültige MTU.")
+            raise ValueError(tr("Ungültige MTU."))
     if not peers:
-        raise ValueError("In der Datei fehlt der Server ([Peer]).")
+        raise ValueError(tr("In der Datei fehlt der Server ([Peer])."))
     result_peers = []
     for peer in peers:
         public = peer.get("publickey", "")
         if not KEY.fullmatch(public):
-            raise ValueError("Der öffentliche Schlüssel des Servers (PublicKey) fehlt oder ist ungültig.")
+            raise ValueError(tr("Der öffentliche Schlüssel des Servers (PublicKey) fehlt oder ist ungültig."))
         endpoint = peer.get("endpoint", "")
         host, _, port = endpoint.rpartition(":")
         if not host or not port.isdigit() or not 0 < int(port) < 65536:
-            raise ValueError("Die Server-Adresse (Endpoint) fehlt oder ist ungültig.")
+            raise ValueError(tr("Die Server-Adresse (Endpoint) fehlt oder ist ungültig."))
         allowed = []
         for value in peer.get("allowedips", []):
             try:
                 allowed.append(str(ipaddress.ip_network(value, strict=False)))
             except ValueError:
-                raise ValueError(f"Ungültiger Eintrag bei AllowedIPs: {value}") from None
+                raise ValueError(tr("Ungültiger Eintrag bei AllowedIPs: {value}", value=value)) from None
         if not allowed:
-            raise ValueError("In der Datei fehlt AllowedIPs.")
+            raise ValueError(tr("In der Datei fehlt AllowedIPs."))
         item = {"public_key": public, "endpoint": endpoint, "allowed_ips": allowed}
         if "presharedkey" in peer:
             if not KEY.fullmatch(peer["presharedkey"]):
-                raise ValueError("Ungültiger PresharedKey.")
+                raise ValueError(tr("Ungültiger PresharedKey."))
             item["preshared_key"] = peer["presharedkey"]
         if "persistentkeepalive" in peer:
             try:
                 item["keepalive"] = max(0, min(65535, int(peer["persistentkeepalive"])))
             except ValueError:
-                raise ValueError("Ungültiges PersistentKeepalive.") from None
+                raise ValueError(tr("Ungültiges PersistentKeepalive.")) from None
         result_peers.append(item)
     return {"private_key": private, "addresses": addresses, "dns": dns, "mtu": mtu, "peers": result_peers}
 
@@ -161,7 +166,7 @@ def server_label(filename, text=""):
 
 def connection_name(filename, text):
     code, country, server = server_label(filename, text)
-    return PREFIX + (f"{country} ({server})" if country else server or "Server")
+    return PREFIX + (f"{country} ({server})" if country else server or tr("Server"))
 
 
 def split_name(name):
@@ -259,7 +264,7 @@ def add_connection(settings):
     try:
         import dbus
     except ImportError:
-        raise ValueError("python3-dbus fehlt – die VPN-Verbindung kann nicht angelegt werden.") from None
+        raise ValueError(tr("python3-dbus fehlt – die VPN-Verbindung kann nicht angelegt werden.")) from None
     try:
         bus = dbus.SystemBus()
         nm = bus.get_object("org.freedesktop.NetworkManager", "/org/freedesktop/NetworkManager/Settings")
@@ -267,8 +272,8 @@ def add_connection(settings):
     except dbus.DBusException as exc:
         text = exc.get_dbus_message() or str(exc)
         if "ermission" in text or "uthoriz" in text:
-            raise ValueError("NetworkManager erlaubt das Anlegen der VPN-Verbindung nicht.") from None
-        raise ValueError("NetworkManager hat die Konfiguration abgelehnt: " + text[:160]) from None
+            raise ValueError(tr("NetworkManager erlaubt das Anlegen der VPN-Verbindung nicht.")) from None
+        raise ValueError(tr("NetworkManager hat die Konfiguration abgelehnt: ") + text[:160]) from None
     return settings["connection"]["uuid"]
 
 
@@ -357,7 +362,7 @@ class VpnModel(QObject):
         path = QUrl(url).toLocalFile() if url.startswith("file:") else url
         try:
             if os.path.getsize(path) > MAX_CONF:
-                raise ValueError("Die Datei ist zu groß für eine WireGuard-Konfiguration.")
+                raise ValueError(tr("Die Datei ist zu groß für eine WireGuard-Konfiguration."))
             text = Path(path).read_text(encoding="utf-8")
             parsed = parse_conf(text)
             name = connection_name(path, text)
@@ -367,17 +372,17 @@ class VpnModel(QObject):
                 name, n = f"{base} {n}", n + 1
             uid = add_connection(nm_settings(parsed, name, pwd.getpwuid(os.getuid()).pw_name))
         except UnicodeDecodeError:
-            self._set(message="Das ist keine WireGuard-Konfiguration.")
+            self._set(message=tr("Das ist keine WireGuard-Konfiguration."))
             return
         except OSError:
-            self._set(message="Die Datei konnte nicht gelesen werden.")
+            self._set(message=tr("Die Datei konnte nicht gelesen werden."))
             return
         except ValueError as exc:
             self._set(message=str(exc))
             return
         if not self._last:
             self._remember(uid)
-        self._set(message=f"„{split_name(name)[0]}“ wurde hinzugefügt. Du kannst die Datei jetzt löschen.")
+        self._set(message=tr("„{v0}“ wurde hinzugefügt. Du kannst die Datei jetzt löschen.", v0=split_name(name)[0]))
         self.refresh()
 
     def _remember(self, uid):
@@ -390,15 +395,15 @@ class VpnModel(QObject):
         if server is None:
             return
         self._remember(uid)
-        self._set(busy=True, message=f"Verbinde mit {server['country']} …")
+        self._set(busy=True, message=tr("Verbinde mit {v0} …", v0=server['country']))
 
         def done(code, _out, err):
             if code == 0:
                 self._set(busy=False, message="")
             elif "ecrets" in err:
-                self._set(busy=False, message="Der Schlüssel fehlt – bitte die Konfiguration neu hinzufügen.")
+                self._set(busy=False, message=tr("Der Schlüssel fehlt – bitte die Konfiguration neu hinzufügen."))
             else:
-                self._set(busy=False, message="Verbindung fehlgeschlagen. Ist das Internet verbunden?")
+                self._set(busy=False, message=tr("Verbindung fehlgeschlagen. Ist das Internet verbunden?"))
             self._debounce.start()
 
         def up(*_):
@@ -439,7 +444,7 @@ class VpnModel(QObject):
             return
 
         def done(code, _out, _err):
-            self._set(message="" if code == 0 else "Die Verbindung konnte nicht entfernt werden.")
+            self._set(message="" if code == 0 else tr("Die Verbindung konnte nicht entfernt werden."))
             if uid == self._last:
                 self._remember("")
             self.refresh()

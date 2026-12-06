@@ -5,6 +5,11 @@ App-Lautstärken (welches Programm über welches Gerät spielt), Geräteprofile
 Arbeitet mit PipeWire über `pactl` (JSON-Ausgabe). Änderungen von außen
 (z. B. Kopfhörer eingesteckt) kommen über `pactl subscribe` sofort an.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import re
@@ -55,7 +60,7 @@ def parse_streams(text, kind):
     out = []
     for s in data:
         props = s.get("properties") or {}
-        app = props.get("application.name") or props.get("media.name") or "Programm"
+        app = props.get("application.name") or props.get("media.name") or tr("Programm")
         # Eigene Mess-Streams nicht anzeigen
         if app in ("Visualizer", "PulseAudio Volume Control") or props.get("media.role") == "test":
             continue

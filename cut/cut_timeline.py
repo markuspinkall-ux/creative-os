@@ -7,6 +7,11 @@ Drei Spuren übereinander:
 Oben ein Zeitlineal; Klick ins Lineal oder auf eine leere Stelle setzt den Abspielkopf.
 Strg + Mausrad zoomt.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import hashlib
 from pathlib import Path
@@ -75,7 +80,7 @@ class TimelineView(QWidget):
         self.setMouseTracking(True)
         self.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
         self.setMinimumHeight(HEIGHT)
-        self.setAccessibleName("Zeitleiste")
+        self.setAccessibleName(tr("Zeitleiste"))
 
     # ---- Umrechnung -------------------------------------------------------------------
     def x_of(self, ms):
@@ -116,7 +121,7 @@ class TimelineView(QWidget):
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.fillRect(self.rect(), GROUND)
         self.paint_ruler(p)
-        for y, h, label in ((TITLE_Y, TITLE_H, "Titel"), (VIDEO_Y, VIDEO_H, "Video"), (MUSIC_Y, MUSIC_H, "Musik")):
+        for y, h, label in ((TITLE_Y, TITLE_H, "Titel"), (VIDEO_Y, VIDEO_H, "Video"), (MUSIC_Y, MUSIC_H, tr("Musik"))):
             p.fillRect(QRectF(0, y - 2, self.width(), h + 4), SURFACE)
         clips = self.editor.clips
         starts, _ = layout(clips)
@@ -145,7 +150,7 @@ class TimelineView(QWidget):
             p.setPen(MUTED)
             p.setFont(QFont("Arial", 11))
             p.drawText(QRectF(PAD, VIDEO_Y, 600, VIDEO_H), Qt.AlignmentFlag.AlignVCenter,
-                       "Videos importieren und mit „Zur Zeitleiste“ hinzufügen")
+                       tr("Videos importieren und mit „Zur Zeitleiste“ hinzufügen"))
         # Abspielkopf
         x = self.x_of(self.playhead)
         p.setPen(QPen(ACCENT, 2))
@@ -198,7 +203,7 @@ class TimelineView(QWidget):
         if clip.speed != 100:
             badges.append(f"{clip.speed / 100:g}×")
         if clip.reverse:
-            badges.append("rückwärts")
+            badges.append(tr("rückwärts"))
         if clip.kenburns:
             badges.append("Zoom")
         if clip.title:
@@ -220,7 +225,7 @@ class TimelineView(QWidget):
         p.drawPath(path)
         p.setPen(TEXT)
         p.setFont(QFont("Arial", 8, QFont.Weight.Bold))
-        p.drawText(rect, Qt.AlignmentFlag.AlignCenter, "⧓" if rect.width() < 60 else "⧓ Übergang")
+        p.drawText(rect, Qt.AlignmentFlag.AlignCenter, "⧓" if rect.width() < 60 else tr("⧓ Übergang"))
 
     def paint_block(self, p, rect, color, text, selected):
         path = self.rounded(rect, 7)

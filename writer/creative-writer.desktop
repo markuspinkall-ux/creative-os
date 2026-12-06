@@ -10,4 +10,5 @@ Icon=creative-writer
 Terminal=false
 Categories=Office;WordProcessor;
 Keywords=Text;Dokument;PDF;Drucken;Schreiben;Word;docx;Brief;Textverarbeitung;
+Keywords[en]=Text;Document;PDF;Print;Write;Word;docx;Letter;Word processor;
 MimeType=application/vnd.openxmlformats-officedocument.wordprocessingml.document;text/html;text/markdown;text/plain;

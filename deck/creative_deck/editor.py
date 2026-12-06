@@ -1,4 +1,9 @@
 """Editor: Tasten einrichten (QML-Oberfläche in qml/Main.qml). Speichert automatisch."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import copy
 import queue
@@ -194,8 +199,8 @@ class DeckEditor(QObject):
 
     @Slot(str, result=int)
     def addPage(self, name):
-        self._pages().append({"name": name.strip() or f"Seite {len(self._pages()) + 1}", "tasten": {
-            "0": {"text": "Zurück", "symbol": "glyph:back", "farbe": "", "aktion": {"typ": "zurueck"}}}})
+        self._pages().append({"name": name.strip() or tr("Seite {v0}", v0=len(self._pages()) + 1), "tasten": {
+            "0": {"text": tr("Zurück"), "symbol": "glyph:back", "farbe": "", "aktion": {"typ": "zurueck"}}}})
         self._touch()
         return len(self._pages()) - 1
 
@@ -352,7 +357,7 @@ class DeckEditor(QObject):
         if a.get("typ") in actions.DECK_ACTIONS:
             if a.get("typ") == "seite" and isinstance(a.get("seite"), int):
                 self.setPage(a["seite"])
-            self._set_message("Diese Taste wirkt auf dem Stream Deck selbst.")
+            self._set_message(tr("Diese Taste wirkt auf dem Stream Deck selbst."))
             return
 
         def work():

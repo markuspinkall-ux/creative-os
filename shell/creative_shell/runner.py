@@ -2,6 +2,11 @@
 
 Die Oberfläche blockiert dadurch nie, auch wenn ein Programm hängt.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import shutil
 import subprocess
@@ -26,7 +31,7 @@ class Runner(QObject):
         timeout_ms=0: ohne Zeitlimit (z. B. Updates, Passwort-Abfrage)."""
         if not args or shutil.which(args[0]) is None:
             if callback:
-                callback(127, "", f"{args[0] if args else '?'} nicht gefunden")
+                callback(127, "", tr("{v0} nicht gefunden", v0=args[0] if args else '?'))
             return
         proc = QProcess(self)
         if self._env is not None:

@@ -170,7 +170,7 @@ SettingsPage {
         }
         SettingRow {
             label: I18n.tr("Bildwiederholrate")
-            hint: "Höher = flüssiger, z. B. beim Spielen"
+            hint: I18n.tr("Höher = flüssiger, z. B. beim Spielen")
             CCombo { label: I18n.tr("Bildwiederholrate"); enabled: !!root.d.enabled; model: root.d.rates || []; value: root.d.rate || ""; onActivated: (t) => displays.setRate(t) }
         }
         SettingRow {

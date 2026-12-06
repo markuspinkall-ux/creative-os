@@ -5,6 +5,11 @@ Drei Spalten wie in professionellen Mail-Programmen: Ordner und Labels,
 Nachrichtenliste, Lesebereich. HTML-Mails werden echt dargestellt; Bilder
 von außen bleiben zum Schutz vor Tracking gesperrt, bis man sie freigibt.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import hashlib
 import json
@@ -37,7 +42,7 @@ except ImportError:
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from mailcore import ORDER, PROVIDERS, MailAccount, account_settings, provider_for  # noqa: E402
 
-MONTHS = ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sep.", "Okt.", "Nov.", "Dez."]
+MONTHS = ["Jan.", "Feb.", tr("März"), "Apr.", tr("Mai"), tr("Juni"), tr("Juli"), "Aug.", "Sep.", "Okt.", "Nov.", "Dez."]
 AVATAR_COLORS = ["#8fb3ff", "#6fdcc0", "#ffb07a", "#d7a8ff", "#f29cc8", "#f2d58a", "#5ec8f0", "#ff8a8e"]
 C = {"ground": "#12151b", "surface": "#1c2029", "side": "#171a22", "raised": "#232836", "track": "#3a4252",
      "line": "#2a303d", "text": "#dce6ff", "muted": "#9aa6c4", "dim": "#6f7a92", "accent": "#8fb3ff",
@@ -452,7 +457,7 @@ def make_web_view():
 # ── Verfassen ──────────────────────────────────────────────────────────────
 
 class ComposeWindow(QDialog):
-    def __init__(self, main, to="", cc="", subject="", quoted="", reply=None, attachments=(), title="Neue E-Mail"):
+    def __init__(self, main, to="", cc="", subject="", quoted="", reply=None, attachments=(), title=tr("Neue E-Mail")):
         super().__init__(main)
         self.main = main
         self.reply = reply
@@ -472,10 +477,10 @@ class ComposeWindow(QDialog):
         self.cc_toggle.clicked.connect(self.show_cc)
         head.addWidget(self.cc_toggle)
         layout.addLayout(head)
-        self.to = QLineEdit(to, objectName="field", placeholderText="An")
+        self.to = QLineEdit(to, objectName="field", placeholderText=tr("An"))
         self.cc = QLineEdit(cc, objectName="field", placeholderText="Cc")
         self.bcc = QLineEdit(objectName="field", placeholderText="Bcc")
-        self.subject = QLineEdit(subject, objectName="field", placeholderText="Betreff")
+        self.subject = QLineEdit(subject, objectName="field", placeholderText=tr("Betreff"))
         for field in (self.to, self.cc, self.bcc, self.subject):
             layout.addWidget(field)
         self.cc.setVisible(bool(cc))
@@ -485,16 +490,16 @@ class ComposeWindow(QDialog):
         bar.setContentsMargins(0, 10, 0, 4)
         self.editor = QTextEdit(objectName="composer")
         self.editor.setAcceptRichText(True)
-        for name, tip, slot in (("bold", "Fett (Strg+B)", self.bold), ("italic", "Kursiv (Strg+I)", self.italic),
-                                ("underline", "Unterstrichen (Strg+U)", self.underline),
-                                ("list", "Aufzählung", self.bullets), ("link", "Link einfügen", self.link)):
+        for name, tip, slot in (("bold", tr("Fett (Strg+B)"), self.bold), ("italic", tr("Kursiv (Strg+I)"), self.italic),
+                                ("underline", tr("Unterstrichen (Strg+U)"), self.underline),
+                                ("list", tr("Aufzählung"), self.bullets), ("link", tr("Link einfügen"), self.link)):
             button = QToolButton()
             button.setIcon(icon(name, C["muted"], 18))
             button.setToolTip(tip)
             button.clicked.connect(slot)
             bar.addWidget(button)
         bar.addStretch(1)
-        attach = QPushButton(icon("attach", C["text"], 16), " Datei anhängen")
+        attach = QPushButton(icon("attach", C["text"], 16), tr(" Datei anhängen"))
         attach.clicked.connect(self.add_files)
         bar.addWidget(attach)
         layout.addLayout(bar)
@@ -513,9 +518,9 @@ class ComposeWindow(QDialog):
         foot = QHBoxLayout()
         self.status = QLabel(objectName="muted")
         foot.addWidget(self.status, 1)
-        discard = QPushButton("Verwerfen")
+        discard = QPushButton(tr("Verwerfen"))
         discard.clicked.connect(self.discard)
-        self.send_button = QPushButton("Senden", objectName="primary")
+        self.send_button = QPushButton(tr("Senden"), objectName="primary")
         self.send_button.setIcon(icon("sent", C["accentText"], 16))
         self.send_button.clicked.connect(self.send)
         foot.addWidget(discard)
@@ -574,14 +579,14 @@ class ComposeWindow(QDialog):
             from creative_dialogs import QInputDialog  # noqa: F811
         except ImportError:
             pass
-        url, ok = QInputDialog.getText(self, "Link einfügen", "Adresse (https://…):", text="https://")
+        url, ok = QInputDialog.getText(self, tr("Link einfügen"), tr("Adresse (https://…):"), text="https://")
         if ok and url.strip() and url.strip() != "https://":
             cursor = self.editor.textCursor()
             text = cursor.selectedText() or url.strip()
             cursor.insertHtml(f'<a href="{html.escape(url.strip(), quote=True)}">{html.escape(text)}</a>')
 
     def add_files(self):
-        paths, _ = QFileDialog.getOpenFileNames(self, "Dateien anhängen", "", "Alle Dateien (*)")
+        paths, _ = QFileDialog.getOpenFileNames(self, tr("Dateien anhängen"), "", tr("Alle Dateien (*)"))
         self.attachments += [p for p in paths if p]
         self.refresh_chips()
 
@@ -602,7 +607,7 @@ class ComposeWindow(QDialog):
         for item in self.attachments:
             name, size = self.attachment_info(item)
             chip = QPushButton(icon("attach", C["muted"], 14), f" {name}  ·  {human_size(size)}   ✕", objectName="chip")
-            chip.setToolTip("Klicken zum Entfernen")
+            chip.setToolTip(tr("Klicken zum Entfernen"))
             chip.clicked.connect(lambda _=False, it=item: self.remove_attachment(it))
             self.chips.addWidget(chip)
         self.chips.addStretch(1)
@@ -622,24 +627,24 @@ class ComposeWindow(QDialog):
         to, cc, bcc = self.to.text().strip(), self.cc.text().strip(), self.bcc.text().strip()
         everyone = [a for _n, a in getaddresses([to, cc, bcc]) if a]
         if not to or any("@" not in a for a in everyone):
-            self.status.setText("Bitte gültige Empfängeradressen eingeben.")
+            self.status.setText(tr("Bitte gültige Empfängeradressen eingeben."))
             self.to.setFocus()
             return
         total = sum(self.attachment_info(item)[1] for item in self.attachments)
         if total > 24 * 1024 * 1024:
-            self.status.setText("Anhänge sind zusammen größer als 25 MB – das nehmen die meisten Mailserver nicht an.")
+            self.status.setText(tr("Anhänge sind zusammen größer als 25 MB – das nehmen die meisten Mailserver nicht an."))
             return
         if not self.subject.text().strip() and QMessageBox.question(
                 self, "Ohne Betreff senden", "Diese E-Mail hat keinen Betreff. Trotzdem senden?") \
                 != QMessageBox.StandardButton.Yes:
             return
         self.send_button.setEnabled(False)
-        self.status.setText("Wird gesendet …")
+        self.status.setText(tr("Wird gesendet …"))
         text, rich = self.editor.toPlainText(), self.editor.toHtml()
         subject, attachments, reply = self.subject.text(), list(self.attachments), self.reply
 
         def done(_result):
-            self.main.statusBar().showMessage("E-Mail gesendet.", 5000)
+            self.main.statusBar().showMessage(tr("E-Mail gesendet."), 5000)
             self.accept()
             self.main.refresh_labels()
 
@@ -660,7 +665,7 @@ class LoginDialog(QDialog):
         super().__init__(main)
         self.main = main
         self.account = None
-        self.setWindowTitle("E-Mail-Konto anmelden")
+        self.setWindowTitle(tr("E-Mail-Konto anmelden"))
         self.setMinimumWidth(520)
         self.setStyleSheet(STYLE + f"QDialog {{ background: {C['surface']}; }}"
                            f"QComboBox, QSpinBox {{ background: {C['raised']}; border-radius: 10px; padding: 7px 10px; }}"
@@ -670,8 +675,8 @@ class LoginDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(24, 20, 24, 20)
         layout.setSpacing(10)
-        layout.addWidget(QLabel("E-Mail-Konto anmelden", objectName="paneTitle"))
-        layout.addWidget(QLabel("Adresse und Passwort genügen – die Serverdaten trägt Mail selbst ein.",
+        layout.addWidget(QLabel(tr("E-Mail-Konto anmelden"), objectName="paneTitle"))
+        layout.addWidget(QLabel(tr("Adresse und Passwort genügen – die Serverdaten trägt Mail selbst ein."),
                                 objectName="muted"))
         form = QFormLayout()
         form.setSpacing(10)
@@ -679,37 +684,37 @@ class LoginDialog(QDialog):
         self.provider = QComboBox()
         for key in ORDER:
             self.provider.addItem(PROVIDERS[key]["name"], key)
-        self.password = QLineEdit(placeholderText="Passwort bzw. App-Passwort")
+        self.password = QLineEdit(placeholderText=tr("Passwort bzw. App-Passwort"))
         self.password.setEchoMode(QLineEdit.EchoMode.Password)
         form.addRow("E-Mail-Adresse", self.address)
-        form.addRow("Anbieter", self.provider)
-        form.addRow("Passwort", self.password)
+        form.addRow(tr("Anbieter"), self.provider)
+        form.addRow(tr("Passwort"), self.password)
         layout.addLayout(form)
         self.hint = QLabel(objectName="hint")
         self.hint.setWordWrap(True)
         self.hint.setOpenExternalLinks(True)
         layout.addWidget(self.hint)
 
-        self.advanced_button = QPushButton("Servereinstellungen anzeigen")
+        self.advanced_button = QPushButton(tr("Servereinstellungen anzeigen"))
         self.advanced_button.setCheckable(True)
         layout.addWidget(self.advanced_button, 0, Qt.AlignmentFlag.AlignLeft)
         self.advanced = QWidget()
         adv = QFormLayout(self.advanced)
         adv.setContentsMargins(0, 0, 0, 0)
-        self.user = QLineEdit(placeholderText="meist die E-Mail-Adresse")
+        self.user = QLineEdit(placeholderText=tr("meist die E-Mail-Adresse"))
         self.imap_host, self.smtp_host = QLineEdit(placeholderText="imap.beispiel.de"), QLineEdit(placeholderText="smtp.beispiel.de")
         self.imap_port, self.smtp_port = QSpinBox(), QSpinBox()
         for box in (self.imap_port, self.smtp_port):
             box.setRange(1, 65535)
         self.smtp_mode = QComboBox()
-        self.smtp_mode.addItem("SSL/TLS (meist Port 465)", "ssl")
-        self.smtp_mode.addItem("STARTTLS (meist Port 587)", "starttls")
-        adv.addRow("Benutzername", self.user)
-        adv.addRow("Posteingang (IMAP)", self.imap_host)
+        self.smtp_mode.addItem(tr("SSL/TLS (meist Port 465)"), "ssl")
+        self.smtp_mode.addItem(tr("STARTTLS (meist Port 587)"), "starttls")
+        adv.addRow(tr("Benutzername"), self.user)
+        adv.addRow(tr("Posteingang (IMAP)"), self.imap_host)
         adv.addRow("IMAP-Port", self.imap_port)
-        adv.addRow("Postausgang (SMTP)", self.smtp_host)
+        adv.addRow(tr("Postausgang (SMTP)"), self.smtp_host)
         adv.addRow("SMTP-Port", self.smtp_port)
-        adv.addRow("SMTP-Verschlüsselung", self.smtp_mode)
+        adv.addRow(tr("SMTP-Verschlüsselung"), self.smtp_mode)
         layout.addWidget(self.advanced)
         self.advanced_button.toggled.connect(self.advanced.setVisible)
 
@@ -718,9 +723,9 @@ class LoginDialog(QDialog):
         layout.addWidget(self.status)
         row = QHBoxLayout()
         row.addStretch(1)
-        cancel = QPushButton("Abbrechen")
+        cancel = QPushButton(tr("Abbrechen"))
         cancel.clicked.connect(self.reject)
-        self.ok = QPushButton("Anmelden", objectName="primary")
+        self.ok = QPushButton(tr("Anmelden"), objectName="primary")
         self.ok.clicked.connect(self.login)
         row.addWidget(cancel)
         row.addWidget(self.ok)
@@ -763,13 +768,13 @@ class LoginDialog(QDialog):
     def login(self):
         address = self.address.text().strip()
         if "@" not in address or "." not in address.rsplit("@", 1)[-1]:
-            self.status.setText("Bitte eine vollständige E-Mail-Adresse eingeben.")
+            self.status.setText(tr("Bitte eine vollständige E-Mail-Adresse eingeben."))
             return
         if not self.password.text():
-            self.status.setText("Bitte das Passwort eingeben.")
+            self.status.setText(tr("Bitte das Passwort eingeben."))
             return
         if not self.imap_host.text().strip() or not self.smtp_host.text().strip():
-            self.status.setText("Bitte Posteingangs- und Postausgangsserver eintragen.")
+            self.status.setText(tr("Bitte Posteingangs- und Postausgangsserver eintragen."))
             self.advanced_button.setChecked(True)
             return
         cfg = account_settings(address, self.provider.currentData(), self.imap_host.text().strip(),
@@ -780,7 +785,7 @@ class LoginDialog(QDialog):
         account = MailAccount(cfg, self.password.text())
         self.ok.setEnabled(False)
         self.status.setStyleSheet(f"color: {C['muted']};")
-        self.status.setText("Verbinde …")
+        self.status.setText(tr("Verbinde …"))
 
         def done(_address):
             self.account = account
@@ -831,7 +836,7 @@ class MailWindow(QMainWindow):
             try:
                 self.gmail = MailAccount(json.loads(stored))
             except (ValueError, TypeError) as exc:
-                self.statusBar().showMessage(f"Konto unlesbar: {exc}")
+                self.statusBar().showMessage(tr("Konto unlesbar: {exc}", exc=exc))
         # Alte Google-Anmeldung (vor dem IMAP-Umbau) entfernen
         for old in ("client", "address"):
             self.settings.remove(old)
@@ -858,7 +863,7 @@ class MailWindow(QMainWindow):
         layout.addLayout(brand)
         compose_row = QHBoxLayout()
         compose_row.setContentsMargins(12, 4, 12, 4)
-        self.compose_button = QPushButton(icon("compose", C["accentText"], 18), "  Neue E-Mail", objectName="primary")
+        self.compose_button = QPushButton(icon("compose", C["accentText"], 18), tr("  Neue E-Mail"), objectName="primary")
         self.compose_button.clicked.connect(lambda: self.open_composer())
         compose_row.addWidget(self.compose_button)
         layout.addLayout(compose_row)
@@ -878,10 +883,10 @@ class MailWindow(QMainWindow):
         self.account_menu_button.setIcon(icon("more", C["muted"], 18))
         self.account_menu_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         menu = QMenu(self)
-        menu.addAction("Signatur bearbeiten …", self.edit_signature)
-        menu.addAction("Konto anmelden …", self.connect_account)
+        menu.addAction(tr("Signatur bearbeiten …"), self.edit_signature)
+        menu.addAction(tr("Konto anmelden …"), self.connect_account)
         menu.addSeparator()
-        menu.addAction("Abmelden", self.sign_out)
+        menu.addAction(tr("Abmelden"), self.sign_out)
         self.account_menu_button.setMenu(menu)
         account.addWidget(self.account_avatar)
         account.addWidget(self.account_label, 1)
@@ -897,17 +902,17 @@ class MailWindow(QMainWindow):
         layout.setSpacing(10)
         head = QHBoxLayout()
         head.setContentsMargins(18, 0, 12, 0)
-        self.pane_title = QLabel("Posteingang", objectName="paneTitle")
+        self.pane_title = QLabel(tr("Posteingang"), objectName="paneTitle")
         head.addWidget(self.pane_title, 1)
         self.reload_button = QToolButton()
         self.reload_button.setIcon(icon("refresh", C["muted"], 18))
-        self.reload_button.setToolTip("Aktualisieren (F5)")
+        self.reload_button.setToolTip(tr("Aktualisieren (F5)"))
         self.reload_button.clicked.connect(lambda: (self.refresh(), self.refresh_labels()))
         head.addWidget(self.reload_button)
         layout.addLayout(head)
         search = QHBoxLayout()
         search.setContentsMargins(14, 0, 14, 0)
-        self.query = QLineEdit(placeholderText="E-Mails durchsuchen")
+        self.query = QLineEdit(placeholderText=tr("E-Mails durchsuchen"))
         self.query.addAction(icon("search", C["dim"], 16), QLineEdit.ActionPosition.LeadingPosition)
         self.query.setClearButtonEnabled(True)
         self.query.returnPressed.connect(self.refresh)
@@ -943,12 +948,12 @@ class MailWindow(QMainWindow):
         self.empty_icon = QLabel()
         self.empty_icon.setPixmap(icon("inbox", C["accent"], 44).pixmap(44, 44))
         self.empty_icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.empty_title = QLabel("Willkommen bei Mail", objectName="paneTitle")
+        self.empty_title = QLabel(tr("Willkommen bei Mail"), objectName="paneTitle")
         self.empty_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.empty_text = QLabel(objectName="muted")
         self.empty_text.setWordWrap(True)
         self.empty_text.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.login_button = QPushButton("E-Mail-Konto anmelden", objectName="primary")
+        self.login_button = QPushButton(tr("E-Mail-Konto anmelden"), objectName="primary")
         self.login_button.clicked.connect(self.connect_account)
         for w in (self.empty_icon, self.empty_title, self.empty_text, self.login_button):
             c.addWidget(w)
@@ -969,14 +974,14 @@ class MailWindow(QMainWindow):
         tools.setSpacing(2)
         self.tool_buttons = {}
         for key, name, tip, slot in (
-            ("reply", "reply", "Antworten (Strg+R)", lambda: self.reply_to(False)),
-            ("replyall", "replyall", "Allen antworten (Strg+Umschalt+R)", lambda: self.reply_to(True)),
-            ("forward", "forward", "Weiterleiten (Strg+Umschalt+F)", self.forward),
+            ("reply", "reply", tr("Antworten (Strg+R)"), lambda: self.reply_to(False)),
+            ("replyall", "replyall", tr("Allen antworten (Strg+Umschalt+R)"), lambda: self.reply_to(True)),
+            ("forward", "forward", tr("Weiterleiten (Strg+Umschalt+F)"), self.forward),
             (None, None, None, None),
-            ("archive", "archive", "Archivieren (E)", self.archive),
-            ("trash", "trash", "Löschen (Entf)", self.delete),
-            ("unread", "unread", "Als ungelesen markieren (U)", self.mark_unread),
-            ("star", "star", "Markieren (S)", self.toggle_star),
+            ("archive", "archive", tr("Archivieren (E)"), self.archive),
+            ("trash", "trash", tr("Löschen (Entf)"), self.delete),
+            ("unread", "unread", tr("Als ungelesen markieren (U)"), self.mark_unread),
+            ("star", "star", tr("Markieren (S)"), self.toggle_star),
         ):
             if key is None:
                 sep = QFrame()
@@ -1019,13 +1024,13 @@ class MailWindow(QMainWindow):
         self.banner = QWidget()
         b = QHBoxLayout(self.banner)
         b.setContentsMargins(0, 0, 0, 0)
-        self.banner_text = QLabel("Bilder aus dem Internet sind zum Schutz vor Tracking gesperrt.", objectName="banner")
+        self.banner_text = QLabel(tr("Bilder aus dem Internet sind zum Schutz vor Tracking gesperrt."), objectName="banner")
         b.addWidget(self.banner_text, 1)
-        load_images = QPushButton(icon("image", C["text"], 16), " Bilder laden")
+        load_images = QPushButton(icon("image", C["text"], 16), tr(" Bilder laden"))
         load_images.clicked.connect(self.load_images)
         b.addWidget(load_images)
-        always = QPushButton("Immer von diesem Absender")
-        always.setToolTip("Bilder in E-Mails von diesem Absender künftig sofort zeigen")
+        always = QPushButton(tr("Immer von diesem Absender"))
+        always.setToolTip(tr("Bilder in E-Mails von diesem Absender künftig sofort zeigen"))
         always.clicked.connect(self.always_load_images)
         b.addWidget(always)
         r.addWidget(self.banner)
@@ -1059,7 +1064,7 @@ class MailWindow(QMainWindow):
         self.set_loading(False)
         QMessageBox.warning(self, "Mail", str(exc))
 
-    def set_loading(self, on, text="Wird geladen …"):
+    def set_loading(self, on, text=tr("Wird geladen …")):
         self.loading = on
         self.reload_button.setEnabled(not on)
         if on:
@@ -1070,18 +1075,17 @@ class MailWindow(QMainWindow):
     def update_account(self):
         connected = self.gmail is not None and bool(self.gmail.address)
         address = self.gmail.address if connected else ""
-        self.account_label.setText(address or "Nicht angemeldet")
+        self.account_label.setText(address or tr("Nicht angemeldet"))
         self.account_label.setToolTip(address)
         self.account_avatar.setPixmap(avatar_pixmap(address or "?", 30))
         for w in (self.compose_button, self.query, self.reload_button, self.folders):
             w.setEnabled(connected)
         self.login_button.setVisible(not connected)
         if connected:
-            self.show_empty("Keine E-Mail ausgewählt", "Wähle links eine Nachricht aus.")
+            self.show_empty(tr("Keine E-Mail ausgewählt"), tr("Wähle links eine Nachricht aus."))
         else:
-            self.show_empty("Willkommen bei Mail",
-                            "Melde dich mit deiner E-Mail-Adresse an – Gmail, GMX, WEB.DE, T-Online, Yahoo, "
-                            "iCloud und viele mehr. Das Passwort bleibt im Schlüsselbund dieses PCs.")
+            self.show_empty(tr("Willkommen bei Mail"),
+                            tr("Melde dich mit deiner E-Mail-Adresse an – Gmail, GMX, WEB.DE, T-Online, Yahoo, iCloud und viele mehr. Das Passwort bleibt im Schlüsselbund dieses PCs."))
 
     def show_empty(self, title, text):
         self.empty_title.setText(title)
@@ -1130,7 +1134,7 @@ class MailWindow(QMainWindow):
         if not append:
             self.page = None
             self.messages.clear()
-            self.show_empty("Keine E-Mail ausgewählt", "Wähle links eine Nachricht aus.")
+            self.show_empty(tr("Keine E-Mail ausgewählt"), tr("Wähle links eine Nachricht aus."))
         self.set_loading(True)
         token = object()
         self._listing = token
@@ -1144,7 +1148,7 @@ class MailWindow(QMainWindow):
                 self.add_row(row)
             empty = not self.messages.count()
             self.list_state.setVisible(empty)
-            self.list_state.setText("Keine E-Mails gefunden." if query else "Hier ist nichts – alles erledigt.")
+            self.list_state.setText(tr("Keine E-Mails gefunden.") if query else tr("Hier ist nichts – alles erledigt."))
 
         self.jobs.run(lambda: self.gmail.listing(folder, query, page), listed)
 
@@ -1199,15 +1203,15 @@ class MailWindow(QMainWindow):
         self.messages.setCurrentItem(item)
         row = item.data(Qt.ItemDataRole.UserRole)
         menu = QMenu(self)
-        menu.addAction(icon("reply", C["text"], 16), "Antworten", lambda: self.reply_to(False))
-        menu.addAction(icon("forward", C["text"], 16), "Weiterleiten", self.forward)
+        menu.addAction(icon("reply", C["text"], 16), tr("Antworten"), lambda: self.reply_to(False))
+        menu.addAction(icon("forward", C["text"], 16), tr("Weiterleiten"), self.forward)
         menu.addSeparator()
-        menu.addAction(icon("unread", C["text"], 16), "Als gelesen markieren" if row.get("unread") else
-                       "Als ungelesen markieren", self.mark_unread)
-        menu.addAction(icon("star", C["text"], 16), "Markierung entfernen" if row.get("starred") else "Markieren",
+        menu.addAction(icon("unread", C["text"], 16), tr("Als gelesen markieren") if row.get("unread") else
+                       tr("Als ungelesen markieren"), self.mark_unread)
+        menu.addAction(icon("star", C["text"], 16), tr("Markierung entfernen") if row.get("starred") else tr("Markieren"),
                        self.toggle_star)
-        menu.addAction(icon("archive", C["text"], 16), "Archivieren", self.archive)
-        menu.addAction(icon("trash", C["text"], 16), "Löschen", self.delete)
+        menu.addAction(icon("archive", C["text"], 16), tr("Archivieren"), self.archive)
+        menu.addAction(icon("trash", C["text"], 16), tr("Löschen"), self.delete)
         menu.exec(self.messages.viewport().mapToGlobal(pos))
 
     # Lesen
@@ -1218,7 +1222,7 @@ class MailWindow(QMainWindow):
         self.allow_remote = False
         token = object()
         self._reading = token
-        self.statusBar().showMessage("E-Mail wird geladen …")
+        self.statusBar().showMessage(tr("E-Mail wird geladen …"))
 
         def received(mail):
             if self._reading is not token:
@@ -1249,7 +1253,7 @@ class MailWindow(QMainWindow):
                                   f"{html.escape(address) if name else ''}</span>")
         to = ", ".join(display_name(a) for a in mail["to"].split(",") if a.strip())
         cc = ", ".join(display_name(a) for a in mail["cc"].split(",") if a.strip())
-        self.recipients_label.setText(f"An: {to}" + (f"   ·   Cc: {cc}" if cc else ""))
+        self.recipients_label.setText(tr("An: {to}", to=to) + (f"   ·   Cc: {cc}" if cc else ""))
         self.date_label.setText(self.long_date(mail))
         starred = "STARRED" in mail.get("labels", [])
         self.tool_buttons["star"].setIcon(icon("star", C["star"] if starred else C["text"], 19,
@@ -1283,7 +1287,7 @@ class MailWindow(QMainWindow):
         if address:
             senders = self.trusted_senders() | {address}
             self.settings.setValue("bilder_absender", json.dumps(sorted(senders)))
-            self.statusBar().showMessage(f"Bilder von {address} werden künftig sofort gezeigt.", 5000)
+            self.statusBar().showMessage(tr("Bilder von {address} werden künftig sofort gezeigt.", address=address), 5000)
         self.load_images()
 
     def load_images(self):
@@ -1293,7 +1297,7 @@ class MailWindow(QMainWindow):
             if self.web:
                 self.web.show_mail(self.current, True)
             else:
-                self.statusBar().showMessage("Bilder aus dem Netz zeigt nur die volle Ansicht (Qt WebEngine).", 6000)
+                self.statusBar().showMessage(tr("Bilder aus dem Netz zeigt nur die volle Ansicht (Qt WebEngine)."), 6000)
 
     def fill_attachments(self, attachments):
         while self.attach_row.count():
@@ -1303,7 +1307,7 @@ class MailWindow(QMainWindow):
         for item in attachments:
             chip = QPushButton(icon("attach", C["muted"], 14), f" {item['name']}  ·  {human_size(item['size'])}",
                                objectName="chip")
-            chip.setToolTip("Klicken zum Speichern")
+            chip.setToolTip(tr("Klicken zum Speichern"))
             chip.clicked.connect(lambda _=False, it=item: self.save_attachment(it))
             self.attach_row.addWidget(chip)
         self.attach_row.addStretch(1)
@@ -1312,14 +1316,14 @@ class MailWindow(QMainWindow):
     def save_attachment(self, item):
         downloads = Path.home() / "Downloads"
         start = str((downloads if downloads.is_dir() else Path.home()) / item["name"])
-        path, _ = QFileDialog.getSaveFileName(self, "Anhang speichern", start, "Alle Dateien (*)")
+        path, _ = QFileDialog.getSaveFileName(self, tr("Anhang speichern"), start, tr("Alle Dateien (*)"))
         if path:
             try:
                 Path(path).write_bytes(item["data"])
             except OSError as exc:
                 QMessageBox.warning(self, "Anhang speichern", str(exc))
             else:
-                self.statusBar().showMessage(f"„{Path(path).name}“ gespeichert.", 5000)
+                self.statusBar().showMessage(tr("„{name}“ gespeichert.", name=Path(path).name), 5000)
 
     # Aktionen
     def selected_row(self):
@@ -1340,7 +1344,7 @@ class MailWindow(QMainWindow):
             if self.messages.count():
                 self.messages.setCurrentRow(min(index, self.messages.count() - 1))
             else:
-                self.show_empty("Keine E-Mail ausgewählt", "Wähle links eine Nachricht aus.")
+                self.show_empty(tr("Keine E-Mail ausgewählt"), tr("Wähle links eine Nachricht aus."))
         self.statusBar().showMessage(message, 4000)
         self.refresh_labels()
 
@@ -1352,7 +1356,7 @@ class MailWindow(QMainWindow):
     def delete(self):
         if self.folder == "TRASH":
             return
-        self.change(self.gmail.trash if self.gmail else None, lambda row: self.drop_row(row, "In den Papierkorb verschoben."))
+        self.change(self.gmail.trash if self.gmail else None, lambda row: self.drop_row(row, tr("In den Papierkorb verschoben.")))
 
     def mark_unread(self):
         row = self.selected_row()
@@ -1406,7 +1410,7 @@ class MailWindow(QMainWindow):
         self.open_composer(to=to, cc=cc, subject=subject, quoted=self.quote(mail, heading),
                            reply={"message_id": mail.get("message_id"), "references": mail.get("references"),
                                   "threadId": mail.get("threadId")},
-                           title="Allen antworten" if everyone else "Antworten")
+                           title=tr("Allen antworten") if everyone else tr("Antworten"))
 
     def forward(self):
         mail = self.current
@@ -1421,7 +1425,7 @@ class MailWindow(QMainWindow):
                  re.sub(r"(?is)<(script|style|head)[^>]*>.*?</\1>", "",
                         mail.get("html") or plain_to_html(mail.get("text", "")))
         attachments = [{"name": a["name"], "data": a["data"]} for a in mail.get("attachments", [])]
-        self.open_composer(subject=subject, quoted=quoted, attachments=attachments, title="Weiterleiten")
+        self.open_composer(subject=subject, quoted=quoted, attachments=attachments, title=tr("Weiterleiten"))
 
     def open_composer(self, **kwargs):
         if not self.gmail:
@@ -1460,21 +1464,21 @@ class MailWindow(QMainWindow):
 
     def edit_signature(self):
         dialog = QDialog(self)
-        dialog.setWindowTitle("Signatur")
+        dialog.setWindowTitle(tr("Signatur"))
         dialog.setStyleSheet(STYLE + f"QDialog {{ background: {C['surface']}; }}"
                              f"QPlainTextEdit {{ background: {C['ground']}; border-radius: 10px; padding: 8px; }}")
         layout = QVBoxLayout(dialog)
         layout.setContentsMargins(22, 18, 22, 18)
-        layout.addWidget(QLabel("Signatur", objectName="paneTitle"))
-        layout.addWidget(QLabel("Wird unter jede neue E-Mail gesetzt.", objectName="muted"))
+        layout.addWidget(QLabel(tr("Signatur"), objectName="paneTitle"))
+        layout.addWidget(QLabel(tr("Wird unter jede neue E-Mail gesetzt."), objectName="muted"))
         text = QPlainTextEdit(self.settings.value("signature", "", type=str))
         text.setMinimumSize(420, 140)
         layout.addWidget(text)
         row = QHBoxLayout()
         row.addStretch(1)
-        cancel = QPushButton("Abbrechen")
+        cancel = QPushButton(tr("Abbrechen"))
         cancel.clicked.connect(dialog.reject)
-        save = QPushButton("Speichern", objectName="primary")
+        save = QPushButton(tr("Speichern"), objectName="primary")
         save.clicked.connect(dialog.accept)
         row.addWidget(cancel)
         row.addWidget(save)
@@ -1489,12 +1493,12 @@ class MailWindow(QMainWindow):
     def selftest(self):
         """Zeigt Beispiel-Mails, öffnet das Verfassen-Fenster (ohne Netz)."""
         sample = [{"id": str(i), "from": f"Anna Beispiel <anna{i}@example.org>", "subject": f"Test {i}",
-                   "snippet": "Hallo, hier ist die Vorschau …", "date": time.time() - i * 90000,
+                   "snippet": tr("Hallo, hier ist die Vorschau …"), "date": time.time() - i * 90000,
                    "unread": i % 2 == 0, "starred": i == 1} for i in range(6)]
         for row in sample:
             self.add_row(row)
-        self.fill_folders([("INBOX", "Posteingang", 3, True), ("SENT", "Gesendet", 0, True),
-                           ("Label_1", "Projekte", 2, False)])
+        self.fill_folders([("INBOX", tr("Posteingang"), 3, True), ("SENT", tr("Gesendet"), 0, True),
+                           ("Label_1", tr("Projekte"), 2, False)])
         mail = {"subject": "Test", "from": "Anna <anna@example.org>", "to": "ich@example.org", "cc": "",
                 "html": '<p>Hallo <img src="https://tracker.example/x.png"></p>', "text": "", "date": "",
                 "attachments": [{"name": "bild.png", "size": 1234, "data": b"x"}], "inline": {}, "labels": []}

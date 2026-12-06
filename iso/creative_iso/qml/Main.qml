@@ -226,14 +226,14 @@ Window {
                     Text {
                         width: parent.width
                         elide: Text.ElideRight
-                        text: iso.result ? (iso.result.indexOf("/dev/") === 0 ? "USB-Stick ist fertig" : "ISO ist fertig")
+                        text: iso.result ? (iso.result.indexOf("/dev/") === 0 ? I18n.tr("USB-Stick ist fertig") : I18n.tr("ISO ist fertig"))
                               : (iso.error ? I18n.tr("Hat nicht geklappt") : (iso.running ? iso.status : I18n.tr("Bereit")))
                         color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 16; font.bold: true
                     }
                     Text {
                         width: parent.width
                         wrapMode: Text.WordWrap
-                        text: iso.result ? (iso.result.indexOf("/dev/") === 0 ? "Du kannst den Stick jetzt abziehen und davon starten." : iso.result)
+                        text: iso.result ? (iso.result.indexOf("/dev/") === 0 ? I18n.tr("Du kannst den Stick jetzt abziehen und davon starten.") : iso.result)
                               : (iso.error ? iso.error
                               : (iso.running ? (win.mode === "usb" ? I18n.tr("Den Stick bitte nicht abziehen.") : I18n.tr("Du kannst nebenbei normal weiterarbeiten."))
                                  : (win.mode === "usb" ? I18n.tr("Mit „Stick erstellen“ geht es los. Dein Passwort wird einmal abgefragt.")
@@ -245,7 +245,7 @@ Window {
                     id: btnRow
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 8
-                    CButton { visible: iso.result !== "" && iso.result.indexOf("/dev/") !== 0; text: "Ordner öffnen"; onClicked: iso.openFolder() }
+                    CButton { visible: iso.result !== "" && iso.result.indexOf("/dev/") !== 0; text: I18n.tr("Ordner öffnen"); onClicked: iso.openFolder() }
                     CButton {
                         visible: iso.result !== "" && iso.result.indexOf("/dev/") !== 0
                         text: I18n.tr("Auf USB-Stick schreiben")

@@ -7,6 +7,11 @@ Tabellen, Bilder, Seitenumbrüche, Seitenformat und -ränder, Kopf-/Fußzeile, S
 Was Word sonst noch kann (Kommentare, Änderungen nachverfolgen, Textfelder …), wird
 beim Öffnen übersprungen – der Text bleibt erhalten.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import base64
 import io
@@ -237,7 +242,7 @@ def _style_for(block, wdoc):
 def export_docx(qdoc, path, page, title=""):
     """QTextDocument → .docx. page: dict mit width_mm, height_mm, margins_mm (o, r, u, l), header, footer, numbers."""
     if not AVAILABLE:
-        raise OSError("Für Word-Dateien fehlt python3-docx.")
+        raise OSError(tr("Für Word-Dateien fehlt python3-docx."))
     wdoc = docx.Document()
     section = wdoc.sections[0]
     w, h = page["width_mm"], page["height_mm"]
@@ -557,7 +562,7 @@ class _Reader:
 def import_docx(path, qdoc):
     """.docx → QTextDocument (wird geleert). Rückgabe: Seiteneinstellungen (dict) oder {}."""
     if not AVAILABLE:
-        raise OSError("Für Word-Dateien fehlt python3-docx.")
+        raise OSError(tr("Für Word-Dateien fehlt python3-docx."))
     from docx.table import Table
     from docx.text.paragraph import Paragraph
     wdoc = docx.Document(str(path))

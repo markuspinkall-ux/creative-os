@@ -1,4 +1,9 @@
 """Daten und Aktionen des Game Launchers für die Oberfläche."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import os
@@ -48,7 +53,7 @@ def play_text(minutes):
     if minutes < 60:
         return f"{minutes} Min. gespielt"
     hours = minutes / 60
-    return (f"{hours:.1f}".replace(".", ",").replace(",0", "") if hours < 10 else str(round(hours))) + " Std. gespielt"
+    return (f"{hours:.1f}".replace(".", ",").replace(",0", "") if hours < 10 else str(round(hours))) + tr(" Std. gespielt")
 
 
 def last_text(stamp):
@@ -226,7 +231,7 @@ class Launcher(QObject):
         damit sich nicht das große Steam-Fenster öffnet – z. B. beim Installieren und Spielen."""
         cmd = steam_command()
         if cmd is None:
-            self.toast.emit("Steam ist nicht installiert.")
+            self.toast.emit(tr("Steam ist nicht installiert."))
             return False
         if quiet and not steam_running():
             self._pending.append(url)
@@ -237,7 +242,7 @@ class Launcher(QObject):
                 self._steam_wait.start()
                 self.changed.emit()
             if message:
-                self.toast.emit("Steam startet im Hintergrund … " + message)
+                self.toast.emit(tr("Steam startet im Hintergrund … ") + message)
             return True
         QProcess.startDetached(cmd[0], cmd[1:] + [url])
         if message:
@@ -267,13 +272,12 @@ class Launcher(QObject):
 
     @Slot(int, str)
     def play(self, appid, name):
-        self._steam(f"steam://rungameid/{appid}", f"„{name}“ startet …", quiet=True)
+        self._steam(f"steam://rungameid/{appid}", tr("„{name}“ startet …", name=name), quiet=True)
 
     @Slot(int, str)
     def install(self, appid, name):
         self._steam(f"steam://install/{appid}",
-                    f"Gleich fragt Steam in einem kleinen Fenster, wohin „{name}“ installiert werden soll. "
-                    "Den Fortschritt siehst du hier im Game Launcher.", quiet=True)
+                    tr("Gleich fragt Steam in einem kleinen Fenster, wohin „{name}“ installiert werden soll. Den Fortschritt siehst du hier im Game Launcher.", name=name), quiet=True)
 
     @Slot(int)
     def details(self, appid):
@@ -281,7 +285,7 @@ class Launcher(QObject):
 
     @Slot()
     def openStore(self):
-        self._steam("steam://store", "Der Steam-Shop öffnet sich …")
+        self._steam("steam://store", tr("Der Steam-Shop öffnet sich …"))
 
     @Slot()
     def openSteam(self):

@@ -6,6 +6,7 @@ GenericName[en]=Web browser
 Comment=Im Internet surfen – mit Tabs, Lesezeichen und flüssigen Videos (YouTube, Twitch)
 Comment[en]=Browse the internet – with tabs, bookmarks and smooth videos
 Keywords=Browser;Internet;WWW;Browser;Web;Chromium;YouTube;Twitch;
+Keywords[en]=Browser;Internet;WWW;Web;Chromium;YouTube;Twitch;
 Exec=creative-browser %U
 Icon=creative-webbrowser
 Terminal=false
@@ -16,8 +17,10 @@ Actions=new-window;private-window;
 
 [Desktop Action new-window]
 Name=Neues Fenster
+Name[en]=New window
 Exec=creative-browser --neues-fenster
 
 [Desktop Action private-window]
 Name=Neues privates Fenster
+Name[en]=New private window
 Exec=creative-browser --privat

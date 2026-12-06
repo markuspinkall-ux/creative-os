@@ -11,6 +11,11 @@ statischen Aufrufe (getOpenFileName, question, getText, getColor …).
 
 Selbsttest beim Bauen:  python3 -m creative_dialogs --selftest
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import os
 import sys
@@ -96,7 +101,9 @@ def _icon(name):
 
 def _danger_words(*texts):
     text = " ".join(t or "" for t in texts).lower()
-    return any(word in text for word in ("löschen", "entfernen", "verwerfen", "ersetzen", "überschreiben"))
+    low = text.lower()
+    return any(word in low for word in ("löschen", "entfernen", "verwerfen", "ersetzen", "überschreiben",
+                                        "delete", "remove", "discard", "replace", "overwrite"))
 
 
 class _Dialog(QDialog):
@@ -160,13 +167,13 @@ class _Dialog(QDialog):
 
 SB = _QMessageBox.StandardButton
 _LABELS = [
-    (SB.Ok, "OK", "accept"), (SB.Save, "Speichern", "accept"), (SB.SaveAll, "Alle speichern", "accept"),
-    (SB.Open, "Öffnen", "accept"), (SB.Yes, "Ja", "accept"), (SB.YesToAll, "Ja, alle", "accept"),
-    (SB.Apply, "Anwenden", "accept"), (SB.Retry, "Wiederholen", "accept"),
-    (SB.Discard, "Nicht speichern", "destructive"), (SB.Reset, "Zurücksetzen", "destructive"),
-    (SB.RestoreDefaults, "Standard", "destructive"), (SB.Ignore, "Ignorieren", "reject"),
-    (SB.No, "Nein", "reject"), (SB.NoToAll, "Nein, keine", "reject"), (SB.Abort, "Abbrechen", "reject"),
-    (SB.Close, "Schließen", "reject"), (SB.Cancel, "Abbrechen", "reject"), (SB.Help, "Hilfe", "reject"),
+    (SB.Ok, "OK", "accept"), (SB.Save, tr("Speichern"), "accept"), (SB.SaveAll, tr("Alle speichern"), "accept"),
+    (SB.Open, "Öffnen", "accept"), (SB.Yes, tr("Ja"), "accept"), (SB.YesToAll, tr("Ja, alle"), "accept"),
+    (SB.Apply, tr("Anwenden"), "accept"), (SB.Retry, tr("Wiederholen"), "accept"),
+    (SB.Discard, tr("Nicht speichern"), "destructive"), (SB.Reset, tr("Zurücksetzen"), "destructive"),
+    (SB.RestoreDefaults, tr("Standard"), "destructive"), (SB.Ignore, tr("Ignorieren"), "reject"),
+    (SB.No, tr("Nein"), "reject"), (SB.NoToAll, tr("Nein, keine"), "reject"), (SB.Abort, tr("Abbrechen"), "reject"),
+    (SB.Close, tr("Schließen"), "reject"), (SB.Cancel, tr("Abbrechen"), "reject"), (SB.Help, tr("Hilfe"), "reject"),
 ]
 
 
@@ -283,7 +290,7 @@ class _InputDialog(_Dialog):
         self.field = field
         self.body.addWidget(field)
         self.footer.addStretch(1)
-        self.footer.addWidget(self.button("Abbrechen", "", self.reject))
+        self.footer.addWidget(self.button(tr("Abbrechen"), "", self.reject))
         ok = self.button("OK", "primary", self.accept)
         ok.setDefault(True)
         self.footer.addWidget(ok)
@@ -325,7 +332,7 @@ SWATCHES = ["#ffffff", "#dce6ff", "#9aa6c4", "#5b6478", "#232836", "#000000",
 
 class _ColorDialog(_Dialog):
     def __init__(self, parent, title, initial):
-        super().__init__(parent, title or "Farbe wählen")
+        super().__init__(parent, title or tr("Farbe wählen"))
         self.add_title()
         self.picker = _QColorDialog(self)
         self.picker.setWindowFlags(Qt.WindowType.Widget)
@@ -347,8 +354,8 @@ class _ColorDialog(_Dialog):
         self.body.addLayout(grid)
         self.body.addWidget(self.picker)
         self.footer.addStretch(1)
-        self.footer.addWidget(self.button("Abbrechen", "", self.reject))
-        ok = self.button("Farbe nehmen", "primary", self.accept)
+        self.footer.addWidget(self.button(tr("Abbrechen"), "", self.reject))
+        ok = self.button(tr("Farbe nehmen"), "primary", self.accept)
         ok.setDefault(True)
         self.footer.addWidget(ok)
         self.add_footer()
@@ -377,7 +384,7 @@ def _parse_filters(text):
         else:
             patterns = part.split()
         result.append((part, [p for p in patterns if p] or ["*"]))
-    return result or [("Alle Dateien (*)", ["*"])]
+    return result or [(tr("Alle Dateien (*)"), ["*"])]
 
 
 def _single_suffix(patterns):
@@ -388,8 +395,8 @@ def _single_suffix(patterns):
 def _places():
     L = QStandardPaths.StandardLocation
     home = QDir.homePath()
-    entries = [("Persönlicher Ordner", home, "home"), ("Schreibtisch", None, "pc"), ("Dokumente", None, "editor"),
-               ("Downloads", None, "download"), ("Bilder", None, "image"), ("Musik", None, "music"),
+    entries = [("Persönlicher Ordner", home, "home"), (tr("Schreibtisch"), None, "pc"), (tr("Dokumente"), None, "editor"),
+               (tr("Downloads"), None, "download"), (tr("Bilder"), None, "image"), (tr("Musik"), None, "music"),
                ("Videos", None, "video")]
     keys = {"Schreibtisch": L.DesktopLocation, "Dokumente": L.DocumentsLocation, "Downloads": L.DownloadLocation,
             "Bilder": L.PicturesLocation, "Musik": L.MusicLocation, "Videos": L.MoviesLocation}
@@ -510,11 +517,11 @@ class _FileDialog(_Dialog):
     """mode: 'open', 'open-many', 'save' oder 'folder'"""
 
     def __init__(self, parent, mode, caption, directory, filters, options):
-        super().__init__(parent, caption or {"open": "Datei öffnen", "open-many": "Dateien öffnen",
-                                              "save": "Speichern unter", "folder": "Ordner wählen"}[mode])
+        super().__init__(parent, caption or {"open": tr("Datei öffnen"), "open-many": tr("Dateien öffnen"),
+                                              "save": tr("Speichern unter"), "folder": tr("Ordner wählen")}[mode])
         self.mode = mode
         self.options = options
-        self.filters = _parse_filters(filters) if mode != "folder" else [("Ordner", ["*"])]
+        self.filters = _parse_filters(filters) if mode != "folder" else [(tr("Ordner"), ["*"])]
         self.result_paths = []
         self.result_filter = ""
         self.resize(820, 560)
@@ -528,12 +535,12 @@ class _FileDialog(_Dialog):
         bar = QHBoxLayout()
         bar.setContentsMargins(22, 0, 22, 0)
         up = self.button("↑", "icon", self.go_up)
-        up.setToolTip("Übergeordneter Ordner (Rücktaste)")
+        up.setToolTip(tr("Übergeordneter Ordner (Rücktaste)"))
         bar.addWidget(up)
         self.path = QLabel(objectName="path")
         bar.addWidget(self.path, 1)
         if mode in ("save", "folder"):
-            bar.addWidget(self.button("Neuer Ordner", "", self.new_folder))
+            bar.addWidget(self.button(tr("Neuer Ordner"), "", self.new_folder))
         self.body.addLayout(bar)
 
         sep = QFrame(objectName="sep")
@@ -583,7 +590,7 @@ class _FileDialog(_Dialog):
         foot.setSpacing(10)
         self.name = None
         if mode == "save":
-            foot.addWidget(QLabel("Name", objectName="muted"))
+            foot.addWidget(QLabel(tr("Name"), objectName="muted"))
             self.name = QLineEdit(name)
             self.name.returnPressed.connect(self.accept_choice)
             foot.addWidget(self.name, 1)
@@ -598,9 +605,9 @@ class _FileDialog(_Dialog):
                            "open-many": "Mehrere Dateien mit Strg oder Umschalt markieren."}.get(mode, ""),
                           objectName="muted")
             foot.addWidget(hint, 1)
-        foot.addWidget(self.button("Abbrechen", "", self.reject))
-        self.primary = self.button({"open": "Öffnen", "open-many": "Öffnen", "save": "Speichern",
-                                    "folder": "Ordner wählen"}[mode], "primary", self.accept_choice)
+        foot.addWidget(self.button(tr("Abbrechen"), "", self.reject))
+        self.primary = self.button({"open": "Öffnen", "open-many": "Öffnen", "save": tr("Speichern"),
+                                    "folder": tr("Ordner wählen")}[mode], "primary", self.accept_choice)
         self.primary.setDefault(True)
         foot.addWidget(self.primary)
         self.body.addLayout(foot)
@@ -664,7 +671,7 @@ class _FileDialog(_Dialog):
         if path == home:
             shown = "Persönlicher Ordner"
         elif path.startswith(home + os.sep):
-            shown = "Persönlicher Ordner › " + " › ".join(Path(path).relative_to(home).parts)
+            shown = tr("Persönlicher Ordner › ") + " › ".join(Path(path).relative_to(home).parts)
         else:
             shown = " › ".join(["/"] + list(Path(path).parts[1:]))
         self.path.setText(shown)
@@ -696,7 +703,7 @@ class _FileDialog(_Dialog):
             target.setFocus()
 
     def new_folder(self):
-        name, ok = QInputDialog.getText(self, "Neuer Ordner", "Name des Ordners:", text="Neuer Ordner")
+        name, ok = QInputDialog.getText(self, tr("Neuer Ordner"), tr("Name des Ordners:"), text=tr("Neuer Ordner"))
         name = name.strip().replace("/", "")
         if ok and name:
             try:
@@ -851,7 +858,7 @@ def _selftest():
         image.save(str(Path(tmp, "bild.png")))
         for mode in ("open", "open-many", "save", "folder"):
             d = _FileDialog(None, mode, "Test", str(Path(tmp, "neu.png")) if mode == "save" else tmp,
-                            "Bilder (*.png);;Alle Dateien (*)", None)
+                            tr("Bilder (*.png);;Alle Dateien (*)"), None)
             d.show()
             for _ in range(30):
                 app.processEvents()
@@ -869,12 +876,12 @@ def _selftest():
             d.view.grab()
             d.close()
     for kind in ("question", "information", "warning"):
-        m = _MessageDialog(None, kind, "Löschen?", "Wirklich löschen?", SB.Yes | SB.No, SB.NoButton)
+        m = _MessageDialog(None, kind, tr("Löschen?"), tr("Wirklich löschen?"), SB.Yes | SB.No, SB.NoButton)
         m.show()
         app.processEvents()
         m.grab()
         m.close()
-    m = _MessageDialog(None, "question", "Speichern?", "x", SB.Save | SB.Discard | SB.Cancel, SB.NoButton)
+    m = _MessageDialog(None, "question", tr("Speichern?"), "x", SB.Save | SB.Discard | SB.Cancel, SB.NoButton)
     assert m.escape == SB.Cancel
     m.reject()
     assert m.result_button == SB.Cancel

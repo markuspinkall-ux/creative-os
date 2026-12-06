@@ -6,6 +6,7 @@ GenericName[en]=Record and stream
 Comment=Bildschirm, Kamera und Capture-Karte aufnehmen oder live zu Twitch und YouTube streamen
 Comment[en]=Record screen, camera and capture card or stream live to Twitch and more
 Keywords=Studio;Stream;Streamen;Twitch;YouTube;Aufnahme;Aufnehmen;Live;OBS;Bildschirmaufnahme;
+Keywords[en]=Studio;Stream;Streaming;Twitch;YouTube;Recording;Record;Live;OBS;Screen recording;
 Exec=gibeon-studio
 Icon=gibeon-studio
 Terminal=false

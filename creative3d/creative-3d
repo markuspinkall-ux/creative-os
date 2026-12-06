@@ -7,6 +7,14 @@ kompilierten Container auf der NVIDIA-Grafikkarte; Container (≈ 14 GB) und
 Modelle (≈ 4 GB) richtet die App beim ersten Start einmalig ein – so bleibt
 das System-Abbild klein.
 """
+try:
+    from gibeon_i18n import tr, tr_auto
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
+
+    def tr_auto(text):
+        return text
 
 import json
 import os
@@ -47,19 +55,19 @@ sys.path.insert(0, str(LIB))
 DATA = Path(os.environ.get("CREATIVE3D_HOME") or Path.home() / ".local/share/creative-3d")
 SETUP = LIB / "creative3d-setup"
 OUTPUT = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "creative-3d"
-IMAGE_TYPES = "Bilder (*.png *.jpg *.jpeg *.webp *.bmp)"
+IMAGE_TYPES = tr("Bilder (*.png *.jpg *.jpeg *.webp *.bmp)")
 IMAGE = os.environ.get("CREATIVE3D_IMAGE", "ghcr.io/markuspinkall-ux/creative-trellis:latest")
 IMAGE2 = os.environ.get("CREATIVE3D_IMAGE2", "ghcr.io/markuspinkall-ux/creative-trellis2:latest")
-MODELS = [("trellis", "TRELLIS – schnell"), ("trellis2", "TRELLIS.2 – genauer, langsamer"),
-          ("raum", "Raum – für Point & Click (MoGe-2)")]
+MODELS = [("trellis", tr("TRELLIS – schnell")), ("trellis2", tr("TRELLIS.2 – genauer, langsamer")),
+          ("raum", tr("Raum – für Point & Click (MoGe-2)"))]
 DINOV3_URL = "https://huggingface.co/facebook/dinov3-vitl16-pretrain-lvd1689m"
 HF_JOIN_URL = "https://huggingface.co/join"
 HF_TOKEN_URL = "https://huggingface.co/settings/tokens"
-QUALITY = [("normal", "Normal (≈ 1–2 Min.)"), ("hoch", "Hoch – schärfere Textur (≈ 3–5 Min.)"),
-           ("sehr-hoch", "Sehr hoch – 4K-Textur per KI (≈ 5–8 Min.)")]
-FORMATS = [("glb", "GLB", "Für Blender, Spiele-Engines, Web und AR – mit Textur"),
-           ("obj", "OBJ", "Universell, mit Textur (MTL + PNG)"),
-           ("stl", "STL", "Für den 3D-Druck, 10 cm hoch"), ("ply", "PLY", "Punktwolken- und Netz-Werkzeuge")]
+QUALITY = [("normal", tr("Normal (≈ 1–2 Min.)")), ("hoch", tr("Hoch – schärfere Textur (≈ 3–5 Min.)")),
+           ("sehr-hoch", tr("Sehr hoch – 4K-Textur per KI (≈ 5–8 Min.)"))]
+FORMATS = [("glb", "GLB", tr("Für Blender, Spiele-Engines, Web und AR – mit Textur")),
+           ("obj", "OBJ", tr("Universell, mit Textur (MTL + PNG)")),
+           ("stl", "STL", tr("Für den 3D-Druck, 10 cm hoch")), ("ply", "PLY", tr("Punktwolken- und Netz-Werkzeuge"))]
 
 STYLE = """
     QWidget { background:#12151b; color:#dce6ff; font-family:Arial; font-size:13px; }
@@ -102,6 +110,19 @@ def token_file():
     return DATA / "hf-token"
 
 
+
+def i18n_mount(dest):
+    """Sprache und Übersetzungen in den Container geben – so erscheinen auch die Meldungen
+    des Rechenteils in der Sprache der Sitzung (Deutsch/Englisch)."""
+    try:
+        import gibeon_i18n
+        args = ["-e", f"GIBEON_LANG={gibeon_i18n.lang()}", "-v", f"{gibeon_i18n.__file__}:{dest}/gibeon_i18n.py:ro"]
+        if Path("/usr/share/gibeon/i18n").is_dir():
+            args += ["-v", "/usr/share/gibeon/i18n:/usr/share/gibeon/i18n:ro"]
+        return args
+    except Exception:
+        return []
+
 def run_override(model="trellis"):
     """Neuere Fassung des Rechenteils aus Gibeon OS in den Container legen – so kommen
     Verbesserungen (z. B. „Sehr hoch“) mit dem System-Update, ohne den 14-GB-Container neu zu laden."""
@@ -117,7 +138,7 @@ def run_override(model="trellis"):
     helper = LIB / "trellis-foto_projektion.py"
     if helper.is_file():
         args += ["-v", f"{helper}:/opt/creative/foto_projektion.py:ro"]
-    return args
+    return args + i18n_mount("/opt/creative")
 
 
 def gpu_name():
@@ -204,6 +225,15 @@ if WEB:
                 print(f"Vorschau: {text} ({source}:{line})", file=sys.stderr)
                 self.message.emit("error " + text)
 
+
+
+def i18n_web(page):
+    """Eigene Web-Oberfläche in der Sprache der Sitzung (Deutsch/Englisch)."""
+    try:
+        from gibeon_i18n import webengine_install
+        webengine_install(page)
+    except Exception:
+        pass
 
 class SoftView(QLabel):
     """Ausweich-Vorschau ohne Grafikkarte: ziehen dreht, Mausrad zoomt."""
@@ -292,7 +322,7 @@ class DropLabel(QLabel):
         self.setAcceptDrops(True)
         self.setMinimumSize(300, 300)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setAccessibleName("Bild für die 3D-Figur")
+        self.setAccessibleName(tr("Bild für die 3D-Figur"))
 
     def mousePressEvent(self, _event):
         self.clicked.emit()
@@ -334,7 +364,7 @@ class Creative3D(QMainWindow):
         box.setSpacing(12)
         top = QHBoxLayout()
         top.addWidget(QLabel("3D Studio", objectName="title"))
-        top.addWidget(QLabel("Foto → 3D-Figur", objectName="muted"))
+        top.addWidget(QLabel(tr("Foto → 3D-Figur"), objectName="muted"))
         top.addStretch()
         self.chip = QLabel(objectName="chip")
         top.addWidget(self.chip)
@@ -353,24 +383,23 @@ class Creative3D(QMainWindow):
         self.drop.clicked.connect(self.choose_image)
         self.drop.dropped.connect(self.set_image)
         lv.addWidget(self.drop, 1)
-        hint = QLabel("Der Hintergrund wird automatisch entfernt und das Motiv zugeschnitten.", objectName="muted")
+        hint = QLabel(tr("Der Hintergrund wird automatisch entfernt und das Motiv zugeschnitten."), objectName="muted")
         hint.setWordWrap(True)
         lv.addWidget(hint)
         self.settings = QSettings("Creative OS", "Creative 3D")
         mrow = QHBoxLayout()
-        mrow.addWidget(QLabel("Modell"))
+        mrow.addWidget(QLabel(tr("Modell")))
         self.model = QComboBox()
         for key, label in MODELS:
             self.model.addItem(label, key)
-        self.model.setToolTip("TRELLIS.2 ist größer und genauer, läuft auf 12 GB aber im Sparmodus und braucht "
-                              "dafür deutlich länger. Für Menschen empfohlen: Gesichter und Hände werden viel besser.")
+        self.model.setToolTip(tr("TRELLIS.2 ist größer und genauer, läuft auf 12 GB aber im Sparmodus und braucht dafür deutlich länger. Für Menschen empfohlen: Gesichter und Hände werden viel besser."))
         saved = self.settings.value("modell", "trellis")
         self.model.setCurrentIndex(max(0, self.model.findData(saved)))
         self.model.currentIndexChanged.connect(self.model_changed)
         mrow.addWidget(self.model, 1)
         lv.addLayout(mrow)
         row = QHBoxLayout()
-        row.addWidget(QLabel("Qualität"))
+        row.addWidget(QLabel(tr("Qualität")))
         self.detail = QComboBox()
         for key, label in QUALITY:
             self.detail.addItem(label, key)
@@ -378,15 +407,15 @@ class Creative3D(QMainWindow):
         lv.addLayout(row)
         lv.addWidget(QLabel("SKELETT", objectName="section"))
         self.skeleton = QComboBox()
-        self.skeleton.addItem("Kein Skelett (Objekt)", "")
-        self.skeleton.addItem("Mensch / Figur – mit Gelenken", "human")
-        self.skeleton.setToolTip("Mit Skelett lässt sich die GLB in Animations-KIs und Engines bewegen")
+        self.skeleton.addItem(tr("Kein Skelett (Objekt)"), "")
+        self.skeleton.addItem(tr("Mensch / Figur – mit Gelenken"), "human")
+        self.skeleton.setToolTip(tr("Mit Skelett lässt sich die GLB in Animations-KIs und Engines bewegen"))
         self.skeleton.currentIndexChanged.connect(self.skeleton_changed)
         lv.addWidget(self.skeleton)
-        self.rig_button = QPushButton("Gelenke anpassen …")
+        self.rig_button = QPushButton(tr("Gelenke anpassen …"))
         self.rig_button.clicked.connect(self.edit_joints)
         lv.addWidget(self.rig_button)
-        self.generate = QPushButton("3D-Figur erstellen", objectName="primary")
+        self.generate = QPushButton(tr("3D-Figur erstellen"), objectName="primary")
         self.generate.clicked.connect(self.start_generate)
         lv.addWidget(self.generate)
         self.progress = QProgressBar()
@@ -409,12 +438,12 @@ class Creative3D(QMainWindow):
         head.addStretch()
         self.info = QLabel("", objectName="muted")
         head.addWidget(self.info)
-        self.rotate = QCheckBox("Drehen")
+        self.rotate = QCheckBox(tr("Drehen"))
         self.rotate.setChecked(True)
         self.rotate.toggled.connect(lambda on: self.js(f"setRotate({'true' if on else 'false'})"))
         head.addWidget(self.rotate)
-        self.simple = QCheckBox("Einfache Vorschau")
-        self.simple.setToolTip("Zeichnet die Figur ohne Grafikkarte – falls die normale Vorschau leer bleibt")
+        self.simple = QCheckBox(tr("Einfache Vorschau"))
+        self.simple.setToolTip(tr("Zeichnet die Figur ohne Grafikkarte – falls die normale Vorschau leer bleibt"))
         head.addWidget(self.simple)
         rv.addLayout(head)
         self.stack = QStackedWidget()
@@ -435,6 +464,7 @@ class Creative3D(QMainWindow):
             self.view.setPage(page)
             self.view.page().setBackgroundColor(QColor(T("#12151b")))
             self.view.loadFinished.connect(self.web_loaded)
+            i18n_web(self.view.page())
             self.view.setUrl(QUrl("c3d://app/viewer.html"))
             self.preview_stack.addWidget(self.view)
         else:
@@ -457,7 +487,7 @@ class Creative3D(QMainWindow):
         sv = QVBoxLayout(setup)
         sv.setContentsMargins(30, 20, 30, 20)
         sv.addStretch()
-        self.setup_title = QLabel("KI einmalig einrichten")
+        self.setup_title = QLabel(tr("KI einmalig einrichten"))
         self.setup_title.setStyleSheet("font-size:20px; font-weight:700;")
         sv.addWidget(self.setup_title)
         self.setup_text = QLabel("", objectName="muted")
@@ -471,7 +501,7 @@ class Creative3D(QMainWindow):
         tb.setContentsMargins(0, 6, 0, 0)
         self.token = QLineEdit()
         self.token.setEchoMode(QLineEdit.EchoMode.Password)
-        self.token.setPlaceholderText("Hugging-Face-Schlüssel (beginnt mit hf_)")
+        self.token.setPlaceholderText(tr("Hugging-Face-Schlüssel (beginnt mit hf_)"))
         self.token.setStyleSheet("background:" + T("#232836") + "; border:1px solid " + T("rgba(255,255,255,0.08)")
                                  + "; border-radius:10px; padding:8px 10px;")
         try:
@@ -481,7 +511,7 @@ class Creative3D(QMainWindow):
             pass
         tb.addWidget(self.token, 1)
         sv.addWidget(self.token_box)
-        self.setup_button = QPushButton("KI einrichten", objectName="primary")
+        self.setup_button = QPushButton(tr("KI einrichten"), objectName="primary")
         self.setup_button.clicked.connect(self.start_setup)
         self.setup_button.setFixedWidth(200)
         sv.addSpacing(8)
@@ -502,7 +532,7 @@ class Creative3D(QMainWindow):
         self.stack.addWidget(setup)
         # Export
         export = QHBoxLayout()
-        export.addWidget(QLabel("SPEICHERN ALS", objectName="section"))
+        export.addWidget(QLabel(tr("SPEICHERN ALS"), objectName="section"))
         self.export_buttons = []
         for fmt, label, tip in FORMATS:
             button = QPushButton(label + " …")
@@ -511,7 +541,7 @@ class Creative3D(QMainWindow):
             export.addWidget(button)
             self.export_buttons.append(button)
         export.addStretch()
-        self.folder_button = QPushButton("Ordner öffnen")
+        self.folder_button = QPushButton(tr("Ordner öffnen"))
         self.folder_button.clicked.connect(self.open_folder)
         export.addWidget(self.folder_button)
         rv.addLayout(export)
@@ -525,13 +555,13 @@ class Creative3D(QMainWindow):
         is_ready = ready(self.current_model())
         self.setup_texts()
         gpu = gpu_name()
-        self.chip.setText(("Grafikkarte: " + gpu.split(",")[0]) if gpu else "Keine NVIDIA-Grafikkarte – TRELLIS braucht eine")
+        self.chip.setText(("Grafikkarte: " + gpu.split(",")[0]) if gpu else tr("Keine NVIDIA-Grafikkarte – TRELLIS braucht eine"))
         self.stack.setCurrentIndex(0 if is_ready else 1)
         self.generate.setEnabled(is_ready and bool(self.image) and not busy)
         self.generate.setToolTip(
-            "Rechnet gerade – bitte warten" if busy
-            else "Zuerst rechts die KI einrichten" if not is_ready
-            else "Zuerst links ein Foto wählen oder hineinziehen" if not self.image
+            tr("Rechnet gerade – bitte warten") if busy
+            else tr("Zuerst rechts die KI einrichten") if not is_ready
+            else tr("Zuerst links ein Foto wählen oder hineinziehen") if not self.image
             else "")
         self.setup_button.setEnabled(not busy)
         for b in self.export_buttons + [self.folder_button]:
@@ -539,11 +569,11 @@ class Creative3D(QMainWindow):
         raum = self.current_model() == "raum"
         self.detail.setEnabled(not raum)
         self.skeleton.setEnabled(not raum)
-        self.generate.setText("Raum erstellen" if raum else "3D-Figur erstellen")
+        self.generate.setText(tr("Raum erstellen") if raum else tr("3D-Figur erstellen"))
         can_rig = bool(self.result and "npz" in self.result.get("files", {})) and not busy
         self.rig_button.setVisible(self.skeleton.currentData() == "human" and not raum)
         self.rig_button.setEnabled(can_rig)
-        self.export_buttons[0].setText("GLB mit Skelett …" if self.rigged else "GLB …")
+        self.export_buttons[0].setText(tr("GLB mit Skelett …") if self.rigged else tr("GLB …"))
         self.rotate.setEnabled(bool(self.result))
 
     def js(self, code):
@@ -553,11 +583,11 @@ class Creative3D(QMainWindow):
     # ---- Vorschau: Web (WebGL) oder Ausweich-Vorschau -------------------------------
     def web_loaded(self, ok):
         if not ok:
-            self.use_soft("Die Vorschau-Seite ließ sich nicht laden.")
+            self.use_soft(tr("Die Vorschau-Seite ließ sich nicht laden."))
             return
         # model-viewer meldet sich normalerweise nach Sekunden. Dauert es lange (z. B. weil die
         # Grafikkarte gerade rechnet), nicht von selbst umschalten – nur Bescheid geben.
-        QTimer.singleShot(45000, lambda: None if self.web_ok else self.web_problem("Die 3D-Vorschau braucht ungewöhnlich lange."))
+        QTimer.singleShot(45000, lambda: None if self.web_ok else self.web_problem(tr("Die 3D-Vorschau braucht ungewöhnlich lange.")))
 
     def web_message(self, text):
         if text.startswith("ready webgl"):
@@ -566,16 +596,16 @@ class Creative3D(QMainWindow):
             if renderer:
                 print(f"3D Studio: 3D-Vorschau läuft ({renderer})", file=sys.stderr)
         elif text.startswith("nowebgl"):
-            self.use_soft("Die Grafikkarte steht der eingebauten Browser-Engine nicht zur Verfügung (kein WebGL).")
+            self.use_soft(tr("Die Grafikkarte steht der eingebauten Browser-Engine nicht zur Verfügung (kein WebGL)."))
         elif text.startswith("error") and not self.web_ok:
-            self.web_problem("Die 3D-Vorschau hatte einen Fehler beim Start.")
+            self.web_problem(tr("Die 3D-Vorschau hatte einen Fehler beim Start."))
         elif text.startswith("modelerror"):
             # einmal neu laden (z. B. Datei war beim ersten Versuch noch nicht ganz geschrieben)
             if not getattr(self, "model_retry", False) and self.result:
                 self.model_retry = True
                 QTimer.singleShot(1500, lambda: self.preview(self.rigged or self.result["files"]["glb"]))
             else:
-                self.web_problem("Die Figur ließ sich in der 3D-Vorschau nicht anzeigen.")
+                self.web_problem(tr("Die Figur ließ sich in der 3D-Vorschau nicht anzeigen."))
         elif text.startswith("modelloaded"):
             self.model_retry = False
 
@@ -598,7 +628,7 @@ class Creative3D(QMainWindow):
         sondern Bescheid geben. Wer will, schaltet „Einfache Vorschau“ selbst ein."""
         print(f"3D Studio: Vorschau – {reason}", file=sys.stderr)
         if hasattr(self, "status") and not self.simple.isChecked():
-            self.status.setText(reason + " Falls die Figur nicht erscheint: oben „Einfache Vorschau“ einschalten.")
+            self.status.setText(reason + tr(" Falls die Figur nicht erscheint: oben „Einfache Vorschau“ einschalten."))
 
     def use_soft(self, reason):
         if self.web_failed:
@@ -615,7 +645,7 @@ class Creative3D(QMainWindow):
             return
         self.web_failed = True
         if hasattr(self, "simple"):
-            self.simple.setToolTip("Einfache Vorschau aktiv: " + reason)
+            self.simple.setToolTip(tr("Einfache Vorschau aktiv: ") + reason)
         if hasattr(self, "simple") and not self.simple.isChecked():
             self.simple.blockSignals(True)
             self.simple.setChecked(True)
@@ -624,7 +654,7 @@ class Creative3D(QMainWindow):
         self.preview_stack.setCurrentWidget(self.soft)
         if self.result:
             self.show_soft()
-            self.status.setText("Einfache Vorschau (ohne Grafikkarte). Export und Skelett sind davon nicht betroffen.")
+            self.status.setText(tr("Einfache Vorschau (ohne Grafikkarte). Export und Skelett sind davon nicht betroffen."))
 
     def show_soft(self):
         if not (self.result and "npz" in self.result.get("files", {})):
@@ -633,20 +663,20 @@ class Creative3D(QMainWindow):
             vertices, faces, normals, colors = self.mesh_data()
             self.soft.set_mesh(vertices, faces, normals, colors)
         except (OSError, ValueError, KeyError) as error:
-            self.soft.setText(f"Vorschau nicht möglich: {error}")
+            self.soft.setText(tr("Vorschau nicht möglich: {error}", error=error))
 
     def choose_image(self):
         if self.proc.state() != QProcess.ProcessState.NotRunning:
             return
-        path, _ = QFileDialog.getOpenFileName(self, "Bild wählen", str(Path.home() / "Bilder"),
-                                              IMAGE_TYPES + ";;Alle Dateien (*)")
+        path, _ = QFileDialog.getOpenFileName(self, tr("Bild wählen"), str(Path.home() / "Bilder"),
+                                              IMAGE_TYPES + tr(";;Alle Dateien (*)"))
         if path:
             self.set_image(path)
 
     def set_image(self, path):
         pix = QPixmap(path)
         if pix.isNull():
-            self.status.setText("Diese Datei ist kein Bild, das sich öffnen lässt.")
+            self.status.setText(tr("Diese Datei ist kein Bild, das sich öffnen lässt."))
             return
         self.image = path
         self.drop.setPixmap(pix.scaled(self.drop.size() * 0.95, Qt.AspectRatioMode.KeepAspectRatio,
@@ -666,47 +696,30 @@ class Creative3D(QMainWindow):
     def setup_texts(self):
         link = "color:" + T("#8fb3ff") + "; font-weight:700; text-decoration:none;"
         if self.current_model() == "raum":
-            self.setup_title.setText("Raum-Modus einmalig einrichten")
+            self.setup_title.setText(tr("Raum-Modus einmalig einrichten"))
             self.setup_text.setText(
-                "Der Raum-Modus macht aus einem Bild eines Raums eine Kulisse für Point-and-Click-Spiele: "
-                "das Bild als 3D-Modell mit echter Tiefe, eine Tiefenkarte (damit Figuren hinter Möbeln "
-                "verschwinden), den Laufbereich auf dem Boden und eine Tabelle, wie groß eine Figur an "
-                "jeder Stelle sein muss.<br><br>Dafür nutzt er MoGe-2 von Microsoft (MIT-Lizenz) im "
-                "TRELLIS-Container. Geladen wird nur das Raum-Modell (≈ 1,3 GB) – ist TRELLIS noch nicht "
-                "eingerichtet, kommt der Container (≈ 14 GB) dazu. Alles läuft auf deinem PC.")
+                tr("Der Raum-Modus macht aus einem Bild eines Raums eine Kulisse für Point-and-Click-Spiele: das Bild als 3D-Modell mit echter Tiefe, eine Tiefenkarte (damit Figuren hinter Möbeln verschwinden), den Laufbereich auf dem Boden und eine Tabelle, wie groß eine Figur an jeder Stelle sein muss.<br><br>Dafür nutzt er MoGe-2 von Microsoft (MIT-Lizenz) im TRELLIS-Container. Geladen wird nur das Raum-Modell (≈ 1,3 GB) – ist TRELLIS noch nicht eingerichtet, kommt der Container (≈ 14 GB) dazu. Alles läuft auf deinem PC."))
             self.token_box.hide()
-            self.setup_button.setText("Raum-Modus einrichten")
+            self.setup_button.setText(tr("Raum-Modus einrichten"))
         elif self.current_model() == "trellis2":
-            self.setup_title.setText("TRELLIS.2 einmalig einrichten")
+            self.setup_title.setText(tr("TRELLIS.2 einmalig einrichten"))
             self.setup_text.setText(
-                "TRELLIS.2 von Microsoft (MIT-Lizenz, 4 Mrd. Parameter) formt Figuren genauer, mit feineren Kanten "
-                "und Material. Es ist für 24 GB Grafikspeicher gebaut – auf deiner Karte läuft es im <b>Sparmodus</b>: "
-                "jedes Teilmodell kommt nur für seinen Schritt auf die Grafikkarte, der Rest wartet im Arbeitsspeicher. "
-                "Das dauert länger als bei TRELLIS, dein Bild verlässt den Rechner trotzdem nicht.<br><br>"
-                "Geladen werden ein Container (≈ 18 GB) und die Modelle (≈ 13 GB). Ein Bildmodell (DINOv3 von Meta) "
-                "gibt Meta nur nach Freischaltung heraus:<br>"
-                f"1. Kostenloses Konto anlegen: <a style='{link}' href='{HF_JOIN_URL}'>huggingface.co/join</a><br>"
-                f"2. Zugang beantragen: <a style='{link}' href='{DINOV3_URL}'>DINOv3 auf Hugging Face</a> – Meta schaltet von Hand frei<br>"
-                f"3. Schlüssel erstellen (Art „Read“): <a style='{link}' href='{HF_TOKEN_URL}'>huggingface.co/settings/tokens</a> "
-                "und unten einfügen.<br><br>Der Schlüssel bleibt auf diesem PC und wird nur zum Laden der Modelle benutzt.")
+                tr("TRELLIS.2 von Microsoft (MIT-Lizenz, 4 Mrd. Parameter) formt Figuren genauer, mit feineren Kanten und Material. Es ist für 24 GB Grafikspeicher gebaut – auf deiner Karte läuft es im <b>Sparmodus</b>: jedes Teilmodell kommt nur für seinen Schritt auf die Grafikkarte, der Rest wartet im Arbeitsspeicher. Das dauert länger als bei TRELLIS, dein Bild verlässt den Rechner trotzdem nicht.<br><br>Geladen werden ein Container (≈ 18 GB) und die Modelle (≈ 13 GB). Ein Bildmodell (DINOv3 von Meta) gibt Meta nur nach Freischaltung heraus:<br>1. Kostenloses Konto anlegen: <a style='{link}' href='{HF_JOIN_URL}'>huggingface.co/join</a><br>2. Zugang beantragen: <a style='{link}' href='{DINOV3_URL}'>DINOv3 auf Hugging Face</a> – Meta schaltet von Hand frei<br>3. Schlüssel erstellen (Art „Read“): <a style='{link}' href='{HF_TOKEN_URL}'>huggingface.co/settings/tokens</a> und unten einfügen.<br><br>Der Schlüssel bleibt auf diesem PC und wird nur zum Laden der Modelle benutzt.", link=link, HF_JOIN_URL=HF_JOIN_URL, DINOV3_URL=DINOV3_URL, HF_TOKEN_URL=HF_TOKEN_URL))
             self.token_box.show()
-            self.setup_button.setText("TRELLIS.2 einrichten")
+            self.setup_button.setText(tr("TRELLIS.2 einrichten"))
         else:
-            self.setup_title.setText("KI einmalig einrichten")
+            self.setup_title.setText(tr("KI einmalig einrichten"))
             self.setup_text.setText(
-                "3D Studio nutzt TRELLIS von Microsoft, eine frei verfügbare KI (MIT-Lizenz), die komplett "
-                "auf deiner NVIDIA-Grafikkarte läuft – dein Bild verlässt den Rechner nicht.<br><br>Dafür werden "
-                "einmalig ein fertiger TRELLIS-Container (≈ 14 GB) und die Modelle (≈ 4 GB) geladen, je nach "
-                "Leitung 20–60 Minuten. Das System selbst bleibt unverändert.")
+                tr("3D Studio nutzt TRELLIS von Microsoft, eine frei verfügbare KI (MIT-Lizenz), die komplett auf deiner NVIDIA-Grafikkarte läuft – dein Bild verlässt den Rechner nicht.<br><br>Dafür werden einmalig ein fertiger TRELLIS-Container (≈ 14 GB) und die Modelle (≈ 4 GB) geladen, je nach Leitung 20–60 Minuten. Das System selbst bleibt unverändert."))
             self.token_box.hide()
-            self.setup_button.setText("KI einrichten")
+            self.setup_button.setText(tr("KI einrichten"))
 
     def start_setup(self):
         args = [str(SETUP)]
         if self.current_model() == "trellis2":
             key = self.token.text().strip()
             if not key.startswith("hf_"):
-                self.setup_status.setText("Bitte zuerst deinen Hugging-Face-Schlüssel einfügen (beginnt mit hf_).")
+                self.setup_status.setText(tr("Bitte zuerst deinen Hugging-Face-Schlüssel einfügen (beginnt mit hf_)."))
                 return
             DATA.mkdir(parents=True, exist_ok=True)
             path = token_file()
@@ -721,7 +734,7 @@ class Creative3D(QMainWindow):
         self.log.show()
         self.setup_progress.setValue(0)
         self.setup_progress.show()
-        self.setup_status.setText("Starte …")
+        self.setup_status.setText(tr("Starte …"))
         self.proc.start("sh", args)
         self.refresh()
 
@@ -742,7 +755,7 @@ class Creative3D(QMainWindow):
         try:
             shutil.copyfile(source, copy)
         except OSError as error:
-            self.status.setText(f"Bild nicht lesbar: {error}")
+            self.status.setText(tr("Bild nicht lesbar: {error}", error=error))
             return
         args = ["run", "--rm", *(gibeon_gpu.run_args("3d") if gibeon_gpu else []),
                 "--security-opt", "label=disable", "--device", "nvidia.com/gpu=all",
@@ -761,7 +774,7 @@ class Creative3D(QMainWindow):
         self.mode, self.error, self.buffer = "generate", "", b""
         self.progress.setValue(0)
         self.progress.show()
-        self.status.setText("Starte …")
+        self.status.setText(tr("Starte …"))
         self.proc.start("podman", args)
         self.refresh()
 
@@ -786,7 +799,7 @@ class Creative3D(QMainWindow):
                 self.setup_progress.setValue(int((n - 1) * 100 / total))
             except (ValueError, IndexError):
                 pass
-            self.setup_status.setText(parts[3] if len(parts) > 3 else "")
+            self.setup_status.setText(tr_auto(parts[3]) if len(parts) > 3 else "")
 
     def handle_worker_line(self, line):
         kind, _, rest = line.partition(" ")
@@ -804,7 +817,7 @@ class Creative3D(QMainWindow):
                     result["input"] = str(self.out / result["input"])
                 self.show_result(result)
             except (ValueError, TypeError, AttributeError):
-                self.error = "Antwort der KI nicht lesbar."
+                self.error = tr("Antwort der KI nicht lesbar.")
         elif kind == "ERR":
             self.error = rest
         else:
@@ -817,7 +830,7 @@ class Creative3D(QMainWindow):
         faces = f"{result.get('faces', 0):,}".replace(",", ".")
         if result.get("kind") == "raum":
             floor = round(100 * float(result.get("floor", 0)))
-            self.info.setText(f"Raum · {faces} Dreiecke · Laufbereich {floor} % des Bildes · {result.get('seconds', 0)} s")
+            self.info.setText(tr("Raum · {faces} Dreiecke · Laufbereich {floor} % des Bildes · {v2} s", faces=faces, floor=floor, v2=result.get('seconds', 0)))
         else:
             self.info.setText(f"{faces} Dreiecke · {result.get('seconds', 0)} s")
 
@@ -828,24 +841,21 @@ class Creative3D(QMainWindow):
             self.setup_progress.setValue(100 if ok else self.setup_progress.value())
             gated = "DINOV3_GESPERRT" in self.log.toPlainText()
             self.setup_status.setText(
-                "Fertig – 3D Studio ist bereit." if ok else
-                "Meta hat den Zugang zu DINOv3 noch nicht freigeschaltet. Sobald die Mail von Hugging Face da ist, "
-                "einfach erneut einrichten – bereits Geladenes bleibt erhalten." if gated else
-                "Einrichtung fehlgeschlagen – Details siehe unten. Erneut versuchen?")
+                tr("Fertig – 3D Studio ist bereit.") if ok else
+                tr("Meta hat den Zugang zu DINOv3 noch nicht freigeschaltet. Sobald die Mail von Hugging Face da ist, einfach erneut einrichten – bereits Geladenes bleibt erhalten.") if gated else
+                tr("Einrichtung fehlgeschlagen – Details siehe unten. Erneut versuchen?"))
             if ok:
-                self.status.setText("KI bereit. Wähle links ein Bild.")
+                self.status.setText(tr("KI bereit. Wähle links ein Bild."))
         else:
             self.progress.hide()
             if code != 0 or self.error:
-                self.status.setText("Fehler: " + (self.error or getattr(self, "last", "") or f"Code {code}"))
+                self.status.setText(tr("Fehler: ") + (self.error or getattr(self, "last", "") or f"Code {code}"))
             elif self.result and self.result.get("kind") == "raum" and float(self.result.get("floor", 0)) < 0.01:
-                self.status.setText("Fertig – aber kein freier Boden erkannt, darum fehlen Laufbereich und Figurengrößen. "
-                                    "Am besten klappt es mit Bildern, auf denen ein Stück Boden frei zu sehen ist.")
+                self.status.setText(tr("Fertig – aber kein freier Boden erkannt, darum fehlen Laufbereich und Figurengrößen. Am besten klappt es mit Bildern, auf denen ein Stück Boden frei zu sehen ist."))
             elif self.result and self.result.get("kind") == "raum":
-                self.status.setText("Fertig. Kulisse, Tiefe (tiefe.png), Laufbereich (boden.png) und Figurengrößen "
-                                    "(raum.json) liegen im Ordner – „Ordner öffnen“.")
+                self.status.setText(tr("Fertig. Kulisse, Tiefe (tiefe.png), Laufbereich (boden.png) und Figurengrößen (raum.json) liegen im Ordner – „Ordner öffnen“."))
             elif self.result:
-                self.status.setText("Fertig. Ziehen dreht die Figur, unten speichern.")
+                self.status.setText(tr("Fertig. Ziehen dreht die Figur, unten speichern."))
                 if self.skeleton.currentData() == "human":
                     self.refresh()
                     self.edit_joints()
@@ -890,7 +900,7 @@ class Creative3D(QMainWindow):
         import creative3d_rig as rig
         base = Path(self.result["files"]["glb"])
         self.rigged = str(base.with_name(base.stem + "-skelett.glb"))
-        self.status.setText("Berechne, wie die Oberfläche den Knochen folgt …")
+        self.status.setText(tr("Berechne, wie die Oberfläche den Knochen folgt …"))
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         QApplication.processEvents()
         try:
@@ -901,7 +911,7 @@ class Creative3D(QMainWindow):
             normals = np.asarray(normals)[keep] if normals is not None else None
             colors = np.asarray(colors)[keep] if colors is not None else None
             # verdeckte Innenschichten (Haut unter der Kleidung) entfernen
-            self.status.setText("Entferne verdeckte Innenschichten …")
+            self.status.setText(tr("Entferne verdeckte Innenschichten …"))
             QApplication.processEvents()
             keep, faces = rig.remove_hidden(vertices, faces)
             vertices = vertices[keep]
@@ -915,14 +925,14 @@ class Creative3D(QMainWindow):
                 rig.write_glb(shown, vertices, faces, colors, normals, self.joints, rig.probe_animation(), skin=skin)
         except (OSError, ValueError, MemoryError) as error:
             self.rigged = None
-            self.status.setText(f"Skelett konnte nicht gespeichert werden: {error}")
+            self.status.setText(tr("Skelett konnte nicht gespeichert werden: {error}", error=error))
             QApplication.restoreOverrideCursor()
             self.refresh()
             return
         QApplication.restoreOverrideCursor()
         self.preview(shown)
-        self.status.setText("Skelett gesetzt – „GLB mit Skelett“ speichert es mit."
-                            + (" Die Vorschau zeigt eine Probe-Bewegung." if self.probe else ""))
+        self.status.setText(tr("Skelett gesetzt – „GLB mit Skelett“ speichert es mit.")
+                            + (tr(" Die Vorschau zeigt eine Probe-Bewegung.") if self.probe else ""))
         self.refresh()
 
     def preview(self, path):
@@ -952,7 +962,7 @@ class Creative3D(QMainWindow):
                 for extra in source.parent.iterdir():
                     if extra != source and extra.suffix.lower() in (".mtl", ".png", ".jpg", ".jpeg"):
                         shutil.copyfile(extra, Path(target).parent / extra.name)
-            self.status.setText(f"Gespeichert: {target.replace(str(Path.home()), '~')}")
+            self.status.setText(tr("Gespeichert: {v0}", v0=target.replace(str(Path.home()), '~')))
         except OSError as error:
             QMessageBox.warning(self, "Speichern fehlgeschlagen", str(error))
 

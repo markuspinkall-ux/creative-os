@@ -1,4 +1,9 @@
 """System: Auslastung, Gerät, Netzwerk, Updates, Sicherheit, Protokolle."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 import json
 import os
 import re
@@ -73,8 +78,8 @@ def auslastung():
             "platz_gesamt": platz_ges, "platz_belegt": platz_ges - platz_frei, "laufzeit": laufzeit}
 
 
-DIENSTE = [("caddy", "Webserver"), ("mariadb", "Datenbank"), ("php-fpm", "PHP"), ("postgresql", "Datenbank"),
-           ("valkey", "Zwischenspeicher"), ("sshd", "Fernzugang"), ("firewalld", "Firewall")]
+DIENSTE = [("caddy", tr("Webserver")), ("mariadb", tr("Datenbank")), ("php-fpm", "PHP"), ("postgresql", tr("Datenbank")),
+           ("valkey", tr("Zwischenspeicher")), ("sshd", tr("Fernzugang")), ("firewalld", "Firewall")]
 
 
 def dienste():
@@ -141,13 +146,13 @@ def geraet():
         "platten": [{"name": p.get("name"), "groesse": p.get("size"), "modell": (p.get("model") or "").strip(),
                      "ssd": str(p.get("rota")) in ("0", "False", "false")} for p in platten],
         "hostname": host.strip(), "adressen": adressen,
-        "system": rel.get("PRETTY_NAME", "Gibeon OS Server"), "version": rel.get("VERSION", ""),
+        "system": rel.get("PRETTY_NAME", tr("Gibeon OS Server")), "version": rel.get("VERSION", ""),
     }
 
 
 def setze_hostname(name):
     if not re.match(r"^[a-z0-9][a-z0-9-]{0,62}$", name or ""):
-        raise Fehler("Name: nur Kleinbuchstaben, Ziffern und Bindestriche.")
+        raise Fehler(tr("Name: nur Kleinbuchstaben, Ziffern und Bindestriche."))
     run(["hostnamectl", "set-hostname", name], check=True)
 
 
@@ -179,28 +184,28 @@ def update_pruefen():
         rc, out = run(["bootc", "upgrade", "--check"], timeout=300)
         log(out)
         if rc != 0:
-            raise Fehler("Die Prüfung hat nicht geklappt.")
+            raise Fehler(tr("Die Prüfung hat nicht geklappt."))
         if re.search(r"No changes|No update available|keine", out, re.I):
             log("\nGibeon OS Server ist auf dem neuesten Stand.\n")
         else:
             log("\nEin Update ist verfügbar – „Update installieren“ lädt es.\n")
-    return AUFTRAEGE.starte("Update prüfen", [pruefen], paket=True)
+    return AUFTRAEGE.starte(tr("Update prüfen"), [pruefen], paket=True)
 
 
 def update_installieren():
     def fertig(log):
         log("\nUpdate geladen. Es wird beim nächsten Neustart aktiv.\n")
-    return AUFTRAEGE.starte("Update installieren", [["rpm-ostree", "upgrade"], fertig], paket=True)
+    return AUFTRAEGE.starte(tr("Update installieren"), [["rpm-ostree", "upgrade"], fertig], paket=True)
 
 
 def kanal_wechseln(kanal):
     if kanal not in KANAELE:
-        raise Fehler("Unbekannter Kanal.")
+        raise Fehler(tr("Unbekannter Kanal."))
     ziel = f"ostree-unverified-registry:{REGISTRY}:{KANAELE[kanal]}"
 
     def fertig(log):
         log(f"\nKanal „{'Testkanal' if kanal == 'test' else 'Stabil'}“ geladen. Aktiv nach dem Neustart.\n")
-    return AUFTRAEGE.starte("Kanal wechseln", [["rpm-ostree", "rebase", ziel], fertig], paket=True)
+    return AUFTRAEGE.starte(tr("Kanal wechseln"), [["rpm-ostree", "rebase", ziel], fertig], paket=True)
 
 
 EINSTELLUNGEN = os.path.join(STATE, "einstellungen.json")
@@ -245,7 +250,7 @@ def setze_ssh(an):
 
 def oeffne_port(port, an):
     if not isinstance(port, int) or not 1 <= port <= 65535:
-        raise Fehler("Ungültiger Port.")
+        raise Fehler(tr("Ungültiger Port."))
     aktion = "--add-port" if an else "--remove-port"
     run(["firewall-cmd", "--permanent", f"{aktion}={port}/tcp"], check=True)
     run(["firewall-cmd", "--reload"], check=True)
@@ -257,7 +262,7 @@ def protokoll(einheit=""):
     befehl = ["journalctl", "-n", "300", "--no-pager", "-o", "short-iso"]
     if einheit:
         if not re.match(r"^[A-Za-z0-9@._-]+$", einheit):
-            raise Fehler("Ungültiger Dienstname.")
+            raise Fehler(tr("Ungültiger Dienstname."))
         befehl += ["-u", einheit]
     _, out = run(befehl, timeout=30)
     return out
@@ -266,14 +271,14 @@ def protokoll(einheit=""):
 def befehl(text):
     """Einzelner Befehl wie im Terminal (als Administrator, höchstens 2 Minuten)."""
     if not isinstance(text, str) or not text.strip():
-        raise Fehler("Bitte einen Befehl eingeben.")
+        raise Fehler(tr("Bitte einen Befehl eingeben."))
     rc, out = run(["/bin/bash", "-lc", text], timeout=120)
     return {"rueckgabe": rc, "ausgabe": out[-100000:]}
 
 
 def energie(aktion):
     if aktion not in ("reboot", "poweroff"):
-        raise Fehler("Unbekannte Aktion.")
+        raise Fehler(tr("Unbekannte Aktion."))
 
     def spaeter():
         time.sleep(2)

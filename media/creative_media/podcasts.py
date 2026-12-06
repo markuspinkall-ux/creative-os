@@ -3,6 +3,11 @@
 Abos und heruntergeladene Folgen der früheren App werden übernommen (gleiche Einstellungen,
 gleicher Ordner). Abgespielt wird über den Player selbst (gemeinsame Wiedergabeleiste).
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import sys
@@ -17,7 +22,7 @@ from . import podcast_feeds
 
 def episodes_dir():
     base = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.GenericDataLocation))
-    d = base / "Creative OS" / "Creative Podcast" / "episodes"
+    d = base / tr("Creative OS") / tr("Creative Podcast") / "episodes"
     d.mkdir(parents=True, exist_ok=True)
     for partial in d.glob("*.part"):
         partial.unlink(missing_ok=True)
@@ -137,7 +142,7 @@ class Podcasts(QObject):
         if not term:
             return
         self.busy = True
-        self.message = "Suche läuft …"
+        self.message = tr("Suche läuft …")
         self.changed.emit()
         self.seq += 1
         seq = self.seq
@@ -148,9 +153,9 @@ class Podcasts(QObject):
             self.busy = False
             if result is not None:
                 self.results = result
-                self.title = f"Suchergebnisse für „{term}“"
+                self.title = tr("Suchergebnisse für „{term}“", term=term)
                 self.catalogueChanged.emit()
-                self.message = "" if result else f"Keine Podcasts zu „{term}“ gefunden."
+                self.message = "" if result else tr("Keine Podcasts zu „{term}“ gefunden.", term=term)
 
         self.run(lambda: podcast_feeds.search(term), done, "Suche")
 
@@ -191,7 +196,7 @@ class Podcasts(QObject):
         self.episodes = []
         self.playlistChanged.emit()
         self.busy = True
-        self.message = "Folgen werden geladen …"
+        self.message = tr("Folgen werden geladen …")
         self.changed.emit()
 
         url = show.get("url")
@@ -207,7 +212,7 @@ class Podcasts(QObject):
                     self.save("subscriptions", self.subscriptions)
                     self.followingChanged.emit()
                 self.playlistChanged.emit()
-                self.message = "" if self.episodes else "Dieser Feed enthält keine abspielbaren Folgen."
+                self.message = "" if self.episodes else tr("Dieser Feed enthält keine abspielbaren Folgen.")
 
         self.run(lambda: podcast_feeds.playlist(show), done, "Feed laden")
 
@@ -239,7 +244,7 @@ class Podcasts(QObject):
             if result is not None:
                 self.downloads[key] = result
                 self.save("downloads", self.downloads)
-                self.message = "Folge heruntergeladen."
+                self.message = tr("Folge heruntergeladen.")
                 self.offlineChanged.emit()
 
         self.run(lambda: podcast_feeds.download(episode, self.directory), done, "Download")
@@ -249,11 +254,11 @@ class Podcasts(QObject):
         try:
             Path(self.downloads[key]["file"]).unlink(missing_ok=True)
         except OSError as exc:
-            self.message = f"Download konnte nicht gelöscht werden: {exc}"
+            self.message = tr("Download konnte nicht gelöscht werden: {exc}", exc=exc)
         else:
             self.downloads.pop(key)
             self.save("downloads", self.downloads)
-            self.message = "Download gelöscht."
+            self.message = tr("Download gelöscht.")
             self.offlineChanged.emit()
         self.changed.emit()
 

@@ -1,4 +1,9 @@
 """Datenbanken: MariaDB verwalten (Datenbanken, Tabellen, Benutzer, SQL, Import und Export)."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 import datetime
 import decimal
 import os
@@ -16,12 +21,12 @@ def _verbindung(db=None):
     try:
         import pymysql
     except ImportError as e:
-        raise Fehler("Die MariaDB-Anbindung (python3-PyMySQL) fehlt.", 500) from e
+        raise Fehler(tr("Die MariaDB-Anbindung (python3-PyMySQL) fehlt."), 500) from e
     try:
         return pymysql.connect(unix_socket=SOCKET, user="root", database=db, charset="utf8mb4",
                                autocommit=True, connect_timeout=5, read_timeout=60)
     except pymysql.err.OperationalError as e:
-        raise Fehler("MariaDB antwortet nicht. Läuft der Dienst? (" + str(e.args[-1]) + ")", 503) from e
+        raise Fehler(tr("MariaDB antwortet nicht. Läuft der Dienst? (") + str(e.args[-1]) + ")", 503) from e
 
 
 def _wert(v):
@@ -70,7 +75,7 @@ def datenbanken():
 
 
 def tabellen(db):
-    pruefe_sql_name(db, "Datenbank")
+    pruefe_sql_name(db, tr("Datenbank"))
     _, zeilen, _ = _abfrage(
         "SELECT TABLE_NAME, TABLE_ROWS, DATA_LENGTH + INDEX_LENGTH FROM information_schema.TABLES "
         "WHERE TABLE_SCHEMA = %s ORDER BY TABLE_NAME", (db,))
@@ -78,8 +83,8 @@ def tabellen(db):
 
 
 def daten(db, tabelle, seite=0, pro_seite=50):
-    pruefe_sql_name(db, "Datenbank")
-    pruefe_sql_name(tabelle, "Tabelle")
+    pruefe_sql_name(db, tr("Datenbank"))
+    pruefe_sql_name(tabelle, tr("Tabelle"))
     pro_seite = max(1, min(int(pro_seite), 200))
     seite = max(0, int(seite))
     spalten, zeilen, _ = _abfrage(f"SELECT * FROM `{db}`.`{tabelle}` LIMIT %s OFFSET %s", (pro_seite, seite * pro_seite))
@@ -88,36 +93,36 @@ def daten(db, tabelle, seite=0, pro_seite=50):
 
 
 def struktur(db, tabelle):
-    pruefe_sql_name(db, "Datenbank")
-    pruefe_sql_name(tabelle, "Tabelle")
+    pruefe_sql_name(db, tr("Datenbank"))
+    pruefe_sql_name(tabelle, tr("Tabelle"))
     spalten, zeilen, _ = _abfrage(f"SHOW FULL COLUMNS FROM `{db}`.`{tabelle}`")
     return {"spalten": spalten, "zeilen": zeilen}
 
 
 def sql(db, befehl):
     if db:
-        pruefe_sql_name(db, "Datenbank")
+        pruefe_sql_name(db, tr("Datenbank"))
     if not isinstance(befehl, str) or not befehl.strip():
-        raise Fehler("Bitte einen SQL-Befehl eingeben.")
+        raise Fehler(tr("Bitte einen SQL-Befehl eingeben."))
     try:
         spalten, zeilen, betroffen = _abfrage(befehl, None, db or None)
     except Fehler:
         raise
     except Exception as e:  # noqa: BLE001 – SQL-Fehler gehen als Meldung zurück
-        raise Fehler("SQL-Fehler: " + _fehler_text(e)) from e
+        raise Fehler(tr("SQL-Fehler: ") + _fehler_text(e)) from e
     return {"spalten": spalten, "zeilen": zeilen, "betroffen": betroffen,
             "gekuerzt": len(zeilen) >= MAX_ZEILEN}
 
 
 def neue_datenbank(name):
-    pruefe_sql_name(name, "Datenbank")
+    pruefe_sql_name(name, tr("Datenbank"))
     _abfrage(f"CREATE DATABASE `{name}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")
 
 
 def loesche_datenbank(name):
-    pruefe_sql_name(name, "Datenbank")
+    pruefe_sql_name(name, tr("Datenbank"))
     if name in SYSTEM_DBS:
-        raise Fehler("Systemdatenbanken bleiben.")
+        raise Fehler(tr("Systemdatenbanken bleiben."))
     _abfrage(f"DROP DATABASE `{name}`")
 
 
@@ -138,14 +143,14 @@ RECHTE = {"alle": "ALL PRIVILEGES", "schreiben": "SELECT, INSERT, UPDATE, DELETE
 
 
 def neuer_benutzer(name, passwort, db, rechte="alle"):
-    pruefe_sql_name(name, "Benutzername")
+    pruefe_sql_name(name, tr("Benutzername"))
     if db:
-        pruefe_sql_name(db, "Datenbank")
+        pruefe_sql_name(db, tr("Datenbank"))
     if rechte not in RECHTE:
         raise Fehler("Unbekannte Rechte.")
     passwort = passwort or zufalls_passwort()
     if len(passwort) < 8:
-        raise Fehler("Das Passwort braucht mindestens 8 Zeichen.")
+        raise Fehler(tr("Das Passwort braucht mindestens 8 Zeichen."))
     try:
         _abfrage("CREATE USER %s@'localhost' IDENTIFIED BY %s", (name, passwort))
         if db:
@@ -153,19 +158,19 @@ def neuer_benutzer(name, passwort, db, rechte="alle"):
     except Fehler:
         raise
     except Exception as e:  # noqa: BLE001
-        raise Fehler("Benutzer konnte nicht angelegt werden: " + _fehler_text(e)) from e
+        raise Fehler(tr("Benutzer konnte nicht angelegt werden: ") + _fehler_text(e)) from e
     return passwort
 
 
 def loesche_benutzer(name, host="localhost"):
-    pruefe_sql_name(name, "Benutzername")
+    pruefe_sql_name(name, tr("Benutzername"))
     _abfrage("DROP USER %s@%s", (name, host))
 
 
 def fuer_webseite(name):
     """Datenbank und gleichnamiger Benutzer für eine neue Webseite."""
     name = name[:32]
-    pruefe_sql_name(name, "Datenbank")
+    pruefe_sql_name(name, tr("Datenbank"))
     if DRY:
         return {"name": name, "benutzer": name, "passwort": "probelauf"}
     neue_datenbank(name)
@@ -174,19 +179,19 @@ def fuer_webseite(name):
 
 
 def export(db):
-    pruefe_sql_name(db, "Datenbank")
+    pruefe_sql_name(db, tr("Datenbank"))
     try:
         p = subprocess.run(["mariadb-dump", "--single-transaction", "--routines", "--databases", db],
                            capture_output=True, timeout=600)
     except FileNotFoundError as e:
         raise Fehler("mariadb-dump fehlt.", 500) from e
     if p.returncode != 0:
-        raise Fehler("Export fehlgeschlagen: " + p.stderr.decode(errors="replace")[-400:], 500)
+        raise Fehler(tr("Export fehlgeschlagen: ") + p.stderr.decode(errors="replace")[-400:], 500)
     return p.stdout
 
 
 def importiere(db, sql_text):
-    pruefe_sql_name(db, "Datenbank")
+    pruefe_sql_name(db, tr("Datenbank"))
     with tempfile.NamedTemporaryFile("wb", suffix=".sql", delete=False) as f:
         f.write(sql_text)
         pfad = f.name
@@ -194,6 +199,6 @@ def importiere(db, sql_text):
         with open(pfad, "rb") as eingabe:
             p = subprocess.run(["mariadb", db], stdin=eingabe, capture_output=True, timeout=1800)
         if p.returncode != 0:
-            raise Fehler("Import fehlgeschlagen: " + p.stderr.decode(errors="replace")[-400:])
+            raise Fehler(tr("Import fehlgeschlagen: ") + p.stderr.decode(errors="replace")[-400:])
     finally:
         os.unlink(pfad)

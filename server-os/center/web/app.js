@@ -943,4 +943,14 @@ async function protokollDialog(dienst) {
 
 const ANSICHTEN = { uebersicht, shop: shopAnsicht, webseiten: webseitenAnsicht, skripte: skripteAnsicht, datenbanken: datenbankenAnsicht, system: systemAnsicht };
 
-start();
+// Sprache wie der Browser (Deutsch, sonst Englisch). Die Seite ist deutsch geschrieben;
+// i18n/gibeon-i18n-dom.js übersetzt alles Sichtbare – auch Meldungen des Servers.
+(async () => {
+  try {
+    if (window.GibeonI18n && GibeonI18n.pickLang("") !== "de") {
+      const r = await fetch("i18n/en.json");
+      if (r.ok) GibeonI18n.start(await r.json(), "");
+    }
+  } catch (e) { /* ohne Übersetzung weiter */ }
+  start();
+})();

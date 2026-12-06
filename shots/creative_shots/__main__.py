@@ -1,5 +1,10 @@
 """Startpunkt: `creative-shots` (Fenster), `creative-shots --snip` (sofort Auswahl) oder
 `creative-shots --record` (gleich ein Video vom Desktop aufnehmen)."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import signal
 import sys
@@ -47,7 +52,7 @@ def main():
         strokes = [{"tool": t, "color": "#ff5a5a", "width": 4, "pts": [10, 10, 60, 50, 90, 20]}
                    for t in ("pen", "marker", "arrow", "rect")]
         out = paint_strokes(img, strokes)
-        assert out.pixelColor(10, 10).red() > 100, "Stift fehlt"
+        assert out.pixelColor(10, 10).red() > 100, tr("Stift fehlt")
         shots._image = img
         shots.crop(strokes, 5, 5, 50, 40)
         assert shots._image.width() == 50 and shots._image.height() == 40

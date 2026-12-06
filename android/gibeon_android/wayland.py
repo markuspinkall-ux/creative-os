@@ -7,6 +7,11 @@ So muss der Vermittler (fenster.py) keine Formate fest eingebaut haben.
 Aufbau einer Nachricht: Objekt-ID (u32), dann (Länge << 16 | Opcode) (u32), dann die Argumente.
 Dateideskriptoren („fd“) reisen nicht im Datenstrom, sondern nebenher (SCM_RIGHTS).
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import struct
 import xml.etree.ElementTree as ET
@@ -124,7 +129,7 @@ def decode(msg, data, fds):
         else:
             raise ValueError(f"unbekannter Typ {typ}")
     if pos != len(data):
-        raise ValueError("Länge passt nicht zur Beschreibung")
+        raise ValueError(tr("Länge passt nicht zur Beschreibung"))
     return out, fd_i
 
 

@@ -13,6 +13,11 @@ Befehle:
 Sicherheitsregeln: Es wird nie formatiert und nie etwas gelöscht. Das
 System-Laufwerk wird nur über den festen Ordner /var/srv/mein-server benutzt.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import os
@@ -26,7 +31,7 @@ STATE_DIR = Path("/var/lib/creative-server")
 STATE = STATE_DIR / "state.json"
 CADDYFILE = STATE_DIR / "Caddyfile"
 SYSTEM_ROOT = Path("/var/srv/mein-server")
-FOLDER = "Mein Server"
+FOLDER = tr("Mein Server")
 PHP_SOCK = "/run/php-fpm/www.sock"
 SYSTEM_MOUNTS = {"/", "/sysroot", "/boot", "/boot/efi", "/efi", "/var", "/usr", "/etc", "/home", "/var/home"}
 FS_OK = {"ext4", "ext3", "btrfs", "xfs", "ntfs", "ntfs3", "exfat", "vfat"}
@@ -84,16 +89,16 @@ def find_device(dev):
 def ensure_mount(dev):
     n = find_device(dev)
     if not n or n.get("type") not in ("part", "disk", "crypt", "lvm"):
-        fail("Dieses Laufwerk wurde nicht gefunden.")
+        fail(tr("Dieses Laufwerk wurde nicht gefunden."))
     mps = [m for m in (n.get("mountpoints") or []) if m]
     if any(m in SYSTEM_MOUNTS or m.startswith("/sysroot") for m in mps):
-        fail("Das System-Laufwerk kann nicht als Server-Festplatte gewählt werden.")
+        fail(tr("Das System-Laufwerk kann nicht als Server-Festplatte gewählt werden."))
     fstype = (n.get("fstype") or "").lower()
     if fstype not in FS_OK:
-        fail("Dieses Laufwerk hat kein lesbares Dateisystem. Gibeon OS formatiert nichts – bitte ein anderes wählen.")
+        fail(tr("Dieses Laufwerk hat kein lesbares Dateisystem. Gibeon OS formatiert nichts – bitte ein anderes wählen."))
     uuid = n.get("uuid")
     if not uuid:
-        fail("Das Laufwerk hat keine Kennung (UUID).")
+        fail(tr("Das Laufwerk hat keine Kennung (UUID)."))
 
     # Schon dauerhaft eingebunden?
     fstab = Path("/etc/fstab").read_text() if Path("/etc/fstab").exists() else ""
@@ -120,12 +125,12 @@ def ensure_mount(dev):
     run("systemctl", "daemon-reload")
     r = run("mount", str(target))
     if r.returncode != 0:
-        fail("Das Laufwerk konnte nicht eingebunden werden: " + (r.stderr.strip() or "unbekannter Fehler"))
+        fail(tr("Das Laufwerk konnte nicht eingebunden werden: ") + (r.stderr.strip() or tr("unbekannter Fehler")))
     return target, fstype
 
 
 def prepare_folder(root, linux_fs):
-    site = root / FOLDER / "Webseite"
+    site = root / FOLDER / tr("Webseite")
     site.mkdir(parents=True, exist_ok=True)
     if not any(site.iterdir()):
         (site / "index.html").write_text(INDEX, encoding="utf-8")
@@ -200,7 +205,7 @@ def firewall(open_port):
 
 def enable(target):
     if not shutil.which("caddy"):
-        fail("Der Webserver (Caddy) ist nicht installiert.")
+        fail(tr("Der Webserver (Caddy) ist nicht installiert."))
     if target == "system":
         SYSTEM_ROOT.mkdir(parents=True, exist_ok=True)
         root, linux_fs, device = SYSTEM_ROOT, True, "system"
@@ -232,7 +237,7 @@ def enable(target):
     r = run("systemctl", "enable", "--now", "creative-server.service")
     run("systemctl", "restart", "creative-server.service")
     if r.returncode != 0:
-        fail("Der Server konnte nicht gestartet werden.")
+        fail(tr("Der Server konnte nicht gestartet werden."))
     STATE.write_text(json.dumps({"target": device, "root": str(root), "site": str(site), "php": php,
                                  **({"domain": domain} if domain else {})},
                                 ensure_ascii=False, indent=2), encoding="utf-8")
@@ -296,19 +301,19 @@ def duckdns_update():
         with urllib.request.urlopen(f"https://www.duckdns.org/update?{q}", timeout=15) as r:
             lines = r.read().decode().strip().splitlines()
     except OSError as e:
-        write_duck_status(False, error=f"duckdns.org nicht erreichbar ({getattr(e, 'reason', e)})")
+        write_duck_status(False, error=tr("duckdns.org nicht erreichbar ({v0})", v0=getattr(e, 'reason', e)))
         return False
     if lines and lines[0].strip() == "OK":
         write_duck_status(True, ip=lines[1].strip() if len(lines) > 1 else "")
         return True
-    write_duck_status(False, error="DuckDNS hat Name oder Token abgelehnt (Antwort „KO“)")
+    write_duck_status(False, error=tr("DuckDNS hat Name oder Token abgelehnt (Antwort „KO“)"))
     return False
 
 
 def duckdns_now():
     """Sofort aktualisieren (Knopf in der Systemsteuerung)."""
     if not DUCK.exists():
-        fail("Der Internet-Zugang ist nicht eingerichtet.")
+        fail(tr("Der Internet-Zugang ist nicht eingerichtet."))
     # Gleich mitreparieren: automatische Aktualisierung und Port 443
     if shutil.which("firewall-cmd"):
         run("firewall-cmd", "--permanent", "--add-service=https")
@@ -322,25 +327,25 @@ def duckdns_now():
             err = json.loads(DUCK_STATUS.read_text(encoding="utf-8")).get("error")
         except (OSError, ValueError):
             err = None
-        fail(err or "DuckDNS konnte nicht aktualisiert werden.")
+        fail(err or tr("DuckDNS konnte nicht aktualisiert werden."))
 
 
 def internet_on(name):
     name = name.strip().lower().removesuffix(".duckdns.org")
     if not name or not all(c.isalnum() or c == "-" for c in name):
-        fail("Der DuckDNS-Name darf nur Buchstaben, Ziffern und Bindestriche enthalten.")
+        fail(tr("Der DuckDNS-Name darf nur Buchstaben, Ziffern und Bindestriche enthalten."))
     token = sys.stdin.readline().strip()
     if len(token) < 20:
-        fail("Der DuckDNS-Token fehlt oder ist zu kurz.")
+        fail(tr("Der DuckDNS-Token fehlt oder ist zu kurz."))
     st = load_state()
     if not st.get("site"):
-        fail("Bitte den Server zuerst einschalten.")
+        fail(tr("Bitte den Server zuerst einschalten."))
     STATE_DIR.mkdir(parents=True, exist_ok=True)
     DUCK.write_text(json.dumps({"name": name, "token": token}), encoding="utf-8")
     os.chmod(DUCK, 0o600)
     if not duckdns_update():
         DUCK.unlink(missing_ok=True)
-        fail("DuckDNS hat den Namen oder Token nicht angenommen. Bitte beides auf duckdns.org prüfen.")
+        fail(tr("DuckDNS hat den Namen oder Token nicht angenommen. Bitte beides auf duckdns.org prüfen."))
     Path("/etc/systemd/system/creative-duckdns.timer").write_text(DUCK_TIMER)
     Path("/etc/systemd/system/creative-duckdns.service").write_text(DUCK_SERVICE)
     domain = f"{name}.duckdns.org"
@@ -385,7 +390,7 @@ def disable():
 
 if __name__ == "__main__":
     if os.geteuid() != 0:
-        fail("Bitte über die Systemsteuerung starten.")
+        fail(tr("Bitte über die Systemsteuerung starten."))
     if len(sys.argv) >= 3 and sys.argv[1] == "enable":
         enable(sys.argv[2])
     elif len(sys.argv) == 2 and sys.argv[1] == "disable":
@@ -399,4 +404,4 @@ if __name__ == "__main__":
     elif len(sys.argv) == 2 and sys.argv[1] == "duckdns-now":
         duckdns_now()
     else:
-        fail("Unbekannter Befehl.")
+        fail(tr("Unbekannter Befehl."))

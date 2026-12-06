@@ -2,6 +2,11 @@
 
 Texte laufen über gibeon_i18n (tr kommt aus uebersetzer_kern).
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import shutil
@@ -74,7 +79,7 @@ class Uebersetzer(QObject):
 
     def setEnabled(self, enabled):
         if not self._save(uebersetzerEnabled=bool(enabled)):
-            raise ValueError("Die Einstellung konnte nicht gespeichert werden.")
+            raise ValueError(tr("Die Einstellung konnte nicht gespeichert werden."))
         if not enabled:
             self._engine.unload()
 

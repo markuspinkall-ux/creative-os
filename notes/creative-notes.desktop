@@ -6,6 +6,7 @@ GenericName[en]=Text editor
 Comment=Texte und Code bearbeiten – mit Reitern, Syntaxfarben und Suchen/Ersetzen
 Comment[en]=Edit text and code – with tabs, syntax colors and find/replace
 Keywords=Notes;Text;Editor;Notizen;Notepad;Code;Konfiguration;
+Keywords[en]=Notes;Text;Editor;Notepad;Code;Configuration;
 Exec=creative-notes %F
 Icon=creative-notes
 Terminal=false
@@ -16,4 +17,5 @@ Actions=NewWindow;
 
 [Desktop Action NewWindow]
 Name=Neues Fenster
+Name[en]=New window
 Exec=creative-notes --new-window

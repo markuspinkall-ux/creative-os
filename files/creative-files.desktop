@@ -7,6 +7,7 @@ GenericName[en]=File manager
 Comment=Ordner, Laufwerke und USB-Sticks öffnen
 Comment[en]=Open folders, drives and USB sticks
 Keywords=Dateien;Ordner;Explorer;Dateimanager;Laufwerk;USB;Papierkorb;
+Keywords[en]=Files;Folders;Explorer;File manager;Drive;USB;Trash;Recycle bin;
 Exec=creative-files %U
 Icon=creative-files
 Terminal=false
@@ -17,4 +18,5 @@ Actions=Trash;
 
 [Desktop Action Trash]
 Name=Papierkorb
+Name[en]=Trash
 Exec=creative-files trash:

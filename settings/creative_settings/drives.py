@@ -4,6 +4,11 @@ einrichten, Zusatzplatten beim Start verbinden.
 Gelesen wird ohne Rechte (lsblk, UDisks); Änderungen macht
 /usr/libexec/creative-drives-helper über pkexec (fragt nach dem Passwort).
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import re
@@ -32,12 +37,12 @@ def kind(tran, rota, path):
     if (tran or "").lower() == "nvme" or "nvme" in path:
         return "M2"
     if (tran or "").lower() == "usb":
-        return "USB-Laufwerk"
+        return tr("USB-Laufwerk")
     if rota in (False, 0, "0"):
         return "SSD"
     if rota in (True, 1, "1"):
-        return "Festplatte"
-    return "Laufwerk"
+        return tr("Festplatte")
+    return tr("Laufwerk")
 
 
 def fstab_uuids():
@@ -54,25 +59,25 @@ def health(device):
         info = subprocess.run(["udisksctl", "info", "-b", device], capture_output=True, text=True, timeout=5).stdout
         m = re.search(r"^\s*Drive:\s+'(/org/freedesktop/UDisks2/drives/[^']+)'", info, re.M)
         if not m:
-            return "unknown", "Keine Angabe"
+            return "unknown", tr("Keine Angabe")
         drv = subprocess.run(["udisksctl", "info", "-o", m.group(1)], capture_output=True, text=True,
                              timeout=5).stdout
     except (OSError, subprocess.SubprocessError):
-        return "unknown", "Keine Angabe"
+        return "unknown", tr("Keine Angabe")
     if "NVMe.Controller" in drv:
         crit = re.search(r"SmartCriticalWarning:\s*(.*)", drv)
         if crit and crit.group(1).strip() not in ("", "[]"):
-            return "bad", "Warnung der SSD – Daten bald sichern!"
-        return "ok", "Gesund"
+            return "bad", tr("Warnung der SSD – Daten bald sichern!")
+        return "ok", tr("Gesund")
     failing = re.search(r"SmartFailing:\s*(\w+)", drv)
     if not failing:
-        return "unknown", "Keine Angabe"
+        return "unknown", tr("Keine Angabe")
     if failing.group(1) == "true":
-        return "bad", "Fällt bald aus – Daten sofort sichern!"
+        return "bad", tr("Fällt bald aus – Daten sofort sichern!")
     bad = re.search(r"SmartNumBadSectors:\s*(\d+)", drv)
     if bad and int(bad.group(1)) > 0:
         return "warn", f"{bad.group(1)} defekte Sektoren – im Auge behalten"
-    return "ok", "Gesund"
+    return "ok", tr("Gesund")
 
 
 def list_disks():
@@ -114,7 +119,7 @@ def list_disks():
                 "device": p["path"], "label": p.get("label") or "", "fstype": p.get("fstype") or "",
                 "mount": next((m for m in mps if not m.startswith("/sysroot")), ""),
                 "automount": (p.get("uuid") or "") in auto,
-                "usage": f"{fmt_size(size - used)} frei von {fmt_size(size)}" if size else "",
+                "usage": tr("{v0} frei von {v1}", v0=fmt_size(size - used), v1=fmt_size(size)) if size else "",
                 "fraction": used / size if size else 0,
             })
         removable = bool(d.get("rm")) or bool(d.get("hotplug"))
@@ -151,7 +156,7 @@ class DrivesModel(QObject):
         if self._busy:
             return
         self._busy = True
-        self._set_message("Einen Moment …")
+        self._set_message(tr("Einen Moment …"))
         self.changed.emit()
 
         def done(code, out, _err):
@@ -161,36 +166,36 @@ class DrivesModel(QObject):
             except ValueError:
                 res = {}
             if code in (126, 127) and not res:
-                self._set_message("Abgebrochen – es wurde nichts verändert.")
+                self._set_message(tr("Abgebrochen – es wurde nichts verändert."))
             elif res.get("ok"):
                 self._set_message(ok_text)
             else:
-                self._set_message(res.get("error") or "Das hat nicht geklappt.")
+                self._set_message(res.get("error") or tr("Das hat nicht geklappt."))
             QTimer.singleShot(500, self.refresh)
 
         self._run.run(["pkexec", HELPER] + args, done, timeout_ms=0)   # Passwort + Formatieren dauern
 
     @Slot(str, str, str)
     def setup(self, device, name, fstype):
-        name = name.strip() or "Daten"
+        name = name.strip() or tr("Daten")
         if fstype not in ("ext4", "exfat", "ntfs"):
             fstype = "ext4"
         self._helper(["setup", device, name, fstype],
-                     f"Fertig! „{name}“ ist eingerichtet und erscheint in „Dateien“.")
+                     tr("Fertig! „{name}“ ist eingerichtet und erscheint in „Dateien“.", name=name))
 
     @Slot(str, str)
     def rename(self, part, name):
         name = name.strip()
         if not name:
             return
-        self._helper(["rename", part, name], f"Umbenannt in „{name}“.")
+        self._helper(["rename", part, name], tr("Umbenannt in „{name}“.", name=name))
 
     # ---- Verbinden, trennen, auswerfen: ohne Passwort (UDisks, nur wer am PC sitzt) ----
     def _udisks(self, cmds, ok_text):
         if self._busy:
             return
         self._busy = True
-        self._set_message("Einen Moment …")
+        self._set_message(tr("Einen Moment …"))
         self.changed.emit()
         cmds = list(cmds)
 
@@ -199,8 +204,8 @@ class DrivesModel(QObject):
                 self._busy = False
                 msg = (err or "").strip().splitlines()[-1:] or [""]
                 busy = "busy" in msg[0].lower() or "target is busy" in msg[0].lower()
-                self._set_message("Das Laufwerk wird gerade benutzt – bitte offene Dateien schließen."
-                                  if busy else "Das hat nicht geklappt." + (f" ({msg[0][:140]})" if msg[0] else ""))
+                self._set_message(tr("Das Laufwerk wird gerade benutzt – bitte offene Dateien schließen.")
+                                  if busy else tr("Das hat nicht geklappt.") + (f" ({msg[0][:140]})" if msg[0] else ""))
                 QTimer.singleShot(300, self.refresh)
                 return
             if not cmds:
@@ -213,7 +218,7 @@ class DrivesModel(QObject):
 
     @Slot(str)
     def mount(self, part):
-        self._udisks([["udisksctl", "mount", "-b", part]], "Verbunden – erscheint in „Dateien“.")
+        self._udisks([["udisksctl", "mount", "-b", part]], tr("Verbunden – erscheint in „Dateien“."))
 
     @Slot(str)
     def unmount(self, part):
@@ -226,12 +231,12 @@ class DrivesModel(QObject):
             return
         cmds = [["udisksctl", "unmount", "-b", p["device"]] for p in d["parts"] if p["mount"]]
         cmds.append(["udisksctl", "power-off", "-b", disk])
-        self._udisks(cmds, "Kann jetzt sicher abgezogen werden.")
+        self._udisks(cmds, tr("Kann jetzt sicher abgezogen werden."))
 
     @Slot(str, bool)
     def setAutomount(self, part, on):
         self._helper(["automount", part, "on" if on else "off"],
-                     "Wird jetzt bei jedem Start verbunden." if on else "Wird beim Start nicht mehr verbunden.")
+                     tr("Wird jetzt bei jedem Start verbunden.") if on else tr("Wird beim Start nicht mehr verbunden."))
 
     @Slot(str)
     def openFolder(self, path):

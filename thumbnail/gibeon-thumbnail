@@ -10,6 +10,11 @@ Vorlage in der App speichern und beim nächsten Mal direkt auf der Startseite w�
   gibeon-thumbnail --selftest              Prüfung beim Bauen
   gibeon-thumbnail --screenshot=a.png [--schritt=3] [--beispiel]   Foto der Oberfläche
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import os
 import sys
@@ -39,8 +44,8 @@ sys.path.insert(0, str(LIB))
 import thumb_render as tr  # noqa: E402
 
 APP = "Thumbnail Studio"
-STEPS = ["Vorlage", "Hintergrund", "Bilder", "Text", "Rahmen", "Extras", "Fertig"]
-IMAGE_TYPES = "Bilder (*.png *.jpg *.jpeg *.webp *.bmp)"
+STEPS = [tr("Vorlage"), tr("Hintergrund"), tr("Bilder"), tr("Text"), tr("Rahmen"), tr("Extras"), tr("Fertig")]
+IMAGE_TYPES = tr("Bilder (*.png *.jpg *.jpeg *.webp *.bmp)")
 
 STYLE = """
     QWidget { background:#12151b; color:#dce6ff; font-family:Arial; font-size:13px; }
@@ -123,8 +128,8 @@ class ColorRow(QWidget):
             lay.addWidget(b)
             self.buttons[color] = b
         self.other = QPushButton("+", objectName="swatch")
-        self.other.setToolTip("Andere Farbe …")
-        self.other.setAccessibleName(f"{label}: andere Farbe")
+        self.other.setToolTip(tr("Andere Farbe …"))
+        self.other.setAccessibleName(tr("{label}: andere Farbe", label=label))
         self.other.clicked.connect(self.custom)
         lay.addWidget(self.other)
         lay.addStretch()
@@ -149,7 +154,7 @@ class ColorRow(QWidget):
         self.changed.emit(color)
 
     def custom(self):
-        color = QColorDialog.getColor(QColor(self.value or "#ffffff"), self, "Farbe wählen")
+        color = QColorDialog.getColor(QColor(self.value or "#ffffff"), self, tr("Farbe wählen"))
         if color.isValid():
             self.pick(color.name())
 
@@ -172,7 +177,7 @@ class Canvas(QWidget):
         self.drag = None
         self.setMinimumSize(QSize(480, 270))
         self.setMouseTracking(True)
-        self.setAccessibleName("Vorschau des Thumbnails")
+        self.setAccessibleName(tr("Vorschau des Thumbnails"))
 
     def target(self):
         w, h = self.width() - 8, self.height() - 8
@@ -266,7 +271,7 @@ class Studio(QMainWindow):
         box.setSpacing(12)
         top = QHBoxLayout()
         top.addWidget(QLabel(APP, objectName="title"))
-        top.addWidget(QLabel("YouTube-Thumbnails · 1280 × 720", objectName="muted"))
+        top.addWidget(QLabel(tr("YouTube-Thumbnails · 1280 × 720"), objectName="muted"))
         top.addStretch()
         box.addLayout(top)
 
@@ -304,9 +309,9 @@ class Studio(QMainWindow):
         scroll.setWidget(self.pages)
         play.addWidget(scroll, 1)
         nav_row = QHBoxLayout()
-        self.back = QPushButton("‹  Zurück")
+        self.back = QPushButton(tr("‹  Zurück"))
         self.back.clicked.connect(lambda: self.go(self.step - 1))
-        self.next = QPushButton("Weiter  ›", objectName="primary")
+        self.next = QPushButton(tr("Weiter  ›"), objectName="primary")
         self.next.clicked.connect(lambda: self.go(self.step + 1))
         nav_row.addWidget(self.back)
         nav_row.addStretch()
@@ -340,7 +345,7 @@ class Studio(QMainWindow):
             b.setProperty("current", "true" if i == n else "false")
             repolish(b)
         self.pages.setCurrentIndex(n)
-        self.step_title.setText(f"Schritt {n + 1} von {len(STEPS)}: {STEPS[n]}")
+        self.step_title.setText(tr("Schritt {v0} von {v1}: {v2}", v0=n + 1, v1=len(STEPS), v2=STEPS[n]))
         self.back.setEnabled(n > 0)
         self.next.setVisible(n < len(STEPS) - 1)
         if n == 0:
@@ -388,11 +393,11 @@ class Studio(QMainWindow):
         lay = QVBoxLayout(w)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(10)
-        new = QPushButton("Neues Thumbnail beginnen", objectName="primary")
+        new = QPushButton(tr("Neues Thumbnail beginnen"), objectName="primary")
         new.clicked.connect(self.start_new)
         lay.addWidget(new)
         lay.addSpacing(6)
-        lay.addWidget(QLabel("MEINE VORLAGEN", objectName="section"))
+        lay.addWidget(QLabel(tr("MEINE VORLAGEN"), objectName="section"))
         self.templates = QListWidget(objectName="templates")
         self.templates.setViewMode(QListWidget.ViewMode.IconMode)
         self.templates.setIconSize(QSize(160, 90))
@@ -400,29 +405,28 @@ class Studio(QMainWindow):
         self.templates.setResizeMode(QListWidget.ResizeMode.Adjust)
         self.templates.setMovement(QListWidget.Movement.Static)
         self.templates.setWordWrap(True)
-        self.templates.setAccessibleName("Meine Vorlagen")
+        self.templates.setAccessibleName(tr("Meine Vorlagen"))
         self.templates.itemDoubleClicked.connect(lambda _it: self.use_template())
         self.templates.itemSelectionChanged.connect(self.update_template_buttons)
         self.templates.setFixedHeight(300)
         lay.addWidget(self.templates)
-        self.no_templates = QLabel("Noch keine Vorlagen. Gestalte ein Thumbnail und speichere es im letzten "
-                                   "Schritt als Vorlage – dann erscheint es hier.", objectName="muted")
+        self.no_templates = QLabel(tr("Noch keine Vorlagen. Gestalte ein Thumbnail und speichere es im letzten Schritt als Vorlage – dann erscheint es hier."), objectName="muted")
         self.no_templates.setWordWrap(True)
         lay.addWidget(self.no_templates)
         row = QHBoxLayout()
-        self.t_use = QPushButton("Verwenden", objectName="primary")
-        self.t_use.setToolTip("Neues Thumbnail auf Basis dieser Vorlage – meist ändert man nur den Text")
+        self.t_use = QPushButton(tr("Verwenden"), objectName="primary")
+        self.t_use.setToolTip(tr("Neues Thumbnail auf Basis dieser Vorlage – meist ändert man nur den Text"))
         self.t_use.clicked.connect(self.use_template)
-        self.t_edit = QPushButton("Bearbeiten")
-        self.t_edit.setToolTip("Die Vorlage selbst ändern: Schrift, Größe, Position, Farben, Rahmen …")
+        self.t_edit = QPushButton(tr("Bearbeiten"))
+        self.t_edit.setToolTip(tr("Die Vorlage selbst ändern: Schrift, Größe, Position, Farben, Rahmen …"))
         self.t_edit.clicked.connect(lambda: self.use_template(edit=True))
         row.addWidget(self.t_use)
         row.addWidget(self.t_edit)
         lay.addLayout(row)
         row2 = QHBoxLayout()
-        self.t_rename = QPushButton("Umbenennen")
+        self.t_rename = QPushButton(tr("Umbenennen"))
         self.t_rename.clicked.connect(self.rename_template)
-        self.t_delete = QPushButton("Löschen")
+        self.t_delete = QPushButton(tr("Löschen"))
         self.t_delete.clicked.connect(self.delete_template)
         row2.addWidget(self.t_rename)
         row2.addWidget(self.t_delete)
@@ -478,7 +482,7 @@ class Studio(QMainWindow):
         tid = self.current_template()
         if not tid:
             return
-        name, ok = QInputDialog.getText(self, "Vorlage umbenennen", "Name:", text=self.templates.currentItem().text())
+        name, ok = QInputDialog.getText(self, tr("Vorlage umbenennen"), tr("Name:"), text=self.templates.currentItem().text())
         if ok and name.strip():
             tr.rename_template(tid, name)
             self.refresh_templates()
@@ -512,32 +516,32 @@ class Studio(QMainWindow):
         lay.addLayout(row)
         self.bg_c1_label = QLabel("FARBE", objectName="section")
         lay.addWidget(self.bg_c1_label)
-        self.bg_c1 = ColorRow("Hintergrundfarbe")
+        self.bg_c1 = ColorRow(tr("Hintergrundfarbe"))
         self.bg_c1.changed.connect(lambda c: self.set_bg("color1", c))
         lay.addWidget(self.bg_c1)
-        self.bg_c2_label = QLabel("ZWEITE FARBE", objectName="section")
+        self.bg_c2_label = QLabel(tr("ZWEITE FARBE"), objectName="section")
         lay.addWidget(self.bg_c2_label)
-        self.bg_c2 = ColorRow("Zweite Farbe")
+        self.bg_c2 = ColorRow(tr("Zweite Farbe"))
         self.bg_c2.changed.connect(lambda c: self.set_bg("color2", c))
         lay.addWidget(self.bg_c2)
         self.bg_angle_label = QLabel("RICHTUNG", objectName="section")
         lay.addWidget(self.bg_angle_label)
         self.bg_angle = slider(0, 360, 135)
-        self.bg_angle.setAccessibleName("Richtung des Verlaufs")
+        self.bg_angle.setAccessibleName(tr("Richtung des Verlaufs"))
         self.bg_angle.valueChanged.connect(lambda v: self.set_bg("angle", v))
         lay.addWidget(self.bg_angle)
-        self.bg_pick = QPushButton("Bild wählen …")
+        self.bg_pick = QPushButton(tr("Bild wählen …"))
         self.bg_pick.clicked.connect(self.pick_bg_image)
         lay.addWidget(self.bg_pick)
         self.bg_blur_label = QLabel("WEICHZEICHNEN", objectName="section")
         lay.addWidget(self.bg_blur_label)
         self.bg_blur = slider(0, 30, 0)
-        self.bg_blur.setAccessibleName("Weichzeichnen")
+        self.bg_blur.setAccessibleName(tr("Weichzeichnen"))
         self.bg_blur.valueChanged.connect(lambda v: self.set_bg("blur", v))
         lay.addWidget(self.bg_blur)
-        lay.addWidget(QLabel("ABDUNKELN (TEXT BESSER LESBAR)", objectName="section"))
+        lay.addWidget(QLabel(tr("ABDUNKELN (TEXT BESSER LESBAR)"), objectName="section"))
         self.bg_dim = slider(0, 80, 0)
-        self.bg_dim.setAccessibleName("Abdunkeln")
+        self.bg_dim.setAccessibleName(tr("Abdunkeln"))
         self.bg_dim.valueChanged.connect(lambda v: self.set_bg("dim", v))
         lay.addWidget(self.bg_dim)
         lay.addStretch()
@@ -552,7 +556,7 @@ class Studio(QMainWindow):
         self.changed()
 
     def pick_bg_image(self):
-        path, _ = QFileDialog.getOpenFileName(self, "Hintergrundbild wählen", str(pictures_dir()), IMAGE_TYPES)
+        path, _ = QFileDialog.getOpenFileName(self, tr("Hintergrundbild wählen"), str(pictures_dir()), IMAGE_TYPES)
         if path:
             self.design["background"]["image"] = path
             self.design["background"]["type"] = "bild"
@@ -568,9 +572,9 @@ class Studio(QMainWindow):
         row = QHBoxLayout()
         add = QPushButton(add_text)
         add.clicked.connect(add_fn)
-        rem = QPushButton("Entfernen")
+        rem = QPushButton(tr("Entfernen"))
         rem.clicked.connect(remove_fn)
-        up = QPushButton("Nach vorn")
+        up = QPushButton(tr("Nach vorn"))
         up.clicked.connect(lambda _=False, k=kind: self.raise_layer(k))
         row.addWidget(add)
         row.addWidget(up)
@@ -598,39 +602,38 @@ class Studio(QMainWindow):
         lay = QVBoxLayout(w)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(8)
-        info = QLabel("Füge Fotos von dir, Spielszenen oder Logos ein. Am besten wirken freigestellte "
-                      "PNG-Bilder (ohne Hintergrund) mit Umriss.", objectName="muted")
+        info = QLabel(tr("Füge Fotos von dir, Spielszenen oder Logos ein. Am besten wirken freigestellte PNG-Bilder (ohne Hintergrund) mit Umriss."), objectName="muted")
         info.setWordWrap(True)
         lay.addWidget(info)
-        self.image_list, row = self.layer_list("Bild hinzufügen …", self.add_image, self.remove_image, "images")
+        self.image_list, row = self.layer_list(tr("Bild hinzufügen …"), self.add_image, self.remove_image, "images")
         lay.addWidget(self.image_list)
         lay.addLayout(row)
         self.img_box = QWidget()
         il = QVBoxLayout(self.img_box)
         il.setContentsMargins(0, 6, 0, 0)
         il.setSpacing(8)
-        il.addWidget(QLabel("GRÖSSE", objectName="section"))
+        il.addWidget(QLabel(tr("GRÖSSE"), objectName="section"))
         self.img_scale = slider(10, 400, 100)
-        self.img_scale.setAccessibleName("Bildgröße")
+        self.img_scale.setAccessibleName(tr("Bildgröße"))
         self.img_scale.valueChanged.connect(lambda v: self.set_layer("scale", v / 100))
         il.addWidget(self.img_scale)
         il.addWidget(QLabel("DREHUNG", objectName="section"))
         self.img_rot = slider(-45, 45, 0)
-        self.img_rot.setAccessibleName("Drehung des Bildes")
+        self.img_rot.setAccessibleName(tr("Drehung des Bildes"))
         self.img_rot.valueChanged.connect(lambda v: self.set_layer("rotation", v))
         il.addWidget(self.img_rot)
-        self.img_mirror = QCheckBox("Spiegeln")
+        self.img_mirror = QCheckBox(tr("Spiegeln"))
         self.img_mirror.toggled.connect(lambda v: self.set_layer("mirror", v))
         il.addWidget(self.img_mirror)
-        self.img_outline = QCheckBox("Umriss (für freigestellte Bilder)")
+        self.img_outline = QCheckBox(tr("Umriss (für freigestellte Bilder)"))
         self.img_outline.toggled.connect(lambda v: self.set_layer("outline", v))
         il.addWidget(self.img_outline)
-        self.img_outline_color = ColorRow("Umrissfarbe")
+        self.img_outline_color = ColorRow(tr("Umrissfarbe"))
         self.img_outline_color.changed.connect(lambda c: self.set_layer("outlineColor", c))
         il.addWidget(self.img_outline_color)
-        il.addWidget(QLabel("UMRISS-STÄRKE", objectName="section"))
+        il.addWidget(QLabel(tr("UMRISS-STÄRKE"), objectName="section"))
         self.img_outline_w = slider(2, 30, 10)
-        self.img_outline_w.setAccessibleName("Umrissstärke")
+        self.img_outline_w.setAccessibleName(tr("Umrissstärke"))
         self.img_outline_w.valueChanged.connect(lambda v: self.set_layer("outlineWidth", v))
         il.addWidget(self.img_outline_w)
         lay.addWidget(self.img_box)
@@ -638,7 +641,7 @@ class Studio(QMainWindow):
         return w
 
     def add_image(self):
-        paths, _ = QFileDialog.getOpenFileNames(self, "Bild einfügen", str(pictures_dir()), IMAGE_TYPES)
+        paths, _ = QFileDialog.getOpenFileNames(self, tr("Bild einfügen"), str(pictures_dir()), IMAGE_TYPES)
         for path in paths:
             if tr.load_image(path).isNull():
                 continue
@@ -666,7 +669,7 @@ class Studio(QMainWindow):
         lay = QVBoxLayout(w)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(8)
-        self.text_list, row = self.layer_list("Text hinzufügen", self.add_text, lambda: self.remove_layer("texts"),
+        self.text_list, row = self.layer_list(tr("Text hinzufügen"), self.add_text, lambda: self.remove_layer("texts"),
                                               "texts")
         self.text_list.setFixedHeight(90)
         lay.addWidget(self.text_list)
@@ -678,63 +681,63 @@ class Studio(QMainWindow):
         tl.addWidget(QLabel("TEXT", objectName="section"))
         self.txt_edit = QPlainTextEdit()
         self.txt_edit.setFixedHeight(70)
-        self.txt_edit.setAccessibleName("Text")
+        self.txt_edit.setAccessibleName(tr("Text"))
         self.txt_edit.textChanged.connect(lambda: self.set_layer("text", self.txt_edit.toPlainText()))
         tl.addWidget(self.txt_edit)
         tl.addWidget(QLabel("SCHRIFT", objectName="section"))
         self.txt_font = QFontComboBox()
-        self.txt_font.setAccessibleName("Schriftart")
+        self.txt_font.setAccessibleName(tr("Schriftart"))
         self.txt_font.currentFontChanged.connect(lambda f: self.set_layer("font", f.family()))
         tl.addWidget(self.txt_font)
         fmt = QHBoxLayout()
-        self.txt_bold = QCheckBox("Fett")
+        self.txt_bold = QCheckBox(tr("Fett"))
         self.txt_bold.toggled.connect(lambda v: self.set_layer("bold", v))
-        self.txt_italic = QCheckBox("Kursiv")
+        self.txt_italic = QCheckBox(tr("Kursiv"))
         self.txt_italic.toggled.connect(lambda v: self.set_layer("italic", v))
         self.txt_align = QComboBox()
-        for key, label in (("links", "Linksbündig"), ("mitte", "Zentriert"), ("rechts", "Rechtsbündig")):
+        for key, label in (("links", tr("Linksbündig")), ("mitte", tr("Zentriert")), ("rechts", tr("Rechtsbündig"))):
             self.txt_align.addItem(label, key)
-        self.txt_align.setAccessibleName("Ausrichtung")
+        self.txt_align.setAccessibleName(tr("Ausrichtung"))
         self.txt_align.currentIndexChanged.connect(lambda _i: self.set_layer("align", self.txt_align.currentData()))
         fmt.addWidget(self.txt_bold)
         fmt.addWidget(self.txt_italic)
         fmt.addWidget(self.txt_align, 1)
         tl.addLayout(fmt)
-        tl.addWidget(QLabel("GRÖSSE", objectName="section"))
+        tl.addWidget(QLabel(tr("GRÖSSE"), objectName="section"))
         self.txt_size = slider(20, 300, 110)
-        self.txt_size.setAccessibleName("Schriftgröße")
+        self.txt_size.setAccessibleName(tr("Schriftgröße"))
         self.txt_size.valueChanged.connect(lambda v: self.set_layer("size", v))
         tl.addWidget(self.txt_size)
         tl.addWidget(QLabel("DREHUNG", objectName="section"))
         self.txt_rot = slider(-30, 30, 0)
-        self.txt_rot.setAccessibleName("Drehung des Textes")
+        self.txt_rot.setAccessibleName(tr("Drehung des Textes"))
         self.txt_rot.valueChanged.connect(lambda v: self.set_layer("rotation", v))
         tl.addWidget(self.txt_rot)
         tl.addWidget(QLabel("TEXTFARBE", objectName="section"))
-        self.txt_color = ColorRow("Textfarbe")
+        self.txt_color = ColorRow(tr("Textfarbe"))
         self.txt_color.changed.connect(lambda c: self.set_layer("color", c))
         tl.addWidget(self.txt_color)
         tl.addWidget(QLabel("UMRISS", objectName="section"))
         self.txt_outline = slider(0, 30, 10)
-        self.txt_outline.setAccessibleName("Umrissstärke des Textes")
+        self.txt_outline.setAccessibleName(tr("Umrissstärke des Textes"))
         self.txt_outline.valueChanged.connect(lambda v: self.set_layer("outline", v))
         tl.addWidget(self.txt_outline)
-        self.txt_outline_color = ColorRow("Umrissfarbe")
+        self.txt_outline_color = ColorRow(tr("Umrissfarbe"))
         self.txt_outline_color.changed.connect(lambda c: self.set_layer("outlineColor", c))
         tl.addWidget(self.txt_outline_color)
         effects = QHBoxLayout()
-        self.txt_shadow = QCheckBox("Schatten")
+        self.txt_shadow = QCheckBox(tr("Schatten"))
         self.txt_shadow.toggled.connect(lambda v: self.set_layer("shadow", v))
-        self.txt_glow = QCheckBox("Leuchten")
+        self.txt_glow = QCheckBox(tr("Leuchten"))
         self.txt_glow.toggled.connect(lambda v: self.set_layer("glow", v))
-        self.txt_boxed = QCheckBox("Balken")
+        self.txt_boxed = QCheckBox(tr("Balken"))
         self.txt_boxed.toggled.connect(lambda v: self.set_layer("box", v))
         effects.addWidget(self.txt_shadow)
         effects.addWidget(self.txt_glow)
         effects.addWidget(self.txt_boxed)
         tl.addLayout(effects)
-        tl.addWidget(QLabel("FARBE FÜR LEUCHTEN / BALKEN", objectName="section"))
-        self.txt_extra_color = ColorRow("Leucht- und Balkenfarbe")
+        tl.addWidget(QLabel(tr("FARBE FÜR LEUCHTEN / BALKEN"), objectName="section"))
+        self.txt_extra_color = ColorRow(tr("Leucht- und Balkenfarbe"))
         self.txt_extra_color.changed.connect(self.set_extra_color)
         tl.addWidget(self.txt_extra_color)
         lay.addWidget(self.txt_box)
@@ -749,7 +752,7 @@ class Studio(QMainWindow):
             self.changed()
 
     def add_text(self):
-        t = tr.new_text("DEIN TITEL" if not self.design["texts"] else "Neuer Text")
+        t = tr.new_text(tr("DEIN TITEL") if not self.design["texts"] else tr("Neuer Text"))
         if self.design["texts"]:
             t["size"], t["y"] = 70, tr.H * 0.78
         self.design["texts"].append(t)
@@ -775,12 +778,12 @@ class Studio(QMainWindow):
             self.fr_choice[key] = b
         lay.addLayout(grid)
         lay.addWidget(QLabel("FARBE", objectName="section"))
-        self.fr_color = ColorRow("Rahmenfarbe")
+        self.fr_color = ColorRow(tr("Rahmenfarbe"))
         self.fr_color.changed.connect(lambda c: self.set_frame("color", c))
         lay.addWidget(self.fr_color)
-        lay.addWidget(QLabel("STÄRKE", objectName="section"))
+        lay.addWidget(QLabel(tr("STÄRKE"), objectName="section"))
         self.fr_width = slider(4, 40, 14)
-        self.fr_width.setAccessibleName("Rahmenstärke")
+        self.fr_width.setAccessibleName(tr("Rahmenstärke"))
         self.fr_width.valueChanged.connect(lambda v: self.set_frame("width", v))
         lay.addWidget(self.fr_width)
         lay.addStretch()
@@ -800,7 +803,7 @@ class Studio(QMainWindow):
         lay = QVBoxLayout(w)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(8)
-        lay.addWidget(QLabel("STICKER HINZUFÜGEN", objectName="section"))
+        lay.addWidget(QLabel(tr("STICKER HINZUFÜGEN"), objectName="section"))
         grid = QGridLayout()
         grid.setSpacing(8)
         for i, (key, label, _c) in enumerate(tr.STICKERS):
@@ -808,8 +811,8 @@ class Studio(QMainWindow):
             b.clicked.connect(lambda _=False, k=key: self.add_sticker(k))
             grid.addWidget(b, i // 3, i % 3)
         lay.addLayout(grid)
-        lay.addWidget(QLabel("MEINE STICKER", objectName="section"))
-        self.sticker_list, row = self.layer_list("Ohne", lambda: None, lambda: self.remove_layer("stickers"),
+        lay.addWidget(QLabel(tr("MEINE STICKER"), objectName="section"))
+        self.sticker_list, row = self.layer_list(tr("Ohne"), lambda: None, lambda: self.remove_layer("stickers"),
                                                  "stickers")
         row.itemAt(0).widget().hide()                       # „Hinzufügen“ läuft über die Knöpfe oben
         lay.addWidget(self.sticker_list)
@@ -817,18 +820,18 @@ class Studio(QMainWindow):
         self.st_box = QWidget()
         sl = QVBoxLayout(self.st_box)
         sl.setContentsMargins(0, 6, 0, 0)
-        sl.addWidget(QLabel("GRÖSSE", objectName="section"))
+        sl.addWidget(QLabel(tr("GRÖSSE"), objectName="section"))
         self.st_scale = slider(30, 300, 100)
-        self.st_scale.setAccessibleName("Stickergröße")
+        self.st_scale.setAccessibleName(tr("Stickergröße"))
         self.st_scale.valueChanged.connect(lambda v: self.set_layer("scale", v / 100))
         sl.addWidget(self.st_scale)
         sl.addWidget(QLabel("DREHUNG", objectName="section"))
         self.st_rot = slider(-180, 180, 0)
-        self.st_rot.setAccessibleName("Drehung des Stickers")
+        self.st_rot.setAccessibleName(tr("Drehung des Stickers"))
         self.st_rot.valueChanged.connect(lambda v: self.set_layer("rotation", v))
         sl.addWidget(self.st_rot)
         sl.addWidget(QLabel("FARBE", objectName="section"))
-        self.st_color = ColorRow("Stickerfarbe")
+        self.st_color = ColorRow(tr("Stickerfarbe"))
         self.st_color.changed.connect(lambda c: self.set_layer("color", c))
         sl.addWidget(self.st_color)
         lay.addWidget(self.st_box)
@@ -848,26 +851,25 @@ class Studio(QMainWindow):
         lay = QVBoxLayout(w)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(10)
-        lay.addWidget(QLabel("BILD SPEICHERN", objectName="section"))
-        self.save_pics = QPushButton("In „Bilder › Thumbnails“ speichern", objectName="primary")
+        lay.addWidget(QLabel(tr("BILD SPEICHERN"), objectName="section"))
+        self.save_pics = QPushButton(tr("In „Bilder › Thumbnails“ speichern"), objectName="primary")
         self.save_pics.clicked.connect(self.save_to_pictures)
         lay.addWidget(self.save_pics)
-        self.save_as = QPushButton("Speichern unter … (PNG oder JPG)")
+        self.save_as = QPushButton(tr("Speichern unter … (PNG oder JPG)"))
         self.save_as.clicked.connect(self.export_as)
         lay.addWidget(self.save_as)
         lay.addSpacing(10)
-        lay.addWidget(QLabel("ALS VORLAGE SPEICHERN", objectName="section"))
-        info = QLabel("Vorlagen bleiben in Thumbnail Studio und stehen beim nächsten Mal direkt im ersten Schritt "
-                      "zur Wahl – mit allen Bildern, Texten, Farben und Rahmen.", objectName="muted")
+        lay.addWidget(QLabel(tr("ALS VORLAGE SPEICHERN"), objectName="section"))
+        info = QLabel(tr("Vorlagen bleiben in Thumbnail Studio und stehen beim nächsten Mal direkt im ersten Schritt zur Wahl – mit allen Bildern, Texten, Farben und Rahmen."), objectName="muted")
         info.setWordWrap(True)
         lay.addWidget(info)
         self.tpl_name = QLineEdit()
-        self.tpl_name.setPlaceholderText("Name der Vorlage, z. B. Let's Play Serie")
-        self.tpl_name.setAccessibleName("Name der Vorlage")
+        self.tpl_name.setPlaceholderText(tr("Name der Vorlage, z. B. Let's Play Serie"))
+        self.tpl_name.setAccessibleName(tr("Name der Vorlage"))
         lay.addWidget(self.tpl_name)
-        self.tpl_update = QPushButton("Änderungen in Vorlage speichern", objectName="primary")
+        self.tpl_update = QPushButton(tr("Änderungen in Vorlage speichern"), objectName="primary")
         self.tpl_update.clicked.connect(lambda: self.save_template(update=True))
-        self.tpl_new = QPushButton("Als neue Vorlage speichern")
+        self.tpl_new = QPushButton(tr("Als neue Vorlage speichern"))
         self.tpl_new.clicked.connect(lambda: self.save_template(update=False))
         lay.addWidget(self.tpl_update)
         lay.addWidget(self.tpl_new)
@@ -892,12 +894,12 @@ class Studio(QMainWindow):
             target = folder / f"{self.file_stem()} ({n}).png"
             n += 1
         ok = tr.render(self.design).save(str(target))
-        self.done_status.setText(f"Gespeichert: Bilder › Thumbnails › {target.name}" if ok else "Speichern fehlgeschlagen.")
+        self.done_status.setText(tr("Gespeichert: Bilder › Thumbnails › {name}", name=target.name) if ok else tr("Speichern fehlgeschlagen."))
 
     def export_as(self):
-        path, chosen = QFileDialog.getSaveFileName(self, "Thumbnail speichern unter",
+        path, chosen = QFileDialog.getSaveFileName(self, tr("Thumbnail speichern unter"),
                                                    str(pictures_dir() / f"{self.file_stem()}.png"),
-                                                   "PNG-Bild (*.png);;JPG-Bild (*.jpg)")
+                                                   tr("PNG-Bild (*.png);;JPG-Bild (*.jpg)"))
         if not path:
             return
         if not path.lower().endswith((".png", ".jpg", ".jpeg")):
@@ -908,23 +910,23 @@ class Studio(QMainWindow):
             ok = img.save(path, "JPG", 92)
         else:
             ok = img.save(path)
-        self.done_status.setText(f"Gespeichert: {Path(path).name}" if ok else "Speichern fehlgeschlagen.")
+        self.done_status.setText(tr("Gespeichert: {name}", name=Path(path).name) if ok else tr("Speichern fehlgeschlagen."))
 
     def save_template(self, update):
         name = self.tpl_name.text().strip()
         if not name:
-            self.done_status.setText("Bitte gib der Vorlage einen Namen.")
+            self.done_status.setText(tr("Bitte gib der Vorlage einen Namen."))
             self.tpl_name.setFocus()
             return
         try:
             tid = tr.save_template(self.design, name, self.template_id if update else None)
         except OSError as error:
-            self.done_status.setText(f"Vorlage konnte nicht gespeichert werden: {error}")
+            self.done_status.setText(tr("Vorlage konnte nicht gespeichert werden: {error}", error=error))
             return
         self.template_id, self.template_name = tid, name
         self.design = tr.load_template(tid)                 # Bilder zeigen jetzt auf die Kopien der Vorlage
         self.load_controls()
-        self.done_status.setText(f"Vorlage „{name}“ gespeichert – sie steht ab jetzt im ersten Schritt zur Wahl.")
+        self.done_status.setText(tr("Vorlage „{name}“ gespeichert – sie steht ab jetzt im ersten Schritt zur Wahl.", name=name))
 
     # ---- Bedienelemente mit dem Design abgleichen --------------------------------
     def refresh_lists(self):
@@ -933,9 +935,9 @@ class Studio(QMainWindow):
             lst.clear()
             for i, item in enumerate(self.design[kind]):
                 if kind == "images":
-                    label = Path(item.get("path", "")).name or f"Bild {i + 1}"
+                    label = Path(item.get("path", "")).name or tr("Bild {v0}", v0=i + 1)
                 elif kind == "texts":
-                    label = (item.get("text") or "").split("\n")[0][:30] or f"Text {i + 1}"
+                    label = (item.get("text") or "").split("\n")[0][:30] or tr("Text {v0}", v0=i + 1)
                 else:
                     label = tr.sticker_info(item.get("kind"))[0]
                 lst.addItem(label)
@@ -953,14 +955,14 @@ class Studio(QMainWindow):
         for key, b in self.bg_choice.items():
             b.setProperty("picked", "true" if key == kind else "false")
             repolish(b)
-        self.bg_c1_label.setText("FARBE" if kind == "farbe" else "ERSTE FARBE")
+        self.bg_c1_label.setText("FARBE" if kind == "farbe" else tr("ERSTE FARBE"))
         for wdg in (self.bg_c1_label, self.bg_c1):
             wdg.setVisible(kind in ("farbe", "verlauf"))
         for wdg in (self.bg_c2_label, self.bg_c2, self.bg_angle_label, self.bg_angle):
             wdg.setVisible(kind == "verlauf")
         for wdg in (self.bg_pick, self.bg_blur_label, self.bg_blur):
             wdg.setVisible(kind == "bild")
-        self.bg_pick.setText(f"Bild: {Path(bg['image']).name}  ·  ändern …" if bg.get("image") else "Bild wählen …")
+        self.bg_pick.setText(tr("Bild: {name}  ·  ändern …", name=Path(bg['image']).name) if bg.get("image") else tr("Bild wählen …"))
         self.bg_angle.setValue(int(bg.get("angle", 135)))
         self.bg_blur.setValue(int(bg.get("blur", 0)))
         self.bg_dim.setValue(int(bg.get("dim", 0)))
@@ -975,7 +977,7 @@ class Studio(QMainWindow):
         self.tpl_name.setText(self.template_name)
         self.tpl_update.setVisible(self.template_id is not None)
         if self.template_id is not None:
-            self.tpl_update.setText(f"Änderungen in Vorlage „{self.template_name}“ speichern")
+            self.tpl_update.setText(tr("Änderungen in Vorlage „{template_name}“ speichern", template_name=self.template_name))
         self.loading = False
         self.load_layer_controls()
 
@@ -1027,7 +1029,7 @@ class Studio(QMainWindow):
         if kind == "texts" and key == "text":
             row = self.sel["texts"]
             if 0 <= row < self.text_list.count():
-                self.text_list.item(row).setText(value.split("\n")[0][:30] or f"Text {row + 1}")
+                self.text_list.item(row).setText(value.split("\n")[0][:30] or tr("Text {v0}", v0=row + 1))
         self.changed()
 
 
@@ -1079,7 +1081,7 @@ def main():
             import tempfile
             os.environ["XDG_DATA_HOME"] = tempfile.mkdtemp(prefix="thumb-foto-")
             example(window)
-            tr.save_template(window.design, "Let's Play Serie")      # damit „Meine Vorlagen“ etwas zeigt
+            tr.save_template(window.design, tr("Let's Play Serie"))      # damit „Meine Vorlagen“ etwas zeigt
         window.resize(1360, 820)
         window.show()
         window.go(step)

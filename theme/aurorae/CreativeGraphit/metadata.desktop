@@ -1,6 +1,8 @@
 [Desktop Entry]
 Name=Graphit
+Name[en]=Graphite
 Comment=Fensterrahmen von Gibeon OS
+Comment[en]=Window decorations of Gibeon OS
 X-KDE-PluginInfo-Name=CreativeGraphit
 X-KDE-PluginInfo-Author=Gibeon OS
 X-KDE-PluginInfo-Version=1.0

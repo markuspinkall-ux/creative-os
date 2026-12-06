@@ -6,25 +6,30 @@ von vorn, neutraler Hintergrund, weiches gleichmäßiges Licht, keine harten Sch
 kein Text. Figuren stehen dazu in neutraler A-Haltung (lässt sich später gut
 mit Gelenken versehen).
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 MODES = [
-    ("figur", "Für 3D Studio – Figur", "Person, Tier oder Fantasiewesen als 3D-Vorlage"),
-    ("gegenstand", "Für 3D Studio – Gegenstand", "Fahrzeug, Möbel, Requisite … als 3D-Vorlage"),
-    ("frei", "Freies Bild", "Ganz normales Bild, ohne Vorgaben für 3D"),
+    ("figur", tr("Für 3D Studio – Figur"), tr("Person, Tier oder Fantasiewesen als 3D-Vorlage")),
+    ("gegenstand", tr("Für 3D Studio – Gegenstand"), tr("Fahrzeug, Möbel, Requisite … als 3D-Vorlage")),
+    ("frei", tr("Freies Bild"), tr("Ganz normales Bild, ohne Vorgaben für 3D")),
 ]
 
 STYLES = [
-    ("auto", "Ohne Vorgabe", ""),
-    ("realistisch", "Realistisch", "photorealistic, realistic materials and textures"),
-    ("spielfigur", "Spielfigur (3D-Render)", "stylized 3D game asset render, clean shapes, PBR materials"),
+    ("auto", tr("Ohne Vorgabe"), ""),
+    ("realistisch", tr("Realistisch"), "photorealistic, realistic materials and textures"),
+    ("spielfigur", tr("Spielfigur (3D-Render)"), "stylized 3D game asset render, clean shapes, PBR materials"),
     ("comic", "Comic", "stylized cartoon illustration, clean outlines, flat colors"),
-    ("figur", "Sammelfigur", "collectible vinyl figure, smooth painted surfaces"),
+    ("figur", tr("Sammelfigur"), "collectible vinyl figure, smooth painted surfaces"),
 ]
 
 SIZES = [
-    ("quadrat", "Quadrat (1024 × 1024)", 1024, 1024),
-    ("quer", "Querformat (1344 × 768)", 1344, 768),
-    ("hoch", "Hochformat (768 × 1344)", 768, 1344),
+    ("quadrat", tr("Quadrat (1024 × 1024)"), 1024, 1024),
+    ("quer", tr("Querformat (1344 × 768)"), 1344, 768),
+    ("hoch", tr("Hochformat (768 × 1344)"), 768, 1344),
 ]
 
 # Vorgaben für 3D (Englisch – FLUX versteht Englisch am besten)

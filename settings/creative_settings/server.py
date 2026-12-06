@@ -3,6 +3,11 @@
 Die Systemänderungen macht /usr/libexec/creative-server-helper (über pkexec,
 dabei wird das Passwort abgefragt). Hier wird nur angezeigt und angestoßen.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import shutil
@@ -47,8 +52,8 @@ def list_disks(selected):
         if rota in (False, 0, "0"):
             return "SSD"
         if rota in (True, 1, "1"):
-            return "Festplatte"
-        return "Laufwerk"
+            return tr("Festplatte")
+        return tr("Laufwerk")
 
     def walk(nodes, model="", removable=False, tran="", rota=None):
         for n in nodes or []:
@@ -66,8 +71,8 @@ def list_disks(selected):
                 disks.append({
                     "device": n["path"], "name": f"{name} · {fmt_size(size)}", "system": system,
                     "removable": rem, "used": used / size if size and used else 0,
-                    "info": ("Hier läuft Gibeon OS – der Server bekommt einen eigenen, geschützten Ordner" if system else
-                             (f"Enthält {fmt_size(used)} Daten – sie bleiben unangetastet" if used else "Leer oder noch nicht eingebunden")),
+                    "info": (tr("Hier läuft Gibeon OS – der Server bekommt einen eigenen, geschützten Ordner") if system else
+                             (tr("Enthält {v0} Daten – sie bleiben unangetastet", v0=fmt_size(used)) if used else tr("Leer oder noch nicht eingebunden"))),
                     "selected": n["path"] == selected or (system and selected == "system"),
                 })
             walk(n.get("children"), model_here, rem, tran, rota)
@@ -138,45 +143,41 @@ def network_check(domain):
     local = local_ipv4()
     res["local"] = local or "–"
     if not local:
-        add("error", "Dieser PC hat keine Heimnetz-Adresse. Netzwerkkabel bzw. WLAN prüfen.")
+        add("error", tr("Dieser PC hat keine Heimnetz-Adresse. Netzwerkkabel bzw. WLAN prüfen."))
         return res
     _ip, dev, gateway = route_source()
     res["gateway"] = gateway or "–"
     lan = lan_addresses()
     others = [f"{ip} ({name})" for name, ip in lan if ip != local]
     if others:
-        add("warn", f"Dieser PC hat mehrere Adressen im Heimnetz: {local} ({dev}) und {', '.join(others)} – "
-                    f"z. B. Kabel und WLAN gleichzeitig. Die Portfreigabe im Router muss auf {local} zeigen, "
-                    "oder du trennst einen der Anschlüsse.")
+        add("warn", tr("Dieser PC hat mehrere Adressen im Heimnetz: {local} ({dev}) und {v2} – z. B. Kabel und WLAN gleichzeitig. Die Portfreigabe im Router muss auf {local} zeigen, oder du trennst einen der Anschlüsse.", local=local, dev=dev, v2=', '.join(others)))
 
     v4, v6 = _fetch_ip(IPV4_SERVICES), _fetch_ip(IPV6_SERVICES)
     res["ipv4"], res["ipv6"] = v4 or "–", v6 or "–"
     if not v4 and not v6:
         dns_ok = bool(_resolve("www.duckdns.org")[0])
-        add("error", "Dieser PC kommt nicht ins Internet. " +
-            ("Namen werden aufgelöst, aber keine Verbindung – Router oder Firewall prüfen." if dns_ok else
-             "Nicht einmal Internet-Namen lassen sich auflösen – Router-Verbindung bzw. DNS-Einstellungen prüfen."))
+        add("error", tr("Dieser PC kommt nicht ins Internet. ") +
+            (tr("Namen werden aufgelöst, aber keine Verbindung – Router oder Firewall prüfen.") if dns_ok else
+             tr("Nicht einmal Internet-Namen lassen sich auflösen – Router-Verbindung bzw. DNS-Einstellungen prüfen.")))
         return res
     if v4 and ipaddress.ip_address(v4) in ipaddress.ip_network("100.64.0.0/10"):
-        add("error", f"Deine Internet-Adresse {v4} ist geteilt (CGNAT). Damit kann dich niemand von außen "
-                     "erreichen – beim Anbieter eine öffentliche IPv4 anfragen.")
+        add("error", tr("Deine Internet-Adresse {v4} ist geteilt (CGNAT). Damit kann dich niemand von außen erreichen – beim Anbieter eine öffentliche IPv4 anfragen.", v4=v4))
     if not v4:
-        add("warn", "Nur IPv6 verfügbar. Aus IPv4-Netzen (z. B. vielen Handynetzen) ist der Server nicht erreichbar.")
+        add("warn", tr("Nur IPv6 verfügbar. Aus IPv4-Netzen (z. B. vielen Handynetzen) ist der Server nicht erreichbar."))
 
     if not domain:
-        add("warn", "Der Server ist nur im Heimnetz freigegeben – DuckDNS ist noch nicht eingerichtet.")
+        add("warn", tr("Der Server ist nur im Heimnetz freigegeben – DuckDNS ist noch nicht eingerichtet."))
         return res
 
     # DuckDNS: wohin zeigt die Adresse?
     d4, d6 = _resolve(domain)
     res["dns"] = ", ".join(d4 + d6) or "–"
     if not d4 and not d6:
-        add("error", f"{domain} lässt sich nicht auflösen. Ist der Name bei duckdns.org noch vorhanden?")
+        add("error", tr("{domain} lässt sich nicht auflösen. Ist der Name bei duckdns.org noch vorhanden?", domain=domain))
     elif v4 and v4 not in d4:
-        add("error", f"DuckDNS zeigt auf {', '.join(d4) or 'keine IPv4'}, deine aktuelle Heimadresse ist aber {v4}. "
-                     "Mit „Jetzt aktualisieren“ korrigieren.")
+        add("error", tr("DuckDNS zeigt auf {v0}, deine aktuelle Heimadresse ist aber {v4}. Mit „Jetzt aktualisieren“ korrigieren.", v0=', '.join(d4) or 'keine IPv4', v4=v4))
     elif v4:
-        add("ok", f"DuckDNS zeigt auf deine aktuelle Heimadresse {v4}.")
+        add("ok", tr("DuckDNS zeigt auf deine aktuelle Heimadresse {v4}.", v4=v4))
 
     # Letzte automatische Aktualisierung
     try:
@@ -186,25 +187,22 @@ def network_check(domain):
         if not st.get("ok"):
             add("error", f"Letzte DuckDNS-Aktualisierung ({when}) fehlgeschlagen: {st.get('error') or 'unbekannt'}")
         elif time.time() - st.get("time", 0) > 30 * 60:
-            add("warn", f"DuckDNS wurde seit {when} nicht mehr aktualisiert.")
+            add("warn", tr("DuckDNS wurde seit {when} nicht mehr aktualisiert.", when=when))
     except (OSError, ValueError):
         res["last"] = "–"
     code, out = _cmd("systemctl", "is-active", "creative-duckdns.timer")
     if out != "active":
-        add("error", "Die automatische DuckDNS-Aktualisierung ist aus. Bei neuer IP vom Anbieter "
-                     "zeigt DuckDNS dann ins Leere. „Jetzt aktualisieren“ schaltet sie wieder ein.")
+        add("error", tr("Die automatische DuckDNS-Aktualisierung ist aus. Bei neuer IP vom Anbieter zeigt DuckDNS dann ins Leere. „Jetzt aktualisieren“ schaltet sie wieder ein."))
 
     # Webserver und Ports auf diesem PC
     if not _port_open(80) or not _port_open(443):
-        add("error", "Der Webserver antwortet nicht auf Port " +
-            " und ".join(str(p) for p in (80, 443) if not _port_open(p)) + ". Server aus- und wieder einschalten.")
+        add("error", tr("Der Webserver antwortet nicht auf Port ") +
+            " und ".join(str(p) for p in (80, 443) if not _port_open(p)) + tr(". Server aus- und wieder einschalten."))
     code, out = _cmd("firewall-cmd", "--query-service=https")
     if out == "no":
-        add("error", "Die Firewall blockiert HTTPS (Port 443). „Jetzt aktualisieren“ öffnet ihn wieder.")
+        add("error", tr("Die Firewall blockiert HTTPS (Port 443). „Jetzt aktualisieren“ öffnet ihn wieder."))
 
-    add("info", f"Bitte prüfen: Im Router müssen die Ports 80 und 443 an {local} weitergeleitet sein "
-        f"(Router: {gateway or 'unbekannt'}). Damit sich die Adresse nicht ändert, im Router für diesen PC "
-        f"„immer dieselbe IP vergeben“ einstellen. Von außen testen: am Handy WLAN aus, dann https://{domain} öffnen.")
+    add("info", tr("Bitte prüfen: Im Router müssen die Ports 80 und 443 an {local} weitergeleitet sein (Router: {v1}). Damit sich die Adresse nicht ändert, im Router für diesen PC „immer dieselbe IP vergeben“ einstellen. Von außen testen: am Handy WLAN aus, dann https://{domain} öffnen.", local=local, v1=gateway or 'unbekannt', domain=domain))
     return res
 
 
@@ -304,7 +302,7 @@ class ServerModel(QObject):
     @Slot(str)
     def choose(self, device):
         if self._active:
-            self._set_message("Zum Wechseln der Festplatte den Server zuerst ausschalten.")
+            self._set_message(tr("Zum Wechseln der Festplatte den Server zuerst ausschalten."))
             return
         self._choice = device
         self._disks = list_disks(device)
@@ -315,20 +313,20 @@ class ServerModel(QObject):
         if self._busy:
             return
         if not self._installed:
-            self._set_message("„Mein Server“ ist auf diesem System nicht installiert.")
+            self._set_message(tr("„Mein Server“ ist auf diesem System nicht installiert."))
             return
         if on:
             target = self._choice
             if not target:
-                self._set_message("Bitte zuerst unten eine Festplatte für den Server auswählen.")
+                self._set_message(tr("Bitte zuerst unten eine Festplatte für den Server auswählen."))
                 return
             disk = next((d for d in self._disks if d["device"] == target), None)
             arg = "system" if (target == "system" or (disk and disk["system"])) else target
             args = ["pkexec", HELPER, "enable", arg]
-            self._set_message("Server wird eingerichtet …")
+            self._set_message(tr("Server wird eingerichtet …"))
         else:
             args = ["pkexec", HELPER, "disable"]
-            self._set_message("Server wird ausgeschaltet …")
+            self._set_message(tr("Server wird ausgeschaltet …"))
         self._busy = True
         self.changed.emit()
 
@@ -339,12 +337,12 @@ class ServerModel(QObject):
             except ValueError:
                 result = {}
             if code == 126 or code == 127:
-                self._set_message("Abgebrochen – ohne Passwort bleibt alles, wie es ist.")
+                self._set_message(tr("Abgebrochen – ohne Passwort bleibt alles, wie es ist."))
             elif result.get("ok"):
-                self._set_message("Der Server läuft. Lege deine Webseite in den Ordner „Webseite“." if on
-                                  else "Der Server ist aus. Deine Dateien bleiben erhalten.")
+                self._set_message(tr("Der Server läuft. Lege deine Webseite in den Ordner „Webseite“.") if on
+                                  else tr("Der Server ist aus. Deine Dateien bleiben erhalten."))
             else:
-                self._set_message(result.get("error") or "Das hat nicht geklappt.")
+                self._set_message(result.get("error") or tr("Das hat nicht geklappt."))
             QTimer.singleShot(600, self.refresh)
 
         self._run.run(args, done, timeout_ms=0)
@@ -355,10 +353,10 @@ class ServerModel(QObject):
             return
         name, token = name.strip(), token.strip()
         if not name or not token:
-            self._set_message("Bitte DuckDNS-Name und Token eingeben.")
+            self._set_message(tr("Bitte DuckDNS-Name und Token eingeben."))
             return
         self._busy = True
-        self._set_message("Internet-Zugang wird eingerichtet – das Zertifikat kann eine Minute dauern …")
+        self._set_message(tr("Internet-Zugang wird eingerichtet – das Zertifikat kann eine Minute dauern …"))
         self.changed.emit()
 
         def done(code, out, _err):
@@ -368,12 +366,11 @@ class ServerModel(QObject):
             except ValueError:
                 result = {}
             if code in (126, 127):
-                self._set_message("Abgebrochen – es bleibt beim Heimnetz.")
+                self._set_message(tr("Abgebrochen – es bleibt beim Heimnetz."))
             elif result.get("ok"):
-                self._set_message(f"Fertig! Deine Webseite ist unter https://{result.get('domain')} erreichbar "
-                                  "(sobald die Ports im Router freigegeben sind).")
+                self._set_message(tr("Fertig! Deine Webseite ist unter https://{v0} erreichbar (sobald die Ports im Router freigegeben sind).", v0=result.get('domain')))
             else:
-                self._set_message(result.get("error") or "Das hat nicht geklappt.")
+                self._set_message(result.get("error") or tr("Das hat nicht geklappt."))
             QTimer.singleShot(600, self.refresh)
 
         self._run.run(["pkexec", HELPER, "internet", name], done, stdin=token + "\n", timeout_ms=0)
@@ -387,8 +384,8 @@ class ServerModel(QObject):
 
         def done(code, _out, _err):
             self._busy = False
-            self._set_message("Der Server ist jetzt nur noch im Heimnetz erreichbar." if code == 0 else
-                              "Abgebrochen.")
+            self._set_message(tr("Der Server ist jetzt nur noch im Heimnetz erreichbar.") if code == 0 else
+                              tr("Abgebrochen."))
             QTimer.singleShot(600, self.refresh)
 
         self._run.run(["pkexec", HELPER, "internet-off"], done, timeout_ms=0)
@@ -403,17 +400,17 @@ class ServerModel(QObject):
             return
         self._busy = True
         self.changed.emit()
-        self._set_message("MariaDB wird gestartet …")
+        self._set_message(tr("MariaDB wird gestartet …"))
 
         def done(code, _out, err):
             self._busy = False
             self.changed.emit()
             if code == 0:
-                self._set_message("MariaDB läuft.")
+                self._set_message(tr("MariaDB läuft."))
             elif code in (126, 127) and not err.strip():
-                self._set_message("MariaDB-Start abgebrochen oder nicht autorisiert.")
+                self._set_message(tr("MariaDB-Start abgebrochen oder nicht autorisiert."))
             else:
-                self._set_message("MariaDB konnte nicht gestartet werden. " + err.strip())
+                self._set_message(tr("MariaDB konnte nicht gestartet werden. ") + err.strip())
 
         self._run.run(["pkexec", "/usr/libexec/creative-mariadb-setup"],
                       done, timeout_ms=0)
@@ -421,7 +418,7 @@ class ServerModel(QObject):
     @Slot()
     def openDatabase(self):
         if not spawn_detached(["/usr/bin/python3", "/usr/lib/creative-settings/creative_settings/database.py"]):
-            self._set_message("Die MariaDB-Verwaltung konnte nicht geöffnet werden.")
+            self._set_message(tr("Die MariaDB-Verwaltung konnte nicht geöffnet werden."))
 
     @Slot()
     def openWebsite(self):
@@ -456,7 +453,7 @@ class ServerModel(QObject):
             return
         self._busy = True
         self.changed.emit()
-        self._set_message("DuckDNS wird auf deine aktuelle Heimadresse gesetzt …")
+        self._set_message(tr("DuckDNS wird auf deine aktuelle Heimadresse gesetzt …"))
 
         def done(code, out, _err):
             self._busy = False
@@ -465,12 +462,11 @@ class ServerModel(QObject):
             except ValueError:
                 result = {}
             if code in (126, 127):
-                self._set_message("Abgebrochen.")
+                self._set_message(tr("Abgebrochen."))
             elif result.get("ok"):
-                self._set_message(f"DuckDNS zeigt jetzt auf {result.get('ip') or 'deine aktuelle Adresse'}. "
-                                  "Bis es überall ankommt, kann es ein paar Minuten dauern.")
+                self._set_message(tr("DuckDNS zeigt jetzt auf {v0}. Bis es überall ankommt, kann es ein paar Minuten dauern.", v0=result.get('ip') or 'deine aktuelle Adresse'))
             else:
-                self._set_message(result.get("error") or "DuckDNS konnte nicht aktualisiert werden.")
+                self._set_message(result.get("error") or tr("DuckDNS konnte nicht aktualisiert werden."))
             self.changed.emit()
             QTimer.singleShot(1500, self.checkNetwork)
 

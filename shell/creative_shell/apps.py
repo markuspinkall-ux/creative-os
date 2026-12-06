@@ -4,6 +4,11 @@ Liest alle .desktop-Dateien nach XDG-Standard (System, Flatpak, Benutzer),
 sortiert sie alphabetisch, gruppiert nach Anfangsbuchstaben und filtert für
 die Suche. Neue oder entfernte Apps erscheinen automatisch.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import configparser
 import os
@@ -98,25 +103,25 @@ def N_(text):
 CATEGORY_ORDER = [N_("Internet"), N_("Kreativ und Medien"), N_("Büro"), N_("Spiele"), N_("Werkzeuge"),
                   N_("Entwicklung"), N_("System"), N_("Sonstige")]
 FREEDESKTOP = [            # erste passende Hauptkategorie gewinnt (Reihenfolge = Vorrang)
-    ("Game", "Spiele"),
+    ("Game", tr("Spiele")),
     ("WebBrowser", "Internet"), ("Email", "Internet"), ("InstantMessaging", "Internet"), ("Chat", "Internet"),
     ("Network", "Internet"),
-    ("Office", "Büro"), ("WordProcessor", "Büro"), ("Spreadsheet", "Büro"), ("Presentation", "Büro"),
-    ("AudioVideo", "Kreativ und Medien"), ("Audio", "Kreativ und Medien"), ("Video", "Kreativ und Medien"),
-    ("Graphics", "Kreativ und Medien"), ("Photography", "Kreativ und Medien"),
+    ("Office", tr("Büro")), ("WordProcessor", tr("Büro")), ("Spreadsheet", tr("Büro")), ("Presentation", tr("Büro")),
+    ("AudioVideo", tr("Kreativ und Medien")), ("Audio", tr("Kreativ und Medien")), ("Video", tr("Kreativ und Medien")),
+    ("Graphics", tr("Kreativ und Medien")), ("Photography", tr("Kreativ und Medien")),
     ("Development", "Entwicklung"), ("IDE", "Entwicklung"),
     ("Settings", "System"), ("System", "System"), ("PackageManager", "System"), ("Monitor", "System"),
-    ("Utility", "Werkzeuge"), ("Accessories", "Werkzeuge"), ("Education", "Büro"), ("Science", "Werkzeuge"),
+    ("Utility", tr("Werkzeuge")), ("Accessories", tr("Werkzeuge")), ("Education", tr("Büro")), ("Science", tr("Werkzeuge")),
 ]
 CATEGORY_OVERRIDE = {      # eigene Apps, wo die Freedesktop-Kategorie nicht passt
-    "creative-notes.desktop": "Büro",
-    "creative-deck.desktop": "Kreativ und Medien",
-    "creative-shots.desktop": "Kreativ und Medien",
-    "gibeon-android.desktop": "Werkzeuge",
-    "creative-iso.desktop": "Werkzeuge",
-    "creative-files.desktop": "Werkzeuge",
+    "creative-notes.desktop": tr("Büro"),
+    "creative-deck.desktop": tr("Kreativ und Medien"),
+    "creative-shots.desktop": tr("Kreativ und Medien"),
+    "gibeon-android.desktop": tr("Werkzeuge"),
+    "creative-iso.desktop": tr("Werkzeuge"),
+    "creative-files.desktop": tr("Werkzeuge"),
     "gibeon-fehler-melden.desktop": "System",
-    "creative-gamelauncher.desktop": "Spiele",
+    "creative-gamelauncher.desktop": tr("Spiele"),
 }
 STYLES = ("kategorien", "alphabet", "kacheln")
 

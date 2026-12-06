@@ -5,6 +5,11 @@ Antworttext). Jede Person zählt einmal – wer sich umentscheidet, dessen letzt
 Zum Mitlesen reicht der Kanalname (anonym, ohne Anmeldung). Ist man angemeldet und Affiliate/Partner,
 kann Studio zusätzlich eine echte Twitch-Umfrage starten; deren Stimmen werden dann mitgezählt.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import random
 import re
@@ -125,6 +130,6 @@ class Poll:
         c = self.counts()
         total = sum(c)
         if not total:
-            return f"Umfrage „{self.question}“ beendet – leider keine Stimmen."
+            return tr("Umfrage „{question}“ beendet – leider keine Stimmen.", question=self.question)
         parts = [f"{o}: {round(100 * c[i] / total)} %" for i, o in enumerate(self.options)]
-        return f"Ergebnis „{self.question}“ ({total} Stimmen): " + " · ".join(parts)
+        return tr("Ergebnis „{question}“ ({total} Stimmen): ", question=self.question, total=total) + " · ".join(parts)

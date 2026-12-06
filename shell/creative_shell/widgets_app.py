@@ -1,4 +1,9 @@
 """Widgets desktop settings and curated widget downloads."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import sys
@@ -52,22 +57,22 @@ class WidgetWindow(QMainWindow):
         title = QLabel("Widgets")
         title.setFont(QFont("Sans Serif", 22, QFont.Weight.DemiBold))
         layout.addWidget(title)
-        layout.addWidget(QLabel("Desktop-Widgets verwalten und neue Widgets hinzufügen."))
+        layout.addWidget(QLabel(tr("Desktop-Widgets verwalten und neue Widgets hinzufügen.")))
 
-        desktop = self.section(layout, "Auf dem Desktop")
+        desktop = self.section(layout, tr("Auf dem Desktop"))
         for name, label in (
-            ("shelf", "Ablage"), ("stats", "Leistungsanzeige"), ("rss", "RSS-Nachrichten"),
-            ("weather", "Wetter"), ("clock", "Analoge Uhr"), ("notes", "Notizen"),
-            ("akku", "Akku (nur bei Laptops sichtbar)"),
-            ("twitch", "Twitch-Favoriten"),
-            ("ki", "KI-Helfer (lokale KI, Open Source)"), ("uebersetzer", "Übersetzer (offline, weitere Sprachen ladbar)"), ("viz", "Musik-Visualizer (hinter der Taskleiste)"),
+            ("shelf", tr("Ablage")), ("stats", tr("Leistungsanzeige")), ("rss", "RSS-Nachrichten"),
+            ("weather", tr("Wetter")), ("clock", tr("Analoge Uhr")), ("notes", tr("Notizen")),
+            ("akku", tr("Akku (nur bei Laptops sichtbar)")),
+            ("twitch", tr("Twitch-Favoriten")),
+            ("ki", tr("KI-Helfer (lokale KI, Open Source)")), ("uebersetzer", tr("Übersetzer (offline, weitere Sprachen ladbar)")), ("viz", tr("Musik-Visualizer (hinter der Taskleiste)")),
         ):
             switch = QCheckBox(label)
             switch.toggled.connect(lambda enabled, key=name: self.set_enabled(key, enabled))
             row = QHBoxLayout()
             row.addWidget(switch, 1)
             monitor = QComboBox()
-            monitor.setAccessibleName(f"Zielmonitor für {label}")
+            monitor.setAccessibleName(tr("Zielmonitor für {label}", label=label))
             monitor.setMinimumWidth(190)
             monitor.activated.connect(lambda index, key=name, combo=monitor:
                                       self.apply("setWidgetMonitor", key, combo.itemData(index)))
@@ -77,45 +82,45 @@ class WidgetWindow(QMainWindow):
             self.switches[name] = switch
             self.monitors[name] = monitor
 
-        twitch = self.section(layout, "Twitch-Favoriten")
-        twitch.addWidget(QLabel("Bis zu acht Benutzernamen oder Kanal-Links, je einer pro Zeile."))
+        twitch = self.section(layout, tr("Twitch-Favoriten"))
+        twitch.addWidget(QLabel(tr("Bis zu acht Benutzernamen oder Kanal-Links, je einer pro Zeile.")))
         self.channels = QPlainTextEdit()
         self.channels.setPlaceholderText("riotgames\nhttps://www.twitch.tv/monstercat")
         self.channels.setFixedHeight(76)
-        self.channels.setAccessibleName("Twitch-Kanäle")
+        self.channels.setAccessibleName(tr("Twitch-Kanäle"))
         twitch.addWidget(self.channels)
-        note = QLabel("Für den Live-Status fragt das Widget die Kanalnamen bei DecAPI ab.")
+        note = QLabel(tr("Für den Live-Status fragt das Widget die Kanalnamen bei DecAPI ab."))
         note.setWordWrap(True)
         twitch.addWidget(note)
-        self.save_button = QPushButton("Kanäle speichern")
+        self.save_button = QPushButton(tr("Kanäle speichern"))
         self.save_button.clicked.connect(self.save_channels)
         twitch.addWidget(self.save_button, alignment=Qt.AlignmentFlag.AlignRight)
 
-        catalog = self.section(layout, "Widget-Katalog")
+        catalog = self.section(layout, tr("Widget-Katalog"))
         row = QHBoxLayout()
         detail = QVBoxLayout()
-        detail.addWidget(QLabel("Analoge Uhr"))
-        detail.addWidget(QLabel("Uhr mit Stunden-, Minuten- und Sekundenzeiger"))
+        detail.addWidget(QLabel(tr("Analoge Uhr")))
+        detail.addWidget(QLabel(tr("Uhr mit Stunden-, Minuten- und Sekundenzeiger")))
         row.addLayout(detail, 1)
-        self.download_button = QPushButton("Herunterladen")
+        self.download_button = QPushButton(tr("Herunterladen"))
         self.download_button.clicked.connect(self.toggle_clock)
         row.addWidget(self.download_button)
         catalog.addLayout(row)
         row = QHBoxLayout()
         detail = QVBoxLayout()
-        detail.addWidget(QLabel("Notizen"))
-        detail.addWidget(QLabel("Notizzettel zum Reintippen – wird automatisch gespeichert"))
+        detail.addWidget(QLabel(tr("Notizen")))
+        detail.addWidget(QLabel(tr("Notizzettel zum Reintippen – wird automatisch gespeichert")))
         row.addLayout(detail, 1)
-        self.notes_button = QPushButton("Installieren")
+        self.notes_button = QPushButton(tr("Installieren"))
         self.notes_button.clicked.connect(self.toggle_notes)
         row.addWidget(self.notes_button)
         catalog.addLayout(row)
         row = QHBoxLayout()
         detail = QVBoxLayout()
-        detail.addWidget(QLabel("Akku"))
-        detail.addWidget(QLabel("Für Laptops: Ladestand auf dem Schreibtisch und in der Taskleiste, Warnung bei wenig Akku"))
+        detail.addWidget(QLabel(tr("Akku")))
+        detail.addWidget(QLabel(tr("Für Laptops: Ladestand auf dem Schreibtisch und in der Taskleiste, Warnung bei wenig Akku")))
         row.addLayout(detail, 1)
-        self.akku_button = QPushButton("Installieren")
+        self.akku_button = QPushButton(tr("Installieren"))
         self.akku_button.clicked.connect(self.toggle_akku)
         row.addWidget(self.akku_button)
         catalog.addLayout(row)
@@ -147,7 +152,7 @@ class WidgetWindow(QMainWindow):
             self.bus.setTimeout(1200)
         reply = self.bus.call(method, *args)
         if reply.type() == QDBusMessage.MessageType.ErrorMessage or not reply.arguments():
-            raise ValueError("Die Gibeon-Shell ist gerade nicht erreichbar.")
+            raise ValueError(tr("Die Gibeon-Shell ist gerade nicht erreichbar."))
         return reply.arguments()[0]
 
     def refresh(self):
@@ -187,7 +192,7 @@ class WidgetWindow(QMainWindow):
 
     def update_monitors(self, name, screens, target):
         monitor = self.monitors[name]
-        options = (("Hauptmonitor (automatisch)", ""),) + tuple((screen, screen) for screen in screens)
+        options = ((tr("Hauptmonitor (automatisch)"), ""),) + tuple((screen, screen) for screen in screens)
         if target and target not in screens:
             options += ((f"{target} (getrennt)", target),)
         with QSignalBlocker(monitor):
@@ -205,7 +210,7 @@ class WidgetWindow(QMainWindow):
         if self.apply("setTwitchChannels", self.channels.toPlainText()):
             self.last_channels = None
             self.refresh()
-            self.message.setText("Twitch-Kanäle gespeichert.")
+            self.message.setText(tr("Twitch-Kanäle gespeichert."))
 
     def apply(self, method, *args):
         try:
@@ -220,31 +225,30 @@ class WidgetWindow(QMainWindow):
     def update_download_button(self):
         self.notes_button.setEnabled(self.available)
         self.akku_button.setEnabled(self.available)
-        self.akku_button.setText("Entfernen" if self.akku_installed else "Installieren")
-        self.notes_button.setText("Entfernen" if self.notes_installed else "Installieren")
+        self.akku_button.setText(tr("Entfernen") if self.akku_installed else tr("Installieren"))
+        self.notes_button.setText(tr("Entfernen") if self.notes_installed else tr("Installieren"))
         self.download_button.setEnabled(self.available and not self.loading)
-        self.download_button.setText("Entfernen" if self.installed else "Lädt …" if self.loading else "Herunterladen")
+        self.download_button.setText(tr("Entfernen") if self.installed else tr("Lädt …") if self.loading else tr("Herunterladen"))
 
     def toggle_clock(self):
         if not self.installed:
             self.download_clock()
         elif self.apply("removeClockWidget"):
-            self.message.setText("Die analoge Uhr wurde entfernt. Über „Herunterladen“ kommt sie jederzeit wieder.")
+            self.message.setText(tr("Die analoge Uhr wurde entfernt. Über „Herunterladen“ kommt sie jederzeit wieder."))
 
     def toggle_akku(self):
         install = not self.akku_installed
         if self.apply("installAkkuWidget", install):
             self.message.setText(
-                "Das Akku-Widget wurde installiert: Ladestand auf dem Schreibtisch und in der Taskleiste. "
-                "Auf PCs ohne Akku bleibt es unsichtbar." if install else "Das Akku-Widget wurde entfernt.")
+                tr("Das Akku-Widget wurde installiert: Ladestand auf dem Schreibtisch und in der Taskleiste. Auf PCs ohne Akku bleibt es unsichtbar.") if install else tr("Das Akku-Widget wurde entfernt."))
 
     def toggle_notes(self):
         install = not self.notes_installed
         if self.apply("installNotesWidget", install):
             self.message.setText(
-                "Die Notizen wurden installiert und auf dem Desktop aktiviert. Einfach hineinklicken und tippen."
+                tr("Die Notizen wurden installiert und auf dem Desktop aktiviert. Einfach hineinklicken und tippen.")
                 if install else
-                "Das Notizen-Widget wurde entfernt. Der Text bleibt gespeichert und ist beim erneuten Installieren wieder da.")
+                tr("Das Notizen-Widget wurde entfernt. Der Text bleibt gespeichert und ist beim erneuten Installieren wieder da."))
 
     def download_clock(self):
         self.loading = True
@@ -265,9 +269,9 @@ class WidgetWindow(QMainWindow):
         self.loading = False
         self.update_download_button()
         if error:
-            self.message.setText("Download fehlgeschlagen. " + error)
+            self.message.setText(tr("Download fehlgeschlagen. ") + error)
         elif self.apply("installClockWidget", raw):
-            self.message.setText("Die analoge Uhr wurde installiert und auf dem Desktop aktiviert.")
+            self.message.setText(tr("Die analoge Uhr wurde installiert und auf dem Desktop aktiviert."))
 
 
 def main():

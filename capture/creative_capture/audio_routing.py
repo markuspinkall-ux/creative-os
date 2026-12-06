@@ -3,6 +3,11 @@
 Works for any capture card that brings its own sound device – Elgato, AVerMedia (Live Gamer
 Mini/Portable …), Cam Link, no-name HDMI sticks: video and audio sit on the same USB
 device (or, for PCIe cards, on the same PCI slot). The names shown are the card's own."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 import json
 import re
 import subprocess
@@ -166,7 +171,7 @@ def other_players(sink_inputs, source_name):
         if MONITOR_TAG in label or app.startswith("Capture"):
             continue
         if "Mithören" in label or (source_name and source_name in target) or "loopback" in label.lower():
-            nice = "Studio (Mithören)" if "Mithören" in label else (app or media or "ein anderes Programm")
+            nice = tr("Studio (Mithören)") if "Mithören" in label else (app or media or tr("ein anderes Programm"))
             if nice not in names:
                 names.append(nice)
     return names

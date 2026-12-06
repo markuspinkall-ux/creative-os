@@ -260,7 +260,7 @@ SettingsPage {
         title: I18n.tr("Quellcode und Lizenzen")
         SettingRow {
             label: I18n.tr("Eigene Programme von Gibeon OS")
-            hint: "© 2026 Markus Pinkall – freie Software unter der GPL-3.0. Du darfst sie nutzen, verändern und weitergeben; der Quellcode liegt auf GitHub."
+            hint: I18n.tr("© 2026 Markus Pinkall – freie Software unter der GPL-3.0. Du darfst sie nutzen, verändern und weitergeben; der Quellcode liegt auf GitHub.")
             CButton { text: I18n.tr("Öffnen"); onClicked: system.openUrl("https://github.com/markuspinkall-ux/creative-os") }
         }
         SettingRow {

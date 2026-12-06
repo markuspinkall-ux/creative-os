@@ -9,6 +9,11 @@ Pfeil, Rechteck, Radierer, Zuschneiden).
 Aufgenommen wird mit Spectacle im Hintergrund (das darf unter Wayland bei
 KWin Bilder anfordern), ersatzweise über das Bildschirmfoto-Portal.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import math
@@ -58,7 +63,7 @@ def shots_dir():
         pass
     if pictures is None:
         pictures = Path.home() / ("Bilder" if (Path.home() / "Bilder").exists() else "Pictures")
-    d = pictures / "Bildschirmfotos"
+    d = pictures / tr("Bildschirmfotos")
     d.mkdir(parents=True, exist_ok=True)
     return d
 
@@ -74,7 +79,7 @@ def videos_dir():
         pass
     if videos is None:
         videos = Path.home() / "Videos"
-    d = videos / "Bildschirmaufnahmen"
+    d = videos / tr("Bildschirmaufnahmen")
     d.mkdir(parents=True, exist_ok=True)
     return d
 
@@ -199,7 +204,7 @@ class Shots(QObject):
                                          stderr=subprocess.DEVNULL, text=True, env=env)
         except OSError as e:
             self._rec = None
-            self._set_message(f"Aufnahme konnte nicht starten ({e})")
+            self._set_message(tr("Aufnahme konnte nicht starten ({e})", e=e))
             self.showEditor.emit()
             return
         self._set_rec_state("starting")
@@ -242,12 +247,12 @@ class Shots(QObject):
             self._set_rec_state("recording")
         elif msg.get("done"):
             self._last_video = msg["done"]
-            self._finish_recording("Aufnahme gespeichert unter „Videos › Bildschirmaufnahmen“.")
+            self._finish_recording(tr("Aufnahme gespeichert unter „Videos › Bildschirmaufnahmen“."))
         elif msg.get("error"):
             text = msg["error"]
             self._finish_recording("" if text == "abgebrochen" else text)
         elif msg.get("exit") and self._rec is not None:
-            self._finish_recording("Die Aufnahme wurde beendet.")
+            self._finish_recording(tr("Die Aufnahme wurde beendet."))
 
     def _finish_recording(self, text):
         self._rec_timer.stop()
@@ -303,7 +308,7 @@ class Shots(QObject):
         self.hideEditor.emit()
         wait = 450 + self._delay * 1000
         if self._delay:
-            self._set_message(f"Aufnahme in {self._delay} Sekunden …")
+            self._set_message(tr("Aufnahme in {delay} Sekunden …", delay=self._delay))
         QTimer.singleShot(wait, self._capture)
 
     @Slot()
@@ -335,15 +340,15 @@ class Shots(QObject):
         if not path and err == "portal":
             if self._portal_capture():
                 return
-            err = "keine Aufnahme möglich"
+            err = tr("keine Aufnahme möglich")
         self._busy = False
         if not path:
-            self._set_message("Das Bildschirmfoto hat nicht geklappt (" + err + ").")
+            self._set_message(tr("Das Bildschirmfoto hat nicht geklappt (") + err + ").")
             self.showEditor.emit()
             return
         img = QImage(path)
         if img.isNull():
-            self._set_message("Das Bildschirmfoto ließ sich nicht lesen.")
+            self._set_message(tr("Das Bildschirmfoto ließ sich nicht lesen."))
             self.showEditor.emit()
             return
         self._full, self._full_path = img, path
@@ -478,7 +483,7 @@ class Shots(QObject):
             self._saved = ""
         QGuiApplication.clipboard().setImage(img)
         self._set_image(img)
-        self._set_message("In die Zwischenablage kopiert und unter „Bilder › Bildschirmfotos“ gespeichert.")
+        self._set_message(tr("In die Zwischenablage kopiert und unter „Bilder › Bildschirmfotos“ gespeichert."))
         self.showEditor.emit()
 
     def _set_image(self, img):
@@ -503,7 +508,7 @@ class Shots(QObject):
         img = self._rendered(strokes)
         if img is not None:
             QGuiApplication.clipboard().setImage(img)
-            self._set_message("In die Zwischenablage kopiert.")
+            self._set_message(tr("In die Zwischenablage kopiert."))
 
     @Slot("QVariantList", result=bool)
     def save(self, strokes):
@@ -513,10 +518,10 @@ class Shots(QObject):
         target = self._saved or str(shots_dir() / time.strftime("Bildschirmfoto %Y-%m-%d %H%M%S.png"))
         if img.save(target):
             self._saved = target
-            self._set_message(f"Gespeichert: {Path(target).name}")
+            self._set_message(tr("Gespeichert: {name}", name=Path(target).name))
             self.changed.emit()
             return True
-        self._set_message("Speichern hat nicht geklappt.")
+        self._set_message(tr("Speichern hat nicht geklappt."))
         return False
 
     @Slot("QVariantList", str, result=bool)
@@ -529,10 +534,10 @@ class Shots(QObject):
             path += ".png"
         if img.save(path):
             self._saved = path
-            self._set_message(f"Gespeichert: {Path(path).name}")
+            self._set_message(tr("Gespeichert: {name}", name=Path(path).name))
             self.changed.emit()
             return True
-        self._set_message("Speichern hat nicht geklappt.")
+        self._set_message(tr("Speichern hat nicht geklappt."))
         return False
 
     @Slot("QVariantList", float, float, float, float)

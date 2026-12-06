@@ -13,6 +13,11 @@ Befehle (über pkexec, ohne Passwort für die angemeldete Person):
 Der Modus gilt nur bis zum nächsten Neustart: Der Dienst wird nur gestartet,
 nicht aktiviert, und beim Hochfahren setzt boot alles zurück.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 import os
@@ -127,11 +132,11 @@ def session_owner_ok(session):
 
 def on(session):
     if not server_ready():
-        reply(False, error="„Mein Server“ ist nicht eingeschaltet. Zuerst in der Systemsteuerung einrichten.")
+        reply(False, error=tr("„Mein Server“ ist nicht eingeschaltet. Zuerst in der Systemsteuerung einrichten."))
     if not session.isalnum():
-        reply(False, error="Unbekannte Sitzung.")
+        reply(False, error=tr("Unbekannte Sitzung."))
     if not session_owner_ok(session):
-        reply(False, error="Diese Sitzung gehört nicht dir.")
+        reply(False, error=tr("Diese Sitzung gehört nicht dir."))
     state = load()
     state["since"] = state.get("since") if state.get("active") else int(time.time())
     try:
@@ -189,7 +194,7 @@ def loop():
 
 if __name__ == "__main__":
     if os.geteuid() != 0:
-        reply(False, error="Bitte über das Ein/Aus-Menü starten.")
+        reply(False, error=tr("Bitte über das Ein/Aus-Menü starten."))
     args = sys.argv[1:]
     if len(args) == 2 and args[0] == "on":
         on(args[1])
@@ -200,4 +205,4 @@ if __name__ == "__main__":
     elif args == ["boot"]:
         boot()
     else:
-        reply(False, error="Unbekannter Befehl.")
+        reply(False, error=tr("Unbekannter Befehl."))

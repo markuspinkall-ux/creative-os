@@ -3,6 +3,11 @@
 Hierüber meldet das KWin-Skript die offenen Fenster, und die
 Windows-Tastenkürzel (Win-Taste, Win+E …) erreichen die Shell.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import json
 
@@ -120,7 +125,7 @@ class ShellBus(QObject):
     @Slot(str, result=str)
     def installClockWidget(self, payload):
         if len(payload) > 4096:
-            return "Widget-Paket ist zu groß."
+            return tr("Widget-Paket ist zu groß.")
         try:
             self._widgets["extras"].installClock(payload)
         except ValueError as exc:
@@ -160,7 +165,7 @@ class ShellBus(QObject):
     @Slot(str, result=str)
     def setTwitchChannels(self, text):
         if len(text) > 2048:
-            return "Die Kanalliste ist zu lang."
+            return tr("Die Kanalliste ist zu lang.")
         try:
             self._widgets["extras"].saveChannels(text)
         except ValueError as exc:

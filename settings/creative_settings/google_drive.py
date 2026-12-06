@@ -1,4 +1,9 @@
 """User-scoped Google OAuth and Drive mount management."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import configparser
 import os
@@ -74,7 +79,7 @@ class GoogleDriveModel(QObject):
         if self._process or self._mounted():
             return
         if not shutil.which("rclone"):
-            self._message = "Google Drive ist in diesem Systemabbild nicht installiert."
+            self._message = tr("Google Drive ist in diesem Systemabbild nicht installiert.")
             self.changed.emit()
             return
         if self._connected():
@@ -84,22 +89,22 @@ class GoogleDriveModel(QObject):
             CONFIG.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
             temp = tempfile.TemporaryDirectory(prefix="authorize-", dir=CONFIG.parent)
         except OSError:
-            self._message = "Der private Einstellungsordner konnte nicht angelegt werden."
+            self._message = tr("Der private Einstellungsordner konnte nicht angelegt werden.")
             self.changed.emit()
             return
         pending = Path(temp.name) / "rclone.conf"
-        self._message = "Melde dich im Browser bei Google an."
+        self._message = tr("Melde dich im Browser bei Google an.")
 
         def authorized(ok):
             try:
                 if not ok or not self._has_token(pending):
-                    self._message = "Die Google-Anmeldung wurde abgebrochen oder ist fehlgeschlagen."
+                    self._message = tr("Die Google-Anmeldung wurde abgebrochen oder ist fehlgeschlagen.")
                     return
                 pending.chmod(0o600)
                 # Keep any account connected by another settings window.
                 os.link(pending, CONFIG)
             except OSError:
-                self._message = "Das Google-Konto konnte nicht gespeichert werden."
+                self._message = tr("Das Google-Konto konnte nicht gespeichert werden.")
                 return
             finally:
                 temp.cleanup()
@@ -110,11 +115,11 @@ class GoogleDriveModel(QObject):
                              "config_is_local=true"], authorized)
 
     def _mount(self):
-        self._message = "Google Drive wird eingebunden …"
+        self._message = tr("Google Drive wird eingebunden …")
 
         def mounted(ok):
-            self._message = ("Google Drive steht in Dateien unter Geräte und Laufwerke bereit."
-                             if ok else "Einbinden fehlgeschlagen. Prüfe die Internetverbindung.")
+            self._message = (tr("Google Drive steht in Dateien unter Geräte und Laufwerke bereit.")
+                             if ok else tr("Einbinden fehlgeschlagen. Prüfe die Internetverbindung."))
 
         self._run("systemctl", ["--user", "start", UNIT], mounted)
 
@@ -127,11 +132,11 @@ class GoogleDriveModel(QObject):
     def unmountDrive(self):
         if self._process or not self._mounted():
             return
-        self._message = "Google Drive wird ausgehängt …"
+        self._message = tr("Google Drive wird ausgehängt …")
 
         def unmounted(ok):
-            self._message = ("Google Drive ist ausgehängt. Das Konto bleibt verbunden."
-                             if ok else "Google Drive konnte nicht ausgehängt werden.")
+            self._message = (tr("Google Drive ist ausgehängt. Das Konto bleibt verbunden.")
+                             if ok else tr("Google Drive konnte nicht ausgehängt werden."))
 
         self._run("systemctl", ["--user", "stop", UNIT], unmounted)
 

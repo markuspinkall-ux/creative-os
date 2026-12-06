@@ -5,6 +5,11 @@ Gelenke sind Punkte, die man mit der Maus verschiebt: vorn ändert links/rechts
 und oben/unten, die Seitenansicht vorn/hinten und oben/unten.
 Blau = linke Körperseite, Orange = rechte, Weiß = Mitte.
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import numpy as np
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
@@ -145,7 +150,7 @@ class RigDialog(QDialog):
 
     def __init__(self, parent, vertices, joints=None, probe=True):
         super().__init__(parent)
-        self.setWindowTitle("Skelett – Gelenke anpassen")
+        self.setWindowTitle(tr("Skelett – Gelenke anpassen"))
         self.resize(900, 640)
         v = np.asarray(vertices, dtype=np.float64)
         self.vertices = v
@@ -158,14 +163,13 @@ class RigDialog(QDialog):
 
         box = QVBoxLayout(self)
         box.setContentsMargins(16, 14, 16, 14)
-        intro = QLabel("Zieh die Punkte dorthin, wo die Gelenke sitzen – vorn für links/rechts und Höhe, "
-                       "in der Seitenansicht für vorn/hinten. Blau = linke Körperseite der Figur, Orange = rechte.")
+        intro = QLabel(tr("Zieh die Punkte dorthin, wo die Gelenke sitzen – vorn für links/rechts und Höhe, in der Seitenansicht für vorn/hinten. Blau = linke Körperseite der Figur, Orange = rechte."))
         intro.setWordWrap(True)
         intro.setObjectName("muted")
         box.addWidget(intro)
         views = QHBoxLayout()
-        self.front = JointView(self, 0, "VON VORN")
-        self.side = JointView(self, 2, "VON DER SEITE  (vorn →)")
+        self.front = JointView(self, 0, tr("VON VORN"))
+        self.side = JointView(self, 2, tr("VON DER SEITE  (vorn →)"))
         for view in (self.front, self.side):
             view.changed.connect(self.update_views)
             view.hovered.connect(self.show_hover)
@@ -175,21 +179,21 @@ class RigDialog(QDialog):
         self.hint.setObjectName("muted")
         box.addWidget(self.hint)
         row = QHBoxLayout()
-        self.sym = QCheckBox("Links und rechts gemeinsam (spiegeln)")
+        self.sym = QCheckBox(tr("Links und rechts gemeinsam (spiegeln)"))
         self.sym.setChecked(True)
         self.sym.toggled.connect(lambda on: setattr(self, "symmetric", on))
         row.addWidget(self.sym)
-        self.probe = QCheckBox("Probe-Bewegung in der Vorschau (Figur winkt)")
+        self.probe = QCheckBox(tr("Probe-Bewegung in der Vorschau (Figur winkt)"))
         self.probe.setChecked(probe)
         row.addWidget(self.probe)
         row.addStretch()
-        refit = QPushButton("Vorlage neu einpassen")
+        refit = QPushButton(tr("Vorlage neu einpassen"))
         refit.clicked.connect(self.refit)
         row.addWidget(refit)
-        cancel = QPushButton("Abbrechen")
+        cancel = QPushButton(tr("Abbrechen"))
         cancel.clicked.connect(self.reject)
         row.addWidget(cancel)
-        ok = QPushButton("Übernehmen", objectName="primary")
+        ok = QPushButton(tr("Übernehmen"), objectName="primary")
         ok.clicked.connect(self.accept)
         row.addWidget(ok)
         box.addLayout(row)

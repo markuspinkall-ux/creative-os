@@ -1,4 +1,9 @@
 """Interactive layer transform, committed as a single undo step."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import math
 
@@ -105,7 +110,7 @@ class TransformPreview(QWidget):
 class TransformDialog(QDialog):
     def __init__(self, parent, document):
         super().__init__(parent)
-        self.setWindowTitle("Ebene frei transformieren")
+        self.setWindowTitle(tr("Ebene frei transformieren"))
         self.document = document
         bounds = QRectF(layer_bounds(document.layer.image))
         self.center = bounds.center()
@@ -114,14 +119,14 @@ class TransformDialog(QDialog):
         self.width_scale = QDoubleSpinBox(minimum=1, maximum=800, value=100, suffix=" %")
         self.height_scale = QDoubleSpinBox(minimum=1, maximum=800, value=100, suffix=" %")
         self.angle = QDoubleSpinBox(minimum=-180, maximum=180, suffix="°")
-        self.flip_x = QCheckBox("Horizontal spiegeln")
-        self.flip_y = QCheckBox("Vertikal spiegeln")
+        self.flip_x = QCheckBox(tr("Horizontal spiegeln"))
+        self.flip_y = QCheckBox(tr("Vertikal spiegeln"))
         layout = QVBoxLayout(self)
-        layout.addWidget(QLabel("Ziehe an einer Ecke zum Skalieren oder im Bild zum Verschieben."))
+        layout.addWidget(QLabel(tr("Ziehe an einer Ecke zum Skalieren oder im Bild zum Verschieben.")))
         self.preview = TransformPreview(self)
         layout.addWidget(self.preview)
         form = QFormLayout()
-        for label, widget in (("Breite", self.width_scale), ("Höhe", self.height_scale), ("Drehung", self.angle)):
+        for label, widget in ((tr("Breite"), self.width_scale), (tr("Höhe"), self.height_scale), (tr("Drehung"), self.angle)):
             form.addRow(label, widget)
             widget.valueChanged.connect(self.preview.update)
         layout.addLayout(form)

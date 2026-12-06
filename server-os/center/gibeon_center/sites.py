@@ -3,6 +3,11 @@
 Arten:  statisch | php | python | node  (liegen auf dem Server unter /var/srv/sites/<name>)
         weiterleitung                   (z. B. an „Mein Server“ auf dem Hauptrechner)
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 import os
 import pwd
 import shutil
@@ -50,7 +55,7 @@ def _ordner(name):
 
 def _adresse_ok(adr):
     if not isinstance(adr, str) or not DOMAIN_RE.match(adr) or ".." in adr or adr.startswith((".", "-")):
-        raise Fehler("Die Adresse sieht ungültig aus (z. B. meine-seite.duckdns.org).")
+        raise Fehler(tr("Die Adresse sieht ungültig aus (z. B. meine-seite.duckdns.org)."))
     return adr.lower()
 
 
@@ -61,7 +66,7 @@ def _ziel_ok(ziel):
     else:
         rest = ziel
     if not rest or not DOMAIN_RE.match(rest.rstrip("/")):
-        raise Fehler("Ziel bitte als Adresse mit Port angeben, z. B. 192.168.4.35:80.")
+        raise Fehler(tr("Ziel bitte als Adresse mit Port angeben, z. B. 192.168.4.35:80."))
     return ziel.rstrip("/")
 
 
@@ -92,7 +97,7 @@ def caddyfile(seiten):
 def app_unit(s):
     befehl = s.get("start") or STANDARD_START[s["art"]]
     if "\n" in befehl or "\r" in befehl:
-        raise Fehler("Der Startbefehl muss in eine Zeile passen.")
+        raise Fehler(tr("Der Startbefehl muss in eine Zeile passen."))
     befehl = befehl.replace("\\", "\\\\").replace('"', '\\"').replace("%", "%%")
     return (
         "[Unit]\n"
@@ -128,7 +133,7 @@ def _uebernehme_caddy(seiten):
             os.unlink(CADDY_DATEI)
         else:
             schreibe_datei(CADDY_DATEI, alt, 0o644)
-        raise Fehler("Caddy hat die Einstellung abgelehnt: " + out.strip()[-400:])
+        raise Fehler(tr("Caddy hat die Einstellung abgelehnt: ") + out.strip()[-400:])
     run(["systemctl", "reload-or-restart", "caddy"], timeout=60)
 
 
@@ -157,10 +162,10 @@ def anlegen(daten):
     seiten = lade()
     art = daten.get("art")
     if art not in ARTEN:
-        raise Fehler("Unbekannte Art der Webseite.")
+        raise Fehler(tr("Unbekannte Art der Webseite."))
     adresse = _adresse_ok(daten.get("adresse", ""))
     if any(s["adresse"] == adresse for s in seiten):
-        raise Fehler("Für diese Adresse gibt es schon eine Webseite.")
+        raise Fehler(tr("Für diese Adresse gibt es schon eine Webseite."))
     name = daten.get("name") or adresse.split(".")[0].split(":")[0]
     name = pruefe_name(name.lower(), "Kurzname")
     if any(s["name"] == name for s in seiten):
@@ -176,11 +181,11 @@ def anlegen(daten):
     if art == "php":
         rc, _ = run(["rpm", "-q", "php-fpm"], timeout=15)
         if rc != 0:
-            raise Fehler("Für PHP-Seiten bitte zuerst PHP im Shop installieren.")
+            raise Fehler(tr("Für PHP-Seiten bitte zuerst PHP im Shop installieren."))
     if art == "node":
         rc, _ = run(["rpm", "-q", "nodejs"], timeout=15)
         if rc != 0:
-            raise Fehler("Für Node.js-Seiten bitte zuerst Node.js im Shop installieren.")
+            raise Fehler(tr("Für Node.js-Seiten bitte zuerst Node.js im Shop installieren."))
 
     if art != "weiterleitung":
         ordner = _ordner(name)
@@ -210,7 +215,7 @@ def aendern(name, daten):
     seiten = lade()
     s = next((x for x in seiten if x["name"] == name), None)
     if not s:
-        raise Fehler("Webseite nicht gefunden.", 404)
+        raise Fehler(tr("Webseite nicht gefunden."), 404)
     if "https" in daten:
         s["https"] = bool(daten["https"])
     if "aktiv" in daten:
@@ -233,7 +238,7 @@ def loeschen(name, dateien_loeschen=False):
     seiten = lade()
     s = next((x for x in seiten if x["name"] == name), None)
     if not s:
-        raise Fehler("Webseite nicht gefunden.", 404)
+        raise Fehler(tr("Webseite nicht gefunden."), 404)
     seiten.remove(s)
     if s["art"] in ("python", "node"):
         run(["systemctl", "disable", "--now", _unit_name(s)])
@@ -267,20 +272,20 @@ def status():
 def app_protokoll(name):
     s = next((x for x in lade() if x["name"] == name), None)
     if not s:
-        raise Fehler("Webseite nicht gefunden.", 404)
+        raise Fehler(tr("Webseite nicht gefunden."), 404)
     if s["art"] in ("python", "node"):
         _, out = run(["journalctl", "-u", _unit_name(s), "-n", "120", "--no-pager", "-o", "short-iso"], timeout=20)
         return out
     _, out = run(["journalctl", "-u", "caddy", "-n", "3000", "--no-pager", "-o", "cat"], timeout=20)
     marke = f'"host":"{s["adresse"]}"'
     zeilen = [z for z in out.splitlines() if marke in z]
-    return "\n".join(zeilen[-120:]) or "Noch keine Zugriffe."
+    return "\n".join(zeilen[-120:]) or tr("Noch keine Zugriffe.")
 
 
 def neu_starten(name):
     s = next((x for x in lade() if x["name"] == name), None)
     if not s:
-        raise Fehler("Webseite nicht gefunden.", 404)
+        raise Fehler(tr("Webseite nicht gefunden."), 404)
     if s["art"] in ("python", "node"):
-        return AUFTRAEGE.starte(f"{s['adresse']} neu starten", [["systemctl", "restart", _unit_name(s)]])
-    return AUFTRAEGE.starte("Caddy neu laden", [["systemctl", "reload-or-restart", "caddy"]])
+        return AUFTRAEGE.starte(tr("{v0} neu starten", v0=s['adresse']), [["systemctl", "restart", _unit_name(s)]])
+    return AUFTRAEGE.starte(tr("Caddy neu laden"), [["systemctl", "reload-or-restart", "caddy"]])

@@ -1,5 +1,10 @@
 #!/usr/bin/python3
 """Apply visual-only additions to the installed KDE lock screen."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 import sys
 from pathlib import Path
 
@@ -44,7 +49,7 @@ def style(text):
     lines = text.splitlines(keepends=True)
     matches = [i for i, line in enumerate(lines) if line.strip() == 'Kirigami.Theme.colorSet: Kirigami.Theme.Complementary']
     if len(matches) != 1:
-        raise ValueError('KDE-Sperrbildschirm hat eine unbekannte Struktur; keine Änderung vorgenommen.')
+        raise ValueError(tr("KDE-Sperrbildschirm hat eine unbekannte Struktur; keine Änderung vorgenommen."))
     lines.insert(matches[0] + 1, STYLE)
     text = ''.join(lines)
     if "import QtCore as QtCore" not in text:   # für die Design-Einstellung (Settings, StandardPaths)

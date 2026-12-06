@@ -8,3 +8,4 @@ Exec=gibeon-fehler-melden
 Icon=gibeon-fehler-melden
 Categories=System;Utility;
 Keywords=Fehler;Bug;Problem;Melden;Hilfe;
+Keywords[en]=Bug;Error;Problem;Report;Help;Feedback;

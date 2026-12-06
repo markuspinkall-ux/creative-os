@@ -17,6 +17,11 @@ $XDG_RUNTIME_DIR/gibeon-android-0, den der waydroid-Wrapper beim Start einträgt
 Aufruf:  gibeon-android-fenster --ensure   → läuft er (sonst starten)? gibt den Socket-Namen aus
          gibeon-android-fenster --serve    → Vermittler selbst
 """
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import array
 import fcntl
@@ -253,14 +258,14 @@ class Conn:
             obj, word = wl.HEADER.unpack_from(buf, 0)
             size, op = word >> 16, word & 0xFFFF
             if size < 8 or size % 4:
-                raise Broken("kaputte Nachricht von Waydroid")
+                raise Broken(tr("kaputte Nachricht von Waydroid"))
             if len(buf) < size:
                 return
             info = self.obj.get(obj)
             iface = self._iface(info[0]) if info else None
             msg = iface.requests[op] if iface and op < len(iface.requests) else None
             if msg is None:
-                raise Broken(f"unbekannte Anfrage an Objekt {obj} ({info and info[0]}) #{op}")
+                raise Broken(tr("unbekannte Anfrage an Objekt {obj} ({v1}) #{op}", obj=obj, v1=info and info[0], op=op))
             try:
                 vals, nfd = wl.decode(msg, bytes(buf[8:size]), self.c.infds)
             except wl.Incomplete:
@@ -385,7 +390,7 @@ class Conn:
             obj, word = wl.HEADER.unpack_from(buf, 0)
             size, op = word >> 16, word & 0xFFFF
             if size < 8 or size % 4:
-                raise Broken("kaputte Nachricht von KWin")
+                raise Broken(tr("kaputte Nachricht von KWin"))
             if len(buf) < size:
                 return
             if obj in self.injected:
@@ -396,7 +401,7 @@ class Conn:
             iface = self._iface(name)
             msg = iface.events[op] if iface and op < len(iface.events) else None
             if msg is None:
-                raise Broken(f"unbekannte Meldung von Objekt {obj} ({name}) #{op}")
+                raise Broken(tr("unbekannte Meldung von Objekt {obj} ({name}) #{op}", obj=obj, name=name, op=op))
             try:
                 vals, nfd = wl.decode(msg, bytes(buf[8:size]), self.s.infds)
             except wl.Incomplete:
@@ -651,7 +656,7 @@ class Proxy:
                 if mask & selectors.EVENT_READ:
                     peer = conn.c if side == "c" else conn.s
                     if not peer.recv():
-                        self._drop(conn, "Waydroid beendet" if side == "c" else "KWin beendet")
+                        self._drop(conn, tr("Waydroid beendet") if side == "c" else tr("KWin beendet"))
                         continue
                     conn.from_client() if side == "c" else conn.from_server()
                 conn.c.flush()
@@ -660,7 +665,7 @@ class Proxy:
                 self._drop(conn, str(e))
                 continue
             except OSError as e:
-                self._drop(conn, f"Fehler: {e}")
+                self._drop(conn, tr("Fehler: {e}", e=e))
                 continue
             self._update_write(conn)
         self._run_timers()

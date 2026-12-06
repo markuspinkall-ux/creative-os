@@ -1,4 +1,9 @@
 """Studio – Verbindung zwischen Oberfläche (QML), Mischpult, Bildschirmfreigabe und Konten."""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
 
 import copy
 import hashlib
@@ -87,8 +92,8 @@ SOURCE_KEYS = ("canvas", "audio", "rec_inhalt")
 # Standard-Server, wenn jemand nur den Stream-Schlüssel einträgt
 INGEST = {"twitch": "rtmp://ingest.global-contribute.live-video.net/app",
           "youtube": "rtmp://a.rtmp.youtube.com/live2"}
-KINDS = {"screen": "Bildschirm", "camera": "Kamera", "capture": "Capture-Karte", "image": "Bild",
-         "browser": "Browserquelle", "umfrage": "Umfrage", "test": "Test"}
+KINDS = {"screen": tr("Bildschirm"), "camera": tr("Kamera"), "capture": "Capture-Karte", "image": tr("Bild"),
+         "browser": tr("Browserquelle"), "umfrage": tr("Umfrage"), "test": "Test"}
 
 
 def user_dir(kind, fallback):
@@ -143,7 +148,7 @@ def video_devices():
 
 
 def is_virtual(name):
-    return any(k in (name or "") for k in ("Gibeon Kamera", "Orbit Kamera", "Creative Kamera"))
+    return any(k in (name or "") for k in (tr("Gibeon Kamera"), tr("Orbit Kamera"), tr("Creative Kamera")))
 
 
 def broadcast_green():
@@ -246,7 +251,7 @@ def audio_outputs():
         data = json.loads(r.stdout) if r.returncode == 0 else []
     except (OSError, ValueError, subprocess.SubprocessError):
         data = []
-    out = [{"id": "", "name": "Standard-Ausgabe"}]
+    out = [{"id": "", "name": tr("Standard-Ausgabe")}]
     out += [{"id": s["name"] + ".monitor", "name": s.get("description") or s["name"]}
             for s in data if s.get("name")]
     return out
@@ -265,7 +270,7 @@ def migrate(cfg):
     if c["on"] and c["device"]:
         x, y, w, _h = engine.cam_rect(1920, 1080, c["corner"], c["size"])
         items.append(new_item(cfg, "camera", device=c["device"], x=x / 1920, y=y / 1080, w=w / 1920))
-    cfg["scenes"] = [{"name": "Szene 1", "items": items}]
+    cfg["scenes"] = [{"name": tr("Szene 1"), "items": items}]
     cfg["scene"] = 0
     return True
 
@@ -583,7 +588,7 @@ class Studio(QObject):
             "liveTime": _clock(now - self.live_since) if self.live else "",
             "recTime": _clock(now - self.rec_since) if self.recording else "",
             "liveTargets": [t for t, _ in self.live_targets], "encoder": self.encoder or engine.video_encoder()[1]
-            if engine.video_encoder() else "kein Kodierer", "status": self.status, "error": self.error,
+            if engine.video_encoder() else tr("kein Kodierer"), "status": self.status, "error": self.error,
             "screenReady": self.screen is not None, "screenAsking": self._portal is not None and self.screen is None,
             "recFile": self.rec_file, "canvases": list(engine.CANVAS),
             "canvasHeight": engine.canvas_size(self.cfg["canvas"])[1], "canvasFps": engine.canvas_size(self.cfg["canvas"])[2],
@@ -664,7 +669,7 @@ class Studio(QObject):
             return
         if keys[0] in SOURCE_KEYS and self.live or keys[0] in SOURCE_KEYS and self.recording:
             if not (keys[0] == "audio" and keys[-1] in ("volume", "muted", "listen")):
-                self.toast.emit("Quellen lassen sich während Aufnahme oder Stream nicht tauschen.")
+                self.toast.emit(tr("Quellen lassen sich während Aufnahme oder Stream nicht tauschen."))
                 self.changed.emit()
                 return
         node[keys[-1]] = value
@@ -735,7 +740,7 @@ class Studio(QObject):
     def chooseScreen(self):
         """Anderen Bildschirm/anderes Fenster wählen (fragt KDE neu)."""
         if self.live or self.recording:
-            self.toast.emit("Während Aufnahme oder Stream nicht möglich.")
+            self.toast.emit(tr("Während Aufnahme oder Stream nicht möglich."))
             return
         self.cfg["screen_token"] = ""
         self._save()
@@ -761,7 +766,7 @@ class Studio(QObject):
             self._portal = subprocess.Popen(args, pass_fds=[theirs.fileno()], stdin=subprocess.PIPE,
                                             stdout=subprocess.DEVNULL, env=env)
         except OSError as e:
-            self.toast.emit(f"Bildschirmfreigabe startet nicht: {e}")
+            self.toast.emit(tr("Bildschirmfreigabe startet nicht: {e}", e=e))
             ours.close()
             theirs.close()
             return
@@ -781,14 +786,14 @@ class Studio(QObject):
             data, fds = b"", []
         self._portal_note.setEnabled(False)
         try:
-            info = json.loads(data.decode().splitlines()[0]) if data else {"error": "Bildschirmfreigabe beendet"}
+            info = json.loads(data.decode().splitlines()[0]) if data else {"error": tr("Bildschirmfreigabe beendet")}
         except (ValueError, IndexError):
-            info = {"error": "Bildschirmfreigabe: unerwartete Antwort"}
+            info = {"error": tr("Bildschirmfreigabe: unerwartete Antwort")}
         if "error" in info or not fds:
             for fd in fds:
                 os.close(fd)
             if info.get("error") != "abgebrochen":
-                self.toast.emit(info.get("error", "Bildschirmfreigabe fehlgeschlagen"))
+                self.toast.emit(info.get("error", tr("Bildschirmfreigabe fehlgeschlagen")))
             self.cfg["screen_token"] = ""
             self._save()
             self._stop_portal()
@@ -829,7 +834,7 @@ class Studio(QObject):
     def _scene(self):
         sc = self.cfg["scenes"]
         if not sc:
-            sc.append({"name": "Szene 1", "items": []})
+            sc.append({"name": tr("Szene 1"), "items": []})
         self.cfg["scene"] = max(0, min(self.cfg["scene"], len(sc) - 1))
         return sc[self.cfg["scene"]]
 
@@ -904,11 +909,15 @@ class Studio(QObject):
             self._bc_status_timer.stop()
             return
         text = broadcast_status().get("camera", "")
-        if text and text != self._bc_status_said and ("keine Kamera" in text or "benutzt" in text):
+        # Broadcast meldet in der Sitzungssprache – deutsch und übersetzt erkennen
+        no_cam = text in ("keine Kamera gefunden", tr("keine Kamera gefunden"))
+        busy = text in ("Kamera wird gerade von einem anderen Programm benutzt",
+                        tr("Kamera wird gerade von einem anderen Programm benutzt"))
+        if text and text != self._bc_status_said and (no_cam or busy):
             self._bc_status_said = text
-            hint = ("Schließ eine Webcam an oder wähle sie in Broadcast aus."
-                    if "keine Kamera" in text else "Schließ das andere Programm oder nimm die Webcam dort heraus.")
-            self.toast.emit(f"Gibeon Kamera bleibt leer – Broadcast: {text}. {hint}")
+            hint = (tr("Schließ eine Webcam an oder wähle sie in Broadcast aus.")
+                    if no_cam else tr("Schließ das andere Programm oder nimm die Webcam dort heraus."))
+            self.toast.emit(tr("Gibeon Kamera bleibt leer – Broadcast: {v0}. {hint}", v0=text, hint=hint))
 
     def _warn_camera_conflict(self, srcs):
         """Gibeon Kamera + dieselbe echte Webcam gleichzeitig in Studio: Eine Webcam kann immer nur ein
@@ -928,9 +937,7 @@ class Studio(QObject):
         if clash and not getattr(self, "_conflict_warned", False):
             self._conflict_warned = True
             name = next((d["name"] for d in self.video_list if d["id"] == clash), "deine Webcam")
-            self.toast.emit(f"„{name}“ ist zweimal in Studio: direkt und über die Gibeon Kamera. Eine Webcam kann "
-                            "nur ein Programm gleichzeitig benutzen – nimm sie entweder direkt oder als Gibeon Kamera "
-                            "(Quelle per Rechtsklick löschen).")
+            self.toast.emit(tr("„{name}“ ist zweimal in Studio: direkt und über die Gibeon Kamera. Eine Webcam kann nur ein Programm gleichzeitig benutzen – nimm sie entweder direkt oder als Gibeon Kamera (Quelle per Rechtsklick löschen).", name=name))
 
     def _layout(self):
         """Anordnung der aktiven Szene in Pixeln + Ecken: ({key: (x, y, b, h, z)}, {key: radius})."""
@@ -971,7 +978,7 @@ class Studio(QObject):
             sources, _a = self._sources()
             for src in sources:
                 if src["key"] not in self.mixer.pads and not self.mixer.add_live(src, layout):
-                    self.toast.emit("Diese Quelle lässt sich erst nach Stream oder Aufnahme einbauen.")
+                    self.toast.emit(tr("Diese Quelle lässt sich erst nach Stream oder Aufnahme einbauen."))
             self._dirty = True
             self._apply()
         else:
@@ -1007,7 +1014,7 @@ class Studio(QObject):
         n = len(self.cfg["scenes"]) + 1
         while f"Szene {n}" in names:
             n += 1
-        self.cfg["scenes"].append({"name": f"Szene {n}", "items": [], "audio": self._audio_snapshot()})
+        self.cfg["scenes"].append({"name": tr("Szene {n}", n=n), "items": [], "audio": self._audio_snapshot()})
         self.cfg["scene"] = len(self.cfg["scenes"]) - 1
         self._apply()
         self._save()
@@ -1018,7 +1025,7 @@ class Studio(QObject):
         if not 0 <= index < len(self.cfg["scenes"]):
             return
         sc = copy.deepcopy(self.cfg["scenes"][index])
-        sc["name"] = sc["name"] + " (Kopie)"
+        sc["name"] = sc["name"] + tr(" (Kopie)")
         for it in sc["items"]:
             it["id"] = f"q{self.cfg['next_id']}"
             self.cfg["next_id"] += 1
@@ -1040,7 +1047,7 @@ class Studio(QObject):
     def removeScene(self, index):
         sc = self.cfg["scenes"]
         if len(sc) <= 1 or not 0 <= index < len(sc):
-            self.toast.emit("Eine Szene braucht Studio mindestens.")
+            self.toast.emit(tr("Eine Szene braucht Studio mindestens."))
             return
         sc.pop(index)
         if self.cfg["scene"] >= index:
@@ -1092,7 +1099,7 @@ class Studio(QObject):
         path = QUrl(url).toLocalFile() if url.startswith("file:") else url
         img = image_png(path)
         if not img:
-            self.toast.emit("Dieses Bild lässt sich nicht öffnen.")
+            self.toast.emit(tr("Dieses Bild lässt sich nicht öffnen."))
             return -1
         self._images[path] = img
         aspect = img[1] / max(1, img[2])
@@ -1113,7 +1120,7 @@ class Studio(QObject):
             it["green"] = True
             it["round"] = False
             if broadcast_camera():
-                self.toast.emit("Broadcast liefert jetzt die Gibeon Kamera mit grünem Hintergrund – Studio blendet ihn aus.")
+                self.toast.emit(tr("Broadcast liefert jetzt die Gibeon Kamera mit grünem Hintergrund – Studio blendet ihn aus."))
         elif it["kind"] == "capture" and not self.cfg["audio"]["extra"]["device"]:
             match = matching_audio(os.path.realpath(it.get("device", "")), self.audio_list)
             if match:
@@ -1245,7 +1252,7 @@ class Studio(QObject):
             if self.projector:
                 self.mixer.set_tap(self.projector["key"], self._on_projector_frame)
         except (ValueError, RuntimeError) as e:
-            self.error = f"Studio konnte die Quellen nicht starten: {e}"
+            self.error = tr("Studio konnte die Quellen nicht starten: {e}", e=e)
         self.levels = dict(self.mixer.levels)
         self._apply_monitors()
         self.changed.emit()
@@ -1304,19 +1311,19 @@ class Studio(QObject):
                 try:
                     again = self.mixer.start_output(key, out.target, out.kbps, out.fmt, cpu_only=True)
                     self.encoder = again.encoder_name
-                    self.toast.emit("Die Grafikkarte kodiert gerade nicht – Studio nimmt den Prozessor.")
+                    self.toast.emit(tr("Die Grafikkarte kodiert gerade nicht – Studio nimmt den Prozessor."))
                     continue
                 except (RuntimeError, ValueError):
                     pass
             if key == "record":
                 self.rec_since = 0
                 if err:
-                    self.toast.emit(f"Aufnahme abgebrochen: {err}")
+                    self.toast.emit(tr("Aufnahme abgebrochen: {err}", err=err))
                 elif self.cfg["upscale"] != "aus" and engine.canvas_size(self.cfg["canvas"])[1] < 2160:
-                    self.toast.emit("Aufnahme gespeichert – wird jetzt im Hintergrund auf 4K hochskaliert.")
+                    self.toast.emit(tr("Aufnahme gespeichert – wird jetzt im Hintergrund auf 4K hochskaliert."))
                     self._start_upscale(out.target)
                 else:
-                    self.toast.emit("Aufnahme gespeichert")
+                    self.toast.emit(tr("Aufnahme gespeichert"))
             else:
                 self.live_targets = [(t, u) for t, u in self.live_targets if t != key]
                 if err:
@@ -1324,7 +1331,7 @@ class Studio(QObject):
             self.changed.emit()
         if restart_live and "live" not in self.mixer.outputs:
             if self._start_live(restart_live, cpu_only=True):
-                self.toast.emit("Die Grafikkarte kodiert gerade nicht – Studio nimmt den Prozessor.")
+                self.toast.emit(tr("Die Grafikkarte kodiert gerade nicht – Studio nimmt den Prozessor."))
             else:
                 self.live_targets = []
             self.changed.emit()
@@ -1346,7 +1353,7 @@ class Studio(QObject):
         try:
             folder.mkdir(parents=True, exist_ok=True)
         except OSError:
-            self.toast.emit("Der Ordner für Aufnahmen lässt sich nicht anlegen.")
+            self.toast.emit(tr("Der Ordner für Aufnahmen lässt sich nicht anlegen."))
             return
         ext = "mkv" if self.cfg["format"] == "mkv" else "mp4"
         self.rec_file = str(folder / f"Studio_{time.strftime('%Y-%m-%d_%H-%M-%S')}.{ext}")
@@ -1354,7 +1361,7 @@ class Studio(QObject):
             out = self.mixer.start_output("record", self.rec_file, self._rec_kbps(), ext,
                                           cpu_only=self.cfg["encoder"] == "cpu")
         except (RuntimeError, ValueError) as e:
-            self.toast.emit(f"Aufnahme startet nicht: {e}")
+            self.toast.emit(tr("Aufnahme startet nicht: {e}", e=e))
             return
         self.encoder = out.encoder_name
         self.rec_since = time.monotonic()
@@ -1373,7 +1380,7 @@ class Studio(QObject):
             return
         self.stopProjector(quiet=True)
         if not self.mixer.set_tap(key, self._on_projector_frame):
-            self.toast.emit("Diese Quelle liefert gerade kein Bild.")
+            self.toast.emit(tr("Diese Quelle liefert gerade kein Bild."))
             return
         self.projector = {"key": key, "screen": screen, "label": it.get("name") or KINDS.get(it["kind"], ""),
                           "listen_before": None}
@@ -1440,8 +1447,7 @@ class Studio(QObject):
             return
         targets = self._wanted_targets()
         if not targets:
-            self.toast.emit("Wohin soll gestreamt werden? Schalte unter „Ziele“ ein Ziel ein und trage den "
-                            "Stream-Schlüssel ein – oder melde dich bei Twitch bzw. YouTube an.")
+            self.toast.emit(tr("Wohin soll gestreamt werden? Schalte unter „Ziele“ ein Ziel ein und trage den Stream-Schlüssel ein – oder melde dich bei Twitch bzw. YouTube an."))
             return
         self.live_since = time.monotonic()
         self._start_live(targets)
@@ -1494,7 +1500,7 @@ class Studio(QObject):
 
     def _poll_hint(self):
         n = len(self.poll.options) if self.poll else 0
-        return "Abstimmen: " + ", ".join(str(i + 1) for i in range(n)) + " in den Chat schreiben"
+        return "Abstimmen: " + ", ".join(str(i + 1) for i in range(n)) + tr(" in den Chat schreiben")
 
     def _push_poll(self):
         st = self.poll.state(self._poll_hint()) if self.poll else {"phase": "vorbei"}
@@ -1508,16 +1514,16 @@ class Studio(QObject):
     def startPoll(self, question, options, duration, show, native):
         opts = [str(o).strip() for o in options if str(o).strip()]
         if not question.strip() or len(opts) < 2:
-            self.toast.emit("Bitte eine Frage und mindestens zwei Antworten eintragen.")
+            self.toast.emit(tr("Bitte eine Frage und mindestens zwei Antworten eintragen."))
             return
         if self.poll and self.poll.phase() == "laeuft":
-            self.toast.emit("Es läuft schon eine Umfrage.")
+            self.toast.emit(tr("Es läuft schon eine Umfrage."))
             return
         self.cfg.update(poll_duration=int(duration), poll_show=int(show), poll_native=bool(native))
         # Einblendung in die aktive Szene, falls sie dort noch fehlt (oben links, frei verschiebbar)
         items = self._scene()["items"]
         if not any(it["kind"] == "umfrage" for it in items):
-            it = new_item(self.cfg, "umfrage", bw=600, bh=440, aspect=600 / 440, w=0.30, name="Umfrage")
+            it = new_item(self.cfg, "umfrage", bw=600, bh=440, aspect=600 / 440, w=0.30, name=tr("Umfrage"))
             it["x"], it["y"] = 0.02, 0.05
             items.append(it)
             self._structure()
@@ -1530,19 +1536,19 @@ class Studio(QObject):
                     self.chat_reader.stop()
                 self.chat_reader = umfrage.ChatReader(channel, self._chat_vote)
         else:
-            self.toast.emit("Trage unter „Ziele › Twitch“ deinen Kanalnamen ein – dann zählt Studio die Stimmen im Chat.")
+            self.toast.emit(tr("Trage unter „Ziele › Twitch“ deinen Kanalnamen ein – dann zählt Studio die Stimmen im Chat."))
         tw = self.accounts["twitch"]
         if tw.connected:
             poll = self.poll
             nums = " · ".join(f"{i + 1} = {o}" for i, o in enumerate(opts))
-            self._bg(lambda: self.twitch_chat.send(f"📊 Umfrage: {question.strip()} – {nums} – schreib die Nummer in den Chat! ({int(duration)} s)"),
+            self._bg(lambda: self.twitch_chat.send(tr("📊 Umfrage: {v0} – {nums} – schreib die Nummer in den Chat! ({v2} s)", v0=question.strip(), nums=nums, v2=int(duration))),
                      None, lambda m: None)
             if native:
                 def done(pid, poll=poll):
                     poll.twitch_poll = pid
 
                 def fail(_m):
-                    self.toast.emit("Twitch-Umfrage geht nur für Affiliates/Partner – abgestimmt wird im Chat.")
+                    self.toast.emit(tr("Twitch-Umfrage geht nur für Affiliates/Partner – abgestimmt wird im Chat."))
                 self._bg(lambda: tw.create_poll(question.strip(), opts, duration), done, fail)
         self._poll_timer.start()
         self._push_poll()
@@ -1645,7 +1651,7 @@ class Studio(QObject):
         if not path or not os.path.isfile(path):
             return
         self._start_upscale(path, self.cfg["upscale"] if self.cfg["upscale"] != "aus" else ("ki" if self.ki_ok else "schnell"))
-        self.toast.emit(f"Wird auf 4K hochskaliert: {Path(path).name}")
+        self.toast.emit(tr("Wird auf 4K hochskaliert: {name}", name=Path(path).name))
 
     def _start_upscale(self, path, art=None):
         art = art or self.cfg["upscale"]
@@ -1679,11 +1685,11 @@ class Studio(QObject):
             read()
             job, self.upscale_job = self.upscale_job, None
             if job.get("cancelled"):
-                self.toast.emit("Hochskalieren abgebrochen.")
+                self.toast.emit(tr("Hochskalieren abgebrochen."))
             elif code == 0 and not job["error"]:
                 self.toast.emit(f"In 4K fertig: {job['file']}")
             else:
-                self.toast.emit(f"Hochskalieren hat nicht geklappt: {job['error'] or 'unbekannter Fehler'}")
+                self.toast.emit(tr("Hochskalieren hat nicht geklappt: {v0}", v0=job['error'] or 'unbekannter Fehler'))
             p.deleteLater()
             self._next_upscale()
             self.changed.emit()
@@ -1706,7 +1712,7 @@ class Studio(QObject):
             enc = self.mixer.start_live(dict(targets), self.cfg["kbps"], cpu_only or self.cfg["encoder"] == "cpu",
                                         self._stream_size())
         except (RuntimeError, ValueError) as e:
-            self.toast.emit(f"Live startet nicht: {e}")
+            self.toast.emit(tr("Live startet nicht: {e}", e=e))
             return False
         self.encoder = enc.encoder_name
         self.live_targets = [(k, u) for k, u in targets if k in enc.senders]
@@ -1722,9 +1728,9 @@ class Studio(QObject):
         if not a:
             return
         if not a.client_id:
-            self.toast.emit("Die Anmeldung ist für diesen Dienst noch nicht eingerichtet (dienste.json).")
+            self.toast.emit(tr("Die Anmeldung ist für diesen Dienst noch nicht eingerichtet (dienste.json)."))
             return
-        self.busy[name] = "Anmelden …"
+        self.busy[name] = tr("Anmelden …")
         self.changed.emit()
         self._bg(lambda: a.login(lambda code, url: self._async.emit(lambda: self.loginCode.emit(name, code, url))),
                  lambda _r: self._logged_in(name), lambda m: self._login_failed(name, m))
@@ -1732,7 +1738,7 @@ class Studio(QObject):
     def _logged_in(self, name):
         self.busy.pop(name, None)
         self.loginCode.emit(name, "", "")
-        self.toast.emit(f"Angemeldet bei {_target_label(name)}")
+        self.toast.emit(tr("Angemeldet bei {v0}", v0=_target_label(name)))
         self._load_channel(name)
         self.changed.emit()
 
@@ -1764,7 +1770,7 @@ class Studio(QObject):
 
     def _load_channel(self, name):
         a = self.accounts[name]
-        self.busy[name] = "Lädt …"
+        self.busy[name] = tr("Lädt …")
 
         def work():
             return a.channel(), a.stream_target()
@@ -1773,7 +1779,7 @@ class Studio(QObject):
             self.busy.pop(name, None)
             self.channel[name], self.targets[name] = res
             if not res[1]:
-                self.toast.emit(f"{_target_label(name)}: Kein Stream-Schlüssel gefunden – ist Livestreaming freigeschaltet?")
+                self.toast.emit(tr("{v0}: Kein Stream-Schlüssel gefunden – ist Livestreaming freigeschaltet?", v0=_target_label(name)))
             self.changed.emit()
 
         def fail(msg):
@@ -1792,7 +1798,7 @@ class Studio(QObject):
     def applyTitle(self, title, twitch_category_id, twitch_category):
         title = title.strip()
         if not title:
-            self.toast.emit("Bitte einen Titel eingeben.")
+            self.toast.emit(tr("Bitte einen Titel eingeben."))
             return
         for name, a in self.accounts.items():
             if not a.connected:
@@ -1807,7 +1813,7 @@ class Studio(QObject):
                 self.channel[name]["title"] = title
                 if cat:
                     self.channel[name].update(category_id=cat, category=twitch_category)
-                self.toast.emit(f"{_target_label(name)}: Titel übernommen")
+                self.toast.emit(tr("{v0}: Titel übernommen", v0=_target_label(name)))
                 self.changed.emit()
 
             self._bg(work, done, lambda m, name=name: self.toast.emit(f"{_target_label(name)}: {m}"))
@@ -1831,7 +1837,7 @@ class Studio(QObject):
         elif name == "youtube":
             chat = self.channel["youtube"].get("chat")
             if not chat:
-                self.toast.emit("YouTube: Der Chat ist erst offen, wenn die Übertragung bereit ist.")
+                self.toast.emit(tr("YouTube: Der Chat ist erst offen, wenn die Übertragung bereit ist."))
                 return
             self._bg(lambda: self.accounts["youtube"].send_chat(chat, text))
 
@@ -1852,7 +1858,7 @@ class Studio(QObject):
             elif arg.isdigit() and 1 <= int(arg) <= len(names):
                 index = int(arg) - 1
             else:
-                return f"fehler Die Szene „{arg}“ gibt es in Studio nicht."
+                return tr("fehler Die Szene „{arg}“ gibt es in Studio nicht.", arg=arg)
             self.setScene(index)
         elif cmd == "naechste":
             n = len(self.cfg["scenes"])
@@ -1892,7 +1898,7 @@ class Studio(QObject):
         png = os.path.join(os.path.dirname(out_path), "studio-test.png")
         img.save(png, "PNG")
         if self.addImage(png) < 0:
-            return False, "Bild lässt sich nicht einbauen"
+            return False, tr("Bild lässt sich nicht einbauen")
         self.moveItem(2, 0.05, 0.05, 0.2)
         sources, audio = self._sources()
         layout, rounds = self._layout()
@@ -1923,7 +1929,7 @@ class Studio(QObject):
             time.sleep(0.05)
         self.mixer.stop()
         game = os.path.getsize(game_path) if os.path.exists(game_path) else 0
-        return game > 5000, f"{out.encoder_name}, {size} Byte, Spiel-Aufnahme {game} Byte"
+        return game > 5000, tr("{encoder_name}, {size} Byte, Spiel-Aufnahme {game} Byte", encoder_name=out.encoder_name, size=size, game=game)
 
 
 def _clock(sec):
@@ -1939,16 +1945,15 @@ def _target_label(key):
 def _nice_error(text):
     low = text.lower()
     if low.startswith("feeder:video"):
-        return ("Eine Kamera liefert gerade kein Bild – Studio versucht es weiter. "
-                "Für die Gibeon Kamera muss Broadcast laufen.")
+        return (tr("Eine Kamera liefert gerade kein Bild – Studio versucht es weiter. Für die Gibeon Kamera muss Broadcast laufen."))
     if low.startswith("feeder:screen"):
-        return "Die Bildschirmfreigabe liefert gerade kein Bild – Studio versucht es weiter."
+        return tr("Die Bildschirmfreigabe liefert gerade kein Bild – Studio versucht es weiter.")
     if "v4l2" in low or "video" in low and "device" in low:
-        return "Kamera oder Capture-Karte antwortet nicht – ist sie angeschlossen oder in einem anderen Programm offen?"
+        return tr("Kamera oder Capture-Karte antwortet nicht – ist sie angeschlossen oder in einem anderen Programm offen?")
     if low.startswith("monitor:"):
-        return "Mithören ist ausgefallen – sind die Kopfhörer noch angeschlossen?"
+        return tr("Mithören ist ausgefallen – sind die Kopfhörer noch angeschlossen?")
     if "pulse" in low:
-        return "Eine Tonquelle ist nicht verfügbar."
+        return tr("Eine Tonquelle ist nicht verfügbar.")
     if "pipewire" in low:
-        return "Die Bildschirmfreigabe wurde beendet."
+        return tr("Die Bildschirmfreigabe wurde beendet.")
     return text

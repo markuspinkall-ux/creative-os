@@ -194,7 +194,7 @@ SettingsPage {
         }
         SettingRow {
             label: I18n.tr("Erreichbar")
-            hint: server.domain ? "Im Heimnetz und im Internet: https://" + server.domain
+            hint: server.domain ? I18n.tr("Im Heimnetz und im Internet: ") + "https://" + server.domain
                                 : I18n.tr("Nur im eigenen Heimnetz – von außen ist der Server nicht sichtbar.")
             last: true
             SvgIcon { name: "secure"; size: 18 }
@@ -311,7 +311,7 @@ SettingsPage {
             }
             Row {
                 spacing: 8
-                CButton { text: "duckdns.org öffnen"; onClicked: server.openDuckDns() }
+                CButton { text: I18n.tr("duckdns.org öffnen"); onClicked: server.openDuckDns() }
                 CButton {
                     text: I18n.tr("Im Internet freigeben")
                     primary: true
