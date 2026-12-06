@@ -260,7 +260,7 @@ COPY viewer3d/creative-3dansicht.desktop /usr/share/applications/creative-3dansi
 COPY viewer3d/creative-3dansicht.svg /usr/share/icons/hicolor/scalable/apps/creative-3dansicht.svg
 RUN ln -s /usr/lib/creative-3dansicht/creative-3dansicht /usr/bin/creative-3dansicht \
  && QT_QPA_PLATFORM=offscreen /usr/bin/creative-3dansicht --selftest
-# 3D Malen: GLB-Dateien mit Pinsel und Pipette nachkolorieren (three.js r187, MIT, mit Prüfsummen)
+# 3D Painter: GLB-Dateien mit Pinsel und Pipette nachkolorieren (three.js r187, MIT, mit Prüfsummen)
 ARG THREE_TAG=r187
 RUN set -e; d=/usr/lib/gibeon-3dmalen/three; base="https://raw.githubusercontent.com/mrdoob/three.js/${THREE_TAG}"; \
     for e in \

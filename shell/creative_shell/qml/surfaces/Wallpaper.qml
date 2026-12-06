@@ -2112,7 +2112,10 @@ Item {
             { label: I18n.tr("Kopieren"), icon: "files", act: "copy" }
         ].concat(desktop.selectedCount === 1 ? [{ label: I18n.tr("Umbenennen  ·  F2"), icon: "rename", act: "rename" }] : []).concat([
             { label: I18n.tr("Löschen (in den Papierkorb)  ·  Entf"), icon: "trash", act: "trash" }
-        ]).concat(desktop.canPaste ? [{ label: I18n.tr("Einfügen"), icon: "plus", act: "paste" }] : []))
+        ]).concat(desktop.canPaste ? [{ label: I18n.tr("Einfügen"), icon: "plus", act: "paste" }] : []).concat([
+            { sep: true },
+            { label: I18n.tr("Eigenschaften"), icon: "info", act: "properties" }
+        ]))
         onTriggered: (act) => {
             if (act === "shelf") desktop.selectedPaths().forEach(p => shelf.addPath(p))
             else if (act === "open") desktop.openSelected()
@@ -2122,8 +2125,64 @@ Item {
             else if (act === "copy") desktop.copySelected()
             else if (act === "rename") root.startRename()
             else if (act === "paste") desktop.paste()
+            else if (act === "properties") { propsPopup.info = ({}); desktop.requestProperties(); propsPopup.open() }
         }
     }
+
+    // ---- Eigenschaften (Rechtsklick auf Datei/Ordner) ----
+    Connections {
+        target: desktop
+        function onPropertiesReady(info) { propsPopup.info = info }
+    }
+    Popup {
+        id: propsPopup
+        property var info: ({})
+        anchors.centerIn: parent
+        width: 460
+        modal: true
+        focus: true
+        padding: 22
+        closePolicy: Popup.CloseOnPressOutside | Popup.CloseOnEscape
+        Overlay.modal: Rectangle { color: Qt.rgba(0, 0, 0, 0.35) }
+        background: Rectangle { radius: 16; color: Theme.raised; border.color: Theme.hairline }
+        contentItem: Column {
+            spacing: 16
+            Text {
+                width: parent.width
+                text: propsPopup.info.name || ""
+                elide: Text.ElideMiddle
+                color: Theme.text
+                font.family: Theme.fontFamily
+                font.pixelSize: 17
+                font.bold: true
+            }
+            Column {
+                spacing: 9
+                width: parent.width
+                Repeater {
+                    model: (propsPopup.info.rows || []).slice(0, 2)
+                        .concat([[I18n.tr("Größe"), propsPopup.info.size || ""], [I18n.tr("Inhalt"), propsPopup.info.content || ""]])
+                        .concat((propsPopup.info.rows || []).slice(2))
+                        .filter(r => r[1])
+                    delegate: Row {
+                        required property var modelData
+                        spacing: 14
+                        Text { width: 110; text: modelData[0]; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13 }
+                        Text {
+                            width: 290
+                            text: modelData[1]
+                            wrapMode: Text.WrapAnywhere
+                            color: Theme.text
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 13
+                        }
+                    }
+                }
+            }
+            CButton { anchors.right: parent.right; text: I18n.tr("Schließen"); primary: true; onClicked: propsPopup.close() }
+        }
+    }
+
     DesktopMenu {
         id: bgMenu
         entries: (desktop.canPaste ? [{ label: I18n.tr("Einfügen"), icon: "plus", act: "paste" }] : []).concat([

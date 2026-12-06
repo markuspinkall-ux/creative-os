@@ -140,6 +140,7 @@ class DesktopModel(QAbstractListModel):
     renameRequested = Signal(str)   # neuer Ordner: Namen gleich bearbeiten
     pasteFinished = Signal(bool)
     dropFinished = Signal(int)
+    propertiesReady = Signal("QVariant")   # Rechtsklick › Eigenschaften
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -524,6 +525,86 @@ class DesktopModel(QAbstractListModel):
         files = self.selectedFilePaths()
         if files:
             spawn_detached(["creative-files", "--open-with", *files])
+
+    # ---- Eigenschaften ----------------------------------------------------------
+    @Slot()
+    def requestProperties(self):
+        """Allgemeine Infos zur Auswahl; die Größe von Ordnern wird im Hintergrund nachgereicht."""
+        from PySide6.QtCore import QDateTime, QLocale, QMimeDatabase
+        sel = self._selected()
+        if not sel:
+            return
+        paths = [Path(r["path"]) for r in sel]
+        loc = QLocale()
+
+        def when(ts):
+            return loc.toString(QDateTime.fromSecsSinceEpoch(int(ts)), QLocale.FormatType.LongFormat)
+
+        def kind(p):
+            if p.is_symlink():
+                return tr("Verknüpfung")
+            if p.is_dir():
+                return tr("Ordner")
+            mt = QMimeDatabase().mimeTypeForFile(str(p))
+            return mt.comment() or tr("Datei")
+
+        rows = []
+        if len(paths) == 1:
+            p = paths[0]
+            try:
+                st = p.lstat()
+            except OSError:
+                return
+            rows.append([tr("Art"), kind(p)])
+            rows.append([tr("Ort"), str(p.parent)])
+            if p.is_symlink():
+                try:
+                    rows.append([tr("Ziel"), os.readlink(p)])
+                except OSError:
+                    pass
+            born = getattr(st, "st_birthtime", None)
+            if born:
+                rows.append([tr("Erstellt"), when(born)])
+            rows.append([tr("Geändert"), when(st.st_mtime)])
+            rows.append([tr("Letzter Zugriff"), when(st.st_atime)])
+            rows.append([tr("Rechte"), tr("Lesen und Schreiben") if os.access(p, os.W_OK) else tr("Nur lesen")])
+            name = p.name
+        else:
+            dirs = sum(1 for p in paths if p.is_dir() and not p.is_symlink())
+            rows.append([tr("Art"), tr("{n} Elemente ausgewählt", n=len(paths))])
+            rows.append([tr("Ort"), str(paths[0].parent)])
+            name = tr("{files} Dateien, {dirs} Ordner", files=len(paths) - dirs, dirs=dirs)
+        info = {"name": name, "rows": rows, "size": tr("wird berechnet …"), "content": "",
+                "isDir": len(paths) == 1 and paths[0].is_dir()}
+        self.propertiesReady.emit(info)
+
+        def work():
+            total = files = folders = 0
+            for p in paths:
+                if p.is_dir() and not p.is_symlink():
+                    for root, dirnames, filenames in os.walk(p, onerror=lambda _e: None):
+                        folders += len(dirnames)
+                        for f in filenames:
+                            try:
+                                total += os.lstat(os.path.join(root, f)).st_size
+                                files += 1
+                            except OSError:
+                                pass
+                else:
+                    try:
+                        total += p.lstat().st_size
+                        files += 1
+                    except OSError:
+                        pass
+            exact = loc.toString(total)
+            done = dict(info)
+            done["size"] = (loc.formattedDataSize(total) + " " + tr("({bytes} Byte)", bytes=exact)) if total >= 1024 \
+                else tr("{bytes} Byte", bytes=exact)
+            if any(p.is_dir() and not p.is_symlink() for p in paths):
+                done["content"] = tr("{files} Dateien, {dirs} Ordner", files=loc.toString(files), dirs=loc.toString(folders))
+            post(self.propertiesReady.emit, done)
+
+        threading.Thread(target=work, daemon=True).start()
 
     @Slot(result="QVariantList")
     def selectedPaths(self):

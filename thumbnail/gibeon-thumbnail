@@ -354,9 +354,9 @@ class Studio(QMainWindow):
             self.add_text()
         self.refresh_lists()
         self.load_controls()
-        self.hint.setText({"Bilder": "Bild in der Vorschau ziehen · Mausrad = Größe",
-                           "Text": "Text in der Vorschau ziehen · Mausrad = Schriftgröße",
-                           "Extras": "Sticker in der Vorschau ziehen · Mausrad = Größe"}.get(STEPS[n], ""))
+        self.hint.setText({tr("Bilder"): tr("Bild in der Vorschau ziehen · Mausrad = Größe"),
+                           tr("Text"): tr("Text in der Vorschau ziehen · Mausrad = Schriftgröße"),
+                           tr("Extras"): tr("Sticker in der Vorschau ziehen · Mausrad = Größe")}.get(STEPS[n], ""))
         self.canvas.update()
 
     def changed(self):

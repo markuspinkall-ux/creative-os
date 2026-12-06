@@ -41,7 +41,7 @@ Popup {
             width: parent.width
             Repeater {
                 model: [
-                    ["Art", dlg.info.type], ["Ort", dlg.info.location],
+                    [I18n.tr("Art"), dlg.info.type], [I18n.tr("Ort"), dlg.info.location],
                     [I18n.tr("Größe"), dlg.info.size], [I18n.tr("Geändert"), dlg.info.changed]
                 ].filter(r => r[1])
                 delegate: Row {
