@@ -1,6 +1,6 @@
 [Plymouth Theme]
 Name=Gibeon OS
-Description=Startbildschirm von Gibeon OS (Graphit)
+Description=Start- und Herunterfahrbildschirm von Gibeon OS (Logo auf Schwarz)
 ModuleName=two-step
 
 [two-step]
@@ -17,8 +17,8 @@ WatermarkHorizontalAlignment=.5
 WatermarkVerticalAlignment=.5
 Transition=none
 TransitionDuration=0.0
-BackgroundStartColor=0x12151b
-BackgroundEndColor=0x12151b
+BackgroundStartColor=0x000000
+BackgroundEndColor=0x000000
 ProgressBarBackgroundColor=0x232836
 ProgressBarForegroundColor=0x8fb3ff
 MessageBelowAnimation=true

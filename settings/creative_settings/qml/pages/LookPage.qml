@@ -229,6 +229,21 @@ SettingsPage {
     }
 
     Card {
+        title: I18n.tr("Taskleiste")
+        subtitle: I18n.tr("Reihenfolge der angehefteten Apps")
+        SettingRow {
+            label: I18n.tr("Nach Nutzung sortieren")
+            hint: I18n.tr("Die meistgenutzte App steht vorne. Umsortiert wird beim Anmelden, damit nichts unter der Maus wegspringt. Aus: die Reihenfolge, in der du die Apps angeheftet hast.")
+            last: true
+            CSwitch {
+                checked: look.sortByUse
+                label: I18n.tr("Taskleiste nach Nutzung sortieren")
+                onToggled: (v) => look.setSortByUse(v)
+            }
+        }
+    }
+
+    Card {
         title: I18n.tr("Gerade läuft")
         subtitle: I18n.tr("Interpret und Titel des laufenden Liedes mittig in der Taskleiste")
         SettingRow {
