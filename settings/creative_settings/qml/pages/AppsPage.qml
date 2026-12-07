@@ -143,7 +143,7 @@ SettingsPage {
     Card {
         visible: root.others.length > 0
         title: I18n.tr("Weitere Apps") + "  ★"
-        subtitle: I18n.tr("Installierte Programme anderer Hersteller, z. B. Steam, Flatpak- und Android-Apps")
+        subtitle: I18n.tr("Installierte Programme anderer Hersteller, z. B. Flatpak- und Android-Apps oder selbst angelegte Verknüpfungen")
         Repeater {
             model: root.others
             delegate: AppRow {

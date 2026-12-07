@@ -24,6 +24,13 @@ for name, cat in (("Steam", "Game;"), ("Discord", "Network;InstantMessaging;"), 
                   ("LibreOffice Calc", "Office;Spreadsheet;"), ("VS Code", "Development;IDE;")):
     (apps_dir / f"{name.lower().replace(' ', '-')}.desktop").write_text(
         f"[Desktop Entry]\nType=Application\nName={name}\nExec=true\nCategories={cat}\n", encoding="utf-8")
+# Fest mitgeliefert (kein Stern): Terminal; selbst angelegt (Stern): ein Lösungsbuch im Benutzerordner
+(apps_dir / "org.kde.konsole.desktop").write_text(
+    "[Desktop Entry]\nType=Application\nName=Terminal\nExec=true\nCategories=System;TerminalEmulator;\n", encoding="utf-8")
+user_dir = tmp / "data/applications"
+user_dir.mkdir(parents=True)
+(user_dir / "gibeon-ocarina-loesungsbuch.desktop").write_text(
+    "[Desktop Entry]\nType=Application\nName=Ocarina of Time Lösungsbuch\nExec=true\nCategories=Game;\n", encoding="utf-8")
 sys.path.insert(0, str(ROOT / "shell"))
 
 from PySide6.QtCore import QObject, QTimer, QUrl, Slot  # noqa: E402

@@ -263,6 +263,7 @@ Item {
                 required property string name
                 required property string icon
                 required property string desktopId
+                required property bool foreign
                 width: tiles.cellWidth
                 height: tiles.cellHeight
                 Rectangle {
@@ -281,19 +282,28 @@ Item {
                     asynchronous: true
                     smooth: true
                 }
-                Text {
+                Row {
                     anchors.top: tileIcon.bottom
                     anchors.topMargin: 6
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.leftMargin: 6
-                    anchors.rightMargin: 6
-                    horizontalAlignment: Text.AlignHCenter
-                    text: tile.name
-                    elide: Text.ElideRight
-                    color: Theme.text
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 12
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: 4
+                    Text {
+                        width: Math.min(implicitWidth, tile.width - 12 - (tile.foreign ? tileStar.implicitWidth + 4 : 0))
+                        text: tile.name
+                        elide: Text.ElideRight
+                        color: Theme.text
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 12
+                    }
+                    Text {   // nicht von Gibeon OS: dezenter Stern
+                        id: tileStar
+                        visible: tile.foreign
+                        text: "★"
+                        color: Theme.text
+                        opacity: 0.1
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 12
+                    }
                 }
                 MouseArea {
                     id: tileMouse
@@ -381,6 +391,7 @@ Item {
                 required property string icon
                 required property string comment
                 required property string desktopId
+                required property bool foreign
                 required property bool isFolder
                 required property var folderIcons
                 required property int folderCount
@@ -456,14 +467,26 @@ Item {
                 }
 
                 Text {
+                    id: rowName
                     anchors.left: appIcon.right
                     anchors.leftMargin: 14
                     anchors.right: parent.right
-                    anchors.rightMargin: 12
+                    anchors.rightMargin: 12 + (row.foreign ? rowStar.implicitWidth + 8 : 0)
                     anchors.verticalCenter: parent.verticalCenter
                     text: row.name
                     elide: Text.ElideRight
                     color: Theme.text
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 14
+                }
+                Text {   // nicht von Gibeon OS: dezenter Stern direkt hinter dem Namen
+                    id: rowStar
+                    visible: row.foreign
+                    x: rowName.x + Math.min(rowName.contentWidth, rowName.width) + 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "★"
+                    color: Theme.text
+                    opacity: 0.1
                     font.family: Theme.fontFamily
                     font.pixelSize: 14
                 }

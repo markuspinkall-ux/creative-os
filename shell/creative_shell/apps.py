@@ -35,8 +35,8 @@ from .runner import spawn_detached
 
 DESKTOP_NAMES = {"creative", "kde"}
 
-NAME, ICON, DESKTOP_ID, LETTER, COMMENT, IS_FOLDER, FOLDER_ICONS, FOLDER_COUNT = range(
-    Qt.ItemDataRole.UserRole + 1, Qt.ItemDataRole.UserRole + 9)
+NAME, ICON, DESKTOP_ID, LETTER, COMMENT, IS_FOLDER, FOLDER_ICONS, FOLDER_COUNT, FOREIGN = range(
+    Qt.ItemDataRole.UserRole + 1, Qt.ItemDataRole.UserRole + 10)
 
 # Früher lagen die eigenen Apps im Startmenü gesammelt im Ordner „Gibeon OS Suite“. Seit
 # „Emerald Earth“ stehen alle Apps ganz normal alphabetisch im Startmenü (USE_FOLDER = False);
@@ -144,20 +144,37 @@ CATEGORY_OVERRIDE = {      # eigene Apps, wo die Freedesktop-Kategorie nicht pas
 STYLES = ("kategorien", "alphabet", "kacheln")
 
 
-# Programme von Gibeon OS selbst – alles andere bekommt im Startmenü einen Stern (★)
+# Programme von Gibeon OS selbst – alles andere bekommt im Startmenü einen dezenten Stern (★, 10 % Deckkraft).
+# Eigen ist, was mit dem System ausgeliefert wird: die eigenen Apps (Präfix) und fest mitgelieferte
+# Programme wie Steam, Epic Games Launcher, Terminal und Discord.
 OWN_PREFIXES = ("creative-", "gibeon-", "orbit-", "m3u8-grabber")
-OWN_IDS = {"discord.desktop", "creative.desktop"}
-NOT_OWN = {"gibeon-epic.desktop"}           # startet nur den Launcher eines anderen Herstellers
+OWN_IDS = {"discord.desktop", "creative.desktop",
+           "steam.desktop", "com.valvesoftware.Steam.desktop",          # Steam kommt mit Gibeon OS
+           "org.kde.konsole.desktop"}                                   # Terminal
+def _user_app_dir():
+    home = os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local" / "share")
+    return os.path.join(home, "applications")
+
+
+def _from_system(entry):
+    """Mit dem System ausgeliefert? Selbst angelegte Verknüpfungen unter ~/.local/share/applications
+    (z. B. ein Lösungsbuch) gehören nicht zu Gibeon OS – außer es ist nur eine lokale Kopie einer
+    System-App (dann liegt eine gleichnamige Datei auch im System)."""
+    user = _user_app_dir()
+    path = entry.path or ""
+    if not path.startswith(user + os.sep):
+        return True
+    return any((d / entry.desktop_id).exists() for d in application_dirs() if str(d) != user)
 
 
 def is_foreign(entry):
-    """Nicht von Gibeon OS (Steam, Epic, Flatpaks, Android-Apps …) – wird im Startmenü mit ★ markiert."""
+    """Nicht von Gibeon OS (Flatpaks, Android-Apps, selbst angelegte Verknüpfungen …) – Stern im Startmenü."""
     if getattr(entry, "members", None) is not None:
         return False
     did = entry.desktop_id
-    if did in NOT_OWN:
-        return True
-    return not (did in OWN_IDS or did.startswith(OWN_PREFIXES))
+    if did in OWN_IDS:
+        return False
+    return not (did.startswith(OWN_PREFIXES) and _from_system(entry))
 
 
 def is_android(entry):
@@ -465,6 +482,7 @@ class AppModel(QAbstractListModel):
             IS_FOLDER: QByteArray(b"isFolder"),
             FOLDER_ICONS: QByteArray(b"folderIcons"),
             FOLDER_COUNT: QByteArray(b"folderCount"),
+            FOREIGN: QByteArray(b"foreign"),
         }
 
     def data(self, index, role=Qt.ItemDataRole.DisplayRole):
@@ -472,7 +490,7 @@ class AppModel(QAbstractListModel):
             return None
         e = self._shown[index.row()]
         if role in (NAME, Qt.ItemDataRole.DisplayRole):
-            return e.name + "  ★" if is_foreign(e) else e.name
+            return e.name
         if role == ICON:
             return e.icon
         if role == DESKTOP_ID:
@@ -490,6 +508,8 @@ class AppModel(QAbstractListModel):
             return [m.icon for m in (e.members or [])[:4]]
         if role == FOLDER_COUNT:
             return len(e.members or [])
+        if role == FOREIGN:
+            return is_foreign(e)
         return None
 
     # ---- Startmenü-Stil und Kategorien --------------------------------------------

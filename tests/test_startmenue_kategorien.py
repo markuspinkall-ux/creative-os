@@ -62,8 +62,29 @@ def test_gruppen_kommunikation_support_android_und_stern():
         assert apps.category_of(_e(app, ["Network"])) == "Support", app
     assert apps.category_of(_e("gibeon-android.desktop", ["System"])) == "Android"
     assert apps.category_of(_e("waydroid.com.whatsapp.desktop", ["X-WayDroid-App"])) == "Android"
-    assert apps.is_foreign(_e("steam.desktop", ["Game"]))
-    assert apps.is_foreign(_e("gibeon-epic.desktop", ["Game"]))
+    # Steam, Epic Games Launcher und Terminal werden mit Gibeon OS ausgeliefert – kein Stern
+    assert not apps.is_foreign(_e("steam.desktop", ["Game"]))
+    assert not apps.is_foreign(_e("com.valvesoftware.Steam.desktop", ["Game"]))
+    assert not apps.is_foreign(_e("gibeon-epic.desktop", ["Game"]))
+    assert not apps.is_foreign(_e("org.kde.konsole.desktop", ["System"]))
     assert apps.is_foreign(_e("org.gimp.GIMP.desktop", ["Graphics"]))
     assert not apps.is_foreign(_e("creative-writer.desktop", ["Office"]))
     assert not apps.is_foreign(_e("discord.desktop", ["Network"]))
+
+
+def test_selbst_angelegte_verknuepfung_hat_stern(tmp_path, monkeypatch):
+    """Eine eigene Verknüpfung im Benutzerordner (z. B. ein Lösungsbuch) stammt nicht von Gibeon OS –
+    auch wenn ihr Name wie eine Gibeon-App beginnt. Eine lokale Kopie einer System-App bleibt eigen."""
+    data, system = tmp_path / "data", tmp_path / "sys"
+    monkeypatch.setenv("XDG_DATA_HOME", str(data))
+    monkeypatch.setenv("XDG_DATA_DIRS", str(system))
+    monkeypatch.setenv("HOME", str(tmp_path))
+    for d in (data / "applications", system / "applications"):
+        d.mkdir(parents=True)
+    (system / "applications" / "creative-writer.desktop").write_text("x", encoding="utf-8")
+    buch = apps.AppEntry("gibeon-ocarina.desktop", str(data / "applications" / "gibeon-ocarina.desktop"),
+                         "Ocarina of Time Lösungsbuch", "", "", "", "true", False)
+    kopie = apps.AppEntry("creative-writer.desktop", str(data / "applications" / "creative-writer.desktop"),
+                          "Writer", "", "", "", "true", False)
+    assert apps.is_foreign(buch)
+    assert not apps.is_foreign(kopie)

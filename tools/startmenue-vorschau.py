@@ -31,11 +31,11 @@ class Apps(QAbstractListModel):
 
     def roleNames(self):
         return {i + 256: QByteArray(n.encode()) for i, n in enumerate(
-            ["name", "icon", "desktopId", "letter", "comment", "isFolder", "folderIcons", "folderCount"])}
+            ["name", "icon", "desktopId", "letter", "comment", "isFolder", "folderIcons", "folderCount", "foreign"])}
 
     def data(self, index, role):
         n, d, ic, _p = ROWS[index.row()]
-        return {256: n, 257: ic, 258: d, 259: n[0], 260: "", 261: False, 262: [], 263: 0}.get(role)
+        return {256: n, 257: ic, 258: d, 259: n[0], 260: "", 261: False, 262: [], 263: 0, 264: False}.get(role)
 
     folder = Property(str, lambda self: "", notify=folderChanged)
     folderName = Property(str, lambda self: "", notify=folderChanged)
