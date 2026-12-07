@@ -15,6 +15,17 @@ for a in $(cat /proc/cmdline); do
             missing="$missing --delete-if-present=$a" ;;
     esac
 done
+# Start-/Herunterfahr-Logo passend zur Akzentfarbe (Erde, Mars, …): plymouth.splash=creative-<akzent>.
+# Die Akzentfarbe merkt sich die Systemsteuerung in /var/lib/creative-os/login-look.json.
+accent="$(python3 -c 'import json; print(json.load(open("/var/lib/creative-os/login-look.json")).get("accent", "blau"))' 2>/dev/null || echo blau)"
+case "$accent" in gruen|orange|lila|grau) want="plymouth.splash=creative-$accent" ;; *) want="" ;; esac
+[ -n "$want" ] && [ ! -f "/usr/share/plymouth/themes/creative-$accent/creative-$accent.plymouth" ] && want=""
+for a in $(cat /proc/cmdline); do
+    case "$a" in
+        plymouth.splash=*) [ "$a" = "$want" ] || missing="$missing --delete-if-present=$a" ;;
+    esac
+done
+[ -n "$want" ] && ! grep -qw -- "$want" /proc/cmdline && missing="$missing --append-if-missing=$want"
 staged="$(rpm-ostree status --json 2>/dev/null | python3 -c 'import json,sys; print(any(d.get("staged") for d in json.load(sys.stdin).get("deployments",[])))' 2>/dev/null || echo False)"
 # Liegt schon ein Update bereit, warten wir bis nach dessen Neustart
 if [ -n "$missing" ] && [ "$staged" = "False" ] && command -v rpm-ostree >/dev/null 2>&1; then

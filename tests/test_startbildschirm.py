@@ -25,3 +25,17 @@ def test_kernelparameter():
     assert '"plymouth.use-simpledrm"' in CF
     qb = (ROOT / "image" / "quiet-boot" / "creative-quiet-boot").read_text(encoding="utf-8")
     assert "plymouth.use-simpledrm" in qb.split('args="', 1)[1].split('"', 1)[0]
+
+
+def test_logo_je_akzentfarbe():
+    """Erde (blau), Mars (orange) und Varianten – alle in der Startdatei, gewählt per plymouth.splash."""
+    ply = ROOT / "image" / "plymouth"
+    assert (ply / "watermark.png").is_file()
+    for akzent in ("gruen", "orange", "lila", "grau"):
+        assert (ply / "varianten" / f"{akzent}.png").is_file(), akzent
+    assert "creative-$akzent.plymouth" in CF and "90-creative-plymouth-akzente.conf" in CF
+    assert CF.index("90-creative-plymouth-akzente.conf") < CF.index("dracut --no-hostonly")
+    qb = (ROOT / "image" / "quiet-boot" / "creative-quiet-boot").read_text(encoding="utf-8")
+    assert "plymouth.splash=creative-$accent" in qb and "login-look.json" in qb
+    look = (ROOT / "login" / "creative-login-look").read_text(encoding="utf-8")
+    assert "creative-quiet-boot.service" in look

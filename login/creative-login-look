@@ -1,11 +1,12 @@
 #!/usr/bin/python3 -I
-"""Merkt sich das Design für den Anmeldebildschirm (der läuft vor der Anmeldung und kann
+"""Merkt sich das Design für den Anmeldebildschirm und das Startlogo (der läuft vor der Anmeldung und kann
 die Einstellungen im Benutzerordner nicht lesen).
 
   pkexec /usr/libexec/creative-login-look <graphit|porzellan> <blau|gruen|orange|lila|grau>
 """
 import json
 import os
+import subprocess
 import sys
 
 DESIGNS = ("graphit", "porzellan")
@@ -21,3 +22,9 @@ with open(tmp, "w") as f:
     json.dump({"design": sys.argv[1], "accent": sys.argv[2]}, f)
 os.chmod(tmp, 0o644)
 os.replace(tmp, TARGET)
+# Start-/Herunterfahr-Logo zur Akzentfarbe: Kernel-Parameter im Hintergrund setzen (ab dem nächsten Neustart)
+try:
+    subprocess.Popen(["systemctl", "start", "--no-block", "creative-quiet-boot.service"],
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+except OSError:
+    pass
