@@ -61,6 +61,25 @@ class LookTest(unittest.TestCase):
         self.assertEqual(look.default_wallpaper(qml).relative_to(qml).as_posix(),
                          "Creative/wallpapers-light/szenen/welle/bild-lila.svg")
 
+    def test_eigene_farben(self):
+        """Fenster-/Startmenüfarbe und Deckkraft: bleiben beim Designwechsel erhalten, färben Flächen ein."""
+        self.assertEqual(look.read_colors(), {"windowHue": -1, "menuHue": -1, "menuOpacity": 0})
+        look.write("graphit", "orange")
+        self.assertEqual(look.write_colors(windowHue=120, menuOpacity=40),
+                         {"windowHue": 120, "menuHue": -1, "menuOpacity": 40})
+        self.assertEqual(look.read(), ("graphit", "orange"))
+        look.write("porzellan")
+        self.assertEqual(look.read_colors()["windowHue"], 120)
+        self.assertEqual(look.read(), ("porzellan", "orange"))
+        look.write("graphit")
+        ground = look.palette()["ground"]
+        r, g, b = (int(ground[i:i + 2], 16) for i in (1, 3, 5))
+        self.assertTrue(g > r and g > b, ground)              # grünlich statt blaugrau
+        self.assertEqual(look.themed("background:#12151b"), "background:" + look.tinted("#12151b", 120, False))
+        self.assertEqual(look.themed("color:#dce6ff"), "color:#dce6ff")   # Schrift bleibt
+        look.write_colors(windowHue=-1, menuOpacity=500)
+        self.assertEqual(look.read_colors(), {"windowHue": -1, "menuHue": -1, "menuOpacity": 0})
+
     def test_nur_welle_ohne_rakete(self):
         qml = ROOT / "shell/creative_shell/qml/Creative"
         for base in ("wallpapers", "wallpapers-light"):

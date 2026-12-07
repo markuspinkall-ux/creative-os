@@ -82,6 +82,65 @@ SettingsPage {
     }
 
     Card {
+        title: I18n.tr("Farben von Fenstern und Startmenü")
+        subtitle: I18n.tr("Nur der Farbton ändert sich – die Helligkeit bleibt die des Designs, damit Schrift lesbar bleibt")
+        SettingRow {
+            label: I18n.tr("Fensterfarbe")
+            hint: I18n.tr("Gilt für die Gibeon-Programme und die Systemsteuerung; offene Programme beim nächsten Start")
+            HueSlider {
+                hue: look.windowHue
+                base: Theme.light ? "#e9eef6" : "#1c2029"
+                name: I18n.tr("Fenster")
+                onPicked: (h) => look.setWindowHue(h)
+            }
+        }
+        SettingRow {
+            label: I18n.tr("Farbe des Startmenüs")
+            hint: I18n.tr("Hintergrund des Startmenüs")
+            HueSlider {
+                hue: look.menuHue
+                base: Theme.light ? "#ffffff" : "#1c212e"
+                name: I18n.tr("Startmenü")
+                onPicked: (h) => look.setMenuHue(h)
+            }
+        }
+        SettingRow {
+            label: I18n.tr("Deckkraft des Startmenüs")
+            hint: I18n.tr("10 % = fast durchsichtig, 100 % = undurchsichtig")
+            last: true
+            Row {
+                spacing: 12
+                CSwitch {
+                    anchors.verticalCenter: parent.verticalCenter
+                    checked: look.menuOpacity > 0
+                    label: I18n.tr("Eigene Deckkraft für das Startmenü")
+                    onToggled: (v) => look.setMenuOpacity(v ? Math.round(menuOp.value) : 0)
+                }
+                CSlider {
+                    id: menuOp
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 220
+                    from: 10; to: 100; stepSize: 5
+                    value: look.menuOpacity > 0 ? look.menuOpacity : 70
+                    enabled: look.menuOpacity > 0
+                    opacity: enabled ? 1 : 0.4
+                    onPressedChanged: if (!pressed) look.setMenuOpacity(Math.round(value))
+                    Accessible.name: I18n.tr("Deckkraft des Startmenüs")
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 44
+                    text: Math.round(menuOp.value) + " %"
+                    color: Theme.text
+                    opacity: menuOp.enabled ? 1 : 0.45
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 13
+                }
+            }
+        }
+    }
+
+    Card {
         title: I18n.tr("Hintergrundbild")
         subtitle: I18n.tr("Eigene Bilder: direkt in den Ordner „Bilder“ legen – nur die erscheinen hier, Unterordner nicht.")
         Flow {
@@ -131,7 +190,7 @@ SettingsPage {
         SettingRow {
             label: I18n.tr("Hintergrund bewegt")
             readonly property bool moving: look.current === "" || look.current.indexOf("szene:") === 0
-            hint: moving ? I18n.tr("Lichtbänder ziehen, die Rakete fliegt, Sterne funkeln – pausiert, sobald ein Fenster den Schreibtisch verdeckt")
+            hint: moving ? I18n.tr("Lichtbänder wogen, Lichtpunkte funkeln – pausiert, sobald ein Fenster den Schreibtisch verdeckt")
                          : I18n.tr("Nur bei den mitgelieferten bewegten Hintergründen")
             enabled: moving
             opacity: enabled ? 1 : 0.45

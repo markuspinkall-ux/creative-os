@@ -48,16 +48,69 @@ def read():
     return (design if design in DESIGNS else "graphit"), (accent if accent in ACCENTS else "blau")
 
 
+# Eigene Farben (Systemsteuerung › Darstellung): Farbton 0–359 für Fenster und Startmenü
+# (-1 = Farbe des Designs), Deckkraft des Startmenüs 10–100 % (0 = Standard des Designs).
+# Nur der Farbton ändert sich – die Helligkeit bleibt die des Designs, Schrift bleibt lesbar.
+COLOR_KEYS = {"windowHue": -1, "menuHue": -1, "menuOpacity": 0}
+
+
+def read_colors():
+    cp = configparser.ConfigParser()
+    try:
+        cp.read(path(), encoding="utf-8")
+    except (OSError, configparser.Error):
+        pass
+    out = {}
+    for key, default in COLOR_KEYS.items():
+        try:
+            v = cp.getint("Look", key, fallback=default)
+        except ValueError:
+            v = default
+        if key.endswith("Hue"):
+            v = v if 0 <= v <= 359 else -1
+        else:
+            v = v if 10 <= v <= 100 else 0
+        out[key] = v
+    return out
+
+
+def _write_all(design, accent, colors):
+    p = path()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_name(p.name + ".neu")   # ersetzen statt überschreiben: die Taskleiste bemerkt es sofort
+    extra = "".join(f"{k}={colors[k]}\n" for k in COLOR_KEYS if colors.get(k, COLOR_KEYS[k]) != COLOR_KEYS[k])
+    tmp.write_text(f"[Look]\ndesign={design}\naccent={accent}\n{extra}", encoding="utf-8")
+    tmp.replace(p)
+
+
 def write(design=None, accent=None):
     cur_design, cur_accent = read()
     design = design if design in DESIGNS else cur_design
     accent = accent if accent in ACCENTS else cur_accent
-    p = path()
-    p.parent.mkdir(parents=True, exist_ok=True)
-    tmp = p.with_name(p.name + ".neu")   # ersetzen statt überschreiben: die Taskleiste bemerkt es sofort
-    tmp.write_text(f"[Look]\ndesign={design}\naccent={accent}\n", encoding="utf-8")
-    tmp.replace(p)
+    _write_all(design, accent, read_colors())
     return design, accent
+
+
+def write_colors(**values):
+    """windowHue / menuHue (-1 oder 0–359), menuOpacity (0 oder 10–100) setzen; Rest bleibt."""
+    colors = read_colors()
+    for key, v in values.items():
+        if key in COLOR_KEYS:
+            colors[key] = int(v)
+    _write_all(*read(), colors)
+    return read_colors()
+
+
+def tinted(value, hue, light):
+    """Fläche in den gewählten Farbton bringen – Helligkeit bleibt, Sättigung dezent."""
+    import colorsys
+    h = value.lstrip("#")
+    if hue < 0 or len(h) != 6:
+        return value
+    r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    _h, l, _s = colorsys.rgb_to_hls(r, g, b)
+    r, g, b = colorsys.hls_to_rgb(hue / 360, l, 0.45 if light else 0.28)
+    return "#%02x%02x%02x" % (round(r * 255), round(g * 255), round(b * 255))
 
 
 def is_light():
@@ -76,6 +129,10 @@ def palette(base=None):
     if accent == "grau":
         pal["accentText"] = "#eef1f6"       # auf dunklem Grau helle Schrift
         pal["select"] = "#2a2a2d" if design != "porzellan" else "#e2e2e6"
+    hue = read_colors()["windowHue"]
+    if hue >= 0:
+        for key in ("ground", "surface", "side", "raised", "track", "line", "view"):
+            pal[key] = tinted(pal[key], hue, design == "porzellan")
     if base is None:
         return pal
     out = dict(base)
@@ -174,6 +231,7 @@ _LIGHT = {
     "#6fdcc0": "#1f9e7f", "#ffb07a": "#d9773a", "#f2d58a": "#a8800f", "#d7a8ff": "#8a3fc9",
     "#ff8a8e": "#d23c45", "#5a4a22": "#f6e7bd", "#5c2a30": "#fbe0e2", "#174249": "#d6efe9",
 }
+_FLAECHEN = tuple(list(_LIGHT)[:list(_LIGHT).index("#2f4675")])   # Graphit-Flächen (bis „Auswahl“)
 _ACCENTS = ("#8fb3ff", "#9cbcff", "#84a9f7", "#68a0ff")
 _ACCENT_HOVER = ("#a3c1ff", "#a6c3ff")
 _HEX = None
@@ -188,6 +246,10 @@ def _table():
             table[h] = pal["accent"]
         for h in _ACCENT_HOVER:
             table[h] = pal["accentHover"]
+    hue = read_colors()["windowHue"]
+    if hue >= 0:                    # eigene Fensterfarbe: alle Flächen im gewählten Farbton
+        for h in _FLAECHEN:
+            table[h] = tinted(table.get(h, h), hue, design == "porzellan")
     return table, design == "porzellan"
 
 
