@@ -706,7 +706,7 @@ RUN chmod 755 /usr/libexec/creative-server-helper /usr/libexec/creative-servermo
 # ---------------------------------------------------------------------------
 # 8b3b) KI-Helfer (Desktop-Widget): lokales Sprachmodell über llama.cpp mit Vulkan –
 #       läuft auf NVIDIA und AMD, ohne Grafikkarte auf dem Prozessor.
-#       Das Modell (Gemma 4, Apache 2.0) lädt man beim Einrichten nach /var/lib/creative-ki.
+#       Das Modell (Qwen4-35B-A3B, Apache 2.0, ~33 GB) lädt man beim Einrichten nach /var/lib/creative-ki.
 # ---------------------------------------------------------------------------
 COPY ki/install-llama.sh /tmp/install-llama.sh
 RUN dnf install -y --skip-unavailable vulkan-loader mesa-vulkan-drivers libgomp && dnf clean all \

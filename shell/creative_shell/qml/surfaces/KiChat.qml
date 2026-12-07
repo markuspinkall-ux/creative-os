@@ -125,7 +125,7 @@ Window {
                     wrapMode: Text.Wrap
                     color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13
                     text: I18n.tr("Der KI-Helfer beantwortet Wissensfragen und formuliert E-Mails – ohne Konto und ohne Cloud. ")
-                        + I18n.tr("Dafür wird einmalig ein Sprachmodell (Gemma 4 von Google, Apache-2.0-Lizenz) geladen. ")
+                        + I18n.tr("Dafür wird einmalig ein Sprachmodell (Qwen4-35B-A3B von Alibaba, Apache-2.0-Lizenz, rund 33 GB) geladen. ")
                         + I18n.tr("Es gilt danach für alle Benutzerkonten auf diesem PC.")
                 }
                 Repeater {

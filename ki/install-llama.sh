@@ -3,8 +3,8 @@
 # /usr/lib/creative-ki/llama. Feste Version mit Prüfsumme.
 # Vulkan läuft auf NVIDIA und AMD; ohne passende Grafikkarte rechnet der Prozessor.
 set -eu
-TAG=b12322
-SHA256=2b44c0f29bc0a7228ce97b5105640a8a29a808a4ea945cfbaa1baa1f3694a8af
+TAG=b13043      # ab b12969 kann llama.cpp Qwen 4 (Qwen4-35B-A3B)
+SHA256=4345cc6eb7cfb0876c3270a38610a909e25d4ad70f1f1080a384516212a0d182
 DEST="${1:-/usr/lib/creative-ki/llama}"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT

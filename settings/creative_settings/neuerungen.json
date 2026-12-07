@@ -8,7 +8,8 @@
       "Startmenü: Der Stern ★ für Programme, die nicht von Gibeon OS stammen, ist jetzt ganz dezent (10 % Deckkraft). Steam, der Epic Games Launcher und das Terminal werden mit Gibeon OS ausgeliefert und tragen keinen Stern mehr; selbst angelegte Verknüpfungen (z. B. ein Lösungsbuch) bekommen dagegen einen.",
       "Hintergrund „Welle“ färbt sich nach der Akzentfarbe ein: Blau, Grün, Orange, Lila oder Grau – in Graphit, Obsidian und Porzellan. Systemsteuerung › Darstellung › Akzentfarbe.",
       "Anmeldebildschirm: Die Welle bewegt sich jetzt auch hier und erscheint in deiner Akzentfarbe, genau wie auf dem Schreibtisch.",
-      "Sperrbildschirm: zeigt die Welle jetzt ebenfalls in deiner Akzentfarbe."
+      "Sperrbildschirm: zeigt die Welle jetzt ebenfalls in deiner Akzentfarbe.",
+      "KI-Helfer: Das lokale Sprachmodell ist jetzt Qwen4-35B-A3B von Alibaba (Apache 2.0) statt Gemma 4. Es antwortet deutlich besser, braucht aber rund 33 GB Platz und am besten 32 GB Arbeitsspeicher; die Grafikkarte rechnet mit, so weit ihr Speicher reicht. Beim Öffnen des KI-Helfers einmal „Einrichten“ wählen – das alte Gemma-Modell wird danach automatisch gelöscht."
     ],
     "verbessert": [
       "Hintergrund „Welle“ ohne Rakete – nur noch Lichtbänder und funkelnde Lichtpunkte. Gilt auch für Sperrbildschirm, Installer und die Startseite des Browsers.",
