@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7.5 12.5L5 15.5v3l2.8-1.6z' fill='%238fb3ff'/%3E%3Cpath d='M16.5 12.5L19 15.5v3l-2.8-1.6z' fill='%238fb3ff'/%3E%3Cpath d='M12 2c3 2.5 4.6 6 4.6 10v4.6H7.4V12C7.4 8 9 4.5 12 2z' fill='%23dce6ff'/%3E%3Ccircle cx='12' cy='9.2' r='1.9' fill='%2312151b'/%3E%3Cpath d='M10 17.6h4l-2 4.4z' fill='%23ffb07a'/%3E%3C/svg%3E">
 <script>
 /* Design merken (Graphit/Porzellan) – vor dem ersten Zeichnen setzen, damit nichts aufblitzt */
-(function(){try{var d=localStorage.getItem("creative-design");if(d==="porzellan"||d==="obsidian")document.documentElement.setAttribute("data-design",d);}catch(e){}})();
+(function(){try{var d=localStorage.getItem("creative-design");if(d==="porzellan")document.documentElement.setAttribute("data-design",d);}catch(e){}})();
 </script>
 <style>
 :root{
@@ -489,23 +489,6 @@ html[data-design="porzellan"] .sh-hero{background:linear-gradient(110deg,#e3ebfb
 html[data-design="porzellan"] .tb-ai,
 html[data-design="porzellan"] .sm-app .ic.k{background:rgba(61,111,224,.12)}
 html[data-design="porzellan"] .brand .logo svg path[fill="#12151b"]{fill:#ffffff}
-/* ---------- Design „Obsidian“ (schwarz, Akzent Grau) ---------- */
-html[data-design="obsidian"]{
-  --ground:#000000; --surface:#01040a; --footer:#000307; --raised:#060a14; --track:#171d29;
-  --text:#e8ecf5; --muted:rgba(232,236,245,.62); --faint:rgba(232,236,245,.4);
-  --accent:#aab2c2; --accent-text:#0b0e14;
-  --line:rgba(255,255,255,.07); --hover:rgba(255,255,255,.06); --subtle:rgba(255,255,255,.03);
-  --wall:url("../bilder/wall-obsidian.jpg");
-}
-html[data-design="obsidian"] header.nav{background:rgba(0,0,0,.82)}
-html[data-design="obsidian"] .btn.primary,
-html[data-design="obsidian"] .design-switch button[aria-pressed="true"],
-html[data-design="obsidian"] .brand .logo{background:#3f4552;color:#eef1f6}
-html[data-design="obsidian"] .btn.primary:hover{background:#4a5160}
-html[data-design="obsidian"] .screen-frame,
-html[data-design="obsidian"] .shot{background:linear-gradient(180deg,#060a14,#000000);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px var(--line)}
-html[data-design="obsidian"] .card:hover{background:#060a14}
-html[data-design="obsidian"] .brand .logo svg path[fill="#12151b"]{fill:#3f4552}
 html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s}
 /* Umschalter */
 .design-switch{display:inline-flex;align-items:center;gap:4px;padding:3px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
@@ -526,6 +509,11 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
 .hw li b{font-size:14px}
 .hw li span{color:var(--muted);font-size:14px;line-height:1.45}
 </style>
+
+
+
+
+
 
 <!-- sprachen --><link rel="alternate" hreflang="de" href="https://markuspinkall-ux.github.io/creative-os/"><link rel="alternate" hreflang="en" href="https://markuspinkall-ux.github.io/creative-os/en/"><link rel="alternate" hreflang="fr" href="https://markuspinkall-ux.github.io/creative-os/fr/"><link rel="alternate" hreflang="es" href="https://markuspinkall-ux.github.io/creative-os/es/"><link rel="alternate" hreflang="it" href="https://markuspinkall-ux.github.io/creative-os/it/">
 <style>
@@ -641,7 +629,6 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
     <div class="design-switch" role="group" aria-label="Website design">
       <button type="button" data-design="graphit" aria-pressed="true" title="Graphite – dark"><svg class="i"><use href="#moon"/></svg><span>Graphite</span></button>
       <button type="button" data-design="porzellan" aria-pressed="false" title="Porcelain – light"><svg class="i"><use href="#sun"/></svg><span>Porcelain</span></button>
-      <button type="button" data-design="obsidian" aria-pressed="false" title="Obsidian – black"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="currentColor"/></svg><span>Obsidian</span></button>
     </div>
     <a class="btn primary sm" href="#download"><svg class="i"><use href="#down"/></svg>Download</a>
   </div>
@@ -651,7 +638,7 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
 <!-- ============ HERO ============ -->
 <section class="hero">
   <div class="wrap">
-    <span class="eyebrow"><b>Version 3 · Emerald Earth</b> New: now also in English, AI image generator, AI song studio and translator widget</span>
+    <span class="eyebrow"><b>Version 4 · Mellow Mars</b> New: wallpaper in your accent colour, animated sign-in screen, app management and fully in English</span>
     <h1>Works like Windows.<br><em>Runs without Windows.</em></h1>
     <p class="lead">Gibeon OS is a free operating system based on Fedora. Steam, Proton and the NVIDIA driver are already on board. And if an update causes trouble, you simply start the previous version.</p>
     <div class="cta">
@@ -738,7 +725,7 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
 
 <div class="strip">
   <div class="wrap">
-    <div class="stat"><b>Graphite, Porcelain &amp; Obsidian</b><span>dark, light or black – switch any time</span></div>
+    <div class="stat"><b>Graphite &amp; Porcelain</b><span>dark or light, in five accent colours</span></div>
     <div class="stat"><b>Steam + Proton</b><span>preinstalled, can't be removed</span></div>
     <div class="stat"><b>Read-only</b><span>you can't click the system to pieces</span></div>
     <div class="stat"><b>28 own programs</b><span>in German and English</span></div>
@@ -761,9 +748,9 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
       <div class="card"><div class="badge g"><svg class="i"><use href="#server"/></svg></div><h3>Your own website at the flick of a switch</h3><p>“My Server” turns your PC into a web server for your home network. If you like, you can make it reachable over the internet too.</p></div>
       <div class="card"><div class="badge"><svg class="i"><use href="#pad"/></svg></div><h3>Android apps</h3><p>Apps from your phone run in their own windows on the PC, with or without the Google Play Store.</p></div>
       <div class="card"><div class="badge f"><svg class="i"><use href="#image"/></svg></div><h3>Images and songs by AI</h3><p>AI Image Generator, AI Music Generator and AI Song Studio run on your NVIDIA graphics card. No image and no song goes to the internet.</p></div>
-      <div class="card"><div class="badge g"><svg class="i"><use href="#globe"/></svg></div><h3>Fully in German or English</h3><p>From the ISO's boot menu through the installer to every single program, everything is also available in English. You can switch at any time in the Control Panel. A translator widget translates offline.</p></div>
+      <div class="card"><div class="badge g"><svg class="i"><use href="#globe"/></svg></div><h3>Fully in German or English</h3><p>From the ISO's boot menu through the installer to every program, everything is also available in English. You can switch any time in the Control Panel. A translator widget translates offline.</p></div>
       <div class="card"><div class="badge"><svg class="i"><use href="#tv"/></svg></div><h3>Your own TV app for Fire TV</h3><p>At the push of a button, your IPTV channel list in the Player becomes the Gibeon TV app for Android and Fire TV – with exactly your channels.</p></div>
-      <div class="card" style="grid-column:1/-1"><div class="badge"><svg class="i"><use href="#moon"/></svg></div><h3>New: “Obsidian” theme</h3><p>Like Graphite, but with black surfaces and a grey accent colour. Saves power on OLED screens and is especially calm at night. Also applies to KDE and GTK apps and the terminal.</p></div>
+      <div class="card" style="grid-column:1/-1"><div class="badge"><svg class="i"><use href="#sun"/></svg></div><h3>New: the wave in your accent colour</h3><p>The “Wave” wallpaper takes on your accent colour – blue, green, orange, purple or grey – on the desktop, the lock screen and the sign-in screen, which is now animated too. New in the Control Panel: “Apps” – take any app out of the start menu with a slider, or bring it back.</p></div>
     </div>
   </div>
 </section>
@@ -1261,7 +1248,7 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
       <ul class="checks">
         <li><span class="n"><svg class="i"><use href="#tv"/></svg></span><div><b>Game Launcher</b><span>Your Steam games in full screen, controllable with a controller.</span></div></li>
         <li><span class="n"><svg class="i"><use href="#pad"/></svg></span><div><b>Steam + Proton out of the box</b><span>Steam Play is already switched on. Once you sign in, your library is there.</span></div></li>
-        <li><span class="n"><svg class="i"><use href="#gamepad"/></svg></span><div><b>Epic Games Launcher</b><span>In the start menu out of the box, in the “Game launchers” group right next to Steam. On first start it downloads Epic's official Linux version.</span></div></li>
+        <li><span class="n"><svg class="i"><use href="#gamepad"/></svg></span><div><b>Epic Games Launcher</b><span>In the start menu from the start, in the “Game launchers” group right next to Steam. On first launch it downloads Epic's official Linux version.</span></div></li>
         <li><span class="n"><svg class="i"><use href="#chart"/></svg></span><div><b>GameMode</b><span>Automatically switches the computer to performance mode while you play.</span></div></li>
         <li><span class="n"><svg class="i"><use href="#pc"/></svg></span><div><b>NVIDIA driver built in</b><span>The NVIDIA edition comes with the driver. AMD and Intel don't need an extra one.</span></div></li>
               </ul>
@@ -1345,8 +1332,8 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
         <ul><li>Rotate, zoom and flip through the folder</li></ul>
         <span class="based">With model-viewer by Google</span></div>
       <div class="app2"><div class="top"><span class="ai"><svg class="i"><use href="#pen"/></svg></span><div><b>3D Painter <span class="soon">NEW</span></b><span class="typ">Paint GLB figures</span></div></div>
-        <p>Paints directly on 3D models, for example on figures from 3D Studio.</p>
-        <ul><li>Brush with size, opacity and hardness, eyedropper and undo</li><li>Figures with a skeleton stay movable</li></ul>
+        <p>Paints directly onto 3D models, for example figures from 3D Studio.</p>
+        <ul><li>Brush with size, opacity and hardness, eyedropper and undo</li><li>Figures with a skeleton stay poseable</li></ul>
         <span class="based">With three.js</span></div>
       <div class="app2"><div class="top"><span class="ai"><svg class="i"><use href="#image"/></svg></span><div><b>AI Image Generator <span class="soon">NEW</span></b><span class="typ">Images from a description</span></div></div>
         <p>Creates images on your own NVIDIA graphics card. With a style reference, new images come out in the same style.</p>
@@ -1437,8 +1424,8 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
     <div class="dl">
       <div class="kicker">Download</div>
       <h2 style="margin-bottom:10px">Download</h2>
-      <p class="sub" style="margin-bottom:6px"><b style="color:var(--accent)">Gibeon OS 3 “Emerald Earth”</b>. The installation ISO automatically fetches the latest released version while installing.</p>
-      <p class="sub">Pick the edition that matches your graphics card. Write the ISO to a USB stick and boot the PC from it. The system itself is downloaded from the internet during installation, so you always get the latest version. In the stick's boot menu, choose “Install Gibeon OS (English)” for a completely English installation, or “Gibeon OS installieren (Deutsch)”, which also offers other languages.</p>
+      <p class="sub" style="margin-bottom:6px"><b style="color:var(--accent)">Gibeon OS 4 “Mellow Mars”</b>. The installation ISO automatically fetches the latest released version while installing.</p>
+      <p class="sub">Pick the edition that matches your graphics card. Write the ISO to a USB stick and boot the PC from it. The system itself is downloaded from the internet during installation, so you always get the latest version. In the stick's boot menu, choose “Install Gibeon OS (English)” for a fully English installation or “Gibeon OS installieren (Deutsch)”, which also offers more languages.</p>
       <div class="dlgrid">
         <div class="dlc"><h3>For NVIDIA</h3><p>For computers with a GeForce graphics card. The driver is already included.</p><a class="btn primary" href="https://github.com/markuspinkall-ux/creative-os/releases/download/installer/creative-os-nvidia.iso"><svg class="i"><use href="#down"/></svg>ISO for NVIDIA</a></div>
         <div class="dlc"><h3>For AMD / Intel</h3><p>For AMD and Intel graphics. Use this edition for a virtual machine too.</p><a class="btn ghost" href="https://github.com/markuspinkall-ux/creative-os/releases/download/installer/creative-os-amd.iso"><svg class="i"><use href="#down"/></svg>ISO for AMD / Intel</a></div>
@@ -1448,10 +1435,10 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
     <div class="dl" id="server" style="margin-top:28px">
       <div class="kicker">For your home server</div>
       <h2 style="margin-bottom:10px">Gibeon OS Server</h2>
-      <p class="sub">Turns an older computer, such as a Mac mini, into a server for your home network: for your own websites, scripts and databases. Instead of a desktop, only the Server Center starts – and you can also use it comfortably from your PC in the browser.</p>
+      <p class="sub">Turns an older computer, such as a Mac mini, into a server for your home network: for your own websites, scripts and databases. Instead of a desktop, only the Server Center starts – which you can also use comfortably from your PC in the browser.</p>
       <div class="dlgrid">
         <div class="dlc"><h3><svg class="i" style="vertical-align:-3px;margin-right:6px"><use href="#server"/></svg>Server Center</h3><ul class="checks" style="margin:0 0 16px"><li><span class="n"><svg class="i"><use href="#check"/></svg></span><div><span>Create websites: static, PHP, Python, Node.js or redirect, HTTPS automatically</span></div></li><li><span class="n"><svg class="i"><use href="#check"/></svg></span><div><span>Run scripts by hand or on a schedule</span></div></li><li><span class="n"><svg class="i"><use href="#check"/></svg></span><div><span>Manage MariaDB: tables, SQL editor, users, import and export</span></div></li><li><span class="n"><svg class="i"><use href="#check"/></svg></span><div><span>Shop for PHP, Node.js, Go, Rust, Java, PostgreSQL and more</span></div></li></ul><a class="btn primary" href="https://github.com/markuspinkall-ux/creative-os/releases/download/server-installer/gibeon-os-server.iso"><svg class="i"><use href="#down"/></svg>Download Gibeon OS Server</a>
-          <p style="margin:14px 0 0;font-size:13px">Read-only like Gibeon OS, with whole-system updates you can roll back. Never goes to sleep. Mac mini: hold the Alt key when switching on and choose “EFI Boot”.</p></div>
+          <p style="margin:14px 0 0;font-size:13px">Read-only like Gibeon OS, with whole-system updates that can be rolled back. Never goes to standby. Mac mini: hold the Alt key when switching on and choose “EFI Boot”.</p></div>
       </div>
       <div class="req"><span>64-bit PC with UEFI, e.g. Mac mini (2014)</span><span>Network cable during installation</span><span>ISO ≈ 1.2 GB</span><span>Server Center: http://gibeon-server.local:8770</span></div>
     </div>
@@ -1529,9 +1516,9 @@ document.querySelectorAll('.tab').forEach(function(t){
   var imgs=[].slice.call(document.querySelectorAll("img[data-hell]"));
   imgs.forEach(function(i){i.setAttribute("data-dunkel",i.getAttribute("src"));});
   function apply(d,save){
-    if(d==="porzellan"||d==="obsidian")root.setAttribute("data-design",d);else root.removeAttribute("data-design");
+    if(d==="porzellan")root.setAttribute("data-design",d);else root.removeAttribute("data-design");
     document.querySelectorAll(".design-switch button").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-design")===d));});
-    imgs.forEach(function(i){i.setAttribute("src",i.getAttribute(d==="porzellan"?"data-hell":(d==="obsidian"&&i.getAttribute("data-schwarz")?"data-schwarz":"data-dunkel")));});
+    imgs.forEach(function(i){i.setAttribute("src",i.getAttribute(d==="porzellan"?"data-hell":"data-dunkel"));});
     if(save){try{localStorage.setItem("creative-design",d);}catch(e){}}
   }
   document.querySelectorAll(".design-switch button").forEach(function(b){
@@ -1540,6 +1527,11 @@ document.querySelectorAll('.tab').forEach(function(t){
   apply(root.getAttribute("data-design")||"graphit",false);
 })();
 </script>
+
+
+
+
+
 
 <!-- sprachen -->
 <script>
