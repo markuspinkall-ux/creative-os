@@ -73,7 +73,21 @@ class Dummy(QObject):
     def lock(self): pass
 
 
+# Systemsteuerung › Apps: „Magazin“ ist ausgeschaltet – darf in keiner Ansicht und in keiner Suche auftauchen
+config.set_value("hiddenStartApps", ["creative-magazin.desktop"])
 apps = AppModel([])
+from creative_shell.apps import DESKTOP_ID  # noqa: E402
+
+
+def ids():
+    return [apps.data(apps.index(i, 0), DESKTOP_ID) for i in range(apps.rowCount())]
+
+
+assert "creative-magazin.desktop" not in ids(), "ausgeschaltete App steht im Startmenü"
+apps.filterText = "magazin"
+assert "creative-magazin.desktop" not in ids(), "ausgeschaltete App erscheint in der Suche"
+apps.filterText = ""
+print("Ausgeschaltete App (Magazin) taucht nicht auf – auch nicht in der Suche")
 view = QQuickView()
 view.engine().addImportPath(str(ROOT / "shell/creative_shell/qml"))
 session = QQmlPropertyMap()
@@ -112,6 +126,8 @@ def step():
     apps.setCategory(cat)
     if apps.property("style") != style:
         failed.append(style)
+    if "creative-magazin.desktop" in ids():
+        failed.append(style + ": Magazin sichtbar")
 
     def shoot():
         name = f"startmenue-{style}{'-' + cat.split()[0].lower() if cat else ''}.png"

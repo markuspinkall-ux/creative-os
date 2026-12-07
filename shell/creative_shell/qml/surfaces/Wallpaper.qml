@@ -2246,7 +2246,7 @@ Item {
             { label: I18n.tr("Taskmanager"), icon: "taskmanager", act: "taskmanager" },
             { sep: true },
             { label: I18n.tr("Widgets öffnen"), icon: "settings", act: "widgets" },
-            { label: I18n.tr("Einstellungen"), icon: "settings", act: "settings" }
+            { label: I18n.tr("Systemsteuerung"), icon: "settings", act: "settings" }
         ])
         onTriggered: (act) => {
             if (act === "paste") desktop.paste()

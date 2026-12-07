@@ -19,7 +19,7 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 8
         SvgIcon { name: "sparkle"; size: 18 }
-        Text { Layout.fillWidth: true; text: I18n.tr("KI-Helfer"); color: Theme.text; font.bold: true; font.family: Theme.fontFamily }
+        Text { Layout.fillWidth: true; text: "Qwen 4"; color: Theme.text; font.bold: true; font.family: Theme.fontFamily }
         Rectangle {
             visible: card.ki.state === "bereit"
             implicitWidth: badge.implicitWidth + 14; implicitHeight: 20; radius: 10
@@ -84,7 +84,7 @@ ColumnLayout {
         SvgIcon { anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; name: "send"; size: 16 }
         MouseArea { id: askMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: card.open() }
         Accessible.role: Accessible.Button
-        Accessible.name: I18n.tr("KI-Helfer öffnen")
+        Accessible.name: I18n.tr("Qwen 4 öffnen")
         Accessible.onPressAction: card.open()
     }
 }

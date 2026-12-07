@@ -14,7 +14,9 @@
     "verbessert": [
       "Hintergrund „Welle“ ohne Rakete – nur noch Lichtbänder und funkelnde Lichtpunkte. Gilt auch für Sperrbildschirm, Installer und die Startseite des Browsers.",
       "Nur noch ein mitgelieferter Hintergrund: „Welle“. Emerald Earth, Umlaufbahn, Nordlicht und Mondbasis sind entfernt – wer einen davon gewählt hatte, bekommt automatisch die Welle. Eigene Bilder aus dem Ordner „Bilder“ lassen sich weiterhin wählen.",
-      "Design „Obsidian“ wieder entfernt – es bleibt bei Graphit (dunkel) und Porzellan (hell). Wer Obsidian gewählt hatte, bekommt automatisch Graphit; die Akzentfarbe bleibt."
+      "Design „Obsidian“ wieder entfernt – es bleibt bei Graphit (dunkel) und Porzellan (hell). Wer Obsidian gewählt hatte, bekommt automatisch Graphit; die Akzentfarbe bleibt.",
+      "Der KI-Helfer heißt jetzt „Qwen 4“ – auf dem Schreibtisch-Widget, im Chat-Fenster und in den Einstellungen.",
+      "Schreibtisch › Rechtsklick: „Systemsteuerung“ statt „Einstellungen“ – heißt jetzt genauso wie im Startmenü."
     ]
   },
   {
