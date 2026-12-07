@@ -94,3 +94,33 @@ m2.showInStartMenu("creative-player.desktop")
 assert m2.hidden_apps() == [], m2.hidden_apps()
 print("Ausgeblendete Apps wieder anzeigen: in Ordnung")
 print("Taskleiste anheften/lösen: alles in Ordnung")
+
+# Taskleiste nach Nutzung: meistgenutzt vorne, beim nächsten Start; nie benutzte behalten ihre Reihenfolge
+import time  # noqa: E402
+
+vorher = ids(m2)
+for _ in range(5):
+    m2.noteUse("org.kde.konsole.desktop")         # nicht angeheftet: zählt, ändert die Leiste aber nicht
+for _ in range(3):
+    m2.noteUse("creative-claude.desktop")
+m2.noteUse("creative-files.desktop")
+assert ids(m2) == vorher, "Leiste springt während der Sitzung um"
+m3 = AppModel(config.load()["pinned"])            # „Anmelden“
+erwartet = ["creative-claude.desktop", "creative-files.desktop"] + \
+    [i for i in vorher if i not in ("creative-claude.desktop", "creative-files.desktop")]
+assert ids(m3) == erwartet, (ids(m3), erwartet)
+# Alte Nutzung verfällt (Halbwertszeit 14 Tage): vor 8 Wochen viel genutzt < heute zweimal
+usage = config.load()["appUsage"]
+usage["creative-claude.desktop"] = [10, time.time() - 56 * 24 * 3600]
+config.set_value("appUsage", usage)
+m3.noteUse("creative-files.desktop")
+assert AppModel.usage_score(config.load()["appUsage"], "creative-claude.desktop") < \
+    AppModel.usage_score(config.load()["appUsage"], "creative-files.desktop")
+m4 = AppModel(config.load()["pinned"])
+assert ids(m4)[0] == "creative-files.desktop", ids(m4)
+# Ausgeschaltet: eigene Reihenfolge bleibt
+config.set_value("taskbarSortByUse", False)
+m4.movePin("creative-player.desktop", 0)
+m5 = AppModel(config.load()["pinned"])
+assert ids(m5)[0] == "creative-player.desktop", ids(m5)
+print("Taskleiste nach Nutzung: in Ordnung")

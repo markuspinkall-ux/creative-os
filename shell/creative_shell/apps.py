@@ -14,6 +14,7 @@ import configparser
 import os
 import shlex
 import shutil
+import time
 import unicodedata
 from pathlib import Path
 
@@ -305,6 +306,8 @@ class AppModel(QAbstractListModel):
         self._watcher = QFileSystemWatcher(self)
         self._watcher.directoryChanged.connect(lambda _p: self._reload_timer.start())
         self.reload()
+        if cfg.get("taskbarSortByUse", True):
+            self.sort_pins_by_use()
 
     # ---- Laden --------------------------------------------------------------
     @Slot()
@@ -394,6 +397,39 @@ class AppModel(QAbstractListModel):
         self.endResetModel()
 
     # ---- Model --------------------------------------------------------------
+    # ---- Taskleiste: nach Nutzung sortieren -----------------------------------------
+    HALBWERTSZEIT = 14 * 24 * 3600     # alte Gewohnheiten zählen nach zwei Wochen nur noch halb
+
+    @staticmethod
+    def usage_score(usage, desktop_id, now=None):
+        punkte, zeit = (usage.get(desktop_id) or (0.0, 0.0))[:2]
+        alter = max(0.0, (now or time.time()) - zeit)
+        return punkte * 0.5 ** (alter / AppModel.HALBWERTSZEIT)
+
+    @Slot(str)
+    def noteUse(self, desktop_id):
+        """Eine App wurde gestartet oder in der Taskleiste angeklickt."""
+        if not desktop_id:
+            return
+        now = time.time()
+        usage = dict(config.load().get("appUsage") or {})
+        usage[desktop_id] = [round(self.usage_score(usage, desktop_id, now) + 1, 3), round(now)]
+        if len(usage) > 300:     # nicht endlos wachsen lassen: die schwächsten Einträge weg
+            usage = dict(sorted(usage.items(), key=lambda kv: -self.usage_score(usage, kv[0], now))[:200])
+        config.set_value("appUsage", usage)
+
+    def sort_pins_by_use(self):
+        """Angeheftete Apps nach Nutzung ordnen (meistgenutzt vorne). Gleich oft genutzte behalten
+        ihre bisherige Reihenfolge – nie benutzte bleiben also, wo sie sind (hinten)."""
+        ids = [p["desktopId"] for p in self._pinned]
+        if len(ids) < 2:
+            return
+        usage = config.load().get("appUsage") or {}
+        now = time.time()
+        order = sorted(ids, key=lambda i: -round(self.usage_score(usage, i, now), 2))
+        if order != ids:
+            self._set_user_pins(order)
+
     # ---- Taskleiste: anheften / lösen --------------------------------------------
     def _set_user_pins(self, ids):
         self._user_pins = list(ids)
@@ -596,6 +632,7 @@ class AppModel(QAbstractListModel):
             self._launch(entry)
 
     def _launch(self, entry):
+        self.noteUse(entry.desktop_id)
         # gio kennt alle Feinheiten der .desktop-Spezifikation (Feldcodes, Terminal …)
         if spawn_detached(["gio", "launch", entry.path]):
             return

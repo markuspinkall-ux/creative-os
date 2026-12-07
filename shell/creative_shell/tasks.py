@@ -198,7 +198,7 @@ class TaskModel(QObject):
                 if self._window_key(w) == key and (w.get("output") == screen or not w.get("output"))]
         if not wins:
             if desktop_id:
-                self._apps.launch(desktop_id)
+                self._apps.launch(desktop_id)      # zählt als Nutzung (Taskleiste nach Nutzung)
             return
         if len(wins) == 1:
             w = wins[0]
@@ -206,7 +206,11 @@ class TaskModel(QObject):
                 self._kwin.minimize(w["id"])
             else:
                 self._kwin.activate(w["id"])
+                if desktop_id:
+                    self._apps.noteUse(desktop_id)
             return
+        if desktop_id:
+            self._apps.noteUse(desktop_id)
         current = next((n for n, w in enumerate(wins) if w.get("active")), -1)
         target = wins[(current + 1) % len(wins)] if item else wins[0]
         self._kwin.activate(target["id"])

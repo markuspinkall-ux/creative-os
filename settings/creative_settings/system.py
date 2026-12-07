@@ -671,6 +671,7 @@ class LookModel(QObject):
         self._viz_opacity = float(cfg.get("visualizerOpacity", 0.1))
         self._stats_on = bool(cfg.get("desktopStats", True))
         self._np_on = bool(cfg.get("taskbarNowPlaying", True))
+        self._sort_use = bool(cfg.get("taskbarSortByUse", True))
         self._tray_pos = "taskleiste" if cfg.get("trayPosition") == "taskleiste" else "oben"
         self._sm_style = cfg.get("startMenuStyle", "kategorien")
         if self._sm_style not in ("kategorien", "alphabet", "kacheln"):
@@ -881,6 +882,13 @@ class LookModel(QObject):
             self.changed.emit()
 
     @Slot(bool)
+    def setSortByUse(self, on):
+        """Taskleiste nach Nutzung sortieren – greift beim nächsten Anmelden."""
+        self._sort_use = bool(on)
+        shell_config.set_value("taskbarSortByUse", self._sort_use)
+        self.changed.emit()
+
+    @Slot(bool)
     def setNowPlaying(self, on):
         self._np_on = bool(on)
         shell_config.set_value("taskbarNowPlaying", self._np_on)
@@ -932,6 +940,7 @@ class LookModel(QObject):
     visualizerOpacity = Property(float, lambda self: self._viz_opacity, notify=changed)
     desktopStats = Property(bool, lambda self: self._stats_on, notify=changed)
     nowPlaying = Property(bool, lambda self: self._np_on, notify=changed)
+    sortByUse = Property(bool, lambda self: self._sort_use, notify=changed)
     trayPosition = Property(str, lambda self: self._tray_pos, notify=changed)
     startMenuStyle = Property(str, lambda self: self._sm_style, notify=changed)
     widgets = Property("QVariantMap", lambda self: dict(self._gadgets), notify=changed)

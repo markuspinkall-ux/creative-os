@@ -41,6 +41,11 @@ DEFAULTS = {
     # Solange taskbarAppsSet falsch ist, gilt die Grundausstattung aus "pinned".
     "taskbarApps": [],
     "taskbarAppsSet": False,
+    # Taskleiste nach Nutzung sortieren: meistgenutzte App vorne. Umsortiert wird nur beim
+    # Anmelden (Shell-Start), damit nichts unter der Maus wegspringt.
+    "taskbarSortByUse": True,
+    # Nutzung je App: {"desktop-id": [Punkte, Zeitstempel]} – Punkte verfallen (Halbwertszeit 14 Tage)
+    "appUsage": {},
     # Position der Ablage (Anteil der freien Fläche 0…1; -1 = oben mittig)
     "shelfX": -1.0,
     "shelfY": -1.0,
