@@ -28,6 +28,7 @@ ApplicationWindow {
         { key: "backup", name: I18n.tr("Datensicherung"), icon: "save", file: "BackupPage.qml", words: I18n.tr("sicherung backup sichern externe platte wiederherstellen") },
         { key: "printers", name: I18n.tr("Drucker"), icon: "printer", file: "PrintersPage.qml", words: I18n.tr("drucken testseite scanner") },
         { key: "server", name: I18n.tr("Mein Server"), icon: "server", file: "ServerPage.qml", words: I18n.tr("webserver webseite homepage php caddy festplatte") },
+        { key: "apps", name: I18n.tr("Apps"), icon: "grid", file: "AppsPage.qml", words: I18n.tr("programme anwendungen startmenü installiert aktivieren deaktivieren einschalten ausschalten ausblenden") },
         { key: "look", name: I18n.tr("Darstellung"), icon: "palette", file: "LookPage.qml", words: I18n.tr("hintergrund hintergrundbild wallpaper bild") },
         { key: "updates", name: I18n.tr("Software & Updates"), icon: "refresh", file: "UpdatesPage.qml", words: I18n.tr("update aktualisieren version neustart") },
         { key: "users", name: I18n.tr("Benutzerkonten"), icon: "users", file: "UsersPage.qml", words: I18n.tr("benutzer konto konten anlegen hinzufügen löschen passwort administrator familie kinder") },

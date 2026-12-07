@@ -71,6 +71,11 @@ class ShellBus(QObject):
     def showInStartMenu(self, desktop_id):
         self._apps.showInStartMenu(desktop_id)
 
+    # Systemsteuerung › Apps: Schalter aus = App verschwindet sofort aus dem Startmenü
+    @Slot(str)
+    def hideFromStartMenu(self, desktop_id):
+        self._apps.hideFromStartMenu(desktop_id)
+
     # ---- Zähler am Taskleisten-Symbol (z. B. ungelesene WhatsApp-Nachrichten) ----
     @Slot(str, int)
     def setBadge(self, app, count):

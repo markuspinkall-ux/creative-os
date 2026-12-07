@@ -1,4 +1,4 @@
-"""Startpunkt: `creative-settings [--page netzwerk|vpn|bildschirme|ton|drucker|darstellung|updates|system]`."""
+"""Startpunkt: `creative-settings [--page netzwerk|vpn|apps|bildschirme|ton|drucker|darstellung|updates|system]`."""
 
 import argparse
 import signal
@@ -22,6 +22,7 @@ from creative_shell.vpn import VpnModel  # noqa: E402
 from creative_shell.session import SessionModel  # noqa: E402
 from creative_shell.region import RegionConsent  # noqa: E402
 
+from .apps import AppsModel  # noqa: E402
 from .displays import DisplayModel  # noqa: E402
 from .backup import BackupModel  # noqa: E402
 from .cleanup import CleanupModel  # noqa: E402
@@ -48,6 +49,7 @@ PAGES = {
     "backup": "backup", "sicherung": "backup", "datensicherung": "backup",
     "cleanup": "cleanup", "bereinigung": "cleanup", "aufraeumen": "cleanup",
     "gpu": "gpu", "grafikkarte": "gpu", "grafik": "gpu",
+    "apps": "apps", "programme": "apps", "anwendungen": "apps",
     "users": "users", "benutzer": "users", "konten": "users", "benutzerkonten": "users",
 }
 
@@ -90,11 +92,15 @@ def main():
         "cleanup": CleanupModel(),
         "gpu": GpuModel(),
         "users": UsersModel(),
+        "apps": AppsModel(),
         "look": LookModel(qml_root / "Creative" / "wallpapers"),
     }
     ctx = engine.rootContext()
     for name, model in models.items():
         ctx.setContextProperty(name, model)
+    from creative_shell.icons import IconFiles
+    icon_files = IconFiles()
+    ctx.setContextProperty("iconFiles", icon_files)   # App-Symbole (Seite „Apps“) wie im Startmenü
     ctx.setContextProperty("startPage", "updates" if args.neuerungen else PAGES.get(args.page.lower(), "network"))
     ctx.setContextProperty("showNews", args.neuerungen)
 
