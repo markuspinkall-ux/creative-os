@@ -29,7 +29,7 @@ Item {
     }
 
     // Symbole im Stil des Systemtrays: nur das einfarbige Zeichen, ohne runde Fläche
-    // (im Startmenü bleiben die runden Symbole)
+    // (im Startmenü genauso – iconFiles.flat)
     SvgIcon {
         anchors.centerIn: parent
         visible: root.icon.length > 0

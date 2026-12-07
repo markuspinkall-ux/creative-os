@@ -275,9 +275,11 @@ Item {
                     id: tileIcon
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: 12
-                    width: 40; height: 40
-                    sourceSize.width: 80; sourceSize.height: 80
-                    source: iconFiles.app(tile.icon)
+                    // Symbole wie in der Taskleiste: nur das Zeichen, ohne runde Fläche
+                    width: 34; height: 34
+                    sourceSize.width: 68; sourceSize.height: 68
+                    fillMode: Image.PreserveAspectFit
+                    source: iconFiles.flat(tile.icon)
                     asynchronous: true
                     smooth: true
                 }
@@ -432,7 +434,7 @@ Item {
                                 height: 11
                                 sourceSize.width: 24
                                 sourceSize.height: 24
-                                source: iconFiles.app(modelData)
+                                source: iconFiles.flat(modelData)
                                 asynchronous: true
                                 smooth: true
                             }
@@ -456,11 +458,13 @@ Item {
                     visible: !row.isFolder
                     x: 12
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 26
-                    height: 26
-                    sourceSize.width: 52
-                    sourceSize.height: 52
-                    source: iconFiles.app(row.icon)
+                    // wie in der Taskleiste: Gibeon-Symbole ohne runde Fläche, fremde Logos wie sie sind
+                    width: 24
+                    height: 24
+                    sourceSize.width: 48
+                    sourceSize.height: 48
+                    fillMode: Image.PreserveAspectFit
+                    source: iconFiles.flat(row.icon)
                     asynchronous: true
                     smooth: true
                 }
