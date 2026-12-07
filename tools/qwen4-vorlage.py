@@ -10,6 +10,18 @@ import struct
 import sys
 
 import jinja2
+from jinja2 import nodes
+from jinja2.ext import Extension
+
+
+class Generation(Extension):
+    """{% generation %}…{% endgeneration %} (Erweiterung von Hugging Face): Inhalt einfach ausgeben."""
+    tags = {"generation"}
+
+    def parse(self, parser):
+        lineno = next(parser.stream).lineno
+        body = parser.parse_statements(["name:endgeneration"], drop_needle=True)
+        return nodes.Scope(body).set_lineno(lineno)
 
 
 def gguf_metadata(path):
@@ -59,7 +71,7 @@ def main(path):
     for zeile in vorlage.splitlines():
         if any(w in zeile for w in ("raise_exception", "enable_thinking", "reasoning_effort", "system")):
             print("   │", zeile.strip()[:200])
-    env = jinja2.Environment(extensions=["jinja2.ext.loopcontrols"])
+    env = jinja2.Environment(extensions=["jinja2.ext.loopcontrols", Generation])
     env.globals["raise_exception"] = raise_exception
     env.filters.setdefault("tojson", lambda v, **k: __import__("json").dumps(v, ensure_ascii=False))
     t = env.from_string(vorlage)
@@ -84,6 +96,7 @@ def main(path):
                 print(f"FEHLER {name} · {verlauf_name}: {exc}")
     neu = [k for k in fehler if k[0].startswith("neu")]
     assert not neu, f"Vorlage lehnt die neue Einstellung ab: {fehler}"
+    assert any(k[0].startswith("bisher") for k in fehler), "alter Fehler (HTTP 500) nicht nachgestellt"
     print("Qwen-4-Vorlage: neue Einstellung funktioniert")
 
 
