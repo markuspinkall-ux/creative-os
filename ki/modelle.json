@@ -28,9 +28,7 @@
     "gpu_auto": true,
     "args": [
       "-ot",
-      "per_layer_token_embd=CPU",
-      "--reasoning-effort",
-      "low"
+      "per_layer_token_embd=CPU"
     ]
   }
 }

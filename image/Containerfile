@@ -793,7 +793,9 @@ RUN (systemctl disable plasmalogin.service 2>/dev/null || true) \
 
 # ---------------------------------------------------------------------------
 # 8d) Start- und Ausschaltbildschirm mit Gibeon-Logo statt Fedora
-#     (Plymouth-Thema; die Startdatei initramfs wird dafür neu erzeugt)
+#     (Plymouth-Thema; die Startdatei initramfs wird dafür neu erzeugt).
+#     Je Akzentfarbe ein eigenes Logo (Erde, Mars, …): Thema creative-<akzent>, alle in der
+#     Startdatei; gewählt per Kernel-Parameter plymouth.splash (creative-quiet-boot).
 # ---------------------------------------------------------------------------
 COPY image/plymouth /tmp/creative-plymouth
 RUN dnf install -y --skip-unavailable plymouth-plugin-two-step plymouth-theme-spinner && dnf clean all \
@@ -801,6 +803,15 @@ RUN dnf install -y --skip-unavailable plymouth-plugin-two-step plymouth-theme-sp
  && cp /usr/share/plymouth/themes/spinner/*.png /usr/share/plymouth/themes/creative/ \
  && cp /tmp/creative-plymouth/creative.plymouth /tmp/creative-plymouth/watermark.png /usr/share/plymouth/themes/creative/ \
  && cp /tmp/creative-plymouth/background-tile.png /usr/share/plymouth/themes/creative/background-tile.png \
+ && for akzent in gruen orange lila grau; do \
+      d=/usr/share/plymouth/themes/creative-$akzent; mkdir -p "$d"; \
+      cp /usr/share/plymouth/themes/creative/*.png "$d/"; \
+      cp "/tmp/creative-plymouth/varianten/$akzent.png" "$d/watermark.png"; \
+      sed -e "s|^Name=.*|Name=Gibeon OS ($akzent)|" -e "s|^ImageDir=.*|ImageDir=$d|" \
+          /tmp/creative-plymouth/creative.plymouth > "$d/creative-$akzent.plymouth"; \
+    done \
+ && printf 'install_items+=" %s "\n' "$(find /usr/share/plymouth/themes/creative-* -type f | sort | tr '\n' ' ')" \
+      > /usr/lib/dracut/dracut.conf.d/90-creative-plymouth-akzente.conf \
  && rm -rf /tmp/creative-plymouth \
  && plymouth-set-default-theme creative \
  && printf 'ShowDelay=0\nDeviceTimeout=8\nUseSimpledrm=1\n' >> /etc/plymouth/plymouthd.conf \
@@ -810,6 +821,8 @@ RUN dnf install -y --skip-unavailable plymouth-plugin-two-step plymouth-theme-sp
  && chmod 0600 "/usr/lib/modules/$KVER/initramfs.img" \
  && (lsinitrd "/usr/lib/modules/$KVER/initramfs.img" 2>/dev/null | grep -q "plymouth/themes/creative/background-tile.png" \
      && echo "Startbildschirm: Graphit-Thema in der Startdatei" || echo "STARTBILDSCHIRM: THEMA FEHLT IN DER STARTDATEI") \
+ && (lsinitrd "/usr/lib/modules/$KVER/initramfs.img" 2>/dev/null | grep -q "plymouth/themes/creative-orange/creative-orange.plymouth" \
+     && echo "Startbildschirm: Logos je Akzentfarbe in der Startdatei" || echo "STARTBILDSCHIRM: AKZENT-LOGOS FEHLEN IN DER STARTDATEI") \
  && (lsinitrd -f etc/plymouth/plymouthd.conf "/usr/lib/modules/$KVER/initramfs.img" 2>/dev/null | grep -q "^UseSimpledrm=1" \
      && echo "Startbildschirm: sofort sichtbar (simpledrm)" || echo "STARTBILDSCHIRM: UseSimpledrm FEHLT IN DER STARTDATEI") \
  && mkdir -p /usr/lib/bootc/kargs.d \

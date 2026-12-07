@@ -5,7 +5,7 @@ name: KI-Helfer prüfen
 on:
   push:
     branches: ["claude/**"]
-    paths: [ki/**, shell/creative_shell/ki.py, shell/creative_shell/qml/surfaces/Ki*.qml, tools/ki-test.py, .github/workflows/ki-pruefung.yml]
+    paths: [ki/**, tools/qwen4-vorlage.py, shell/creative_shell/ki.py, shell/creative_shell/qml/surfaces/Ki*.qml, tools/ki-test.py, .github/workflows/ki-pruefung.yml]
   workflow_dispatch:
 permissions:
   contents: write
@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Pakete
-        run: dnf install -y -q python3 python3-pyside6 vulkan-loader mesa-vulkan-drivers libgomp curl tar git binutils liberation-sans-fonts google-noto-sans-fonts >/dev/null
+        run: dnf install -y -q python3 python3-pyside6 vulkan-loader mesa-vulkan-drivers libgomp curl tar git binutils python3-jinja2 liberation-sans-fonts google-noto-sans-fonts >/dev/null
       - name: KI-Rechenteil (wie im Abbild)
         run: sh ki/install-llama.sh /usr/lib/creative-ki/llama && ls -la /usr/lib/creative-ki/llama
       - name: Modellliste und Lade-Helfer (wie im Abbild)
@@ -48,6 +48,8 @@ jobs:
           PY
           strings /usr/lib/creative-ki/llama/libllama*.so* 2>/dev/null | grep -m1 -i qwen4 || \
             grep -c -a -i qwen4exp /usr/lib/creative-ki/llama/libllama*.so* 
+      - name: Chat-Vorlage von Qwen 4 (so, wie der KI-Helfer fragt)
+        run: python3 tools/qwen4-vorlage.py /tmp/qwen4-teil1.gguf
       - name: Einrichten-Karte (Graphit)
         env:
           QT_QPA_PLATFORM: offscreen
