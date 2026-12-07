@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gibeon OS – Das Betriebssystem, das sich anfühlt wie Windows</title>
 <meta name="description" content="Gibeon OS ist ein kostenloses Betriebssystem auf Fedora-Basis, das sich wie Windows bedienen lässt. Steam und NVIDIA-Treiber sind vorinstalliert, Updates lassen sich zurücknehmen.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7.5 12.5L5 15.5v3l2.8-1.6z' fill='%238fb3ff'/%3E%3Cpath d='M16.5 12.5L19 15.5v3l-2.8-1.6z' fill='%238fb3ff'/%3E%3Cpath d='M12 2c3 2.5 4.6 6 4.6 10v4.6H7.4V12C7.4 8 9 4.5 12 2z' fill='%23dce6ff'/%3E%3Ccircle cx='12' cy='9.2' r='1.9' fill='%2312151b'/%3E%3Cpath d='M10 17.6h4l-2 4.4z' fill='%23ffb07a'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="bilder/favicon.png">
 <script>
 /* Design merken (Graphit/Porzellan) – vor dem ersten Zeichnen setzen, damit nichts aufblitzt */
 (function(){try{var d=localStorage.getItem("creative-design");if(d==="porzellan")document.documentElement.setAttribute("data-design",d);}catch(e){}})();
@@ -31,6 +31,8 @@ header.nav .wrap{display:flex;align-items:center;gap:28px;height:64px}
 .brand{white-space:nowrap;flex:none;display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:18px;letter-spacing:-.2px}
 .brand .logo{width:34px;height:34px;border-radius:11px;background:var(--accent);display:grid;place-items:center}
 .brand .logo svg{width:22px;height:22px}
+.brandlogo{height:32px;width:auto;display:block}
+@media (max-width:520px){.brandlogo{height:26px}}
 nav.links{display:flex;gap:20px;margin-left:auto;font-size:14.5px}
 nav.links a{white-space:nowrap;text-decoration:none;color:var(--muted);transition:color .12s}
 nav.links a:hover{color:var(--text)}
@@ -516,6 +518,7 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
 
 
 
+
 <!-- sprachen --><link rel="alternate" hreflang="de" href="https://markuspinkall-ux.github.io/creative-os/"><link rel="alternate" hreflang="en" href="https://markuspinkall-ux.github.io/creative-os/en/"><link rel="alternate" hreflang="fr" href="https://markuspinkall-ux.github.io/creative-os/fr/"><link rel="alternate" hreflang="es" href="https://markuspinkall-ux.github.io/creative-os/es/"><link rel="alternate" hreflang="it" href="https://markuspinkall-ux.github.io/creative-os/it/">
 <style>
 .lang-switch{position:relative;flex:none}
@@ -616,7 +619,7 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
 
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="#top"><span class="logo"><svg><use href="#rocket"/></svg></span>Gibeon OS</a>
+    <a class="brand" href="#top"><img class="brandlogo" src="bilder/logo.png" data-dunkel="bilder/logo.png" data-hell="bilder/logo-hell.png" alt="Gibeon OS" width="214" height="32"></a>
     <nav class="links">
       <a href="#funktionen">Was anders ist</a>
       <a href="#apps">Apps</a>
@@ -1480,7 +1483,7 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
 <footer>
   <div class="wrap">
     <div>
-      <a class="brand" href="#top" style="margin-bottom:10px"><span class="logo"><svg><use href="#rocket"/></svg></span>Gibeon OS</a>
+      <a class="brand" href="#top" style="margin-bottom:10px"><img class="brandlogo" src="bilder/logo.png" data-dunkel="bilder/logo.png" data-hell="bilder/logo-hell.png" alt="Gibeon OS" width="214" height="32"></a>
       <div>© 2026 Gibeon OS · <a href="https://github.com/markuspinkall-ux/creative-os">GitHub</a> · <a href="https://github.com/markuspinkall-ux/creative-os/issues/new?template=fehlermeldung.yml&amp;quelle=Webseite">Fehler melden</a> · <a href="forum/">Forum</a> · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></div>
     </div>
     <div class="legal">Die selbst entwickelten Programme von Gibeon OS stehen unter der GNU General Public License 3.0 (GPL-3.0). Enthaltene Open-Source-Komponenten stehen unter ihren jeweiligen Lizenzen. Gibeon OS ist ein unabhängiges Projekt und kein offizielles Produkt von Fedora, Red Hat, Valve oder Google; genannte Namen sind Marken ihrer jeweiligen Inhaber.</div>
@@ -1528,6 +1531,7 @@ document.querySelectorAll('.tab').forEach(function(t){
   apply(root.getAttribute("data-design")||"graphit",false);
 })();
 </script>
+
 
 
 
