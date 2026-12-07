@@ -1,4 +1,4 @@
-"""KI-Helfer: ein lokales Open-Source-Sprachmodell (Gemma 4, Apache 2.0) als Desktop-Widget.
+"""KI-Helfer: ein lokales Open-Source-Sprachmodell (Qwen4-35B-A3B von Alibaba, Apache 2.0) als Desktop-Widget.
 
 Alles läuft auf dem eigenen PC: llama.cpp (Vulkan – NVIDIA und AMD) rechnet,
 das Modell liegt einmal für alle Konten in /var/lib/creative-ki/modelle.
@@ -38,13 +38,13 @@ from .stimme import Sprecher
 LIB = Path(os.environ.get("CREATIVE_KI_LIB", "/usr/lib/creative-ki"))
 MODELLE = Path(os.environ.get("CREATIVE_KI_MODELLE", "/var/lib/creative-ki/modelle"))
 SETUP = "/usr/libexec/creative-ki-setup"
-REIHENFOLGE = ("gross", "mittel", "klein")
+REIHENFOLGE = ("qwen4",)          # seit Dez. 2026 nur noch Qwen 4 (vorher Gemma 4 gross/mittel/klein)
 LEERLAUF_MS = 10 * 60 * 1000
 WIKI = "https://de.wikipedia.org/w/api.php"
 WIKI_AGENT = "CreativeOS-KI/1.0 (https://github.com/markuspinkall-ux/creative-os)"
 
 SYSTEM = (
-    tr("Du bist der KI-Helfer von Gibeon OS. Du antwortest immer auf Deutsch, freundlich, klar und knapp – wie ein gut informierter Freund. Bei Wissensfragen nennst du zuerst die direkte Antwort in einem Satz und ergänzt dann höchstens drei Sätze Hintergrund. Wenn du dir nicht sicher bist, sag das ehrlich, statt etwas zu erfinden. Wenn du E-Mails, Briefe oder Nachrichten formulierst, lieferst du direkt den fertigen Text mit Betreff (bei E-Mails) und ohne lange Vorrede; Platzhalter in eckigen Klammern. Nutze einfaches Markdown (fett, Listen) nur, wenn es hilft. Heute ist der {datum}.")
+    tr("Du bist Qwen 4, die lokale KI von Gibeon OS. Du antwortest immer auf Deutsch, freundlich, klar und knapp – wie ein gut informierter Freund. Bei Wissensfragen nennst du zuerst die direkte Antwort in einem Satz und ergänzt dann höchstens drei Sätze Hintergrund. Wenn du dir nicht sicher bist, sag das ehrlich, statt etwas zu erfinden. Wenn du E-Mails, Briefe oder Nachrichten formulierst, lieferst du direkt den fertigen Text mit Betreff (bei E-Mails) und ohne lange Vorrede; Platzhalter in eckigen Klammern. Nutze einfaches Markdown (fett, Listen) nur, wenn es hilft. Heute ist der {datum}.")
 )
 
 # Schreibaufträge brauchen kein Nachschlagen
@@ -91,7 +91,7 @@ def empfehlung(liste, vram):
     for key in REIHENFOLGE:
         if key in liste and vram + 0.5 >= liste[key]["vram_gb"]:
             return key
-    return "klein"
+    return next(iter(liste), "")
 
 
 def installiert(liste):
@@ -100,9 +100,10 @@ def installiert(liste):
         info = liste.get(key)
         if not info:
             continue
-        f = MODELLE / info["datei"]
+        # Große Modelle liegen in mehreren Teilen (llama.cpp findet die weiteren Teile selbst)
+        teile = info.get("dateien") or [{"datei": info["datei"], "groesse": info["groesse"]}]
         try:
-            if f.stat().st_size == info["groesse"]:
+            if all((MODELLE / t["datei"]).stat().st_size == t["groesse"] for t in teile):
                 return key
         except OSError:
             pass
@@ -304,12 +305,18 @@ class KiHelfer(QObject):
         env = dict(os.environ)
         env["LD_LIBRARY_PATH"] = str(binary.parent) + (":" + env["LD_LIBRARY_PATH"] if env.get("LD_LIBRARY_PATH") else "")
         args = [str(binary), "-m", str(MODELLE / info["datei"]), "--host", "127.0.0.1", "--port", str(self._port),
-                "-c", "8192", "--jinja", "-ngl", "999" if gpu else "0"]
+                "-c", "8192", "--jinja", *info.get("args", [])]
+        # Qwen 4 ist größer als jede Spiele-Grafikkarte: llama.cpp teilt selbst zwischen Grafikkarte
+        # und Arbeitsspeicher auf (--fit). Zweiter Versuch ganz auf dem Prozessor.
+        if not gpu:
+            args += ["-ngl", "0"]
+        elif not info.get("gpu_auto"):
+            args += ["-ngl", "999"]
         cache = Path.home() / ".cache"
         cache.mkdir(parents=True, exist_ok=True)
         log = open(cache / "creative-ki.log", "wb")
         self._proc = subprocess.Popen(args, env=env, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
-        frist = time.monotonic() + 240
+        frist = time.monotonic() + (600 if info.get("gpu_auto") else 240)   # 33 GB brauchen beim ersten Laden
         while time.monotonic() < frist:
             if self._proc.poll() is not None:
                 return False
@@ -477,7 +484,7 @@ class KiHelfer(QObject):
 
     # ---- QML ---------------------------------------------------------------------------
     def _modelle_qml(self):
-        return [{"key": k, "name": v["name"], "beschreibung": v["beschreibung"],
+        return [{"key": k, "name": v["name"], "beschreibung": tr(v["beschreibung"]),
                  "gb": round(v["groesse"] / 1e9, 1), "empfohlen": k == empfehlung(self._liste, self._vram)}
                 for k, v in self._liste.items()]
 

@@ -379,7 +379,7 @@ Item {
             cache: true
         }
 
-        // Bewegte Hintergründe („Welle“, „Emerald Earth“, Szenen): Ebenen ziehen, die Rakete fliegt, Sterne funkeln.
+        // Bewegter Hintergrund „Welle“ (in der Akzentfarbe): Lichtbänder wogen, Lichtpunkte funkeln.
         // Sehr ruhig (eine Runde = 24 s) und nur, solange man den Schreibtisch auch sieht.
         Item {
             id: wallAnim
@@ -410,7 +410,7 @@ Item {
             Image {
                 id: wallGround
                 anchors.fill: parent
-                source: wallAnim.on ? wallAnim.d.folder + "grund.svg" : ""
+                source: wallAnim.on ? wallAnim.d.folder + (wallAnim.d.grund || "grund.svg") : ""
                 z: -2
                 sourceSize: Qt.size(width, height)
                 asynchronous: true
@@ -2246,7 +2246,7 @@ Item {
             { label: I18n.tr("Taskmanager"), icon: "taskmanager", act: "taskmanager" },
             { sep: true },
             { label: I18n.tr("Widgets öffnen"), icon: "settings", act: "widgets" },
-            { label: I18n.tr("Einstellungen"), icon: "settings", act: "settings" }
+            { label: I18n.tr("Systemsteuerung"), icon: "settings", act: "settings" }
         ])
         onTriggered: (act) => {
             if (act === "paste") desktop.paste()

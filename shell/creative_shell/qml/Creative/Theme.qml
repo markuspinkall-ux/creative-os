@@ -15,21 +15,19 @@ QtObject {
         property string accent: "blau"
     }
     readonly property bool light: look.design === "porzellan"
-    // Obsidian: wie Graphit, aber mit schwarzen Flächen (z. B. für OLED-Bildschirme)
-    readonly property bool black: look.design === "obsidian"
     readonly property string accentName: ["blau", "gruen", "orange", "lila", "grau"].indexOf(look.accent) >= 0 ? look.accent : "blau"
 
     // Flächen
-    readonly property color ground: light ? "#e9eef6" : black ? "#000000" : "#12151b"
-    readonly property color surface: light ? "#ffffff" : black ? "#040404" : "#1c2029"
-    readonly property color footer: light ? "#f4f6fa" : black ? "#020202" : "#171a22"
-    readonly property color raised: light ? "#eef1f6" : black ? "#0a0a0a" : "#232836"
-    readonly property color bar: light ? Qt.rgba(1, 1, 1, 0.86) : black ? Qt.rgba(0, 0, 0, 0.94) : Qt.rgba(26 / 255, 30 / 255, 38 / 255, 0.94)
-    readonly property color track: light ? "#cdd5e2" : black ? "#1d1d1d" : "#3a4252"
+    readonly property color ground: light ? "#e9eef6" : "#12151b"
+    readonly property color surface: light ? "#ffffff" : "#1c2029"
+    readonly property color footer: light ? "#f4f6fa" : "#171a22"
+    readonly property color raised: light ? "#eef1f6" : "#232836"
+    readonly property color bar: light ? Qt.rgba(1, 1, 1, 0.86) : Qt.rgba(26 / 255, 30 / 255, 38 / 255, 0.94)
+    readonly property color track: light ? "#cdd5e2" : "#3a4252"
     // Fluid-Glas: durchscheinend; KWin zeichnet den Hintergrund dahinter weich.
     // Ohne Weichzeichnen (glassSolid) etwas dichter, damit Schrift lesbar bleibt.
-    readonly property color glass: light ? Qt.rgba(1, 1, 1, 0.52) : black ? Qt.rgba(0, 0, 0, 0.55) : Qt.rgba(28 / 255, 33 / 255, 46 / 255, 0.50)
-    readonly property color glassSolid: light ? Qt.rgba(1, 1, 1, 0.82) : black ? Qt.rgba(0, 0, 0, 0.88) : Qt.rgba(26 / 255, 30 / 255, 40 / 255, 0.86)
+    readonly property color glass: light ? Qt.rgba(1, 1, 1, 0.52) : Qt.rgba(28 / 255, 33 / 255, 46 / 255, 0.50)
+    readonly property color glassSolid: light ? Qt.rgba(1, 1, 1, 0.82) : Qt.rgba(26 / 255, 30 / 255, 40 / 255, 0.86)
     readonly property color glassEdge: light ? Qt.rgba(1, 1, 1, 0.85) : Qt.rgba(1, 1, 1, 0.13)
     readonly property color glassShine: light ? Qt.rgba(1, 1, 1, 0.95) : Qt.rgba(1, 1, 1, 0.20)
     // Kristall-Glanz (GlassSheen): dezent – Glanz an der Oberkante und feiner Lichtstreif
@@ -50,7 +48,7 @@ QtObject {
         "grau":   { dark: "#444448", light: "#505055" }
     })
     readonly property color accent: light ? accents[accentName].light : accents[accentName].dark
-    readonly property color accentText: light || accentName === "grau" ? (light ? "#ffffff" : "#eef1f6") : black ? "#000000" : "#12151b"
+    readonly property color accentText: light || accentName === "grau" ? (light ? "#ffffff" : "#eef1f6") : "#12151b"
     readonly property color flame: light ? "#d9773a" : "#ffb07a"
     readonly property color ok: light ? "#1f9e7f" : "#6fdcc0"
 

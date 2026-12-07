@@ -1,6 +1,7 @@
 name: KI-Helfer prüfen
-# Lädt llama.cpp (Vulkan-Fassung, wie im Abbild) und das kleine Modell, stellt echte Fragen
-# (auf dem Prozessor) und fotografiert Karte und Chat-Fenster. Fotos im Branch „ki-fotos“.
+# Lädt llama.cpp (Vulkan-Fassung, wie im Abbild), prüft, dass es Qwen 4 kennt, und fotografiert
+# die Einrichten-Karte. Qwen4-35B-A3B (33 GB) passt nicht auf einen Actions-Rechner – deshalb
+# wird nur der erste, kleine Teil geladen und von llama.cpp als Qwen-4-Modell erkannt.
 on:
   push:
     branches: ["claude/**"]
@@ -16,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Pakete
-        run: dnf install -y -q python3 python3-pyside6 vulkan-loader mesa-vulkan-drivers libgomp curl tar git liberation-sans-fonts google-noto-sans-fonts >/dev/null
+        run: dnf install -y -q python3 python3-pyside6 vulkan-loader mesa-vulkan-drivers libgomp curl tar git binutils liberation-sans-fonts google-noto-sans-fonts >/dev/null
       - name: KI-Rechenteil (wie im Abbild)
         run: sh ki/install-llama.sh /usr/lib/creative-ki/llama && ls -la /usr/lib/creative-ki/llama
       - name: Modellliste und Lade-Helfer (wie im Abbild)
@@ -24,11 +25,34 @@ jobs:
           install -Dm644 ki/modelle.json /usr/lib/creative-ki/modelle.json
           install -Dm755 ki/creative-ki-setup /usr/libexec/creative-ki-setup
           python3 -c "import json; [print(k, v['name'], v['groesse']) for k, v in json.load(open('ki/modelle.json')).items()]"
-      - name: Einrichten und fragen (Graphit)
+      - name: Qwen 4 ist bekannt (Kopf des Modells, erster Teil)
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, urllib.request
+          m = json.load(open("ki/modelle.json"))["qwen4"]
+          t = m["dateien"][0]
+          data = urllib.request.urlopen(urllib.request.Request(t["url"], headers={"User-Agent": "CreativeOS-KI/1.0"}), timeout=120).read()
+          assert len(data) == t["groesse"] and hashlib.sha256(data).hexdigest() == t["sha256"], "Teil 1 passt nicht"
+          assert sum(d["groesse"] for d in m["dateien"]) == m["groesse"]
+          open("/tmp/qwen4-teil1.gguf", "wb").write(data)
+          print("Teil 1 geprüft:", len(data), "Bytes")
+          PY
+          python3 - <<'PY'
+          import struct
+          f = open("/tmp/qwen4-teil1.gguf", "rb"); assert f.read(4) == b"GGUF"
+          f.read(20)   # Version, Anzahl Tensoren, Anzahl Schlüssel
+          # erster Schlüssel ist general.architecture
+          kl = struct.unpack("<Q", f.read(8))[0]; key = f.read(kl).decode(); typ = struct.unpack("<I", f.read(4))[0]
+          vl = struct.unpack("<Q", f.read(8))[0]; arch = f.read(vl).decode()
+          print(key, "=", arch); assert "qwen4" in arch
+          PY
+          strings /usr/lib/creative-ki/llama/libllama*.so* 2>/dev/null | grep -m1 -i qwen4 || \
+            grep -c -a -i qwen4exp /usr/lib/creative-ki/llama/libllama*.so* 
+      - name: Einrichten-Karte (Graphit)
         env:
           QT_QPA_PLATFORM: offscreen
           QT_QUICK_BACKEND: software
-          KI_EINRICHTEN: "1"
+          KI_FRAGEN: "0"
         run: python3 tools/ki-test.py fotos graphit
       - name: Foto Porzellan
         if: always()

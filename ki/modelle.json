@@ -1,29 +1,36 @@
 {
-  "gross": {
-    "name": "Gemma 4 12B",
-    "beschreibung": "Beste Antworten – für Grafikkarten ab 10 GB",
-    "datei": "gemma-4-12b-it-qat-q4_0.gguf",
-    "url": "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/main/gemma-4-12b-it-qat-q4_0.gguf",
-    "groesse": 6975879296,
-    "sha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b",
-    "vram_gb": 10
-  },
-  "mittel": {
-    "name": "Gemma 4 E4B",
-    "beschreibung": "Gute Antworten – für Grafikkarten ab 6 GB",
-    "datei": "gemma-4-E4B-it-Q4_0.gguf",
-    "url": "https://huggingface.co/ggml-org/gemma-4-E4B-it-GGUF/resolve/main/gemma-4-E4B-it-Q4_0.gguf",
-    "groesse": 4590807392,
-    "sha256": "a555b900214b477d8880e7832e0b8925e139b0159640036b09fe472b6f2097f2",
-    "vram_gb": 6
-  },
-  "klein": {
-    "name": "Gemma 4 E2B",
-    "beschreibung": "Schnell und sparsam – läuft auch ohne starke Grafikkarte",
-    "datei": "gemma-4-E2B-it-Q4_0.gguf",
-    "url": "https://huggingface.co/ggml-org/gemma-4-E2B-it-GGUF/resolve/main/gemma-4-E2B-it-Q4_0.gguf",
-    "groesse": 2841481184,
-    "sha256": "8e30dff3ac4c8434c49a7036fa15564bdbb6044e42bf04550bf1a096ad7e6a52",
-    "vram_gb": 0
+  "qwen4": {
+    "name": "Qwen 4 35B-A3B",
+    "beschreibung": "Qwen4-35B-A3B von Alibaba (Apache 2.0) – rund 33 GB, empfohlen ab 32 GB Arbeitsspeicher; eine Grafikkarte beschleunigt",
+    "datei": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "dateien": [
+      {
+        "datei": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+        "url": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/main/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+        "groesse": 10948032,
+        "sha256": "3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c"
+      },
+      {
+        "datei": "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+        "url": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/main/Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+        "groesse": 27989660224,
+        "sha256": "5adee87dac6970b651dae0221d822f8ffbe99f3dbd49b9f654c750ae091a0634"
+      },
+      {
+        "datei": "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf",
+        "url": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/main/Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf",
+        "groesse": 4897230240,
+        "sha256": "70d8ede707bb6c36bdd91c3d728b76378e61a991177cdcc7b65bee70dde5f5e7"
+      }
+    ],
+    "groesse": 32897838496,
+    "vram_gb": 0,
+    "gpu_auto": true,
+    "args": [
+      "-ot",
+      "per_layer_token_embd=CPU",
+      "--reasoning-effort",
+      "low"
+    ]
   }
 }

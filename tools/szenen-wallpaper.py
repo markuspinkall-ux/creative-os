@@ -7,8 +7,9 @@ Szenen:
   umlaufbahn  ein Raumschiff zieht seine Runden um die Erde (fliegt auch hinter ihr vorbei)
   nordlicht   Nachtseite der Erde mit wehendem Polarlicht, ein Satellit zieht vorbei
   mondbasis   Erdaufgang über dem Mond: Mondbasis mit blinkenden Lichtern, die Rakete startbereit
-  welle       fließende Lichtwellen auf tiefem Blau, Lichtpunkte schweben – und klein fliegt die
-              Rakete aus Version 1 („Mighty Mercury“) durchs Bild
+  welle       fließende Lichtwellen, Lichtpunkte funkeln – eingefärbt in der gewählten Akzentfarbe
+              (blau, grün, orange, lila, grau). Seit Dez. 2026 der einzige mitgelieferte Hintergrund;
+              die übrigen Szenen bleiben nur als Vorschau (Ordner-Ausgabe) im Generator.
 
 Jede Szene ist ein Ordner mit Ebenen (SVG) und ebenen.json. Die Shell (Wallpaper.qml) bewegt die
 Ebenen nach ihrer Art: fade (überblenden), bob (schweben), sway (wehen), orbit (Umlaufbahn),
@@ -325,11 +326,24 @@ def mondbasis(design):
 
 
 # ---- Welle: fließende Lichtbänder (eigene Gestaltung, angelehnt an ruhige Konsolen-Menüs) ------------
+# Grund oben-links → Mitte → unten-rechts, Lichtfarbe der Bänder, Funkeln – je Design und Akzentfarbe
 WELLE_FARBEN = {
-    # Grund oben-links → unten-rechts, Lichtfarbe der Bänder, Funkeln
-    "graphit": ("#0a1630", "#0d2e6e", "#1a56b8", "#bcd4ff", "#dce9ff"),
-    "porzellan": ("#dce9fb", "#a7c6f1", "#6c9be0", "#ffffff", "#ffffff"),
+    "graphit": {
+        "blau": ("#0a1630", "#0d2e6e", "#1a56b8", "#bcd4ff", "#dce9ff"),
+        "gruen": ("#061d1a", "#0b4539", "#157e68", "#b8f0e0", "#d8fff4"),
+        "orange": ("#1f1008", "#55270d", "#ad521b", "#ffd2b0", "#ffe6d2"),
+        "lila": ("#140b2a", "#321a68", "#6538c4", "#dacbff", "#ece4ff"),
+        "grau": ("#0b0b0d", "#202024", "#46464c", "#d8d8dc", "#ececef"),
+    },
+    "porzellan": {
+        "blau": ("#dce9fb", "#a7c6f1", "#6c9be0", "#ffffff", "#ffffff"),
+        "gruen": ("#dcf4ed", "#a3dccb", "#5bb99c", "#ffffff", "#ffffff"),
+        "orange": ("#fbeadf", "#f3c5a3", "#e0915c", "#ffffff", "#ffffff"),
+        "lila": ("#ebe4fb", "#cab7f2", "#9a7ae3", "#ffffff", "#ffffff"),
+        "grau": ("#ededf0", "#cfcfd5", "#a0a0a8", "#ffffff", "#ffffff"),
+    },
 }
+AKZENTE = ("blau", "gruen", "orange", "lila", "grau")     # blau = grund.svg/bild.svg, sonst grund-<akzent>.svg …
 
 
 WELLE_PUNKTE = 72        # Stützpunkte je Kurve (live in Wallpaper.qml genauso viele)
@@ -371,10 +385,10 @@ def _kurve(r, o, a, p):
     return pts
 
 
-def _wellen_ebene(design, variant):
+def _wellen_ebene(design, variant, akzent="blau"):
     """Bänder als Standbild (für Anmeldung, Sperre, Installer …). Ränder blenden über einen
     Farbverlauf aus – keine SVG-Maske (die zeichnet Qt nicht sauber: eckige Kästen)."""
-    light = WELLE_FARBEN[design][3]
+    light = WELLE_FARBEN[design][akzent][3]
     grad = (f'<linearGradient id="rand{variant}" gradientUnits="userSpaceOnUse" x1="-200" y1="0" x2="{W + 200}" y2="0">'
             f'<stop offset="0" stop-color="{light}" stop-opacity="0"/><stop offset="0.12" stop-color="{light}"/>'
             f'<stop offset="0.88" stop-color="{light}"/><stop offset="1" stop-color="{light}" stop-opacity="0"/></linearGradient>')
@@ -387,21 +401,8 @@ def _wellen_ebene(design, variant):
     return f'<defs>{grad}</defs>\n  ' + "\n  ".join(paths)
 
 
-def _rakete_v1(p):
-    """Die Rakete aus Gibeon OS 1 („Mighty Mercury“), nach rechts fliegend, mit kleiner Flamme."""
-    return wrap(f'''<g transform="translate(60 30) rotate(90) scale(2.2) translate(-12 -12)">
-    <path d="M7.5 12.5L5 15.5v3l2.8-1.6z" fill="{p["rocket_fin"]}"/>
-    <path d="M16.5 12.5L19 15.5v3l-2.8-1.6z" fill="{p["rocket_fin"]}"/>
-    <path d="M12 2c3 2.5 4.6 6 4.6 10v4.6H7.4V12C7.4 8 9 4.5 12 2z" fill="{p["rocket_body"]}"/>
-    <circle cx="12" cy="9.2" r="1.9" fill="{p["rocket_window"]}"/>
-    <path d="M10 17.6h4l-2 4.4z" fill="{p["flame"]}"/>
-  </g>''', "Rakete aus Version 1", 120, 60)
-
-
-def welle(design):
-    p = PAL[design]
-    c = WELLE_FARBEN[design]
-    grund = f'''<defs>
+def _welle_grund(c):
+    return f'''<defs>
     <linearGradient id="tief" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="{c[0]}"/><stop offset="0.55" stop-color="{c[1]}"/><stop offset="1" stop-color="{c[2]}"/>
     </linearGradient>
@@ -411,7 +412,16 @@ def welle(design):
   </defs>
   <rect width="{W}" height="{H}" fill="url(#tief)"/>
   <ellipse cx="{W * 0.62:.0f}" cy="{H * 0.6:.0f}" rx="{W * 0.55:.0f}" ry="{H * 0.42:.0f}" fill="url(#schein)"/>'''
-    a = _wellen_ebene(design, "a")
+
+
+def _datei(name, akzent):
+    return name if akzent == "blau" else name.replace(".svg", f"-{akzent}.svg")
+
+
+def welle_daten(design):
+    """ebenen.json der Welle (ohne Dateien) – auch für den Anmeldebildschirm."""
+    farben = WELLE_FARBEN[design]
+    c = farben["blau"]
     rnd = random.Random(7)
     # Lichtpunkte: kleine, weich funkelnde Punkte vor allem rund um die Bänder
     stars = []
@@ -422,8 +432,11 @@ def welle(design):
             continue
         stars.append({"x": round(x), "y": round(y), "r": rnd.choice((2, 2.5, 3, 4)),
                       "o": round(rnd.uniform(0.25, 0.7), 2), "s": rnd.choice((1, 2)), "p": round(rnd.random(), 3)})
-    meta = {
+    return {
         "size": [W, H], "duration": 40000, "starColor": c[4], "stars": stars,
+        # Je Akzentfarbe eigener Grund, eigenes Standbild und eigene Lichtfarbe (Shell und Anmeldung wählen aus)
+        "accents": {a: {"grund": _datei("grund.svg", a), "bild": _datei("bild.svg", a), "ground": list(f[:3]),
+                        "color": f[3], "starColor": f[4]} for a, f in farben.items()},
         "layers": [
             {"file": "grund.svg", "kind": "static"},
             # Lichtbänder werden live gezeichnet und wogen (Wallpaper.qml, Art „waves“)
@@ -431,31 +444,36 @@ def welle(design):
              "speed": 1, "ph": 0, "min": 0.7, "max": 1, "ribbons": _wellen_streifen("a")},
             {"kind": "waves", "color": c[3], "points": WELLE_PUNKTE, "dir": -1, "k2": 1, "breath": 0.18,
              "speed": 1, "ph": 0.5, "min": 0.2, "max": 0.75, "ribbons": _wellen_streifen("b")},
-            {"file": "rakete.svg", "kind": "line", "x0": -200, "y0": 1500, "x1": 4100, "y1": 760,
-             "w": 150, "h": 75, "angle": -10, "speed": 0.5, "ph": 0.15},
         ],
     }
-    still = f'''{grund}
-  {a}
-  <g transform="translate(1900 1060) rotate(-10)">{_rakete_v1(p).split("-->", 1)[1].rsplit("</svg>", 1)[0]}</g>'''
-    return {
-        "grund.svg": wrap(grund, f"Welle, Grund ({design})"),
-        "rakete.svg": _rakete_v1(p),
-        "bild.svg": wrap(still, f"Welle ({design})"),
-        "ebenen.json": json.dumps(meta, indent=1) + "\n",
-    }
+
+
+def welle_bild(design, akzent="blau"):
+    c = WELLE_FARBEN[design][akzent]
+    return wrap(f"{_welle_grund(c)}\n  {_wellen_ebene(design, 'a', akzent)}", f"Welle ({design}, {akzent})")
+
+
+def welle(design):
+    files = {"ebenen.json": json.dumps(welle_daten(design), indent=1) + "\n"}
+    for akzent, c in WELLE_FARBEN[design].items():
+        files[_datei("grund.svg", akzent)] = wrap(_welle_grund(c), f"Welle, Grund ({design}, {akzent})")
+        files[_datei("bild.svg", akzent)] = welle_bild(design, akzent)
+    return files
 
 
 SZENEN = {"umlaufbahn": umlaufbahn, "nordlicht": nordlicht, "mondbasis": mondbasis, "welle": welle}
+MITGELIEFERT = ("welle",)   # nur „Welle“ kommt ins System (Dez. 2026); die anderen nur als Vorschau
 STANDARD = "welle"   # Standard-Hintergrund seit Gibeon OS 4 „Mellow Mars“
 
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "--creative":
     qml = ROOT / "shell/creative_shell/qml/Creative"
     for design, base in (("graphit", qml / "wallpapers"), ("porzellan", qml / "wallpapers-light")):
-        for name, fn in SZENEN.items():
+        for name in MITGELIEFERT:
             folder = base / "szenen" / name
             folder.mkdir(parents=True, exist_ok=True)
-            for fname, text in fn(design).items():
+            for old in folder.iterdir():          # alte Dateien (z. B. rakete.svg) entfernen
+                old.unlink()
+            for fname, text in SZENEN[name](design).items():
                 (folder / fname).write_text(text, encoding="utf-8")
             print("geschrieben:", folder.relative_to(ROOT))
     # Gibeon OS 4 „Mellow Mars“: „Welle“ ist der Standard – als Standbild auf Schreibtisch (ohne
@@ -467,6 +485,18 @@ if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "--creative":
                          (ROOT / "shell/lockscreen/graphit.svg", "graphit")):
         path.write_text(welle[design], encoding="utf-8")
         print("geschrieben:", path.relative_to(ROOT))
+    # Anmeldebildschirm: bewegte Welle in der Akzentfarbe (Daten für beide Designs)
+    login = ROOT / "login/creative/welle.json"
+    login.write_text(json.dumps({d: welle_daten(d) for d in ("graphit", "porzellan")}, separators=(",", ":")) + "\n",
+                     encoding="utf-8")
+    print("geschrieben:", login.relative_to(ROOT))
+    for design in ("graphit", "porzellan"):
+        folder = ROOT / "login/creative/welle" / design
+        folder.mkdir(parents=True, exist_ok=True)
+        for akzent, c in WELLE_FARBEN[design].items():
+            (folder / _datei("grund.svg", akzent)).write_text(wrap(_welle_grund(c), f"Welle, Grund ({design}, {akzent})"),
+                                                              encoding="utf-8")
+        print("geschrieben:", folder.relative_to(ROOT))
     sys.exit(0)
 
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "--iso":
@@ -497,3 +527,7 @@ if __name__ == "__main__":
             files = fn(design)
             (out / f"bild-{name}-{design}.svg").write_text(files["bild.svg"], encoding="utf-8")
             print(out / f"bild-{name}-{design}.svg")
+    for design in ("graphit", "porzellan"):
+        for akzent in AKZENTE:
+            (out / f"bild-welle-{design}-{akzent}.svg").write_text(welle_bild(design, akzent), encoding="utf-8")
+            print(out / f"bild-welle-{design}-{akzent}.svg")

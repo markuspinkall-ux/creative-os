@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 3840 2160">
+  <!-- Gibeon OS 3 – Welle, Grund (graphit, lila) -->
+  <defs>
+    <linearGradient id="tief" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#140b2a"/><stop offset="0.55" stop-color="#321a68"/><stop offset="1" stop-color="#6538c4"/>
+    </linearGradient>
+    <radialGradient id="schein" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#dacbff" stop-opacity="0.22"/><stop offset="1" stop-color="#dacbff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="3840" height="2160" fill="url(#tief)"/>
+  <ellipse cx="2381" cy="1296" rx="2112" ry="907" fill="url(#schein)"/>
+</svg>

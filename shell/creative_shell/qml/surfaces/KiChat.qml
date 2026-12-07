@@ -10,7 +10,7 @@ import Creative
 Window {
     id: win
     property var ki
-    title: I18n.tr("KI-Helfer")
+    title: "Qwen 4"
     width: 500
     height: 680
     minimumWidth: 380
@@ -67,7 +67,7 @@ Window {
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 1
-                Text { text: I18n.tr("KI-Helfer"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 16; font.bold: true }
+                Text { text: "Qwen 4"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 16; font.bold: true }
                 Text {
                     Layout.fillWidth: true
                     text: (ki.modelName ? ki.modelName + " · " : "") + I18n.tr("läuft auf deinem PC · Open Source")
@@ -124,8 +124,8 @@ Window {
                     Layout.fillWidth: true
                     wrapMode: Text.Wrap
                     color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13
-                    text: I18n.tr("Der KI-Helfer beantwortet Wissensfragen und formuliert E-Mails – ohne Konto und ohne Cloud. ")
-                        + I18n.tr("Dafür wird einmalig ein Sprachmodell (Gemma 4 von Google, Apache-2.0-Lizenz) geladen. ")
+                    text: I18n.tr("Qwen 4 beantwortet Wissensfragen und formuliert E-Mails – ohne Konto und ohne Cloud. ")
+                        + I18n.tr("Dafür wird einmalig ein Sprachmodell (Qwen4-35B-A3B von Alibaba, Apache-2.0-Lizenz, rund 33 GB) geladen. ")
                         + I18n.tr("Es gilt danach für alle Benutzerkonten auf diesem PC.")
                 }
                 Repeater {
@@ -333,7 +333,7 @@ Window {
                         font.family: Theme.fontFamily
                         font.pixelSize: 14
                         onLinkActivated: (link) => Qt.openUrlExternally(link)
-                        Accessible.name: msg.mine ? I18n.tr("Du: ") + text : I18n.tr("KI-Helfer: ") + text
+                        Accessible.name: msg.mine ? I18n.tr("Du: ") + text : "Qwen 4: " + text
                     }
                 }
                 Flow {
@@ -442,7 +442,7 @@ Window {
                         background: null
                         topPadding: 13
                         bottomPadding: 13
-                        Accessible.name: I18n.tr("Frage an den KI-Helfer")
+                        Accessible.name: I18n.tr("Frage an Qwen 4")
                         Keys.onReturnPressed: (event) => {
                             if (event.modifiers & Qt.ShiftModifier) event.accepted = false
                             else win.send()
@@ -499,7 +499,7 @@ Window {
                     Layout.fillWidth: true
                     wrapMode: Text.Wrap
                     text: ki.voice.available
-                        ? I18n.tr("Der KI-Helfer liest seine Antworten vor – offline auf deinem PC. Code wird nicht vorgelesen.")
+                        ? I18n.tr("Qwen 4 liest seine Antworten vor – offline auf deinem PC. Code wird nicht vorgelesen.")
                         : I18n.tr("Die Sprachausgabe ist auf diesem PC noch nicht verfügbar.")
                     color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12
                 }

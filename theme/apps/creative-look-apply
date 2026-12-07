@@ -1,17 +1,13 @@
 #!/bin/sh
-# Wendet das gewählte Design (graphit/porzellan/obsidian) auf GTK-, KDE- und Terminal-Programme an.
+# Wendet das gewählte Design (graphit/porzellan) auf GTK-, KDE- und Terminal-Programme an.
 # Aufruf aus den Einstellungen nach dem Umschalten und bei jeder Anmeldung (--no-gtk:
 # GTK erledigt dann creative-theme-user selbst).
 conf="${XDG_CONFIG_HOME:-$HOME/.config}"
 design=$(sed -n 's/^design=//p' "$conf/creative-os/look.conf" 2>/dev/null | head -1)
-case "$design" in porzellan|obsidian) ;; *) design=graphit ;; esac
+case "$design" in porzellan) ;; *) design=graphit ;; esac
 if [ "$design" = porzellan ]; then
     scheme=CreativePorzellan; css=/usr/share/creative-os/gtk/gtk-light.css; dark=false; gtk=Adwaita; cs=prefer-light
     icons=CreativePorzellan
-elif [ "$design" = obsidian ] && [ -f /usr/share/color-schemes/CreativeObsidian.colors ]; then
-    # Obsidian: wie Graphit, nur mit schwarzen Flächen
-    scheme=CreativeObsidian; css=/usr/share/creative-os/gtk/gtk-obsidian.css; dark=true; gtk=Adwaita-dark; cs=prefer-dark
-    icons=Creative
 else
     scheme=CreativeGraphit; css=/usr/share/creative-os/gtk/gtk.css; dark=true; gtk=Adwaita-dark; cs=prefer-dark
     icons=Creative
@@ -53,11 +49,15 @@ if [ "$design" != graphit ] || [ -n "$current" ]; then
         plasma-apply-colorscheme "$scheme" >/dev/null 2>&1 || true
     fi
 fi
-# Bildschirmsperre: heller oder dunkler Hintergrund
+# Bildschirmsperre: Welle im Design und in der Akzentfarbe (wie der Schreibtisch)
 if command -v kwriteconfig6 >/dev/null 2>&1; then
     bg=/usr/share/creative-os/lockscreen/background.svg
     [ "$design" = porzellan ] && [ -f /usr/share/creative-os/lockscreen/background-light.svg ] \
         && bg=/usr/share/creative-os/lockscreen/background-light.svg
+    accent=$(sed -n 's/^accent=//p' "$conf/creative-os/look.conf" 2>/dev/null | head -1)
+    welle=/usr/lib/creative-shell/creative_shell/qml/Creative/wallpapers
+    [ "$design" = porzellan ] && welle="$welle-light"
+    case "$accent" in gruen|orange|lila|grau) [ -f "$welle/szenen/welle/bild-$accent.svg" ] && bg="$welle/szenen/welle/bild-$accent.svg" ;; esac
     kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$bg"
 fi
 # Terminal

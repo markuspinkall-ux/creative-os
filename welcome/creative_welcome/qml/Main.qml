@@ -260,7 +260,7 @@ ApplicationWindow {
                         { icon: "files", title: I18n.tr("Dateien"), text: I18n.tr("Windows-Taste + E. Gelöschtes landet im Papierkorb unten rechts und lässt sich zurückholen.") },
                         { icon: "settings", title: I18n.tr("Systemsteuerung"), text: I18n.tr("Windows-Taste + I: WLAN, Bildschirme, Ton, Drucker, Updates und „Mein Server“.") },
                         { icon: "games", title: I18n.tr("Spielen"), text: I18n.tr("Steam ist schon dabei – einfach anmelden und loslegen.") },
-                        { icon: "sparkle", title: "KI-Helfer", text: I18n.tr("Frag das Widget auf dem Schreibtisch – Allgemeinwissen, Erklärungen oder eine E-Mail. Läuft komplett auf deinem PC.") }
+                        { icon: "sparkle", title: "Qwen 4", text: I18n.tr("Frag das Widget auf dem Schreibtisch – Allgemeinwissen, Erklärungen oder eine E-Mail. Läuft komplett auf deinem PC.") }
                     ]
                     delegate: Row {
                         spacing: 14

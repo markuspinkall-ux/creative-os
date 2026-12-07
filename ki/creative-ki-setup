@@ -4,7 +4,7 @@
 Läuft als root über pkexec (polkit: org.creativeos.ki.setup) – so teilen sich alle
 Benutzerkonten dasselbe Modell und es liegt nur einmal auf der Platte.
 
-  creative-ki-setup laden <gross|mittel|klein>
+  creative-ki-setup laden <qwen4>
   creative-ki-setup stimme <thorsten|kerstin|…>     (Stimmen fürs Vorlesen, siehe stimmen.json)
 
 Ausgabe: Zeilen „FORTSCHRITT <prozent> <text>“, am Ende „FERTIG“ oder „FEHLER <text>“.
@@ -40,31 +40,24 @@ def fehler(text):
     sys.exit(1)
 
 
-def lade(info):
-    ZIEL.mkdir(parents=True, exist_ok=True)
-    os.chmod(ZIEL.parent, 0o755)
-    os.chmod(ZIEL, 0o755)
-    ziel = ZIEL / info["datei"]
-    if ziel.is_file() and ziel.stat().st_size == info["groesse"]:
-        melde("FORTSCHRITT 100 Schon vorhanden")
-        melde("FERTIG")
+def lade_teil(d, vorher, gesamt):
+    """Eine Datei (Modell oder Teil eines Modells) laden, fortsetzbar, mit SHA-256-Prüfung.
+    vorher/gesamt: Bytes aller Teile davor bzw. insgesamt – für eine durchgehende Fortschrittsanzeige."""
+    ziel = ZIEL / d["datei"]
+    if ziel.is_file() and ziel.stat().st_size == d["groesse"]:
         return
-    frei = shutil.disk_usage(ZIEL).free
-    teil = ZIEL / (info["datei"] + ".teil")
+    teil = ZIEL / (d["datei"] + ".teil")
     schon = teil.stat().st_size if teil.is_file() else 0
-    if schon > info["groesse"]:
+    if schon > d["groesse"]:
         teil.unlink()
         schon = 0
-    if frei < info["groesse"] - schon + 512 * 1024 * 1024:
-        fehler(tr("Zu wenig Speicherplatz: {v0:.1f} GB werden gebraucht.", v0=info['groesse'] / 1e9))
-    gesamt = info["groesse"]
     # Abgebrochene Downloads werden fortgesetzt (Range)
-    for versuch in range(4):
+    for versuch in range(6):
         try:
             kopf = {"User-Agent": "CreativeOS-KI/1.0"}
             if schon:
                 kopf["Range"] = f"bytes={schon}-"
-            with urlopen(Request(info["url"], headers=kopf), timeout=30) as antwort:
+            with urlopen(Request(d["url"], headers=kopf), timeout=30) as antwort:
                 if schon and antwort.status != 206:
                     schon = 0          # Server kann nicht fortsetzen: neu anfangen
                 with open(teil, "ab" if schon else "wb") as f:
@@ -80,27 +73,65 @@ def lade(info):
                         if jetzt - zuletzt > 0.5:
                             zuletzt = jetzt
                             rate = (schon - start_bytes) / max(0.1, jetzt - start)
-                            rest = (gesamt - schon) / rate if rate > 0 else 0
+                            rest = (gesamt - vorher - schon) / rate if rate > 0 else 0
                             min_, sek = divmod(int(rest), 60)
-                            melde(tr("FORTSCHRITT {v0} {v1:.1f} von {v2:.1f} GB · noch {min_} min {sek:02d} s", v0=schon * 95 // gesamt, v1=schon / 1e9, v2=gesamt / 1e9, min_=min_, sek=sek))
-            if schon >= gesamt:
+                            melde(tr("FORTSCHRITT {v0} {v1:.1f} von {v2:.1f} GB · noch {min_} min {sek:02d} s", v0=(vorher + schon) * 95 // gesamt, v1=(vorher + schon) / 1e9, v2=gesamt / 1e9, min_=min_, sek=sek))
+            if schon >= d["groesse"]:
                 break
         except OSError as exc:
-            melde(tr("FORTSCHRITT {v0} Verbindung unterbrochen ({name__}) – neuer Versuch …", v0=schon * 95 // gesamt, name__=exc.__class__.__name__))
+            melde(tr("FORTSCHRITT {v0} Verbindung unterbrochen ({name__}) – neuer Versuch …", v0=(vorher + schon) * 95 // gesamt, name__=exc.__class__.__name__))
             time.sleep(3 + versuch * 3)
             schon = teil.stat().st_size if teil.is_file() else 0
-    if not teil.is_file() or teil.stat().st_size != gesamt:
+    if not teil.is_file() or teil.stat().st_size != d["groesse"]:
         fehler(tr("Der Download ist nicht vollständig. Bitte später noch einmal versuchen."))
-    melde(tr("FORTSCHRITT 96 Datei wird geprüft …"))
+    melde(tr("FORTSCHRITT {v0} Datei wird geprüft …", v0=min(99, (vorher + d["groesse"]) * 95 // gesamt)))
     h = hashlib.sha256()
     with open(teil, "rb") as f:
         for block in iter(lambda: f.read(1 << 22), b""):
             h.update(block)
-    if h.hexdigest() != info["sha256"]:
+    if h.hexdigest() != d["sha256"]:
         teil.unlink()
         fehler(tr("Die geladene Datei ist beschädigt (Prüfsumme falsch). Bitte noch einmal versuchen."))
     os.chmod(teil, 0o644)
     teil.replace(ziel)
+
+
+def aufraeumen(behalten):
+    """Modelle, die nicht mehr in der Liste stehen (z. B. Gemma 4 vor Qwen 4), löschen – sie belegen viele GB."""
+    for f in ZIEL.iterdir():
+        if f.name not in behalten and (f.suffix == ".gguf" or f.name.endswith(".gguf.teil")):
+            try:
+                f.unlink()
+                melde(tr("FORTSCHRITT 99 Altes Modell entfernt: {name}", name=f.name))
+            except OSError:
+                pass
+
+
+def lade(info, alle=None):
+    ZIEL.mkdir(parents=True, exist_ok=True)
+    os.chmod(ZIEL.parent, 0o755)
+    os.chmod(ZIEL, 0o755)
+    teile = info.get("dateien") or [{k: info[k] for k in ("datei", "url", "groesse", "sha256")}]
+    gesamt = sum(t["groesse"] for t in teile) or 1
+    fehlt = 0
+    for t in teile:
+        ziel = ZIEL / t["datei"]
+        if not (ziel.is_file() and ziel.stat().st_size == t["groesse"]):
+            schon = ZIEL / (t["datei"] + ".teil")
+            fehlt += t["groesse"] - (schon.stat().st_size if schon.is_file() else 0)
+    if not fehlt:
+        melde("FORTSCHRITT 100 Schon vorhanden")
+        melde("FERTIG")
+        return
+    if shutil.disk_usage(ZIEL).free < fehlt + 512 * 1024 * 1024:
+        fehler(tr("Zu wenig Speicherplatz: {v0:.1f} GB werden gebraucht.", v0=fehlt / 1e9))
+    vorher = 0
+    for t in teile:
+        lade_teil(t, vorher, gesamt)
+        vorher += t["groesse"]
+    if alle is not None:
+        behalten = {t["datei"] for m in alle.values() for t in (m.get("dateien") or [m])}
+        aufraeumen(behalten)
     melde(tr("FORTSCHRITT 100 Fertig"))
     melde("FERTIG")
 
@@ -156,12 +187,12 @@ def main():
         stimme(info)
         return
     if len(sys.argv) != 3 or sys.argv[1] != "laden":
-        fehler("Aufruf: creative-ki-setup laden <gross|mittel|klein> | stimme <name>")
+        fehler("Aufruf: creative-ki-setup laden <qwen4> | stimme <name>")
     modelle = json.loads(LISTE.read_text(encoding="utf-8"))
     info = modelle.get(sys.argv[2])
     if info is None:
         fehler(tr("Unbekanntes Modell."))
-    lade(info)
+    lade(info, modelle)
 
 
 if __name__ == "__main__":

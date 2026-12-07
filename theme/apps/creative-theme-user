@@ -5,12 +5,11 @@
 #     (Farben, Fensterrahmen). Vorher wird einmalig eine Sicherung angelegt.
 conf="${XDG_CONFIG_HOME:-$HOME/.config}"
 
-# Design (graphit = dunkel, obsidian = schwarz, porzellan = hell) – gewählt unter Einstellungen → Darstellung
+# Design (graphit = dunkel, porzellan = hell) – gewählt unter Einstellungen → Darstellung
 design=$(sed -n 's/^design=//p' "$conf/creative-os/look.conf" 2>/dev/null | head -1)
-case "$design" in porzellan|obsidian) ;; *) design=graphit ;; esac
+case "$design" in porzellan) ;; *) design=graphit ;; esac
 src=/usr/share/creative-os/gtk/gtk.css
 [ "$design" = porzellan ] && [ -f /usr/share/creative-os/gtk/gtk-light.css ] && src=/usr/share/creative-os/gtk/gtk-light.css
-[ "$design" = obsidian ] && [ -f /usr/share/creative-os/gtk/gtk-obsidian.css ] && src=/usr/share/creative-os/gtk/gtk-obsidian.css
 if [ -f "$src" ]; then
     # auch alte Fassungen erkennen (vor der Umbenennung: Orbit OS / Creative OS)
     marker='^/\* (Gibeon|Orbit|Creative) OS – '

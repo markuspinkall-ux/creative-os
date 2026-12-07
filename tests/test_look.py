@@ -53,10 +53,32 @@ class LookTest(unittest.TestCase):
                          ("#e9eef6", "#1c2433", "#1f9e7f", "#ffffff"))
 
     def test_default_wallpaper(self):
+        """Standard ist die Welle – als Standbild in Design und Akzentfarbe."""
         qml = ROOT / "shell/creative_shell/qml"
-        self.assertEqual(look.default_wallpaper(qml).name, "graphit.svg")
-        look.write("porzellan")
-        self.assertEqual(look.default_wallpaper(qml).name, "porzellan.svg")
+        self.assertEqual(look.default_wallpaper(qml).relative_to(qml).as_posix(),
+                         "Creative/wallpapers/szenen/welle/bild.svg")
+        look.write("porzellan", "lila")
+        self.assertEqual(look.default_wallpaper(qml).relative_to(qml).as_posix(),
+                         "Creative/wallpapers-light/szenen/welle/bild-lila.svg")
+
+    def test_nur_welle_ohne_rakete(self):
+        qml = ROOT / "shell/creative_shell/qml/Creative"
+        for base in ("wallpapers", "wallpapers-light"):
+            self.assertEqual(sorted(p.name for p in (qml / base / "szenen").iterdir()), ["welle"])
+            self.assertFalse((qml / base / "szenen/welle/rakete.svg").exists())
+        self.assertEqual([s for s, _ in look.SCENES], ["welle"])
+
+    def test_welle_in_akzentfarbe(self):
+        import json
+        data = json.loads((ROOT / "shell/creative_shell/qml/Creative/wallpapers/szenen/welle/ebenen.json").read_text())
+        self.assertFalse(any(l.get("file") == "rakete.svg" for l in data["layers"]))
+        look.write("graphit", "orange")
+        out = look.accent_scene(json.loads(json.dumps(data)))
+        self.assertEqual(out["grund"], "grund-orange.svg")
+        self.assertEqual({l["color"] for l in out["layers"] if l["kind"] == "waves"}, {data["accents"]["orange"]["color"]})
+        for acc in data["accents"].values():
+            self.assertTrue((ROOT / "shell/creative_shell/qml/Creative/wallpapers/szenen/welle" / acc["grund"]).exists())
+            self.assertTrue((ROOT / "login/creative/welle/graphit" / acc["grund"]).exists())
 
     def test_generated_files_current(self):
         res = subprocess.run([sys.executable, str(ROOT / "tools/porzellan.py"), "--check"], capture_output=True, text=True)
@@ -70,13 +92,12 @@ if __name__ == "__main__":
     unittest.main()
 
 
-def test_obsidian_ist_schwarz(tmp_path, monkeypatch):
-    """Obsidian: Graphit mit schwarzen Flächen – Schrift und Akzent bleiben hell."""
+def test_obsidian_entfernt(tmp_path, monkeypatch):
+    """Obsidian gibt es nicht mehr: ein gespeichertes „obsidian“ gilt als Graphit."""
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
     from creative_shell import look
-    look.write("obsidian", "blau")
-    assert look.read() == ("obsidian", "blau") and not look.is_light()
-    pal = look.palette()
-    assert pal["ground"] == "#000000" and pal["text"] == "#e8e8ea" and pal["accent"] == "#8fb3ff"
-    assert look.themed("background: #12151b; color: #dce6ff") == "background: #000000; color: #dce6ff"
-    assert look.darken("#ffb07a") == "#ffb07a"
+    look.path().parent.mkdir(parents=True, exist_ok=True)
+    look.path().write_text("[Look]\ndesign=obsidian\naccent=grau\n")
+    assert look.read() == ("graphit", "grau") and not look.is_light()
+    assert look.palette()["ground"] == "#12151b"
+    assert "obsidian" not in look.DESIGNS

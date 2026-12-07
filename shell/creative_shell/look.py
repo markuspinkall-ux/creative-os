@@ -1,4 +1,5 @@
-"""Design von Gibeon OS: „graphit“ (dunkel), „porzellan“ (hell) oder „obsidian“ (schwarz) und die Akzentfarbe.
+"""Design von Gibeon OS: „graphit“ (dunkel) oder „porzellan“ (hell) und die Akzentfarbe.
+(„obsidian“ gab es kurz im Dez. 2026 – wurde wieder entfernt; gespeichertes „obsidian“ gilt als Graphit.)
 
 Gespeichert in ~/.config/creative-os/look.conf (INI, wird auch von QML gelesen: Theme.qml).
 Python-Programme mit eigenen Farben holen sich hier ihre Palette: palette().
@@ -15,10 +16,10 @@ import shutil
 import subprocess
 from pathlib import Path
 
-DESIGNS = ("graphit", "porzellan", "obsidian")
+DESIGNS = ("graphit", "porzellan")
 ACCENTS = {"blau": ("#8fb3ff", "#3d6fe0"), "gruen": ("#6fdcc0", "#1f9e7f"),
            "orange": ("#ffb07a", "#d9773a"), "lila": ("#c3a6ff", "#7c4ddb"),
-           "grau": ("#444448", "#505055")}      # dunkles Grau (Standard bei Obsidian), helle Schrift darauf
+           "grau": ("#444448", "#505055")}      # dunkles Grau, helle Schrift darauf
 
 GRAPHIT = {"ground": "#12151b", "surface": "#1c2029", "side": "#171a22", "raised": "#232836",
            "track": "#3a4252", "line": "#2a303d", "text": "#dce6ff", "muted": "#9aa6c4", "dim": "#6f7a92",
@@ -29,30 +30,6 @@ PORZELLAN = {"ground": "#e9eef6", "surface": "#ffffff", "side": "#f4f6fa", "rais
              "accent": "#3d6fe0", "accentText": "#ffffff", "accentHover": "#2f5fcf", "select": "#dbe6fb",
              "flame": "#d9773a", "ok": "#1f9e7f", "danger": "#d23c45", "star": "#c99a1e", "view": "#ffffff"}
 
-
-
-# Seitenleisten: wie die Fensterfläche (#040404), nur einen Ticken dunkler
-_OBSIDIAN_FEST = {"#171a22": "#020202", "#171b22": "#020202"}
-
-
-def darken(value):
-    """Graphit-Fläche → Obsidian: neutrales Fast-Schwarz ohne Blaustich (aus der Helligkeit der
-    Graphit-Farbe). Helle Farben (Schrift, Signalfarben) bleiben."""
-    if value.lower() in _OBSIDIAN_FEST:
-        return _OBSIDIAN_FEST[value.lower()]
-    h = value.lstrip("#")
-    if len(h) != 6:
-        return value
-    r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
-    if max(r, g, b) > 0x5c:
-        return value
-    v = max(0, round((0.299 * r + 0.587 * g + 0.114 * b - 27) * 0.75))
-    r = g = b = v
-    return f"#{r:02x}{g:02x}{b:02x}"
-
-
-OBSIDIAN = {k: (darken(v) if k not in ("text", "muted", "dim") else v) for k, v in GRAPHIT.items()}
-OBSIDIAN.update({"text": "#e8e8ea", "muted": "#a2a2a8", "dim": "#78787e", "accentText": "#000000"})
 
 
 def path():
@@ -91,7 +68,7 @@ def palette(base=None):
     """Farbtabelle für das gewählte Design (Schlüssel wie oben); base: eigene Tabelle eines Programms,
     deren bekannte Schlüssel ersetzt werden."""
     design, accent = read()
-    pal = dict(PORZELLAN if design == "porzellan" else OBSIDIAN if design == "obsidian" else GRAPHIT)
+    pal = dict(PORZELLAN if design == "porzellan" else GRAPHIT)
     dark_acc, light_acc = ACCENTS[accent]
     pal["accent"] = light_acc if design == "porzellan" else dark_acc
     if accent != "blau":
@@ -112,11 +89,10 @@ def wallpaper_dir(qml_dir):
     return Path(qml_dir) / "Creative" / ("wallpapers-light" if is_light() else "wallpapers")
 
 
-# Bewegte Szenen (tools/szenen-wallpaper.py): in den Einstellungen wählbar, gespeichert als „szene:<name>“
-# „welle“ ist seit Gibeon OS 4 „Mellow Mars“ der Standard (leerer Eintrag „wallpaper“),
-# „erde“ ist der bisherige Standard „Emerald Earth“ aus Gibeon OS 3.
-SCENES = (("welle", tr("Welle")), ("erde", tr("Emerald Earth")), ("umlaufbahn", tr("Umlaufbahn")),
-          ("nordlicht", tr("Nordlicht")), ("mondbasis", tr("Mondbasis")))
+# Bewegter Hintergrund (tools/szenen-wallpaper.py): seit Dez. 2026 gibt es nur noch „Welle“.
+# Er färbt sich nach der Akzentfarbe ein (grund-<akzent>.svg, bild-<akzent>.svg; blau = ohne Zusatz).
+# Früher gewählte Szenen („szene:erde“, „szene:umlaufbahn“ …) zeigen automatisch die Welle.
+SCENES = (("welle", tr("Welle")),)
 SCENE_PREFIX = "szene:"
 DEFAULT_SCENE = "welle"
 
@@ -129,7 +105,35 @@ def scene_dir(qml_dir, name):
     return folder if (folder / "ebenen.json").exists() else None
 
 
+def accent_file(folder, name):
+    """Datei der Welle in der gewählten Akzentfarbe (z. B. bild-gruen.svg), sonst die blaue."""
+    accent = read()[1]
+    folder = Path(folder)
+    if accent != "blau":
+        own = folder / name.replace(".svg", f"-{accent}.svg")
+        if own.exists():
+            return own
+    return folder / name
+
+
+def accent_scene(data):
+    """ebenen.json der Welle auf die Akzentfarbe umstellen: Grund, Lichtbänder, Funkeln."""
+    acc = (data.get("accents") or {}).get(read()[1])
+    if not acc:
+        return data
+    data["grund"] = acc.get("grund", "grund.svg")
+    data["starColor"] = acc.get("starColor", data.get("starColor"))
+    for layer in data.get("layers", []):
+        if layer.get("kind") == "waves":
+            layer["color"] = acc.get("color", layer.get("color"))
+    return data
+
+
 def default_wallpaper(qml_dir):
+    """Standbild des Standards: die Welle in Design und Akzentfarbe."""
+    scene = scene_dir(qml_dir, DEFAULT_SCENE)
+    if scene is not None:
+        return accent_file(scene, "bild.svg")
     folder = wallpaper_dir(qml_dir)
     for name in ("porzellan.svg", "graphit.svg"):
         if (folder / name).exists():
@@ -178,8 +182,6 @@ _HEX = None
 def _table():
     design, accent = read()
     table = dict(_LIGHT) if design == "porzellan" else {}
-    if design == "obsidian":                       # alle dunklen Graphit-Flächen → schwarz
-        table = {h: darken(h) for h in _LIGHT if darken(h) != h}
     pal = palette()
     if design == "porzellan" or accent != "blau":
         for h in _ACCENTS:

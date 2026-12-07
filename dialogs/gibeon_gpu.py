@@ -25,8 +25,8 @@ LABEL = "gibeon.gpu"
 NAMES = {
     "bildgenerator": "KI-Bildgenerator",
     "3d": "3D Studio",
-    "musik": "KI-Musikgenerator",
-    "lieder": "KI-Liedstudio",
+    "musik": "KI-Musikstudio",
+    "lieder": "KI-Musikstudio",
 }
 # Grob benötigter Grafikspeicher (MB) je App – mit Luft für Spitzen
 NEED_MB = {"bildgenerator": 9000, "3d": 8000, "musik": 8000, "lieder": 8500}

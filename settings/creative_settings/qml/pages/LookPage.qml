@@ -19,7 +19,6 @@ SettingsPage {
             Repeater {
                 model: [
                     { id: "graphit", name: I18n.tr("Graphit"), hint: I18n.tr("dunkel"), ground: "#12151b", win: "#1c2029", bar: "#232836", line: "#2a303d" },
-                    { id: "obsidian", name: I18n.tr("Obsidian"), hint: I18n.tr("schwarz"), ground: "#000000", win: "#040404", bar: "#0a0a0a", line: "#1d1d1d" },
                     { id: "porzellan", name: I18n.tr("Porzellan"), hint: I18n.tr("hell"), ground: "#e9eef6", win: "#ffffff", bar: "#ffffff", line: "#d9dfe9" }
                 ]
                 delegate: Rectangle {
@@ -48,7 +47,7 @@ SettingsPage {
         }
         SettingRow {
             label: I18n.tr("Akzentfarbe")
-            hint: I18n.tr("Knöpfe, Auswahl, Schalter und Markierungen")
+            hint: I18n.tr("Knöpfe, Auswahl, Schalter und Markierungen – der Hintergrund „Welle“ färbt sich mit")
             last: true
             Row {
                 spacing: 10
@@ -266,7 +265,7 @@ SettingsPage {
                 { k: "shelf", t: I18n.tr("Ablage"), h: I18n.tr("Dateien kurz zwischenlagern") },
                 { k: "weather", t: I18n.tr("Wetter"), h: I18n.tr("Wetter für deinen Ort (Daten: Open-Meteo)") },
                 { k: "rss", t: "RSS-Nachrichten", h: I18n.tr("Schlagzeilen aus bis zu fünf Feeds") },
-                { k: "ki", t: "KI-Helfer", h: I18n.tr("Lokale KI zum Fragen und Formulieren (Open Source)") },
+                { k: "ki", t: "Qwen 4", h: I18n.tr("Lokale KI zum Fragen und Formulieren (Open Source)") },
                 { k: "uebersetzer", t: I18n.tr("Übersetzer"), h: I18n.tr("Deutsch ↔ Englisch offline, weitere Sprachen ladbar") },
                 { k: "twitch", t: I18n.tr("Twitch-Favoriten"), h: I18n.tr("Wer von deinen Kanälen gerade live ist") },
                 { k: "clock", t: I18n.tr("Analoge Uhr"), h: look.widgets.clockInstalled ? I18n.tr("Uhr mit Sekundenzeiger") : I18n.tr("Erst in Widgets herunterladen") },

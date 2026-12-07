@@ -697,16 +697,8 @@ class LookModel(QObject):
         if default.exists():
             images.append({"path": "", "url": QUrl.fromLocalFile(str(default)).toString(),
                            "label": tr("Welle – Standard (bewegt)")})
-        # Weitere bewegte Szenen, darunter „Emerald Earth“ aus Gibeon OS 3
-        qml_dir = self._builtin.parent.parent
-        for name, label in _look.SCENES:
-            if name == _look.DEFAULT_SCENE:
-                continue
-            folder = _look.scene_dir(qml_dir, name)
-            if folder is not None:
-                images.append({"path": _look.SCENE_PREFIX + name,
-                               "url": QUrl.fromLocalFile(str(folder / "bild.svg")).toString(),
-                               "label": label + tr(" (bewegt)")})
+        # Seit Dez. 2026 ist „Welle“ (in der Akzentfarbe) der einzige mitgelieferte Hintergrund;
+        # dazu kommen die eigenen Bilder aus dem Ordner „Bilder“.
         home = Path.home()
         pics = home / "Bilder"
         if not pics.exists() and not pics.is_symlink():
@@ -913,8 +905,7 @@ class LookModel(QObject):
     # ---- Design (Graphit/Porzellan) und Akzentfarbe ------------------------------
     @Slot(str)
     def setDesign(self, name):
-        # Obsidian bringt sein dunkles Grau als Akzent mit (änderbar unter „Akzentfarbe“)
-        self._apply_look(design=name, accent="grau" if name == "obsidian" and self._design != "obsidian" else None)
+        self._apply_look(design=name)
 
     @Slot(str)
     def setAccent(self, name):

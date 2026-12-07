@@ -1,11 +1,14 @@
 #!/usr/bin/python3
 """KI-Liedstudio – eigene Lieder mit Gesang erzeugen, lokal auf der NVIDIA-Grafikkarte.
 
+Seit Dez. 2026 der Bereich „Lieder mit Gesang“ im KI-Musikstudio (musik/gibeon-musik bettet
+die Klasse Studio ein); „gibeon-lieder“ allein öffnet das Musikstudio auf dieser Seite.
+
 Titel, Stil, Stimme und Songtext eingeben – die KI (ACE-Step, Apache 2.0) singt daraus
 ein Lied. Alle Lieder liegen in „Meine Lieder“ (Musik › KI-Lieder): anhören, umbenennen,
 löschen, Songtext ansehen und direkt als MP3 oder WAV speichern.
 
-Nutzt Container und Modell des KI-Musikgenerators (kein zusätzlicher Download).
+Nutzt Container und Modell des KI-Musikstudios (kein zusätzlicher Download).
 
   gibeon-lieder              App starten
   gibeon-lieder --selftest   Prüfung beim Bauen (ohne Grafikkarte)
@@ -206,7 +209,7 @@ class Studio(QMainWindow):
         self.setup_box = QWidget()
         sl = QVBoxLayout(self.setup_box)
         sl.setContentsMargins(0, 0, 0, 8)
-        t = QLabel(tr("Die Musik-KI ist noch nicht eingerichtet. Sie wird gemeinsam mit dem KI-Musikgenerator genutzt (einmalig ≈ 18 GB: Container und ACE-Step)."), objectName="muted")
+        t = QLabel(tr("Die Musik-KI ist noch nicht eingerichtet. Sie gilt für das ganze KI-Musikstudio – Musik, Geräusche und Lieder (einmalig ≈ 18 GB: Container und ACE-Step)."), objectName="muted")
         t.setWordWrap(True)
         sl.addWidget(t)
         self.setup_btn = QPushButton(tr("Musik-KI einrichten"), objectName="primary")
@@ -639,6 +642,11 @@ def main():
     shot = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--screenshot=")), None)
     if test or shot:
         os.environ["LIEDER_AUSGABE"] = tempfile.mkdtemp(prefix="lieder-")
+    else:
+        # Seit Dez. 2026 Teil des KI-Musikstudios: dort gleich „Lieder mit Gesang“ öffnen
+        for musik in (Path("/usr/bin/gibeon-musik"), Path(__file__).resolve().parent.parent / "musik" / "gibeon-musik"):
+            if musik.is_file():
+                os.execv(sys.executable, [sys.executable, str(musik), "--lieder"])
     app = QApplication(sys.argv)
     app.setApplicationName(APP)
     app.setDesktopFileName("gibeon-lieder")
