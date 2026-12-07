@@ -19,7 +19,6 @@ SettingsPage {
             Repeater {
                 model: [
                     { id: "graphit", name: I18n.tr("Graphit"), hint: I18n.tr("dunkel"), ground: "#12151b", win: "#1c2029", bar: "#232836", line: "#2a303d" },
-                    { id: "obsidian", name: I18n.tr("Obsidian"), hint: I18n.tr("schwarz"), ground: "#000000", win: "#040404", bar: "#0a0a0a", line: "#1d1d1d" },
                     { id: "porzellan", name: I18n.tr("Porzellan"), hint: I18n.tr("hell"), ground: "#e9eef6", win: "#ffffff", bar: "#ffffff", line: "#d9dfe9" }
                 ]
                 delegate: Rectangle {
@@ -48,7 +47,7 @@ SettingsPage {
         }
         SettingRow {
             label: I18n.tr("Akzentfarbe")
-            hint: I18n.tr("Knöpfe, Auswahl, Schalter und Markierungen")
+            hint: I18n.tr("Knöpfe, Auswahl, Schalter und Markierungen – der Hintergrund „Welle“ färbt sich mit")
             last: true
             Row {
                 spacing: 10

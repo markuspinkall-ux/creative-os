@@ -92,13 +92,12 @@ if __name__ == "__main__":
     unittest.main()
 
 
-def test_obsidian_ist_schwarz(tmp_path, monkeypatch):
-    """Obsidian: Graphit mit schwarzen Flächen – Schrift und Akzent bleiben hell."""
+def test_obsidian_entfernt(tmp_path, monkeypatch):
+    """Obsidian gibt es nicht mehr: ein gespeichertes „obsidian“ gilt als Graphit."""
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
     from creative_shell import look
-    look.write("obsidian", "blau")
-    assert look.read() == ("obsidian", "blau") and not look.is_light()
-    pal = look.palette()
-    assert pal["ground"] == "#000000" and pal["text"] == "#e8e8ea" and pal["accent"] == "#8fb3ff"
-    assert look.themed("background: #12151b; color: #dce6ff") == "background: #000000; color: #dce6ff"
-    assert look.darken("#ffb07a") == "#ffb07a"
+    look.path().parent.mkdir(parents=True, exist_ok=True)
+    look.path().write_text("[Look]\ndesign=obsidian\naccent=grau\n")
+    assert look.read() == ("graphit", "grau") and not look.is_light()
+    assert look.palette()["ground"] == "#12151b"
+    assert "obsidian" not in look.DESIGNS
