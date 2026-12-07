@@ -687,6 +687,7 @@ class LookModel(QObject):
         self._cfg_watch.directoryChanged.connect(lambda *_: QTimer.singleShot(150, self._reload_gadgets))
         from creative_shell import look as _look
         self._design, self._accent = _look.read()
+        self._colors = _look.read_colors()
         self._images = []
         self.refresh()
 
@@ -933,6 +934,35 @@ class LookModel(QObject):
         spawn_detached(["creative-settings", "--page", "look"])
         QTimer.singleShot(600, QCoreApplication.quit)
 
+    # ---- Eigene Farben: Fenster, Startmenü, Deckkraft des Startmenüs ---------------
+    def _set_colors(self, **values):
+        from creative_shell import look as _look
+        before = self._colors
+        self._colors = _look.write_colors(**values)
+        if self._colors == before:
+            return
+        self.changed.emit()             # die Taskleiste lädt sich selbst neu (look.conf geändert)
+        if self._colors["windowHue"] != before["windowHue"]:
+            _look.apply_system()        # GTK-, KDE- und Terminal-Farben
+            # dieses Fenster mit der neuen Fensterfarbe neu öffnen
+            spawn_detached(["creative-settings", "--page", "look"])
+            QTimer.singleShot(600, QCoreApplication.quit)
+
+    @Slot(int)
+    def setWindowHue(self, hue):
+        self._set_colors(windowHue=hue if 0 <= hue <= 359 else -1)
+
+    @Slot(int)
+    def setMenuHue(self, hue):
+        self._set_colors(menuHue=hue if 0 <= hue <= 359 else -1)
+
+    @Slot(int)
+    def setMenuOpacity(self, value):
+        self._set_colors(menuOpacity=max(10, min(100, value)) if value else 0)
+
+    windowHue = Property(int, lambda self: self._colors["windowHue"], notify=changed)
+    menuHue = Property(int, lambda self: self._colors["menuHue"], notify=changed)
+    menuOpacity = Property(int, lambda self: self._colors["menuOpacity"], notify=changed)
     design = Property(str, lambda self: self._design, notify=changed)
     accent = Property(str, lambda self: self._accent, notify=changed)
     images = Property("QVariantList", lambda self: self._images, notify=changed)

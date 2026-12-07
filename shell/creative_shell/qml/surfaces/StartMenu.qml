@@ -70,8 +70,7 @@ Item {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 10
         radius: 30
-        color: shell.blurAvailable ? Qt.rgba(Theme.glass.r, Theme.glass.g, Theme.glass.b, Theme.light ? 0.62 : 0.62)
-                                   : Theme.glassSolid
+        color: Theme.menuBackground(shell.blurAvailable)   // eigene Farbe/Deckkraft: Systemsteuerung › Darstellung
         border.color: Theme.glassEdge
         border.width: 1
 

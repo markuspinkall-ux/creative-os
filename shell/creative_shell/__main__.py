@@ -792,10 +792,10 @@ def main():
     # Design gewechselt (Einstellungen → Darstellung)? Dann die Oberfläche neu laden:
     # Code 75 = der Supervisor startet sofort neu, ohne es als Absturz zu zählen.
     from creative_shell import look as _look
-    started_look = _look.read()
+    started_look = (_look.read(), _look.read_colors())
 
     def look_changed(_p=None):
-        if _look.read() != started_look:
+        if (_look.read(), _look.read_colors()) != started_look:
             QTimer.singleShot(400, lambda: app.exit(75))
     watcher.directoryChanged.connect(look_changed)
     # Systemtray oben links ↔ Taskleiste (Systemsteuerung › Darstellung) sofort übernehmen

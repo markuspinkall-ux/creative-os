@@ -31,6 +31,11 @@ user_dir = tmp / "data/applications"
 user_dir.mkdir(parents=True)
 (user_dir / "gibeon-ocarina-loesungsbuch.desktop").write_text(
     "[Desktop Entry]\nType=Application\nName=Ocarina of Time Lösungsbuch\nExec=true\nCategories=Game;\n", encoding="utf-8")
+# Eigene Farben (Systemsteuerung › Darstellung) ausprobieren: STARTMENUE_LOOK="menuHue=280 menuOpacity=90"
+LOOK = os.environ.get("STARTMENUE_LOOK", "")
+if LOOK:
+    (tmp / "cfg/creative-os").mkdir(parents=True, exist_ok=True)
+    (tmp / "cfg/creative-os/look.conf").write_text("[Look]\ndesign=graphit\naccent=blau\n" + "\n".join(LOOK.split()) + "\n")
 sys.path.insert(0, str(ROOT / "shell"))
 
 from PySide6.QtCore import QObject, QTimer, QUrl, Slot  # noqa: E402
@@ -131,6 +136,8 @@ def step():
 
     def shoot():
         name = f"startmenue-{style}{'-' + cat.split()[0].lower() if cat else ''}.png"
+        if LOOK:
+            name = "farbe-" + name
         view.grabWindow().save(str(OUT / name))
         print("Foto:", name, "Kategorien:", apps.property("categories"))
         step()
