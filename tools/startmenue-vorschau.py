@@ -84,6 +84,17 @@ class Icons(QObject):
         return self.url(name)
 
     @Slot(str, result=str)
+    def flat(self, name):
+        """Wie im System (Taskleiste/Startmenü): Gibeon-Symbol ohne runde Fläche."""
+        from creative_shell.icons import flat_svg
+        stem = Path(name).stem
+        for cand in (stem, "creative-" + stem, "gibeon-" + stem):
+            hits = [p for p in ROOT.rglob(cand + ".svg") if ".git" not in p.parts and "icons-light" not in p.parts]
+            if hits:
+                return QUrl.fromLocalFile(flat_svg(str(hits[0])) or str(hits[0])).toString()
+        return self.app(name)
+
+    @Slot(str, result=str)
     def url(self, name):
         p = ROOT / "shell/creative_shell/qml/Creative/icons" / f"{name}.svg"
         return QUrl.fromLocalFile(str(p)).toString() if p.exists() else ""
