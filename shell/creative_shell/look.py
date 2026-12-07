@@ -112,11 +112,10 @@ def wallpaper_dir(qml_dir):
     return Path(qml_dir) / "Creative" / ("wallpapers-light" if is_light() else "wallpapers")
 
 
-# Bewegte Szenen (tools/szenen-wallpaper.py): in den Einstellungen wählbar, gespeichert als „szene:<name>“
-# „welle“ ist seit Gibeon OS 4 „Mellow Mars“ der Standard (leerer Eintrag „wallpaper“),
-# „erde“ ist der bisherige Standard „Emerald Earth“ aus Gibeon OS 3.
-SCENES = (("welle", tr("Welle")), ("erde", tr("Emerald Earth")), ("umlaufbahn", tr("Umlaufbahn")),
-          ("nordlicht", tr("Nordlicht")), ("mondbasis", tr("Mondbasis")))
+# Bewegter Hintergrund (tools/szenen-wallpaper.py): seit Dez. 2026 gibt es nur noch „Welle“.
+# Er färbt sich nach der Akzentfarbe ein (grund-<akzent>.svg, bild-<akzent>.svg; blau = ohne Zusatz).
+# Früher gewählte Szenen („szene:erde“, „szene:umlaufbahn“ …) zeigen automatisch die Welle.
+SCENES = (("welle", tr("Welle")),)
 SCENE_PREFIX = "szene:"
 DEFAULT_SCENE = "welle"
 
@@ -129,7 +128,35 @@ def scene_dir(qml_dir, name):
     return folder if (folder / "ebenen.json").exists() else None
 
 
+def accent_file(folder, name):
+    """Datei der Welle in der gewählten Akzentfarbe (z. B. bild-gruen.svg), sonst die blaue."""
+    accent = read()[1]
+    folder = Path(folder)
+    if accent != "blau":
+        own = folder / name.replace(".svg", f"-{accent}.svg")
+        if own.exists():
+            return own
+    return folder / name
+
+
+def accent_scene(data):
+    """ebenen.json der Welle auf die Akzentfarbe umstellen: Grund, Lichtbänder, Funkeln."""
+    acc = (data.get("accents") or {}).get(read()[1])
+    if not acc:
+        return data
+    data["grund"] = acc.get("grund", "grund.svg")
+    data["starColor"] = acc.get("starColor", data.get("starColor"))
+    for layer in data.get("layers", []):
+        if layer.get("kind") == "waves":
+            layer["color"] = acc.get("color", layer.get("color"))
+    return data
+
+
 def default_wallpaper(qml_dir):
+    """Standbild des Standards: die Welle in Design und Akzentfarbe."""
+    scene = scene_dir(qml_dir, DEFAULT_SCENE)
+    if scene is not None:
+        return accent_file(scene, "bild.svg")
     folder = wallpaper_dir(qml_dir)
     for name in ("porzellan.svg", "graphit.svg"):
         if (folder / name).exists():

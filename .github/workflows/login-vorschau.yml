@@ -21,7 +21,7 @@ jobs:
       - name: Fotos
         run: |
           mkdir -p fotos /var/lib/creative-os /var/lib/creative-servermode
-          look() { printf '{"design":"%s","accent":"blau"}' "$1" > /var/lib/creative-os/login-look.json; }
+          look() { printf '{"design":"%s","accent":"%s"}' "$1" "${2:-blau}" > /var/lib/creative-os/login-look.json; }
           now=$(date +%s)
           srv() { printf '{"active":true,"server":%s,"updated":%s,"since":%s,"host":"creative-os","ips":["192.168.178.42"],"domain":"markus-server.duckdns.org"}' "$1" "$now" "$((now-3*86400-5*3600))" > /var/lib/creative-servermode/state.json; }
           look graphit; rm -f /var/lib/creative-servermode/state.json
@@ -30,6 +30,9 @@ jobs:
           srv false; python3 tools/login-vorschau.py fotos/server-stoerung.png
           look porzellan; srv true; python3 tools/login-vorschau.py fotos/server-porzellan.png
           rm -f /var/lib/creative-servermode/state.json; python3 tools/login-vorschau.py fotos/normal-porzellan.png
+          # Welle in der Akzentfarbe
+          for a in gruen orange lila grau; do look graphit $a; python3 tools/login-vorschau.py fotos/akzent-graphit-$a.png; done
+          look porzellan lila; python3 tools/login-vorschau.py fotos/akzent-porzellan-lila.png
       - name: Ablegen
         if: always()
         run: |

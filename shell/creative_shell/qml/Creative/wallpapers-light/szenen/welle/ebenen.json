@@ -887,6 +887,63 @@
    "p": 0.783
   }
  ],
+ "accents": {
+  "blau": {
+   "grund": "grund.svg",
+   "bild": "bild.svg",
+   "ground": [
+    "#dce9fb",
+    "#a7c6f1",
+    "#6c9be0"
+   ],
+   "color": "#ffffff",
+   "starColor": "#ffffff"
+  },
+  "gruen": {
+   "grund": "grund-gruen.svg",
+   "bild": "bild-gruen.svg",
+   "ground": [
+    "#dcf4ed",
+    "#a3dccb",
+    "#5bb99c"
+   ],
+   "color": "#ffffff",
+   "starColor": "#ffffff"
+  },
+  "orange": {
+   "grund": "grund-orange.svg",
+   "bild": "bild-orange.svg",
+   "ground": [
+    "#fbeadf",
+    "#f3c5a3",
+    "#e0915c"
+   ],
+   "color": "#ffffff",
+   "starColor": "#ffffff"
+  },
+  "lila": {
+   "grund": "grund-lila.svg",
+   "bild": "bild-lila.svg",
+   "ground": [
+    "#ebe4fb",
+    "#cab7f2",
+    "#9a7ae3"
+   ],
+   "color": "#ffffff",
+   "starColor": "#ffffff"
+  },
+  "grau": {
+   "grund": "grund-grau.svg",
+   "bild": "bild-grau.svg",
+   "ground": [
+    "#ededf0",
+    "#cfcfd5",
+    "#a0a0a8"
+   ],
+   "color": "#ffffff",
+   "starColor": "#ffffff"
+  }
+ },
  "layers": [
   {
    "file": "grund.svg",
@@ -1447,19 +1504,6 @@
      "op": 0.113
     }
    ]
-  },
-  {
-   "file": "rakete.svg",
-   "kind": "line",
-   "x0": -200,
-   "y0": 1500,
-   "x1": 4100,
-   "y1": 760,
-   "w": 150,
-   "h": 75,
-   "angle": -10,
-   "speed": 0.5,
-   "ph": 0.15
   }
  ]
 }

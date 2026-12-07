@@ -188,16 +188,54 @@ Item {
     }
 
     // ---- Hintergrund ----------------------------------------------------------------
+    // Welle wie auf dem Schreibtisch: Grund in der Akzentfarbe, Lichtbänder bewegt (WelleLive.qml).
+    // Klappt das Bewegte nicht, bleibt das Standbild.
+    property var welleData: ({})
+    function readWelle() {
+        const xhr = new XMLHttpRequest()
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState !== XMLHttpRequest.DONE)
+                return
+            try {
+                if (xhr.responseText) root.welleData = JSON.parse(xhr.responseText)
+            } catch (e) { }
+        }
+        xhr.open("GET", Qt.resolvedUrl("welle.json"))
+        xhr.send()
+    }
+    readonly property string welleAccent: ["blau", "gruen", "orange", "lila", "grau"].indexOf(look.accent) >= 0 ? look.accent : "blau"
+    readonly property bool welleLive: welleLoader.status === Loader.Ready && !!welleData.graphit
     Rectangle { anchors.fill: parent; color: root.dark }
     Image {
         anchors.fill: parent
+        visible: !root.welleLive
         source: Qt.resolvedUrl(root.light ? "background-light.svg" : (config.background || "background.svg"))
         fillMode: Image.PreserveAspectCrop
         sourceSize.width: width
         sourceSize.height: height
         asynchronous: true
     }
-    Rectangle { anchors.fill: parent; color: root.light ? Qt.rgba(0.93, 0.95, 0.98, 0.35) : Qt.rgba(0.05, 0.06, 0.08, 0.55) }
+    Image {
+        anchors.fill: parent
+        visible: root.welleLive
+        source: Qt.resolvedUrl("welle/" + (root.light ? "porzellan" : "graphit") + "/"
+                               + (root.welleAccent === "blau" ? "grund.svg" : "grund-" + root.welleAccent + ".svg"))
+        fillMode: Image.PreserveAspectCrop
+        sourceSize.width: width
+        sourceSize.height: height
+        asynchronous: true
+    }
+    Loader {
+        id: welleLoader
+        anchors.fill: parent
+        source: "WelleLive.qml"
+        visible: root.welleLive && !root.serverView
+        onLoaded: {
+            item.d = Qt.binding(() => root.welleData[root.light ? "porzellan" : "graphit"] || ({}))
+            item.accent = Qt.binding(() => root.welleAccent)
+        }
+    }
+    Rectangle { anchors.fill: parent; color: root.light ? Qt.rgba(0.93, 0.95, 0.98, 0.25) : Qt.rgba(0.05, 0.06, 0.08, 0.38) }
 
     // ---- Server-Modus: eigene Szene (einfarbig, Server-Gehäuse, Kennzeichen) --------
     Item {
@@ -757,5 +795,5 @@ Item {
     onServerViewChanged: serverView ? root.forceActiveFocus() : root.focusField()
     onPasswordlessChanged: if (!serverView) root.focusField()
 
-    Component.onCompleted: { readLook(); readNoPassword(); root.focusField() }
+    Component.onCompleted: { readLook(); readWelle(); readNoPassword(); root.focusField() }
 }

@@ -412,21 +412,9 @@ if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--frames":
     sys.exit(0)
 
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "--creative":
-    # in Gibeon OS einsetzen: Motiv „Horizont“ als bewegte Szene „erde“ (Ebenen + Standbild bild.svg).
-    # Schreibtisch, Anmeldung, Sperre und Startseite nehmen seit Gibeon OS 4 die Szene „Welle“
-    # (tools/szenen-wallpaper.py --creative).
-    root = Path(__file__).resolve().parent.parent
-    qml = root / "shell/creative_shell/qml/Creative"
-    T = 0.0
-    targets = {}
-    for d, folder in (("graphit", qml / "wallpapers/szenen/erde"), ("porzellan", qml / "wallpapers-light/szenen/erde")):
-        folder.mkdir(parents=True, exist_ok=True)
-        targets[folder / "bild.svg"] = build("horizont", d)
-        for name, text in layers(d).items():
-            targets[folder / name] = text
-    for path, text in targets.items():
-        path.write_text(text, encoding="utf-8")
-        print("geschrieben:", path.relative_to(root))
+    # Seit Dez. 2026 liefert Gibeon OS nur noch „Welle“ aus (tools/szenen-wallpaper.py --creative).
+    # „Emerald Earth“ gibt es nur noch als Vorschau: python3 tools/earth-wallpaper.py <ordner>
+    print("Emerald Earth wird nicht mehr mitgeliefert – nichts zu tun")
     sys.exit(0)
 
 if __name__ == "__main__":

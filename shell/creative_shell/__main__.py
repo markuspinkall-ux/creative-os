@@ -742,13 +742,16 @@ def main():
             # Standard: bewegte Szene „Welle“ (Gibeon OS 4 „Mellow Mars“)
             return look.scene_dir(QML_DIR, look.DEFAULT_SCENE)
         if raw.startswith(look.SCENE_PREFIX):
-            return look.scene_dir(QML_DIR, raw[len(look.SCENE_PREFIX):])
+            # Nicht mehr mitgelieferte Szenen (Emerald Earth, Umlaufbahn …) → Welle
+            return (look.scene_dir(QML_DIR, raw[len(look.SCENE_PREFIX):])
+                    or look.scene_dir(QML_DIR, look.DEFAULT_SCENE))
         return None
 
     def wallpaper_url():
         scene = _scene()
         if scene is not None:
-            return QUrl.fromLocalFile(str(scene / "bild.svg"))
+            from creative_shell import look
+            return QUrl.fromLocalFile(str(look.accent_file(scene, "bild.svg")))   # in der Akzentfarbe
         path = os.path.expanduser(config.load().get("wallpaper") or "")
         if not path or not os.path.exists(path):
             from creative_shell import look
@@ -774,7 +777,7 @@ def main():
         except (OSError, ValueError):
             return {}
         data["folder"] = QUrl.fromLocalFile(str(folder)).toString() + "/"
-        return data
+        return look.accent_scene(data)          # Grund, Lichtbänder, Funkeln in der Akzentfarbe
 
     def wallpaper_refresh(_p=None):
         ctx.setContextProperty("wallpaperUrl", wallpaper_url())
