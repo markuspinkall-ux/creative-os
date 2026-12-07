@@ -4,6 +4,7 @@
     "titel": "Taskleiste nach Nutzung, Welle in deiner Akzentfarbe, bewegter Anmeldebildschirm, neue Kategorie „Apps“",
     "neu": [
       "Taskleiste nach Nutzung: Die angehefteten Apps ordnen sich danach, wie oft du sie benutzt – die meistgenutzte steht vorne. Umsortiert wird beim Anmelden, damit nichts unter der Maus wegspringt; was du länger nicht benutzt, rutscht nach und nach nach hinten. Abschaltbar unter Systemsteuerung › Darstellung › Taskleiste.",
+      "Neues Logo beim Starten und Herunterfahren: der Schriftzug „GIBEON OS“ mit der Erde als „O“, auf schwarzem Hintergrund.",
       "Systemsteuerung › Apps: Alle installierten Apps auf einen Blick – die hauseigenen Programme von Gibeon OS und darunter die Apps anderer Hersteller (★). Mit dem Schieberegler neben jeder App schaltest du sie aus: Sie verschwindet sofort aus dem Startmenü. Wieder einschalten, und sie steht sofort wieder drin. Die App bleibt dabei installiert.",
       "Systemsteuerung › Apps: Suche und Filter „Alle“, „Eingeschaltet“ und „Ausgeschaltet“; oben steht, wie viele Apps gerade im Startmenü sind. Die Systemsteuerung selbst bleibt immer im Startmenü.",
       "Startmenü: Der Stern ★ für Programme, die nicht von Gibeon OS stammen, ist jetzt ganz dezent (10 % Deckkraft). Steam, der Epic Games Launcher und das Terminal werden mit Gibeon OS ausgeliefert und tragen keinen Stern mehr; selbst angelegte Verknüpfungen (z. B. ein Lösungsbuch) bekommen dagegen einen.",
