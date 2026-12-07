@@ -26,6 +26,7 @@ import threading
 import time
 from pathlib import Path
 from urllib.parse import urlencode
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from PySide6.QtCore import Property, QObject, QProcess, QTimer, Signal, Slot
@@ -149,6 +150,16 @@ def wikipedia(frage, anzahl=2):
         if len(text) > 60:
             out.append((p["title"], text[:1200], p.get("fullurl") or f"https://de.wikipedia.org/?curid={p['pageid']}"))
     return out
+
+
+def _server_meldung(exc):
+    """Fehlertext aus der Antwort von llama.cpp ({"error": {"message": …}}), sonst „HTTP 500 …“."""
+    try:
+        daten = json.loads(exc.read().decode("utf-8", "replace") or "{}")
+        meldung = (daten.get("error") or {}).get("message") or ""
+    except (OSError, ValueError, AttributeError):
+        meldung = ""
+    return (meldung or f"HTTP {exc.code} {exc.reason}")[:300]
 
 
 class KiHelfer(QObject):
@@ -394,14 +405,14 @@ class KiHelfer(QObject):
                     system += (tr("\n\nHintergrund aus der Wikipedia (nur verwenden, wenn es zur Frage passt; nicht erwähnen, dass dir Text vorliegt):\n") +
                                "\n\n".join(f"[{t}] {x}" for t, x, _ in treffer))
             post(self._chunk.emit, "")         # Status: denkt
-            body = json.dumps({
+            anfrage = {
                 "messages": [{"role": "system", "content": system}] + verlauf,
                 "stream": True, "temperature": 0.4, "max_tokens": 1200,
-                "chat_template_kwargs": {"enable_thinking": False},
-            }).encode()
-            req = Request(f"http://127.0.0.1:{self._port}/v1/chat/completions", data=body,
-                          headers={"Content-Type": "application/json"})
-            with urlopen(req, timeout=300) as r:
+                # Qwen 4: kein langes Nachdenken, direkt antworten („off“ = enable_thinking aus;
+                # nicht beides schicken – widersprüchliche Angaben lässt die Chat-Vorlage scheitern)
+                "reasoning_effort": "off",
+            }
+            with self._oeffnen(anfrage) as r:
                 for raw in r:
                     if self._stop.is_set():
                         break
@@ -420,6 +431,31 @@ class KiHelfer(QObject):
             post(self._done.emit, "", quellen)
         except Exception as exc:  # noqa: BLE001 – jede Störung landet als Meldung im Widget
             post(self._done.emit, str(exc) or exc.__class__.__name__, quellen)
+
+    def _oeffnen(self, anfrage):
+        """Anfrage an llama.cpp. Lehnt der Server ab (HTTP 4xx/5xx), einmal ohne Denk-Einstellung und mit
+        der Systemanweisung in der ersten Frage versuchen; sonst die Meldung des Servers zeigen."""
+        url = f"http://127.0.0.1:{self._port}/v1/chat/completions"
+
+        def senden(daten):
+            return urlopen(Request(url, data=json.dumps(daten).encode(),
+                                   headers={"Content-Type": "application/json"}), timeout=300)
+
+        try:
+            return senden(anfrage)
+        except HTTPError as exc:
+            erste = _server_meldung(exc)
+        einfach = dict(anfrage)
+        einfach.pop("reasoning_effort", None)
+        msgs = [dict(m) for m in anfrage["messages"]]
+        if msgs and msgs[0]["role"] == "system" and len(msgs) > 1 and msgs[1]["role"] == "user":
+            msgs[1]["content"] = msgs[0]["content"] + "\n\n" + msgs[1]["content"]
+            msgs = msgs[1:]
+        einfach["messages"] = msgs
+        try:
+            return senden(einfach)
+        except HTTPError as exc:
+            raise RuntimeError(tr("Qwen 4 konnte nicht antworten: {meldung}", meldung=_server_meldung(exc) or erste)) from None
 
     def _on_chunk(self, text):
         if not self._messages:
