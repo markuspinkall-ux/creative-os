@@ -1,5 +1,8 @@
 #!/usr/bin/python3
-"""KI-Musikgenerator – Hintergrundmusik und Geräusche per Beschreibung, lokal auf der Grafikkarte.
+"""KI-Musikstudio – Hintergrundmusik, Geräusche und Lieder mit Gesang, lokal auf der Grafikkarte.
+
+Seit Dez. 2026 ein Programm aus dem früheren KI-Musikgenerator und dem KI-Liedstudio:
+oben umschalten zwischen „Musik & Geräusche“ und „Lieder mit Gesang“ (lieder/gibeon-lieder).
 
   Musik:      ACE-Step (ACE Studio & StepFun, Apache 2.0) – z. B. Spielmusik, Menümusik, Lo-Fi
   Geräusche:  Stable Audio Open (Stability AI Community License) – z. B. Vogelgezwitscher,
@@ -11,7 +14,8 @@ nahtlos wiederholen (für Spiele) und als WAV, OGG oder MP3 speichern.
 
   gibeon-musik              App starten
   gibeon-musik --selftest   Prüfung beim Bauen (ohne Grafikkarte)
-  gibeon-musik --screenshot=a.png [--seite=haupt|einrichten] [--art=musik|atmo]
+  gibeon-musik --lieder      gleich mit „Lieder mit Gesang“ starten
+  gibeon-musik --screenshot=a.png [--seite=haupt|einrichten|lieder] [--art=musik|atmo]
 """
 try:
     from gibeon_i18n import tr, tr_auto
@@ -62,7 +66,7 @@ sys.path.insert(0, str(LIB))
 import klang_mix as km  # noqa: E402
 import musik_vorschlaege as mv  # noqa: E402
 
-APP = "KI-Musikgenerator"
+APP = "KI-Musikstudio"
 DATA = Path(os.environ.get("MUSIK_HOME") or Path.home() / ".local/share/gibeon-musik")
 SETUP = LIB / "gibeon-musik-setup"
 WORK = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "gibeon-musik"
@@ -780,6 +784,102 @@ class Generator(QMainWindow):
         super().closeEvent(event)
 
 
+# ---- KI-Musikstudio: Musikgenerator und Liedstudio in einem Fenster ----------------------------
+LIEDER_DATEI = Path(os.environ.get("GIBEON_PREFIX") or "/usr") / "lib/gibeon-lieder/gibeon-lieder"
+if not LIEDER_DATEI.is_file():
+    LIEDER_DATEI = Path(__file__).resolve().parent.parent / "lieder" / "gibeon-lieder"
+
+SWITCH_STYLE = """
+    QFrame#modes { background:#1c2029; border:1px solid rgba(255,255,255,0.08); border-radius:12px; }
+    QFrame#modes QPushButton { background:transparent; border:none; border-radius:9px; padding:8px 18px;
+        font-family:Arial; font-size:13px; font-weight:700; color:#dce6ff; }
+    QFrame#modes QPushButton:hover { background:rgba(255,255,255,0.07); }
+    QFrame#modes QPushButton[on="true"] { background:#8fb3ff; color:#12151b; }
+"""
+
+
+def lieder_modul():
+    """Das Liedstudio (lieder/gibeon-lieder) als Modul laden – Datei ohne .py-Endung."""
+    import importlib.machinery
+    import importlib.util
+    loader = importlib.machinery.SourceFileLoader("gibeon_lieder", str(LIEDER_DATEI))
+    spec = importlib.util.spec_from_loader("gibeon_lieder", loader)
+    mod = importlib.util.module_from_spec(spec)
+    loader.exec_module(mod)
+    return mod
+
+
+def _einbetten(win):
+    """Ein Hauptfenster als Teil eines anderen Fensters zeigen; eigene Überschrift ausblenden."""
+    win.setWindowFlags(Qt.WindowType.Widget)
+    for lab in win.findChildren(QLabel, "title"):
+        lab.hide()
+    return win
+
+
+class Musikstudio(QMainWindow):
+    """Oben: Umschalter „Musik & Geräusche“ | „Lieder mit Gesang“, darunter die beiden Bereiche."""
+
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle(APP)
+        self.resize(1300, 860)
+        self.setStyleSheet(STYLE + SWITCH_STYLE)
+        root = QWidget()
+        self.setCentralWidget(root)
+        box = QVBoxLayout(root)
+        box.setContentsMargins(18, 14, 18, 0)
+        box.setSpacing(4)
+        top = QHBoxLayout()
+        top.addWidget(QLabel(APP, objectName="title"))
+        top.addSpacing(16)
+        modes = QFrame(objectName="modes")
+        row = QHBoxLayout(modes)
+        row.setContentsMargins(4, 4, 4, 4)
+        row.setSpacing(2)
+        self.mode_buttons = []
+        for i, text in enumerate((tr("Musik && Geräusche"), tr("Lieder mit Gesang"))):
+            b = QPushButton(text)
+            b.setCursor(Qt.CursorShape.PointingHandCursor)
+            b.clicked.connect(lambda _=False, n=i: self.show_mode(n))
+            row.addWidget(b)
+            self.mode_buttons.append(b)
+        top.addWidget(modes)
+        top.addStretch()
+        box.addLayout(top)
+        self.stack = QStackedWidget()
+        box.addWidget(self.stack, 1)
+        self.generator = _einbetten(Generator())
+        self.stack.addWidget(self.generator)
+        self.lieder = None
+        try:
+            self.lieder = _einbetten(lieder_modul().Studio())
+            self.stack.addWidget(self.lieder)
+        except Exception as exc:   # Liedstudio fehlt: Musik & Geräusche bleiben nutzbar
+            print("KI-Musikstudio: Liedstudio nicht geladen:", exc)
+            self.mode_buttons[1].hide()
+        self.show_mode(0)
+
+    def show_mode(self, n):
+        if n == 1 and self.lieder is None:
+            return
+        self.stack.setCurrentIndex(n)
+        for i, b in enumerate(self.mode_buttons):
+            b.setProperty("on", "true" if i == n else "false")
+            b.style().unpolish(b)
+            b.style().polish(b)
+
+    def closeEvent(self, event):
+        # Beide Bereiche fragen, ob noch etwas läuft (sie halten sonst den Grafikspeicher)
+        for part in (self.generator, self.lieder):
+            if part is None:
+                continue
+            part.closeEvent(event)
+            if not event.isAccepted():
+                return
+        super().closeEvent(event)
+
+
 def selftest(window):
     """Ohne Grafikkarte: Vorschläge, Pläne und das Zusammensetzen mit künstlichen Klängen prüfen."""
     import numpy as np
@@ -815,25 +915,36 @@ def main():
     app.setApplicationName(APP)
     app.setDesktopFileName("gibeon-musik")
     app.setWindowIcon(QIcon.fromTheme("gibeon-musik"))
-    window = Generator()
+    studio = Musikstudio()
+    window = studio.generator
     if test:
+        assert studio.lieder is not None, "Liedstudio fehlt im Musikstudio"
+        studio.show_mode(1)
+        assert studio.stack.currentWidget() is studio.lieder
+        studio.show_mode(0)
         selftest(window)
         window.close()
-        print("Musikgenerator: Selbsttest ok")
+        print("KI-Musikstudio: Selbsttest ok")
         # Qt beim Aufräumen nicht mehr anfassen – das stürzte gelegentlich ab, nachdem alles geprüft war
         sys.stdout.flush()
         os._exit(0)
     if shot:
         page = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--seite=")), "haupt")
         art = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--art=")), "musik")
-        window.show()
-        window.pages.setCurrentIndex(0 if page == "einrichten" else 1)
-        window.set_kind(mv.ATMO if art == "atmo" else mv.MUSIK)
-        if art == "atmo":
-            window.prompt.setPlainText(tr("Vogel"))
-        QTimer.singleShot(600, lambda: (window.grab().save(shot), app.quit()))
+        studio.show()
+        if page == "lieder" and studio.lieder is not None:
+            studio.show_mode(1)
+            lieder_modul().example_song(studio.lieder)
+        else:
+            window.pages.setCurrentIndex(0 if page == "einrichten" else 1)
+            window.set_kind(mv.ATMO if art == "atmo" else mv.MUSIK)
+            if art == "atmo":
+                window.prompt.setPlainText(tr("Vogel"))
+        QTimer.singleShot(600, lambda: (studio.grab().save(shot), app.quit()))
         return app.exec()
-    window.show()
+    if "--lieder" in sys.argv:
+        studio.show_mode(1)
+    studio.show()
     return app.exec()
 
 

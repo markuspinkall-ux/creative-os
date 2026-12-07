@@ -4755,5 +4755,8 @@
  "Qwen 4 liest seine Antworten vor – offline auf deinem PC. Code wird nicht vorgelesen.": "Qwen 4 reads its answers aloud – offline on your PC. Code is not read aloud.",
  "Qwen 4 öffnen": "Open Qwen 4",
  "Der KI-Helfer heißt jetzt „Qwen 4“ – auf dem Schreibtisch-Widget, im Chat-Fenster und in den Einstellungen.": "The AI helper is now called “Qwen 4” – on the desktop widget, in the chat window and in the settings.",
- "Schreibtisch › Rechtsklick: „Systemsteuerung“ statt „Einstellungen“ – heißt jetzt genauso wie im Startmenü.": "Desktop › right-click: “Control Panel” instead of “Settings” – now named just like in the start menu."
+ "Schreibtisch › Rechtsklick: „Systemsteuerung“ statt „Einstellungen“ – heißt jetzt genauso wie im Startmenü.": "Desktop › right-click: “Control Panel” instead of “Settings” – now named just like in the start menu.",
+ "Lieder mit Gesang": "Songs with vocals",
+ "Musik && Geräusche": "Music && sounds",
+ "KI-Musikgenerator und KI-Liedstudio sind jetzt ein Programm: das „KI-Musikstudio“. Oben schaltest du zwischen „Musik & Geräusche“ und „Lieder mit Gesang“ um – alles andere bleibt wie gewohnt, auch deine Lieder und Spuren. Im Startmenü gibt es dafür nur noch einen Eintrag (Rechtsklick: „Lied mit Gesang erzeugen“).": "The AI music generator and the AI song studio are now one program: the “AI Music Studio”. Switch between “Music & sounds” and “Songs with vocals” at the top – everything else works as before, including your songs and tracks. There is now just one entry for it in the start menu (right-click: “Create a song with vocals”)."
 }

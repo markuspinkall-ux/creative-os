@@ -1,15 +1,21 @@
 [Desktop Entry]
 Type=Application
-Name=KI-Musikgenerator
-Name[en]=AI Music Generator
-GenericName=Hintergrundmusik und Geräusche erzeugen
-GenericName[en]=Create background music and sounds
-Comment=Hintergrundmusik und Geräusche für Spiele und Videos per Beschreibung erzeugen – lokal per KI
-Comment[en]=Create background music and sounds for games and videos from a description
+Name=KI-Musikstudio
+Name[en]=AI Music Studio
+GenericName=Musik, Geräusche und Lieder mit Gesang erzeugen
+GenericName[en]=Create music, sounds and songs with vocals
+Comment=Hintergrundmusik, Geräusche und eigene Lieder mit Gesang per Beschreibung erzeugen – lokal per KI
+Comment[en]=Create background music, sounds and your own songs with vocals from a description – locally with AI
 Exec=gibeon-musik
 Icon=gibeon-musik
 Terminal=false
 Categories=AudioVideo;Audio;Music;
-Keywords=KI;AI;Musik;Hintergrundmusik;Geräusche;Atmosphäre;Spiele;Soundtrack;Vogelgezwitscher;ACE-Step;Stable Audio;
-Keywords[en]=AI;Music;Background music;Sounds;Sound effects;Ambience;Games;Soundtrack;Birdsong;ACE-Step;Stable Audio;
+Keywords=KI;AI;Musik;Hintergrundmusik;Geräusche;Atmosphäre;Spiele;Soundtrack;Vogelgezwitscher;Lied;Song;Songtext;Gesang;Liedstudio;Musikgenerator;Suno;ACE-Step;Stable Audio;MP3;
+Keywords[en]=AI;Music;Background music;Sounds;Sound effects;Ambience;Games;Soundtrack;Birdsong;Song;Lyrics;Vocals;Singing;Song studio;Music generator;Suno;ACE-Step;Stable Audio;MP3;
 StartupWMClass=gibeon-musik
+Actions=lieder;
+
+[Desktop Action lieder]
+Name=Lied mit Gesang erzeugen
+Name[en]=Create a song with vocals
+Exec=gibeon-musik --lieder

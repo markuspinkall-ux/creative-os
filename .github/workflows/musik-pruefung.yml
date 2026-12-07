@@ -29,4 +29,5 @@ jobs:
           timeout 60 python3 musik/gibeon-musik --seite=haupt --art=atmo --screenshot=fotos/atmo.png
           timeout 60 python3 musik/gibeon-musik --seite=einrichten --screenshot=fotos/einrichten.png
           timeout 60 python3 lieder/gibeon-lieder --screenshot=fotos/lieder.png
+          timeout 60 python3 musik/gibeon-musik --seite=lieder --screenshot=fotos/musikstudio-lieder.png
           for f in fotos/*.png; do n=$(basename "$f" .png); base64 -w 0 "$f" | fold -w 3000 | sed "s/^/PNG64:$n:/"; echo; done

@@ -9,7 +9,8 @@
       "Hintergrund „Welle“ färbt sich nach der Akzentfarbe ein: Blau, Grün, Orange, Lila oder Grau – in Graphit, Obsidian und Porzellan. Systemsteuerung › Darstellung › Akzentfarbe.",
       "Anmeldebildschirm: Die Welle bewegt sich jetzt auch hier und erscheint in deiner Akzentfarbe, genau wie auf dem Schreibtisch.",
       "Sperrbildschirm: zeigt die Welle jetzt ebenfalls in deiner Akzentfarbe.",
-      "KI-Helfer: Das lokale Sprachmodell ist jetzt Qwen4-35B-A3B von Alibaba (Apache 2.0) statt Gemma 4. Es antwortet deutlich besser, braucht aber rund 33 GB Platz und am besten 32 GB Arbeitsspeicher; die Grafikkarte rechnet mit, so weit ihr Speicher reicht. Beim Öffnen des KI-Helfers einmal „Einrichten“ wählen – das alte Gemma-Modell wird danach automatisch gelöscht."
+      "KI-Helfer: Das lokale Sprachmodell ist jetzt Qwen4-35B-A3B von Alibaba (Apache 2.0) statt Gemma 4. Es antwortet deutlich besser, braucht aber rund 33 GB Platz und am besten 32 GB Arbeitsspeicher; die Grafikkarte rechnet mit, so weit ihr Speicher reicht. Beim Öffnen des KI-Helfers einmal „Einrichten“ wählen – das alte Gemma-Modell wird danach automatisch gelöscht.",
+      "KI-Musikgenerator und KI-Liedstudio sind jetzt ein Programm: das „KI-Musikstudio“. Oben schaltest du zwischen „Musik & Geräusche“ und „Lieder mit Gesang“ um – alles andere bleibt wie gewohnt, auch deine Lieder und Spuren. Im Startmenü gibt es dafür nur noch einen Eintrag (Rechtsklick: „Lied mit Gesang erzeugen“)."
     ],
     "verbessert": [
       "Hintergrund „Welle“ ohne Rakete – nur noch Lichtbänder und funkelnde Lichtpunkte. Gilt auch für Sperrbildschirm, Installer und die Startseite des Browsers.",
