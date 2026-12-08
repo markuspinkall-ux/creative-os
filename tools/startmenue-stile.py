@@ -31,11 +31,12 @@ user_dir = tmp / "data/applications"
 user_dir.mkdir(parents=True)
 (user_dir / "gibeon-ocarina-loesungsbuch.desktop").write_text(
     "[Desktop Entry]\nType=Application\nName=Ocarina of Time Lösungsbuch\nExec=true\nCategories=Game;\n", encoding="utf-8")
-# Eigene Farben (Systemsteuerung › Darstellung) ausprobieren: STARTMENUE_LOOK="menuHue=280 menuOpacity=90"
+# Darstellung ausprobieren: STARTMENUE_LOOK="accent=orange menuOpacity=90" (Akzent tönt das Startmenü)
 LOOK = os.environ.get("STARTMENUE_LOOK", "")
 if LOOK:
     (tmp / "cfg/creative-os").mkdir(parents=True, exist_ok=True)
-    (tmp / "cfg/creative-os/look.conf").write_text("[Look]\ndesign=graphit\naccent=blau\n" + "\n".join(LOOK.split()) + "\n")
+    werte = {"design": "graphit", "accent": "blau", **dict(w.split("=", 1) for w in LOOK.split())}
+    (tmp / "cfg/creative-os/look.conf").write_text("[Look]\n" + "".join(f"{k}={v}\n" for k, v in werte.items()))
 sys.path.insert(0, str(ROOT / "shell"))
 
 from PySide6.QtCore import QObject, QTimer, QUrl, Slot  # noqa: E402

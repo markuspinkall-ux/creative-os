@@ -82,26 +82,15 @@ SettingsPage {
     }
 
     Card {
-        title: I18n.tr("Farben von Fenstern und Startmenü")
-        subtitle: I18n.tr("Nur der Farbton ändert sich – die Helligkeit bleibt die des Designs, damit Schrift lesbar bleibt")
+        title: I18n.tr("Fenster und Startmenü")
+        subtitle: I18n.tr("Passen sich der Akzentfarbe an – so dezent wie das Design selbst")
         SettingRow {
-            label: I18n.tr("Fensterfarbe")
-            hint: I18n.tr("Gilt für die Gibeon-Programme und die Systemsteuerung; offene Programme beim nächsten Start")
-            HueSlider {
-                hue: look.windowHue
-                base: Theme.light ? "#e9eef6" : "#1c2029"
-                name: I18n.tr("Fenster")
-                onPicked: (h) => look.setWindowHue(h)
-            }
-        }
-        SettingRow {
-            label: I18n.tr("Farbe des Startmenüs")
-            hint: I18n.tr("Hintergrund des Startmenüs")
-            HueSlider {
-                hue: look.menuHue
-                base: Theme.light ? "#ffffff" : "#1c212e"
-                name: I18n.tr("Startmenü")
-                onPicked: (h) => look.setMenuHue(h)
+            label: I18n.tr("In der Akzentfarbe tönen")
+            hint: I18n.tr("Fenster, Fensterrahmen und Startmenü nehmen den Farbton der Akzentfarbe an. Bei Blau bleibt alles wie im Design, bei Grau wird es neutral grau.")
+            CSwitch {
+                checked: look.accentTint
+                label: I18n.tr("In der Akzentfarbe tönen")
+                onToggled: (v) => look.setAccentTint(v)
             }
         }
         SettingRow {

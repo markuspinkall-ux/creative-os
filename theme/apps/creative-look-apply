@@ -42,9 +42,14 @@ if command -v kwriteconfig6 >/dev/null 2>&1; then
     fi
 fi
 
-# KDE-/Qt-Programme (Dolphin, Kate, Systemeinstellungen …)
+# KDE-/Qt-Programme (Dolphin, Kate, Systemeinstellungen …) und Fensterrahmen:
+# in der Akzentfarbe getöntes Schema (schreibt look.py nach ~/.local/share/color-schemes)
+akzent_schema=$(python3 -c "import sys; sys.path.insert(0, '/usr/lib/creative-shell')
+from creative_shell import look; print(look.write_kde_scheme())" 2>/dev/null | tail -n 1)
+basis="$scheme"                   # Terminal-Profil gibt es nur für Graphit/Porzellan
+case "$akzent_schema" in Creative*) scheme="$akzent_schema" ;; esac
 current=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme 2>/dev/null)
-if [ "$design" != graphit ] || [ -n "$current" ]; then
+if [ "$design" != graphit ] || [ -n "$current" ] || [ "$scheme" != CreativeGraphit ]; then
     if [ "$current" != "$scheme" ] && command -v plasma-apply-colorscheme >/dev/null 2>&1; then
         plasma-apply-colorscheme "$scheme" >/dev/null 2>&1 || true
     fi
@@ -62,6 +67,6 @@ if command -v kwriteconfig6 >/dev/null 2>&1; then
 fi
 # Terminal
 if command -v kwriteconfig6 >/dev/null 2>&1; then
-    kwriteconfig6 --file konsolerc --group 'Desktop Entry' --key DefaultProfile "$scheme.profile"
+    kwriteconfig6 --file konsolerc --group 'Desktop Entry' --key DefaultProfile "$basis.profile"
 fi
 exit 0

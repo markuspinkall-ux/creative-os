@@ -50,7 +50,7 @@ class LookTest(unittest.TestCase):
         look.write("porzellan", "gruen")
         pal = look.palette()
         self.assertEqual((pal["ground"], pal["text"], pal["accent"], pal["accentText"]),
-                         ("#e9eef6", "#1c2433", "#1f9e7f", "#ffffff"))
+                         ("#e9f6f3", "#1c2433", "#1f9e7f", "#ffffff"))      # Fläche leicht grün getönt
 
     def test_default_wallpaper(self):
         """Standard ist die Welle – als Standbild in Design und Akzentfarbe."""
@@ -61,24 +61,52 @@ class LookTest(unittest.TestCase):
         self.assertEqual(look.default_wallpaper(qml).relative_to(qml).as_posix(),
                          "Creative/wallpapers-light/szenen/welle/bild-lila.svg")
 
-    def test_eigene_farben(self):
-        """Fenster-/Startmenüfarbe und Deckkraft: bleiben beim Designwechsel erhalten, färben Flächen ein."""
-        self.assertEqual(look.read_colors(), {"windowHue": -1, "menuHue": -1, "menuOpacity": 0})
+    def test_toenung_in_akzentfarbe(self):
+        """Fenster/Startmenü nehmen den Farbton der Akzentfarbe an – Helligkeit/Sättigung des Designs."""
+        import colorsys
+        self.assertEqual(look.read_colors(), {"accentTint": 1, "menuOpacity": 0})
+        look.write("graphit", "blau")
+        self.assertEqual(look.palette()["surface"], look.GRAPHIT["surface"])     # Blau: Design unverändert
+        self.assertEqual(look.themed("background:#12151b"), "background:#12151b")
         look.write("graphit", "orange")
-        self.assertEqual(look.write_colors(windowHue=120, menuOpacity=40),
-                         {"windowHue": 120, "menuHue": -1, "menuOpacity": 40})
-        self.assertEqual(look.read(), ("graphit", "orange"))
-        look.write("porzellan")
-        self.assertEqual(look.read_colors()["windowHue"], 120)
-        self.assertEqual(look.read(), ("porzellan", "orange"))
-        look.write("graphit")
         ground = look.palette()["ground"]
         r, g, b = (int(ground[i:i + 2], 16) for i in (1, 3, 5))
-        self.assertTrue(g > r and g > b, ground)              # grünlich statt blaugrau
-        self.assertEqual(look.themed("background:#12151b"), "background:" + look.tinted("#12151b", 120, False))
-        self.assertEqual(look.themed("color:#dce6ff"), "color:#dce6ff")   # Schrift bleibt
-        look.write_colors(windowHue=-1, menuOpacity=500)
-        self.assertEqual(look.read_colors(), {"windowHue": -1, "menuHue": -1, "menuOpacity": 0})
+        self.assertTrue(r > g > b, ground)                                       # warm statt blaugrau
+        l0 = colorsys.rgb_to_hls(*(int(look.GRAPHIT["ground"][i:i + 2], 16) / 255 for i in (1, 3, 5)))[1]
+        l1 = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)[1]
+        self.assertAlmostEqual(l0, l1, delta=0.01)                               # gleich hell
+        self.assertEqual(look.themed("background:#12151b"), "background:" + ground)
+        self.assertEqual(look.themed("color:#dce6ff"), "color:#dce6ff")          # Schrift bleibt
+        look.write("graphit", "grau")
+        s = look.palette()["surface"]
+        self.assertTrue(s[1:3] == s[3:5] == s[5:7], s)                           # neutral grau
+        # ausschalten: Design-Farben, Deckkraft bleibt beim Designwechsel erhalten
+        self.assertEqual(look.write_colors(accentTint=0, menuOpacity=40), {"accentTint": 0, "menuOpacity": 40})
+        look.write("porzellan", "lila")
+        self.assertEqual(look.read_colors(), {"accentTint": 0, "menuOpacity": 40})
+        self.assertEqual(look.palette()["ground"], look.PORZELLAN["ground"])
+        look.write_colors(accentTint=1, menuOpacity=500)
+        self.assertEqual(look.read_colors(), {"accentTint": 1, "menuOpacity": 0})
+        # alte freie Farbregler werden nicht mehr gelesen
+        look.path().write_text("[Look]\ndesign=graphit\naccent=blau\nwindowHue=150\nmenuHue=280\n")
+        self.assertEqual(look.palette()["surface"], look.GRAPHIT["surface"])
+
+    def test_fensterrahmen_in_akzentfarbe(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            look.write("graphit", "blau")
+            self.assertEqual(look.write_kde_scheme(ROOT / "theme", d), "CreativeGraphit")
+            look.write("graphit", "gruen")
+            name = look.write_kde_scheme(ROOT / "theme", d)
+            self.assertEqual(name, "CreativeGraphitGruen")
+            text = (Path(d) / f"{name}.colors").read_text()
+            self.assertIn("ColorScheme=CreativeGraphitGruen", text)
+            self.assertIn("AccentColor=111,220,192", text)                        # Akzent statt Blau
+            self.assertNotIn("143,179,255", text)
+            self.assertNotIn("activeBackground=28,32,41", text)                   # Titelleiste getönt
+            self.assertIn("ForegroundNormal=220,230,255", text)                   # Schrift bleibt
+            look.write_colors(accentTint=0)
+            self.assertEqual(look.write_kde_scheme(ROOT / "theme", d), "CreativeGraphitGruenUngetoent")
 
     def test_nur_welle_ohne_rakete(self):
         qml = ROOT / "shell/creative_shell/qml/Creative"
@@ -118,5 +146,5 @@ def test_obsidian_entfernt(tmp_path, monkeypatch):
     look.path().parent.mkdir(parents=True, exist_ok=True)
     look.path().write_text("[Look]\ndesign=obsidian\naccent=grau\n")
     assert look.read() == ("graphit", "grau") and not look.is_light()
-    assert look.palette()["ground"] == "#12151b"
+    assert look.palette()["ground"] == "#161616"          # Graphit, mit Akzent Grau neutral getönt
     assert "obsidian" not in look.DESIGNS
