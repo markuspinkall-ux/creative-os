@@ -5,6 +5,7 @@ Liest wie das echte Theme /var/lib/creative-os/login-look.json und
 /var/lib/creative-servermode/state.json (QML_XHR_ALLOW_FILE_READ=1 nötig).
 """
 
+import os
 import sys
 from pathlib import Path
 
@@ -48,7 +49,9 @@ class Sddm(QObject):
 
     @Slot(str, str, int)
     def login(self, *_):
-        pass
+        # LOGIN_FEHLSCHLAG=1: Anmeldung scheitert (z. B. Gesicht nicht erkannt)
+        if os.environ.get("LOGIN_FEHLSCHLAG"):
+            QTimer.singleShot(1200, self.loginFailed.emit)
 
     @Slot()
     def reboot(self):
