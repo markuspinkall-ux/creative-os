@@ -15,7 +15,8 @@
       "Gesichtsschlüssel: mit dem Gesicht anmelden und den Bildschirm entsperren. Einrichten in Systemsteuerung › Benutzerkonten – pro Konto Fotos hinzufügen oder mit der Kamera aufnehmen. Klappt die Erkennung nicht, geht es wie gewohnt mit dem Passwort."
     ],
     "behoben": [
-      "Android-Apps wie der Play Store passen sich beim Maximieren jetzt der Fenstergröße an (vorher blieb ein durchsichtiger Rand)."
+      "Android-Apps wie der Play Store passen sich beim Maximieren jetzt der Fenstergröße an (vorher blieb ein durchsichtiger Rand).",
+      "Das Widget „Gibeon OS – Entwickler“ lässt sich wie alle anderen Widgets auf einen anderen Monitor ziehen."
     ]
   },
   {

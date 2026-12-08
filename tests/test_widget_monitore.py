@@ -1,4 +1,5 @@
 """Widgets lassen sich mit gedrückter Maustaste auf einen anderen Monitor ziehen."""
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -108,3 +109,14 @@ def test_tray_position():
     assert 'return "right" if self._tray_pos == "taskleiste" else "topleft"' in main
     look = (ROOT / "settings/creative_settings/qml/pages/LookPage.qml").read_text(encoding="utf-8")
     assert 'look.setTrayPosition("taskleiste")' in look and 'look.setTrayPosition("oben")' in look
+
+
+def test_alle_ziehbaren_widgets_duerfen_auf_andere_monitore():
+    main = (ROOT / "shell/creative_shell/__main__.py").read_text(encoding="utf-8")
+    erlaubt = set(re.findall(r'"(\w+)"', main[main.index("DESKTOP_WIDGETS ="):main.index(")", main.index("DESKTOP_WIDGETS ="))]))
+    qml = (ROOT / "shell/creative_shell/qml/surfaces/Wallpaper.qml").read_text(encoding="utf-8")
+    # Widgets mit festem Schlüssel (ExtraWidget { key: "…" }) und direkte crossDragDrop("…") – alle müssen erlaubt sein
+    keys = set(re.findall(r'^\s*key:\s*"(\w+)"', qml, re.M)) | set(re.findall(r'crossDragDrop\("(\w+)"', qml))
+    assert keys, "keine Widgets gefunden"
+    assert keys <= erlaubt, f"fehlen in DESKTOP_WIDGETS: {sorted(keys - erlaubt)}"
+    assert "entwickler" in erlaubt
