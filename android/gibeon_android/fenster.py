@@ -62,8 +62,8 @@ OBERFLAECHE = "gibeon-android-oberflaeche"
 APP_WUNSCH = "gibeon-android-app"
 OBERFLAECHE_MAX_AGE = 180   # Sekunden: so lange gilt „bewusst geöffnet“
 APP_WUNSCH_MAX_AGE = 240
-FULL_UI_CLOSE_DELAY = 1.5
-RELAUNCH_DELAY = 2.5
+FULL_UI_CLOSE_DELAY = 3.0     # Oberfläche erst fertig zeichnen lassen (wie beim Schließen von Hand)
+RELAUNCH_DELAY = 3.0
 MAX_CLOSES_PER_MIN = 3
 
 

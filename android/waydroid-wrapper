@@ -59,9 +59,11 @@ esac
 fenster_freischalten() {
     [ -n "${3:-}" ] && printf '%s\n' "$3" > "$rt/gibeon-android-app" 2>/dev/null   # Wunsch frisch halten
     rm -f "$rt/gibeon-android-oberflaeche" 2>/dev/null
-    ( "$REAL" show-full-ui >/dev/null 2>&1 & ) </dev/null
-    sleep "${GIBEON_WAYDROID_WARTE:-4}"
+    # Marke VOR dem Öffnen setzen: Der Vermittler öffnet die App über „waydroid app launch“ neu – dieser
+    # zweite Aufruf darf die Oberfläche nicht noch einmal öffnen (sonst Endlosschleife bis „zu oft“).
     touch "$bereit" 2>/dev/null
+    ( "$REAL" show-full-ui >/dev/null 2>&1 & ) </dev/null
+    sleep "${GIBEON_WAYDROID_WARTE:-8}"
 }
 
 nutzer=""
