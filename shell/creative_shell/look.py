@@ -48,10 +48,13 @@ def read():
     return (design if design in DESIGNS else "graphit"), (accent if accent in ACCENTS else "blau")
 
 
-# Eigene Farben (Systemsteuerung › Darstellung): Farbton 0–359 für Fenster und Startmenü
-# (-1 = Farbe des Designs), Deckkraft des Startmenüs 10–100 % (0 = Standard des Designs).
-# Nur der Farbton ändert sich – die Helligkeit bleibt die des Designs, Schrift bleibt lesbar.
-COLOR_KEYS = {"windowHue": -1, "menuHue": -1, "menuOpacity": 0}
+# Tönung in der Akzentfarbe (Systemsteuerung › Darstellung): Fenster, Fensterrahmen und Startmenü
+# nehmen den Farbton der Akzentfarbe an – Sättigung und Helligkeit bleiben die des Designs (so dezent
+# wie das Blaugrau von Graphit/Porzellan). Blau = Design unverändert, Grau = neutral grau.
+# Dazu die Deckkraft des Startmenüs 10–100 % (0 = Standard des Designs).
+# (Bis Dez. 2026 gab es freie Farbregler windowHue/menuHue – werden nicht mehr gelesen.)
+COLOR_KEYS = {"accentTint": 1, "menuOpacity": 0}
+TINT_HUES = {"gruen": 164, "orange": 24, "lila": 260}     # Farbton der Akzentfarben (Grad)
 
 
 def read_colors():
@@ -66,8 +69,8 @@ def read_colors():
             v = cp.getint("Look", key, fallback=default)
         except ValueError:
             v = default
-        if key.endswith("Hue"):
-            v = v if 0 <= v <= 359 else -1
+        if key == "accentTint":
+            v = 0 if v == 0 else 1
         else:
             v = v if 10 <= v <= 100 else 0
         out[key] = v
@@ -92,7 +95,7 @@ def write(design=None, accent=None):
 
 
 def write_colors(**values):
-    """windowHue / menuHue (-1 oder 0–359), menuOpacity (0 oder 10–100) setzen; Rest bleibt."""
+    """accentTint (0/1), menuOpacity (0 oder 10–100) setzen; Rest bleibt."""
     colors = read_colors()
     for key, v in values.items():
         if key in COLOR_KEYS:
@@ -101,16 +104,72 @@ def write_colors(**values):
     return read_colors()
 
 
-def tinted(value, hue, light):
-    """Fläche in den gewählten Farbton bringen – Helligkeit bleibt, Sättigung dezent."""
+def tint_for(accent=None):
+    """Tönung der Flächen: Farbton in Grad, "grau" (neutral) oder None (Design unverändert)."""
+    if accent is None:
+        accent = read()[1]
+    if not read_colors()["accentTint"]:
+        return None
+    if accent == "grau":
+        return "grau"
+    return TINT_HUES.get(accent)
+
+
+def tinted(value, tint):
+    """Fläche in den Farbton der Akzentfarbe bringen – Sättigung und Helligkeit bleiben."""
     import colorsys
     h = value.lstrip("#")
-    if hue < 0 or len(h) != 6:
+    if tint is None or len(h) != 6:
         return value
     r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
-    _h, l, _s = colorsys.rgb_to_hls(r, g, b)
-    r, g, b = colorsys.hls_to_rgb(hue / 360, l, 0.45 if light else 0.28)
+    _h, l, s = colorsys.rgb_to_hls(r, g, b)
+    if tint == "grau":
+        r, g, b = colorsys.hls_to_rgb(0, l, 0)
+    else:
+        r, g, b = colorsys.hls_to_rgb(tint / 360, l, s)
     return "#%02x%02x%02x" % (round(r * 255), round(g * 255), round(b * 255))
+
+
+def kde_colorscheme(text, accent_rgb, tint):
+    """KDE-Farbschema (Fensterrahmen, KDE-Programme) tönen: Hintergründe in den Farbton der
+    Akzentfarbe, Blau (143,179,255 bzw. 61,111,224) durch die Akzentfarbe ersetzen."""
+    import re
+    blau = {"143,179,255", "61,111,224", "120,155,230"}
+
+    def zeile(m):
+        key, r, g, b = m.group(1), int(m.group(2)), int(m.group(3)), int(m.group(4))
+        trip = f"{r},{g},{b}"
+        if trip in blau:
+            return f"{key}={accent_rgb}"
+        if key.startswith("Background") or key.endswith(("Background", "Blend")) or key == "Color":
+            t = tinted("#%02x%02x%02x" % (r, g, b), tint)
+            return f"{key}={int(t[1:3], 16)},{int(t[3:5], 16)},{int(t[5:7], 16)}"
+        return m.group(0)
+    return re.sub(r"^(\w+)=(\d+),(\d+),(\d+)$", zeile, text, flags=re.M)
+
+
+def write_kde_scheme(src_dir="/usr/share/color-schemes", dst_dir=None):
+    """Farbschema für Fensterrahmen und KDE-Programme in Akzentfarbe schreiben; gibt den Namen zurück
+    (für plasma-apply-colorscheme). Blau ohne Tönung = mitgeliefertes Schema unverändert."""
+    design, accent = read()
+    base = "CreativePorzellan" if design == "porzellan" else "CreativeGraphit"
+    tint = tint_for(accent)
+    if accent == "blau" and tint is None:
+        return base
+    try:
+        text = (Path(src_dir) / f"{base}.colors").read_text(encoding="utf-8")
+    except OSError:
+        return base
+    acc = ACCENTS[accent][1 if design == "porzellan" else 0].lstrip("#")
+    rgb = f"{int(acc[0:2], 16)},{int(acc[2:4], 16)},{int(acc[4:6], 16)}"
+    # eigener Name je Akzent und Tönung: plasma-apply-colorscheme übernimmt nur einen neuen Namen
+    name = f"{base}{accent.capitalize()}" + ("" if tint is not None else "Ungetoent")
+    text = kde_colorscheme(text, rgb, tint)
+    text = text.replace(f"ColorScheme={base}", f"ColorScheme={name}")
+    dst = Path(dst_dir) if dst_dir else Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "color-schemes"
+    dst.mkdir(parents=True, exist_ok=True)
+    (dst / f"{name}.colors").write_text(text, encoding="utf-8")
+    return name
 
 
 def is_light():
@@ -129,10 +188,10 @@ def palette(base=None):
     if accent == "grau":
         pal["accentText"] = "#eef1f6"       # auf dunklem Grau helle Schrift
         pal["select"] = "#2a2a2d" if design != "porzellan" else "#e2e2e6"
-    hue = read_colors()["windowHue"]
-    if hue >= 0:
+    tint = tint_for(accent)
+    if tint is not None:
         for key in ("ground", "surface", "side", "raised", "track", "line", "view"):
-            pal[key] = tinted(pal[key], hue, design == "porzellan")
+            pal[key] = tinted(pal[key], tint)
     if base is None:
         return pal
     out = dict(base)
@@ -246,10 +305,10 @@ def _table():
             table[h] = pal["accent"]
         for h in _ACCENT_HOVER:
             table[h] = pal["accentHover"]
-    hue = read_colors()["windowHue"]
-    if hue >= 0:                    # eigene Fensterfarbe: alle Flächen im gewählten Farbton
+    tint = tint_for(accent)
+    if tint is not None:            # Flächen im Farbton der Akzentfarbe
         for h in _FLAECHEN:
-            table[h] = tinted(table.get(h, h), hue, design == "porzellan")
+            table[h] = tinted(table.get(h, h), tint)
     return table, design == "porzellan"
 
 
@@ -301,3 +360,9 @@ def install():
     QWidget.setStyleSheet = set_widget
     QApplication.setStyleSheet = set_app
     QWidget._creative_themed = True
+
+
+if __name__ == "__main__":
+    import sys
+    if sys.argv[1:] == ["kde-farbschema"]:      # für creative-look-apply: Namen des Schemas ausgeben
+        print(write_kde_scheme())

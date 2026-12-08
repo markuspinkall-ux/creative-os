@@ -13,37 +13,39 @@ QtObject {
         category: "Look"
         property string design: "graphit"
         property string accent: "blau"
-        // Eigene Farben (Systemsteuerung › Darstellung): Farbton 0–359, -1 = Farbe des Designs;
+        // Systemsteuerung › Darstellung: Flächen in der Akzentfarbe tönen (1/0),
         // Deckkraft des Startmenüs 10–100 %, 0 = Standard
-        property int windowHue: -1
-        property int menuHue: -1
+        property int accentTint: 1
         property int menuOpacity: 0
     }
     readonly property bool light: look.design === "porzellan"
     readonly property string accentName: ["blau", "gruen", "orange", "lila", "grau"].indexOf(look.accent) >= 0 ? look.accent : "blau"
 
-    // Eigene Farbe: nur der Farbton wechselt, die Helligkeit bleibt (wie look.tinted in Python)
-    readonly property int windowHue: look.windowHue >= 0 && look.windowHue <= 359 ? look.windowHue : -1
-    readonly property int menuHue: look.menuHue >= 0 && look.menuHue <= 359 ? look.menuHue : -1
+    // Tönung in der Akzentfarbe (wie look.tinted in Python): Farbton der Akzentfarbe, Sättigung und
+    // Helligkeit des Designs – Blau = unverändert, Grau = neutral grau.
+    readonly property var surfaceTint: look.accentTint === 0 ? null
+                                : ({ "gruen": 164, "orange": 24, "lila": 260, "grau": "grau" })[accentName]
     readonly property real menuOpacity: look.menuOpacity >= 10 && look.menuOpacity <= 100 ? look.menuOpacity / 100 : 0
-    function hueTint(c, hue) {
-        if (hue < 0)
+    function hueTint(c, t) {
+        if (t === null || t === undefined)
             return c
         const col = Qt.lighter(c, 1.0)     // Text wie "#12151b" → Farbe (mit hslLightness)
-        return Qt.hsla(hue / 360, light ? 0.45 : 0.28, col.hslLightness, col.a)
+        if (t === "grau")
+            return Qt.hsla(0, 0, col.hslLightness, col.a)
+        return Qt.hsla(t / 360, Math.max(0, col.hslSaturation), col.hslLightness, col.a)
     }
     // Hintergrund des Startmenüs: Glas des Designs, auf Wunsch eigener Farbton und eigene Deckkraft
     function menuBackground(blur) {
         const base = blur ? Qt.rgba(glass.r, glass.g, glass.b, 0.62) : glassSolid
-        const c = hueTint(base, menuHue)
+        const c = hueTint(base, surfaceTint)
         return Qt.rgba(c.r, c.g, c.b, menuOpacity > 0 ? menuOpacity : base.a)
     }
 
     // Flächen
-    readonly property color ground: hueTint(light ? "#e9eef6" : "#12151b", windowHue)
-    readonly property color surface: hueTint(light ? "#ffffff" : "#1c2029", windowHue)
-    readonly property color footer: hueTint(light ? "#f4f6fa" : "#171a22", windowHue)
-    readonly property color raised: hueTint(light ? "#eef1f6" : "#232836", windowHue)
+    readonly property color ground: hueTint(light ? "#e9eef6" : "#12151b", surfaceTint)
+    readonly property color surface: hueTint(light ? "#ffffff" : "#1c2029", surfaceTint)
+    readonly property color footer: hueTint(light ? "#f4f6fa" : "#171a22", surfaceTint)
+    readonly property color raised: hueTint(light ? "#eef1f6" : "#232836", surfaceTint)
     readonly property color bar: light ? Qt.rgba(1, 1, 1, 0.86) : Qt.rgba(26 / 255, 30 / 255, 38 / 255, 0.94)
     readonly property color track: light ? "#cdd5e2" : "#3a4252"
     // Fluid-Glas: durchscheinend; KWin zeichnet den Hintergrund dahinter weich.

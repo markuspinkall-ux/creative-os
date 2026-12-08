@@ -942,26 +942,21 @@ class LookModel(QObject):
         if self._colors == before:
             return
         self.changed.emit()             # die Taskleiste lädt sich selbst neu (look.conf geändert)
-        if self._colors["windowHue"] != before["windowHue"]:
-            _look.apply_system()        # GTK-, KDE- und Terminal-Farben
-            # dieses Fenster mit der neuen Fensterfarbe neu öffnen
+        if self._colors["accentTint"] != before["accentTint"]:
+            _look.apply_system()        # Fensterrahmen, KDE-, GTK- und Terminal-Farben
+            # dieses Fenster mit den neuen Farben neu öffnen
             spawn_detached(["creative-settings", "--page", "look"])
             QTimer.singleShot(600, QCoreApplication.quit)
 
-    @Slot(int)
-    def setWindowHue(self, hue):
-        self._set_colors(windowHue=hue if 0 <= hue <= 359 else -1)
-
-    @Slot(int)
-    def setMenuHue(self, hue):
-        self._set_colors(menuHue=hue if 0 <= hue <= 359 else -1)
+    @Slot(bool)
+    def setAccentTint(self, on):
+        self._set_colors(accentTint=1 if on else 0)
 
     @Slot(int)
     def setMenuOpacity(self, value):
         self._set_colors(menuOpacity=max(10, min(100, value)) if value else 0)
 
-    windowHue = Property(int, lambda self: self._colors["windowHue"], notify=changed)
-    menuHue = Property(int, lambda self: self._colors["menuHue"], notify=changed)
+    accentTint = Property(bool, lambda self: bool(self._colors["accentTint"]), notify=changed)
     menuOpacity = Property(int, lambda self: self._colors["menuOpacity"], notify=changed)
     design = Property(str, lambda self: self._design, notify=changed)
     accent = Property(str, lambda self: self._accent, notify=changed)

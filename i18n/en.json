@@ -4854,5 +4854,9 @@
  "Gesichtsschlüssel eingeschaltet.": "Face key switched on.",
  "Gesichtsschlüssel ausgeschaltet.": "Face key switched off.",
  "Alle Gesichtsbilder gelöscht.": "All face pictures deleted.",
- "Dafür sind Administratorrechte nötig.": "Administrator rights are required for this."
+ "Dafür sind Administratorrechte nötig.": "Administrator rights are required for this.",
+ "Fenster und Startmenü": "Windows and start menu",
+ "Passen sich der Akzentfarbe an – so dezent wie das Design selbst": "Follow the accent colour – as subtle as the design itself",
+ "In der Akzentfarbe tönen": "Tint with the accent colour",
+ "Fenster, Fensterrahmen und Startmenü nehmen den Farbton der Akzentfarbe an. Bei Blau bleibt alles wie im Design, bei Grau wird es neutral grau.": "Windows, window frames and the start menu take on the hue of the accent colour. With blue everything stays as in the design, with grey it becomes neutral grey."
 }
