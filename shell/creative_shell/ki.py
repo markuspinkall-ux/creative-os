@@ -33,6 +33,7 @@ from PySide6.QtCore import Property, QObject, QProcess, QTimer, Signal, Slot
 from PySide6.QtGui import QGuiApplication
 
 from . import config
+from . import ki_github
 from .mainthread import post
 from .stimme import Sprecher
 
@@ -169,6 +170,9 @@ class KiHelfer(QObject):
     _done = Signal(str, object)
     _setupLine = Signal(str)
     _setupEnd = Signal(int)
+    _statusMsg = Signal(str)
+    _confirmAsk = Signal(str, str)
+    _githubDone = Signal(str, str)
 
     def __init__(self):
         super().__init__()
@@ -188,6 +192,17 @@ class KiHelfer(QObject):
         self._stop = threading.Event()
         self._setup = None
         self._stimme = Sprecher()
+        # GitHub (Werkzeuge für Qwen 4): Konto, freigegebene Repos, Rückfrage vor dem Schreiben
+        self._gh_user = ""
+        self._gh_busy = False
+        self._gh_error = ""
+        self._confirm = {}
+        self._confirm_event = threading.Event()
+        self._confirm_ok = False
+        self._statusMsg.connect(self._on_status)
+        self._confirmAsk.connect(self._on_confirm_ask)
+        self._githubDone.connect(self._on_github_done)
+        threading.Thread(target=self._github_pruefen, daemon=True).start()
         self._chunk.connect(self._on_chunk)
         self._done.connect(self._on_done)
         self._setupLine.connect(self._on_setup_line)
@@ -405,6 +420,11 @@ class KiHelfer(QObject):
                     system += (tr("\n\nHintergrund aus der Wikipedia (nur verwenden, wenn es zur Frage passt; nicht erwähnen, dass dir Text vorliegt):\n") +
                                "\n\n".join(f"[{t}] {x}" for t, x, _ in treffer))
             post(self._chunk.emit, "")         # Status: denkt
+            if self._gh_user and self._github_repos() and ki_github.GITHUB_FRAGE.search(" ".join(
+                    [frage] + [m["content"] for m in verlauf[-4:]])):
+                self._mit_werkzeugen(system, verlauf)
+                post(self._done.emit, "", [])
+                return
             anfrage = {
                 "messages": [{"role": "system", "content": system}] + verlauf,
                 "stream": True, "temperature": 0.4, "max_tokens": 1200,
@@ -431,6 +451,128 @@ class KiHelfer(QObject):
             post(self._done.emit, "", quellen)
         except Exception as exc:  # noqa: BLE001 – jede Störung landet als Meldung im Widget
             post(self._done.emit, str(exc) or exc.__class__.__name__, quellen)
+
+    # ---- GitHub-Werkzeuge ------------------------------------------------------------------
+    def _github_repos(self):
+        return [r for r in self._settings.get("kiGithubRepos", []) if isinstance(r, str) and "/" in r]
+
+    def _mit_werkzeugen(self, system, verlauf):
+        """Qwen 4 darf GitHub-Werkzeuge aufrufen; Schreiben nur nach „Ja“ im Chat."""
+        werkzeuge = ki_github.GitHubWerkzeuge(self._github_repos())
+        system += tr("\n\nDu kannst auf GitHub zugreifen (Konto {user}). Freigegebene Repositories: {repos}. "
+                     "Nutze die github_…-Werkzeuge, statt zu raten. Lies eine Datei, bevor du sie änderst, und übergib "
+                     "beim Ändern den vollständigen neuen Inhalt. Änderungen landen immer als Pull Request auf einem "
+                     "eigenen Zweig. Nenne am Ende kurz, was du getan hast, mit Link.",
+                     user=self._gh_user, repos=", ".join(werkzeuge.repos))
+        msgs = [{"role": "system", "content": system}] + verlauf
+        for _runde in range(8):
+            if self._stop.is_set():
+                return
+            anfrage = {"messages": msgs, "tools": ki_github.openai_tools(), "stream": False,
+                       "temperature": 0.3, "max_tokens": 2500, "reasoning_effort": "off"}
+            with self._oeffnen(anfrage) as r:
+                antwort = json.loads(r.read().decode("utf-8", "replace"))
+            nachricht = (antwort.get("choices") or [{}])[0].get("message") or {}
+            aufrufe = nachricht.get("tool_calls") or []
+            if not aufrufe:
+                post(self._chunk.emit, (nachricht.get("content") or "").strip() or tr("(keine Antwort)"))
+                return
+            msgs.append({"role": "assistant", "content": nachricht.get("content") or "", "tool_calls": aufrufe})
+            for aufruf in aufrufe:
+                fn = aufruf.get("function") or {}
+                name = fn.get("name", "")
+                try:
+                    args = json.loads(fn.get("arguments") or "{}")
+                except ValueError:
+                    args = {}
+                if not isinstance(args, dict):
+                    args = {}
+                post(self._statusMsg.emit, werkzeuge.status(name, args))
+                if name in ki_github.SCHREIBT and not self._bestaetigen(werkzeuge.beschreiben(name, args),
+                                                                         werkzeuge.vorschau(name, args)):
+                    ergebnis = tr("Der Nutzer hat das abgelehnt. Nichts wurde geändert.")
+                else:
+                    try:
+                        ergebnis = werkzeuge.ausfuehren(name, args)
+                    except (ki_github.GitHubFehler, TypeError, KeyError) as exc:
+                        ergebnis = tr("Fehler: {fehler}", fehler=exc)
+                msgs.append({"role": "tool", "tool_call_id": aufruf.get("id", name), "content": ergebnis})
+        post(self._chunk.emit, tr("Ich bin nach mehreren Schritten nicht fertig geworden – frag bitte genauer."))
+
+    def _bestaetigen(self, text, vorschau):
+        """Rückfrage im Chat; wartet (höchstens 5 Minuten) auf „Ja“ oder „Nein“."""
+        self._confirm_event.clear()
+        self._confirm_ok = False
+        post(self._confirmAsk.emit, text, vorschau)
+        ende = time.monotonic() + 300
+        while not self._confirm_event.wait(0.3):
+            if self._stop.is_set() or time.monotonic() > ende:
+                post(self._confirmAsk.emit, "", "")
+                return False
+        return self._confirm_ok
+
+    def _on_status(self, text):
+        self._status = text
+        self.changed.emit()
+
+    def _on_confirm_ask(self, text, vorschau):
+        self._confirm = {"text": text, "vorschau": vorschau} if text else {}
+        self.changed.emit()
+
+    @Slot(bool)
+    def confirmAction(self, ok):
+        self._confirm_ok = bool(ok)
+        self._confirm = {}
+        self.changed.emit()
+        self._confirm_event.set()
+
+    def _github_pruefen(self):
+        tok = ki_github.token()
+        if not tok:
+            return
+        try:
+            post(self._githubDone.emit, ki_github.whoami(tok), "")
+        except ki_github.GitHubFehler as exc:
+            post(self._githubDone.emit, "", str(exc))
+
+    @Slot(str)
+    def connectGithub(self, tok):
+        tok = tok.strip()
+        if not tok or self._gh_busy:
+            return
+        self._gh_busy = True
+        self._gh_error = ""
+        self.changed.emit()
+
+        def run():
+            try:
+                user = ki_github.whoami(tok)
+                ki_github.save_token(tok)
+                post(self._githubDone.emit, user, "")
+            except (ki_github.GitHubFehler, RuntimeError) as exc:
+                post(self._githubDone.emit, "", str(exc))
+        threading.Thread(target=run, daemon=True).start()
+
+    def _on_github_done(self, user, error):
+        self._gh_busy = False
+        self._gh_user = user
+        self._gh_error = error
+        if user and not self._github_repos():
+            self._save(kiGithubRepos=[f"{user}/qwen-test"])     # Standard: nur das Test-Repo
+        self.changed.emit()
+
+    @Slot()
+    def disconnectGithub(self):
+        ki_github.forget_token()
+        self._gh_user = ""
+        self._gh_error = ""
+        self.changed.emit()
+
+    @Slot(str)
+    def setGithubRepos(self, text):
+        repos = [r.strip().strip("/") for r in re.split(r"[,\s]+", text) if "/" in r]
+        self._save(kiGithubRepos=list(dict.fromkeys(repos)))
+        self.changed.emit()
 
     def _oeffnen(self, anfrage):
         """Anfrage an llama.cpp. Lehnt der Server ab (HTTP 4xx/5xx), einmal ohne Denk-Einstellung und mit
@@ -538,3 +680,8 @@ class KiHelfer(QObject):
     posX = Property(float, lambda self: self._position(0), notify=changed)
     posY = Property(float, lambda self: self._position(1), notify=changed)
     voice = Property(QObject, lambda self: self._stimme, constant=True)
+    githubUser = Property(str, lambda self: self._gh_user, notify=changed)
+    githubBusy = Property(bool, lambda self: self._gh_busy, notify=changed)
+    githubError = Property(str, lambda self: self._gh_error, notify=changed)
+    githubRepos = Property(str, lambda self: ", ".join(self._github_repos()), notify=changed)
+    confirm = Property("QVariantMap", lambda self: self._confirm, notify=changed)

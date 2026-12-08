@@ -1,4 +1,4 @@
-"""Taskleiste: App-Symbole im Tray-Stil (ohne runde Fläche), Startmenü bleibt rund."""
+"""Taskleiste und Startmenü: App-Symbole im Tray-Stil (ohne runde Fläche)."""
 import os
 import subprocess
 import sys
@@ -15,7 +15,7 @@ def test_taskbutton_ohne_runde_flaeche():
     assert "iconFiles.flat(" in q and "iconFiles.app(" not in q
     assert "radius: 15" not in q           # keine runde Fläche hinter dem Symbol
     start = (QML / "surfaces" / "StartMenu.qml").read_text(encoding="utf-8")
-    assert "iconFiles.app(" in start and "iconFiles.flat(" not in start
+    assert "iconFiles.flat(" in start      # Startmenü wie die Taskleiste (seit #294)
 
 
 def test_flaches_svg(tmp_path):
