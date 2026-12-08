@@ -1,11 +1,14 @@
 [
   {
     "datum": "2026-12-08",
-    "titel": "Porzellan-Listen, Beschriftung auf dem Schreibtisch",
+    "titel": "Qwen 4 mit GitHub, Porzellan-Listen, Schreibtisch-Beschriftung",
     "verbessert": [
       "Porzellan: In Ordner-Listen (z. B. Öffnen- und Speichern-Fenster) war jede zweite Zeile noch dunkelblau aus Graphit – jetzt ein dunkleres Weiß.",
       "Schreibtisch: Die Namen unter den Symbolen sitzen jetzt in einem leicht durchsichtigen, abgerundeten Kästchen statt mit hartem Rand – auf hellen und dunklen Hintergründen gut lesbar.",
       "Startmenü: „Musikstudio“ und „Bildgenerator“ ohne „KI-“ davor."
+    ],
+    "neu": [
+      "Qwen 4 kann mit GitHub arbeiten: Dateien lesen, Issues anlegen und kommentieren, Änderungen als Pull Request vorschlagen – nur in freigegebenen Repositories und erst nach deinem „Ja“ im Chat. Verbinden über das Repo-Symbol oben im Qwen-4-Fenster."
     ]
   },
   {

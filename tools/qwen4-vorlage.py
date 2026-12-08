@@ -94,6 +94,22 @@ def main(path):
             except Exception as exc:  # noqa: BLE001
                 fehler[(name, verlauf_name)] = str(exc)
                 print(f"FEHLER {name} · {verlauf_name}: {exc}")
+    # GitHub-Werkzeuge: Anfrage mit tools, Werkzeugaufruf und Ergebnis (so schickt es der KI-Helfer)
+    sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent.parent / "shell"))
+    from creative_shell import ki_github
+    werkzeuge = eins + [
+        {"role": "assistant", "content": "", "tool_calls": [{"id": "c1", "type": "function", "function": {
+            "name": "github_datei_lesen", "arguments": {"repo": "markus/qwen-test", "pfad": "README.md"}}}]},
+        {"role": "tool", "tool_call_id": "c1", "content": "# qwen-test"}]
+    for verlauf_name, msgs in (("mit Werkzeugen", eins), ("nach Werkzeugaufruf", werkzeuge)):
+        try:
+            out = t.render(messages=msgs, tools=ki_github.openai_tools(), add_generation_prompt=True,
+                           bos_token="", eos_token="", reasoning_effort="off")
+            assert "github_datei_lesen" in out
+            print(f"OK     GitHub · {verlauf_name}: …{out[-160:]!r}")
+        except Exception as exc:  # noqa: BLE001
+            fehler[("neu: GitHub", verlauf_name)] = str(exc)
+            print(f"FEHLER GitHub · {verlauf_name}: {exc}")
     neu = [k for k in fehler if k[0].startswith("neu")]
     assert not neu, f"Vorlage lehnt die neue Einstellung ab: {fehler}"
     assert any(k[0].startswith("bisher") for k in fehler), "alter Fehler (HTTP 500) nicht nachgestellt"

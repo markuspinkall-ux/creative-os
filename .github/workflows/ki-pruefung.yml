@@ -5,7 +5,7 @@ name: KI-Helfer prüfen
 on:
   push:
     branches: ["claude/**"]
-    paths: [ki/**, tools/qwen4-vorlage.py, shell/creative_shell/ki.py, shell/creative_shell/qml/surfaces/Ki*.qml, tools/ki-test.py, .github/workflows/ki-pruefung.yml]
+    paths: [ki/**, tools/qwen4-vorlage.py, shell/creative_shell/ki.py, shell/creative_shell/ki_github.py, tests/test_ki_github.py, shell/creative_shell/qml/surfaces/Ki*.qml, tools/ki-test.py, .github/workflows/ki-pruefung.yml]
   workflow_dispatch:
 permissions:
   contents: write

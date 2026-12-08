@@ -96,6 +96,13 @@ Window {
             }
             IconButton {
                 visible: !win.setupMode
+                icon: "repo"; iconSize: 18; width: 34; height: 34
+                active: ki.githubUser.length > 0
+                label: ki.githubUser.length ? I18n.tr("GitHub: verbunden als %1").arg(ki.githubUser) : I18n.tr("GitHub verbinden")
+                onClicked: githubPanel.open()
+            }
+            IconButton {
+                visible: !win.setupMode
                 icon: "plus"; iconSize: 18; width: 34; height: 34
                 label: I18n.tr("Neues Gespräch")
                 onClicked: { ki.clear(); input.forceActiveFocus() }
@@ -410,6 +417,62 @@ Window {
             }
         }
 
+        // ---- Rückfrage vor dem Schreiben auf GitHub ------------------------------------------------
+        Rectangle {
+            visible: !win.setupMode && !!win.ki.confirm.text
+            Layout.fillWidth: true
+            Layout.leftMargin: 12
+            Layout.rightMargin: 12
+            Layout.bottomMargin: 8
+            Layout.preferredHeight: confirmCol.implicitHeight + 24
+            radius: 16
+            color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.12)
+            border.color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.55)
+            ColumnLayout {
+                id: confirmCol
+                anchors.fill: parent
+                anchors.margins: 12
+                spacing: 8
+                RowLayout {
+                    spacing: 8
+                    SvgIcon { name: "repo"; size: 16 }
+                    Text {
+                        Layout.fillWidth: true
+                        text: win.ki.confirm.text || ""
+                        wrapMode: Text.Wrap
+                        color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true
+                    }
+                }
+                Rectangle {
+                    visible: (win.ki.confirm.vorschau || "").length > 0
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: Math.min(140, prevText.implicitHeight + 16)
+                    radius: 10
+                    color: Theme.ground
+                    clip: true
+                    Flickable {
+                        anchors.fill: parent
+                        anchors.margins: 8
+                        contentHeight: prevText.implicitHeight
+                        clip: true
+                        Text {
+                            id: prevText
+                            width: parent.width
+                            text: win.ki.confirm.vorschau || ""
+                            wrapMode: Text.Wrap
+                            color: Theme.textMuted; font.family: "monospace"; font.pixelSize: 11
+                        }
+                    }
+                }
+                RowLayout {
+                    spacing: 8
+                    Item { Layout.fillWidth: true }
+                    CButton { text: I18n.tr("Nein"); onClicked: win.ki.confirmAction(false) }
+                    CButton { text: I18n.tr("Ja, ausführen"); primary: true; onClicked: win.ki.confirmAction(true) }
+                }
+            }
+        }
+
         // ---- Eingabe ------------------------------------------------------------------------
         Rectangle { visible: !win.setupMode; Layout.fillWidth: true; height: 1; color: Theme.hairline }
         Item {
@@ -471,6 +534,119 @@ Window {
                     Accessible.role: Accessible.Button
                     Accessible.name: win.ki.busy ? I18n.tr("Antwort anhalten") : I18n.tr("Senden")
                 }
+            }
+        }
+    }
+
+    // ---- GitHub verbinden ------------------------------------------------------------------------
+    Popup {
+        id: githubPanel
+        parent: Overlay.overlay
+        width: Math.min(win.width - 32, 460)
+        height: Math.min(win.height - 60, ghCol.implicitHeight + 36)
+        x: (win.width - width) / 2
+        y: 56
+        modal: true
+        padding: 18
+        background: Rectangle { radius: 18; color: Theme.raised; border.color: Theme.hairline }
+        Overlay.modal: Rectangle { color: Qt.rgba(0, 0, 0, 0.35) }
+        contentItem: ColumnLayout {
+            id: ghCol
+            spacing: 10
+            Text { text: "GitHub"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 18; font.bold: true }
+            Text {
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12
+                text: I18n.tr("Qwen 4 kann Dateien lesen, Issues schreiben und Änderungen vorschlagen – nur in den freigegebenen Repositories. Bevor etwas geändert wird, fragt Qwen 4 im Chat nach. Dateien landen nie direkt im Hauptzweig, sondern als Pull Request.")
+            }
+            // nicht verbunden: Token einfügen
+            ColumnLayout {
+                visible: ki.githubUser.length === 0
+                Layout.fillWidth: true
+                spacing: 8
+                Text {
+                    Layout.fillWidth: true
+                    wrapMode: Text.Wrap
+                    color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12
+                    text: I18n.tr("Erstelle auf GitHub einen „Fine-grained“-Token nur für dein Test-Repo (Rechte: Contents, Issues und Pull requests – Lesen und Schreiben) und füge ihn hier ein. Er wird im Schlüsselbund dieses PCs gespeichert.")
+                }
+                Text {
+                    text: I18n.tr("Token auf GitHub erstellen ↗")
+                    color: Theme.accent; font.family: Theme.fontFamily; font.pixelSize: 12; font.underline: tokLink.containsMouse
+                    MouseArea { id: tokLink; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                        onClicked: Qt.openUrlExternally("https://github.com/settings/personal-access-tokens/new") }
+                }
+                Rectangle {
+                    Layout.fillWidth: true
+                    height: 38; radius: 10
+                    color: Theme.ground
+                    border.color: tokField.activeFocus ? Theme.accent : Theme.hairline
+                    TextField {
+                        GibeonT.ContextMenu.menu: CTextMenu {}
+                        id: tokField
+                        anchors.fill: parent
+                        leftPadding: 12
+                        echoMode: TextInput.Password
+                        placeholderText: "github_pat_…"
+                        placeholderTextColor: Theme.textMuted
+                        color: Theme.text
+                        font.family: Theme.fontFamily; font.pixelSize: 13
+                        background: null
+                        Accessible.name: I18n.tr("GitHub-Token")
+                        onAccepted: ki.connectGithub(text)
+                    }
+                }
+                CButton {
+                    text: ki.githubBusy ? I18n.tr("Verbinde …") : I18n.tr("Verbinden")
+                    primary: true
+                    enabled: !ki.githubBusy && tokField.text.trim().length > 0
+                    onClicked: { ki.connectGithub(tokField.text); tokField.text = "" }
+                }
+            }
+            // verbunden: Konto und Freigaben
+            ColumnLayout {
+                visible: ki.githubUser.length > 0
+                Layout.fillWidth: true
+                spacing: 8
+                Text {
+                    text: I18n.tr("Verbunden als %1").arg(ki.githubUser)
+                    color: Theme.ok; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true
+                }
+                Text {
+                    text: I18n.tr("Freigegebene Repositories (mit Komma trennen)")
+                    color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12
+                }
+                Rectangle {
+                    Layout.fillWidth: true
+                    height: 38; radius: 10
+                    color: Theme.ground
+                    border.color: repoField.activeFocus ? Theme.accent : Theme.hairline
+                    TextField {
+                        GibeonT.ContextMenu.menu: CTextMenu {}
+                        id: repoField
+                        anchors.fill: parent
+                        leftPadding: 12
+                        text: ki.githubRepos
+                        color: Theme.text
+                        font.family: Theme.fontFamily; font.pixelSize: 13
+                        background: null
+                        Accessible.name: I18n.tr("Freigegebene Repositories")
+                        onAccepted: ki.setGithubRepos(text)
+                    }
+                }
+                RowLayout {
+                    spacing: 8
+                    CButton { text: I18n.tr("Speichern"); primary: true; onClicked: ki.setGithubRepos(repoField.text) }
+                    CButton { text: I18n.tr("Trennen"); onClicked: ki.disconnectGithub() }
+                }
+            }
+            Text {
+                visible: ki.githubError.length > 0
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                text: "⚠ " + ki.githubError
+                color: Theme.flame; font.family: Theme.fontFamily; font.pixelSize: 12
             }
         }
     }
