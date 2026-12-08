@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=KI-Bildgenerator
-Name[en]=AI Image Generator
+Name=Bildgenerator
+Name[en]=Image Generator
 GenericName=Bilder aus Text erzeugen
 GenericName[en]=Create images from text
 Comment=Bilder aus einer Beschreibung erzeugen – lokal per KI, auch als Vorlage für 3D Studio

@@ -299,6 +299,9 @@ class DesktopModel(QAbstractListModel):
             self._save_cells()
 
     cells = Property("QVariantMap", lambda self: {k: dict(v) for k, v in self._cells.items()}, notify=cellsChanged)
+    # Beschriftung der Symbole: „kasten“ (leicht durchsichtiges, abgerundetes Kästchen) oder „schatten“
+    labelStyle = Property(str, lambda self: "schatten" if config.load().get("desktopLabels") == "schatten" else "kasten",
+                          constant=True)
 
     @Slot(str, str)
     def moveDraggedToScreen(self, path, screen):

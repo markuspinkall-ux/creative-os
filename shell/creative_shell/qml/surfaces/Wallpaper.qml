@@ -1656,21 +1656,40 @@ Item {
                 }
                 Component.onCompleted: Qt.callLater(prepareDragImage)
             }
+            // Beschriftung: auf jedem Hintergrund lesbar, ohne harten Rand –
+            // „kasten“: leicht durchsichtiges, abgerundetes Kästchen; „schatten“: weicher Schatten
+            readonly property bool labelBox: desktop.labelStyle !== "schatten"
+            Rectangle {
+                visible: cell.labelBox && cellLabel.visible
+                x: (parent.width - width) / 2
+                y: cellLabel.y - 2
+                width: Math.min(parent.width - 8, cellLabel.contentWidth + 12)
+                height: cellLabel.contentHeight + 4
+                radius: 6
+                color: Qt.rgba(0, 0, 0, 0.38)
+            }
             Text {
+                id: cellLabel
                 y: 64
-                x: 6
+                x: 8
                 visible: root.renamePath !== model.path
-                width: parent.width - 12
+                width: parent.width - 16
                 horizontalAlignment: Text.AlignHCenter
                 text: model.name
                 wrapMode: Text.WrapAnywhere
                 maximumLineCount: 2
                 elide: Text.ElideRight
                 color: "white"
-                style: Text.Outline
-                styleColor: Qt.rgba(0, 0, 0, 0.55)
                 font.family: Theme.fontFamily
                 font.pixelSize: 12
+                layer.enabled: !cell.labelBox
+                layer.effect: MultiEffect {
+                    shadowEnabled: true
+                    shadowColor: Qt.rgba(0, 0, 0, 0.9)
+                    shadowBlur: 0.55
+                    shadowHorizontalOffset: 0
+                    shadowVerticalOffset: 1
+                }
             }
             MouseArea {
                 id: m

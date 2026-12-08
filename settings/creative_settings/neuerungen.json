@@ -1,5 +1,14 @@
 [
   {
+    "datum": "2026-12-08",
+    "titel": "Porzellan-Listen, Beschriftung auf dem Schreibtisch",
+    "verbessert": [
+      "Porzellan: In Ordner-Listen (z. B. Öffnen- und Speichern-Fenster) war jede zweite Zeile noch dunkelblau aus Graphit – jetzt ein dunkleres Weiß.",
+      "Schreibtisch: Die Namen unter den Symbolen sitzen jetzt in einem leicht durchsichtigen, abgerundeten Kästchen statt mit hartem Rand – auf hellen und dunklen Hintergründen gut lesbar.",
+      "Startmenü: „Musikstudio“ und „Bildgenerator“ ohne „KI-“ davor."
+    ]
+  },
+  {
     "datum": "2026-12-07",
     "titel": "Taskleiste nach Nutzung, Welle in deiner Akzentfarbe, bewegter Anmeldebildschirm, neue Kategorie „Apps“",
     "neu": [
