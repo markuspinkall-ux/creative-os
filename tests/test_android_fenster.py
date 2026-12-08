@@ -473,6 +473,20 @@ esac
             # … und holt sie sicherheitshalber selbst noch einmal nach vorn
             time.sleep(7)
             self.assertEqual(log.read_text().splitlines().count("app launch com.beispiel"), 2)
+            # Sicherheitsnetz: kein eigenes Fenster gemeldet → Oberfläche mit der App öffnen
+            netz = dict(env, GIBEON_WAYDROID_VERMITTLER="1", GIBEON_WAYDROID_NETZ="1")
+            log.write_text("")
+            subprocess.run(["sh", str(wrapper), "app", "launch", "com.netz"], env=netz, timeout=30)
+            time.sleep(2)
+            self.assertIn("show-full-ui", log.read_text().splitlines())
+            self.assertTrue((d / "gibeon-android-oberflaeche").exists())
+            # … aber nicht, wenn der Vermittler das Fenster gesehen hat
+            (d / "gibeon-android-oberflaeche").unlink()
+            log.write_text("")
+            subprocess.run(["sh", "-c", f'sh {wrapper} app launch com.netz; sleep 0.3; touch {d}/gibeon-android-sichtbar.com.netz'],
+                           env=netz, timeout=30)
+            time.sleep(2)
+            self.assertNotIn("show-full-ui", log.read_text().splitlines())
             # bewusst geöffnete Oberfläche wird markiert
             subprocess.run(["sh", str(wrapper), "show-full-ui"], env=env, timeout=30)
             self.assertTrue((d / "gibeon-android-oberflaeche").exists())

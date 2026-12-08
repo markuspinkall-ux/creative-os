@@ -339,6 +339,7 @@ class Conn:
                     m = None                 # Oberfläche/Launcher bekommt kein Tablet-Format
                 if m and not top.pkg:
                     top.pkg = m.group(1)
+                    app_sichtbar(top.pkg)
                     if self.p.config()["tablet"]:
                         self.p.later(TABLET_DELAY, lambda pkg=top.pkg: self.p.helper.send(f"tablet {pkg}"))
         elif key == ("wp_viewporter", "get_viewport"):
@@ -709,6 +710,17 @@ def _fresh(name, max_age):
 def full_ui_wanted():
     """Wurde die Android-Oberfläche gerade bewusst geöffnet (Startmenü „Android“)?"""
     return _fresh(OBERFLAECHE, OBERFLAECHE_MAX_AGE)
+
+
+SICHTBAR = "gibeon-android-sichtbar."
+
+
+def app_sichtbar(pkg):
+    """Für den Wrapper: Diese App hat ein eigenes Fenster bekommen (sonst öffnet er die Oberfläche)."""
+    try:
+        (Path(runtime_dir()) / (SICHTBAR + pkg)).touch()
+    except OSError:
+        pass
 
 
 def take_app_wish():
