@@ -53,8 +53,8 @@ Rectangle {
                 delegate: NavRow {
                     indent: 10
                     text: modelData.name
-                    icon: modelData.removable ? "usb" : "drive"
-                    ejectable: modelData.removable && modelData.mounted
+                    icon: modelData.server ? "server" : (modelData.removable ? "usb" : "drive")
+                    ejectable: (modelData.removable || modelData.server === true) && modelData.mounted
                     dropTarget: !modelData.system && modelData.mounted && modelData.mountPath ? modelData.mountPath : ""
                     current: fm.page === "folder" && !modelData.system && modelData.mountPath.length > 0
                              && fm.currentPath.indexOf(modelData.mountPath) === 0

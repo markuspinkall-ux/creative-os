@@ -1,0 +1,207 @@
+"""Freigaben: Ordner auf dem Server im Heimnetz teilen (Samba/SMB) – mit Rechten pro Benutzer.
+
+Gibeon OS zeigt die Freigaben im Dateibrowser links unter den Laufwerken. Benutzer der Freigaben
+sind eigene Konten ohne Anmeldung am Server (nur Dateizugriff), Passwörter verwaltet Samba.
+Die Samba-Einstellungen schreibt das Server Center komplett selbst (smb.conf).
+"""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
+import os
+import pwd
+import re
+import shutil
+
+from .util import ETC, STATE, Fehler, lese_json, pruefe_name, run, schreibe_datei, schreibe_json
+
+DATEI = os.path.join(STATE, "freigaben.json")
+WURZEL = os.environ.get("GIBEON_FREIGABEN", "/var/srv/freigaben")
+SMB_CONF = os.path.join(ETC, "samba", "smb.conf")
+GRUPPE = "gibeon-freigabe"
+RECHTE = ("lesen", "schreiben")
+BENUTZER_RE = re.compile(r"^[a-z][a-z0-9-]{0,31}$")
+# nur aus dem Heimnetz – wie das Server Center selbst
+HEIMNETZ = "127. 10. 172.16.0.0/12 192.168. ::1 fd00::/8 fe80::/10"
+
+
+def lade():
+    daten = lese_json(DATEI, {})
+    return {"benutzer": [b for b in daten.get("benutzer", []) if isinstance(b, str)],
+            "freigaben": [f for f in daten.get("freigaben", []) if isinstance(f, dict) and f.get("name")]}
+
+
+def _speichere(daten):
+    schreibe_json(DATEI, daten)
+
+
+def status():
+    daten = lade()
+    _, aktiv = run(["systemctl", "is-active", "smb.service"], timeout=10)
+    for f in daten["freigaben"]:
+        f["pfad"] = os.path.join(WURZEL, f["name"])
+    return {**daten, "aktiv": aktiv.strip() == "active", "wurzel": WURZEL}
+
+
+# ---- Samba-Einstellungen ----------------------------------------------------------------------
+
+def smb_conf(daten):
+    """Komplette smb.conf aus den Freigaben – nur Benutzer mit Rechten sehen und öffnen eine Freigabe."""
+    zeilen = [
+        "# Vom Gibeon Server Center geschrieben – Änderungen hier werden überschrieben.",
+        "[global]",
+        "   workgroup = WORKGROUP",
+        "   server string = Gibeon OS Server",
+        "   security = user",
+        "   map to guest = Never",
+        "   server min protocol = SMB2_10",
+        "   access based share enum = yes",
+        f"   hosts allow = {HEIMNETZ}",
+        "   load printers = no",
+        "   printing = bsd",
+        "   printcap name = /dev/null",
+        "   disable spoolss = yes",
+        "   multicast dns register = yes",
+        "",
+    ]
+    for f in daten["freigaben"]:
+        rechte = {b: r for b, r in (f.get("rechte") or {}).items() if b in daten["benutzer"] and r in RECHTE}
+        alle = sorted(rechte)
+        schreiber = sorted(b for b, r in rechte.items() if r == "schreiben")
+        zeilen += [
+            f"[{f['name']}]",
+            f"   path = {os.path.join(WURZEL, f['name'])}",
+            f"   comment = {_einzeilig(f.get('beschreibung', ''))}",
+            f"   valid users = {' '.join(alle)}" if alle else "   available = no",
+            "   read only = yes",
+            f"   write list = {' '.join(schreiber)}" if schreiber else "   write list =",
+            f"   force group = {GRUPPE}",
+            "   create mask = 0664",
+            "   directory mask = 2775",
+            "",
+        ]
+    return "\n".join(zeilen)
+
+
+def _einzeilig(text):
+    return re.sub(r"[\r\n\[\]]", " ", str(text or ""))[:120].strip()
+
+
+def _anwenden(daten):
+    schreibe_datei(SMB_CONF, smb_conf(daten), 0o644)
+    if daten["freigaben"]:
+        run(["systemctl", "enable", "--now", "smb.service"], timeout=60)
+        run(["systemctl", "reload-or-restart", "smb.service"], timeout=60)
+    else:
+        run(["systemctl", "disable", "--now", "smb.service"], timeout=60)
+
+
+# ---- Freigaben ----------------------------------------------------------------------------
+
+def anlegen(b):
+    daten = lade()
+    name = pruefe_name(b.get("name"), tr("Name der Freigabe"))
+    if any(f["name"] == name for f in daten["freigaben"]):
+        raise Fehler(tr("Eine Freigabe „{name}“ gibt es schon.", name=name), 409)
+    if name in ("global", "homes", "printers", "ipc", "benutzer"):
+        raise Fehler(tr("Dieser Name ist bei Samba reserviert."))
+    pfad = os.path.join(WURZEL, name)
+    os.makedirs(pfad, exist_ok=True)
+    run(["chgrp", GRUPPE, pfad])
+    os.chmod(pfad, 0o2775)
+    run(["chcon", "-R", "-t", "samba_share_t", pfad], timeout=120)   # SELinux: Samba darf hinein
+    daten["freigaben"].append({"name": name, "beschreibung": _einzeilig(b.get("beschreibung", "")),
+                               "rechte": _rechte(b.get("rechte"), daten["benutzer"])})
+    _speichere(daten)
+    _anwenden(daten)
+    return status()
+
+
+def _rechte(werte, benutzer):
+    if not isinstance(werte, dict):
+        return {}
+    return {b: r for b, r in werte.items() if b in benutzer and r in RECHTE}
+
+
+def aendern(name, b):
+    daten = lade()
+    f = next((f for f in daten["freigaben"] if f["name"] == name), None)
+    if not f:
+        raise Fehler(tr("Freigabe nicht gefunden."), 404)
+    if "beschreibung" in b:
+        f["beschreibung"] = _einzeilig(b["beschreibung"])
+    if "rechte" in b:
+        f["rechte"] = _rechte(b["rechte"], daten["benutzer"])
+    _speichere(daten)
+    _anwenden(daten)
+    return status()
+
+
+def loeschen(name, dateien=False):
+    daten = lade()
+    if not any(f["name"] == name for f in daten["freigaben"]):
+        raise Fehler(tr("Freigabe nicht gefunden."), 404)
+    daten["freigaben"] = [f for f in daten["freigaben"] if f["name"] != name]
+    _speichere(daten)
+    _anwenden(daten)
+    if dateien:
+        pfad = os.path.join(WURZEL, pruefe_name(name))
+        if os.path.isdir(pfad):
+            shutil.rmtree(pfad)
+    return status()
+
+
+# ---- Benutzer (nur für Freigaben, keine Anmeldung am Server) ------------------------------------
+
+def _pruefe_benutzer(name):
+    if not isinstance(name, str) or not BENUTZER_RE.match(name):
+        raise Fehler(tr("Benutzername: Kleinbuchstaben, Ziffern und Bindestriche, mit einem Buchstaben am Anfang."))
+    return name
+
+
+def benutzer_speichern(b):
+    """Neuen Benutzer anlegen oder das Passwort eines vorhandenen ändern."""
+    daten = lade()
+    name = _pruefe_benutzer(b.get("name"))
+    passwort = b.get("passwort")
+    if not isinstance(passwort, str) or len(passwort) < 8:
+        raise Fehler(tr("Das Passwort braucht mindestens 8 Zeichen."))
+    if "\n" in passwort:
+        raise Fehler(tr("Das Passwort darf keinen Zeilenumbruch enthalten."))
+    neu = name not in daten["benutzer"]
+    if neu:
+        try:
+            pwd.getpwnam(name)
+            vorhanden = True
+        except KeyError:
+            vorhanden = False
+        if vorhanden:
+            raise Fehler(tr("„{name}“ ist schon ein Konto des Servers – bitte einen anderen Namen wählen.", name=name), 409)
+        run(["useradd", "--system", "--no-create-home", "--gid", GRUPPE, "--shell", "/usr/sbin/nologin",
+             "--comment", "Gibeon Freigaben", name], check=True)
+    code, out = run(["smbpasswd", "-s", "-a", name], input_text=f"{passwort}\n{passwort}\n")
+    if code != 0:
+        if neu:
+            run(["userdel", name])
+        raise Fehler(tr("Samba hat das Passwort nicht angenommen: {grund}", grund=out.strip()[-200:]), 500)
+    run(["smbpasswd", "-e", name])
+    if neu:
+        daten["benutzer"].append(name)
+        daten["benutzer"].sort()
+        _speichere(daten)
+    return status()
+
+
+def benutzer_loeschen(name):
+    daten = lade()
+    if name not in daten["benutzer"]:
+        raise Fehler(tr("Benutzer nicht gefunden."), 404)
+    run(["smbpasswd", "-x", name])
+    run(["userdel", name])
+    daten["benutzer"].remove(name)
+    for f in daten["freigaben"]:
+        (f.get("rechte") or {}).pop(name, None)
+    _speichere(daten)
+    _anwenden(daten)
+    return status()

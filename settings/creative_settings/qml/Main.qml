@@ -23,6 +23,7 @@ ApplicationWindow {
         { key: "sound", name: "Ton", icon: "speaker", file: "SoundPage.qml", words: I18n.tr("lautstärke lautsprecher kopfhörer mikrofon audio sound") },
         { key: "gpu", name: I18n.tr("Grafikkarte"), icon: "gpu", file: "GpuPage.qml", words: I18n.tr("grafik gpu nvidia rtx geforce amd radeon intel beleuchtung rgb licht treiber temperatur vram") },
         { key: "drives", name: I18n.tr("Laufwerke"), icon: "drive", file: "DrivesPage.qml", words: I18n.tr("festplatte ssd m2 nvme formatieren einrichten partition laufwerk zustand smart") },
+        { key: "gibeon-server", name: I18n.tr("Gibeon Server"), icon: "server", file: "GibeonServerPage.qml", words: I18n.tr("server freigabe freigaben netzwerk nas imac mac heimnetz smb samba datenbank mysql mariadb") },
         { key: "google-drive", name: I18n.tr("Google Drive"), icon: "drive", file: "GoogleDrivePage.qml", words: I18n.tr("cloud google konto online speicher") },
         { key: "cleanup", name: I18n.tr("Bereinigung"), icon: "sparkle", file: "CleanupPage.qml", words: I18n.tr("bereinigen aufräumen ccleaner speicherplatz platz frei cache zwischenspeicher papierkorb müll temporär") },
         { key: "backup", name: I18n.tr("Datensicherung"), icon: "save", file: "BackupPage.qml", words: I18n.tr("sicherung backup sichern externe platte wiederherstellen") },

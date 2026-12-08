@@ -20,6 +20,7 @@ RUN dnf install -y --setopt=install_weak_deps=False \
         git-core curl tar unzip rsync jq \
         rpm-ostree firewalld openssh-server \
         avahi nss-mdns iproute kbd glibc-langpack-de policycoreutils \
+        samba samba-common-tools \
  && dnf install -y --setopt=install_weak_deps=False --skip-unavailable \
         pciutils usbutils lsof htop nano langpacks-core-de \
  && dnf clean all
@@ -68,6 +69,8 @@ COPY server-os/system/pam-gibeon-kiosk /usr/lib/pam.d/gibeon-kiosk
 COPY server-os/system/gibeon-server.sysusers /usr/lib/sysusers.d/gibeon-server.conf
 COPY server-os/system/gibeon-server.tmpfiles /usr/lib/tmpfiles.d/gibeon-server.conf
 COPY server-os/system/Caddyfile /etc/caddy/Caddyfile
+# Gibeon OS findet den Server im Heimnetz (Avahi/mDNS): Server Center und Dateifreigaben
+COPY server-os/system/gibeon-center.avahi.service /etc/avahi/services/gibeon-center.service
 COPY server-os/system/gibeon-update-neustart.service server-os/system/gibeon-update-neustart.timer /usr/lib/systemd/system/
 COPY server-os/system/gibeon-update-neustart /usr/libexec/gibeon-update-neustart
 # Server laufen durch: kein Standby, kein Ruhezustand, Deckel und Tasten werden ignoriert
@@ -88,6 +91,7 @@ RUN firewall-offline-cmd --add-service=http --add-service=https --add-service=md
  && for netz in 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 fd00::/8; do \
         fam=ipv4; case "$netz" in *:*) fam=ipv6;; esac; \
         firewall-offline-cmd --add-rich-rule="rule family=\"$fam\" source address=\"$netz\" port port=\"8770\" protocol=\"tcp\" accept"; \
+        firewall-offline-cmd --add-rich-rule="rule family=\"$fam\" source address=\"$netz\" port port=\"445\" protocol=\"tcp\" accept"; \
     done
 
 # ---------------------------------------------------------------------------
