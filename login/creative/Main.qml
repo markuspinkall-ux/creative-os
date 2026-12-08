@@ -48,7 +48,7 @@ Item {
         var n = String(Qt.locale().uiLanguages.length ? Qt.locale().uiLanguages[0] : Qt.locale().name).toLowerCase()
         return n !== "" && n !== "c" && n.indexOf("de") !== 0
     }
-    readonly property var dict: ({"Bitte dein Passwort eingeben.": "Please enter your password.", "Falsches Passwort. Bitte noch einmal versuchen.": "Wrong password. Please try again.", "SERVER-MODUS  ·  ": "SERVER MODE  ·  ", "ONLINE": "ONLINE", "STÖRUNG": "FAULT", "Als ": "Sign in as ", " anmelden": "", "Anmelden …": "Signing in …", "Anmelden  →": "Sign in  →", "Anmelden": "Sign in", "Passwort": "Password", "Feststelltaste ist aktiv": "Caps Lock is on", "Server läuft": "Server is running", "Server antwortet nicht": "Server is not responding", "Heimnetz": "Home network", "IP-Adresse": "IP address", "Internet": "Internet", "Läuft": "Running", "Zurück zum normalen Modus": "Back to normal mode", "Anmelden beendet den Server-Modus": "Signing in ends server mode", "Neu starten": "Restart", "Ausschalten": "Shut down", "Schau in die Kamera …": "Look at the camera …", "Gesicht nicht erkannt – bitte Passwort eingeben.": "Face not recognised – please enter your password.", "Passwort – oder Enter für Gesichtsschlüssel": "Password – or Enter for face key"})
+    readonly property var dict: ({"Bitte dein Passwort eingeben.": "Please enter your password.", "Falsches Passwort. Bitte noch einmal versuchen.": "Wrong password. Please try again.", "SERVER-MODUS  ·  ": "SERVER MODE  ·  ", "ONLINE": "ONLINE", "STÖRUNG": "FAULT", "Als ": "Sign in as ", " anmelden": "", "Anmelden …": "Signing in …", "Anmelden  →": "Sign in  →", "Anmelden": "Sign in", "Passwort": "Password", "Feststelltaste ist aktiv": "Caps Lock is on", "Server läuft": "Server is running", "Server antwortet nicht": "Server is not responding", "Heimnetz": "Home network", "IP-Adresse": "IP address", "Internet": "Internet", "Läuft": "Running", "Zurück zum normalen Modus": "Back to normal mode", "Anmelden beendet den Server-Modus": "Signing in ends server mode", "Neu starten": "Restart", "Ausschalten": "Shut down", "Schau in die Kamera …": "Look at the camera …", "Gesicht nicht erkannt – bitte Passwort eingeben.": "Face not recognised – please enter your password.", "Gesichtsschlüssel: Enter drücken und in die Kamera schauen": "Face key: press Enter and look at the camera"})
     function tt(text) { return english && dict[text] !== undefined ? dict[text] : text }
 
     property int userIndex: Math.max(0, userModel.lastIndex)
@@ -558,7 +558,7 @@ Item {
                 anchors.rightMargin: 50
                 leftPadding: 22
                 echoMode: TextInput.Password
-                placeholderText: root.hasFace ? root.tt("Passwort – oder Enter für Gesichtsschlüssel") : root.tt("Passwort")
+                placeholderText: root.tt("Passwort")
                 placeholderTextColor: root.muted
                 color: root.textColor
                 font.family: root.fontFamily
@@ -596,8 +596,10 @@ Item {
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: root.message || (keyboard && keyboard.capsLock ? root.tt("Feststelltaste ist aktiv") : " ")
-            color: root.faceAttempt ? root.textColor : root.flame
+            text: root.message || (keyboard && keyboard.capsLock ? root.tt("Feststelltaste ist aktiv")
+                                    : root.hasFace ? root.tt("Gesichtsschlüssel: Enter drücken und in die Kamera schauen") : " ")
+            color: root.faceAttempt ? root.textColor
+                   : (!root.message && !(keyboard && keyboard.capsLock)) ? root.muted : root.flame
             font.family: root.fontFamily
             font.pixelSize: 14
         }
