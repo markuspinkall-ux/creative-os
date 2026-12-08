@@ -314,6 +314,18 @@ class FensterTest(unittest.TestCase):
         self.assertNotIn("close", [n for _o, _i, n, _v in got])
         self.assertFalse((rt / fenster.APP_WUNSCH).exists())
 
+    def test_schliess_anfrage_schliesst_oberflaeche_wie_per_x(self):
+        rt = self._rt("run5")
+        (rt / fenster.OBERFLAECHE).touch()           # vom Wrapper bewusst geöffnet
+        self._window()
+        self.app.send(7, "xdg_toplevel", "set_app_id", ["Waydroid"])
+        self.kwin.read(self.proxy)
+        self.assertTrue((rt / (fenster.SICHTBAR + "Waydroid")).exists())
+        (rt / fenster.SCHLIESSEN).touch()
+        got = self.app.read(self.proxy, want=1, rounds=30)
+        self.assertIn((7, "xdg_toplevel", "close", []), got)
+        self.assertFalse((rt / fenster.SCHLIESSEN).exists())
+
     def test_oberflaeche_ohne_app_wunsch_wird_ausgeblendet(self):
         rt = self._rt("run4")
         log = rt / "hide.log"
@@ -438,6 +450,7 @@ class AppStartImHintergrund(unittest.TestCase):
 echo "$*" >> {log}
 case "$1 $2" in
   "session start") touch {d}/laeuft ;;
+  "show-full-ui ") touch {d}/gibeon-android-sichtbar.Waydroid ;;
   "status ") [ -e {d}/laeuft ] && echo "Session:	RUNNING" || echo "Session:	STOPPED" ;;
   "prop get") if [ "$3" = init.svc.bootanim ]; then
                 b=$(cat {d}/anim 2>/dev/null || echo 0); b=$((b+1)); echo $b > {d}/anim
@@ -473,6 +486,24 @@ esac
             # … und holt sie sicherheitshalber selbst noch einmal nach vorn
             time.sleep(7)
             self.assertEqual(log.read_text().splitlines().count("app launch com.beispiel"), 2)
+            # Mit Vermittler: beim ersten App-Start der Sitzung die Oberfläche öffnen, fertig zeichnen
+            # lassen, schließen lassen (wie von Hand) – erst dann die App
+            frei = dict(env, GIBEON_WAYDROID_VERMITTLER="1", GIBEON_WAYDROID_ZEICHNEN="0",
+                        GIBEON_WAYDROID_SCHLIESSEN="0", GIBEON_WAYDROID_NETZ="30")
+            subprocess.run(["sh", str(wrapper), "session", "stop"], env=env, timeout=30)
+            log.write_text("")
+            subprocess.run(["sh", str(wrapper), "app", "launch", "com.frei"], env=frei, timeout=60)
+            zeilen = log.read_text().splitlines()
+            self.assertLess(zeilen.index("show-full-ui"), zeilen.index("app launch com.frei"))
+            self.assertTrue((d / "gibeon-android-oberflaeche-schliessen").exists())   # Bitte an den Vermittler
+            self.assertFalse((d / "gibeon-android-oberflaeche").exists())             # nicht mehr „bewusst“
+            self.assertTrue((d / "gibeon-android-fenster-bereit").exists())
+            (d / "gibeon-android-oberflaeche-schliessen").unlink()
+            log.write_text("")
+            subprocess.run(["sh", str(wrapper), "app", "launch", "com.zwei"], env=frei, timeout=60)
+            self.assertNotIn("show-full-ui", log.read_text().splitlines())             # nur einmal pro Sitzung
+            (d / "gibeon-android-sichtbar.com.frei").touch()
+            (d / "gibeon-android-sichtbar.com.zwei").touch()
             # Sicherheitsnetz: kein eigenes Fenster gemeldet → Oberfläche mit der App öffnen
             netz = dict(env, GIBEON_WAYDROID_VERMITTLER="1", GIBEON_WAYDROID_NETZ="1")
             log.write_text("")

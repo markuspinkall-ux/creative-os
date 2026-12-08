@@ -8,7 +8,7 @@
       "Startmenü: „Musikstudio“ und „Bildgenerator“ ohne „KI-“ davor.",
       "Dateibrowser: Eigene Dateien und Ordner tragen wie im Startmenü einen dezenten Stern – System- und Programmdateien nicht.",
       "Darstellung: Statt freier Farbregler passen sich Fenster, Fensterrahmen und Startmenü jetzt automatisch und dezent der Akzentfarbe an (abschaltbar). Die Deckkraft des Startmenüs bleibt einstellbar.",
-      "Android-Apps öffnen sich zuverlässig als eigenes Fenster – auch beim ersten Mal. Die Android-Oberfläche wird nicht mehr automatisch geschlossen (das beendete bei Waydroid alle Apps), sondern Waydroid wird direkt auf die angeklickte App umgeschaltet."
+      "Android-Apps öffnen sich als eigenes Fenster – auch beim ersten Mal nach dem Start: Gibeon OS öffnet dafür einmal kurz die Android-Oberfläche und schließt sie wieder (so wie es von Hand funktioniert). Kommt trotzdem kein Fenster, erscheint die App in der Android-Oberfläche statt gar nicht."
     ],
     "neu": [
       "Qwen 4 kann mit GitHub arbeiten: Dateien lesen, Issues anlegen und kommentieren, Änderungen als Pull Request vorschlagen – nur in freigegebenen Repositories und erst nach deinem „Ja“ im Chat. Verbinden über das Repo-Symbol oben im Qwen-4-Fenster.",

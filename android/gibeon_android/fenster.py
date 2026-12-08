@@ -57,8 +57,9 @@ MAX_FDS = 64            # Wayland schickt höchstens 28 pro Nachricht
 # „waydroid app launch“ setzt den Paketnamen, „show-full-ui“ setzt "Waydroid". Taucht die Oberfläche
 # ungewollt auf, startet der Vermittler darum die zuletzt angeklickte App (Datei APP_WUNSCH, schreibt der
 # waydroid-Wrapper) bzw. setzt "none" – außer sie wurde bewusst geöffnet („Android“ → Datei OBERFLAECHE).
-# NIE schließen: Schließen setzt "none" UND beendet alle sichtbaren Apps (hwcomposer xdg_toplevel close) –
-# genau daran scheiterte früher der erste App-Start.
+# Nicht von selbst schließen: Schließen setzt "none" UND beendet alle sichtbaren Apps. Nur der Wrapper
+# lässt die Oberfläche beim ersten App-Start einmal fertig öffnen und dann schließen (Datei SCHLIESSEN) –
+# erst danach legt Waydroid eigene App-Fenster an (so wie wenn man es von Hand macht).
 FULL_UI_IDS = ("Waydroid", "waydroid")
 LAUNCHER_PKGS = ("com.android.launcher3", "org.lineageos.trebuchet", "com.android.launcher",
                  "com.google.android.apps.nexuslauncher", "com.android.quickstep")
@@ -332,6 +333,7 @@ class Conn:
                 m = APP_RE.match(top.app_id)
                 self.log(f"Fenster {cid}: app_id={top.app_id!r}")
                 if is_full_ui(top.app_id):
+                    app_sichtbar("Waydroid")
                     if full_ui_wanted():
                         self.log("LineageOS-Oberfläche bewusst geöffnet – bleibt offen")
                     elif self.p.may_close():
@@ -350,6 +352,22 @@ class Conn:
                 self.dest[surface] = (vals[0], vals[1])
         elif key == ("wl_surface", "destroy"):
             self.dest.pop(cid, None)
+
+    def close_toplevel(self, cid):
+        """Fenster schließen wie mit dem X am Rahmen: „close“ an Waydroid schicken."""
+        if cid not in self.tops:
+            return
+        iface = self._iface("xdg_toplevel")
+        op = next((i for i, m in enumerate(iface.events) if m.name == "close"), None) if iface else None
+        if op is None:
+            return
+        data, fds = wl.encode(cid, op, iface.events[op], [])
+        self.c.queue(data, fds)
+        try:
+            self.c.flush()
+        except OSError:
+            pass
+        self.p._update_write(self)
 
     def decorate(self, top):
         """Bei KWin den normalen Fensterrahmen für dieses Fenster anfordern."""
@@ -671,6 +689,23 @@ class Proxy:
                 continue
             self._update_write(conn)
         self._run_timers()
+        self._schliess_anfrage()
+
+    def _schliess_anfrage(self):
+        """Wrapper bittet, die (bewusst geöffnete) Oberfläche jetzt wie per X zu schließen – so wie man
+        es von Hand macht. Danach zeigt Waydroid Apps als eigene Fenster."""
+        f = Path(runtime_dir()) / SCHLIESSEN
+        try:
+            f.unlink()
+        except OSError:
+            return
+        n = 0
+        for conn in list(self.conns):
+            for cid, top in list(conn.tops.items()):
+                if is_full_ui(top.app_id):
+                    conn.close_toplevel(cid)
+                    n += 1
+        self.log(f"Oberfläche geschlossen (wie per X): {n} Fenster")
 
     def serve_forever(self):
         last_check = time.monotonic()
@@ -713,6 +748,7 @@ def full_ui_wanted():
 
 
 SICHTBAR = "gibeon-android-sichtbar."
+SCHLIESSEN = "gibeon-android-oberflaeche-schliessen"
 
 
 def app_sichtbar(pkg):
