@@ -9,6 +9,7 @@ except ImportError:  # außerhalb von Gibeon OS
         return text
 
 import grp
+import json
 import os
 import pwd
 import re
@@ -16,9 +17,11 @@ import subprocess
 import unicodedata
 from pathlib import Path
 
-from PySide6.QtCore import Property, QObject, QProcess, Signal, Slot
+from PySide6.QtCore import Property, QObject, QProcess, QUrl, Signal, Slot
 
 HELPER = "/usr/libexec/creative-users-helper"
+GESICHT_HELPER = "/usr/libexec/gibeon-gesichtsschluessel"
+GESICHT_UEBERSICHT = Path("/var/lib/gibeon-gesichtsschluessel/uebersicht.json")
 ICONS = Path("/var/lib/AccountsService/icons")
 NOPW = Path("/var/lib/creative-os/ohne-passwort")
 LOGIN_RE = re.compile(r"^[a-z_][a-z0-9_-]{0,31}$")
@@ -46,8 +49,18 @@ def initials(name):
     return (parts[0][0] + (parts[-1][0] if len(parts) > 1 else "")).upper()
 
 
+def gesichter():
+    """Gesichtsschlüssel je Konto: {login: {"aktiv": bool, "bilder": n}} (nur Zahlen, keine Merkmale)."""
+    try:
+        data = json.loads(GESICHT_UEBERSICHT.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
 def accounts():
     me = pwd.getpwuid(os.getuid()).pw_name
+    faces = gesichter()
     adm, active = admins(), logged_in()
     try:
         nopw = set(NOPW.read_text(encoding="utf-8").split())
@@ -70,7 +83,9 @@ def accounts():
                 pass
         out.append({"login": p.pw_name, "name": name, "initials": initials(name), "picture": picture,
                     "admin": p.pw_name in adm, "me": p.pw_name == me, "active": p.pw_name in active,
-                    "home": p.pw_dir, "nopassword": p.pw_name in nopw})
+                    "home": p.pw_dir, "nopassword": p.pw_name in nopw,
+                    "gesicht": bool(faces.get(p.pw_name, {}).get("aktiv")),
+                    "gesichtBilder": int(faces.get(p.pw_name, {}).get("bilder") or 0)})
     out.sort(key=lambda a: (not a["me"], a["name"].lower()))
     return out
 
@@ -123,10 +138,10 @@ class UsersModel(QObject):
         except KeyError:
             return ""
 
-    def _helper(self, args, stdin="", ok_text=""):
+    def _helper(self, args, stdin="", ok_text="", helper=HELPER):
         if self._busy:
             return
-        if not Path(HELPER).exists():
+        if not Path(helper).exists():
             self._finish(False, tr("Die Kontenverwaltung fehlt – bitte Gibeon OS aktualisieren."))
             return
         self._busy = True
@@ -146,7 +161,7 @@ class UsersModel(QObject):
             else:
                 self._finish(False, tr_auto(err.splitlines()[-1]) if err else tr("Das hat nicht geklappt."))
         proc.finished.connect(finished)
-        proc.start("pkexec", [HELPER, *args])
+        proc.start("pkexec", [helper, *args])
         if stdin:
             proc.write((stdin + "\n").encode())
         proc.closeWriteChannel()
@@ -171,6 +186,24 @@ class UsersModel(QObject):
     @Slot(str, bool)
     def setAdmin(self, login, on):
         self._helper(["admin", login, "1" if on else "0"])
+
+    # ---- Gesichtsschlüssel ----------------------------------------------------------------
+    @Slot(str, str)
+    def addFace(self, login, url):
+        path = QUrl(url).toLocalFile() if url.startswith("file:") else url
+        self._helper(["lernen", login, path], helper=GESICHT_HELPER)
+
+    @Slot(str)
+    def captureFace(self, login):
+        self._helper(["aufnehmen", login], helper=GESICHT_HELPER)
+
+    @Slot(str, bool)
+    def setFace(self, login, on):
+        self._helper(["aktiv", login, "1" if on else "0"], helper=GESICHT_HELPER)
+
+    @Slot(str)
+    def clearFaces(self, login):
+        self._helper(["loeschen", login], helper=GESICHT_HELPER)
 
     accounts = Property("QVariantList", lambda self: self._accounts, notify=changed)
     busy = Property(bool, lambda self: self._busy, notify=changed)

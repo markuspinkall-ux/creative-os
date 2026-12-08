@@ -33,6 +33,11 @@ jobs:
           # Welle in der Akzentfarbe
           for a in gruen orange lila grau; do look graphit $a; python3 tools/login-vorschau.py fotos/akzent-graphit-$a.png; done
           look porzellan lila; python3 tools/login-vorschau.py fotos/akzent-porzellan-lila.png
+          # Gesichtsschlüssel: schaut in die Kamera / nicht erkannt
+          mkdir -p /var/lib/gibeon-gesichtsschluessel
+          echo '{"markus":{"aktiv":true,"bilder":3}}' > /var/lib/gibeon-gesichtsschluessel/uebersicht.json
+          look graphit; python3 tools/login-vorschau.py fotos/gesicht-kamera.png
+          LOGIN_FEHLSCHLAG=1 python3 tools/login-vorschau.py fotos/gesicht-nicht-erkannt.png
       - name: Ablegen
         if: always()
         run: |

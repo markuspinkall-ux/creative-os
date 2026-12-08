@@ -1,0 +1,18 @@
+# Gesichtsschlüssel am Anmeldebildschirm: SDDM (xdm_t) darf die Kamera lesen
+# und die gespeicherten Gesichtsmerkmale unter /var/lib/gibeon-gesichtsschluessel.
+module gibeon-gesichtsschluessel 1.0;
+
+require {
+    type xdm_t;
+    type v4l_device_t;
+    type var_lib_t;
+    type sysctl_vm_t;
+    class chr_file { getattr ioctl map open read write };
+    class dir { getattr open read search };
+    class file { getattr open read };
+}
+
+allow xdm_t v4l_device_t:chr_file { getattr ioctl map open read write };
+allow xdm_t var_lib_t:dir { getattr open read search };
+allow xdm_t var_lib_t:file { getattr open read };
+allow xdm_t sysctl_vm_t:file { getattr open read };
