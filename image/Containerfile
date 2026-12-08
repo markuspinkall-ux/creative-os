@@ -790,6 +790,24 @@ COPY --chmod=755 login/creative-login-look /usr/libexec/creative-login-look
 COPY login/org.creativeos.login-look.policy /usr/share/polkit-1/actions/org.creativeos.login-look.policy
 RUN (systemctl disable plasmalogin.service 2>/dev/null || true) \
  && systemctl enable --force sddm.service
+# Gesichtsschlüssel: mit dem Gesicht anmelden/entsperren (Passwort bleibt immer möglich).
+# Erkennung mit OpenCV (YuNet + SFace aus opencv_zoo, Apache-2.0); gespeichert werden nur Merkmale.
+COPY --chmod=755 login/gibeon-gesichtsschluessel /usr/libexec/gibeon-gesichtsschluessel
+COPY login/org.creativeos.gesichtsschluessel.policy /usr/share/polkit-1/actions/org.creativeos.gesichtsschluessel.policy
+COPY login/gesichtsschluessel.te login/gesichtsschluessel-pam.sh /tmp/gesicht/
+RUN dnf install -y --skip-unavailable python3-opencv python3-numpy checkpolicy && dnf clean all \
+ && mkdir -p /usr/share/gibeon-gesichtsschluessel \
+ && curl -fsSL --retry 3 -o /usr/share/gibeon-gesichtsschluessel/face_detection_yunet_2023mar.onnx \
+      https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx \
+ && curl -fsSL --retry 3 -o /usr/share/gibeon-gesichtsschluessel/face_recognition_sface_2021dec.onnx \
+      https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_recognition_sface/face_recognition_sface_2021dec.onnx \
+ && test "$(stat -c %s /usr/share/gibeon-gesichtsschluessel/face_recognition_sface_2021dec.onnx)" -gt 1000000 \
+ && python3 -c "import cv2; cv2.FaceDetectorYN.create('/usr/share/gibeon-gesichtsschluessel/face_detection_yunet_2023mar.onnx','',(320,320)); cv2.FaceRecognizerSF.create('/usr/share/gibeon-gesichtsschluessel/face_recognition_sface_2021dec.onnx','')" \
+ && sh /tmp/gesicht/gesichtsschluessel-pam.sh \
+ && cd /tmp/gesicht && checkmodule -M -m -o gesicht.mod gesichtsschluessel.te \
+ && semodule_package -o gesicht.pp -m gesicht.mod \
+ && (semodule -i gesicht.pp || echo "WARNUNG: SELinux-Regel für den Gesichtsschlüssel nicht geladen") \
+ && cd / && rm -rf /tmp/gesicht
 
 # ---------------------------------------------------------------------------
 # 8d) Start- und Ausschaltbildschirm mit Gibeon-Logo statt Fedora

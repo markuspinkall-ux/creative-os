@@ -35,7 +35,7 @@ from PySide6.QtGui import QDesktopServices, QGuiApplication
 
 from . import fsops
 
-ROLES = ["name", "path", "isDir", "typeName", "sizeText", "dateText", "tint", "ext", "selected", "extra"]
+ROLES = ["name", "path", "isDir", "typeName", "sizeText", "dateText", "tint", "ext", "selected", "extra", "eigen"]
 ROLE_IDS = {name: Qt.ItemDataRole.UserRole + 1 + i for i, name in enumerate(ROLES)}
 
 QUICK = [
@@ -311,6 +311,7 @@ class FileManager(QObject):
             "sizeText": "" if e["isDir"] else fsops.format_size(e.get("size")),
             "dateText": fsops.format_date(e["mtime"]) if e.get("mtime") else "",
             "tint": color, "ext": ext, "selected": False, "extra": "",
+            "eigen": not extension_only and fsops.ist_eigen(e["path"]),
         }
 
     def _folder_color(self, path):

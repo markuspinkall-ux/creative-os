@@ -48,7 +48,7 @@ Item {
         var n = String(Qt.locale().uiLanguages.length ? Qt.locale().uiLanguages[0] : Qt.locale().name).toLowerCase()
         return n !== "" && n !== "c" && n.indexOf("de") !== 0
     }
-    readonly property var dict: ({"Bitte dein Passwort eingeben.": "Please enter your password.", "Falsches Passwort. Bitte noch einmal versuchen.": "Wrong password. Please try again.", "SERVER-MODUS  ·  ": "SERVER MODE  ·  ", "ONLINE": "ONLINE", "STÖRUNG": "FAULT", "Als ": "Sign in as ", " anmelden": "", "Anmelden …": "Signing in …", "Anmelden  →": "Sign in  →", "Anmelden": "Sign in", "Passwort": "Password", "Feststelltaste ist aktiv": "Caps Lock is on", "Server läuft": "Server is running", "Server antwortet nicht": "Server is not responding", "Heimnetz": "Home network", "IP-Adresse": "IP address", "Internet": "Internet", "Läuft": "Running", "Zurück zum normalen Modus": "Back to normal mode", "Anmelden beendet den Server-Modus": "Signing in ends server mode", "Neu starten": "Restart", "Ausschalten": "Shut down"})
+    readonly property var dict: ({"Bitte dein Passwort eingeben.": "Please enter your password.", "Falsches Passwort. Bitte noch einmal versuchen.": "Wrong password. Please try again.", "SERVER-MODUS  ·  ": "SERVER MODE  ·  ", "ONLINE": "ONLINE", "STÖRUNG": "FAULT", "Als ": "Sign in as ", " anmelden": "", "Anmelden …": "Signing in …", "Anmelden  →": "Sign in  →", "Anmelden": "Sign in", "Passwort": "Password", "Feststelltaste ist aktiv": "Caps Lock is on", "Server läuft": "Server is running", "Server antwortet nicht": "Server is not responding", "Heimnetz": "Home network", "IP-Adresse": "IP address", "Internet": "Internet", "Läuft": "Running", "Zurück zum normalen Modus": "Back to normal mode", "Anmelden beendet den Server-Modus": "Signing in ends server mode", "Neu starten": "Restart", "Ausschalten": "Shut down", "Schau in die Kamera …": "Look at the camera …", "Gesicht nicht erkannt – bitte Passwort eingeben.": "Face not recognised – please enter your password.", "Passwort – oder Enter für Gesichtsschlüssel": "Password – or Enter for face key"})
     function tt(text) { return english && dict[text] !== undefined ? dict[text] : text }
 
     property int userIndex: Math.max(0, userModel.lastIndex)
@@ -65,6 +65,38 @@ Item {
         xhr.open("GET", "file:///var/lib/creative-os/ohne-passwort")
         xhr.send()
     }
+    // Gesichtsschlüssel (Systemsteuerung › Benutzerkonten): wer ihn nutzt – Liste ohne Gesichtsdaten
+    property var faces: ({})
+    readonly property bool hasFace: !passwordless && !!faces[userName()] && faces[userName()].aktiv === true
+    property bool faceAttempt: false          // läuft gerade ein Versuch mit der Kamera?
+    property string faceTriedFor: ""           // je Konto nur ein automatischer Versuch
+    function readFaces() {
+        const xhr = new XMLHttpRequest()
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState !== XMLHttpRequest.DONE)
+                return
+            try {
+                const d = JSON.parse(xhr.responseText || "{}")
+                root.faces = (d && typeof d === "object") ? d : {}
+            } catch (e) { root.faces = {} }
+            faceAuto.restart()
+        }
+        xhr.open("GET", "file:///var/lib/gibeon-gesichtsschluessel/uebersicht.json")
+        xhr.send()
+    }
+    // Kurz nach dem Erscheinen bzw. Kontowechsel einmal automatisch mit dem Gesicht versuchen
+    Timer {
+        id: faceAuto
+        interval: 700
+        onTriggered: {
+            if (root.hasFace && !root.serverView && !root.busy && password.text.length === 0
+                    && root.faceTriedFor !== root.userName()) {
+                root.faceTriedFor = root.userName()
+                root.login()
+            }
+        }
+    }
+    onUserIndexChanged: faceAuto.restart()
     function focusField() {
         if (root.passwordless) root.forceActiveFocus()
         else password.forceActiveFocus()
@@ -161,8 +193,9 @@ Item {
             return
         // Leeres Feld: Konten ohne Passwort melden sich so an (Enter oder Pfeil)
         triedEmpty = password.text.length === 0 && !passwordless
+        faceAttempt = triedEmpty && hasFace
         busy = true
-        message = ""
+        message = faceAttempt ? tt("Schau in die Kamera …") : ""
         sddm.login(userName(), passwordless ? "" : password.text, sessionIndex())
     }
 
@@ -174,6 +207,13 @@ Item {
                 // Konto hat doch ein Passwort bekommen: Feld wieder zeigen
                 root.message = root.tt("Bitte dein Passwort eingeben.")
                 root.noPassword = root.noPassword.filter(n => n !== root.userName())
+                password.forceActiveFocus()
+                return
+            }
+            if (root.faceAttempt) {
+                root.faceAttempt = false
+                root.message = root.tt("Gesicht nicht erkannt – bitte Passwort eingeben.")
+                password.text = ""
                 password.forceActiveFocus()
                 return
             }
@@ -518,7 +558,7 @@ Item {
                 anchors.rightMargin: 50
                 leftPadding: 22
                 echoMode: TextInput.Password
-                placeholderText: root.tt("Passwort")
+                placeholderText: root.hasFace ? root.tt("Passwort – oder Enter für Gesichtsschlüssel") : root.tt("Passwort")
                 placeholderTextColor: root.muted
                 color: root.textColor
                 font.family: root.fontFamily
@@ -557,7 +597,7 @@ Item {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.message || (keyboard && keyboard.capsLock ? root.tt("Feststelltaste ist aktiv") : " ")
-            color: root.flame
+            color: root.faceAttempt ? root.textColor : root.flame
             font.family: root.fontFamily
             font.pixelSize: 14
         }
@@ -795,5 +835,5 @@ Item {
     onServerViewChanged: serverView ? root.forceActiveFocus() : root.focusField()
     onPasswordlessChanged: if (!serverView) root.focusField()
 
-    Component.onCompleted: { readLook(); readWelle(); readNoPassword(); root.focusField() }
+    Component.onCompleted: { readLook(); readWelle(); readNoPassword(); readFaces(); root.focusField() }
 }

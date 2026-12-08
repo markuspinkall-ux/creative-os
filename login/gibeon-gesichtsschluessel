@@ -1,0 +1,260 @@
+#!/usr/bin/python3 -I
+# i18n: Meldungen werden in der Oberfläche übersetzt (tr_auto).
+"""Gesichtsschlüssel – mit dem Gesicht anmelden und entsperren (Gibeon OS).
+
+  gibeon-gesichtsschluessel pam                      (aus PAM über pam_exec expose_authtok)
+  gibeon-gesichtsschluessel status                   Übersicht als JSON (ohne Rechte)
+  pkexec gibeon-gesichtsschluessel lernen <login> <bild>…
+  pkexec gibeon-gesichtsschluessel aufnehmen <login>
+  pkexec gibeon-gesichtsschluessel aktiv <login> <0|1>
+  pkexec gibeon-gesichtsschluessel loeschen <login>
+
+Gespeichert werden nur Gesichtsmerkmale (je Bild 128 Zahlen), keine Fotos:
+  /var/lib/gibeon-gesichtsschluessel/<login>.json      root:<gruppe des Kontos>, 0640
+  /var/lib/gibeon-gesichtsschluessel/uebersicht.json   wer es nutzt und wie viele Bilder (0644)
+Klappt die Erkennung nicht, bleibt das Passwort – PAM fragt dann ganz normal weiter.
+"""
+import json
+import os
+import pwd
+import signal
+import sys
+import time
+
+DATEN = os.environ.get("GESICHT_DATEN", "/var/lib/gibeon-gesichtsschluessel")
+MODELLE = os.environ.get("GESICHT_MODELLE", "/usr/share/gibeon-gesichtsschluessel")
+ERKENNER = "face_detection_yunet_2023mar.onnx"
+MERKMALE = "face_recognition_sface_2021dec.onnx"
+SCHWELLE = 0.42        # Kosinus-Ähnlichkeit (SFace empfiehlt 0,363 – wir sind strenger)
+TREFFER = 2            # so viele passende Kamerabilder nacheinander
+ZEIT = 5.0             # Sekunden, dann gibt die Kamera auf → Passwort
+MAX_BILDER = 20
+
+
+def fehler(text, code=1):
+    print(text, file=sys.stderr)
+    sys.exit(code)
+
+
+# ---- Daten ---------------------------------------------------------------------------
+def uebersicht():
+    try:
+        with open(os.path.join(DATEN, "uebersicht.json"), encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _schreiben(pfad, inhalt, modus, gid=0):
+    tmp = pfad + ".neu"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(inhalt, f)
+    os.chown(tmp, 0, gid)
+    os.chmod(tmp, modus)
+    os.replace(tmp, pfad)
+
+
+def merkmale_lesen(login):
+    try:
+        with open(os.path.join(DATEN, f"{login}.json"), encoding="utf-8") as f:
+            data = json.load(f)
+        return [v for v in data.get("merkmale", []) if isinstance(v, list) and len(v) == 128]
+    except (OSError, ValueError, AttributeError):
+        return []
+
+
+def speichern(login, merkmale, aktiv=None):
+    konto = pwd.getpwnam(login)
+    os.makedirs(DATEN, mode=0o755, exist_ok=True)
+    os.chmod(DATEN, 0o755)
+    pfad = os.path.join(DATEN, f"{login}.json")
+    if merkmale:
+        _schreiben(pfad, {"merkmale": merkmale[-MAX_BILDER:]}, 0o640, konto.pw_gid)
+    elif os.path.exists(pfad):
+        os.remove(pfad)
+    ueb = uebersicht()
+    eintrag = ueb.get(login, {}) if isinstance(ueb.get(login), dict) else {}
+    eintrag["bilder"] = min(len(merkmale), MAX_BILDER)
+    if aktiv is not None:
+        eintrag["aktiv"] = bool(aktiv)
+    eintrag.setdefault("aktiv", True)
+    if not merkmale:
+        eintrag["aktiv"] = False
+    if eintrag["bilder"] == 0 and not eintrag["aktiv"]:
+        ueb.pop(login, None)
+    else:
+        ueb[login] = eintrag
+    _schreiben(os.path.join(DATEN, "uebersicht.json"), ueb, 0o644)
+
+
+def aehnlichkeit(a, b):
+    na = sum(x * x for x in a) ** 0.5
+    nb = sum(x * x for x in b) ** 0.5
+    if not na or not nb:
+        return 0.0
+    return sum(x * y for x, y in zip(a, b)) / (na * nb)
+
+
+def passt(gespeichert, probe, schwelle=SCHWELLE):
+    return any(aehnlichkeit(m, probe) >= schwelle for m in gespeichert)
+
+
+# ---- Erkennung (OpenCV: YuNet findet das Gesicht, SFace beschreibt es) -----------------
+class Erkennung:
+    def __init__(self):
+        import cv2  # erst hier: beim Passwort-Weg wird OpenCV gar nicht geladen
+        self.cv2 = cv2
+        self.finder = cv2.FaceDetectorYN.create(os.path.join(MODELLE, ERKENNER), "", (320, 320), 0.8)
+        self.beschreiber = cv2.FaceRecognizerSF.create(os.path.join(MODELLE, MERKMALE), "")
+
+    def merkmal(self, bild):
+        """Merkmale des größten Gesichts im Bild – oder None."""
+        if bild is None:
+            return None
+        h, w = bild.shape[:2]
+        if max(h, w) > 1280:   # große Fotos verkleinern, sonst findet YuNet nichts / dauert ewig
+            f = 1280 / max(h, w)
+            bild = self.cv2.resize(bild, (int(w * f), int(h * f)))
+            h, w = bild.shape[:2]
+        self.finder.setInputSize((w, h))
+        _, gesichter = self.finder.detect(bild)
+        if gesichter is None or len(gesichter) == 0:
+            return None
+        g = max(gesichter, key=lambda r: r[2] * r[3])
+        if g[2] < 60 or g[3] < 60:   # zu klein/zu weit weg
+            return None
+        ausgerichtet = self.beschreiber.alignCrop(bild, g)
+        return [float(x) for x in self.beschreiber.feature(ausgerichtet).flatten()]
+
+    def kameras(self):
+        geraete = sorted(d for d in os.listdir("/dev") if d.startswith("video"))
+        for d in geraete:
+            cap = self.cv2.VideoCapture("/dev/" + d, self.cv2.CAP_V4L2)
+            if cap.isOpened():
+                ok, _ = cap.read()
+                if ok:
+                    yield cap
+                    return
+            cap.release()
+
+    def bilder(self, dauer):
+        for cap in self.kameras():
+            try:
+                ende = time.monotonic() + dauer
+                while time.monotonic() < ende:
+                    ok, bild = cap.read()
+                    if ok:
+                        yield bild
+            finally:
+                cap.release()
+
+
+# ---- Befehle -------------------------------------------------------------------------
+def pam():
+    """0 = erkannt, 1 = weiter mit dem Passwort. Was auch schiefgeht (Kamera hängt, OpenCV fehlt,
+    Absturz): es endet mit 1 – und PAM prüft ganz normal das Passwort."""
+    if os.environ.get("PAM_TYPE", "auth") != "auth":
+        return 1
+    # harte Zeitgrenze: eine hängende Kamera darf die Anmeldung nie blockieren
+    signal.signal(signal.SIGALRM, lambda *_: os._exit(1))
+    signal.alarm(int(ZEIT) + 4)
+    login = os.environ.get("PAM_USER", "")
+    try:
+        passwort = sys.stdin.buffer.read(4096).strip(b"\0\r\n")
+    except OSError:
+        passwort = b""
+    if passwort:                      # Passwort getippt → sofort zum Passwort-Weg
+        return 1
+    if not login or not uebersicht().get(login, {}).get("aktiv"):
+        return 1
+    gespeichert = merkmale_lesen(login)
+    if not gespeichert:
+        return 1
+    try:
+        erkennung = Erkennung()
+    except Exception:  # noqa: BLE001 – Modelle/OpenCV fehlen: Passwort nehmen
+        return 1
+    folge = 0
+    for bild in erkennung.bilder(ZEIT):
+        m = erkennung.merkmal(bild)
+        folge = folge + 1 if m is not None and passt(gespeichert, m) else 0
+        if folge >= TREFFER:
+            return 0
+    return 1
+
+
+def konto(login):
+    try:
+        p = pwd.getpwnam(login)
+    except KeyError:
+        fehler(f"Das Konto „{login}“ gibt es nicht.")
+    if not 1000 <= p.pw_uid < 60000:
+        fehler(f"„{login}“ ist ein Systemkonto.")
+    return login
+
+
+def lernen(login, pfade):
+    erkennung = Erkennung()
+    neu, ohne = [], []
+    for pfad in pfade:
+        m = erkennung.merkmal(erkennung.cv2.imread(pfad))
+        (neu if m else ohne).append(m or os.path.basename(pfad))
+    if not neu:
+        fehler("Auf den Bildern wurde kein Gesicht gefunden. Am besten ein helles Foto von vorne nehmen.")
+    speichern(login, merkmale_lesen(login) + neu)
+    if ohne:
+        print(f"{len(neu)} Bilder gelernt, {len(ohne)} ohne erkennbares Gesicht übersprungen.")
+    else:
+        print(f"{len(neu)} Bilder gelernt.")
+
+
+def aufnehmen(login):
+    erkennung = Erkennung()
+    neu = []
+    for bild in erkennung.bilder(8.0):
+        m = erkennung.merkmal(bild)
+        if m and (not neu or max(aehnlichkeit(m, n) for n in neu) < 0.92):   # etwas verschiedene Blickwinkel
+            neu.append(m)
+            if len(neu) >= 5:
+                break
+    if not neu:
+        fehler("Kein Gesicht vor der Kamera erkannt. Gutes Licht, Kamera frei, gerade hineinschauen.")
+    speichern(login, merkmale_lesen(login) + neu)
+    print(f"{len(neu)} Aufnahmen gelernt.")
+
+
+def main(args):
+    if not args:
+        fehler(__doc__, 2)
+    befehl = args[0]
+    if befehl == "pam":
+        try:
+            return pam()
+        except BaseException:  # noqa: BLE001 – im Zweifel immer zum Passwort
+            return 1
+    if befehl == "status":
+        print(json.dumps(uebersicht()))
+        return 0
+    if os.geteuid() != 0:
+        fehler("Dafür sind Administratorrechte nötig.")
+    if befehl == "lernen" and len(args) >= 3:
+        lernen(konto(args[1]), args[2:])
+    elif befehl == "aufnehmen" and len(args) == 2:
+        aufnehmen(konto(args[1]))
+    elif befehl == "aktiv" and len(args) == 3 and args[2] in ("0", "1"):
+        m = merkmale_lesen(konto(args[1]))
+        if args[2] == "1" and not m:
+            fehler("Erst Bilder hinzufügen, dann einschalten.")
+        speichern(args[1], m, aktiv=args[2] == "1")
+        print("Gesichtsschlüssel eingeschaltet." if args[2] == "1" else "Gesichtsschlüssel ausgeschaltet.")
+    elif befehl == "loeschen" and len(args) == 2:
+        speichern(konto(args[1]), [], aktiv=False)
+        print("Alle Gesichtsbilder gelöscht.")
+    else:
+        fehler(__doc__, 2)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
