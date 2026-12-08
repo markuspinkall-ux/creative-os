@@ -1,15 +1,18 @@
 [
   {
     "datum": "2026-12-08",
-    "titel": "Qwen 4 mit GitHub, Porzellan-Listen, Schreibtisch-Beschriftung",
+    "titel": "Gesichtsschlüssel, Qwen 4 mit GitHub, Farben in Akzentfarbe, Android-Apps",
     "verbessert": [
       "Porzellan: In Ordner-Listen (z. B. Öffnen- und Speichern-Fenster) war jede zweite Zeile noch dunkelblau aus Graphit – jetzt ein dunkleres Weiß.",
       "Schreibtisch: Die Namen unter den Symbolen sitzen jetzt in einem leicht durchsichtigen, abgerundeten Kästchen statt mit hartem Rand – auf hellen und dunklen Hintergründen gut lesbar.",
       "Startmenü: „Musikstudio“ und „Bildgenerator“ ohne „KI-“ davor.",
+      "Dateibrowser: Eigene Dateien und Ordner tragen wie im Startmenü einen dezenten Stern – System- und Programmdateien nicht.",
+      "Android-Apps: Beim ersten Öffnen nach dem Start tat sich nichts – die App landete unsichtbar in der Android-Oberfläche. Jetzt öffnet sie sich gleich als eigenes Fenster auf dem Schreibtisch.",
       "Darstellung: Statt freier Farbregler passen sich Fenster, Fensterrahmen und Startmenü jetzt automatisch und dezent der Akzentfarbe an (abschaltbar). Die Deckkraft des Startmenüs bleibt einstellbar."
     ],
     "neu": [
-      "Qwen 4 kann mit GitHub arbeiten: Dateien lesen, Issues anlegen und kommentieren, Änderungen als Pull Request vorschlagen – nur in freigegebenen Repositories und erst nach deinem „Ja“ im Chat. Verbinden über das Repo-Symbol oben im Qwen-4-Fenster."
+      "Qwen 4 kann mit GitHub arbeiten: Dateien lesen, Issues anlegen und kommentieren, Änderungen als Pull Request vorschlagen – nur in freigegebenen Repositories und erst nach deinem „Ja“ im Chat. Verbinden über das Repo-Symbol oben im Qwen-4-Fenster.",
+      "Gesichtsschlüssel: mit dem Gesicht anmelden und den Bildschirm entsperren. Einrichten in Systemsteuerung › Benutzerkonten – pro Konto Fotos hinzufügen oder mit der Kamera aufnehmen. Klappt die Erkennung nicht, geht es wie gewohnt mit dem Passwort."
     ]
   },
   {

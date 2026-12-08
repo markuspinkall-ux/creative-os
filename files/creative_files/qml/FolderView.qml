@@ -167,16 +167,28 @@ Item {
                         tint: model.tint
                         anchors.verticalCenter: parent.verticalCenter
                     }
-                    Text {
+                    Row {
                         x: 32
-                        width: parent.width - 44
                         anchors.verticalCenter: parent.verticalCenter
-                        text: model.name
-                        elide: Text.ElideMiddle
-                        color: Theme.text
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 13
-                        font.bold: model.selected
+                        spacing: 5
+                        Text {
+                            width: Math.min(implicitWidth, view.colUnit * 2.4 - 44 - (rowStar.visible ? rowStar.implicitWidth + 5 : 0))
+                            text: model.name
+                            elide: Text.ElideMiddle
+                            color: Theme.text
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 13
+                            font.bold: model.selected
+                        }
+                        Text {   // selbst angelegt (nicht System/Programm): dezenter Stern wie im Startmenü
+                            id: rowStar
+                            visible: model.eigen === true && !view.trash
+                            text: "★"
+                            color: Theme.text
+                            opacity: 0.1
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 12
+                        }
                     }
                 }
                 Cell { width: view.colUnit * 1.2; text: model.dateText }
@@ -251,6 +263,17 @@ Item {
                     font.family: Theme.fontFamily
                     font.pixelSize: 12
                     font.bold: model.selected
+                }
+                Text {   // selbst angelegt: dezenter Stern oben rechts
+                    visible: model.eigen === true && !view.trash
+                    anchors.top: parent.top
+                    anchors.right: parent.right
+                    anchors.margins: 8
+                    text: "★"
+                    color: Theme.text
+                    opacity: 0.1
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 12
                 }
                 DragCarrier { id: tileCarrier; Drag.active: tm.drag.active }
                 FolderDrop { id: tileDrop; enabled: model.isDir && !view.trash; target: model.path }

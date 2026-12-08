@@ -169,6 +169,7 @@ SettingsPage {
                         Badge { visible: modelData.admin; text: I18n.tr("Administrator"); tint: "#ffb07a"; anchors.verticalCenter: parent.verticalCenter }
                         Badge { visible: modelData.active && !modelData.me; text: "angemeldet"; tint: "#6fdcc0"; anchors.verticalCenter: parent.verticalCenter }
                         Badge { visible: modelData.nopassword; text: I18n.tr("ohne Passwort"); tint: "#c3a6ff"; anchors.verticalCenter: parent.verticalCenter }
+                        Badge { visible: modelData.gesicht; text: I18n.tr("Gesichtsschlüssel"); tint: "#8fb3ff"; anchors.verticalCenter: parent.verticalCenter }
                     }
                     Text {
                         text: modelData.login + "  ·  " + modelData.home
@@ -186,6 +187,11 @@ SettingsPage {
                         text: modelData.nopassword ? I18n.tr("Passwort vergeben") : I18n.tr("Passwort ändern")
                         enabled: !users.busy
                         onClicked: passwordPopup.openFor(modelData)
+                    }
+                    CButton {
+                        text: I18n.tr("Gesichtsschlüssel")
+                        enabled: !users.busy && !modelData.nopassword
+                        onClicked: facePopup.openFor(modelData.login)
                     }
                     CButton {
                         text: modelData.admin ? I18n.tr("Zum Standardkonto") : I18n.tr("Zum Administrator")
@@ -351,6 +357,104 @@ SettingsPage {
                 }
             }
         }
+    }
+
+    // ---- Gesichtsschlüssel ----------------------------------------------------------------
+    Popup {
+        id: facePopup
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: 480
+        modal: true
+        focus: true
+        padding: 24
+        Overlay.modal: Rectangle { color: Qt.rgba(0, 0, 0, 0.5) }
+        background: Rectangle { radius: 18; color: Theme.raised; border.color: Theme.hairline }
+        property string login: ""
+        // immer frisch aus der Liste (nach jeder Änderung neu geladen)
+        readonly property var account: {
+            const list = users.accounts
+            for (let i = 0; i < list.length; i++)
+                if (list[i].login === login) return list[i]
+            return ({})
+        }
+        function openFor(l) { login = l; status.text = ""; open() }
+        contentItem: Column {
+            spacing: 12
+            Text {
+                text: I18n.tr("Gesichtsschlüssel für ") + (facePopup.account.name || "")
+                color: Theme.text
+                font.family: Theme.fontFamily
+                font.pixelSize: 18
+                font.bold: true
+            }
+            Text {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                text: I18n.tr("Am Anmelde- und Sperrbildschirm das Passwortfeld leer lassen, Enter drücken und in die Kamera schauen. Klappt es nicht, einfach das Passwort eingeben.")
+                color: Theme.textMuted
+                font.family: Theme.fontFamily
+                font.pixelSize: 13
+            }
+            SwitchRow {
+                text: I18n.tr("Mit dem Gesicht entsperren")
+                hint: facePopup.account.gesichtBilder > 0
+                      ? I18n.tr("%1 Referenzbilder gespeichert").arg(facePopup.account.gesichtBilder)
+                      : I18n.tr("Noch keine Referenzbilder – erst Bilder hinzufügen")
+                checked: facePopup.account.gesicht === true
+                enabledRow: !users.busy && facePopup.account.gesichtBilder > 0
+                onToggled: value => users.setFace(facePopup.login, value)
+            }
+            Flow {
+                width: parent.width
+                spacing: 8
+                CButton {
+                    text: I18n.tr("Foto hinzufügen …")
+                    primary: !(facePopup.account.gesichtBilder > 0)
+                    enabled: !users.busy
+                    onClicked: faceDialog.open()
+                }
+                CButton {
+                    text: users.busy ? I18n.tr("Schau in die Kamera …") : I18n.tr("Mit der Kamera aufnehmen")
+                    enabled: !users.busy
+                    onClicked: users.captureFace(facePopup.login)
+                }
+                CButton {
+                    text: I18n.tr("Alle löschen")
+                    danger: true
+                    visible: facePopup.account.gesichtBilder > 0
+                    enabled: !users.busy
+                    onClicked: users.clearFaces(facePopup.login)
+                }
+            }
+            Text {   // Ergebnis der letzten Aktion (z. B. „3 Bilder gelernt.“)
+                visible: users.message.length > 0 && !users.busy
+                width: parent.width
+                wrapMode: Text.WordWrap
+                text: users.message
+                color: Theme.text
+                font.family: Theme.fontFamily
+                font.pixelSize: 13
+            }
+            Text {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                text: I18n.tr("Gespeichert werden nur Gesichtsmerkmale, keine Fotos. Mehrere Bilder (mit und ohne Brille, verschiedenes Licht) machen die Erkennung zuverlässiger. Hinweis: Eine normale Webcam lässt sich mit einem Foto überlisten – für Zuhause bequem, aber nicht so sicher wie ein Passwort.")
+                color: Theme.textMuted
+                font.family: Theme.fontFamily
+                font.pixelSize: 12
+            }
+            Row {
+                anchors.right: parent.right
+                CButton { text: I18n.tr("Fertig"); onClicked: facePopup.close() }
+            }
+        }
+    }
+    ImagePicker {
+        id: faceDialog
+        title: I18n.tr("Foto mit deinem Gesicht wählen")
+        acceptText: I18n.tr("Als Referenzbild nehmen")
+        onAccepted: (url) => users.addFace(facePopup.login, url.toString())
     }
 
     // ---- Löschen ----------------------------------------------------------------------------

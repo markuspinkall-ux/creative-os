@@ -1,0 +1,37 @@
+name: Gesichtsschlüssel prüfen
+# Lädt die Erkennungsmodelle wie das Abbild, prüft OpenCV aus Fedora 44 damit und die PAM-/Speicher-Logik.
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [login/gibeon-gesichtsschluessel, login/gesichtsschluessel*, tests/test_gesichtsschluessel.py, .github/workflows/gesichtsschluessel-pruefung.yml]
+  workflow_dispatch:
+jobs:
+  pruefen:
+    runs-on: ubuntu-24.04
+    container: registry.fedoraproject.org/fedora:44
+    steps:
+      - uses: actions/checkout@v4
+      - run: dnf install -y -q python3 python3-opencv python3-numpy python3-pytest checkpolicy policycoreutils curl >/dev/null
+      - name: Modelle laden (wie im Abbild)
+        run: |
+          mkdir -p /usr/share/gibeon-gesichtsschluessel && cd /usr/share/gibeon-gesichtsschluessel
+          curl -fsSL --retry 3 -o face_detection_yunet_2023mar.onnx https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx
+          curl -fsSL --retry 3 -o face_recognition_sface_2021dec.onnx https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_recognition_sface/face_recognition_sface_2021dec.onnx
+          ls -la
+      - name: Erkennung mit echtem OpenCV
+        run: |
+          python3 - <<'PY'
+          import importlib.machinery, importlib.util, numpy as np
+          loader = importlib.machinery.SourceFileLoader("g", "login/gibeon-gesichtsschluessel")
+          spec = importlib.util.spec_from_loader("g", loader); g = importlib.util.module_from_spec(spec); loader.exec_module(g)
+          e = g.Erkennung()
+          import cv2; print("OpenCV", cv2.__version__)
+          assert e.merkmal(np.full((480, 640, 3), 128, np.uint8)) is None          # kein Gesicht → None
+          rnd = np.random.default_rng(1).integers(0, 255, (112, 112, 3), dtype=np.uint8)
+          f = e.beschreiber.feature(rnd).flatten()
+          assert f.shape == (128,), f.shape                                          # SFace liefert 128 Merkmale
+          print("OK: Modelle laden, Erkennung läuft")
+          PY
+      - name: SELinux-Regel übersetzen
+        run: cd login && checkmodule -M -m -o /tmp/gibeon-gesichtsschluessel.mod gesichtsschluessel.te && semodule_package -o /tmp/gibeon-gesichtsschluessel.pp -m /tmp/gibeon-gesichtsschluessel.mod && echo OK
+      - run: python3 -m pytest -q tests/test_gesichtsschluessel.py

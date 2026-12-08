@@ -95,6 +95,42 @@ def unique_path(folder, name):
 # ---------------------------------------------------------------------------
 # Ordner lesen
 # ---------------------------------------------------------------------------
+# Ordner, die das System in jedem Benutzerordner anlegt – selbst keine „eigenen“ Dateien
+_SYSTEM_ORDNER = {"Desktop", "Schreibtisch", "Dokumente", "Documents", "Downloads", "Bilder", "Pictures",
+                  "Musik", "Music", "Videos", "Vorlagen", "Templates", "Öffentlich", "Public"}
+_PROGRAMM_ENDUNGEN = {".appimage", ".sh", ".run", ".bin", ".exe", ".msi", ".flatpak", ".flatpakref", ".rpm", ".so"}
+
+
+def ist_eigen(path, home=None):
+    """Datei oder Ordner, den der Nutzer selbst angelegt hat (Stern im Dateibrowser):
+    im eigenen Benutzerordner oder auf einem eingesteckten Laufwerk, nicht versteckt,
+    kein Programm und kein vom System angelegter Standardordner."""
+    p = Path(path)
+    home = Path(home or Path.home())
+    try:
+        rel = p.relative_to(home)
+    except ValueError:
+        parts = p.parts
+        if len(parts) < 5 or parts[1:3] != ("run", "media"):
+            return False
+        rel = Path(*parts[4:])                      # /run/media/<nutzer>/<laufwerk>/…
+        if len(rel.parts) < 2:
+            return False
+        rel = Path(*rel.parts[1:])
+    if not rel.parts or any(part.startswith(".") for part in rel.parts):
+        return False
+    if len(rel.parts) == 1 and rel.parts[0] in _SYSTEM_ORDNER:
+        return False
+    if p.suffix.lower() in _PROGRAMM_ENDUNGEN:
+        return False
+    try:
+        if p.is_file() and os.access(p, os.X_OK) and p.suffix.lower() not in {".desktop"}:
+            return False                            # ausführbare Datei = Programm
+    except OSError:
+        return False
+    return True
+
+
 def list_folder(path, show_hidden=False):
     entries = []
     with os.scandir(path) as it:

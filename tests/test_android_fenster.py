@@ -435,16 +435,21 @@ esac
             wrapper = d / "waydroid"
             wrapper.write_text((ROOT / "android/waydroid-wrapper").read_text().replace("@WAYDROID@", str(fake)))
             wrapper.chmod(0o755)
-            env = dict(os.environ, XDG_RUNTIME_DIR=str(d), GIBEON_WAYDROID_TEST="1")
+            env = dict(os.environ, XDG_RUNTIME_DIR=str(d), GIBEON_WAYDROID_TEST="1", GIBEON_WAYDROID_WARTE="0")
             env.pop("WAYLAND_DISPLAY", None)
             res = subprocess.run(["sh", str(wrapper), "app", "launch", "com.beispiel"], env=env,
                                  capture_output=True, text=True, timeout=30)
             self.assertEqual(res.returncode, 0, res.stderr)
             lines = log.read_text().splitlines()
             self.assertIn("session start", lines)
-            self.assertNotIn("show-full-ui", lines)
+            # Erster App-Start: Oberfläche einmal öffnen (der Vermittler schließt sie wieder),
+            # sonst landet die App unsichtbar darin
+            self.assertIn("show-full-ui", lines)
             self.assertEqual(lines[-1], "app launch com.beispiel")          # App erst ganz zum Schluss
-            self.assertLess(lines.index("session start"), lines.index("app launch com.beispiel"))
+            self.assertLess(lines.index("session start"), lines.index("show-full-ui"))
+            self.assertLess(lines.index("show-full-ui"), lines.index("app launch com.beispiel"))
+            self.assertTrue((d / "gibeon-android-fenster-bereit").exists())
+            self.assertFalse((d / "gibeon-android-oberflaeche").exists())  # nicht „bewusst“ → wird geschlossen
             # erst nach dem Ende der Boot-Animation (Startbildschirm fertig)
             self.assertGreaterEqual(int((d / "anim").read_text()), 2)
             import time
@@ -457,7 +462,14 @@ esac
             # bewusst geöffnete Oberfläche wird markiert
             subprocess.run(["sh", str(wrapper), "show-full-ui"], env=env, timeout=30)
             self.assertTrue((d / "gibeon-android-oberflaeche").exists())
-            # läuft Android schon, geht es sofort los
+            # läuft Android schon, geht es sofort los – ohne Oberfläche
             log.write_text("")
             subprocess.run(["sh", str(wrapper), "app", "launch", "com.zwei"], env=env, timeout=30)
             self.assertNotIn("session start", log.read_text())
+            self.assertNotIn("show-full-ui", log.read_text())
+            # Android neu gestartet (z. B. „Android starten“): beim nächsten App-Start wieder freischalten
+            subprocess.run(["sh", str(wrapper), "session", "stop"], env=env, timeout=30)
+            self.assertFalse((d / "gibeon-android-fenster-bereit").exists())
+            log.write_text("")
+            subprocess.run(["sh", str(wrapper), "app", "launch", "com.drei"], env=env, timeout=30)
+            self.assertEqual(log.read_text().splitlines().count("show-full-ui"), 1)

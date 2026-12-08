@@ -42,12 +42,27 @@ startbild_fertig() {
 # Für den Fenster-Vermittler: Er schließt die ganze LineageOS-Oberfläche, wenn sie sich vor eine App
 # schiebt, und öffnet danach die zuletzt angeklickte App neu – außer die Oberfläche wurde bewusst geöffnet.
 rt="${XDG_RUNTIME_DIR:-/tmp}"
+# Waydroid zeigt Apps erst als eigene Fenster, wenn die LineageOS-Oberfläche in dieser Sitzung einmal
+# offen war und geschlossen wurde. Vorher landet eine App unsichtbar in der Oberfläche („es tut sich
+# nichts“). Das erledigt der Wrapper beim ersten App-Start selbst; danach steht diese Marke:
+bereit="$rt/gibeon-android-fenster-bereit"
 case "${1:-} ${2:-}" in
     show-full-ui*) touch "$rt/gibeon-android-oberflaeche" 2>/dev/null ;;
     "app launch")
         rm -f "$rt/gibeon-android-oberflaeche" 2>/dev/null
         [ -n "${3:-}" ] && printf '%s\n' "$3" > "$rt/gibeon-android-app" 2>/dev/null ;;
+    "session start"*|"session stop"*) rm -f "$bereit" 2>/dev/null ;;
 esac
+
+# Oberfläche einmal öffnen; der Fenster-Vermittler schließt sie gleich wieder (sie ist nicht „bewusst“
+# geöffnet) und öffnet die angeklickte App als eigenes Fenster.
+fenster_freischalten() {
+    [ -n "${3:-}" ] && printf '%s\n' "$3" > "$rt/gibeon-android-app" 2>/dev/null   # Wunsch frisch halten
+    rm -f "$rt/gibeon-android-oberflaeche" 2>/dev/null
+    ( "$REAL" show-full-ui >/dev/null 2>&1 & ) </dev/null
+    sleep "${GIBEON_WAYDROID_WARTE:-4}"
+    touch "$bereit" 2>/dev/null
+}
 
 nutzer=""
 [ "$(id -u)" -ne 0 ] || [ -n "${GIBEON_WAYDROID_TEST:-}" ] && nutzer=1     # (Variable nur für Tests)
@@ -69,8 +84,14 @@ if [ -n "$nutzer" ] && [ "${1:-}" = "app" ] && [ "${2:-}" = "launch" ] && [ -n "
             i=$((i + 1))
         done
     ) 9>"$lock"
+    [ -e "$bereit" ] || fenster_freischalten "$@"
     # Sicherheitshalber: Hat sich die Oberfläche doch davorgeschoben und der Vermittler läuft nicht,
     # holt ein zweiter Aufruf die App nach vorn (läuft sie schon, passiert nichts).
     ( sleep 6; "$REAL" app launch "$3" >/dev/null 2>&1 ) </dev/null >/dev/null 2>&1 &
+fi
+# Android läuft schon (z. B. über „Android starten“), aber noch nie als eigenes Fenster: freischalten
+if [ -n "$nutzer" ] && [ "${1:-}" = "app" ] && [ "${2:-}" = "launch" ] && [ -n "${3:-}" ] && [ ! -e "$bereit" ] \
+        && laeuft && hochgefahren; then
+    fenster_freischalten "$@"
 fi
 exec "$REAL" "$@"
