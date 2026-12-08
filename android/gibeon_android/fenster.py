@@ -193,7 +193,7 @@ class Broken(Exception):
 
 class Top:
     """Ein Fenster (xdg_toplevel) von Waydroid."""
-    __slots__ = ("cid", "sid", "surface", "deco", "app_id", "pkg", "last_size", "timer")
+    __slots__ = ("cid", "sid", "surface", "deco", "app_id", "pkg", "last_size", "timer", "gross")
 
     def __init__(self, cid, sid, surface):
         self.cid, self.sid, self.surface = cid, sid, surface
@@ -202,6 +202,7 @@ class Top:
         self.pkg = ""
         self.last_size = None
         self.timer = None
+        self.gross = False      # maximiert oder Vollbild
 
 
 # ---------------------------------------------------------------------------------------------
@@ -447,7 +448,7 @@ class Conn:
         if key == ("xdg_toplevel", "configure"):
             top = self.tops.get(cid)
             if top is not None and top.pkg:
-                self.on_configure(top, vals[0], vals[1])
+                self.on_configure(top, vals[0], vals[1], vals[2])
                 # Größe nicht an Waydroid geben: sonst stellt es den ganzen Android-Bildschirm um
                 vals = [0, 0, vals[2]]
         version = self.obj.get(cid, (None, 1))[1]
@@ -465,17 +466,23 @@ class Conn:
         data, fds = wl.encode(cid, op, msg, out)
         self.c.queue(data, fds)
 
-    def on_configure(self, top, w, h):
+    def on_configure(self, top, w, h, states=b""):
         """KWin wünscht eine Größe (Maximieren, am Rahmen ziehen) → an Android weitergeben."""
         if w <= 0 or h <= 0:
             return
+        # Maximieren/Vollbild an- oder ausschalten: immer weitergeben. Die Hintergrundfläche des Fensters
+        # (bei manchen Apps wie dem Play Store) hat dann oft schon die neue Größe – der Inhalt aber nicht.
+        st = set(int.from_bytes(states[i:i + 4], "little") for i in range(0, len(states) - 3, 4))
+        gross = bool(st & {1, 2})
+        wechsel = gross != top.gross
+        top.gross = gross
         cur = self.dest.get(top.surface)
-        if cur and abs(cur[0] - w) <= 2 and abs(cur[1] - h) <= 2:
+        if not wechsel and cur and abs(cur[0] - w) <= 2 and abs(cur[1] - h) <= 2:
             self.p.cancel(top.timer)
             top.timer = None
             top.last_size = None
             return
-        if top.last_size == (w, h):
+        if top.last_size == (w, h) and not wechsel:
             return
         top.last_size = (w, h)
         self.p.cancel(top.timer)

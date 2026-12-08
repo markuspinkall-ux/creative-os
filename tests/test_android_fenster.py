@@ -264,6 +264,25 @@ class FensterTest(unittest.TestCase):
             self.proxy.step(0.02)
         self.assertNotIn("groesse com.example.app 1281 800", self.helper.lines)
 
+    def test_maximieren_trotz_gleich_grosser_hintergrundflaeche(self):
+        """Play Store: Die (durchsichtige) Hintergrundfläche hat beim Maximieren schon die volle Größe,
+        der Inhalt nicht – Maximieren muss trotzdem an Android gehen, ebenso das Zurückstellen."""
+        self._window()
+        self.app.send(7, "xdg_toplevel", "set_app_id", ["waydroid.com.android.vending"])
+        self.app.send(1, "wl_display", "get_registry", [8])
+        self.kwin.read(self.proxy, want=2)
+        self.helper.lines.clear()
+        self.conn.dest[5] = (1920, 1050)
+        self.conn.on_configure(self.conn.tops[7], 1920, 1050, (1).to_bytes(4, "little") + (4).to_bytes(4, "little"))
+        for _ in range(40):
+            self.proxy.step(0.02)
+        self.assertIn("groesse com.android.vending 1920 1050", self.helper.lines)
+        self.conn.dest[5] = (1376, 860)
+        self.conn.on_configure(self.conn.tops[7], 1376, 860, (4).to_bytes(4, "little"))
+        for _ in range(40):
+            self.proxy.step(0.02)
+        self.assertIn("groesse com.android.vending 1376 860", self.helper.lines)
+
     def test_vollbild_fenster_unveraendert(self):
         """Das Fenster „Waydroid“ (ganze Android-Oberfläche) behält die Größen von KWin."""
         self._window()
