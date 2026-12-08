@@ -11,7 +11,7 @@ jobs:
     container: registry.fedoraproject.org/fedora:44
     steps:
       - uses: actions/checkout@v4
-      - run: dnf install -y -q python3 python3-opencv python3-numpy python3-pytest checkpolicy curl >/dev/null
+      - run: dnf install -y -q python3 python3-opencv python3-numpy python3-pytest checkpolicy policycoreutils curl >/dev/null
       - name: Modelle laden (wie im Abbild)
         run: |
           mkdir -p /usr/share/gibeon-gesichtsschluessel && cd /usr/share/gibeon-gesichtsschluessel
