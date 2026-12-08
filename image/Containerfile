@@ -804,9 +804,9 @@ RUN dnf install -y --skip-unavailable python3-opencv python3-numpy checkpolicy &
  && test "$(stat -c %s /usr/share/gibeon-gesichtsschluessel/face_recognition_sface_2021dec.onnx)" -gt 1000000 \
  && python3 -c "import cv2; cv2.FaceDetectorYN.create('/usr/share/gibeon-gesichtsschluessel/face_detection_yunet_2023mar.onnx','',(320,320)); cv2.FaceRecognizerSF.create('/usr/share/gibeon-gesichtsschluessel/face_recognition_sface_2021dec.onnx','')" \
  && sh /tmp/gesicht/gesichtsschluessel-pam.sh \
- && cd /tmp/gesicht && checkmodule -M -m -o gesicht.mod gesichtsschluessel.te \
- && semodule_package -o gesicht.pp -m gesicht.mod \
- && (semodule -i gesicht.pp || echo "WARNUNG: SELinux-Regel für den Gesichtsschlüssel nicht geladen") \
+ && cd /tmp/gesicht && checkmodule -M -m -o gibeon-gesichtsschluessel.mod gesichtsschluessel.te \
+ && semodule_package -o gibeon-gesichtsschluessel.pp -m gibeon-gesichtsschluessel.mod \
+ && (semodule -i gibeon-gesichtsschluessel.pp || echo "WARNUNG: SELinux-Regel für den Gesichtsschlüssel nicht geladen") \
  && cd / && rm -rf /tmp/gesicht
 
 # ---------------------------------------------------------------------------

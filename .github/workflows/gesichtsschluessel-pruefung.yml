@@ -33,5 +33,5 @@ jobs:
           print("OK: Modelle laden, Erkennung läuft")
           PY
       - name: SELinux-Regel übersetzen
-        run: cd login && checkmodule -M -m -o /tmp/g.mod gesichtsschluessel.te && echo OK
+        run: cd login && checkmodule -M -m -o /tmp/gibeon-gesichtsschluessel.mod gesichtsschluessel.te && semodule_package -o /tmp/gibeon-gesichtsschluessel.pp -m /tmp/gibeon-gesichtsschluessel.mod && echo OK
       - run: python3 -m pytest -q tests/test_gesichtsschluessel.py
