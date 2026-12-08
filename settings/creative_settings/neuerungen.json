@@ -7,8 +7,8 @@
       "Schreibtisch: Die Namen unter den Symbolen sitzen jetzt in einem leicht durchsichtigen, abgerundeten Kästchen statt mit hartem Rand – auf hellen und dunklen Hintergründen gut lesbar.",
       "Startmenü: „Musikstudio“ und „Bildgenerator“ ohne „KI-“ davor.",
       "Dateibrowser: Eigene Dateien und Ordner tragen wie im Startmenü einen dezenten Stern – System- und Programmdateien nicht.",
-      "Android-Apps: Beim ersten Öffnen nach dem Start tat sich nichts – die App landete unsichtbar in der Android-Oberfläche. Jetzt öffnet sie sich gleich als eigenes Fenster auf dem Schreibtisch.",
-      "Darstellung: Statt freier Farbregler passen sich Fenster, Fensterrahmen und Startmenü jetzt automatisch und dezent der Akzentfarbe an (abschaltbar). Die Deckkraft des Startmenüs bleibt einstellbar."
+      "Darstellung: Statt freier Farbregler passen sich Fenster, Fensterrahmen und Startmenü jetzt automatisch und dezent der Akzentfarbe an (abschaltbar). Die Deckkraft des Startmenüs bleibt einstellbar.",
+      "Android-Apps öffnen sich zuverlässig als eigenes Fenster – auch beim ersten Mal. Die Android-Oberfläche wird nicht mehr automatisch geschlossen (das beendete bei Waydroid alle Apps), sondern Waydroid wird direkt auf die angeklickte App umgeschaltet."
     ],
     "neu": [
       "Qwen 4 kann mit GitHub arbeiten: Dateien lesen, Issues anlegen und kommentieren, Änderungen als Pull Request vorschlagen – nur in freigegebenen Repositories und erst nach deinem „Ja“ im Chat. Verbinden über das Repo-Symbol oben im Qwen-4-Fenster.",

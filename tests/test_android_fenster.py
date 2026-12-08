@@ -283,31 +283,48 @@ class FensterTest(unittest.TestCase):
             else:
                 os.environ["XDG_RUNTIME_DIR"] = old
         self.addCleanup(back)
-        old_d, old_r = fenster.FULL_UI_CLOSE_DELAY, fenster.RELAUNCH_DELAY
-        fenster.FULL_UI_CLOSE_DELAY, fenster.RELAUNCH_DELAY = 0.05, 0.05
+        old_d = fenster.FULL_UI_SWITCH_DELAY
+        fenster.FULL_UI_SWITCH_DELAY = 0.05
         def back2():
-            fenster.FULL_UI_CLOSE_DELAY, fenster.RELAUNCH_DELAY = old_d, old_r
+            fenster.FULL_UI_SWITCH_DELAY = old_d
         self.addCleanup(back2)
         return rt
 
-    def test_lineage_oberflaeche_wird_geschlossen_und_app_neu_geoeffnet(self):
-        """Schiebt sich die LineageOS-Oberfläche vor die App (auch wenn Android schon lief), wird sie wie
-        per X geschlossen und die zuletzt angeklickte App als eigenes Fenster neu geöffnet."""
+    def _warte_auf(self, log):
+        for _ in range(60):
+            self.proxy.step(0.05)
+            if log.exists() and log.read_text().strip():
+                return log.read_text().strip()
+        return ""
+
+    def test_lineage_oberflaeche_wird_nie_geschlossen_sondern_app_gestartet(self):
+        """Schiebt sich die LineageOS-Oberfläche vor: NICHT schließen (Waydroid würde dann alle Apps
+        beenden und keine Fenster mehr zeigen), sondern die angeklickte App starten – Waydroid schaltet
+        dann selbst auf eigene Fenster um."""
         rt = self._rt("run")
         log = rt / "relaunch.log"
         self.proxy.relaunch_cmd = ["sh", "-c", f'echo "$0" >> {log}']
+        self.proxy.hide_cmd = ["sh", "-c", f'echo versteckt >> {log}']
         (rt / fenster.APP_WUNSCH).write_text("com.whatsapp\n")
         self._window()
         self.app.send(7, "xdg_toplevel", "set_app_id", ["Waydroid"])
         self.kwin.read(self.proxy)
-        got = self.app.read(self.proxy, want=1, rounds=60)
-        self.assertIn((7, "xdg_toplevel", "close", []), got)
+        self.assertEqual(self._warte_auf(log), "com.whatsapp")
+        got = self.app.read(self.proxy, want=1, rounds=10)
+        self.assertNotIn("close", [n for _o, _i, n, _v in got])
         self.assertFalse((rt / fenster.APP_WUNSCH).exists())
-        for _ in range(40):
-            self.proxy.step(0.05)
-            if log.exists():
-                break
-        self.assertEqual(log.read_text().strip(), "com.whatsapp")
+
+    def test_oberflaeche_ohne_app_wunsch_wird_ausgeblendet(self):
+        rt = self._rt("run4")
+        log = rt / "hide.log"
+        self.proxy.relaunch_cmd = ["sh", "-c", f'echo "$0" >> {log}']
+        self.proxy.hide_cmd = ["sh", "-c", f'echo "$*" >> {log}', "x", "prop", "set", "waydroid.active_apps", "none"]
+        self._window()
+        self.app.send(7, "xdg_toplevel", "set_app_id", ["Waydroid"])
+        self.kwin.read(self.proxy)
+        self.assertEqual(self._warte_auf(log), "prop set waydroid.active_apps none")
+        got = self.app.read(self.proxy, want=1, rounds=10)
+        self.assertNotIn("close", [n for _o, _i, n, _v in got])
 
     def test_startbildschirm_launcher_zaehlt_als_oberflaeche(self):
         self._rt("run3")
@@ -435,26 +452,23 @@ esac
             wrapper = d / "waydroid"
             wrapper.write_text((ROOT / "android/waydroid-wrapper").read_text().replace("@WAYDROID@", str(fake)))
             wrapper.chmod(0o755)
-            env = dict(os.environ, XDG_RUNTIME_DIR=str(d), GIBEON_WAYDROID_TEST="1", GIBEON_WAYDROID_WARTE="0")
+            env = dict(os.environ, XDG_RUNTIME_DIR=str(d), GIBEON_WAYDROID_TEST="1")
             env.pop("WAYLAND_DISPLAY", None)
             res = subprocess.run(["sh", str(wrapper), "app", "launch", "com.beispiel"], env=env,
                                  capture_output=True, text=True, timeout=30)
             self.assertEqual(res.returncode, 0, res.stderr)
             lines = log.read_text().splitlines()
             self.assertIn("session start", lines)
-            # Erster App-Start: Oberfläche einmal öffnen (der Vermittler schließt sie wieder),
-            # sonst landet die App unsichtbar darin
-            self.assertIn("show-full-ui", lines)
+            # nie die ganze Oberfläche öffnen – die App setzt Waydroid selbst auf eigene Fenster
+            self.assertNotIn("show-full-ui", lines)
             self.assertEqual(lines[-1], "app launch com.beispiel")          # App erst ganz zum Schluss
-            self.assertLess(lines.index("session start"), lines.index("show-full-ui"))
-            self.assertLess(lines.index("show-full-ui"), lines.index("app launch com.beispiel"))
-            self.assertTrue((d / "gibeon-android-fenster-bereit").exists())
-            self.assertFalse((d / "gibeon-android-oberflaeche").exists())  # nicht „bewusst“ → wird geschlossen
+            self.assertLess(lines.index("session start"), lines.index("app launch com.beispiel"))
+            self.assertFalse((d / "gibeon-android-oberflaeche").exists())
             # erst nach dem Ende der Boot-Animation (Startbildschirm fertig)
             self.assertGreaterEqual(int((d / "anim").read_text()), 2)
             import time
-            # Wrapper merkt sich die App für den Fenster-Vermittler (der öffnet sie nach dem Schließen
-            # der LineageOS-Oberfläche neu) …
+            # Wrapper merkt sich die App für den Fenster-Vermittler (taucht die Oberfläche doch auf,
+            # startet er sie) …
             self.assertEqual((d / "gibeon-android-app").read_text().strip(), "com.beispiel")
             # … und holt sie sicherheitshalber selbst noch einmal nach vorn
             time.sleep(7)
@@ -467,9 +481,4 @@ esac
             subprocess.run(["sh", str(wrapper), "app", "launch", "com.zwei"], env=env, timeout=30)
             self.assertNotIn("session start", log.read_text())
             self.assertNotIn("show-full-ui", log.read_text())
-            # Android neu gestartet (z. B. „Android starten“): beim nächsten App-Start wieder freischalten
-            subprocess.run(["sh", str(wrapper), "session", "stop"], env=env, timeout=30)
-            self.assertFalse((d / "gibeon-android-fenster-bereit").exists())
-            log.write_text("")
-            subprocess.run(["sh", str(wrapper), "app", "launch", "com.drei"], env=env, timeout=30)
-            self.assertEqual(log.read_text().splitlines().count("show-full-ui"), 1)
+

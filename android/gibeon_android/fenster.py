@@ -50,11 +50,15 @@ MODE_SERVER_SIDE = 2
 TABLET_DELAY = 0.8          # Sekunden nach dem Öffnen: Fenster aufs Tablet-Format stellen
 RESIZE_DELAY = 0.4          # Größe ziehen: erst nach dem Loslassen an Android weitergeben
 MAX_FDS = 64            # Wayland schickt höchstens 28 pro Nachricht
-# Waydroid zeigt nach dem Hochfahren die erste App in der ganzen LineageOS-Oberfläche (eigenes Fenster
-# „Waydroid“ bzw. der Startbildschirm/Launcher). Erst wenn diese einmal geschlossen wurde, kommen Apps als
-# eigene Fenster. Darum schließt der Vermittler die Oberfläche selbst (wie ein Klick aufs X) – außer sie
-# wurde bewusst geöffnet („Android“ im Startmenü → Datei OBERFLAECHE) – und öffnet danach die App neu,
-# die zuletzt angeklickt wurde (Datei APP_WUNSCH, schreibt der waydroid-Wrapper).
+# Waydroid entscheidet über die Eigenschaft waydroid.active_apps, was es zeigt:
+#   "Waydroid" → ganze LineageOS-Oberfläche (ein Fenster „Waydroid“, alle Apps darin)
+#   ein Paketname → jede App als eigenes Fenster (multi_windows), die Oberfläche verschwindet von selbst
+#   "none" → gar nichts
+# „waydroid app launch“ setzt den Paketnamen, „show-full-ui“ setzt "Waydroid". Taucht die Oberfläche
+# ungewollt auf, startet der Vermittler darum die zuletzt angeklickte App (Datei APP_WUNSCH, schreibt der
+# waydroid-Wrapper) bzw. setzt "none" – außer sie wurde bewusst geöffnet („Android“ → Datei OBERFLAECHE).
+# NIE schließen: Schließen setzt "none" UND beendet alle sichtbaren Apps (hwcomposer xdg_toplevel close) –
+# genau daran scheiterte früher der erste App-Start.
 FULL_UI_IDS = ("Waydroid", "waydroid")
 LAUNCHER_PKGS = ("com.android.launcher3", "org.lineageos.trebuchet", "com.android.launcher",
                  "com.google.android.apps.nexuslauncher", "com.android.quickstep")
@@ -62,8 +66,7 @@ OBERFLAECHE = "gibeon-android-oberflaeche"
 APP_WUNSCH = "gibeon-android-app"
 OBERFLAECHE_MAX_AGE = 180   # Sekunden: so lange gilt „bewusst geöffnet“
 APP_WUNSCH_MAX_AGE = 240
-FULL_UI_CLOSE_DELAY = 3.0     # Oberfläche erst fertig zeichnen lassen (wie beim Schließen von Hand)
-RELAUNCH_DELAY = 3.0
+FULL_UI_SWITCH_DELAY = 0.3
 MAX_CLOSES_PER_MIN = 3
 
 
@@ -332,9 +335,8 @@ class Conn:
                     if full_ui_wanted():
                         self.log("LineageOS-Oberfläche bewusst geöffnet – bleibt offen")
                     elif self.p.may_close():
-                        self.log("LineageOS-Oberfläche wird geschlossen, damit Apps als eigene Fenster kommen")
-                        self.p.later(FULL_UI_CLOSE_DELAY, lambda cid=cid: self.close_toplevel(cid))
-                        m = None             # Launcher bekommt kein Tablet-Format
+                        self.p.later(FULL_UI_SWITCH_DELAY, self.p.leave_full_ui)
+                    m = None                 # Oberfläche/Launcher bekommt kein Tablet-Format
                 if m and not top.pkg:
                     top.pkg = m.group(1)
                     if self.p.config()["tablet"]:
@@ -347,26 +349,6 @@ class Conn:
                 self.dest[surface] = (vals[0], vals[1])
         elif key == ("wl_surface", "destroy"):
             self.dest.pop(cid, None)
-
-    def close_toplevel(self, cid):
-        """Fenster schließen wie mit dem X am Rahmen: „close“ an Waydroid schicken."""
-        if cid not in self.tops:
-            return
-        iface = self._iface("xdg_toplevel")
-        op = next((i for i, m in enumerate(iface.events) if m.name == "close"), None) if iface else None
-        if op is None:
-            return
-        data, fds = wl.encode(cid, op, iface.events[op], [])
-        self.c.queue(data, fds)
-        try:
-            self.c.flush()
-        except OSError:
-            pass
-        self.p._update_write(self)
-        pkg = take_app_wish()
-        if pkg:
-            self.log(f"App {pkg} wird als eigenes Fenster neu geöffnet")
-            self.p.later(RELAUNCH_DELAY, lambda pkg=pkg: self.p.relaunch(pkg))
 
     def decorate(self, top):
         """Bei KWin den normalen Fensterrahmen für dieses Fenster anfordern."""
@@ -530,7 +512,7 @@ class Helper:
 
 class Proxy:
     def may_close(self):
-        """Höchstens ein paar Mal pro Minute schließen – falls Android den Startbildschirm immer neu öffnet."""
+        """Höchstens ein paar Mal pro Minute umschalten – falls Android die Oberfläche immer neu öffnet."""
         now = time.time()
         self.closes = [t for t in self.closes if now - t < 60]
         if len(self.closes) >= MAX_CLOSES_PER_MIN:
@@ -538,6 +520,24 @@ class Proxy:
             return False
         self.closes.append(now)
         return True
+
+    def leave_full_ui(self):
+        """Ungewollte LineageOS-Oberfläche verlassen, ohne sie zu schließen: die angeklickte App starten
+        (Waydroid zeigt sie als eigenes Fenster, die Oberfläche verschwindet) – sonst auf "none" stellen."""
+        pkg = take_app_wish()
+        if pkg:
+            self.log(f"LineageOS-Oberfläche ungewollt – App {pkg} wird als eigenes Fenster geöffnet")
+            self.relaunch(pkg)
+        else:
+            self.log("LineageOS-Oberfläche ungewollt – wird ausgeblendet (Apps laufen weiter)")
+            self._run(self.hide_cmd)
+
+    def _run(self, cmd):
+        try:
+            subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL, start_new_session=True)
+        except OSError as e:
+            self.log(f"{' '.join(cmd)} ging nicht: {e}")
 
     def relaunch(self, pkg):
         try:
@@ -557,6 +557,7 @@ class Proxy:
         self.timers = []
         self.closes = []            # Zeitpunkte, an denen die Oberfläche geschlossen wurde
         self.relaunch_cmd = ["waydroid", "app", "launch"]
+        self.hide_cmd = ["waydroid", "prop", "set", "waydroid.active_apps", "none"]
         self._seq = itertools.count()
         self._cfg = (0.0, dict(DEFAULTS))
         self.lsock = None
