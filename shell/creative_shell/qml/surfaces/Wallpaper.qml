@@ -1668,6 +1668,25 @@ Item {
                 radius: 6
                 color: Qt.rgba(0, 0, 0, 0.38)
             }
+            // „schatten“: weiche dunkle Kopie hinter der Schrift (ohne Grafikeffekt – läuft überall)
+            Repeater {
+                model: cell.labelBox ? [] : [[0, 1, 0.55], [1, 1, 0.35], [-1, 1, 0.35], [0, 2, 0.3], [0, 0, 0.25]]
+                delegate: Text {
+                    required property var modelData
+                    x: cellLabel.x + modelData[0]
+                    y: cellLabel.y + modelData[1]
+                    width: cellLabel.width
+                    visible: cellLabel.visible
+                    horizontalAlignment: Text.AlignHCenter
+                    text: cellLabel.text
+                    wrapMode: Text.WrapAnywhere
+                    maximumLineCount: 2
+                    elide: Text.ElideRight
+                    color: "black"
+                    opacity: modelData[2]
+                    font: cellLabel.font
+                }
+            }
             Text {
                 id: cellLabel
                 y: 64
@@ -1682,14 +1701,6 @@ Item {
                 color: "white"
                 font.family: Theme.fontFamily
                 font.pixelSize: 12
-                layer.enabled: !cell.labelBox
-                layer.effect: MultiEffect {
-                    shadowEnabled: true
-                    shadowColor: Qt.rgba(0, 0, 0, 0.9)
-                    shadowBlur: 0.55
-                    shadowHorizontalOffset: 0
-                    shadowVerticalOffset: 1
-                }
             }
             MouseArea {
                 id: m
