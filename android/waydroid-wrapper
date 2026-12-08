@@ -8,11 +8,13 @@
 # öffnen und die App darin zeigen. Stattdessen startet Android hier unsichtbar im Hintergrund;
 # sobald es fertig hochgefahren ist, öffnet sich die App direkt als eigenes Fenster.
 REAL="@WAYDROID@"
+vermittler="${GIBEON_WAYDROID_VERMITTLER:-}"      # (Variable nur für Tests)
 if [ "$(id -u)" -ne 0 ] && [ -n "${WAYLAND_DISPLAY:-}" ] && [ -x /usr/libexec/gibeon-android-fenster ]; then
     case "${1:-} ${2:-}" in
         "session start"*|"app launch"*|show-full-ui*|first-launch*)
             if disp=$(/usr/libexec/gibeon-android-fenster --ensure 2>/dev/null) && [ -n "$disp" ]; then
                 export WAYLAND_DISPLAY="$disp"
+                vermittler=1
             fi ;;
     esac
 fi
@@ -39,29 +41,35 @@ startbild_fertig() {
     return 0
 }
 
-# Für den Fenster-Vermittler: Er schließt die ganze LineageOS-Oberfläche, wenn sie sich vor eine App
-# schiebt, und öffnet danach die zuletzt angeklickte App neu – außer die Oberfläche wurde bewusst geöffnet.
+# Für den Fenster-Vermittler: Taucht die ganze LineageOS-Oberfläche ungewollt auf, schaltet er Waydroid
+# auf die zuletzt angeklickte App um (eigenes Fenster) – außer die Oberfläche wurde bewusst geöffnet.
+# Wichtig: Die Oberfläche NIE schließen – Waydroid schaltet dann alle App-Fenster ab und beendet die Apps.
 rt="${XDG_RUNTIME_DIR:-/tmp}"
-# Waydroid zeigt Apps erst als eigene Fenster, wenn die LineageOS-Oberfläche in dieser Sitzung einmal
-# offen war und geschlossen wurde. Vorher landet eine App unsichtbar in der Oberfläche („es tut sich
-# nichts“). Das erledigt der Wrapper beim ersten App-Start selbst; danach steht diese Marke:
-bereit="$rt/gibeon-android-fenster-bereit"
 case "${1:-} ${2:-}" in
     show-full-ui*) touch "$rt/gibeon-android-oberflaeche" 2>/dev/null ;;
+    "session start"*|"session stop"*) rm -f "$rt/gibeon-android-fenster-bereit" 2>/dev/null ;;
     "app launch")
         rm -f "$rt/gibeon-android-oberflaeche" 2>/dev/null
         [ -n "${3:-}" ] && printf '%s\n' "$3" > "$rt/gibeon-android-app" 2>/dev/null ;;
-    "session start"*|"session stop"*) rm -f "$bereit" 2>/dev/null ;;
 esac
 
-# Oberfläche einmal öffnen; der Fenster-Vermittler schließt sie gleich wieder (sie ist nicht „bewusst“
-# geöffnet) und öffnet die angeklickte App als eigenes Fenster.
-fenster_freischalten() {
-    [ -n "${3:-}" ] && printf '%s\n' "$3" > "$rt/gibeon-android-app" 2>/dev/null   # Wunsch frisch halten
-    rm -f "$rt/gibeon-android-oberflaeche" 2>/dev/null
+# Waydroid legt nach dem Hochfahren erst dann eigene App-Fenster an, wenn die Android-Oberfläche einmal
+# offen war und geschlossen wurde. Genau so, wie man es von Hand macht: öffnen, fertig zeichnen lassen,
+# schließen (macht der Vermittler auf Anfrage wie mit dem X), kurz warten – dann die App starten.
+bereit="$rt/gibeon-android-fenster-bereit"
+freischalten() {
+    touch "$bereit" 2>/dev/null                              # nur einmal pro Android-Sitzung
+    touch "$rt/gibeon-android-oberflaeche" 2>/dev/null       # „bewusst“: Vermittler lässt sie in Ruhe
+    rm -f "$rt/gibeon-android-sichtbar.Waydroid" 2>/dev/null
     ( "$REAL" show-full-ui >/dev/null 2>&1 & ) </dev/null
-    sleep "${GIBEON_WAYDROID_WARTE:-4}"
-    touch "$bereit" 2>/dev/null
+    i=0
+    while [ "$i" -lt 30 ] && [ ! -e "$rt/gibeon-android-sichtbar.Waydroid" ]; do
+        sleep 0.5; i=$((i + 1))
+    done
+    sleep "${GIBEON_WAYDROID_ZEICHNEN:-3}"                   # fertig zeichnen lassen
+    rm -f "$rt/gibeon-android-oberflaeche" 2>/dev/null
+    touch "$rt/gibeon-android-oberflaeche-schliessen" 2>/dev/null
+    sleep "${GIBEON_WAYDROID_SCHLIESSEN:-3}"                 # Waydroid das Schließen verarbeiten lassen
 }
 
 nutzer=""
@@ -72,6 +80,7 @@ if [ -n "$nutzer" ] && [ "${1:-}" = "app" ] && [ "${2:-}" = "launch" ] && [ -n "
         # Mehrere Apps gleichzeitig angeklickt: nur einmal Android starten
         command -v flock >/dev/null 2>&1 && flock -w 180 9
         if ! laeuft; then
+            rm -f "$bereit" 2>/dev/null
             setsid "$REAL" session start >/dev/null 2>&1 < /dev/null &
         fi
         i=0
@@ -84,14 +93,26 @@ if [ -n "$nutzer" ] && [ "${1:-}" = "app" ] && [ "${2:-}" = "launch" ] && [ -n "
             i=$((i + 1))
         done
     ) 9>"$lock"
-    [ -e "$bereit" ] || fenster_freischalten "$@"
     # Sicherheitshalber: Hat sich die Oberfläche doch davorgeschoben und der Vermittler läuft nicht,
     # holt ein zweiter Aufruf die App nach vorn (läuft sie schon, passiert nichts).
     ( sleep 6; "$REAL" app launch "$3" >/dev/null 2>&1 ) </dev/null >/dev/null 2>&1 &
 fi
-# Android läuft schon (z. B. über „Android starten“), aber noch nie als eigenes Fenster: freischalten
-if [ -n "$nutzer" ] && [ "${1:-}" = "app" ] && [ "${2:-}" = "launch" ] && [ -n "${3:-}" ] && [ ! -e "$bereit" ] \
-        && laeuft && hochgefahren; then
-    fenster_freischalten "$@"
+# Erster App-Start in dieser Android-Sitzung: Oberfläche einmal öffnen und schließen (s. o.)
+if [ -n "$vermittler" ] && [ -n "$nutzer" ] && [ "${1:-}" = "app" ] && [ "${2:-}" = "launch" ] && [ -n "${3:-}" ] \
+        && [ ! -e "$bereit" ] && laeuft && hochgefahren; then
+    freischalten
+fi
+# Sicherheitsnetz: Bekommt die App kein eigenes Fenster (meldet der Vermittler), die Android-Oberfläche
+# mit der App darin öffnen – damit nach einem Klick nie „gar nichts“ passiert.
+if [ -n "$vermittler" ] && [ "${1:-}" = "app" ] && [ "${2:-}" = "launch" ] && [ -n "${3:-}" ]; then
+    sichtbar="$rt/gibeon-android-sichtbar.$3"
+    rm -f "$sichtbar" 2>/dev/null
+    (
+        sleep "${GIBEON_WAYDROID_NETZ:-10}"
+        if [ ! -e "$sichtbar" ]; then
+            touch "$rt/gibeon-android-oberflaeche" 2>/dev/null       # bewusst: Vermittler lässt sie offen
+            "$REAL" show-full-ui >/dev/null 2>&1
+        fi
+    ) </dev/null >/dev/null 2>&1 &
 fi
 exec "$REAL" "$@"
