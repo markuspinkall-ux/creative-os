@@ -61,7 +61,7 @@ class WorkerTest(unittest.TestCase):
 
     def test_desktop_entry(self):
         text = (ROOT / "bildgenerator" / "gibeon-bildgenerator.desktop").read_text(encoding="utf-8")
-        self.assertIn("Name=KI-Bildgenerator", text)
+        self.assertIn("Name=Bildgenerator", text)
         self.assertIn("Exec=gibeon-bildgenerator", text)
 
 

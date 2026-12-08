@@ -44,6 +44,8 @@ DEFAULTS = {
     # Taskleiste nach Nutzung sortieren: meistgenutzte App vorne. Umsortiert wird nur beim
     # Anmelden (Shell-Start), damit nichts unter der Maus wegspringt.
     "taskbarSortByUse": True,
+    # Beschriftung der Schreibtisch-Symbole: "kasten" (abgerundetes, leicht durchsichtiges Kästchen) oder "schatten"
+    "desktopLabels": "kasten",
     # Nutzung je App: {"desktop-id": [Punkte, Zeitstempel]} – Punkte verfallen (Halbwertszeit 14 Tage)
     "appUsage": {},
     # Position der Ablage (Anteil der freien Fläche 0…1; -1 = oben mittig)

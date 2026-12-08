@@ -1656,19 +1656,49 @@ Item {
                 }
                 Component.onCompleted: Qt.callLater(prepareDragImage)
             }
+            // Beschriftung: auf jedem Hintergrund lesbar, ohne harten Rand –
+            // „kasten“: leicht durchsichtiges, abgerundetes Kästchen; „schatten“: weicher Schatten
+            readonly property bool labelBox: desktop.labelStyle !== "schatten"
+            Rectangle {
+                visible: cell.labelBox && cellLabel.visible
+                x: (parent.width - width) / 2
+                y: cellLabel.y - 2
+                width: Math.min(parent.width - 8, cellLabel.contentWidth + 12)
+                height: cellLabel.contentHeight + 4
+                radius: 6
+                color: Qt.rgba(0, 0, 0, 0.38)
+            }
+            // „schatten“: weiche dunkle Kopie hinter der Schrift (ohne Grafikeffekt – läuft überall)
+            Repeater {
+                model: cell.labelBox ? [] : [[0, 1, 0.55], [1, 1, 0.35], [-1, 1, 0.35], [0, 2, 0.3], [0, 0, 0.25]]
+                delegate: Text {
+                    required property var modelData
+                    x: cellLabel.x + modelData[0]
+                    y: cellLabel.y + modelData[1]
+                    width: cellLabel.width
+                    visible: cellLabel.visible
+                    horizontalAlignment: Text.AlignHCenter
+                    text: cellLabel.text
+                    wrapMode: Text.WrapAnywhere
+                    maximumLineCount: 2
+                    elide: Text.ElideRight
+                    color: "black"
+                    opacity: modelData[2]
+                    font: cellLabel.font
+                }
+            }
             Text {
+                id: cellLabel
                 y: 64
-                x: 6
+                x: 8
                 visible: root.renamePath !== model.path
-                width: parent.width - 12
+                width: parent.width - 16
                 horizontalAlignment: Text.AlignHCenter
                 text: model.name
                 wrapMode: Text.WrapAnywhere
                 maximumLineCount: 2
                 elide: Text.ElideRight
                 color: "white"
-                style: Text.Outline
-                styleColor: Qt.rgba(0, 0, 0, 0.55)
                 font.family: Theme.fontFamily
                 font.pixelSize: 12
             }
