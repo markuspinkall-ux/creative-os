@@ -1,5 +1,12 @@
 [
   {
+    "datum": "2026-12-09",
+    "titel": "Android-Apps: erster Start ohne Durcheinander",
+    "behoben": [
+      "Android-Apps: Beim ersten Start nach dem Hochfahren öffnete sich die Android-Oberfläche doppelt und danach passierte nichts. Jetzt wird sie genau einmal geöffnet und wieder geschlossen, ohne dass etwas dazwischenfunkt – dann kommt die App als eigenes Fenster."
+    ]
+  },
+  {
     "datum": "2026-12-08",
     "titel": "Gesichtsschlüssel, Qwen 4 mit GitHub, Farben in Akzentfarbe, Android-Apps",
     "verbessert": [

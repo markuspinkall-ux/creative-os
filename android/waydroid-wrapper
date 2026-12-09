@@ -57,19 +57,26 @@ esac
 # offen war und geschlossen wurde. Genau so, wie man es von Hand macht: öffnen, fertig zeichnen lassen,
 # schließen (macht der Vermittler auf Anfrage wie mit dem X), kurz warten – dann die App starten.
 bereit="$rt/gibeon-android-fenster-bereit"
+frei="$rt/gibeon-android-freischalten"                      # läuft gerade (Vermittler hält still)
 freischalten() {
     touch "$bereit" 2>/dev/null                              # nur einmal pro Android-Sitzung
-    touch "$rt/gibeon-android-oberflaeche" 2>/dev/null       # „bewusst“: Vermittler lässt sie in Ruhe
-    rm -f "$rt/gibeon-android-sichtbar.Waydroid" 2>/dev/null
-    ( "$REAL" show-full-ui >/dev/null 2>&1 & ) </dev/null
-    i=0
-    while [ "$i" -lt 30 ] && [ ! -e "$rt/gibeon-android-sichtbar.Waydroid" ]; do
+    touch "$frei" 2>/dev/null                                # Vermittler: Oberfläche jetzt in Ruhe lassen
+    if [ ! -e "$rt/gibeon-android-sichtbar.Waydroid" ]; then
+        ( "$REAL" show-full-ui >/dev/null 2>&1 & ) </dev/null
+        i=0
+        while [ "$i" -lt 30 ] && [ ! -e "$rt/gibeon-android-sichtbar.Waydroid" ]; do
+            sleep 0.5; i=$((i + 1))
+        done
+    fi
+    sleep "${GIBEON_WAYDROID_ZEICHNEN:-3}"                   # fertig zeichnen lassen
+    rm -f "$rt/gibeon-android-oberflaeche-zu" 2>/dev/null
+    touch "$rt/gibeon-android-oberflaeche-schliessen" 2>/dev/null
+    i=0                                                      # warten, bis der Vermittler geschlossen hat
+    while [ "$i" -lt "${GIBEON_WAYDROID_ZU_VERSUCHE:-20}" ] && [ ! -e "$rt/gibeon-android-oberflaeche-zu" ]; do
         sleep 0.5; i=$((i + 1))
     done
-    sleep "${GIBEON_WAYDROID_ZEICHNEN:-3}"                   # fertig zeichnen lassen
-    rm -f "$rt/gibeon-android-oberflaeche" 2>/dev/null
-    touch "$rt/gibeon-android-oberflaeche-schliessen" 2>/dev/null
     sleep "${GIBEON_WAYDROID_SCHLIESSEN:-3}"                 # Waydroid das Schließen verarbeiten lassen
+    rm -f "$frei" "$rt/gibeon-android-oberflaeche" 2>/dev/null
 }
 
 nutzer=""
@@ -80,7 +87,10 @@ if [ -n "$nutzer" ] && [ "${1:-}" = "app" ] && [ "${2:-}" = "launch" ] && [ -n "
         # Mehrere Apps gleichzeitig angeklickt: nur einmal Android starten
         command -v flock >/dev/null 2>&1 && flock -w 180 9
         if ! laeuft; then
-            rm -f "$bereit" 2>/dev/null
+            rm -f "$bereit" "$rt/gibeon-android-sichtbar.Waydroid" 2>/dev/null
+            # Die Oberfläche, die beim Start erscheint, nicht gleich wegschalten – sie wird gleich
+            # ordentlich geöffnet und geschlossen (freischalten)
+            [ -n "$vermittler" ] && touch "$frei" 2>/dev/null
             setsid "$REAL" session start >/dev/null 2>&1 < /dev/null &
         fi
         i=0
@@ -93,9 +103,11 @@ if [ -n "$nutzer" ] && [ "${1:-}" = "app" ] && [ "${2:-}" = "launch" ] && [ -n "
             i=$((i + 1))
         done
     ) 9>"$lock"
-    # Sicherheitshalber: Hat sich die Oberfläche doch davorgeschoben und der Vermittler läuft nicht,
-    # holt ein zweiter Aufruf die App nach vorn (läuft sie schon, passiert nichts).
-    ( sleep 6; "$REAL" app launch "$3" >/dev/null 2>&1 ) </dev/null >/dev/null 2>&1 &
+    # Ohne Vermittler: Hat sich die Oberfläche doch davorgeschoben, holt ein zweiter Aufruf die App
+    # nach vorn. Mit Vermittler NICHT – das würde mitten ins Freischalten fahren.
+    if [ -z "$vermittler" ]; then
+        ( sleep 6; "$REAL" app launch "$3" >/dev/null 2>&1 ) </dev/null >/dev/null 2>&1 &
+    fi
 fi
 # Erster App-Start in dieser Android-Sitzung: Oberfläche einmal öffnen und schließen (s. o.)
 if [ -n "$vermittler" ] && [ -n "$nutzer" ] && [ "${1:-}" = "app" ] && [ "${2:-}" = "launch" ] && [ -n "${3:-}" ] \
