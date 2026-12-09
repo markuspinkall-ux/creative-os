@@ -68,7 +68,7 @@ SettingsPage {
         width: parent ? parent.width : 600
         height: 250
         readonly property real padL: 46
-        readonly property real padR: 14
+        readonly property real padR: 26
         readonly property real padT: 12
         readonly property real padB: 30
         readonly property real plotW: width - padL - padR
