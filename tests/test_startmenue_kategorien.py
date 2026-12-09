@@ -54,14 +54,12 @@ def test_eigene_gruppen_ki_und_gamelauncher():
     assert set(apps.CATEGORY_OVERRIDE.values()) | {g for _, g in apps.FREEDESKTOP} <= set(apps.CATEGORY_ORDER)
 
 
-def test_gruppen_kommunikation_support_android_und_stern():
+def test_gruppen_kommunikation_support_und_stern():
     assert apps.category_of(_e("creative-gamelauncher.desktop", ["Game"])) == "Gamelauncher"
     for app in ("creative-whatsapp.desktop", "discord.desktop", "creative-mail.desktop"):
         assert apps.category_of(_e(app, ["Network"])) == "Kommunikation", app
     for app in ("gibeon-forum.desktop", "gibeon-fehler-melden.desktop"):
         assert apps.category_of(_e(app, ["Network"])) == "Support", app
-    assert apps.category_of(_e("gibeon-android.desktop", ["System"])) == "Android"
-    assert apps.category_of(_e("waydroid.com.whatsapp.desktop", ["X-WayDroid-App"])) == "Android"
     # Steam, Epic Games Launcher und Terminal werden mit Gibeon OS ausgeliefert – kein Stern
     assert not apps.is_foreign(_e("steam.desktop", ["Game"]))
     assert not apps.is_foreign(_e("com.valvesoftware.Steam.desktop", ["Game"]))
@@ -88,3 +86,13 @@ def test_selbst_angelegte_verknuepfung_hat_stern(tmp_path, monkeypatch):
                           "Writer", "", "", "", "true", False)
     assert apps.is_foreign(buch)
     assert not apps.is_foreign(kopie)
+
+
+def test_android_entfernt(tmp_path):
+    """Android-Apps sind entfernt: keine Gruppe mehr, alte Waydroid-Verknüpfungen erscheinen nicht."""
+    assert "Android" not in apps.CATEGORY_ORDER
+    f = tmp_path / "waydroid.com.whatsapp.desktop"
+    f.write_text("[Desktop Entry]\nType=Application\nName=WhatsApp\nExec=waydroid app launch com.whatsapp\n"
+                 "Categories=X-WayDroid-App;\n", encoding="utf-8")
+    e = apps.parse_desktop_file(f, f.name, ["de"])
+    assert e is None or e.hidden

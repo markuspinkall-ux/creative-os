@@ -1,0 +1,16 @@
+# Android-Apps (Waydroid) sind aus Gibeon OS entfernt. Einmal aufräumen, was ältere Versionen
+# ins System gelegt haben: die heruntergeladenen Android-Abbilder und Waydroids Systemdaten.
+# Persönliche Daten der Android-Apps (~/.local/share/waydroid) bleiben unangetastet.
+[Unit]
+Description=Gibeon OS: Reste der entfernten Android-Apps aufräumen
+ConditionPathExists=|/var/lib/waydroid
+ConditionPathExists=|/etc/waydroid-extra
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=-/usr/bin/systemctl disable --now waydroid-container.service
+ExecStart=/usr/bin/rm -rf /var/lib/waydroid /etc/waydroid-extra
+
+[Install]
+WantedBy=multi-user.target

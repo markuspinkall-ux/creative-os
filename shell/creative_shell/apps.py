@@ -45,8 +45,7 @@ NAME, ICON, DESKTOP_ID, LETTER, COMMENT, IS_FOLDER, FOLDER_ICONS, FOLDER_COUNT, 
 USE_FOLDER = False
 FOLDER_ID = "creative-apps-ordner"
 FOLDER_NAME = "Gibeon OS Suite"
-NOT_IN_FOLDER = {"creative-installer.desktop", "creative-browser.desktop",   # Browser gehört direkt ins Startmenü
-                 "gibeon-android.desktop"}                                    # Android-Apps ebenso
+NOT_IN_FOLDER = {"creative-installer.desktop", "creative-browser.desktop"}   # Browser gehört direkt ins Startmenü
 SUITE = {
     "creative-art.desktop", "creative-capture.desktop", "creative-3d.desktop",
     "creative-cut.desktop", "creative-ftp.desktop",
@@ -102,7 +101,7 @@ def N_(text):
 
 
 CATEGORY_ORDER = [N_("Internet"), N_("Kommunikation"), N_("Kreativ und Medien"), N_("KI Tools"), N_("Büro"), N_("Spiele"),
-                  N_("Gamelauncher"), N_("Android"), N_("Werkzeuge"), N_("Entwicklung"), N_("System"), N_("Support"),
+                  N_("Gamelauncher"), N_("Werkzeuge"), N_("Entwicklung"), N_("System"), N_("Support"),
                   N_("Sonstige")]
 FREEDESKTOP = [            # erste passende Hauptkategorie gewinnt (Reihenfolge = Vorrang)
     ("Game", "Spiele"),
@@ -119,7 +118,6 @@ CATEGORY_OVERRIDE = {      # eigene Apps, wo die Freedesktop-Kategorie nicht pas
     "creative-notes.desktop": "Büro",
     "creative-deck.desktop": "Kreativ und Medien",
     "creative-shots.desktop": "Kreativ und Medien",
-    "gibeon-android.desktop": "Android",
     "creative-iso.desktop": "Werkzeuge",
     "creative-files.desktop": "Werkzeuge",
     # Hilfe und Rückmeldung
@@ -179,7 +177,7 @@ def is_foreign(entry):
 
 
 def is_android(entry):
-    """Apps aus dem Android-Teil (Waydroid) und Waydroid selbst."""
+    """Verknüpfungen, die Waydroid früher angelegt hat – Android ist entfernt, sie starten nichts mehr."""
     did = entry.desktop_id.lower()
     return did.startswith("waydroid") or "X-WayDroid-App" in (entry.categories or ())
 
@@ -187,8 +185,6 @@ def is_android(entry):
 def category_of(entry):
     if entry.desktop_id in CATEGORY_OVERRIDE:
         return CATEGORY_OVERRIDE[entry.desktop_id]
-    if is_android(entry):
-        return "Android"
     cats = set(entry.categories or ())
     for key, group in FREEDESKTOP:
         if key in cats:
@@ -273,8 +269,8 @@ def parse_desktop_file(path, desktop_id, langs):
         s.get("Exec", ""),
         s.get("Terminal", "").lower() == "true",
     )
-    entry.hidden = no_display or desktop_id in ALWAYS_HIDDEN
     entry.categories = [c for c in s.get("Categories", "").split(";") if c]
+    entry.hidden = no_display or desktop_id in ALWAYS_HIDDEN or is_android(entry)
     return entry
 
 
