@@ -27,10 +27,20 @@ for a in $(cat /proc/cmdline); do
 done
 [ -n "$want" ] && ! grep -qw -- "$want" /proc/cmdline && missing="$missing --append-if-missing=$want"
 staged="$(rpm-ostree status --json 2>/dev/null | python3 -c 'import json,sys; print(any(d.get("staged") for d in json.load(sys.stdin).get("deployments",[])))' 2>/dev/null || echo False)"
-# Liegt schon ein Update bereit, warten wir bis nach dessen Neustart
+# Liegt schon ein Update bereit, warten wir bis nach dessen Neustart.
+# Jeden Wunsch nur EINMAL vormerken: Kommt er nach dem Neustart trotzdem nicht an, nicht bei jedem
+# Start neu vormerken – sonst meldet der Updater ewig „Jetzt neu starten“, ohne dass sich etwas ändert.
+versuch=/var/lib/creative-os/startparameter-versuch
 if [ -n "$missing" ] && [ "$staged" = "False" ] && command -v rpm-ostree >/dev/null 2>&1; then
-    # shellcheck disable=SC2086
-    rpm-ostree kargs $missing
+    if [ "$(cat "$versuch" 2>/dev/null)" = "$missing" ]; then
+        echo "Gibeon OS: Startparameter schon einmal vorgemerkt, aber nicht angekommen – kein neuer Versuch:$missing" >&2
+    else
+        mkdir -p /var/lib/creative-os
+        # shellcheck disable=SC2086
+        rpm-ostree kargs $missing && printf '%s' "$missing" > "$versuch"
+    fi
+elif [ -z "$missing" ]; then
+    rm -f "$versuch"
 fi
 # Gerätename „fedora“/„localhost“ aus älteren Installationen → „creative-os“
 case "$(hostnamectl hostname 2>/dev/null || hostname)" in
