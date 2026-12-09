@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Novedades – Gibeon OS</title>
+<meta name="description" content="Todas las actualizaciones de Gibeon OS y Gibeon OS Server: novedades, mejoras y errores corregidos.">
+<link rel="icon" href="../bilder/favicon.png">
+<script>(function(){try{var d=localStorage.getItem("creative-design");if(d==="porzellan")document.documentElement.setAttribute("data-design","porzellan");}catch(e){}})();</script>
+<style>
+:root{--ground:#12151b;--surface:#1c2029;--text:#dce6ff;--muted:rgba(220,230,255,.66);--accent:#8fb3ff;--flame:#ffb07a;--ok:#6fdcc0;--line:rgba(255,255,255,.08);--hover:rgba(255,255,255,.07)}
+html[data-design="porzellan"]{--ground:#e9eef6;--surface:#fff;--text:#1c2433;--muted:rgba(28,36,51,.68);--accent:#3d6fe0;--flame:#d9773a;--ok:#1f9e7f;--line:rgba(28,36,51,.10);--hover:rgba(28,36,51,.06)}
+body{margin:0;background:var(--ground);color:var(--text);font:15px/1.65 Arial,"Liberation Sans",Helvetica,sans-serif}
+.wrap{width:min(880px,calc(100% - 32px));margin:0 auto;padding:40px 0 60px}
+a{color:var(--accent)}
+h1{font-size:32px;margin:0 0 6px} .unter{color:var(--muted);margin:0 0 22px}
+nav{margin-bottom:24px;font-size:14px}
+.reiter{display:flex;gap:8px;margin-bottom:18px}
+.reiter button{font:inherit;font-weight:700;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:8px 16px;cursor:pointer}
+.reiter button[aria-selected="true"]{background:var(--accent);color:var(--ground);border-color:transparent}
+.nw-wrap{display:grid;gap:14px}
+[hidden]{display:none!important}
+.nw-item{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 24px}
+.nw-kopf{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:8px}
+.nw-datum{font-size:13px;font-weight:700;color:var(--flame);letter-spacing:.3px}
+.nw-titel{font-size:18px;margin:0}
+.nw-liste{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:7px}
+.nw-liste li{color:var(--muted);line-height:1.55}
+.nw-art{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;border-radius:999px;padding:2px 8px;margin-right:4px;vertical-align:1px}
+.nw-neu{background:rgba(143,179,255,.16);color:var(--accent)}
+.nw-verbessert{background:rgba(111,220,192,.16);color:var(--ok)}
+.nw-behoben{background:rgba(255,176,122,.16);color:var(--flame)}
+.nw-hinweis,.nw-leer{color:var(--muted);text-align:center;margin:0}
+</style>
+<!-- sprachen --><link rel="alternate" hreflang="de" href="https://markuspinkall-ux.github.io/creative-os/"><link rel="alternate" hreflang="en" href="https://markuspinkall-ux.github.io/creative-os/en/"><link rel="alternate" hreflang="fr" href="https://markuspinkall-ux.github.io/creative-os/fr/"><link rel="alternate" hreflang="es" href="https://markuspinkall-ux.github.io/creative-os/es/"><link rel="alternate" hreflang="it" href="https://markuspinkall-ux.github.io/creative-os/it/">
+<style>
+.lang-switch{position:relative;flex:none}
+.lang-switch>button{display:flex;align-items:center;gap:6px;background:var(--hover);color:var(--text);border:0;border-radius:10px;padding:7px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.lang-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:150px;box-shadow:0 12px 30px rgba(0,0,0,.35);z-index:60}
+.lang-switch:hover .lang-menu,.lang-switch:focus-within .lang-menu{display:block}
+.lang-menu a{display:block;padding:8px 10px;border-radius:8px;text-decoration:none;font-size:14px}
+.lang-menu a:hover,.lang-menu a[aria-current]{background:var(--hover)}
+.lang-menu a[aria-current]{color:var(--accent);font-weight:700}
+</style>
+<!-- /sprachen -->
+</head><body><div class="wrap">
+<nav><a href="./">← Al sitio web</a> · <a href="../forum/">Foro</a> · <a href="../impressum.html">Aviso legal (en alemán)</a> · <a href="../datenschutz.html">Privacidad (en alemán)</a></nav>
+<h1>Novedades</h1>
+<p class="unter">Cada actualización de Gibeon OS – las mismas entradas que en el Panel de control, en «Actualizaciones». Aparecen aquí automáticamente en cuanto se publica una actualización.</p>
+<div class="reiter" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-ziel="os">Gibeon OS</button>
+  <button type="button" role="tab" aria-selected="false" data-ziel="server">Gibeon OS Server</button>
+</div>
+<div class="nw-wrap" id="os" data-neuerungen="neuerungen.json"><noscript><p class="nw-leer">Las novedades necesitan JavaScript.</p></noscript></div>
+<div class="nw-wrap" id="server" data-neuerungen="server-neuerungen.json" hidden></div>
+</div>
+<script>
+document.querySelectorAll(".reiter button").forEach(function(b){b.addEventListener("click",function(){
+  document.querySelectorAll(".reiter button").forEach(function(x){x.setAttribute("aria-selected",x===b?"true":"false");});
+  document.getElementById("os").hidden=b.getAttribute("data-ziel")!=="os";
+  document.getElementById("server").hidden=b.getAttribute("data-ziel")!=="server";
+});});
+if(location.hash==="#server")document.querySelector('[data-ziel="server"]').click();
+</script>
+<script src="../neuerungen.js" defer></script>
+
+<!-- sprachen -->
+<script>
+/* Sprache: Auswahl merken; auf der deutschen Startseite beim ersten Besuch nach Browsersprache weiterleiten */
+(function(){
+  var here=document.documentElement.lang||"de", langs=["de","en","fr","es","it"];
+  document.querySelectorAll(".lang-menu a").forEach(function(a){a.addEventListener("click",function(){
+    try{localStorage.setItem("gibeon-sprache",a.getAttribute("data-lang"));}catch(e){}
+    a.href=a.getAttribute("href")+location.hash;});});
+  if(here!=="de")return;
+  var want=null;try{want=localStorage.getItem("gibeon-sprache");}catch(e){}
+  if(!want){var nav=(navigator.languages||[navigator.language||"de"]);
+    for(var i=0;i<nav.length&&!want;i++){var l=String(nav[i]).slice(0,2).toLowerCase();if(langs.indexOf(l)>=0)want=l;}}
+  var seite=location.pathname.split("/").pop()||"index.html";
+  if(want&&want!=="de"&&langs.indexOf(want)>0)location.replace(want+"/"+seite+location.hash);
+})();
+</script>
+<!-- /sprachen -->
+</body></html>

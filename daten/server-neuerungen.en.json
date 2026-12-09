@@ -1,0 +1,25 @@
+[
+ {
+  "datum": "2026-12-08",
+  "titel": "Shares – share folders in the home network",
+  "neu": [
+   "Shares: share folders on the server in the home network. Decide per user who may only read and who may also write – everyone only sees the shares they have access to.",
+   "Gibeon OS finds the server in the home network by itself and shows the shares in the file browser on the left below the drives (Control Panel › Gibeon Server).",
+   "The shares are only reachable from the home network, like the Server Center itself."
+  ]
+ },
+ {
+  "datum": "2026-12-05",
+  "titel": "Gibeon OS Server – the first version",
+  "neu": [
+   "Server Center instead of a desktop: starts in full screen on the server's screen and is also reachable in the home network at http://gibeon-server.local:8770 from a PC or phone.",
+   "Shop: install Python, PHP, Node.js, Go, Rust, Java, MariaDB, PostgreSQL, Valkey (Redis), Caddy, Git and Composer with one click.",
+   "Websites: static pages, PHP, Python or Node.js directly on the server – or as a forward to another computer in the home network. Caddy sets up HTTPS automatically.",
+   "Scripts: upload or write directly, start manually or run on a schedule, with a log of every run.",
+   "Databases: MariaDB management with table view, structure, SQL editor, users and privileges as well as import and export.",
+   "System: updates via test channel and stable channel, device and network, firewall and SSH, system log, run commands, restart and shut down.",
+   "Updates come automatically: downloaded daily in the background, and if one is ready the server briefly restarts at 4:30 at night (can be switched off). Extensions from the shop are kept during updates.",
+   "The server keeps running: standby and hibernation are blocked, the standby button and inactivity are ignored."
+  ]
+ }
+]

@@ -1,10 +1,18 @@
 [
  {
+  "datum": "2026-12-09",
+  "titel": "Android-Apps: erster Start ohne Durcheinander",
+  "behoben": [
+   "Android-Apps: Beim ersten Start nach dem Hochfahren öffnete sich die Android-Oberfläche doppelt und danach passierte nichts. Jetzt wird sie genau einmal geöffnet und wieder geschlossen, ohne dass etwas dazwischenfunkt – dann kommt die App als eigenes Fenster."
+  ]
+ },
+ {
   "datum": "2026-12-08",
   "titel": "Gesichtsschlüssel, Qwen 4 mit GitHub, Farben in Akzentfarbe, Android-Apps",
   "neu": [
    "Qwen 4 kann mit GitHub arbeiten: Dateien lesen, Issues anlegen und kommentieren, Änderungen als Pull Request vorschlagen – nur in freigegebenen Repositories und erst nach deinem „Ja“ im Chat. Verbinden über das Repo-Symbol oben im Qwen-4-Fenster.",
-   "Gesichtsschlüssel: mit dem Gesicht anmelden und den Bildschirm entsperren. Einrichten in Systemsteuerung › Benutzerkonten – pro Konto Fotos hinzufügen oder mit der Kamera aufnehmen. Klappt die Erkennung nicht, geht es wie gewohnt mit dem Passwort."
+   "Gesichtsschlüssel: mit dem Gesicht anmelden und den Bildschirm entsperren. Einrichten in Systemsteuerung › Benutzerkonten – pro Konto Fotos hinzufügen oder mit der Kamera aufnehmen. Klappt die Erkennung nicht, geht es wie gewohnt mit dem Passwort.",
+   "Gibeon Server: In der Systemsteuerung deinen Gibeon OS Server im Heimnetz verbinden – er wird automatisch gefunden. Seine Freigaben stehen danach im Dateibrowser links unter den Laufwerken, mit den Rechten, die du im Server Center vergibst."
   ],
   "verbessert": [
    "Porzellan: In Ordner-Listen (z. B. Öffnen- und Speichern-Fenster) war jede zweite Zeile noch dunkelblau aus Graphit – jetzt ein dunkleres Weiß.",

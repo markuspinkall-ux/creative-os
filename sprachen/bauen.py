@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 HERE = ROOT / "sprachen"
-PAGES = ["index.html"]
+PAGES = ["index.html", "neuerungen.html"]
 LANGS = {"de": "Deutsch", "en": "English", "fr": "Français", "es": "Español", "it": "Italiano"}
 HTML_LANG = {"de": "de", "en": "en", "fr": "fr", "es": "es", "it": "it"}
 LETTERS = re.compile(r"[A-Za-zÄÖÜäöüß]{2}")
@@ -68,14 +68,20 @@ def translate(html, table, code):
 
     def fix_paths(part):
         # Seiten liegen eine Ebene tiefer: relative Adressen nach oben zeigen lassen
+        # übersetzte Seiten (und die Startseite „./“) gibt es auch im Sprachordner – die bleiben dort
         part = re.sub(r'\b(src|href|data-hell|data-dunkel)="(?!#|https?:|mailto:|data:|/|\.\./)([^"]+)"',
-                      lambda m: f'{m.group(1)}="../{m.group(2)}"', part)
+                      lambda m: m.group(0) if m.group(2).split("#")[0] in PAGES + ["./"]
+                      else f'{m.group(1)}="../{m.group(2)}"', part)
         return re.sub(r'url\("(?!https?:|data:|/|\.\./)([^"]+)"\)', r'url("../\1")', part)
 
     out = []
     for part in BLOCK.split(html):
         if BLOCK.fullmatch(part or ""):
-            out.append(fix_paths(part) if part.lower().startswith("<style") else part)
+            if part.lower().startswith("<style"):
+                out.append(fix_paths(part))
+            else:  # <script src="…">: nur das öffnende Tag anpassen, nie den Code
+                tag, rest = part.split(">", 1)
+                out.append(fix_paths(tag) + ">" + rest)
             continue
         part = META.sub(lambda m: m.group(1) + tr(m.group(2)) + m.group(3), part)
         part = TEXT.sub(lambda m: ">" + tr(m.group(1)) + "<", part)
@@ -122,7 +128,8 @@ SCRIPT = """
   var want=null;try{want=localStorage.getItem("gibeon-sprache");}catch(e){}
   if(!want){var nav=(navigator.languages||[navigator.language||"de"]);
     for(var i=0;i<nav.length&&!want;i++){var l=String(nav[i]).slice(0,2).toLowerCase();if(langs.indexOf(l)>=0)want=l;}}
-  if(want&&want!=="de"&&langs.indexOf(want)>0)location.replace(want+"/index.html"+location.hash);
+  var seite=location.pathname.split("/").pop()||"index.html";
+  if(want&&want!=="de"&&langs.indexOf(want)>0)location.replace(want+"/"+seite+location.hash);
 })();
 </script>
 """
