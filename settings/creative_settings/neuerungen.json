@@ -4,6 +4,9 @@
     "titel": "Android-Apps: erster Start ohne Durcheinander",
     "behoben": [
       "Android-Apps: Beim ersten Start nach dem Hochfahren öffnete sich die Android-Oberfläche doppelt und danach passierte nichts. Jetzt wird sie genau einmal geöffnet und wieder geschlossen, ohne dass etwas dazwischenfunkt – dann kommt die App als eigenes Fenster."
+    ],
+    "verbessert": [
+      "Systemsteuerung › Updates: Ist Englisch als Sprache eingestellt, erscheinen die Neuerungen jetzt auf Englisch – auch auf der englischen Webseite"
     ]
   },
   {
