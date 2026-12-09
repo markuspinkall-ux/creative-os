@@ -1,5 +1,17 @@
 [
  {
+  "datum": "2026-12-10",
+  "titel": "Quick launch in the start menu, tidied-up Control Panel",
+  "neu": [
+   "Start menu: Files, Terminal, Control Panel and Software now sit below the search as quick launch – so they are no longer in the list (search still finds them). Right-click pins them to the taskbar or puts them on the shelf as usual",
+   "Control Panel › Appearance › Start menu: choose how the quick launch looks – Icons, Tiles or Chips"
+  ],
+  "verbessert": [
+   "Control Panel tidied up: the sections are grouped – Connections, Devices, Personalisation, Maintenance and Account and system. The navigation scrolls, and search also finds the groups",
+   "Start menu: the “System” group is gone – Software, settings and system programs are under “Tools”"
+  ]
+ },
+ {
   "datum": "2026-12-09",
   "titel": "Fan control – Android apps removed",
   "neu": [
