@@ -10,6 +10,8 @@ Item {
     id: root
 
     property string screenName
+    // Schnellstart unter der Suche – Aussehen: "symbole", "kacheln" oder "chips" (Entwurf zum Auswählen)
+    property string quickStyle: "symbole"
 
     // Wird beim Öffnen aufgerufen
     // Fluid-Glas unter dem Menü
@@ -140,9 +142,135 @@ Item {
             Accessible.name: I18n.tr("Apps suchen")
         }
 
+        // Schnellstart unter der Suche: Dateien, Terminal, Systemsteuerung, Software
+        // (stehen deshalb nicht mehr in der Liste – über die Suche findet man sie weiter)
+        Item {
+            id: quick
+            readonly property var items: [
+                { key: "dateien", name: I18n.tr("Dateien"), icon: "files" },
+                { key: "terminal", name: I18n.tr("Terminal"), icon: "terminal" },
+                { key: "systemsteuerung", name: I18n.tr("Systemsteuerung"), icon: "settings" },
+                { key: "software", name: I18n.tr("Software"), icon: "store" }
+            ]
+            readonly property real cell: (width - 3 * 8) / 4
+            visible: search.text.length === 0
+            anchors.top: search.bottom
+            anchors.topMargin: visible ? 14 : 0
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: 18
+            anchors.rightMargin: 18
+            height: !visible ? 0 : root.quickStyle === "kacheln" ? 74 : root.quickStyle === "chips" ? 80 : 66
+            function start(item, key) {
+                root.noteLaunch(item)
+                apps.launchQuick(key)
+                shell.closePopups()
+            }
+
+            // A) Symbole: runde Knöpfe mit Namen darunter
+            Row {
+                visible: root.quickStyle === "symbole"
+                spacing: 8
+                Repeater {
+                    model: quick.items
+                    delegate: Item {
+                        id: qa
+                        required property var modelData
+                        width: quick.cell
+                        height: 66
+                        Rectangle {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            width: 44; height: 44; radius: 22
+                            color: qaMouse.containsMouse ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.28) : Theme.tint(0.08)
+                            border.color: qaMouse.containsMouse ? Theme.accent : Theme.hairline
+                            SvgIcon { anchors.centerIn: parent; name: qa.modelData.icon; size: 21 }
+                        }
+                        Text {
+                            anchors.bottom: parent.bottom
+                            width: parent.width
+                            horizontalAlignment: Text.AlignHCenter
+                            text: qa.modelData.name
+                            elide: Text.ElideRight
+                            color: Theme.text
+                            font.family: Theme.fontFamily; font.pixelSize: 11
+                        }
+                        MouseArea { id: qaMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: quick.start(qa, qa.modelData.key) }
+                        Accessible.role: Accessible.Button
+                        Accessible.name: qa.modelData.name
+                    }
+                }
+            }
+
+            // B) Kacheln: vier Glas-Kacheln mit Symbol und Namen
+            Row {
+                visible: root.quickStyle === "kacheln"
+                spacing: 8
+                Repeater {
+                    model: quick.items
+                    delegate: Rectangle {
+                        id: qb
+                        required property var modelData
+                        width: quick.cell
+                        height: 74
+                        radius: 16
+                        color: qbMouse.containsMouse ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22) : Theme.tint(0.06)
+                        border.color: qbMouse.containsMouse ? Theme.accent : Theme.hairline
+                        SvgIcon { anchors.horizontalCenter: parent.horizontalCenter; y: 13; name: qb.modelData.icon; size: 24 }
+                        Text {
+                            anchors.bottom: parent.bottom
+                            anchors.bottomMargin: 10
+                            x: 4; width: parent.width - 8
+                            horizontalAlignment: Text.AlignHCenter
+                            text: qb.modelData.name
+                            elide: Text.ElideRight
+                            color: Theme.text
+                            font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true
+                        }
+                        MouseArea { id: qbMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: quick.start(qb, qb.modelData.key) }
+                        Accessible.role: Accessible.Button
+                        Accessible.name: qb.modelData.name
+                    }
+                }
+            }
+
+            // C) Chips: zwei Reihen mit Symbol und Namen nebeneinander
+            Grid {
+                visible: root.quickStyle === "chips"
+                columns: 2
+                rowSpacing: 8
+                columnSpacing: 8
+                Repeater {
+                    model: quick.items
+                    delegate: Rectangle {
+                        id: qc
+                        required property var modelData
+                        width: (quick.width - 8) / 2
+                        height: 36
+                        radius: 18
+                        color: qcMouse.containsMouse ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.30)
+                                                     : Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.12)
+                        border.color: qcMouse.containsMouse ? Theme.accent : Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.35)
+                        SvgIcon { x: 14; anchors.verticalCenter: parent.verticalCenter; name: qc.modelData.icon; size: 17 }
+                        Text {
+                            x: 40
+                            width: parent.width - 52
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: qc.modelData.name
+                            elide: Text.ElideRight
+                            color: Theme.text
+                            font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true
+                        }
+                        MouseArea { id: qcMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: quick.start(qc, qc.modelData.key) }
+                        Accessible.role: Accessible.Button
+                        Accessible.name: qc.modelData.name
+                    }
+                }
+            }
+        }
+
         Item {
             id: heading
-            anchors.top: search.bottom
+            anchors.top: quick.bottom
             anchors.topMargin: 12
             anchors.left: parent.left
             anchors.right: parent.right

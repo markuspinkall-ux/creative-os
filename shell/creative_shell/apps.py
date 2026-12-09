@@ -60,6 +60,12 @@ SUITE = {
 # Schreibtisch, Pictures und 3D-Ansicht öffnen sich beim Doppelklick auf ein Bild bzw. eine .glb-Datei.
 # Diese Apps stehen nie im Startmenü und nie im Ordner – auch wenn irgendwo noch eine ältere
 # Desktop-Datei ohne NoDisplay liegt (z. B. eine lokale Kopie unter ~/.local/share/applications).
+# Schnellstart unter der Suche im Startmenü – stehen deshalb nicht in der Liste (die Suche findet sie weiter)
+QUICK = {"dateien": ("creative-files.desktop",),
+         "terminal": ("org.kde.konsole.desktop", "org.gnome.Ptyxis.desktop", "org.gnome.Console.desktop"),
+         "systemsteuerung": ("creative-settings.desktop",),
+         "software": ("creative-software.desktop",)}
+QUICK_IDS = {d for ids in QUICK.values() for d in ids}
 ALWAYS_HIDDEN = {"creative-widgets.desktop", "creative-pictures.desktop", "creative-3dansicht.desktop",
                  "creative-broadcast.desktop", "creative-deck.desktop", "creative-shots.desktop",
                  "creative-chatgpt.desktop", "creative-taskmanager.desktop"}
@@ -371,6 +377,7 @@ class AppModel(QAbstractListModel):
             hits.sort(key=lambda e: (not _plain(e.name).startswith(terms[0]), _plain(e.name)))
             self._shown = hits
         else:
+            visible = [e for e in visible if e.desktop_id not in QUICK_IDS]
             creative = [e for e in visible if is_creative(e)] if USE_FOLDER else []
             present = {category_of(e) for e in visible}
             self._categories = [c for c in CATEGORY_ORDER if c in present]
@@ -624,6 +631,15 @@ class AppModel(QAbstractListModel):
                 return False
             self._launch(entry)
         return True
+
+    @Slot(str)
+    def launchQuick(self, key):
+        """Schnellstart unter der Suche: Dateien, Terminal, Systemsteuerung, Software."""
+        for desktop_id in QUICK.get(key, ()):
+            entry = self._by_id.get(desktop_id)
+            if entry:
+                self._launch(entry)
+                return
 
     @Slot(str)
     def launch(self, desktop_id):
