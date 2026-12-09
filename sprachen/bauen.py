@@ -139,7 +139,7 @@ def with_switcher(html, code, depth):
     alternates = "".join(
         f'<link rel="alternate" hreflang="{c}" href="https://markuspinkall-ux.github.io/creative-os/'
         f'{"" if c == "de" else c + "/"}">' for c in LANGS)
-    html = re.sub(r"<!-- sprachen -->.*?<!-- /sprachen -->", "", html, flags=re.S)
+    html = re.sub(r"<!-- sprachen -->.*?<!-- /sprachen -->\n?", "", html, flags=re.S)
     html = html.replace("</head>", f"<!-- sprachen -->{alternates}{STYLE}<!-- /sprachen -->\n</head>", 1)
     html = re.sub(r'(<nav class="links">.*?</nav>)', lambda m: m.group(1) + f"<!-- sprachen -->{switcher(code, depth)}<!-- /sprachen -->",
                   html, count=1, flags=re.S)
@@ -155,7 +155,7 @@ def main():
     missing_total = 0
     for page in PAGES:
         src = (ROOT / page).read_text(encoding="utf-8")
-        clean = re.sub(r"<!-- sprachen -->.*?<!-- /sprachen -->", "", src, flags=re.S)
+        clean = re.sub(r"<!-- sprachen -->.*?<!-- /sprachen -->\n?", "", src, flags=re.S)
         (ROOT / page).write_text(with_switcher(clean, "de", 0), encoding="utf-8")
         current = set(segments(clean))
         for code in LANGS:
