@@ -2,6 +2,8 @@
 # landen die Neuerungen dieses Stands auf der Webseite (gh-pages/daten/). Die Seite liest sie von dort.
 #  - Gibeon OS:        settings/creative_settings/neuerungen.json  → daten/neuerungen.json
 #  - Gibeon OS Server: server-os/center/neuerungen.json            → daten/server-neuerungen.json
+# Dazu je eine englische Fassung (*.en.json) aus i18n/en.json – die fremdsprachigen Seiten lesen die.
+# Fehlt eine Übersetzung, bleibt der deutsche Text stehen.
 name: Neuerungen auf die Webseite
 
 on:
@@ -41,6 +43,14 @@ jobs:
           import json, pathlib, sys
           q, s = pathlib.Path("quelle"), pathlib.Path("seite/daten")
           s.mkdir(exist_ok=True)
+          en = json.loads((q / "i18n/en.json").read_text(encoding="utf-8"))
+          def englisch(e):
+              aus = dict(e)
+              aus["titel"] = en.get(e["titel"]) or e["titel"]
+              for k in ("neu", "verbessert", "behoben"):
+                  if k in e:
+                      aus[k] = [en.get(t) or t for t in e[k]]
+              return aus
           ziele = {"settings/creative_settings/neuerungen.json": "neuerungen.json",
                    "server-os/center/neuerungen.json": "server-neuerungen.json"}
           for src, dst in ziele.items():
@@ -50,6 +60,12 @@ jobs:
               rein = [{k: e[k] for k in ("datum", "titel", "neu", "verbessert", "behoben") if k in e} for e in daten]
               (s / dst).write_text(json.dumps(rein, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
               print(dst, len(rein), "Einträge, neuester:", rein[0]["datum"] if rein else "-")
+              en_rein = [englisch(e) for e in rein]
+              (s / dst.replace(".json", ".en.json")).write_text(
+                  json.dumps(en_rein, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+              offen = sum(t == u for a, b in zip(rein, en_rein) for k in ("neu", "verbessert", "behoben")
+                          for t, u in zip(a.get(k, []), b.get(k, [])))
+              print("  englisch,", offen, "Punkte ohne Übersetzung")
           PY
       - name: Veröffentlichen
         working-directory: seite
