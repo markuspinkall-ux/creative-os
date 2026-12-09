@@ -44,6 +44,9 @@ jobs:
           CREATIVE_SCREENSHOT=vorschau/apps.png timeout 40 python3 -m creative_settings --page apps 2>&1 | tail -5 || true
           rm -f "$HOME/.config/creative-os/shell.json"
           CREATIVE_SCREENSHOT=vorschau/darstellung-unten.png CREATIVE_SCREENSHOT_SCROLL=1 timeout 40 python3 -m creative_settings --page look 2>&1 | tail -5 || true
+          CREATIVE_SCREENSHOT=vorschau/darstellung-900.png CREATIVE_SCREENSHOT_SCROLL=900 timeout 40 python3 -m creative_settings --page look 2>&1 | tail -5 || true
+          CREATIVE_SCREENSHOT=vorschau/darstellung-1300.png CREATIVE_SCREENSHOT_SCROLL=1300 timeout 40 python3 -m creative_settings --page look 2>&1 | tail -5 || true
+          CREATIVE_SCREENSHOT=vorschau/darstellung-1700.png CREATIVE_SCREENSHOT_SCROLL=1700 timeout 40 python3 -m creative_settings --page look 2>&1 | tail -5 || true
           # Fenster in der Akzentfarbe getönt (Orange) und eigene Startmenü-Deckkraft
           mkdir -p /tmp/farbhome/creative-os && printf '[Look]\ndesign=graphit\naccent=orange\nmenuOpacity=40\n' > /tmp/farbhome/creative-os/look.conf
           XDG_CONFIG_HOME=/tmp/farbhome CREATIVE_SCREENSHOT=vorschau/darstellung-farben.png timeout 40 python3 -m creative_settings --page look 2>&1 | tail -5 || true
