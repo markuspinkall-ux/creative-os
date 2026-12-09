@@ -1,0 +1,78 @@
+# Neuerungen auf der Webseite: Sobald ein Update wirklich veröffentlicht ist (Bau erfolgreich auf main),
+# landen die Neuerungen dieses Stands auf der Webseite (gh-pages/daten/). Die Seite liest sie von dort.
+#  - Gibeon OS:        settings/creative_settings/neuerungen.json  → daten/neuerungen.json
+#  - Gibeon OS Server: server-os/center/neuerungen.json            → daten/server-neuerungen.json
+# Dazu je eine englische Fassung (*.en.json) aus i18n/en.json – die fremdsprachigen Seiten lesen die.
+# Fehlt eine Übersetzung, bleibt der deutsche Text stehen.
+name: Neuerungen auf die Webseite
+
+on:
+  workflow_run:
+    workflows: ["Gibeon OS bauen", "Gibeon OS Server bauen"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: webseite-neuerungen
+  cancel-in-progress: false
+
+jobs:
+  veroeffentlichen:
+    # nur veröffentlichte Stände: erfolgreicher Bau auf main (nicht Probe-Bauten auf Zweigen)
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Stand des veröffentlichten Updates holen
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          path: quelle
+      - name: Webseite holen
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: seite
+      - name: Neuerungen prüfen und übernehmen
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, sys
+          q, s = pathlib.Path("quelle"), pathlib.Path("seite/daten")
+          s.mkdir(exist_ok=True)
+          en = json.loads((q / "i18n/en.json").read_text(encoding="utf-8"))
+          def englisch(e):
+              aus = dict(e)
+              aus["titel"] = en.get(e["titel"]) or e["titel"]
+              for k in ("neu", "verbessert", "behoben"):
+                  if k in e:
+                      aus[k] = [en.get(t) or t for t in e[k]]
+              return aus
+          ziele = {"settings/creative_settings/neuerungen.json": "neuerungen.json",
+                   "server-os/center/neuerungen.json": "server-neuerungen.json"}
+          for src, dst in ziele.items():
+              daten = json.loads((q / src).read_text(encoding="utf-8"))
+              assert isinstance(daten, list) and all("datum" in e for e in daten), src
+              # nur die Felder, die die Seite anzeigt
+              rein = [{k: e[k] for k in ("datum", "titel", "neu", "verbessert", "behoben") if k in e} for e in daten]
+              (s / dst).write_text(json.dumps(rein, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+              print(dst, len(rein), "Einträge, neuester:", rein[0]["datum"] if rein else "-")
+              en_rein = [englisch(e) for e in rein]
+              (s / dst.replace(".json", ".en.json")).write_text(
+                  json.dumps(en_rein, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+              offen = sum(t == u for a, b in zip(rein, en_rein) for k in ("neu", "verbessert", "behoben")
+                          for t, u in zip(a.get(k, []), b.get(k, [])))
+              print("  englisch,", offen, "Punkte ohne Übersetzung")
+          PY
+      - name: Veröffentlichen
+        working-directory: seite
+        run: |
+          git add daten
+          if git diff --cached --quiet; then echo "Keine neuen Neuerungen."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Neuerungen aktualisiert (${{ github.event.workflow_run.head_sha || github.sha }})"
+          git push
