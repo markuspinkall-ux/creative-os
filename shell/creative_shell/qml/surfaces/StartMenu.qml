@@ -190,7 +190,8 @@ Item {
                             width: parent.width
                             horizontalAlignment: Text.AlignHCenter
                             text: qa.modelData.name
-                            elide: Text.ElideRight
+                            fontSizeMode: Text.HorizontalFit
+                            minimumPixelSize: 9
                             color: Theme.text
                             font.family: Theme.fontFamily; font.pixelSize: 11
                         }
@@ -222,7 +223,8 @@ Item {
                             x: 4; width: parent.width - 8
                             horizontalAlignment: Text.AlignHCenter
                             text: qb.modelData.name
-                            elide: Text.ElideRight
+                            fontSizeMode: Text.HorizontalFit
+                            minimumPixelSize: 9
                             color: Theme.text
                             font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true
                         }

@@ -132,13 +132,13 @@ Path("/tmp/startmenue-test.qml").write_text(f'''
 import QtQuick
 import Creative
 Rectangle {{
-    width: 460; height: 640; color: Theme.ground
+    width: 460; height: 760; color: Theme.ground
     Loader {{ anchors.fill: parent; source: "{menu_url}" }}
 }}
 ''')
 view.setSource(QUrl.fromLocalFile("/tmp/startmenue-test.qml"))
 errors = [e.toString() for e in view.errors()]
-view.resize(460, 640)
+view.resize(460, 760)
 view.show()
 ok = []
 
