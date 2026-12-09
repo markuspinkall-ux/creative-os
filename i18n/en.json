@@ -5408,5 +5408,8 @@
  "Zwei Reihen mit Symbol und Namen nebeneinander, in der Akzentfarbe": "Two rows with icon and name side by side, in the accent colour",
  "Schnellstart im Startmenü": "Quick launch in the start menu",
  "Startmenü: Unter der Suche liegen jetzt Dateien, Terminal, Systemsteuerung und Software als Schnellstart – dafür stehen sie nicht mehr in der Liste (die Suche findet sie weiter). Rechtsklick heftet sie wie gewohnt an die Taskleiste oder legt sie auf die Ablage": "Start menu: Files, Terminal, Control Panel and Software now sit below the search as quick launch – so they are no longer in the list (search still finds them). Right-click pins them to the taskbar or puts them on the shelf as usual",
- "Systemsteuerung › Darstellung › Startmenü: Aussehen des Schnellstarts wählen – Symbole, Kacheln oder Chips": "Control Panel › Appearance › Start menu: choose how the quick launch looks – Icons, Tiles or Chips"
+ "Systemsteuerung › Darstellung › Startmenü: Aussehen des Schnellstarts wählen – Symbole, Kacheln oder Chips": "Control Panel › Appearance › Start menu: choose how the quick launch looks – Icons, Tiles or Chips",
+ "Installierte Programme anderer Hersteller, z. B. Flatpak-Apps oder selbst angelegte Verknüpfungen": "Installed programs from other vendors, e.g. Flatpak apps or shortcuts you created yourself",
+ "Lüftersteuerung – Android-Apps entfernt": "Fan control – Android apps removed",
+ "Android-Apps (Waydroid) sind entfernt – sie liefen nicht zuverlässig. Die heruntergeladenen Android-Abbilder (1–2 GB) räumt das Update beim nächsten Start weg, alte Android-Verknüpfungen verschwinden aus dem Startmenü": "Android apps (Waydroid) are removed – they didn't run reliably. The update clears away the downloaded Android images (1–2 GB) at the next start, old Android shortcuts disappear from the start menu"
 }
