@@ -23,6 +23,7 @@
       "Systemsteuerung › Updates: Ist Englisch als Sprache eingestellt, erscheinen die Neuerungen jetzt auf Englisch – auch auf der englischen Webseite"
     ],
     "behoben": [
+      "Updates: „Jetzt neu starten“ stand nach jedem Neustart wieder da, obwohl kein Update bereitlag – ein Startparameter (Start-Logo in der Akzentfarbe) wurde bei jedem Start neu vorgemerkt. Jetzt nur noch einmal, und eine gleiche Version mit anderen Startparametern zählt nicht als Update. Außerdem bleibt der Test-Kanal beim Start eingestellt",
       "Android-Apps: Beim ersten Start nach dem Hochfahren öffnete sich die Android-Oberfläche doppelt und danach passierte nichts. Jetzt wird sie genau einmal geöffnet und wieder geschlossen, ohne dass etwas dazwischenfunkt – dann kommt die App als eigenes Fenster."
     ]
   },

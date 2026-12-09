@@ -7,16 +7,10 @@ import json, sys
 d = json.load(sys.stdin)
 b = next((x for x in d.get('deployments', []) if x.get('booted')), {})
 print(b.get('container-image-reference', ''))")
-# Voll-ISOs werden aus dem Test-Abbild gebaut, folgen nach der Installation
-# aber demselben stabilen Kanal wie Netz-ISOs und bestehende Installationen.
-case "$ref" in
-    *ghcr.io/markuspinkall-ux/creative-os:amd-testing*) variant=amd ;;
-    *ghcr.io/markuspinkall-ux/creative-os:nvidia-testing*) variant=nvidia ;;
-    *) variant="" ;;
-esac
-if [ -n "$variant" ]; then
-    exec bootc switch --mutate-in-place --transport registry "ghcr.io/markuspinkall-ux/creative-os:$variant"
-fi
+# Der Test-Kanal (…-testing) bleibt, wie er ist: Den wählt man selbst in der Systemsteuerung.
+# (Früher wurde er hier bei jedem Start auf „stabil“ zurückgestellt – das scheiterte ohnehin am
+# schreibgeschützten Dateisystem und hätte die eigene Wahl überschrieben. Frisch installierte PCs
+# stellt der Installer selbst auf den richtigen Kanal.)
 case "$ref" in
     ""|*ghcr.io/*|*quay.io/*|*docker.io/*) exit 0 ;;
 esac

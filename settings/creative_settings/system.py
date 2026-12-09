@@ -329,6 +329,9 @@ class SystemModel(QObject):
         if staged and self._upd["pendingChannel"]:
             name = "Test" if self._upd["pendingChannel"] == "test" else tr("Stabil")
             self._set_upd(state="reboot", text=tr("Der Kanal „{name}“ ist vorbereitet – er wird beim nächsten Neustart aktiv.", name=name))
+        elif staged and staged.get("checksum") and staged.get("checksum") == booted.get("checksum"):
+            # Gleiche Version, nur andere Startparameter (z. B. Start-Logo) – kein Update, kein Neustart nötig
+            self._set_upd(state="current", text=tr("Gibeon OS ist auf dem neuesten Stand."))
         elif staged:
             self._set_upd(state="reboot", text=tr("Ein Update ist bereit. Es wird beim nächsten Neustart aktiv."))
         else:
