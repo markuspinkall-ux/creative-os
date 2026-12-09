@@ -1,0 +1,261 @@
+#!/usr/bin/python3
+"""gibeon-luefter – stellt Grafikkarten- und Gehäuselüfter nach den Kurven aus der Systemsteuerung ein.
+
+Läuft als root (gibeon-luefter.service). Alle 2 Sekunden:
+  Temperaturen lesen → Kurve → sanft angleichen → Lüfter setzen → Zustand nach /run/gibeon-luefter/status.json
+Einstellungen: /etc/gibeon/luefter.json (wird bei Änderung neu gelesen, kein Neustart nötig).
+„Automatisch“ gibt die Lüfter an Mainboard bzw. Grafikkarte zurück. Beim Beenden ebenso –
+der PC regelt dann wieder genau wie vorher.
+
+  gibeon-luefter            Dienst
+  gibeon-luefter --einmal   einen Durchgang, Zustand ausgeben (Fehlersuche)
+"""
+import ctypes
+import json
+import os
+import signal
+import sys
+import time
+from pathlib import Path
+
+for d in (Path(__file__).resolve().parent.parent / "settings", Path("/usr/lib/creative-settings")):
+    if (d / "creative_settings" / "luefter_kern.py").exists():
+        sys.path.insert(0, str(d))
+        break
+from creative_settings import luefter_kern as kern  # noqa: E402
+
+TAKT = 2.0
+
+
+def log(*a):
+    print(*a, file=sys.stderr, flush=True)
+
+
+def schreiben(pfad, wert):
+    try:
+        Path(pfad).write_text(str(wert))
+        return True
+    except OSError as e:
+        log(f"{pfad}: {e}")
+        return False
+
+
+# ---- NVIDIA über NVML --------------------------------------------------------------------------
+class Nvml:
+    def __init__(self):
+        self.lib = None
+        self.dev = None
+        self.anzahl = 0
+        self.min = kern.GPU_MIN
+        self.name = ""
+        self.gesteuert = False
+        try:
+            self.lib = ctypes.CDLL("libnvidia-ml.so.1")
+            if self.lib.nvmlInit_v2() != 0:
+                self.lib = None
+                return
+            dev = ctypes.c_void_p()
+            if self.lib.nvmlDeviceGetHandleByIndex_v2(0, ctypes.byref(dev)) != 0:
+                return
+            self.dev = dev
+            n = ctypes.c_uint()
+            if self.lib.nvmlDeviceGetNumFans(self.dev, ctypes.byref(n)) == 0:
+                self.anzahl = n.value
+            lo, hi = ctypes.c_uint(), ctypes.c_uint()
+            try:
+                if self.lib.nvmlDeviceGetMinMaxFanSpeed(self.dev, ctypes.byref(lo), ctypes.byref(hi)) == 0 and lo.value:
+                    self.min = lo.value
+            except AttributeError:
+                pass
+            buf = ctypes.create_string_buffer(96)
+            if self.lib.nvmlDeviceGetName(self.dev, buf, 96) == 0:
+                self.name = buf.value.decode(errors="replace")
+        except OSError:
+            self.lib = None
+
+    @property
+    def da(self):
+        return self.dev is not None
+
+    def temp(self):
+        t = ctypes.c_uint()
+        if self.da and self.lib.nvmlDeviceGetTemperature(self.dev, 0, ctypes.byref(t)) == 0:
+            return float(t.value)
+        return None
+
+    def prozent(self):
+        out = []
+        for i in range(self.anzahl):
+            s = ctypes.c_uint()
+            if self.lib.nvmlDeviceGetFanSpeed_v2(self.dev, i, ctypes.byref(s)) == 0:
+                out.append(s.value)
+        return out
+
+    def setzen(self, p):
+        ok = True
+        for i in range(self.anzahl):
+            r = self.lib.nvmlDeviceSetFanSpeed_v2(self.dev, i, int(p))
+            if r != 0:
+                ok = False
+                log(f"NVML: Lüfter {i} auf {p} % ging nicht (Fehler {r})")
+        self.gesteuert = self.gesteuert or ok
+        return ok
+
+    def freigeben(self):
+        if self.da and self.gesteuert:
+            for i in range(self.anzahl):
+                self.lib.nvmlDeviceSetDefaultFanSpeed_v2(self.dev, i)
+        self.gesteuert = False
+
+
+# ---- Mainboard-Anschlüsse (hwmon pwm) ----------------------------------------------------------
+class Anschluesse:
+    """Merkt sich den ursprünglichen Modus jedes Anschlusses, um ihn zurückgeben zu können."""
+
+    def __init__(self):
+        self.vorher = {}      # pfad/pwmN → ursprünglicher pwmN_enable
+
+    def setzen(self, l, p):
+        basis = Path(l["pfad"]) / f"pwm{l['nr']}"
+        key = str(basis)
+        if key not in self.vorher:
+            alt = kern._lies(f"{basis}_enable")
+            self.vorher[key] = alt or "2"
+            if not schreiben(f"{basis}_enable", 1):
+                self.vorher.pop(key, None)
+                return False
+        return schreiben(basis, max(0, min(255, round(p * 2.55))))
+
+    def freigeben(self, behalten=()):
+        for key, alt in list(self.vorher.items()):
+            if key in behalten:
+                continue
+            schreiben(f"{key}_enable", alt)
+            del self.vorher[key]
+
+
+def amd_gpu_luefter():
+    d = kern.amd_gpu_hwmon()
+    if d is None:
+        return None
+    return {"id": "amdgpu/pwm1", "pfad": str(d), "nr": 1}
+
+
+# ---- Hauptschleife -----------------------------------------------------------------------------
+class Dienst:
+    def __init__(self):
+        self.nv = Nvml()
+        self.an = Anschluesse()
+        self.konf = kern.laden()
+        self.mtime = None
+        self.zuletzt = {}     # id → zuletzt gesetzte %
+        self.fehler = []
+
+    def konfig_neu(self):
+        try:
+            m = kern.KONFIG.stat().st_mtime
+        except OSError:
+            m = None
+        if m != self.mtime:
+            self.mtime = m
+            self.konf = kern.laden()
+            log("Einstellungen gelesen:", json.dumps({g: self.konf[g]["modus"] for g in ("grafikkarte", "gehaeuse")}))
+
+    def durchgang(self):
+        self.konfig_neu()
+        self.fehler = []
+        cpu = kern.cpu_temp()
+        amd = amd_gpu_luefter()
+        gpu = self.nv.temp() if self.nv.da else kern.amd_gpu_temp()
+        notfall = (gpu is not None and gpu >= kern.NOT_GPU) or (cpu is not None and cpu >= kern.NOT_CPU)
+
+        # Grafikkarte
+        g = self.konf["grafikkarte"]
+        kurve = kern.kurve_fuer("grafikkarte", g["modus"], g["kurve"])
+        gpu_info = {"name": self.nv.name, "modus": g["modus"], "min": self.nv.min if self.nv.da else 0,
+                    "steuerbar": bool(self.nv.anzahl) or amd is not None}
+        if kurve is None:
+            self.nv.freigeben()          # AMD: gibt self.an.freigeben() unten zurück
+            self.zuletzt.pop("gpu", None)
+        else:
+            ziel = kern.ziel_prozent(kurve, gpu, notfall, stoppen_erlaubt=False,
+                                     minimum=self.nv.min if self.nv.da else 0)
+            p = kern.glaetten(self.zuletzt.get("gpu"), ziel)
+            if p is not None:
+                ok = self.nv.setzen(p) if self.nv.anzahl else (self.an.setzen(amd, p) if amd else False)
+                if ok:
+                    self.zuletzt["gpu"] = p
+                else:
+                    self.fehler.append("gpu")
+        gpu_info["prozent"] = self.nv.prozent() if self.nv.da else []
+
+        # Gehäuse
+        h = self.konf["gehaeuse"]
+        kurve = kern.kurve_fuer("gehaeuse", h["modus"], h["kurve"])
+        quelle = {"cpu": cpu, "gpu": gpu, "max": max([t for t in (cpu, gpu) if t is not None], default=None)}[h["quelle"]]
+        if quelle is None:
+            quelle = cpu if cpu is not None else gpu
+        luefter, behalten = [], set()
+        if amd and "gpu" in self.zuletzt:
+            behalten.add(str(Path(amd["pfad"]) / "pwm1"))
+        for l in kern.gehaeuse_luefter():
+            e = self.konf["luefter"].get(l["id"], {})
+            mit = e.get("gesteuert", True) and l["steuerbar"] and kurve is not None
+            eintrag = {k: l[k] for k in ("id", "chip", "label", "rpm", "steuerbar")}
+            eintrag["name"] = e.get("name") or ""
+            eintrag["gesteuert"] = bool(mit)
+            if mit:
+                ziel = kern.ziel_prozent(kurve, quelle, notfall)
+                p = kern.glaetten(self.zuletzt.get(l["id"]), ziel)
+                if self.an.setzen(l, p):
+                    self.zuletzt[l["id"]] = p
+                    behalten.add(str(Path(l["pfad"]) / f"pwm{l['nr']}"))
+                else:
+                    self.fehler.append(l["id"])
+            else:
+                self.zuletzt.pop(l["id"], None)
+            eintrag["prozent"] = self.zuletzt.get(l["id"]) if mit else (round(l["pwm"] / 2.55) if l["pwm"] is not None else None)
+            luefter.append(eintrag)
+        self.an.freigeben(behalten)
+
+        status = {"zeit": time.time(), "cpu": cpu, "gpu": gpu, "notfall": notfall, "quelle": quelle,
+                  "grafikkarte": gpu_info, "gehaeuse": {"modus": h["modus"], "quelle": h["quelle"]},
+                  "luefter": luefter, "fehler": self.fehler}
+        return status
+
+    def ende(self, *_):
+        self.nv.freigeben()
+        self.an.freigeben()
+        log("Lüfter an Mainboard und Grafikkarte zurückgegeben.")
+        sys.exit(0)
+
+
+def status_schreiben(status):
+    kern.STATUS.parent.mkdir(parents=True, exist_ok=True)
+    os.chmod(kern.STATUS.parent, 0o755)
+    tmp = kern.STATUS.with_suffix(".tmp")
+    tmp.write_text(json.dumps(status, ensure_ascii=False))
+    os.chmod(tmp, 0o644)
+    tmp.replace(kern.STATUS)
+
+
+def main():
+    d = Dienst()
+    if "--einmal" in sys.argv:
+        print(json.dumps(d.durchgang(), ensure_ascii=False, indent=1))
+        d.ende()
+    signal.signal(signal.SIGTERM, d.ende)
+    signal.signal(signal.SIGINT, d.ende)
+    log(f"gibeon-luefter läuft (NVIDIA: {d.nv.name or 'keine'}, {d.nv.anzahl} Lüfter, min {d.nv.min} %)")
+    while True:
+        try:
+            status_schreiben(d.durchgang())
+        except Exception as e:   # nie hängen bleiben – lieber zurückgeben und weitermachen
+            log("Fehler im Durchgang:", repr(e))
+            d.nv.freigeben()
+            d.an.freigeben()
+        time.sleep(TAKT)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,71 @@
+#!/usr/bin/python3
+"""Lüftersteuerung – root-Teil der Systemsteuerung (pkexec, polkit: org.creativeos.luefter).
+
+  gibeon-luefter-helper speichern     Einstellungen (JSON) auf stdin → /etc/gibeon/luefter.json
+  gibeon-luefter-helper mainboard     Lüfter-Chip des Mainboards freischalten (wirkt nach Neustart)
+
+Fehler: eine verständliche Zeile auf stderr, Exit-Code ≠ 0.
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+for d in (Path(__file__).resolve().parent.parent / "settings", Path("/usr/lib/creative-settings")):
+    if (d / "creative_settings" / "luefter_kern.py").exists():
+        sys.path.insert(0, str(d))
+        break
+from creative_settings import luefter_kern as kern  # noqa: E402
+
+KARG = "acpi_enforce_resources=lax"
+
+
+def die(text):
+    print(text, file=sys.stderr)
+    sys.exit(1)
+
+
+def speichern():
+    try:
+        daten = kern.pruefen(json.loads(sys.stdin.read(200000) or "{}"))
+    except (ValueError, kern.KonfigFehler) as e:
+        die(str(e) or "Ungültige Einstellungen.")
+    kern.KONFIG.parent.mkdir(parents=True, exist_ok=True)
+    tmp = kern.KONFIG.with_suffix(".tmp")
+    tmp.write_text(json.dumps(daten, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    os.chmod(tmp, 0o644)
+    tmp.replace(kern.KONFIG)
+    # Dienst läuft normalerweise schon und liest die Datei von selbst neu
+    if shutil.which("systemctl"):
+        subprocess.run(["systemctl", "enable", "--now", "gibeon-luefter.service"], capture_output=True, timeout=30)
+
+
+def mainboard():
+    """Viele Mainboards (vor allem ASUS mit Intel) melden ihren Lüfter-Chip (Nuvoton) dem Linux-Treiber
+    als „von ACPI belegt“. Mit acpi_enforce_resources=lax darf nct6775 ihn trotzdem ansprechen."""
+    cmdline = Path("/proc/cmdline").read_text()
+    if KARG in cmdline.split():
+        print("schon-frei")
+        return
+    if shutil.which("rpm-ostree"):
+        r = subprocess.run(["rpm-ostree", "kargs", f"--append-if-missing={KARG}"],
+                           capture_output=True, text=True, timeout=600)
+    elif shutil.which("grubby"):
+        r = subprocess.run(["grubby", "--update-kernel=ALL", f"--args={KARG}"], capture_output=True, text=True, timeout=120)
+    else:
+        die("Das Startsystem lässt sich hier nicht anpassen.")
+    if r.returncode != 0:
+        die("Freischalten hat nicht geklappt: " + (r.stderr or r.stdout).strip()[-200:])
+    print("neustart")
+
+
+if __name__ == "__main__":
+    befehl = sys.argv[1] if len(sys.argv) > 1 else ""
+    if befehl == "speichern":
+        speichern()
+    elif befehl == "mainboard":
+        mainboard()
+    else:
+        die("Unbekannter Befehl.")
