@@ -1,12 +1,13 @@
 [
  {
   "datum": "2026-12-09",
-  "titel": "Fan control and Android apps without the mix-up",
+  "titel": "Fan control – Android apps removed",
   "neu": [
    "Control Panel › Fans: set the graphics card and case fans yourself – Automatic (as from the factory), Quiet, Balanced, Performance or a custom curve whose points you drag with the mouse in the chart. Case fans follow the processor, the graphics card or whichever part is warmer; every fan gets its own name and can be included individually",
    "Fans: speed, temperatures and fan power live; if it gets too hot (graphics card 85 °C, processor 90 °C), all controlled fans immediately run at full power. If Gibeon OS doesn't detect the case fans (common on ASUS mainboards), “Unlock mainboard fans” unlocks the fan chip"
   ],
   "verbessert": [
+   "Android apps (Waydroid) are removed – they didn't run reliably. The update clears away the downloaded Android images (1–2 GB) at the next start, old Android shortcuts disappear from the start menu",
    "Control Panel › Updates: if English is set as the language, the release notes now appear in English – also on the English website"
   ],
   "behoben": [
