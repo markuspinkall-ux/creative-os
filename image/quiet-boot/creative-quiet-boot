@@ -36,6 +36,8 @@ if [ -n "$missing" ] && [ "$staged" = "False" ] && command -v rpm-ostree >/dev/n
         echo "Gibeon OS: Startparameter schon einmal vorgemerkt, aber nicht angekommen – kein neuer Versuch:$missing" >&2
     else
         mkdir -p /var/lib/creative-os
+        # Im Protokoll festhalten, was geändert wird (journalctl -u creative-quiet-boot)
+        echo "Gibeon OS: Startparameter für den nächsten Neustart vorgemerkt:$missing (Akzent: $accent)" >&2
         # shellcheck disable=SC2086
         rpm-ostree kargs $missing && printf '%s' "$missing" > "$versuch"
     fi
