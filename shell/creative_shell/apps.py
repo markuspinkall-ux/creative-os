@@ -108,7 +108,7 @@ def N_(text):
 
 
 CATEGORY_ORDER = [N_("Internet"), N_("Kommunikation"), N_("Kreativ und Medien"), N_("KI Tools"), N_("Büro"), N_("Spiele"),
-                  N_("Gamelauncher"), N_("Werkzeuge"), N_("Entwicklung"), N_("System"), N_("Support"),
+                  N_("Gamelauncher"), N_("Werkzeuge"), N_("Entwicklung"), N_("Support"),
                   N_("Sonstige")]
 FREEDESKTOP = [            # erste passende Hauptkategorie gewinnt (Reihenfolge = Vorrang)
     ("Game", "Spiele"),
@@ -118,7 +118,8 @@ FREEDESKTOP = [            # erste passende Hauptkategorie gewinnt (Reihenfolge 
     ("AudioVideo", "Kreativ und Medien"), ("Audio", "Kreativ und Medien"), ("Video", "Kreativ und Medien"),
     ("Graphics", "Kreativ und Medien"), ("Photography", "Kreativ und Medien"),
     ("Development", "Entwicklung"), ("IDE", "Entwicklung"),
-    ("Settings", "System"), ("System", "System"), ("PackageManager", "System"), ("Monitor", "System"),
+    # keine eigene Gruppe „System“ mehr: Software, Einstellungen & Co. stehen unter „Werkzeuge“
+    ("Settings", "Werkzeuge"), ("System", "Werkzeuge"), ("PackageManager", "Werkzeuge"), ("Monitor", "Werkzeuge"),
     ("Utility", "Werkzeuge"), ("Accessories", "Werkzeuge"), ("Education", "Büro"), ("Science", "Werkzeuge"),
 ]
 CATEGORY_OVERRIDE = {      # eigene Apps, wo die Freedesktop-Kategorie nicht passt

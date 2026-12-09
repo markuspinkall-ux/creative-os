@@ -22,7 +22,10 @@ def test_einteilung():
     assert apps.category_of(_e("gibeon-studio.desktop", ["AudioVideo", "Video"])) == "Kreativ und Medien"
     assert apps.category_of(_e("orbit-tabellen.desktop", ["Office", "Spreadsheet"])) == "Büro"
     assert apps.category_of(_e("creative-notes.desktop", ["Utility", "TextEditor", "Development"])) == "Büro"
-    assert apps.category_of(_e("creative-settings.desktop", ["Settings", "System"])) == "System"
+    assert apps.category_of(_e("creative-settings.desktop", ["Settings", "System"])) == "Werkzeuge"
+    # keine Gruppe „System“ mehr – Software steht unter „Werkzeuge“
+    assert "System" not in apps.CATEGORY_ORDER
+    assert apps.category_of(_e("creative-software.desktop", ["System", "PackageManager"])) == "Werkzeuge"
     assert apps.category_of(_e("x.desktop", [])) == "Sonstige"
 
 

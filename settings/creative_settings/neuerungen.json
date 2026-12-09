@@ -1,10 +1,14 @@
 [
   {
     "datum": "2026-12-10",
-    "titel": "Schnellstart im Startmenü",
+    "titel": "Schnellstart im Startmenü, aufgeräumte Systemsteuerung",
     "neu": [
       "Startmenü: Unter der Suche liegen jetzt Dateien, Terminal, Systemsteuerung und Software als Schnellstart – dafür stehen sie nicht mehr in der Liste (die Suche findet sie weiter). Rechtsklick heftet sie wie gewohnt an die Taskleiste oder legt sie auf die Ablage",
       "Systemsteuerung › Darstellung › Startmenü: Aussehen des Schnellstarts wählen – Symbole, Kacheln oder Chips"
+    ],
+    "verbessert": [
+      "Systemsteuerung aufgeräumt: Die Bereiche stehen in Gruppen – Verbindungen, Geräte, Personalisierung, Wartung sowie Konto und System. Die Navigation lässt sich rollen, die Suche findet auch die Gruppen",
+      "Startmenü: Die Gruppe „System“ gibt es nicht mehr – Software, Einstellungen und Systemprogramme stehen unter „Werkzeuge“"
     ]
   },
   {

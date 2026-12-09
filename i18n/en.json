@@ -5411,5 +5411,13 @@
  "Systemsteuerung › Darstellung › Startmenü: Aussehen des Schnellstarts wählen – Symbole, Kacheln oder Chips": "Control Panel › Appearance › Start menu: choose how the quick launch looks – Icons, Tiles or Chips",
  "Installierte Programme anderer Hersteller, z. B. Flatpak-Apps oder selbst angelegte Verknüpfungen": "Installed programs from other vendors, e.g. Flatpak apps or shortcuts you created yourself",
  "Lüftersteuerung – Android-Apps entfernt": "Fan control – Android apps removed",
- "Android-Apps (Waydroid) sind entfernt – sie liefen nicht zuverlässig. Die heruntergeladenen Android-Abbilder (1–2 GB) räumt das Update beim nächsten Start weg, alte Android-Verknüpfungen verschwinden aus dem Startmenü": "Android apps (Waydroid) are removed – they didn't run reliably. The update clears away the downloaded Android images (1–2 GB) at the next start, old Android shortcuts disappear from the start menu"
+ "Android-Apps (Waydroid) sind entfernt – sie liefen nicht zuverlässig. Die heruntergeladenen Android-Abbilder (1–2 GB) räumt das Update beim nächsten Start weg, alte Android-Verknüpfungen verschwinden aus dem Startmenü": "Android apps (Waydroid) are removed – they didn't run reliably. The update clears away the downloaded Android images (1–2 GB) at the next start, old Android shortcuts disappear from the start menu",
+ "Geräte": "Devices",
+ "Konto und System": "Account and system",
+ "Personalisierung": "Personalisation",
+ "Verbindungen": "Connections",
+ "Wartung": "Maintenance",
+ "Schnellstart im Startmenü, aufgeräumte Systemsteuerung": "Quick launch in the start menu, tidied-up Control Panel",
+ "Systemsteuerung aufgeräumt: Die Bereiche stehen in Gruppen – Verbindungen, Geräte, Personalisierung, Wartung sowie Konto und System. Die Navigation lässt sich rollen, die Suche findet auch die Gruppen": "Control Panel tidied up: the sections are grouped – Connections, Devices, Personalisation, Maintenance and Account and system. The navigation scrolls, and search also finds the groups",
+ "Startmenü: Die Gruppe „System“ gibt es nicht mehr – Software, Einstellungen und Systemprogramme stehen unter „Werkzeuge“": "Start menu: the “System” group is gone – Software, settings and system programs are under “Tools”"
 }
