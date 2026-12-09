@@ -1,4 +1,5 @@
-["Gibeon OS est un système d'exploitation gratuit basé sur Fedora, qui s'utilise comme Windows. Steam et le pilote NVIDIA sont préinstallés, et les mises à jour peuvent être annulées.",
+[
+"Gibeon OS est un système d'exploitation gratuit basé sur Fedora, qui s'utilise comme Windows. Steam et le pilote NVIDIA sont préinstallés, et les mises à jour peuvent être annulées.",
 "Gibeon OS – Le système d'exploitation qui ressemble à Windows",
 "Gibeon OS",
 "Ce qui change",
@@ -503,4 +504,10 @@
 "Câble réseau pendant l’installation",
 "ISO ≈ 1,2 Go",
 "Server Center : http://gibeon-server.local:8770",
-"Obsidian – noir"]
+"Obsidian – noir",
+"Nouveautés",
+"Quoi de neuf ?",
+"Gibeon OS évolue en permanence. Voici les dernières mises à jour – comme dans le Panneau de configuration sous « Mises à jour ».",
+"Les nouveautés nécessitent JavaScript.",
+"Toutes les nouveautés"
+]

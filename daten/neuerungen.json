@@ -1,0 +1,692 @@
+[
+ {
+  "datum": "2026-12-08",
+  "titel": "Gesichtsschlüssel, Qwen 4 mit GitHub, Farben in Akzentfarbe, Android-Apps",
+  "neu": [
+   "Qwen 4 kann mit GitHub arbeiten: Dateien lesen, Issues anlegen und kommentieren, Änderungen als Pull Request vorschlagen – nur in freigegebenen Repositories und erst nach deinem „Ja“ im Chat. Verbinden über das Repo-Symbol oben im Qwen-4-Fenster.",
+   "Gesichtsschlüssel: mit dem Gesicht anmelden und den Bildschirm entsperren. Einrichten in Systemsteuerung › Benutzerkonten – pro Konto Fotos hinzufügen oder mit der Kamera aufnehmen. Klappt die Erkennung nicht, geht es wie gewohnt mit dem Passwort."
+  ],
+  "verbessert": [
+   "Porzellan: In Ordner-Listen (z. B. Öffnen- und Speichern-Fenster) war jede zweite Zeile noch dunkelblau aus Graphit – jetzt ein dunkleres Weiß.",
+   "Schreibtisch: Die Namen unter den Symbolen sitzen jetzt in einem leicht durchsichtigen, abgerundeten Kästchen statt mit hartem Rand – auf hellen und dunklen Hintergründen gut lesbar.",
+   "Startmenü: „Musikstudio“ und „Bildgenerator“ ohne „KI-“ davor.",
+   "Dateibrowser: Eigene Dateien und Ordner tragen wie im Startmenü einen dezenten Stern – System- und Programmdateien nicht.",
+   "Darstellung: Statt freier Farbregler passen sich Fenster, Fensterrahmen und Startmenü jetzt automatisch und dezent der Akzentfarbe an (abschaltbar). Die Deckkraft des Startmenüs bleibt einstellbar.",
+   "Android-Apps öffnen sich als eigenes Fenster – auch beim ersten Mal nach dem Start: Gibeon OS öffnet dafür einmal kurz die Android-Oberfläche und schließt sie wieder (so wie es von Hand funktioniert). Kommt trotzdem kein Fenster, erscheint die App in der Android-Oberfläche statt gar nicht."
+  ],
+  "behoben": [
+   "Android-Apps wie der Play Store passen sich beim Maximieren jetzt der Fenstergröße an (vorher blieb ein durchsichtiger Rand).",
+   "Das Widget „Gibeon OS – Entwickler“ lässt sich wie alle anderen Widgets auf einen anderen Monitor ziehen."
+  ]
+ },
+ {
+  "datum": "2026-12-07",
+  "titel": "Taskleiste nach Nutzung, Welle in deiner Akzentfarbe, bewegter Anmeldebildschirm, neue Kategorie „Apps“",
+  "neu": [
+   "Systemsteuerung › Darstellung: Fensterfarbe und Farbe des Startmenüs per Farbton-Regler wählen, dazu die Deckkraft des Startmenüs von 10 bis 100 %. Die Helligkeit bleibt die des Designs, damit alles lesbar bleibt.",
+   "Start- und Herunterfahr-Logo passend zur Akzentfarbe: Blau zeigt die Erde, Orange den Mars, Grün eine grüne Erde, Lila einen violetten und Grau einen mondgrauen Planeten. Gilt ab dem nächsten Neustart nach dem Wechsel der Akzentfarbe.",
+   "Taskleiste nach Nutzung: Die angehefteten Apps ordnen sich danach, wie oft du sie benutzt – die meistgenutzte steht vorne. Umsortiert wird beim Anmelden, damit nichts unter der Maus wegspringt; was du länger nicht benutzt, rutscht nach und nach nach hinten. Abschaltbar unter Systemsteuerung › Darstellung › Taskleiste.",
+   "Neues Logo beim Starten und Herunterfahren: der Schriftzug „GIBEON OS“ mit der Erde als „O“, auf schwarzem Hintergrund.",
+   "Systemsteuerung › Apps: Alle installierten Apps auf einen Blick – die hauseigenen Programme von Gibeon OS und darunter die Apps anderer Hersteller (★). Mit dem Schieberegler neben jeder App schaltest du sie aus: Sie verschwindet sofort aus dem Startmenü. Wieder einschalten, und sie steht sofort wieder drin. Die App bleibt dabei installiert.",
+   "Systemsteuerung › Apps: Suche und Filter „Alle“, „Eingeschaltet“ und „Ausgeschaltet“; oben steht, wie viele Apps gerade im Startmenü sind. Die Systemsteuerung selbst bleibt immer im Startmenü.",
+   "Startmenü: Der Stern ★ für Programme, die nicht von Gibeon OS stammen, ist jetzt ganz dezent (10 % Deckkraft). Steam, der Epic Games Launcher und das Terminal werden mit Gibeon OS ausgeliefert und tragen keinen Stern mehr; selbst angelegte Verknüpfungen (z. B. ein Lösungsbuch) bekommen dagegen einen.",
+   "Hintergrund „Welle“ färbt sich nach der Akzentfarbe ein: Blau, Grün, Orange, Lila oder Grau – in Graphit, Obsidian und Porzellan. Systemsteuerung › Darstellung › Akzentfarbe.",
+   "Anmeldebildschirm: Die Welle bewegt sich jetzt auch hier und erscheint in deiner Akzentfarbe, genau wie auf dem Schreibtisch.",
+   "Sperrbildschirm: zeigt die Welle jetzt ebenfalls in deiner Akzentfarbe.",
+   "KI-Helfer: Das lokale Sprachmodell ist jetzt Qwen4-35B-A3B von Alibaba (Apache 2.0) statt Gemma 4. Es antwortet deutlich besser, braucht aber rund 33 GB Platz und am besten 32 GB Arbeitsspeicher; die Grafikkarte rechnet mit, so weit ihr Speicher reicht. Beim Öffnen des KI-Helfers einmal „Einrichten“ wählen – das alte Gemma-Modell wird danach automatisch gelöscht.",
+   "KI-Musikgenerator und KI-Liedstudio sind jetzt ein Programm: das „KI-Musikstudio“. Oben schaltest du zwischen „Musik & Geräusche“ und „Lieder mit Gesang“ um – alles andere bleibt wie gewohnt, auch deine Lieder und Spuren. Im Startmenü gibt es dafür nur noch einen Eintrag (Rechtsklick: „Lied mit Gesang erzeugen“)."
+  ],
+  "verbessert": [
+   "Startmenü: Die App-Symbole sehen jetzt aus wie in der Taskleiste – Gibeon-Programme als schlichtes Zeichen ohne runde Fläche, fremde Programme mit ihrem eigenen Logo.",
+   "Qwen 4: „HTTP Error 500“ beim Antworten behoben – der KI-Helfer schickte widersprüchliche Angaben zum Nachdenken. Sollte der Server trotzdem einmal ablehnen, versucht Qwen 4 es automatisch ein zweites Mal und zeigt sonst den genauen Grund.",
+   "Hintergrund „Welle“ ohne Rakete – nur noch Lichtbänder und funkelnde Lichtpunkte. Gilt auch für Sperrbildschirm, Installer und die Startseite des Browsers.",
+   "Nur noch ein mitgelieferter Hintergrund: „Welle“. Emerald Earth, Umlaufbahn, Nordlicht und Mondbasis sind entfernt – wer einen davon gewählt hatte, bekommt automatisch die Welle. Eigene Bilder aus dem Ordner „Bilder“ lassen sich weiterhin wählen.",
+   "Design „Obsidian“ wieder entfernt – es bleibt bei Graphit (dunkel) und Porzellan (hell). Wer Obsidian gewählt hatte, bekommt automatisch Graphit; die Akzentfarbe bleibt.",
+   "Der KI-Helfer heißt jetzt „Qwen 4“ – auf dem Schreibtisch-Widget, im Chat-Fenster und in den Einstellungen.",
+   "Schreibtisch › Rechtsklick: „Systemsteuerung“ statt „Einstellungen“ – heißt jetzt genauso wie im Startmenü."
+  ]
+ },
+ {
+  "datum": "2026-12-06",
+  "titel": "Gibeon OS 4 „Mellow Mars“: neuer Hintergrund „Welle“, Design Obsidian, alles auf Englisch",
+  "neu": [
+   "Gibeon OS 4 „Mellow Mars“: Nach Merkur, Venus und Erde fliegt die Rakete weiter zum Mars. Die neue Versionsnummer steht in Systemsteuerung › System, im Startmenü des Rechners und im Installer.",
+   "Neuer Standard-Hintergrund „Welle“ auf Schreibtisch, Anmelde- und Sperrbildschirm, im Installer (auch im Startmenü des Installations-Sticks) und auf der Startseite des Browsers. Wer den Hintergrund nie geändert hat, bekommt ihn automatisch. „Emerald Earth“ aus Gibeon OS 3 bleibt als bewegter Hintergrund wählbar: Systemsteuerung › Darstellung › Hintergrund.",
+   "„Hintergrund bewegt“ lässt sich jetzt für alle mitgelieferten bewegten Hintergründe ein- und ausschalten, nicht nur für den Standard.",
+   "Englisch für das ganze System: Systemsteuerung › System › Sprache › „English“, danach ab- und wieder anmelden. Übersetzt sind jetzt alle Programme – Writer, Tabellen, Notes, Mail, Art, Cut, 3D Studio, 3D Malen, 3D-Ansicht, Thumbnail Studio, KI-Bildgenerator, Musik- und Liedgenerator, Studio, Broadcast, Capture, Deck, FTP, Software, Game Launcher, M3U8 Grabber, Taskmanager und alle übrigen – samt Fehler- und Statusmeldungen (rund 2.800 neue Texte).",
+   "Browser, WhatsApp und Discord: Leiste, Menüs, Einstellungen, Fehlerseite, Leseansicht und Startseite folgen der Sprache der Sitzung.",
+   "Startmenü: englische Namen, Suchbegriffe und Schnellaktionen für alle Einträge.",
+   "Anmelde- und Sperrbildschirm erscheinen in der Systemsprache bzw. der Sprache der Sitzung.",
+   "Meldungen aus Hilfsprogrammen (Iso, Android-Apps, Kontenverwaltung, Einrichtung der KI-Apps) und aus den KI-Containern kommen ebenfalls auf Englisch.",
+   "Gibeon OS Server: Das Server Center richtet sich nach der Sprache des Browsers (Deutsch, sonst Englisch).",
+   "Startmenü: neue Gruppen „KI Tools“ (3D Studio, 3D Painter, KI-Bildgenerator, Musik- und Liedgenerator, Thumbnail Studio) und „Gamelauncher“ (Steam, Epic Games Launcher).",
+   "„3D Malen“ heißt jetzt „3D Painter“.",
+   "Schreibtisch: Rechtsklick auf eine Datei oder einen Ordner › „Eigenschaften“ zeigt Art, Ort, Größe (mit genauer Byte-Zahl), bei Ordnern den Inhalt, dazu Erstellt/Geändert/Letzter Zugriff und die Rechte.",
+   "Installations-ISO: Im Startmenü des Sticks gibt es jetzt „Install Gibeon OS (English)“ – Installer, Tastatur (UK), Zeitzone und das installierte System sind dann komplett englisch.",
+   "Startmenü: neue Gruppen „Kommunikation“ (WhatsApp, Discord, Mail), „Android“ (Android-Apps und alle installierten Android-Apps) und „Support“ (Gibeon-Forum, Fehler melden); der Game Launcher steht jetzt bei „Gamelauncher“. Programme, die nicht von Gibeon OS stammen (z. B. Steam, Epic, Flatpak- und Android-Apps), tragen einen Stern ★.",
+   "Neues Design „Obsidian“: wie Graphit, aber mit neutral schwarzen Flächen ohne Blaustich – ideal für OLED-Bildschirme. Mit Obsidian kommt die neue Akzentfarbe „Grau“ (neutrales dunkles Grau, auch in den anderen Designs wählbar). Systemsteuerung › Darstellung › Design. Gilt auch für KDE-Programme, Terminal und GTK-Programme.",
+   "Bewegter Hintergrund „Welle“: fließende Lichtbänder auf tiefem Blau, die sanft wogen wie bei einer Spielkonsole, dazu funkelnde Lichtpunkte – und klein fliegt die Rakete aus Gibeon OS 1 „Mighty Mercury“ durchs Bild."
+  ],
+  "behoben": [
+   "Hintergrund „Welle“: Je nach Stellung der Bänder erschienen eckige Kästen mit Kanten im Bild. Die Bänder werden jetzt live als Kurven gezeichnet – ohne Kästen – und wogen dabei, statt nur hin und her zu gleiten.",
+   "Iso › Bootfähiger USB-Stick: Lässt sich die ISO-Datei selbst nicht lesen (z. B. auf Google Drive oder einem Netzlaufwerk, oder beschädigt), sagt Iso das jetzt, statt dem Stick die Schuld zu geben. Im Protokoll steht immer der genaue Grund.",
+   "Iso › Bootfähiger USB-Stick: Meldete fälschlich „schreibgeschützt“. Ursache war meist, dass das System den Stick während des Schreibens wieder eingehängt hat – das wird jetzt für die Dauer des Schreibens ganz unterbunden (auch durch den Desktop). Ein vom Kernel nach einem Fehler gemerkter Schreibschutz wird zurückgesetzt; „schreibgeschützt“ erscheint nur noch, wenn der Stick es wirklich ist.",
+   "Iso › Bootfähiger USB-Stick: Während des Schreibens wird das automatische Verbinden von Laufwerken jetzt pausiert – vorher konnte das System den Stick mitten im Vorgang wieder einhängen, und das Schreiben brach mit „Stick abgezogen oder defekt?“ ab.",
+   "Iso: Klappt das Schreiben nicht, folgt automatisch ein zweiter Versuch ohne Direktzugriff (manche Sticks und Kartenleser vertragen den nicht). Die Fehlermeldung nennt jetzt den echten Grund – abgezogen, schreibgeschützt, Schreibfehler/defekt oder zu wenig Platz.",
+   "Dateien › Dieser PC: USB-Sticks ohne lesbares Dateisystem (leer, frisch gelöscht oder nach einem abgebrochenen Schreibvorgang) werden wieder angezeigt – als „USB-Stick · Nicht formatiert“. Ein Klick öffnet Systemsteuerung › Laufwerke zum Einrichten.",
+   "Notes und Writer haben Qt-Standardtexte und Zahlenformat bisher immer auf Deutsch gestellt – jetzt nur in der deutschen Sitzung; die Rechtschreibprüfung in Writer nimmt auf Englisch das englische Wörterbuch.",
+   "Englische Sitzung: Das Startmenü (Ansicht „Kategorien“), die Orte im Dateidialog und die Hinweise in Thumbnail Studio funktionieren jetzt auch auf Englisch."
+  ]
+ },
+ {
+  "datum": "2026-12-03",
+  "titel": "3D Malen, Epic Games Launcher, saubere 3D-Figuren",
+  "neu": [
+   "Neu: 3D Malen – GLB-Figuren und -Modelle nachkolorieren. Mit Pinsel (Größe, Deckkraft, Härte), Pipette (auch Alt-Klick), zuletzt benutzten Farben und Rückgängig. Gemalt wird direkt auf die Textur oder auf die Punktfarben; Figuren mit Skelett bleiben beim Speichern beweglich. Gespeichert wird als neue Datei „… bemalt.glb“.",
+   "Epic Games Launcher im Startmenü (Spiele): Beim ersten Start lädt Gibeon OS die offizielle Linux-Fassung direkt von Epic Games herunter, richtet sie in deinem Benutzerordner ein und übernimmt Epics Logo ins Startmenü. Der Launcher selbst gehört Epic und wird deshalb nicht mit Gibeon OS ausgeliefert. Hinweis: Fortnite läuft unter Linux noch nicht – Epic arbeitet dafür an einem neuen Anti-Cheat (EAC Linux v2)."
+  ],
+  "behoben": [
+   "3D Studio, Skelett: TRELLIS legt bei Figuren oft Haut unter die Kleidung. Diese verdeckten Innenschichten stachen als kleine Dreiecke durch T-Shirt, Hose und Haut und zogen beim Bewegen mit. Sie werden jetzt beim Setzen des Skeletts entfernt – die sichtbare Oberfläche bleibt unverändert, die Datei wird dabei oft um mehr als die Hälfte kleiner.",
+   "Epic Games Launcher und 3D Malen erscheinen jetzt im Startmenü."
+  ]
+ },
+ {
+  "datum": "2026-12-02",
+  "titel": "3D Studio: Räume für Point & Click, besseres Skelett für Figuren",
+  "neu": [
+   "3D Studio: Neuer Modus „Raum – für Point & Click“. Aus einem Bild eines Raums entstehen eine Kulisse mit echter Tiefe (GLB, OBJ …), eine Tiefenkarte (damit Figuren hinter Möbeln verschwinden), der Laufbereich auf dem Boden (boden.png) und eine Tabelle, wie groß eine Figur an jeder Stelle des Bildes sein muss (raum.json). Gerechnet wird lokal mit MoGe-2 von Microsoft (MIT-Lizenz) im vorhandenen TRELLIS-Container – beim Einrichten kommen nur ≈ 1,3 GB dazu."
+  ],
+  "verbessert": [
+   "3D Studio: Das Skelett verteilt die Figur jetzt entlang ihrer Oberfläche auf die Knochen statt nach Luftlinie – Hose, Ohren, Haare und Mäntel werden nicht mehr vom falschen Arm oder Bein mitgezogen, Übergänge an Knie und Ellbogen sind weicher.",
+   "KI-Bildgenerator, Modus „Für 3D Studio – Figur“: Die Vorlage verlangt jetzt Arme deutlich vom Körper weg, eine Lücke zwischen den Beinen, eng anliegende Kleidung und keine wehenden Haare oder Umhänge. Daraus baut 3D Studio sauberere Menschen, und das Skelett sitzt besser. Tipp: Für Menschen das Modell TRELLIS.2 wählen."
+  ],
+  "behoben": [
+   "3D Studio, Skelett: Schwebende Teilchen, die TRELLIS manchmal neben die Figur setzt (Platten, Kügelchen), werden vor dem Skelett entfernt – sie hingen sonst an der Schulter und zuckten mit. Das Becken hält jetzt auch den Saum von Hemd und Hose, die nicht mehr am Oberschenkel mitgerissen werden. Große Figuren (bis 1 Mio. Punkte) werden in Sekunden statt Minuten gewichtet."
+  ]
+ },
+ {
+  "datum": "2026-11-30",
+  "titel": "Installations-ISO mehrsprachig, Installation auf Englisch vervollständigt",
+  "neu": [
+   "Die Installations-ISO von der Webseite fragt jetzt gleich zu Beginn nach der Sprache (Deutsch, English und weitere) – Tastatur und Zeitzone passen sich an, und das installierte System startet in dieser Sprache. Das Startmenü der ISO ist zweisprachig (Deutsch / English)."
+  ],
+  "behoben": [
+   "Installations-ISO: Tastatur und Zeitzone sind wieder auf Deutsch vorgegeben, damit der Installer nicht verlangt, beide erst einzeln zu bestätigen. Die Sprache wählst du weiterhin zu Beginn; Tastatur und Zeitzone lassen sich in der Übersicht ändern.",
+   "Installations-ISO: In der Seitenleiste des Installers stand noch der alte Name „Creative OS“ – jetzt „Gibeon OS“. Auch die Hinweise im Startmenü der ISO (Countdown, Tasten) sind jetzt zweisprachig.",
+   "Installation: Wenn du English wählst, sind jetzt auch Tastaturauswahl, Passwortstärke und die Hinweise bei den Festplatten (z. B. „Zu klein“, „Von diesem Stick läuft gerade die Installation“) auf Englisch."
+  ]
+ },
+ {
+  "datum": "2026-11-29",
+  "titel": "Übersetzer-Widget, Gibeon OS auf Englisch, Stilvorlage im KI-Bildgenerator, Grafikspeicher für die KI-Apps",
+  "neu": [
+   "Neues Widget „Übersetzer“: übersetzt Deutsch ↔ Englisch komplett offline auf deinem PC – links eintippen oder einfügen, rechts steht sofort die Übersetzung, mit Kopieren-Knopf und Sprachen-Tausch. Unter „Sprachen …“ lädst du weitere Sprachen dazu (z. B. Französisch, Spanisch, Italienisch, Polnisch, Japanisch); zwischen zwei Sprachen ohne direktes Paket geht es über Englisch. Einschalten: Systemsteuerung › Aussehen › Widgets oder im Programm Widgets. Gerechnet wird auf dem Prozessor, der Grafikspeicher bleibt frei für Spiele und KI-Apps.",
+   "Gibeon OS gibt es jetzt auch auf Englisch (erste Etappe): In der Installation wählst du Deutsch oder English – die Installation wechselt sofort mit, Tastatur und Zeitzone passen sich an. Im System umschalten: Systemsteuerung › System › Sprache (gilt nach dem nächsten Anmelden). Übersetzt sind schon Desktop, Taskleiste, Startmenü (samt App-Namen), Schnellzugriff, Messenger, KI-Helfer, Dateiauswahl, Willkommen und die Installation; die übrigen Programme folgen nach und nach und bleiben bis dahin deutsch.",
+   "Englisch, zweite Etappe: Jetzt sprechen auch Systemsteuerung, Dateien, Player (samt IP-TV und YouTube Music), Studio, Broadcast, Shots, Capture, Deck, Magazin, Game Launcher, Taskmanager, Bilder, Taschenrechner, ISO-Werkzeug, Android-Apps und die Benachrichtigungen Englisch, wenn du English gewählt hast. Noch deutsch bleiben vorerst einige ältere Programme (z. B. Tabellen, Writer, Mail, Lieder, Cut) – sie folgen in der nächsten Etappe.",
+   "KI-Bildgenerator: Stilvorlage – ein Bild wählen (oder bei einem Ergebnis „Als Stilvorlage“ klicken), und neue Bilder entstehen im gleichen Stil, z. B. erst ein Fachwerkhaus im Fantasy-Stil, dann ein Holzsägewerk passend dazu. Wählbar: nur den Stil, Stil und Farben, oder zusätzlich den Bildaufbau übernehmen. Die Stil-Erkennung (Qwen2-VL, Apache-2.0, ≈ 4,5 GB) lädt beim ersten Gebrauch einmalig nach."
+  ],
+  "verbessert": [
+   "KI-Apps (Bildgenerator, 3D Studio, Musikgenerator, Liedstudio): Vor dem Start wird geprüft, ob genug Grafikspeicher frei ist. Hält noch eine andere KI-Arbeit Speicher fest, fragt die App, ob sie beendet werden soll, und räumt den Platz frei. Reicht es trotzdem nicht, steht da, welche Programme den Speicher belegen.",
+   "Player › IPTV: Der Bereich rechts lässt sich jetzt scrollen, wenn das Fenster zu klein ist. „Meine Senderlisten“ ist kompakter: kleinere Listen-Kärtchen mit Senderzahl, Listen mit kryptischem Namen heißen „Liste 1“, „Liste 2“ …, und die Knöpfe überlappen den Titel nicht mehr. „Gibeon TV APK bauen“ steht jetzt gut sichtbar oben bei den Knöpfen.",
+   "Player › IPTV: Sender lassen sich mit der Entf-Taste löschen – Sender anklicken (oder mit den Pfeiltasten wählen), Entf drücken und die Sicherheitsabfrage mit Enter oder per Klick auf „Löschen“ bestätigen; Esc bricht ab. Auch das × fragt jetzt vorher nach."
+  ],
+  "behoben": [
+   "3D Studio (TRELLIS): Die Meldung „Zu wenig Grafikspeicher“ kam auf 12-GB-Karten trotzdem noch. TRELLIS legt jetzt nur das Teilmodell auf die Grafikkarte, das gerade rechnet (Bildmodell, Grundform, Details, Netz, Farbwolke nacheinander) – vorher lagen alle gleichzeitig dort. Die Hintergrund-Entfernung läuft auf dem Prozessor und belegt keinen Grafikspeicher mehr, und die Vorab-Prüfung verlangt nur noch so viel freien Speicher, wie wirklich gebraucht wird.",
+   "KI-Apps: Wer eine App während der Arbeit schließt, beendet jetzt auch die KI dahinter. Vorher lief sie unsichtbar weiter und hielt den Grafikspeicher fest – andere KI-Programme meldeten dann „zu wenig Grafikspeicher“."
+  ]
+ },
+ {
+  "datum": "2026-11-28",
+  "titel": "KI-Liedstudio, KI-Musikgenerator, Thumbnail Studio, KI-Bildgenerator, Kristall-Design und mehr",
+  "neu": [
+   "Neue App „KI-Liedstudio“: eigene Lieder mit Gesang – Titel, Stil (Pop, Schlager, Rock, Ballade, Hip-Hop …), Stimme, Stimmung, Sprache und Songtext eingeben, die KI singt daraus ein Lied (ACE-Step, Apache 2.0, lokal auf der Grafikkarte). „Aufbau einfügen“ legt Strophe, Refrain und Bridge als Gerüst an. Alle Lieder liegen in „Meine Lieder“: anhören, umbenennen, löschen, Songtext ansehen, Einstellungen für ein neues Lied übernehmen und direkt als MP3 oder WAV speichern. Nutzt die Musik-KI des Musikgenerators – kein zusätzlicher Download.",
+   "Neue App „KI-Bildgenerator“: Bilder aus einer Beschreibung erzeugen – lokal auf der NVIDIA-Grafikkarte mit FLUX.1 [schnell] (Black Forest Labs, Apache 2.0), es geht kein Bild ins Internet. Im Modus „Für 3D Studio“ (Figur oder Gegenstand) wird die Beschreibung automatisch so ergänzt, dass sich das Bild als Vorlage eignet: ein Motiv, ganz im Bild, von vorn, heller Hintergrund, weiches Licht. Ein Klick auf „In 3D Studio öffnen“ übergibt das Bild direkt. Die Bilder landen unter Bilder › KI-Bildgenerator. Die KI wird beim ersten Start einmalig eingerichtet (Download ≈ 40 GB, danach ≈ 19 GB belegt).",
+   "Neue App „Thumbnail Studio“: YouTube-Thumbnails (1280 × 720) Schritt für Schritt gestalten – Hintergrund (Farbe, Verlauf oder eigenes Bild, weichzeichnen und abdunkeln), eigene Bilder mit Umriss, Texte mit Schrift, Größe, Farbe, Umriss, Schatten, Leuchten und Farbbalken, Rahmen (schlicht, abgerundet, Neon, Comic, doppelt) und Sticker wie „NEU“, „LIVE“, Pfeil oder Kreis. Alles lässt sich in der großen Vorschau mit der Maus verschieben. Fertige Designs als eigene Vorlage speichern: Sie bleiben in der App und stehen beim nächsten Mal gleich im ersten Schritt zur Wahl – „Verwenden“ für ein neues Thumbnail, „Bearbeiten“, um die Vorlage selbst nachträglich zu ändern (Schrift, Größe, Position, Farben, Rahmen …).",
+   "Neue App „KI-Musikgenerator“: Hintergrundmusik und Geräusche für Spiele und Videos per Beschreibung – lokal auf der NVIDIA-Grafikkarte. Musik mit ACE-Step (Apache 2.0, frei nutzbar), Geräusche wie Vogelgezwitscher, Regen oder Lagerfeuer mit Stable Audio Open (einmalig kostenloser Hugging-Face-Schlüssel nötig). Beim Tippen schlägt die App passende Vorlagen vor (z. B. „Vogelgezwitscher im Wald“, „Epischer Bosskampf“). Bei Geräuschen erzeugt die KI mehrere Varianten, und die App baut daraus eine lange Spur mit einstellbaren Pausen – auf Wunsch über einem leisen Klangteppich –, damit es natürlich klingt und nicht nervt. Alles lässt sich als nahtlose Schleife für Spiele erzeugen, anhören und als WAV, OGG oder MP3 speichern; die Einzelklänge werden zusätzlich abgelegt.",
+   "Neues Kristall-Design (Graphit und Porzellan): Glasflächen bekommen einen dezenten Glanz – ein weicher Lichtschimmer an der Oberkante und ein feiner schräger Lichtstreif auf Startmenü und Widgets. Knöpfe glänzen leicht von oben, die runden App-Symbole haben einen zarten Lichtreflex. Die Taskleiste bleibt bewusst ruhig (Lichtkante nur halb so hell).",
+   "Player › IPTV: „M3U-Datei laden …“ – Senderlisten (.m3u/.m3u8) direkt vom Rechner laden, nicht mehr nur Internetadressen. Die Datei wird in den Player übernommen und bleibt auch, wenn das Original verschoben oder gelöscht wird.",
+   "Player › IPTV: „Meine Senderlisten“ – beliebig viele Listen (Dateien und Internetadressen) speichern und per Klick zwischen ihnen wechseln; × entfernt eine Liste wieder. Jede Liste wird einzeln zwischengespeichert und ist beim nächsten Start sofort da.",
+   "M3U-Dateien lassen sich auch in die IPTV-Ansicht ziehen oder im Dateimanager per Doppelklick öffnen – sie landen dann direkt unter „Meine Senderlisten“.",
+   "Rechtsklick auf eine Datei – in Dateien und auf dem Schreibtisch: „Öffnen mit …“ zeigt die passenden Apps zuerst und auf Wunsch alle installierten Apps. Mit „Immer mit dieser App öffnen“ wird die gewählte App zur Standard-App für diesen Dateityp.",
+   "3D Studio öffnet ein Bild jetzt auch direkt, z. B. aus dem KI-Bildgenerator oder per „Öffnen mit …“.",
+   "Browser: Chrome-Erweiterungen – über das Puzzle-Symbol neben der Adresszeile (oder Menü › „Chrome Web Store öffnen“) geht es direkt in den Chrome Web Store. Dort auf „Hinzufügen“ klicken, kurz bestätigen, und die Erweiterung erscheint mit ihrem Knopf in der Leiste. Im Puzzle-Feld lassen sich installierte Erweiterungen öffnen (Optionen) und wieder entfernen; Updates holt der Browser selbst. Die meisten Erweiterungen laufen, einzelne Chrome-Funktionen fehlen noch.",
+   "Player › IPTV: Programmführer (EPG) – in der Senderliste steht bei jedem Sender, was gerade läuft, mit Fortschrittsbalken; „danach“ zeigt der Tooltip, und im Bild erscheinen Sendung, Uhrzeit und was als Nächstes kommt. ARD, ZDF und die Dritten bekommen das Programm automatisch (freie Zapp-Schnittstelle von MediathekView), für andere Sender lässt sich unter „EPG“ ein Programmführer im XMLTV-Format eintragen; Listen, die selbst einen mitbringen, werden ebenfalls genutzt.",
+   "Player › IPTV: Knopf „Gibeon TV APK bauen“ – baut die App für Android und Fire TV mit genau deiner Senderliste aus dem Player (nur diese Sender, in deiner Reihenfolge und mit deinen Gruppen) und legt sie als GibeonTV.apk in deinen persönlichen Ordner. Sie lässt sich über eine vorhandene Installation spielen."
+  ],
+  "verbessert": [
+   "Autostart: Programme, die beim Anmelden starten, öffnen jetzt minimiert. Steam, Discord, Telegram, Signal, Element, Nextcloud und KeePassXC starten direkt unsichtbar im Tray; bei allen anderen werden die Startfenster gleich in die Taskleiste gelegt. Später selbst geöffnete Fenster bleiben ganz normal offen.",
+   "Player › IPTV: Auch einfache M3U-Listen ohne #EXTINF-Angaben, Gruppen per #EXTGRP und Listen aus Windows-Programmen (Umlaute) werden richtig gelesen.",
+   "Browser: Ein einzelnes Wort oder eine Frage in der Adressleiste wird jetzt mit Google gesucht (vorher Brave Search). Wer selbst eine andere Suchmaschine gewählt hat, behält sie.",
+   "Browser: Der eingebaute Werbeblocker ist entfernt – wer weiter Werbung blocken möchte, installiert einfach eine Werbeblocker-Erweiterung aus dem Chrome Web Store (z. B. uBlock Origin Lite).",
+   "Taskleiste: Die App-Symbole sehen jetzt aus wie die Symbole im Systemtray – schlichtes, einfarbiges Zeichen ohne runde Fläche dahinter. Im Startmenü bleiben die runden Symbole.",
+   "Player › IPTV: Alle eingetragenen M3U-Listen ergeben jetzt eine gemeinsame Senderliste. Doppelte Sender (gleicher Name oder gleiche Adresse) werden nur einmal übernommen. Sendeplätze lassen sich ändern – auf die Nummer klicken und den neuen Platz eintippen oder mit ▲ ▼ verschieben –, und Sender, die dich nicht interessieren, löschst du mit ×. Reihenfolge und gelöschte Sender bleiben auch nach dem Aktualisieren erhalten; „gelöschte wiederherstellen“ und „Reihenfolge zurücksetzen“ holen alles zurück.",
+   "Orbit TV heißt jetzt Gibeon TV – neuer Name und neues Banner; die App lässt sich über die alte Orbit-TV-Installation aktualisieren, eigene Sender und Einstellungen bleiben erhalten. Download: github.com/markuspinkall-ux/creative-os/releases/download/gibeon-tv/GibeonTV.apk"
+  ],
+  "behoben": [
+   "Writer speichert neue Dokumente wieder als Word-Dokument (.docx) statt als Webseite (.html). Die nötige Word-Unterstützung fehlte im System; Writer bringt sie jetzt selbst mit. Ältere .html-Dokumente lassen sich weiter öffnen und über „Speichern unter“ als .docx sichern.",
+   "Browser: Wird ein Tab auf einen anderen Monitor gezogen, zeigt das neue Fenster jetzt auch die Lesezeichenleiste (und die übrigen Einstellungen) an.",
+   "KI-Bildgenerator: Die Einrichtung brach auf Grafikkarten mit 12 GB mit „CUDA out of memory“ ab. Bildteil und Textmodell werden jetzt nacheinander in getrennten Schritten verkleinert, sodass der Grafikspeicher dazwischen ganz frei wird. Eine abgebrochene Einrichtung macht dort weiter, wo sie stehen geblieben ist. Auch beim Malen sind Text- und Bildteil jetzt nie gleichzeitig auf der Grafikkarte."
+  ]
+ },
+ {
+  "datum": "2026-11-23",
+  "titel": "Drei neue bewegte Hintergründe, Rechtsklick-Menüs im Gibeon-Look, Grünfilter in Studio",
+  "neu": [
+   "Drei neue bewegte Hintergründe im Stil von Emerald Earth – Einstellungen › Darstellung › Hintergrundbild: „Umlaufbahn“ (ein Raumschiff kreist um die Erde und fliegt auch hinter ihr vorbei), „Nordlicht“ (wehendes Polarlicht über der Nachtseite, ein Satellit zieht vorbei) und „Mondbasis“ (Erdaufgang über dem Mond, die Rakete schwebt startbereit, die Lichter der Basis blinken). Alle gibt es in Graphit und Porzellan.",
+   "Studio: Grünfilter nachträglich verfeinern – „Toleranz“ und „Weiche Kanten“ wirken sofort, ohne dass die Kamera neu startet; „Standard wiederherstellen“ holt die Ausgangswerte zurück.",
+   "Studio: Deckkraft für jede Quelle (Kamera, Bild, Browserquelle …), z. B. für ein halbdurchsichtiges Logo.",
+   "Systemsteuerung › Grafikkarte: Modell als großes Abzeichen (z. B. „GeForce RTX 3060“), Grafikspeicher, Treiber, Anbindung – und live Auslastung, Temperatur, belegter Speicher, Leistung, Takt und Lüfter. Dazu die Beleuchtung der Karte: Effekt (Statisch, Atmen, Farbwechsel, Regenbogen, Aus) und Farbe, wird beim Anmelden wiederhergestellt (für Karten mit RGB-Beleuchtung, die OpenRGB unterstützt).",
+   "Startknopf: Beim Klick schießt die Rakete kurz nach oben hinaus (mit Geschwindigkeitsstrichen) und landet wieder im Knopf.",
+   "Systemsteuerung › Ton: Ist ein HyperX-Mikrofon angeschlossen (QuadCast S, DuoCast …), gibt es „RGB einstellen …“ – Effekt (Statisch, Atmen, Farbwechsel, Regenbogen, Aus) und Farbe; wird beim Anmelden wiederhergestellt.",
+   "Gibeon-Forum im Startmenü: Das neue Forum öffnet sich als eigene App mit eigenem Symbol – Fragen stellen, Ideen teilen, Fehler melden, angemeldet wird mit dem GitHub-Konto"
+  ],
+  "verbessert": [
+   "Systemtray: Jedes Symbol öffnet nur seinen eigenen Teil – Lautstärke-Symbol nur die Lautstärke, Drucker-Symbol nur den Drucker, Klick auf die Uhr nur den Kalender. WLAN/Netzwerk-Symbol (und freie Stellen im Tray) zeigt Netzwerk, VPN, Helligkeit und „Nicht sperren“.",
+   "Taskleiste: Der Startknopf ist etwas kleiner – bleibt aber größer als die App-Symbole.",
+   "System › Über Gibeon OS: OBS Studio steht nicht mehr in der Danksagung (ist ja durch Studio ersetzt). Neu genannt: GStreamer für Studio und Electron für den Browser.",
+   "Rechtsklick-Menüs im Gibeon-Look statt des schwarzen Standardmenüs: in Studio, Deck, Rechner, im Chat von Studio, in YouTube Music im Player und in allen Textfeldern (Rückgängig, Ausschneiden, Kopieren, Einfügen, Alles markieren).",
+   "Studio: Bei Kameras steht im Rechtsklick-Menü nicht mehr „Auf HDMI-A-1 zeigen“ und Co. Nur Capture-Karten (z. B. Konsole) bieten noch an, das Spiel auf einem anderen Monitor zu zeigen – mit verständlichen Namen („Monitor 2“).",
+   "Startmenü: Der Taskmanager steht nicht mehr im Startmenü – er öffnet sich wie bei Windows mit Strg+Umschalt+Esc oder Strg+Alt+Entf"
+  ],
+  "behoben": [
+   "Willkommen-Fenster: Der Schalter „Land anonym mitteilen“ war beim ersten Start ohne Funktion und meldete Fehler.",
+   "Android-Apps: Die erste App kommt jetzt auch dann direkt als eigenes Fenster, wenn Android schon im Hintergrund lief – die LineageOS-Oberfläche wird in jedem Fall geschlossen und die App neu geöffnet (außer du öffnest „Android“ bewusst).",
+   "Taskleiste: Im Startknopf lag oben ein hellblauer Streifen (falsches Blau, ragte teils über den Rand) – entfernt, der Knopf ist jetzt einfarbig in der Akzentfarbe.",
+   "Kalender: Geht beim Klick auf die Uhr jetzt direkt über der Taskleiste auf – mit demselben Abstand wie die anderen Menüs.",
+   "Rechtsklick-Menüs (Schreibtisch, Ablage, Dateien, Browser) gehen jetzt immer direkt am Mauszeiger auf – ist unten kein Platz, öffnen sie nach oben, statt weit über dem Zeiger zu landen.",
+   "Capture: Kein doppelter Ton (Echo/Pfeifen) mehr – eine nach einem Absturz übrig gebliebene Ton-Wiedergabe wird beim Start beendet und endet künftig immer mit Capture. Spielt Studio den Ton der Karte schon ab oder ist versehentlich ein Mikrofon als Tonquelle gewählt, sagt Capture Bescheid.",
+   "Capture: kein Echo mehr – der Ton wird jetzt wie bei Studio fest von der gewählten Konsole abgespielt; vorher griff die Wiedergabe teils trotzdem das Webcam-Mikrofon ab. Als Tonquelle steht nur noch der Ton der gewählten Konsole zur Wahl",
+   "Capture: Videoaufnahmen bekommen jetzt fest den Ton der gewählten Konsole – vorher konnte das Mikrofon statt der Konsole in der Datei landen",
+   "Ton › Mikrofon-Beleuchtung: Die Farbe der HyperX-Mikrofone (QuadCast S, QuadCast 2 S, DuoCast) lässt sich jetzt wirklich wechseln und bleibt auch erhalten – schnelle Klicks hintereinander gehen nicht mehr verloren",
+   "Capture: Echo endgültig behoben – Capture merkt sich die gewählte Tonquelle selbst, statt sie von Qt zu lesen (Qt hatte sie still auf das Standard-Mikrofon zurückgesetzt); außerdem spielt Capture nie etwas ab, das keine Capture-Karte ist, und der Onboard-Ton taucht nicht mehr als Quelle auf"
+  ]
+ },
+ {
+  "datum": "2026-11-22",
+  "titel": "Gibeon OS 3 „Emerald Earth“: neuer Hintergrund, Desktop als Video aufnehmen, Podcasts mit Kacheln, Studio aufgeräumt",
+  "neu": [
+   "Neue Version: Gibeon OS 3 „Emerald Earth“ – mit neuem Hintergrund für Graphit und Porzellan: die Erde aus dem All mit grünen Kontinenten, ziehenden Wolken, leuchtenden Städten auf der Nachtseite und dem Mond. Wie bei „Vivid Venus“ bewegt sich das Bild sanft (Wolken, funkelnde Sterne, die Rakete von der Venus). Auch Anmeldung, Sperrbildschirm, Startauswahl und die Startseite des Browsers zeigen das neue Motiv",
+   "Shots nimmt jetzt auch Videos auf: Druck-Taste und dann „Aufnehmen“ (oder Taste R), kurz den Bildschirm wählen – Bild, Mauszeiger und der Ton vom Desktop werden aufgenommen. Eine kleine Leiste zeigt die Laufzeit, „Stopp“ beendet die Aufnahme. Videos landen unter Videos › Bildschirmaufnahmen",
+   "Dateien und Ordner auf dem Schreibtisch lassen sich jetzt genau wie die Widgets mit der Maus auf einen anderen Monitor ziehen – dort zeigt ein Umriss, wo sie landen. Die Plätze bleiben gespeichert",
+   "Podcasts im Player zeigen jetzt Kacheln mit Cover – beim Öffnen die beliebtesten Podcasts in Deutschland, dazu Themen zum Stöbern",
+   "Studio: Rechtsklick auf eine Quelle – in der Liste oder direkt in der Vorschau – bietet Löschen, Ein-/Ausblenden, Bildfüllend und Nach vorne/hinten",
+   "Studio: Spiel-Aufnahmen – unter Einstellungen › Aufnahme wählst du, was in die Aufnahme kommt: „Alles wie im Bild“, „Spiel + Kamera“ oder „Nur das Spiel“. Overlays, Bilder, Browserquellen, Alerts und Umfragen bleiben dann aus der Aufnahme draußen, der Stream sieht weiter alles",
+   "Studio: „Aufnahme in 4K umwandeln …“ – eine fertige Aufnahme auswählen und nachträglich auf 4K hochskalieren (mit KI, wenn die Grafikkarte das kann). Automatisch nach jeder Aufnahme geht weiterhin unter Einstellungen › Aufnahme",
+   "Studio: Capture-Karte auf einem anderen Monitor zeigen – Rechtsklick auf die Quelle › „Auf … zeigen“. Dort läuft nur das Bild der Karte im Vollbild (samt ihrem Ton), ohne Overlays, Kamera-Ecke oder Umfrage. Beenden mit Esc, Doppelklick oder im Rechtsklick-Menü",
+   "Fenster öffnen sich jetzt dynamisch: Sie wachsen aus dem Symbol heraus, auf das du geklickt hast (Startmenü oder Taskleiste), schrumpfen beim Minimieren in ihr Taskleisten-Symbol zurück und kommen beim Wiederherstellen von dort wieder heraus",
+   "„Fehler melden“ im Startmenü: öffnet ein kurzes Meldeformular, die Version von Gibeon OS ist schon eingetragen. Auch auf der Webseite lassen sich Fehler melden – jede Meldung landet direkt beim Entwickler",
+   "Freiwillig: „Land anonym mitteilen“ – beim Einrichten und in Einstellungen › System › Datenschutz. Ist es eingeschaltet, meldet Gibeon OS einmal im Monat nur das Land (aus der Zeitzone), damit der Entwickler sieht, wo Gibeon OS genutzt wird. Keine IP, kein Name, keine Kennung; standardmäßig aus",
+   "Systemtray wahlweise oben links oder in der Taskleiste vor der Uhr (Systemsteuerung › Darstellung › Systemtray). In der Taskleiste sieht er aus wie die Uhr, die obere Leiste entfällt dann und die Menüs gehen unten rechts auf",
+   "Bereinigung in der Systemsteuerung (wie CCleaner): Analysieren zeigt, wie viel Platz frei wird – dann Papierkorb, Vorschaubilder, Browser- und Programm-Zwischenspeicher und ungenutzte Flatpak-Reste aufräumen. Optional: Shader-Cache, KI-Modelle, Systemprotokolle. Eigene Dateien bleiben immer unberührt",
+   "Autostart: Rechtsklick auf eine App im Startmenü › „Beim Anmelden starten“ – die App öffnet sich dann nach jeder Anmeldung. Gilt auch für Programme, die das selbst anbieten (z. B. Steam oder Discord „mit dem System starten“)",
+   "Startmenü nach Kategorien sortiert (Internet, Kreativ und Medien, Büro, Spiele, Werkzeuge, System …), immer aufgeklappt. In Systemsteuerung › Darstellung › Startmenü lässt sich auch die alte A–Z-Liste oder die Kachel-Ansicht mit Kategorie-Leiste wählen",
+   "Discord im Gibeon-Look: Discord läuft jetzt als offizielles Discord Web in einem eigenen Fenster mit Graphit- bzw. Porzellan-Farben, deiner Akzentfarbe und runden Formen – mit Zähler an der Taskleiste, Benachrichtigungen, Tray-Symbol und Bildschirm teilen. Einmal neu anmelden (auch per QR-Code mit dem Handy). Das Design lässt sich per Rechtsklick abschalten",
+   "Browser: Lesezeichen aus Chrome, Edge, Brave, Vivaldi, Opera, Firefox, LibreWolf und Zen übernehmen – beim ersten Start fragt der Browser von selbst, später im Menü „Lesezeichen importieren …“. Ordner bleiben erhalten.",
+   "Browser: Lesezeichen-Ordner in der Leiste – Rechtsklick auf ein Lesezeichen › „In Ordner“; Ordner lassen sich umbenennen und auflösen.",
+   "Browser: Passwörter speichern und automatisch ausfüllen – verschlüsselt mit dem Schlüsselbund deines Kontos, Übersicht im Menü „Passwörter …“.",
+   "Browser: Bild im Bild – sobald ein Video läuft, erscheint ein Knopf in der Leiste (auch per Rechtsklick aufs Video).",
+   "Browser: Leseansicht – Artikel ohne Werbung, Menüs und Ablenkung lesen (Knopf in der Leiste oder Rechtsklick).",
+   "Browser: Seite übersetzen und markierten Text übersetzen (Rechtsklick).",
+   "Browser: Ganze Seite als Bild speichern – auch alles unterhalb des Fensters, landet in Bilder › Bildschirmfotos.",
+   "Browser: Gesponserte Abschnitte in YouTube-Videos werden übersprungen (SponsorBlock, im Menü abschaltbar).",
+   "Browser: Dunkelmodus für helle Webseiten (im Menü einschalten, pro Seite abschaltbar).",
+   "Browser: Tabs, die 30 Minuten nicht benutzt wurden, schlafen und geben Arbeitsspeicher frei – beim Anklicken laden sie neu (auch per Rechtsklick auf den Tab)."
+  ],
+  "verbessert": [
+   "Uhrzeit, Datum und Akku sitzen jetzt unten in der Taskleiste hinter dem Papierkorb – nur leicht abgesetzt",
+   "Ist ein Fenster maximiert, fährt die obere Leiste nach oben weg: das Fenster nutzt den ganzen Platz bis zur Taskleiste, ohne Abstand an den Seiten. Geht die Maus an den oberen Rand, fährt die Leiste mit dem Tray herein und verschwindet wieder, wenn die Maus weggeht. Nur im Vollbild wird auch die Taskleiste verdeckt",
+   "Die runden Flächen hinter den App-Symbolen sind dunkler und heben sich besser vom Startmenü ab. Auch Symbole fremder Apps (z. B. selbst gebaute) bekommen automatisch diese runde Fläche",
+   "Die Ablage lässt sich ebenfalls auf einen anderen Monitor ziehen; „Auf Monitor verschieben“ im Rechtsklick-Menü ist dafür weggefallen",
+   "Podcasts lassen sich wieder per Texteingabe suchen (Enter im Suchfeld). Ein Klick auf eine Kachel öffnet den Podcast mit Cover und allen Folgen; „Neueste abspielen“, Folgen und Downloads direkt dort",
+   "Die überflüssigen Hinweistexte mitten im Player sind weg",
+   "Studio aufgeräumt: der Chat sitzt jetzt rechts über „Live gehen“ und „Aufnehmen“, die Umfrage hat links unter den Quellen einen eigenen Platz. Die Plattformen (Twitch, YouTube, Kick, TikTok, eigener Server) richtest du in den Einstellungen unter „Plattformen“ ein – rechts steht nur noch, wohin gesendet wird",
+   "Startmenü: Den Ordner „Gibeon OS Suite“ gibt es nicht mehr – alle Apps stehen jetzt ganz normal alphabetisch im Startmenü",
+   "OBS Studio ist entfernt – aufgenommen und gestreamt wird jetzt mit Studio. Damit entfällt auch die zweite virtuelle Kamera „OBS Virtuelle Kamera“; die „Gibeon Kamera“ von Broadcast bleibt",
+   "Studio: Neuer Knopf „Broadcast (Mikrofon & Kamera)“ rechts unter den Einstellungen – öffnet Broadcast direkt aus Studio",
+   "Studio: Die Spalten links und rechts lassen sich schmaler oder breiter ziehen (am Griff zwischen den Spalten, Doppelklick setzt zurück). Der Inhalt passt sich an, die Breite bleibt gespeichert",
+   "Capture zeigt jetzt nur noch echte Capture-Karten an – z. B. Elgato oder AVerMedia Live Gamer Mini, je nachdem, was angeschlossen ist. Webcams und virtuelle Kameras tauchen dort nicht mehr auf",
+   "Obere Leiste bei maximiertem Fenster: Sie fährt nur noch herein, wenn die Maus oben links an den Tray geht – rechts oben bleiben Minimieren, Maximieren und Schließen des Fensters frei bedienbar"
+  ],
+  "behoben": [
+   "Podcast-Suche: Ergebnisse kommen jetzt zuverlässig an, statt dass die Ansicht nur neu lädt",
+   "Studio: Kamera, Bilder und andere Quellen lassen sich in der Vorschau wieder frei verschieben und an den Ecken skalieren – vorher brach das Ziehen nach ein, zwei Pixeln ab",
+   "Studio: Wird die Gibeon Kamera als Quelle gewählt, schaltet Studio die Kamera in Broadcast selbst ein (und startet Broadcast, falls nötig) – vorher blieb das Bild leer, solange die Kamera in Broadcast aus war",
+   "Beim Einfahren der oberen Leiste blieb oben links ein Rest der Leiste stehen – jetzt verschwindet sie ganz",
+   "Der Converter hat wieder ein rundes Symbol wie die anderen Apps",
+   "Android-Apps öffnen sich nach dem Hochfahren gleich als eigenes Fenster – nicht mehr erst in der großen LineageOS-Oberfläche",
+   "Die Meldung „prohibited by secure boot policy“ beim Start ist weg: Mit eingeschaltetem Secure Boot lädt die Startauswahl keine eigenen Schriften mehr nach (das verbietet Secure Boot) und bleibt beim schlichten Menü",
+   "Shots: Bei schmalerem Fenster überlappten sich die Knöpfe in der Werkzeugleiste (z. B. Zuschneiden und Kopieren). Jetzt werden Beschriftungen weggelassen und die Zeichenwerkzeuge lassen sich zur Seite wischen",
+   "Oben links blieb bei maximiertem Fenster ein verschwommener Streifen über der Titelleiste stehen: Das Glas der eingefahrenen oberen Leiste wurde zwar abgeschaltet, aber nie neu gezeichnet. Jetzt verschwindet es sofort",
+   "Gibeon Kamera in Studio blieb leer: Broadcast griff sich ohne feste Wahl auch Capture-Karten (z. B. Live Gamer Mini) statt der Webcam und blieb an einer belegten Kamera hängen. Jetzt nimmt es nur Webcams, überspringt belegte Kameras, und Studio sagt, wenn die Gibeon Kamera kein Bild bekommen kann",
+   "Browser: Bei Lesezeichen mit langem Namen wurde das Symbol zu einem Strich zusammengedrückt. Jetzt bleibt es immer ganz, und Lesezeichen zeigen das echte Symbol der Seite (sonst den Anfangsbuchstaben)",
+   "Browser: Symbole in der Lesezeichenleiste wurden bei manchen Seiten falsch oder verzerrt angezeigt.",
+   "Startmenü: Die Ansicht A–Z oder Kacheln aus der Systemsteuerung wird jetzt sofort übernommen (vorher blieb das Menü bei den Kategorien).",
+   "Systemtray in der Taskleiste: Widgets lassen sich jetzt bis an den oberen Bildschirmrand schieben. Kommt der Tray wieder nach oben, rücken sie automatisch darunter.",
+   "Android-Apps: Beim ersten Klick nach dem Hochfahren kommt die App jetzt direkt als eigenes Fenster auf den Schreibtisch – vorher landete sie in der LineageOS-Oberfläche, bis man diese einmal geöffnet und geschlossen hatte.",
+   "Studio: Die Gibeon Kamera blieb leer (nur der Rahmen). Ursache: Das neue GStreamer bietet die virtuelle Kamera in einem Grafikspeicher-Format an, das Studio nicht verarbeiten konnte – jetzt holt Studio das Bild im normalen Format. Gilt auch für Webcams ohne feste Einstellung."
+  ]
+ },
+ {
+  "datum": "2026-11-21",
+  "titel": "Neu: Studio zum Aufnehmen und Streamen, Android-Apps mit Fensterrahmen, Startmenü aufgeräumt",
+  "neu": [
+   "Neu: Studio – Aufnehmen und live streamen im Gibeon-Look, als Ersatz für OBS. Hauptbild ist dein Bildschirm, ein Fenster, eine Kamera oder die Capture-Karte, dazu die Kamera in einer Ecke. Mikrofon, Desktop-Ton und eine weitere Tonquelle haben Pegel, Lautstärke und Stumm. Aufnahmen landen als MP4 oder MKV unter Videos › Studio. Gestreamt wird zu Twitch, YouTube oder einem eigenen Server, auch gleichzeitig. Nach der Anmeldung bei Twitch oder YouTube erscheint links der Chat, und Titel und Kategorie lassen sich direkt ändern. Kodiert wird auf der Grafikkarte, wenn möglich. OBS bleibt vorerst zusätzlich installiert",
+   "Android-Apps haben jetzt denselben Fensterrahmen wie alle anderen Fenster – mit der gewohnten Titelleiste, Minimieren, Maximieren und Schließen. Die kleine Android-Leiste oben im Fenster bleibt zusätzlich",
+   "Android-Apps öffnen sich im Tablet-Format: groß im Querformat statt schmal wie auf einem Handy. Maximieren und Größe ziehen am Rahmen funktionieren, die App passt sich kurz nach dem Loslassen an. Apps, die nur hochkant gedacht sind, wirken dabei manchmal gestreckt",
+   "Beides lässt sich in „Android-Apps“ unter „Fenster“ einzeln abschalten. Der Rahmen gilt ab dem nächsten Start von Android – einmal „Beenden“ und wieder „Starten“",
+   "Studio: Szenen – beliebig viele anlegen, umbenennen, duplizieren und mit einem Klick (oder Strg+1 … 9) wechseln, ohne Ruckler auch während des Streams",
+   "Studio: Bilder frei im Bild platzieren – ziehen zum Verschieben, an den Ecken proportional größer oder kleiner ziehen, Doppelklick füllt das Bild",
+   "Studio: Kamera ist beim Einblenden automatisch abgerundet; bei der Gibeon Kamera wird der grüne Hintergrund automatisch entfernt",
+   "Studio: Desktop-Ton – die Tonquelle (Lautsprecher, Kopfhörer, Headset) ist jetzt wählbar",
+   "Studio: Jede Szene speichert ihre Einstellungen – Quellen, Positionen, Größen, runde Ecken, Grünfilter, Ein/Aus sowie Lautstärke und Stumm (z. B. Szene „Pause“ mit stummem Mikrofon)",
+   "Studio: Elgato-Capture-Karten – Cam Link, Cam Link 4K, HD60 S+, HD60 X, 4K60 S+, 4K S, 4K X und Neo werden erkannt, „+ Capture-Karte“ nimmt sie zuerst und stellt das beste Format ein (1080p mit 60 Bildern/s, unkomprimiert); Karten ohne Linux-Treiber (z. B. HD60 S) meldet Studio klar",
+   "Stream Deck steuert Studio: neue Tastenart „Studio“ in Deck – Live gehen, Aufnahme, Szene wechseln (Name oder Nummer), nächste Szene, Mikrofon und Desktop-Ton stumm; startet Studio bei Bedarf. Die alte OBS-Beispielseite wird zur Studio-Seite",
+   "Studio: Multistream an Twitch, YouTube, Kick, TikTok und einen eigenen Server gleichzeitig – das Bild wird nur einmal kodiert und an alle Ziele verteilt (spart viel Leistung); bricht ein Ziel ab, laufen die anderen weiter. Kick-Chat erscheint links, sobald der Kanalname eingetragen ist",
+   "Studio: Capture-Karte mithören – bei „Weitere Tonquelle“ „Mithören“ einschalten und die Kopfhörer wählen; geht sofort, auch während des Streams. Studio warnt, wenn der Ton sonst doppelt im Stream landen würde",
+   "Studio: Upload-Ampel während des Streams – je Ziel grün „flüssig“, gelb „wackelig“ oder rot blinkend „Upload zu langsam“ (mit Rückstau in Sekunden und Tipp, die Bitrate zu senken)",
+   "Studio: Twitch und YouTube auch ohne Anmeldung – einfach den Stream-Schlüssel unter „Ziele“ eintragen; so geht Multistream an Twitch, YouTube, Kick und TikTok gleichzeitig",
+   "Studio: Auflösung 720p, 1080p, 1440p oder 4K und 24, 25, 30, 50 oder 60 Bilder/s frei kombinierbar; Capture-Karten nehmen automatisch das passende Format (z. B. 4K30)",
+   "Studio: Stream getrennt einstellbar – z. B. in 1440p aufnehmen und in 1080p/936p mit 30 Bildern/s streamen; Aufnahme-Qualität Normal/Hoch/Sehr hoch; Kodierer Automatisch oder Prozessor",
+   "Studio: Aufnahmen nach dem Aufnehmen automatisch auf 4K hochskalieren – „Schnell“ oder „KI“ (schärfer, NVIDIA); läuft im Hintergrund mit Fortschrittsanzeige, die 4K-Datei landet neben dem Original",
+   "Studio: Browserquellen für Alerts, Spenden, Subs & Co. (StreamElements, Streamlabs …) – Adresse eintragen, Seitengröße wählen, frei platzieren und skalieren; durchsichtiger Hintergrund wie bei OBS",
+   "Studio: Umfragen – Frage mit 2–5 Antworten, Zeitlimit und Ergebnisanzeige; erscheint als frei platzierbare Einblendung im Stream und in der Aufnahme, abgestimmt wird im Twitch-Chat mit 1, 2, 3 … (auch ohne Anmeldung, Kanalname reicht). Angemeldet kündigt Studio sie im Chat an und kann zusätzlich eine echte Twitch-Umfrage starten. Aussehen per CSS anpassbar",
+   "Player › YouTube Music neu: Vorschläge und Charts als Kacheln, eigene Suche mit Trefferliste, Favoriten als Kacheln; gespielt wird als reines Musikstück mit Cover statt Video – Werbung bleibt hörbar, wird aber nicht gezeigt („Überspringen“-Knopf, sobald YouTube es anbietet). Anmelden/Zustimmen über „Webseite“",
+   "Podcasts sind jetzt ein Reiter im Player – Abos und heruntergeladene Folgen werden übernommen, die eigene Podcast-App entfällt"
+  ],
+  "verbessert": [
+   "Neues Fluid-Design wie in der Vorschau: Oben gibt es jetzt eine Leiste aus zwei Glasfeldern. Links sitzt der Tray mit WLAN, Lautstärke, Bluetooth, Tastatur (DE) und den Symbolen von Steam, Discord, Messenger & Co. – ein Klick öffnet den Schnellzugriff direkt darunter. In der Mitte steht „Gibeon OS“, rechts Uhrzeit, Datum und bei Laptops der Akku – ein Klick öffnet den Kalender. Die Taskleiste unten geht über die ganze Breite bis an den Rand, ist schmaler und wirkt wie Glas mit Lichtkante; rechts sitzt der Papierkorb. Der Startknopf mit der Rakete ist rund und leuchtet sanft, bei offenem Startmenü stärker. Das Startmenü hat stark abgerundete Ecken und eine Lichtkante, die gewählte App erscheint als leuchtende Glasfläche, und der Scrollbalken passt zum Design. Widgets und Schreibtisch-Symbole bleiben unter der oberen Leiste. Gilt für Graphit und Porzellan",
+   "Fluid-Glas: Obere Leiste, Taskleiste und Startmenü sind jetzt wirklich durchscheinend, und der Hintergrund dahinter wird weichgezeichnet – wie Milchglas. Graphit und Porzellan",
+   "Schlichtere App-Symbole: Statt der Kachel mit blauem Rand sitzt jedes Symbol jetzt auf einer runden Fläche ohne Rand, ganz in Schriftfarbe – wie bei den Android-Apps. Im Startmenü, in der Taskleiste und in den Fenstern, in Graphit (dunkle Fläche) und Porzellan (zartgraue Fläche, ohne Blau)",
+   "Widgets im Fluid-Stil: Uhr, Wetter, RSS, Notizen, Twitch, Akku, KI, Leistungsanzeige und Ablage zeigen den Hintergrund jetzt weichgezeichnet hinter sich – wie Milchglas – mit hellem Rand und Lichtkante",
+   "Startmenü aufgeräumt: „Pictures“ und „3D-Ansicht“ stehen nicht mehr im Startmenü. Sie öffnen sich weiterhin automatisch, sobald du ein Bild oder eine 3D-Datei (.glb, .gltf) öffnest, zum Beispiel per Doppelklick in „Dateien“",
+   "Engine ist aus Gibeon OS entfernt. Eine installierte Engine und der Katalog „Eigene Apps“ in „Software“, der nur für sie da war, werden beim nächsten Anmelden entfernt. Eigene Spiele-Projekte im Ordner „Engine“ bleiben erhalten",
+   "Widgets lassen sich jetzt direkt auf einen anderen Monitor ziehen: am Griff festhalten und einfach mit der Maus hinüberziehen. Ein Umriss zeigt, wo das Widget landet. Der Weg per Rechtsklick auf den Griff geht weiterhin",
+   "ChatGPT ist komplett aus Gibeon OS entfernt – aus Taskleiste, Startmenü und den Kacheln der Browser-Startseite",
+   "Studio: Vorschau läuft flüssig im Takt des Bildes; Kameras und Bildschirm laufen getrennt, eine hakende Kamera reißt Vorschau, Aufnahme und Stream nicht mehr mit",
+   "Studio: Quellen jetzt links über dem schmaleren Chat (einklappbar); die Capture-Karte bleibt in der Szene gespeichert – auch wenn sie nach Neustart oder Umstecken eine andere Gerätenummer bekommt, und Studio verbindet sich beim Anstecken von selbst. Beim ersten Start mit Capture-Karte gibt es gleich eine fertige Szene „Capture-Karte“"
+  ],
+  "behoben": [
+   "Widgets steht nicht mehr im Ordner „Gibeon OS Suite“ – auch wenn noch eine ältere Verknüpfung herumliegt",
+   "Fehlermeldungen vor dem Systemstart („syntax error“, „Incorrect command“, „prohibited by secure boot policy“) beseitigt: die Startauswahl nutzte eine Schreibweise, die GRUB nicht kennt, und lud mit Secure Boot verbotene Zusatzmodule nach – verschwindet ab dem zweiten Start nach dem Update",
+   "Android-Apps: Die erste App nach dem Systemstart öffnet sich jetzt direkt als eigenes Fenster – Android (LineageOS) startet dafür unsichtbar im Hintergrund, statt die App erst in der ganzen LineageOS-Oberfläche zu zeigen"
+  ]
+ },
+ {
+  "datum": "2026-11-19",
+  "titel": "Neuer Name: Gibeon OS, neuer Software-Shop und Android-Apps",
+  "neu": [
+   "Android-Apps: Android-Apps und der Google Play Store laufen jetzt auf Gibeon OS. In der neuen App „Android-Apps“ (direkt im Startmenü) mit einem Klick einrichten – mit Play Store oder ganz ohne Google. Android-Apps öffnen sich als eigene Fenster und stehen im Startmenü, APK-Dateien lassen sich direkt installieren. Die App führt Schritt für Schritt durch die Anmeldung des PCs bei Google. Mit AMD- oder Intel-Grafik läuft Android mit Beschleunigung, mit NVIDIA ohne (für Apps okay, für Spiele zu langsam). Banking-Apps und Netflix in HD laufen oft nicht"
+  ],
+  "verbessert": [
+   "Neuer Name: Orbit OS heißt jetzt Gibeon OS, benannt nach dem berühmten Eisenmeteoriten aus Namibia. Der Name ist überall im System umgestellt: Startauswahl, Anmeldung, Systemsteuerung, Installer, Willkommen, Software und Hilfetexte. Der Startmenü-Ordner heißt jetzt „Gibeon OS Suite“, die virtuellen Geräte „Gibeon Kamera“ und „Gibeon Mikrofon“ (in Discord & Co. einmal neu auswählen). Version und Hintergrundbilder bleiben: Gibeon OS 2 · Vivid Venus. Eigene Dateien, Einstellungen und Messenger-Kontakte bleiben unverändert, bestehende IDs wie markus.orbitos2801 gelten weiter, neue IDs enden auf „gibeonos“",
+   "Software: neue Startseite mit Empfehlungen, Kategorien („Wofür brauchst du eine App?“) und beliebten Apps. Apps erscheinen als Kacheln mit Vorschaubild statt als Liste, deutsche Namen und Beschreibungen, keine Seitenzahlen mehr",
+   "Startmenü aufgeräumt: „Widgets“ steht nicht mehr im Startmenü. Geöffnet wird es per Rechtsklick auf den Schreibtisch → „Widgets öffnen“"
+  ],
+  "behoben": [
+   "Android-Apps: Das Einrichten brach mit „You must provide System OTA and Vendor OTA URLs“ ab. Android wird jetzt direkt von den offiziellen Waydroid-Servern geladen"
+  ]
+ },
+ {
+  "datum": "2026-11-18",
+  "titel": "Aufgeräumtes Startmenü: Deck, Broadcast und Shots",
+  "neu": [
+   "Deck sitzt jetzt im Tray neben Broadcast: Ein Klick öffnet den Editor fürs Stream Deck, ein grüner Punkt zeigt, dass ein Gerät verbunden ist. Der Gerätedienst startet wie bisher automatisch mit der Anmeldung",
+   "Tabellen-Ansicht: Drucken mit Vorschau (Strg+P) – im Hoch- oder Querformat, ganzes Blatt oder nur die Auswahl, alle Spalten auf eine Seitenbreite, Gitternetzlinien und fixierte Kopfzeilen auf jeder Seite. Auch als PDF speichern. Querformat aus der Excel-Datei wird übernommen",
+   "Orbit TV (Fire-TV-App, separat zum Installieren) im neuen Kachel-Look: Das Erste, ZDF und die Dritten direkt. Eigene Sender mit Name und M3U-Adresse hinzufügen, bearbeiten, Gruppen zuordnen, verschieben und als Favorit merken"
+  ],
+  "verbessert": [
+   "Broadcast, Deck und Shots stehen nicht mehr im Startmenü: Broadcast und Deck öffnest du über den Tray, Shots über die Druck-Taste. Als Programm für eine Stream-Deck-Taste lassen sie sich weiterhin auswählen",
+   "Capture: Solange das Fenster offen ist, geht der PC nicht in den Standby, der Bildschirm dunkelt nicht ab und sperrt nicht – praktisch beim Zocken über die Capture-Karte",
+   "Capture: Die passende Tonquelle wird jetzt auch bei eingebauten PCIe-Capture-Karten (z. B. Elgato 4K60 Pro, AVerMedia Live Gamer 4K) automatisch gefunden – nicht mehr nur bei USB-Karten",
+   "Startauswahl versteckt: Nach dem Mainboard-Logo geht es direkt zur Rakete. Die Auswahl der Systemversionen öffnest du mit Esc direkt nach dem Mainboard-Logo. Ging ein Update-Start schief, erscheint sie von selbst. Dauerhaft wieder anzeigen: sudo creative-grub-menue zeigen"
+  ],
+  "behoben": [
+   "Mail: „Bilder laden“ zeigt Bilder aus dem Internet jetzt wirklich an – vorher blieben sie trotz Erlaubnis leer. Neu: „Immer von diesem Absender“ merkt sich vertrauenswürdige Absender",
+   "Web-Apps (Claude, WhatsApp …): Download-Knöpfe funktionieren wieder. Dateien, die eine Web-App per neuem Fenster anbietet, landen jetzt direkt im Download-Ordner, statt im normalen Browser ins Leere zu laufen"
+  ]
+ },
+ {
+  "datum": "2026-11-17",
+  "titel": "Aus Creative OS wird Orbit OS – und: Start hängt nicht mehr am Bootlogo",
+  "neu": [
+   "Neuer Name: Creative OS heißt jetzt Orbit OS – überall im System: Startauswahl, Anmeldung, Systemsteuerung, Installer, Willkommen, App-Katalog und Hilfetexte. Die eigenen Programme heißen ohne „Creative“ (Browser, Engine, Deck, WhatsApp, Player, Notes …) und liegen im Startmenü-Ordner „Orbit Suite“; aus Creative 3D wird „3D Studio“, die virtuellen Geräte heißen „Orbit Kamera“ und „Orbit Mikrofon“ (in Discord & Co. einmal neu auswählen). Version bleibt „Orbit OS 2 · Vivid Venus“. Eigene Dateien, Einstellungen und Sicherungen bleiben unverändert (der Sicherungsordner heißt weiter „Creative-OS-Sicherung“, damit alte Sicherungen gefunden werden)",
+   "Broadcast: Neue Wahl „Auflösung“ – „Volle Auflösung (2K/4K)“ nutzt die ganze Auflösung der Webcam, z. B. 2560×1440 bei der Anker PowerConf C200 oder 4K bei der Logitech Brio (mit mindestens 24 Bildern/s). „Bis 1080p“ bleibt Standard und nimmt die flüssigste Bildrate",
+   "Orbit OS ist jetzt freie Software: Die eigenen Programme stehen unter der GPL-3.0 – jeder darf sie nutzen, untersuchen, verändern und weitergeben (Name und Logo bleiben Orbit OS vorbehalten). In der Systemsteuerung unter System › „Quellcode und Lizenzen“ steht das jetzt so, darunter Impressum und Datenschutz (welche Funktion mit welchem Dienst spricht – Orbit OS selbst sammelt nichts)",
+   "Messenger: Schreib direkt mit anderen Orbit-OS-Nutzern – im Tray neben dem Papierkorb, startet automatisch. Jeder Rechner bekommt eine Orbit-ID aus Name und vier Ziffern (z. B. markus.orbitos2801). Kontakte nur über angenommene Anfragen, Nachrichten gehen ohne Server direkt und verschlüsselt von Rechner zu Rechner; ist der andere offline, wartet die Nachricht und geht raus, sobald ihr beide online seid. Mit Schnellantwort im Tray, „Nicht stören“ und Zustellt-/Gelesen-Anzeige",
+   "Tabellen-Ansicht: Excel-Dateien (.xlsx, .xlsm) öffnen sich per Doppelklick – mit allen Blättern, Farben, Schrift, verbundenen Zellen, deutschen Zahlen- und Datumsformaten und der Formel der markierten Zelle. Markierte Zahlen zeigen unten Summe und Mittelwert, dazu Suchen (Strg+F), Kopieren und Zoom. Nur zum Ansehen, ohne Eintrag im Startmenü"
+  ],
+  "verbessert": [
+   "Startbildschirm: nur noch die Rakete, ohne Schriftzug"
+  ],
+  "behoben": [
+   "Schwarzer Bildschirm oder Anmelde-Schleife nach dem Anmelden: Die Fenster-Software KWin 6.8.3 von Fedora stürzt ab, wenn beim Starten die Maus bewegt wird (bekannter KDE-Fehler). Orbit OS nutzt bis zur Reparatur durch Fedora wieder KWin 6.8.2",
+   "Start blieb seit dem Update vom 15.11. am Bootlogo hängen (dahinter lief der Notfallmodus): Die Lautsprecher-Korrektur für das Galaxy Book hatte sich vor die Geräteerkennung gedrängt und gleichzeitig auf die Laufwerke gewartet – beides wartete aufeinander. Sie läuft jetzt im normalen Start; auf dem Galaxy Book bleibt der Ton an. Eine neue Prüfung verhindert solche Startreihenfolgen künftig",
+   "Startbildschirm mit NVIDIA: Die Rakete erscheint wieder. Der Startbildschirm wartete bis zu 8 Sekunden auf den NVIDIA-Treiber, der erst kurz vor Ende des Starts geladen wird – der Bildschirm blieb deshalb schwarz. Jetzt zeigt er die Rakete sofort über das Bild des Mainboards an und wechselt danach nahtlos auf die Grafikkarte",
+   "Startbildschirm: Die Rakete beim Hochfahren blieb auf manchen PCs schwarz (vor allem mit NVIDIA und mehreren oder gedrehten Monitoren). Die Startauswahl zwingt keine feste Auflösung mehr, sondern übernimmt die des Mainboards – so kann der Startbildschirm direkt weiterzeichnen. Außerdem bleibt „sudo creative-grub-design aus“ jetzt auch nach dem nächsten Neustart und nach Updates aus"
+  ]
+ },
+ {
+  "datum": "2026-11-16",
+  "titel": "Browser: Videowerbung auf YouTube und Twitch (Versuch)",
+  "neu": [
+   "Browser: Videowerbung auf YouTube wird übersprungen, ohne dass die Videos langsamer laden – wie bei Brave greift der Schutz ganz früh direkt in der Seite und entfernt die Werbedaten, bevor der Player sie liest; Werbeflächen auf Startseite und Suche verschwinden. Rutscht doch eine Werbung durch, wird sie stumm vorgespult und übersprungen. Auf Twitch steckt die Werbung im Stream selbst: dort wird sie stumm geschaltet und abgedeckt. Im Schild (Werbeblocker-Symbol) unter „Videowerbung überspringen (Versuch)“ abschaltbar"
+  ],
+  "verbessert": [],
+  "behoben": []
+ },
+ {
+  "datum": "2026-11-15",
+  "titel": "Creative OS 2 „Vivid Venus“, Creative WhatsApp, Weltraum-Shooter für die Creative Engine, Fenster mit Abstand und kurz „Browser“",
+  "neu": [
+   "Creative OS 2 „Vivid Venus“: Die Rakete ist am zweiten Planeten angekommen. Neues Hintergrundbild für Graphit und Porzellan – auch auf dem Anmelde- und Sperrbildschirm, im Installer und auf der Startseite des Browsers. Der Hintergrund bewegt sich ganz ruhig (Rakete schwebt, Sterne funkeln, Venus-Wolken ziehen) und pausiert, sobald ein Fenster den Schreibtisch verdeckt; abschaltbar unter Systemsteuerung › Darstellung › „Hintergrund bewegt“. „Mighty Mercury“ war Creative OS 1",
+   "Creative WhatsApp: eigene App statt der bisherigen WhatsApp-Verknüpfung – mit dem offiziellen WhatsApp Web innen (kein Sperr-Risiko für die Nummer). Zähler für ungelesene Nachrichten am Taskleisten-Symbol, Benachrichtigungen mit Klick zum Chat, läuft beim Schließen im Hintergrund weiter (Tray-Symbol), auf Wunsch Start mit dem PC, Nicht stören von Hand oder zu festen Zeiten, Vorschau und Ton abschaltbar, Rechtschreibprüfung Deutsch mit Vorschlägen per Rechtsklick, Downloads landen direkt in „Downloads“. Einstellungen mit Strg+, oder über das Tray-Symbol. Die bisherige Anmeldung bleibt erhalten",
+   "Taskleiste: Apps können einen Zähler am Symbol zeigen (z. B. ungelesene Nachrichten)",
+   "Systemsteuerung › Darstellung › Startmenü: ausgeblendete Apps mit einem Klick wieder anzeigen",
+   "Creative Engine: neues Genre „Weltraum-Shooter (3D)“ – Raumschiff aus der Verfolgerkamera, zweistufiges Fadenkreuz mit Zielerfassung, vier Waffen (Laser, Plasma, zielsuchende Raketen, Streuschuss; eigene Waffen anlegbar), Gegner (Jäger, Kreuzer, Geschütze), die zurückschießen, Planeten zum Landen (L), Raumbasen zum Reparieren und Raketen-Auffüllen, Asteroiden und ein Horizont-Planet am Rand der Welt",
+   "Weltraum-Shooter: modernes HUD mit Schadensanzeige (Schild und Hülle in Segmenten, Schiffssymbol färbt sich, Warnung bei kritischer Hülle, roter Bildrand bei Treffern), Radar, Tacho-Bogen und Waffenleiste mit Symbolen",
+   "Weltraum-Shooter: spürbarer Boost (Sichtfeld weitet sich mit Stoß, Kamera fällt zurück und wackelt, Geschwindigkeitsstreifen, lange Triebwerksflammen, Boost-Energie) und spürbares Bremsen (Bild zieht sich zusammen, Schiff nickt nach vorn, Bremsdüsen leuchten)",
+   "Weltraum-Shooter: Looping und Fassrollen – bei der Fassrolle prallen feindliche Schüsse ab",
+   "Creative Engine: Sektor-Editor – Gegner, Planeten, Raumbasen, Asteroidenfelder und einzelne Asteroiden frei auf der Karte setzen, verschieben, drehen; Höhe, Größe, Farben, Ring, Atmosphäre, eigenes Himmelsbild und Horizont rechts einstellen",
+   "Creative Engine: Steuerung selbst festlegen – für jede Aktion zwei Tasten, eine Maustaste und zwei Controller-Eingaben, mit Warnung bei doppelter Belegung und „Standard wiederherstellen“ (Jump'n'Run und Weltraum-Shooter)",
+   "Weltraum-Shooter: alle Grafiken austauschbar – eigene GLB-Modelle für Raumschiff, Gegner, Raumbasen, Planeten, Asteroiden und Geschosse; eigene Bilder für Planeten-Oberflächen, Horizont-Planet, Boden nach der Landung, Himmel, Fadenkreuz, Waffen-Symbole, Schiff in der Schadensanzeige, Leben-Symbol und Explosionen",
+   "Weltraum-Shooter: Proportionen der Raumschiffe einstellbar – Breite, Höhe und Länge einzeln für das eigene Schiff und jeden Gegner, dazu die Gesamtgröße von Gegnern und Raumbasen (Treffer-Bereich wächst mit)",
+   "KI-Helfer mit Stimme: liest Antworten vor – Satz für Satz schon während er schreibt, Code wird übersprungen („Den Code siehst du im Fenster“). Offline mit Piper, sechs deutsche Stimmen (Thorsten ist dabei, Kerstin, Ramona, Eva, Karlsson und Pavoque mit einem Klick nachladbar), Tempo und Lautstärke einstellbar, „Vorlesen“ an jeder Antwort, Esc hält an",
+   "Creative Engine: Hintergrundmusik für Spiele – eigene Musik (OGG, MP3, WAV) fürs Menü und für Levels, jedes Level kann eigene Musik oder Stille haben, Musik läuft in Dauerschleife und wird beim Wechsel übergeblendet; Lautstärke für Musik und Effekte einstellbar",
+   "Weltraum-Shooter: Klänge fürs Fliegen (Triebwerk wird mit dem Tempo höher und lauter), Boost, Bremsen, alle Waffen, Fassrolle, Looping, Abschüsse (räumlich, je nach Entfernung), Treffer am eigenen Schiff, Waffenwechsel und Reparatur – eingebaut und jeder Klang durch eine eigene Datei ersetzbar",
+   "Startauswahl (GRUB) im Creative-Design: Vivid-Venus-Hintergrund, Logo, Graphit-Farben und deutsche Hinweise – erscheint nur bei Problemen oder mit gedrückter Umschalttaste; „sudo creative-grub-design aus“ schaltet zurück aufs Textmenü",
+   "Akku-Widget für Laptops im Widget-Katalog (Creative Widgets › „Akku“ › Installieren): Ladestand als Ring auf dem Schreibtisch („Lädt – voll in …“, „Noch etwa …“), kleines Akku-Symbol mit Prozent in der Taskleiste und Mitteilung bei 15 % und 5 %; auf PCs ohne Akku bleibt es unsichtbar",
+   "Creative Engine: echte Landeanimation beim Weltraum-Shooter – in der Atmosphäre färbt sich das Bild, der Bug glüht beim Eintritt, das Schiff rüttelt, dann schräger Anflug auf den Landeplatz mit Bremsdüsen, Staubwolke und Aufsetzen. Beim Start hebt das Schiff ab, steigt durch die Wolken und schießt mit Boost zurück ins All",
+   "Creative Engine: Planeten sind jetzt im Verhältnis zum Schiff richtig groß (Beispiel-Venus 1.400 m Radius statt 160 m), mit eigener Atmosphärenschicht zum Landen und Luftwiderstand; Planeten bis 20 km Radius und Karten bis 30 km im Editor, die Sektorkarte zoomt automatisch passend",
+   "Creative Engine: Pausenmenü neu – sitzt immer richtig und ist unter Spieleinstellungen › „Pausenmenü“ einstellbar: Überschrift, Ausrichtung (Mitte/links/rechts), Breite, Schriftgröße, Farben, Abdunklung, eigenes Hintergrundbild und welche Knöpfe mit welchem Text erscheinen. Neu: „Level neu starten“ und die Steuerungsübersicht direkt im Pausenmenü",
+   "Creative Engine: Hintergrundmusik hat in den Spieleinstellungen eine eigene Box „Hintergrundmusik und Klang“ (Menü- und Level-Musik als OGG/MP3/WAV, Lautstärken; jedes Level kann eigene Musik bekommen)"
+  ],
+  "verbessert": [
+   "Startmenü und Taskleiste: Der Creative Browser heißt dort jetzt einfach „Browser“ (die Suche nach „Creative Browser“ findet ihn weiterhin)",
+   "Symbole: WhatsApp und Discord sehen jetzt wie ihre Originale aus – im Graphit- und Porzellan-Stil",
+   "Maximierte Fenster behalten rundum einen kleinen Abstand (auch zur Taskleiste) und ihre runden Ecken. Nochmal maximieren (Knopf, Doppelklick auf die Titelleiste oder Win+Pfeil hoch) stellt die alte Größe wieder her. Vollbild bei Videos und Spielen bleibt randlos",
+   "Startmenü: Taschenrechner, Notes, Pictures und Mail liegen jetzt direkt im Startmenü statt im Ordner „Creative Apps“ und heißen kürzer (die Suche nach den alten Namen findet sie weiterhin)",
+   "Startmenü: „Aus Startmenü entfernen“ fragt jetzt nach, bevor die App verschwindet",
+   "Startmenü: Angeheftete Apps lösen sich nur noch über die Taskleiste (Rechtsklick dort) – im Startmenü steht „In der Taskleiste angeheftet“",
+   "Brave ist nicht mehr im System – Webseiten, Links und PDFs öffnet der Creative Browser. Eigene Standard-Apps, die noch auf Brave zeigten, werden umgestellt",
+   "Discord hat jetzt auch im Startmenü sein neues Symbol",
+   "Creative Engine: Speichern-Knopf immer sichtbar oben (zeigt „Speichern“, wenn es Änderungen gibt, sonst „Gespeichert“), „Speichern unter … (Kopie)“ im Datei-Menü, Fehlermeldung, falls das Speichern nicht klappt",
+   "Systemsteuerung › Darstellung › Startmenü: Die Liste der ausgeblendeten Apps zeigt erst nur den ersten Eintrag und klappt beim Drüberfahren auf – dann bleibt sie offen",
+   "Browser: YouTube und andere Videos starten schneller – der Werbeblocker lässt die Videodaten selbst (hunderte Anfragen pro Video) ohne Prüfung durch und zeichnet seinen Zähler nur noch gesammelt neu statt bei jeder geblockten Anfrage",
+   "Bluetooth-Controller (Xbox, PlayStation) bleiben stabiler verbunden: Der Bluetooth-Adapter wird nicht mehr schlafen gelegt, Controller verbinden sich nach kurzen Aussetzern schnell von selbst wieder, und Bluetooth-LE-Controller wie der Xbox-Series-Controller bekommen kurze, feste Funkabstände",
+   "Widget-Katalog: Die analoge Uhr lässt sich wie die Notizen wieder entfernen („Entfernen“ statt „Installiert“) und jederzeit neu herunterladen – die Position bleibt erhalten",
+   "Browser: Der Werbeblocker ist auf Videoportalen (YouTube, Twitch) von Haus aus aus – dort sorgte er für Ladehänger, ohne die Videowerbung zuverlässig zu stoppen. Gegen allgemeine Werbung und Tracker auf allen anderen Seiten blockt er weiter; im Schild lässt er sich pro Portal wieder einschalten"
+  ],
+  "behoben": [
+   "Creative Browser: Einen Tab auf den linken Bildschirm ziehen öffnet jetzt auch dort ein neues Fenster (bisher wurde das Herausziehen nach links nicht erkannt); neue Browserfenster erscheinen auf dem Bildschirm mit dem Mauszeiger",
+   "Taskleiste: WhatsApp und Claude haben jetzt einen eigenen Eintrag und werden nicht mehr mit den Browserfenstern unter einem Symbol gestapelt",
+   "WhatsApp: Bei langsamem Internet erscheint das Fenster trotzdem sofort (statt erst nach dem Laden)",
+   "Notiz-Widget lässt sich jetzt auf einen anderen Monitor schieben – über die Widgets-App und per Rechtsklick (die Shell hatte die Monitorwahl für die Notizen bisher abgelehnt)",
+   "Taskleiste: Angeheftete Apps lassen sich per Rechtsklick wieder lösen – das Menü bot bisher immer nur „An die Taskleiste anheften“ an, weil es nicht wusste, dass die App schon angeheftet ist",
+   "Samsung Galaxy Book2 Pro (955XED, Alder Lake): Die eingebauten Lautsprecher bleiben nicht mehr stumm – Creative OS erkennt das Gerät und schaltet die Lautsprecher-Verstärker ein, die der Linux-Kernel bei diesem Modell noch nicht kennt (wirkt nach dem Update-Neustart; „creative-ton-fix“ zeigt den Stand)"
+  ]
+ },
+ {
+  "datum": "2026-11-14",
+  "titel": "Creative Browser mit Werbeblocker, Proton VPN, Notizen und Server-Modus",
+  "neu": [
+   "Schnellzugriff › „Nicht sperren“: verhindert für die laufende Sitzung, dass der PC nach 10 Minuten ohne Eingabe in den Anmeldebildschirm wechselt – der Bildschirm bleibt an. Nach dem Abmelden oder Neustart ist wieder alles wie gewohnt",
+   "Creative Deck: das Elgato Stream Deck ohne Elgato-Software – jede Taste mit Beschriftung, Symbol und Farbe belegen: Programme starten, Befehle, Webseiten, Tastenkürzel, Text einfügen, Musik steuern, Lautstärke, Mikrofon stumm, Töne abspielen, Seiten wie Ordner und OBS Studio (Aufnahme, Stream, Szenen, Replay). Einstecken genügt – die Tasten sind sofort da, auch ohne geöffnetes Programm. Unterstützt Stream Deck MK.2, Original, XL, Mini, Neo und +",
+   "Creative Browser: der eigene Webbrowser von Creative OS – mit H.264, damit Twitch und YouTube flüssig laufen. Tabs (verschieben, stummschalten, wiederherstellen mit Strg+Umschalt+T), Adressleiste mit Vorschlägen aus Verlauf und Lesezeichen, Lesezeichenleiste, Downloads, Seite durchsuchen, Zoom, privates Fenster, Rückfragen für Kamera/Mikrofon/Standort und die Creative-Startseite. Brave bleibt vorerst installiert",
+   "Taskleiste: Beim Drüberfahren über ein Programm erscheint sein Name in einer kleinen Karte (bei mehreren Fenstern mit Anzahl)",
+   "Schreibtisch: Dateien und Ordner umbenennen – Rechtsklick › Umbenennen oder F2, der Name lässt sich direkt unter dem Symbol bearbeiten. Ein neuer Ordner startet gleich mit dem Namensfeld; der Platz des Symbols bleibt erhalten",
+   "Creative Browser: Werbeblocker eingebaut (uBlock-Origin- und EasyList-Filter) – blockiert Werbung und Tracker, blendet Werbeflächen aus und hilft gegen Videowerbung. Das Schild in der Adressleiste zeigt, wie viel blockiert wurde, und schaltet ihn pro Seite oder überall aus",
+   "Creative Browser: Lautstärke-Verstärker bis 600 % für Videos und Musik (YouTube, Twitch, Vimeo …) – Lautsprecher-Knopf neben der Adressleiste, sobald ein Tab Ton abspielt",
+   "Creative Browser: Tab aus der Leiste ziehen öffnet ihn als eigenes Fenster – auf dem Bildschirm, auf dem du ihn loslässt (auch per Rechtsklick › „In neues Fenster verschieben“)",
+   "Taskleiste: Programme selbst anheften und lösen – im Startmenü per Rechtsklick › „An die Taskleiste anheften“ bzw. „Von der Taskleiste lösen“, ebenso per Rechtsklick auf ein Programm in der Taskleiste (auch auf ein gerade geöffnetes)",
+   "Proton VPN: Systemsteuerung › VPN – WireGuard-Konfiguration von Proton (auch mit dem kostenlosen Konto) hinzufügen und mit einem Klick verbinden. Mehrere Länder möglich, Ein/Aus auch im Schnellzugriff. Die Verbindung gehört nur deinem Benutzerkonto, startet nie von selbst und schickt auch die DNS-Anfragen durch den Tunnel – ganz ohne Proton-App",
+   "Notizen-Widget: in Creative Widgets › Widget-Katalog installieren, dann direkt auf dem Schreibtisch hineinklicken und tippen. Alles wird automatisch gespeichert und ist nach dem Neustart wieder da – auch nach dem Entfernen und erneuten Installieren"
+  ],
+  "verbessert": [
+   "Creative Deck nutzt den Creative Browser: Die Browser-Taste startet ihn statt Brave (bestehende Brave-Tasten werden umgestellt), und „Webseite öffnen“ öffnet die Seite im Creative Browser",
+   "Startmenü: Von Steam angelegte Spiel-Verknüpfungen erscheinen nicht mehr – Spiele findest du im Game Launcher",
+   "Game Launcher: Installieren und Spielen öffnet nicht mehr das große Steam-Fenster – Steam startet unsichtbar im Hintergrund, beim Installieren erscheint nur Steams kleine Rückfrage zum Speicherort, den Fortschritt zeigt der Game Launcher",
+   "Creative Browser passt sich jetzt genau an Graphit und Porzellan an – dieselben Farben wie Taskleiste und Systemsteuerung, inklusive Akzentfarbe. Wechselt man das Design in der Systemsteuerung, zieht der Browser sofort mit (auch Startseite und Webseiten mit hellem/dunklem Modus)",
+   "Claude und WhatsApp laufen jetzt im Creative Browser – als eigenes Fenster ohne Adressleiste, mit eigener Anmeldung und eigenem Symbol in der Taskleiste. Links daraus öffnen sich im Creative Browser. Einmal neu anmelden ist nötig",
+   "Taskleiste: Der Creative Browser ersetzt Brave als Browser-Symbol",
+   "Taskleiste: YouTube und Twitch sind nicht mehr fest angeheftet (im Startmenü bleiben sie; wer mag, heftet sie per Rechtsklick wieder an)",
+   "Startmenü: YouTube und Twitch sind keine eigenen Einträge mehr – beide laufen jetzt einfach im Creative Browser"
+  ],
+  "behoben": [
+   "Server-Modus gilt nur bis zum Neustart: Nach dem Beenden – und nach jedem Neustart des PCs – kommt wieder die normale Anmeldung statt der Server-Maske",
+   "Dateien: „Papierkorb leeren“ im Papierkorb tat nichts – jetzt kommt die Rückfrage und der Papierkorb wird geleert, wie über das Symbol in der Taskleiste",
+   "Creative 3D: Das Einrichten von TRELLIS.2 brach kurz vor Schluss ab („einops fehlt“) – der Baustein für die Hintergrund-Entfernung ist jetzt im Container. Einfach erneut einrichten, die schon geladenen Modelle bleiben erhalten",
+   "Systemsteuerung › Bildschirme: Hochkant gestellte Monitore werden sauber beschriftet (Name und Auflösung untereinander, z. B. „1080 × 1920 · hochkant“)",
+   "Creative Deck: Programme wie Creative Player, Terminal oder Dateien öffneten sich über eine Taste unsichtbar – sie erscheinen jetzt normal",
+   "Creative Browser startete nicht (er beendete sich sofort ohne Meldung) – er ist jetzt richtig in Electron eingebaut und öffnet sich"
+  ]
+ },
+ {
+  "datum": "2026-11-13",
+  "titel": "Server-Look und schärfere 3D-Figuren",
+  "neu": [
+   "Creative OS hat jetzt Versionsnamen: Das hier ist Creative OS 1 „Mighty Mercury“. Wie die Rakete im Logo fliegt jede neue Version einen Planeten weiter – als Nächstes kommt „Vivid Venus“. Zu sehen in der Systemsteuerung, im Willkommensfenster und bei den Neuerungen",
+   "Game Launcher: deine Steam-Spiele im Vollbild als Kacheln – mit dem Controller durchblättern, starten oder installieren, wie Big Picture. Passt sich Graphit und Porzellan an, läuft auf dem Hauptbildschirm und steht im Startmenü; mit ☰ geht es zurück zum Desktop",
+   "Systemsteuerung › System: „Game Launcher beim Start öffnen“ – nach der Anmeldung geht es direkt zu den Spielen",
+   "Creative 3D: zweites Modell TRELLIS.2 (4 Mrd. Parameter, genauer, mit Material) – läuft auf 12-GB-Grafikkarten im Sparmodus, bei dem jedes Teilmodell nur für seinen Schritt auf die Grafikkarte kommt. Reicht der Speicher bei „Hoch“ nicht, rechnet es automatisch mit kleinerer Auflösung weiter",
+   "Creative 3D legt das Originalfoto auf die Vorderseite der Figur: Gesichter, Schrift und Muster werden so scharf wie im Bild – die Rückseite behält die berechnete Textur. Passt das Foto nicht genau zur Form, bleibt alles wie bisher",
+   "Anmeldebildschirm im Server-Modus mit eigenem Aufbau im Graphit- bzw. Porzellan-Look: einfarbiger Hintergrund, Server-Gehäuse mit blinkenden LEDs, Kennzeichen „SERVER-MODUS · ONLINE“ und die Adressen auf einen Blick – man sieht sofort, dass der PC als Server läuft",
+   "Creative Broadcast: KI-Upscaling der Kamera auf 1080p – „Schnell“ oder „Beste Schärfe“, rechnet auf der NVIDIA-Grafikkarte und entfernt dabei auch JPEG-Klötzchen der Webcam. Die Rechenzeit pro Bild wird angezeigt, bei zu viel Last gibt es einen Hinweis",
+   "Schreibtisch-Symbole lassen sich frei verschieben: einfach an die gewünschte Stelle ziehen, der Platz bleibt gespeichert – wie bei Windows",
+   "Update im Terminal mitlesen: „creative-update --verfolgen“ zeigt live, was das Update gerade tut – auch das automatische",
+   "3D-Ansicht: GLB- und glTF-Dateien per Doppelklick ansehen wie Fotos – drehen, zoomen, mit den Pfeiltasten durch den Ordner blättern, auf Wunsch langsam drehen lassen. Steht direkt im Startmenü",
+   "Neues Hintergrundbild zu „Mighty Mercury“: Die Creative-Rakete fliegt zum Merkur, nah an der Sonne – in Graphit und Porzellan, auch auf der Brave-Startseite"
+  ],
+  "verbessert": [
+   "Creative Broadcast nutzt die höchste Bildrate deiner Webcam (bis 60 Bilder/s, z. B. 720p60) statt fest 30 – die virtuelle Kamera für OBS, Discord & Co. läuft entsprechend flüssiger. Angezeigt wird, was die Webcam liefert und was die Creative Kamera sendet",
+   "„Creative Software“ heißt jetzt einfach „Software“ und steht direkt im Startmenü statt im Ordner „Creative Apps“",
+   "Creative Engine hat ein neues Symbol im Stil aller Creative-Apps (Graphit- und Porzellan-Kachel)",
+   "Creative Widgets listet jetzt alle Widgets, auch den Musik-Visualizer",
+   "Rechtsklick auf den Schreibtisch aufgeräumt: Widgets (Ablage, Wetter, RSS, KI-Helfer, Leistungsanzeige, Musik-Visualizer) schaltest du jetzt in Creative Widgets oder in Systemsteuerung › Darstellung ein und aus",
+   "Systemsteuerung › Darstellung: neue Karte „Widgets“ mit allen Schreibtisch-Widgets und einem Knopf zu Creative Widgets",
+   "Game Launcher: viel größere Kacheln – und wahlweise eine Listenansicht mit Cover, Spielzeit und Größe (umschalten oben rechts, mit der View-Taste am Controller oder „V“)",
+   "Der alte Sprachassistent ist komplett entfernt – kein Tray-Symbol, kein Hintergrunddienst, keine Sprachmodelle mehr (das Abbild wird dadurch kleiner). Fragen beantwortet jetzt der KI-Helfer auf dem Schreibtisch",
+   "Game Launcher hat ein eigenes, leichtes Symbol im Stil der übrigen Creative-Apps (Graphit und Porzellan)"
+  ],
+  "behoben": [
+   "OBS Studio hat jetzt ein eigenes Symbol im Creative-Stil (Graphit und Porzellan) – im Startmenü, in der Taskleiste, im Tray und in der Titelleiste statt des Original-Logos",
+   "Neue Dateien auf dem Schreibtisch (z. B. Downloads) liegen nicht mehr unter oder über Widgets, sondern suchen sich den nächsten freien Platz daneben, darunter oder darüber – auch wenn ein Widget verschoben wird",
+   "Beim Ziehen einer Datei blieb ein Datei-Symbol (z. B. „JPEG“) auf dem Schreibtisch stehen, auch nachdem die Datei gelöscht war",
+   "Systemsteuerung › Updates zeigt den Fortschritt wieder an, wenn sie während eines Downloads geschlossen und neu geöffnet wird – das Update lädt im Hintergrund weiter",
+   "Game Launcher fehlte im Startmenü und in der Suche – er steht jetzt unter „G“ im Startmenü",
+   "Game Launcher öffnet sich jetzt zuverlässig auf dem Hauptbildschirm aus den Bildschirm-Einstellungen (vorher konnte er auf einem anderen Monitor landen)",
+   "Schreibtisch-Symbole lassen sich jetzt wirklich frei verschieben: Beim Ziehen zeigt ein Rahmen den Zielplatz, Widgets bleiben frei, auf einen Ordner oder die Ablage ziehen geht weiterhin – und über einem Fenster wird die Datei an das Programm übergeben",
+   "Creative 3D: „TRELLIS.2 einrichten“ hat versehentlich das alte TRELLIS eingerichtet – jetzt wird wirklich TRELLIS.2 geladen. Beim ausgegrauten „3D-Figur erstellen“ steht nun dabei, was noch fehlt",
+   "Creative 3D zeigt die Figur wieder in der echten 3D-Vorschau: Die Browser-Engine hat das Laden der Figur blockiert, deshalb sprang ständig die „Einfache Vorschau“ an. Außerdem schaltet Creative 3D nicht mehr von selbst um, wenn die Vorschau kurz hakt"
+  ]
+ },
+ {
+  "datum": "2026-11-12",
+  "titel": "Creative Writer wie Word, helles Design für alle Apps und Ziehen & Ablegen",
+  "neu": [
+   "KI-Helfer als Desktop-Widget: Wissensfragen stellen („Wer war der erste Bundeskanzler?“), Dinge erklären lassen oder E-Mails formulieren – mit dem Open-Source-Modell Gemma 4, komplett auf dem eigenen PC, ohne Konto und ohne Cloud",
+   "Creative Writer im Stil von Word: Menüband, Datei-Bereich mit Vorlagen, Formatvorlagen, Inhaltsverzeichnis, Kopf- und Fußzeile mit Seitenzahlen, Zoom und Seitenansicht",
+   "Creative Writer öffnet und speichert Word-Dateien (.docx), dazu PDF, ODT, HTML und Markdown – mit Rechtschreibprüfung auf Deutsch",
+   "Startmenü: alle Creative-Programme im Ordner „Creative Apps“",
+   "Creative Software → „Eigene Apps“: die Creative Engine zum Herunterladen – Spiele per Klick bauen, mit Charakter-Editor",
+   "Systemsteuerung → Benutzerkonten: Konten hinzufügen und löschen (auf Wunsch mit Sicherung der Dateien), Passwort ändern, Konten ohne Passwort, Administrator-Rechte vergeben",
+   "Benutzerkonten ohne Passwort (nur Standardkonten) – am Anmelde- und Sperrbildschirm genügt Enter",
+   "Creative Engine: Sprechblasen-Dialoge für NPCs, freie Seiten in der Timeline mit Anzeigedauer in Sekunden und eigene Bilder oder Videos – auch im Vollbild",
+   "Creative Engine: mehrere Angriffe mit eigener Taste und Bewegung, Lebensanzeige (Herzen, Balken oder Zahl), Gegner mit Lebensbalken und eigene Grafiken für Anzeige und Sprechblasen",
+   "Creative 3D: neue Qualität „Sehr hoch“ – Textur per KI (Real-ESRGAN) auf 4096 × 4096 hochgerechnet",
+   "Helles Design „Porzellan“ unter Darstellung – mit Akzentfarben Blau, Grün, Orange und Lila, auch für Anmelde- und Sperrbildschirm",
+   "Dateien: Ziehen & Ablegen – auf Ordner, in die Seitenleiste, zwischen Fenstern und in andere Programme (Strg = kopieren, Umschalt = verschieben)",
+   "Schreibtisch: Symbole auf Ordner, in „Dateien“ oder andere Programme ziehen und Dateien von außen ablegen",
+   "Taskleiste: Rechtsklick auf ein Programm → „Neues Fenster“ oder „Fenster schließen“",
+   "Installation im Graphit-Look – vom Startmenü bis „Fertig“",
+   "Neuerungen erscheinen direkt hier im Update-Center statt auf GitHub"
+  ],
+  "verbessert": [
+   "Helles Design „Porzellan“ jetzt auch in Art, Cut, FTP, 3D, Notes, Software, Widgets, OBS und auf der Brave-Startseite",
+   "Porzellan: Programmsymbole im Startmenü, in der Taskleiste und in den Titelleisten jetzt hell mit dunklen Strichen (eigenes Symbol-Design „Creative Porzellan“)",
+   "Creative 3D: KI-Einrichtung prüft Speicherplatz und Grafikkarte vorab, versucht das Laden bis zu dreimal und erkennt Abstürze von podman",
+   "Creative 3D: Bildverständnis (DINOv2) kommt jetzt von Hugging Face – unabhängig von Metas Download-Server",
+   "Creative 3D: Verbesserungen am Rechenteil kommen mit dem System-Update, ohne den 14-GB-Container neu zu laden",
+   "Brave: Menüs und Rechtsklick-Menü im Graphit-Look",
+   "Während ein Update oder die Creative-3D-KI lädt, geht der PC nicht mehr von selbst in den Standby",
+   "KI-Helfer: Antworten auf Wissensfragen stützen sich auf passende Wikipedia-Artikel (mit Quellen-Link); das Modell wird einmal für alle Konten geladen und gibt den Grafikspeicher nach 10 Minuten Ruhe wieder für Spiele frei",
+   "Anmeldebildschirm: Konten ohne Passwort zeigen kein Passwortfeld mehr – ein Klick auf das Profilbild (oder „Anmelden“) genügt",
+   "Neu angelegte Konten bekommen den Willkommens-Assistenten nicht mehr – das System ist ja schon eingerichtet",
+   "Tray: Programme wie Steam oder Discord lassen sich per Rechtsklick → „Beenden“ schließen (Systemprogramme, die immer laufen, ausgenommen)"
+  ],
+  "behoben": [
+   "Schwarzer Bildschirm nach der Anmeldung (vor allem bei der ersten Anmeldung neuer Konten): Die Oberfläche konnte beim Laden der App-Symbole hängen bleiben – Symbole kommen jetzt als fertige Bilddateien, Hintergrund-Ergebnisse laufen sicher über den Haupt-Thread",
+   "Creative 3D: KI-Einrichtung brach mit „401 Client Error“ ab – die Modelle werden jetzt mit Grafikkarte geladen",
+   "Creative 3D: Die einfache Vorschau war oft dauerhaft an – jetzt startet die echte 3D-Vorschau notfalls per Software",
+   "Creative 3D und Creative Cut: aufgeklappte Auswahllisten waren durchsichtig",
+   "Benutzerkonten: Die Schalter „Kein Passwort?“ und „Administrator?“ hatten keine Beschriftung",
+   "Die Entf-Taste auf dem Schreibtisch kam nicht an – jetzt landen ausgewählte Symbole im Papierkorb",
+   "Creative 3D: „KI einrichten“ brach mit einem libusb-Fehler ab",
+   "Bluetooth einschalten: kein roher Fehlertext mehr („PowerState: off-enabling“) – braucht der Adapter einen Moment, wird automatisch erneut versucht",
+   "Anmeldebildschirm: konnte seine Einstellungen nicht lesen (Fedora überschrieb sie) – helles Design, Server-Modus-Anzeige und Konten ohne Passwort werden jetzt erkannt"
+  ]
+ },
+ {
+  "datum": "2026-11-11",
+  "titel": "Mail-Anmeldung, Restzeit beim Update und Feinschliff",
+  "neu": [
+   "Creative Mail: Anmeldung mit E-Mail-Adresse und Passwort bei Gmail, GMX, WEB.DE, T-Online, Yahoo, iCloud und anderen – ohne Google-Datei",
+   "Update-Center: Restzeit auch beim Entpacken und Einrichten, mit Schreibgeschwindigkeit der Festplatte",
+   "Anmelde-Ton, sobald der Desktop erscheint",
+   "Creative 3D: TRELLIS statt TripoSR – deutlich bessere 3D-Figuren aus Fotos"
+  ],
+  "verbessert": [
+   "Update-Center: genaue Restzeit beim Herunterladen",
+   "Claude-Fenster im Graphit-Look",
+   "OBS behält bei jedem Update sein Creative-Symbol",
+   "Der Passwortspeicher (KWallet) fragt nicht mehr nach einem eigenen Passwort"
+  ],
+  "behoben": [
+   "Update blieb scheinbar bei 92 % stehen – jetzt ist zu sehen, was passiert und wie lange es noch dauert",
+   "Creative Mail wollte eine Anmeldedatei von Google"
+  ]
+ },
+ {
+  "datum": "2026-11-10",
+  "titel": "Creative 3D, Server-Modus und Graphit überall",
+  "neu": [
+   "Creative 3D: aus einem Foto wird eine 3D-Figur, auf Wunsch mit Skelett",
+   "Server-Modus im Ein/Aus-Menü: nur „Mein Server“ bleibt online",
+   "Creative Cut: magnetische Zeitleiste, Übergänge, Looks, Tempo, Titel und Musik",
+   "Creative Art: Photoshop-Pinsel laden",
+   "Neue Creative Mail"
+  ],
+  "verbessert": [
+   "Graphit-Dialoge für alle Apps (Öffnen, Speichern, Rückfragen)",
+   "Terminal und Taskleiste im Graphit-Look",
+   "Startmenü: Graphit-Kacheln für alle Apps, FTP und Cut sichtbar",
+   "Profilbild im runden Avatar",
+   "Mein Server: echte Heimnetz-Adresse und Verbindungsprüfung",
+   "Tray zeigt die Symbole aller Hintergrund-Apps richtig"
+  ],
+  "behoben": [
+   "DuckDNS-Fehler bei „Mein Server“",
+   "Hintergrundbilder nur noch aus dem Ordner „Bilder“, nicht aus Unterordnern"
+  ]
+ },
+ {
+  "datum": "2026-11-09",
+  "titel": "Cut, FTP, Magazin und mehr",
+  "neu": [
+   "Creative Cut – Videoschnitt",
+   "Creative FTP – Dateien auf den eigenen Webspace laden",
+   "Creative Magazin – Nachrichten als Standard-App",
+   "Creative Art: Ebenenmasken, weiche Auswahl und freie Transformation",
+   "ChatGPT als offizielle OpenAI-App"
+  ],
+  "verbessert": [
+   "Creative Software: Entdecken alphabetisch in Zehnerseiten",
+   "Dateien: Kopiertes lässt sich in anderen Fenstern einfügen",
+   "Schreibtisch-Symbole lassen sich zwischen Monitoren verschieben",
+   "Google-Drive-Konten werden beim Anmelden eingebunden"
+  ],
+  "behoben": []
+ },
+ {
+  "datum": "2026-11-08",
+  "titel": "Creative Software und neue Apps",
+  "neu": [
+   "Creative Software ersetzt Discover als Software-Shop – mit eigenen Apps und Flatpak-Import",
+   "Creative Podcast",
+   "Brave-Knopf: YouTube-Videos direkt auf dem Desktop ansehen",
+   "Claude als App im Startmenü"
+  ],
+  "verbessert": [
+   "Updates laden nur noch die geänderten Teile – deutlich kleinere Downloads",
+   "Installations-ISOs werden nur noch bei Bedarf gebaut"
+  ],
+  "behoben": [
+   "MariaDB-Einrichtung brach bei der Rechtevergabe ab",
+   "Einige Creative-Apps starteten nicht aus dem Startmenü"
+  ]
+ },
+ {
+  "datum": "2026-11-07",
+  "titel": "Writer, Art und Widgets",
+  "neu": [
+   "Creative Writer – Textverarbeitung",
+   "Creative Art – Bildbearbeitung mit Ebenen",
+   "Creative Widgets mit Uhr zum Herunterladen und Twitch-Favoriten",
+   "Wikipedia-Suche und Systemlautstärke im Tray"
+  ],
+  "verbessert": [
+   "Desktop-Widgets lassen sich zwischen Monitoren verschieben",
+   "Papierkorb im Tray und in Dateien vollständig leeren",
+   "Mein Server: MariaDB lässt sich starten"
+  ],
+  "behoben": [
+   "Eingaben in den RSS- und Wetter-Widgets kamen nicht an"
+  ]
+ },
+ {
+  "datum": "2026-11-06",
+  "titel": "Widgets und OBS",
+  "neu": [
+   "Verschiebbare RSS- und Wetter-Gadgets auf dem Desktop"
+  ],
+  "verbessert": [
+   "OBS: Bildschirmaufnahme unter Wayland",
+   "Broadcast merkt sich das Mikrofon für die Rauschunterdrückung"
+  ],
+  "behoben": []
+ },
+ {
+  "datum": "2026-11-05",
+  "titel": "Google Drive und Benutzerkonten",
+  "neu": [
+   "Google Drive in Systemsteuerung und Dateien",
+   "Benutzerkonten und Desktop-Auswahl",
+   "MariaDB für „Mein Server“"
+  ],
+  "verbessert": [
+   "Capture: Wiedergabekanal wählbar"
+  ],
+  "behoben": [
+   "Ablage: App-Symbole luden manchmal nicht"
+  ]
+ },
+ {
+  "datum": "2026-11-04",
+  "titel": "Graphit-Sperrbildschirm und Laufwerke",
+  "neu": [
+   "Sperrbildschirm im Creative-Graphit-Stil",
+   "Tray: „Nicht stören“ und Bluetooth-Steuerung"
+  ],
+  "verbessert": [
+   "Laufwerke: sichere Reihenfolge beim Formatieren, ehrliche Fehlermeldungen",
+   "Datei-Dialoge anderer Programme im lesbaren Graphit-Stil",
+   "Dezente Transparenz im Terminal",
+   "Broadcast: CUDA für flüssige 30 Bilder pro Sekunde"
+  ],
+  "behoben": [
+   "Desktop fehlte nach dem Entsperren",
+   "Speicheranzeige zeigte falsche Werte",
+   "Capture nahm das Kameramikrofon statt des HDMI-Tons",
+   "Schwarze Zwischenbilder in der Broadcast-Vorschau"
+  ]
+ }
+]

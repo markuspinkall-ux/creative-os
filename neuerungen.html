@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neuerungen – Gibeon OS</title>
+<meta name="description" content="Alle Updates von Gibeon OS und Gibeon OS Server: was neu ist, was besser wurde und welche Fehler behoben sind.">
+<link rel="icon" href="bilder/favicon.png">
+<script>(function(){try{var d=localStorage.getItem("creative-design");if(d==="porzellan")document.documentElement.setAttribute("data-design","porzellan");}catch(e){}})();</script>
+<style>
+:root{--ground:#12151b;--surface:#1c2029;--text:#dce6ff;--muted:rgba(220,230,255,.66);--accent:#8fb3ff;--flame:#ffb07a;--ok:#6fdcc0;--line:rgba(255,255,255,.08);--hover:rgba(255,255,255,.07)}
+html[data-design="porzellan"]{--ground:#e9eef6;--surface:#fff;--text:#1c2433;--muted:rgba(28,36,51,.68);--accent:#3d6fe0;--flame:#d9773a;--ok:#1f9e7f;--line:rgba(28,36,51,.10);--hover:rgba(28,36,51,.06)}
+body{margin:0;background:var(--ground);color:var(--text);font:15px/1.65 Arial,"Liberation Sans",Helvetica,sans-serif}
+.wrap{width:min(880px,calc(100% - 32px));margin:0 auto;padding:40px 0 60px}
+a{color:var(--accent)}
+h1{font-size:32px;margin:0 0 6px} .unter{color:var(--muted);margin:0 0 22px}
+nav{margin-bottom:24px;font-size:14px}
+.reiter{display:flex;gap:8px;margin-bottom:18px}
+.reiter button{font:inherit;font-weight:700;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:8px 16px;cursor:pointer}
+.reiter button[aria-selected="true"]{background:var(--accent);color:var(--ground);border-color:transparent}
+.nw-wrap{display:grid;gap:14px}
+[hidden]{display:none!important}
+.nw-item{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 24px}
+.nw-kopf{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:8px}
+.nw-datum{font-size:13px;font-weight:700;color:var(--flame);letter-spacing:.3px}
+.nw-titel{font-size:18px;margin:0}
+.nw-liste{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:7px}
+.nw-liste li{color:var(--muted);line-height:1.55}
+.nw-art{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;border-radius:999px;padding:2px 8px;margin-right:4px;vertical-align:1px}
+.nw-neu{background:rgba(143,179,255,.16);color:var(--accent)}
+.nw-verbessert{background:rgba(111,220,192,.16);color:var(--ok)}
+.nw-behoben{background:rgba(255,176,122,.16);color:var(--flame)}
+.nw-hinweis,.nw-leer{color:var(--muted);text-align:center;margin:0}
+</style></head><body><div class="wrap">
+<nav><a href="./">← Zur Webseite</a> · <a href="forum/">Forum</a> · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></nav>
+<h1>Neuerungen</h1>
+<p class="unter">Jedes Update von Gibeon OS – dieselben Einträge wie in der Systemsteuerung unter „Updates“. Sie erscheinen hier automatisch, sobald ein Update veröffentlicht ist.</p>
+<div class="reiter" role="tablist">
+  <button type="button" role="tab" aria-selected="true" data-ziel="os">Gibeon OS</button>
+  <button type="button" role="tab" aria-selected="false" data-ziel="server">Gibeon OS Server</button>
+</div>
+<div class="nw-wrap" id="os" data-neuerungen="neuerungen.json"><noscript><p class="nw-leer">Die Neuerungen brauchen JavaScript.</p></noscript></div>
+<div class="nw-wrap" id="server" data-neuerungen="server-neuerungen.json" hidden></div>
+</div>
+<script>
+document.querySelectorAll(".reiter button").forEach(function(b){b.addEventListener("click",function(){
+  document.querySelectorAll(".reiter button").forEach(function(x){x.setAttribute("aria-selected",x===b?"true":"false");});
+  document.getElementById("os").hidden=b.getAttribute("data-ziel")!=="os";
+  document.getElementById("server").hidden=b.getAttribute("data-ziel")!=="server";
+});});
+if(location.hash==="#server")document.querySelector('[data-ziel="server"]').click();
+</script>
+<script src="neuerungen.js" defer></script>
+</body></html>

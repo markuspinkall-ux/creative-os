@@ -519,6 +519,28 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
 
 
 
+<style>
+/* Neuerungen (neuerungen.js) */
+.nw-wrap{display:grid;gap:14px;max-width:880px;margin:0 auto}
+.nw-item{background:var(--surface,#1a1e27);border:1px solid var(--line);border-radius:18px;padding:20px 24px}
+.nw-kopf{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:8px}
+.nw-datum{font-size:13px;font-weight:700;color:var(--flame,#ffb07a);letter-spacing:.3px}
+.nw-titel{font-size:18px;margin:0;color:var(--text)}
+.nw-liste{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:7px}
+.nw-liste li{color:var(--muted);font-size:15px;line-height:1.55}
+.nw-art{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;border-radius:999px;padding:2px 8px;margin-right:4px;vertical-align:1px}
+.nw-neu{background:rgba(143,179,255,.16);color:var(--accent)}
+.nw-verbessert{background:rgba(111,220,192,.16);color:var(--ok,#6fdcc0)}
+.nw-behoben{background:rgba(255,176,122,.16);color:var(--flame,#ffb07a)}
+.nw-hinweis,.nw-leer{color:var(--muted);font-size:14px;text-align:center;margin:0}
+.nw-mehr{text-align:center;margin-top:22px}
+.nw-weitere{display:inline-block;margin-top:10px;font-size:14px;color:var(--accent);text-decoration:none}
+.nw-weitere:hover{text-decoration:underline}
+</style>
+
+
+
+
 <!-- sprachen --><link rel="alternate" hreflang="de" href="https://markuspinkall-ux.github.io/creative-os/"><link rel="alternate" hreflang="en" href="https://markuspinkall-ux.github.io/creative-os/en/"><link rel="alternate" hreflang="fr" href="https://markuspinkall-ux.github.io/creative-os/fr/"><link rel="alternate" hreflang="es" href="https://markuspinkall-ux.github.io/creative-os/es/"><link rel="alternate" hreflang="it" href="https://markuspinkall-ux.github.io/creative-os/it/">
 <style>
 .lang-switch{position:relative;flex:none}
@@ -627,6 +649,7 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
       <a href="#gaming">Gaming</a>
       <a href="#sicherheit">Safety</a>
       <a href="#anforderungen">Requirements</a>
+      <a href="#neuerungen">Release notes</a>
       <a href="#faq">FAQ</a>
       <a href="../forum/">Forum</a>
     </nav><!-- sprachen --><div class="lang-switch"><button type="button" aria-haspopup="true" aria-label="Sprache / Language"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>EN</button><div class="lang-menu"><a href="../index.html" hreflang="de" data-lang="de">Deutsch</a><a href="../en/index.html" hreflang="en" data-lang="en" aria-current="true">English</a><a href="../fr/index.html" hreflang="fr" data-lang="fr">Français</a><a href="../es/index.html" hreflang="es" data-lang="es">Español</a><a href="../it/index.html" hreflang="it" data-lang="it">Italiano</a></div></div><!-- /sprachen -->
@@ -1462,6 +1485,14 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
 </section>
 
 <!-- ============ FAQ ============ -->
+<section id="neuerungen" style="padding-top:0">
+  <div class="wrap">
+    <div class="head center"><div class="kicker">Release notes</div><h2>What's new?</h2><p class="sub">Gibeon OS is constantly being developed. Here are the latest updates – just like in the Control Panel under “Updates”.</p></div>
+    <div class="nw-wrap" data-neuerungen="neuerungen.json" data-anzahl="3" data-punkte="4"><noscript><p class="nw-leer">The release notes need JavaScript.</p></noscript></div>
+    <div class="nw-mehr"><a class="btn ghost" href="../neuerungen.html">All release notes<svg class="i"><use href="#chev"/></svg></a></div>
+  </div>
+</section>
+
 <section id="faq" style="padding-top:0">
   <div class="wrap">
     <div class="head center"><div class="kicker">FAQ</div><h2>Good to know</h2></div>
@@ -1536,6 +1567,87 @@ document.querySelectorAll('.tab').forEach(function(t){
 
 
 
+
+
+
+
+<script>
+/* Neuerungen von Gibeon OS (und Server) anzeigen – Daten veröffentlicht der Workflow
+   „Neuerungen auf die Webseite“ nach daten/, sobald ein Update wirklich draußen ist. */
+(function () {
+  "use strict";
+  var LANG = (document.documentElement.lang || "de").slice(0, 2);
+  var T = {
+    de: { neu: "Neu", verbessert: "Verbessert", behoben: "Behoben", hinweis: "", fehler: "Die Neuerungen konnten gerade nicht geladen werden.", leer: "Noch keine Neuerungen.", weitere: "… und {n} weitere" },
+    en: { neu: "New", verbessert: "Improved", behoben: "Fixed", hinweis: "Release notes are published in German.", fehler: "The release notes could not be loaded right now.", leer: "No release notes yet.", weitere: "… and {n} more" },
+    fr: { neu: "Nouveau", verbessert: "Amélioré", behoben: "Corrigé", hinweis: "Les notes de version sont publiées en allemand.", fehler: "Impossible de charger les nouveautés pour le moment.", leer: "Pas encore de nouveautés.", weitere: "… et {n} de plus" },
+    es: { neu: "Nuevo", verbessert: "Mejorado", behoben: "Corregido", hinweis: "Las novedades se publican en alemán.", fehler: "No se han podido cargar las novedades.", leer: "Todavía no hay novedades.", weitere: "… y {n} más" },
+    it: { neu: "Novità", verbessert: "Migliorato", behoben: "Corretto", hinweis: "Le note di rilascio sono pubblicate in tedesco.", fehler: "Impossibile caricare le novità al momento.", leer: "Ancora nessuna novità.", weitere: "… e altre {n}" }
+  }[LANG] || null;
+  if (!T) T = { neu: "Neu", verbessert: "Verbessert", behoben: "Behoben", hinweis: "", fehler: "Fehler beim Laden.", leer: "–", weitere: "… und {n} weitere" };
+  var MONATE = { de: "de-DE", en: "en-GB", fr: "fr-FR", es: "es-ES", it: "it-IT" };
+  var BASIS = /\/(en|fr|es|it)\//.test(location.pathname) ? "../" : "";
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function datum(iso) {
+    var d = new Date(iso + "T12:00:00");
+    if (isNaN(d)) return iso;
+    try { return d.toLocaleDateString(MONATE[LANG] || "de-DE", { day: "numeric", month: "long", year: "numeric" }); }
+    catch (e) { return iso; }
+  }
+
+  // Kurzfassung (Startseite): höchstens `punkte` Zeilen je Update, Rest als „… und N weitere“
+  function eintrag(e, punkte) {
+    var art = el("article", "nw-item");
+    var kopf = el("div", "nw-kopf");
+    kopf.appendChild(el("time", "nw-datum", datum(e.datum))).setAttribute("datetime", e.datum);
+    kopf.appendChild(el("h3", "nw-titel", e.titel || ""));
+    art.appendChild(kopf);
+    var alle = [];
+    ["neu", "verbessert", "behoben"].forEach(function (k) {
+      (e[k] || []).forEach(function (t) { alle.push([k, t]); });
+    });
+    var ul = el("ul", "nw-liste");
+    alle.slice(0, punkte || alle.length).forEach(function (p) {
+      var li = el("li");
+      li.appendChild(el("span", "nw-art nw-" + p[0], T[p[0]]));
+      li.appendChild(document.createTextNode(" " + p[1]));
+      ul.appendChild(li);
+    });
+    art.appendChild(ul);
+    if (punkte && alle.length > punkte) {
+      var mehr = el("a", "nw-weitere", T.weitere.replace("{n}", alle.length - punkte));
+      mehr.href = BASIS + "neuerungen.html";
+      art.appendChild(mehr);
+    }
+    return art;
+  }
+
+  function zeigen(ziel, datei, anzahl, punkte) {
+    fetch(BASIS + "daten/" + datei, { cache: "no-cache" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (daten) {
+        ziel.textContent = "";
+        var liste = (Array.isArray(daten) ? daten : []).slice(0, anzahl || 9999);
+        if (!liste.length) { ziel.appendChild(el("p", "nw-leer", T.leer)); return; }
+        if (T.hinweis) ziel.appendChild(el("p", "nw-hinweis", T.hinweis));
+        liste.forEach(function (e) { ziel.appendChild(eintrag(e, punkte)); });
+      })
+      .catch(function () { ziel.textContent = ""; ziel.appendChild(el("p", "nw-leer", T.fehler)); });
+  }
+
+  document.querySelectorAll("[data-neuerungen]").forEach(function (ziel) {
+    zeigen(ziel, ziel.getAttribute("data-neuerungen"), parseInt(ziel.getAttribute("data-anzahl"), 10) || 0,
+           parseInt(ziel.getAttribute("data-punkte"), 10) || 0);
+  });
+})();
+</script>
 
 
 

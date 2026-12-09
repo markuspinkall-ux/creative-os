@@ -1,4 +1,5 @@
-["Gibeon OS is a free operating system based on Fedora that works like Windows. Steam and the NVIDIA driver come preinstalled, and updates can be rolled back.",
+[
+"Gibeon OS is a free operating system based on Fedora that works like Windows. Steam and the NVIDIA driver come preinstalled, and updates can be rolled back.",
 "Gibeon OS – The operating system that feels like Windows",
 "Gibeon OS",
 "What's different",
@@ -503,4 +504,10 @@
 "Network cable during installation",
 "ISO ≈ 1.2 GB",
 "Server Center: http://gibeon-server.local:8770",
-"Obsidian – black"]
+"Obsidian – black",
+"Release notes",
+"What's new?",
+"Gibeon OS is constantly being developed. Here are the latest updates – just like in the Control Panel under “Updates”.",
+"The release notes need JavaScript.",
+"All release notes"
+]
