@@ -120,7 +120,8 @@ Path(tmp / "test.qml").write_text(f'''
 import QtQuick
 import Creative
 Rectangle {{ width: 460; height: 720; color: Theme.ground
-    Loader {{ anchors.fill: parent; source: "{menu_url}" }} }}
+    property alias menu: ld.item
+    Loader {{ id: ld; anchors.fill: parent; source: "{menu_url}" }} }}
 ''')
 view.setSource(QUrl.fromLocalFile(str(tmp / "test.qml")))
 errs = [e.toString() for e in view.errors()]
@@ -129,7 +130,10 @@ if errs:
     sys.exit(1)
 view.resize(460, 720)
 view.show()
-steps = [("kategorien", ""), ("alphabet", ""), ("kacheln", ""), ("kacheln", "Kreativ und Medien")]
+steps = [("kategorien", "", ""), ("alphabet", "", ""), ("kacheln", "", ""), ("kacheln", "Kreativ und Medien", "")]
+# Schnellstart unter der Suche in allen Entwürfen: STARTMENUE_SCHNELL=1
+if os.environ.get("STARTMENUE_SCHNELL"):
+    steps = [("kategorien", "", v) for v in ("symbole", "kacheln", "chips")]
 failed = []
 
 
@@ -137,7 +141,9 @@ def step():
     if not steps:
         app.exit(1 if failed else 0)
         return
-    style, cat = steps.pop(0)
+    style, cat, quick = steps.pop(0)
+    if quick:
+        view.rootObject().property("menu").setProperty("quickStyle", quick)
     config.set_value("startMenuStyle", style)
     apps.refreshStyle()
     apps.setCategory(cat)
@@ -148,6 +154,8 @@ def step():
 
     def shoot():
         name = f"startmenue-{style}{'-' + cat.split()[0].lower() if cat else ''}.png"
+        if quick:
+            name = f"schnellstart-{quick}.png"
         if LOOK:
             name = "farbe-" + name
         view.grabWindow().save(str(OUT / name))

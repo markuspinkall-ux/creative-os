@@ -25,6 +25,8 @@ jobs:
           timeout 60 python3 tools/startmenue-vorschau.py fotos
           timeout 60 python3 tools/startmenue-stile.py fotos
           STARTMENUE_LOOK="accent=orange menuOpacity=95" timeout 60 python3 tools/startmenue-stile.py fotos
+          STARTMENUE_SCHNELL=1 timeout 60 python3 tools/startmenue-stile.py fotos
+          STARTMENUE_SCHNELL=1 STARTMENUE_LOOK="design=porzellan" timeout 60 python3 tools/startmenue-stile.py fotos
       - name: Ablegen
         if: always()
         run: |
