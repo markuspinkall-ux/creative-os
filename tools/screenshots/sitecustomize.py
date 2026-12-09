@@ -23,7 +23,7 @@ def _install():
     state = {"armed": False}
 
     def scroll_down():
-        """CREATIVE_SCREENSHOT_SCROLL=1: lange QML-Seiten ganz nach unten rollen."""
+        """CREATIVE_SCREENSHOT_SCROLL=1: lange QML-Seiten ganz nach unten rollen (oder =900: 900 Pixel)."""
         from PySide6.QtQuick import QQuickWindow
         for window in QtGui.QGuiApplication.topLevelWindows():
             if not isinstance(window, QQuickWindow):
@@ -34,7 +34,9 @@ def _install():
                 stack.extend(item.childItems())
                 ch, h = item.property("contentHeight"), item.height()
                 if item.property("contentY") is not None and isinstance(ch, (int, float)) and ch > h + 20:
-                    item.setProperty("contentY", ch - h)
+                    # „1“ = ganz nach unten, eine größere Zahl = so viele Pixel nach unten
+                    wert = int(os.environ.get("CREATIVE_SCREENSHOT_SCROLL", "1") or 1)
+                    item.setProperty("contentY", ch - h if wert <= 1 else min(wert, ch - h))
 
     def drag_test():
         """CREATIVE_TEST_DRAG="x1,y1,x2,y2": im größten QML-Fenster mit der Maus ziehen (Prüfung)."""

@@ -59,6 +59,13 @@ SUITE = {
 # Schreibtisch, Pictures und 3D-Ansicht öffnen sich beim Doppelklick auf ein Bild bzw. eine .glb-Datei.
 # Diese Apps stehen nie im Startmenü und nie im Ordner – auch wenn irgendwo noch eine ältere
 # Desktop-Datei ohne NoDisplay liegt (z. B. eine lokale Kopie unter ~/.local/share/applications).
+# Schnellstart unter der Suche im Startmenü – stehen deshalb nicht in der Liste (die Suche findet sie weiter)
+QUICK = {"dateien": ("creative-files.desktop",),
+         "terminal": ("org.kde.konsole.desktop", "org.gnome.Ptyxis.desktop", "org.gnome.Console.desktop"),
+         "systemsteuerung": ("creative-settings.desktop",),
+         "software": ("creative-software.desktop",)}
+QUICK_IDS = {d for ids in QUICK.values() for d in ids}
+QUICK_STYLES = ("symbole", "kacheln", "chips")
 ALWAYS_HIDDEN = {"creative-widgets.desktop", "creative-pictures.desktop", "creative-3dansicht.desktop",
                  "creative-broadcast.desktop", "creative-deck.desktop", "creative-shots.desktop",
                  "creative-chatgpt.desktop", "creative-taskmanager.desktop"}
@@ -101,7 +108,7 @@ def N_(text):
 
 
 CATEGORY_ORDER = [N_("Internet"), N_("Kommunikation"), N_("Kreativ und Medien"), N_("KI Tools"), N_("Büro"), N_("Spiele"),
-                  N_("Gamelauncher"), N_("Werkzeuge"), N_("Entwicklung"), N_("System"), N_("Support"),
+                  N_("Gamelauncher"), N_("Werkzeuge"), N_("Entwicklung"), N_("Support"),
                   N_("Sonstige")]
 FREEDESKTOP = [            # erste passende Hauptkategorie gewinnt (Reihenfolge = Vorrang)
     ("Game", "Spiele"),
@@ -111,7 +118,8 @@ FREEDESKTOP = [            # erste passende Hauptkategorie gewinnt (Reihenfolge 
     ("AudioVideo", "Kreativ und Medien"), ("Audio", "Kreativ und Medien"), ("Video", "Kreativ und Medien"),
     ("Graphics", "Kreativ und Medien"), ("Photography", "Kreativ und Medien"),
     ("Development", "Entwicklung"), ("IDE", "Entwicklung"),
-    ("Settings", "System"), ("System", "System"), ("PackageManager", "System"), ("Monitor", "System"),
+    # keine eigene Gruppe „System“ mehr: Software, Einstellungen & Co. stehen unter „Werkzeuge“
+    ("Settings", "Werkzeuge"), ("System", "Werkzeuge"), ("PackageManager", "Werkzeuge"), ("Monitor", "Werkzeuge"),
     ("Utility", "Werkzeuge"), ("Accessories", "Werkzeuge"), ("Education", "Büro"), ("Science", "Werkzeuge"),
 ]
 CATEGORY_OVERRIDE = {      # eigene Apps, wo die Freedesktop-Kategorie nicht passt
@@ -190,6 +198,12 @@ def category_of(entry):
         if key in cats:
             return group
     return "Sonstige"
+
+
+def start_menu_quick():
+    """Aussehen des Schnellstarts (Systemsteuerung › Darstellung › Startmenü)."""
+    q = config.load().get("startMenuQuick", "symbole")
+    return q if q in QUICK_STYLES else "symbole"
 
 
 def start_menu_style():
@@ -286,6 +300,7 @@ class AppModel(QAbstractListModel):
         self._filter = ""
         self._folder = ""
         self._style = start_menu_style()
+        self._quick = start_menu_quick()
         self._category = ""          # Kachel-Ansicht: gewählte Kategorie ("" = alle)
         self._categories = []
         self._pinned = []
@@ -367,6 +382,7 @@ class AppModel(QAbstractListModel):
             hits.sort(key=lambda e: (not _plain(e.name).startswith(terms[0]), _plain(e.name)))
             self._shown = hits
         else:
+            visible = [e for e in visible if e.desktop_id not in QUICK_IDS]
             creative = [e for e in visible if is_creative(e)] if USE_FOLDER else []
             present = {category_of(e) for e in visible}
             self._categories = [c for c in CATEGORY_ORDER if c in present]
@@ -550,6 +566,10 @@ class AppModel(QAbstractListModel):
     @Slot()
     def refreshStyle(self):
         """Beim Öffnen des Startmenüs: Stil aus der Systemsteuerung übernehmen."""
+        quick = start_menu_quick()
+        if quick != self._quick:
+            self._quick = quick
+            self.styleChanged.emit()
         style = start_menu_style()
         if style != self._style:
             self._style = style
@@ -565,6 +585,7 @@ class AppModel(QAbstractListModel):
             self.styleChanged.emit()
 
     style = Property(str, lambda self: self._style, notify=styleChanged)
+    quickStyle = Property(str, lambda self: self._quick, notify=styleChanged)
     category = Property(str, lambda self: self._category, notify=styleChanged)
     categories = Property("QVariantList", lambda self: list(self._categories), notify=styleChanged)
 
@@ -620,6 +641,20 @@ class AppModel(QAbstractListModel):
                 return False
             self._launch(entry)
         return True
+
+    @Slot(str, result=str)
+    def quickId(self, key):
+        """Die .desktop-Datei hinter einem Schnellstart-Knopf (für Rechtsklick: Taskleiste, Ablage …)."""
+        return next((d for d in QUICK.get(key, ()) if d in self._by_id), "")
+
+    @Slot(str)
+    def launchQuick(self, key):
+        """Schnellstart unter der Suche: Dateien, Terminal, Systemsteuerung, Software."""
+        for desktop_id in QUICK.get(key, ()):
+            entry = self._by_id.get(desktop_id)
+            if entry:
+                self._launch(entry)
+                return
 
     @Slot(str)
     def launch(self, desktop_id):

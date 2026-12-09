@@ -16,32 +16,33 @@ ApplicationWindow {
     title: current.name + I18n.tr(" – Systemsteuerung")
     font.family: Theme.fontFamily
 
+    // Seiten nach Bereichen (Überschriften in der Navigation)
     readonly property var pages: [
-        { key: "network", name: I18n.tr("Netzwerk"), icon: "wifi", file: "NetworkPage.qml", words: I18n.tr("wlan internet lan kabel verbindung passwort") },
-        { key: "vpn", name: "VPN", icon: "shield", file: "VpnPage.qml", words: I18n.tr("proton vpn wireguard privat anonym verschlüsselt tunnel land server") },
-        { key: "displays", name: I18n.tr("Bildschirme"), icon: "pc", file: "DisplaysPage.qml", words: I18n.tr("monitor auflösung skalierung hz anordnen hauptbildschirm") },
-        { key: "sound", name: "Ton", icon: "speaker", file: "SoundPage.qml", words: I18n.tr("lautstärke lautsprecher kopfhörer mikrofon audio sound") },
-        { key: "gpu", name: I18n.tr("Grafikkarte"), icon: "gpu", file: "GpuPage.qml", words: I18n.tr("grafik gpu nvidia rtx geforce amd radeon intel beleuchtung rgb licht treiber temperatur vram") },
-        { key: "fans", name: I18n.tr("Lüfter"), icon: "fan", file: "FansPage.qml", words: I18n.tr("lüfter luefter kühlung kuehlung fan fans lüfterkurve leise lautstärke temperatur gehäuse mainboard grafikkarte drehzahl") },
-        { key: "drives", name: I18n.tr("Laufwerke"), icon: "drive", file: "DrivesPage.qml", words: I18n.tr("festplatte ssd m2 nvme formatieren einrichten partition laufwerk zustand smart") },
-        { key: "gibeon-server", name: I18n.tr("Gibeon Server"), icon: "server", file: "GibeonServerPage.qml", words: I18n.tr("server freigabe freigaben netzwerk nas imac mac heimnetz smb samba datenbank mysql mariadb") },
-        { key: "google-drive", name: I18n.tr("Google Drive"), icon: "drive", file: "GoogleDrivePage.qml", words: I18n.tr("cloud google konto online speicher") },
-        { key: "cleanup", name: I18n.tr("Bereinigung"), icon: "sparkle", file: "CleanupPage.qml", words: I18n.tr("bereinigen aufräumen ccleaner speicherplatz platz frei cache zwischenspeicher papierkorb müll temporär") },
-        { key: "backup", name: I18n.tr("Datensicherung"), icon: "save", file: "BackupPage.qml", words: I18n.tr("sicherung backup sichern externe platte wiederherstellen") },
-        { key: "printers", name: I18n.tr("Drucker"), icon: "printer", file: "PrintersPage.qml", words: I18n.tr("drucken testseite scanner") },
-        { key: "server", name: I18n.tr("Mein Server"), icon: "server", file: "ServerPage.qml", words: I18n.tr("webserver webseite homepage php caddy festplatte") },
-        { key: "apps", name: I18n.tr("Apps"), icon: "grid", file: "AppsPage.qml", words: I18n.tr("programme anwendungen startmenü installiert aktivieren deaktivieren einschalten ausschalten ausblenden") },
-        { key: "look", name: I18n.tr("Darstellung"), icon: "palette", file: "LookPage.qml", words: I18n.tr("hintergrund hintergrundbild wallpaper bild") },
-        { key: "updates", name: I18n.tr("Software & Updates"), icon: "refresh", file: "UpdatesPage.qml", words: I18n.tr("update aktualisieren version neustart") },
-        { key: "users", name: I18n.tr("Benutzerkonten"), icon: "users", file: "UsersPage.qml", words: I18n.tr("benutzer konto konten anlegen hinzufügen löschen passwort administrator familie kinder") },
-        { key: "system", name: I18n.tr("System"), icon: "info", file: "SystemPage.qml", words: I18n.tr("info gerätename prozessor ram grafik speicher konto profilbild avatar benutzer bild kürzel") }
+        { key: "network", group: I18n.tr("Verbindungen"), name: I18n.tr("Netzwerk"), icon: "wifi", file: "NetworkPage.qml", words: I18n.tr("wlan internet lan kabel verbindung passwort") },
+        { key: "vpn", group: I18n.tr("Verbindungen"), name: "VPN", icon: "shield", file: "VpnPage.qml", words: I18n.tr("proton vpn wireguard privat anonym verschlüsselt tunnel land server") },
+        { key: "gibeon-server", group: I18n.tr("Verbindungen"), name: I18n.tr("Gibeon Server"), icon: "server", file: "GibeonServerPage.qml", words: I18n.tr("server freigabe freigaben netzwerk nas imac mac heimnetz smb samba datenbank mysql mariadb") },
+        { key: "server", group: I18n.tr("Verbindungen"), name: I18n.tr("Mein Server"), icon: "server", file: "ServerPage.qml", words: I18n.tr("webserver webseite homepage php caddy festplatte") },
+        { key: "google-drive", group: I18n.tr("Verbindungen"), name: I18n.tr("Google Drive"), icon: "drive", file: "GoogleDrivePage.qml", words: I18n.tr("cloud google konto online speicher") },
+        { key: "displays", group: I18n.tr("Geräte"), name: I18n.tr("Bildschirme"), icon: "pc", file: "DisplaysPage.qml", words: I18n.tr("monitor auflösung skalierung hz anordnen hauptbildschirm") },
+        { key: "sound", group: I18n.tr("Geräte"), name: "Ton", icon: "speaker", file: "SoundPage.qml", words: I18n.tr("lautstärke lautsprecher kopfhörer mikrofon audio sound") },
+        { key: "gpu", group: I18n.tr("Geräte"), name: I18n.tr("Grafikkarte"), icon: "gpu", file: "GpuPage.qml", words: I18n.tr("grafik gpu nvidia rtx geforce amd radeon intel beleuchtung rgb licht treiber temperatur vram") },
+        { key: "fans", group: I18n.tr("Geräte"), name: I18n.tr("Lüfter"), icon: "fan", file: "FansPage.qml", words: I18n.tr("lüfter luefter kühlung kuehlung fan fans lüfterkurve leise lautstärke temperatur gehäuse mainboard grafikkarte drehzahl") },
+        { key: "drives", group: I18n.tr("Geräte"), name: I18n.tr("Laufwerke"), icon: "drive", file: "DrivesPage.qml", words: I18n.tr("festplatte ssd m2 nvme formatieren einrichten partition laufwerk zustand smart") },
+        { key: "printers", group: I18n.tr("Geräte"), name: I18n.tr("Drucker"), icon: "printer", file: "PrintersPage.qml", words: I18n.tr("drucken testseite scanner") },
+        { key: "look", group: I18n.tr("Personalisierung"), name: I18n.tr("Darstellung"), icon: "palette", file: "LookPage.qml", words: I18n.tr("hintergrund hintergrundbild wallpaper bild") },
+        { key: "apps", group: I18n.tr("Personalisierung"), name: I18n.tr("Apps"), icon: "grid", file: "AppsPage.qml", words: I18n.tr("programme anwendungen startmenü installiert aktivieren deaktivieren einschalten ausschalten ausblenden") },
+        { key: "updates", group: I18n.tr("Wartung"), name: I18n.tr("Software & Updates"), icon: "refresh", file: "UpdatesPage.qml", words: I18n.tr("update aktualisieren version neustart") },
+        { key: "cleanup", group: I18n.tr("Wartung"), name: I18n.tr("Bereinigung"), icon: "sparkle", file: "CleanupPage.qml", words: I18n.tr("bereinigen aufräumen ccleaner speicherplatz platz frei cache zwischenspeicher papierkorb müll temporär") },
+        { key: "backup", group: I18n.tr("Wartung"), name: I18n.tr("Datensicherung"), icon: "save", file: "BackupPage.qml", words: I18n.tr("sicherung backup sichern externe platte wiederherstellen") },
+        { key: "users", group: I18n.tr("Konto und System"), name: I18n.tr("Benutzerkonten"), icon: "users", file: "UsersPage.qml", words: I18n.tr("benutzer konto konten anlegen hinzufügen löschen passwort administrator familie kinder") },
+        { key: "system", group: I18n.tr("Konto und System"), name: I18n.tr("System"), icon: "info", file: "SystemPage.qml", words: I18n.tr("info gerätename prozessor ram grafik speicher konto profilbild avatar benutzer bild kürzel") }
     ]
     property var current: pages.find(p => p.key === startPage) || pages[0]
 
     readonly property var shown: {
         const t = search.text.trim().toLowerCase()
         if (!t) return pages
-        return pages.filter(p => (p.name + " " + p.words).toLowerCase().indexOf(t) >= 0)
+        return pages.filter(p => (p.name + " " + p.group + " " + p.words).toLowerCase().indexOf(t) >= 0)
     }
 
     Shortcut { sequences: ["Ctrl+F"]; onActivated: search.forceActiveFocus() }
@@ -95,36 +96,68 @@ ApplicationWindow {
             }
             Item { width: 1; height: 10 }
 
-            Repeater {
-                model: win.shown
-                delegate: Rectangle {
-                    readonly property bool on: modelData.key === win.current.key
-                    width: parent.width
-                    height: 38
-                    radius: 10
-                    color: on ? Theme.tint(0.07) : (nm.containsMouse ? Theme.subtle : "transparent")
-                    Rectangle { x: 0; anchors.verticalCenter: parent.verticalCenter; width: 3; height: 14; radius: 2; color: Theme.accent; visible: parent.on }
-                    SvgIcon { x: 14; anchors.verticalCenter: parent.verticalCenter; name: modelData.icon; size: 17 }
-                    Text {
-                        x: 44
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: modelData.name
-                        color: Theme.text
-                        font.pixelSize: 13
-                        font.bold: parent.on
+            Flickable {
+                id: navList
+                width: parent.width
+                height: nav.height - y - 16
+                contentHeight: navCol.implicitHeight
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                ScrollBar.vertical: ScrollBar { policy: navList.contentHeight > navList.height ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff }
+                Column {
+                    id: navCol
+                    width: navList.width
+                    spacing: 2
+                    Repeater {
+                        model: win.shown
+                        delegate: Column {
+                            id: navItem
+                            required property var modelData
+                            required property int index
+                            readonly property bool on: modelData.key === win.current.key
+                            readonly property bool firstOfGroup: index === 0 || win.shown[index - 1].group !== modelData.group
+                            width: navCol.width
+                            Text {
+                                visible: navItem.firstOfGroup
+                                leftPadding: 12
+                                topPadding: navItem.index === 0 ? 2 : 14
+                                bottomPadding: 6
+                                text: navItem.modelData.group.toUpperCase()
+                                color: Theme.textMuted
+                                font.pixelSize: 10
+                                font.bold: true
+                                font.letterSpacing: 1.2
+                            }
+                            Rectangle {
+                                width: parent.width
+                                height: 36
+                                radius: 10
+                                color: navItem.on ? Theme.tint(0.07) : (nm.containsMouse ? Theme.subtle : "transparent")
+                                Rectangle { x: 0; anchors.verticalCenter: parent.verticalCenter; width: 3; height: 14; radius: 2; color: Theme.accent; visible: navItem.on }
+                                SvgIcon { x: 14; anchors.verticalCenter: parent.verticalCenter; name: navItem.modelData.icon; size: 17 }
+                                Text {
+                                    x: 44
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: navItem.modelData.name
+                                    color: Theme.text
+                                    font.pixelSize: 13
+                                    font.bold: navItem.on
+                                }
+                                MouseArea { id: nm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.current = navItem.modelData }
+                                Accessible.role: Accessible.PageTab
+                                Accessible.name: navItem.modelData.name
+                            }
+                        }
                     }
-                    MouseArea { id: nm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.current = modelData }
-                    Accessible.role: Accessible.PageTab
-                    Accessible.name: modelData.name
+                    Text {
+                        visible: win.shown.length === 0
+                        leftPadding: 12
+                        topPadding: 8
+                        text: I18n.tr("Nichts gefunden")
+                        color: Theme.textMuted
+                        font.pixelSize: 13
+                    }
                 }
-            }
-            Text {
-                visible: win.shown.length === 0
-                leftPadding: 12
-                topPadding: 8
-                text: I18n.tr("Nichts gefunden")
-                color: Theme.textMuted
-                font.pixelSize: 13
             }
         }
     }
