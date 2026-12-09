@@ -66,6 +66,7 @@ QUICK = {"dateien": ("creative-files.desktop",),
          "systemsteuerung": ("creative-settings.desktop",),
          "software": ("creative-software.desktop",)}
 QUICK_IDS = {d for ids in QUICK.values() for d in ids}
+QUICK_STYLES = ("symbole", "kacheln", "chips")
 ALWAYS_HIDDEN = {"creative-widgets.desktop", "creative-pictures.desktop", "creative-3dansicht.desktop",
                  "creative-broadcast.desktop", "creative-deck.desktop", "creative-shots.desktop",
                  "creative-chatgpt.desktop", "creative-taskmanager.desktop"}
@@ -202,6 +203,12 @@ def category_of(entry):
     return "Sonstige"
 
 
+def start_menu_quick():
+    """Aussehen des Schnellstarts (Systemsteuerung › Darstellung › Startmenü)."""
+    q = config.load().get("startMenuQuick", "symbole")
+    return q if q in QUICK_STYLES else "symbole"
+
+
 def start_menu_style():
     style = config.load().get("startMenuStyle", "kategorien")
     return style if style in STYLES else "kategorien"
@@ -296,6 +303,7 @@ class AppModel(QAbstractListModel):
         self._filter = ""
         self._folder = ""
         self._style = start_menu_style()
+        self._quick = start_menu_quick()
         self._category = ""          # Kachel-Ansicht: gewählte Kategorie ("" = alle)
         self._categories = []
         self._pinned = []
@@ -561,6 +569,10 @@ class AppModel(QAbstractListModel):
     @Slot()
     def refreshStyle(self):
         """Beim Öffnen des Startmenüs: Stil aus der Systemsteuerung übernehmen."""
+        quick = start_menu_quick()
+        if quick != self._quick:
+            self._quick = quick
+            self.styleChanged.emit()
         style = start_menu_style()
         if style != self._style:
             self._style = style
@@ -576,6 +588,7 @@ class AppModel(QAbstractListModel):
             self.styleChanged.emit()
 
     style = Property(str, lambda self: self._style, notify=styleChanged)
+    quickStyle = Property(str, lambda self: self._quick, notify=styleChanged)
     category = Property(str, lambda self: self._category, notify=styleChanged)
     categories = Property("QVariantList", lambda self: list(self._categories), notify=styleChanged)
 
@@ -631,6 +644,11 @@ class AppModel(QAbstractListModel):
                 return False
             self._launch(entry)
         return True
+
+    @Slot(str, result=str)
+    def quickId(self, key):
+        """Die .desktop-Datei hinter einem Schnellstart-Knopf (für Rechtsklick: Taskleiste, Ablage …)."""
+        return next((d for d in QUICK.get(key, ()) if d in self._by_id), "")
 
     @Slot(str)
     def launchQuick(self, key):

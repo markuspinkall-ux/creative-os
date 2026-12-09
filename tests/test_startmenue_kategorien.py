@@ -88,3 +88,37 @@ def test_selbst_angelegte_verknuepfung_hat_stern(tmp_path, monkeypatch):
                           "Writer", "", "", "", "true", False)
     assert apps.is_foreign(buch)
     assert not apps.is_foreign(kopie)
+
+
+def test_schnellstart_stil(tmp_path, monkeypatch):
+    """Schnellstart unter der Suche: Symbole (Standard), Kacheln oder Chips – Systemsteuerung › Darstellung."""
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    assert apps.start_menu_quick() == "symbole"
+    from creative_shell import config
+    for stil in ("kacheln", "chips", "symbole"):
+        config.set_value("startMenuQuick", stil)
+        assert apps.start_menu_quick() == stil
+    config.set_value("startMenuQuick", "quatsch")
+    assert apps.start_menu_quick() == "symbole"
+
+
+def test_schnellstart_apps_nicht_in_der_liste(tmp_path, monkeypatch):
+    """Dateien, Terminal, Systemsteuerung und Software stehen im Schnellstart – nicht in der Liste, aber in der Suche."""
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "cfg"))
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
+    monkeypatch.setenv("XDG_DATA_DIRS", str(tmp_path / "sys"))
+    d = tmp_path / "sys" / "applications"
+    d.mkdir(parents=True)
+    for did, name in (("creative-files.desktop", "Dateien"), ("org.kde.konsole.desktop", "Terminal"),
+                      ("creative-settings.desktop", "Systemsteuerung"), ("creative-software.desktop", "Software"),
+                      ("creative-notes.desktop", "Notes")):
+        (d / did).write_text(f"[Desktop Entry]\nType=Application\nName={name}\nExec=true\nCategories=Utility;\n", encoding="utf-8")
+    m = apps.AppModel([])
+
+    def namen():
+        return [m.data(m.index(i, 0), apps.DESKTOP_ID) for i in range(m.rowCount())]
+    assert namen() == ["creative-notes.desktop"]
+    m.filterText = "terminal"
+    assert namen() == ["org.kde.konsole.desktop"]
+    assert m.quickId("terminal") == "org.kde.konsole.desktop"
+    assert m.quickId("dateien") == "creative-files.desktop"

@@ -674,6 +674,9 @@ class LookModel(QObject):
         self._sort_use = bool(cfg.get("taskbarSortByUse", True))
         self._tray_pos = "taskleiste" if cfg.get("trayPosition") == "taskleiste" else "oben"
         self._sm_style = cfg.get("startMenuStyle", "kategorien")
+        self._sm_quick = cfg.get("startMenuQuick", "symbole")
+        if self._sm_quick not in ("symbole", "kacheln", "chips"):
+            self._sm_quick = "symbole"
         if self._sm_style not in ("kategorien", "alphabet", "kacheln"):
             self._sm_style = "kategorien"
         self._login_sound = bool(cfg.get("loginSound", True))
@@ -882,6 +885,14 @@ class LookModel(QObject):
             shell_config.set_value("startMenuStyle", style)
             self.changed.emit()
 
+    @Slot(str)
+    def setStartMenuQuick(self, style):
+        """Schnellstart unter der Suche (Dateien, Terminal, Systemsteuerung, Software): Symbole, Kacheln oder Chips."""
+        if style in ("symbole", "kacheln", "chips"):
+            self._sm_quick = style
+            shell_config.set_value("startMenuQuick", style)
+            self.changed.emit()
+
     @Slot(bool)
     def setSortByUse(self, on):
         """Taskleiste nach Nutzung sortieren – greift beim nächsten Anmelden."""
@@ -968,6 +979,7 @@ class LookModel(QObject):
     sortByUse = Property(bool, lambda self: self._sort_use, notify=changed)
     trayPosition = Property(str, lambda self: self._tray_pos, notify=changed)
     startMenuStyle = Property(str, lambda self: self._sm_style, notify=changed)
+    startMenuQuick = Property(str, lambda self: self._sm_quick, notify=changed)
     widgets = Property("QVariantMap", lambda self: dict(self._gadgets), notify=changed)
     loginSound = Property(bool, lambda self: self._login_sound, notify=changed)
     wallpaperAnimated = Property(bool, lambda self: self._wall_anim, notify=changed)

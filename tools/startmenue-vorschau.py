@@ -42,6 +42,15 @@ class Apps(QAbstractListModel):
     filterText = Property(str, lambda self: "", lambda self, v: None, notify=folderChanged)
 
     style = Property(str, lambda self: "alphabet", notify=folderChanged)
+    quickStyle = Property(str, lambda self: "chips", notify=folderChanged)
+
+    @Slot(str, result=str)
+    def quickId(self, key):
+        return {"dateien": "creative-files.desktop", "terminal": "org.kde.konsole.desktop",
+                "systemsteuerung": "creative-settings.desktop", "software": "creative-software.desktop"}.get(key, "")
+
+    @Slot(str)
+    def launchQuick(self, key): calls.append(("start", key))
     category = Property(str, lambda self: "", notify=folderChanged)
     categories = Property("QVariantList", lambda self: [], notify=folderChanged)
 
@@ -105,7 +114,7 @@ class Dummy(QObject):
     def closePopups(self): pass
 
     @Slot(str)
-    def addApp(self, d): pass
+    def addApp(self, d): calls.append(("ablage", d))
 
     @Slot()
     def refreshServer(self): pass
@@ -152,7 +161,8 @@ def items(root=None):
 
 
 def find(name):
-    return next((it for it in items() if it.objectName() == name), None)
+    return next((it for it in items() if it.objectName() == name and it.isVisible()), None) \
+        or next((it for it in items() if it.objectName() == name), None)
 
 
 def click_item(item):
@@ -223,6 +233,28 @@ def step():
         QTest.qWait(200)
         assert calls == [("hide", "creative-notes.desktop")], calls
         ok.append("Entfernen nach Bestätigung")
+        # 4) Schnellstart: Rechtsklick auf „Terminal“ – Taskleiste und Ablage gehen, Entfernen gibt es dort nicht
+        calls.clear()
+        term = find("quick-terminal")
+        assert term and term.isVisible(), "Schnellstart „Terminal“ fehlt"
+        p = term.mapToScene(QPointF(term.width() / 2, term.height() / 2))
+        QTest.mouseClick(view, Qt.MouseButton.RightButton, Qt.KeyboardModifier.NoModifier, QPoint(int(p.x()), int(p.y())))
+        QTest.qWait(300)
+        assert find("pinRow").isVisible() and find("pinRow").property("active") is True, "anheften fehlt"
+        assert not find("hideRow").isVisible(), "„Aus Startmenü entfernen“ beim Schnellstart"
+        shot("startmenue-schnellstart-rechtsklick.png")
+        click_item(find("shelfRow"))
+        QTest.qWait(200)
+        assert calls == [("ablage", "org.kde.konsole.desktop")], calls
+        QTest.mouseClick(view, Qt.MouseButton.RightButton, Qt.KeyboardModifier.NoModifier, QPoint(int(p.x()), int(p.y())))
+        QTest.qWait(300)
+        click_item(find("pinRow"))
+        QTest.qWait(200)
+        assert calls[-1] == ("pin", "org.kde.konsole.desktop"), calls
+        QTest.mouseClick(view, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, QPoint(int(p.x()), int(p.y())))
+        QTest.qWait(200)
+        assert calls[-1] == ("start", "terminal"), calls
+        ok.append("Schnellstart: Rechtsklick an Taskleiste und Ablage, Linksklick startet")
         print("\n".join("✓ " + o for o in ok))
         print("Startmenü-Rechtsklick: alles in Ordnung")
         app.exit(0)

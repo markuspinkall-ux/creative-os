@@ -10,8 +10,24 @@ Item {
     id: root
 
     property string screenName
-    // Schnellstart unter der Suche – Aussehen: "symbole", "kacheln" oder "chips" (Entwurf zum Auswählen)
-    property string quickStyle: "symbole"
+    // Schnellstart unter der Suche – Aussehen: "symbole", "kacheln" oder "chips" (Systemsteuerung › Darstellung)
+    property string quickStyle: apps.quickStyle || "symbole"
+
+    // Rechtsklick auf einen Schnellstart-Knopf: dasselbe Menü wie in der Liste (ohne „Aus Startmenü entfernen“)
+    function openQuickMenu(key, name, item, mouse) {
+        const id = apps.quickId(key)
+        if (!id) return
+        appMenu.desktopId = id
+        appMenu.appName = name
+        appMenu.pinned = apps.isPinned(id)
+        appMenu.autostart = apps.isAutostart(id)
+        appMenu.confirming = false
+        appMenu.fromQuick = true
+        const p = item.mapToItem(menu, mouse.x, mouse.y)
+        appMenu.x = Math.max(8, Math.min(p.x, menu.width - appMenu.width - 8))
+        appMenu.y = Math.min(p.y, menu.height - appMenu.height - 8)
+        appMenu.visible = true
+    }
 
     // Wird beim Öffnen aufgerufen
     // Fluid-Glas unter dem Menü
@@ -195,7 +211,18 @@ Item {
                             color: Theme.text
                             font.family: Theme.fontFamily; font.pixelSize: 11
                         }
-                        MouseArea { id: qaMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: quick.start(qa, qa.modelData.key) }
+                        MouseArea {
+                            id: qaMouse
+                            objectName: "quick-" + qa.modelData.key
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: (mouse) => {
+                                if (mouse.button === Qt.RightButton) root.openQuickMenu(qa.modelData.key, qa.modelData.name, qa, mouse)
+                                else quick.start(qa, qa.modelData.key)
+                            }
+                        }
                         Accessible.role: Accessible.Button
                         Accessible.name: qa.modelData.name
                     }
@@ -228,7 +255,18 @@ Item {
                             color: Theme.text
                             font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true
                         }
-                        MouseArea { id: qbMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: quick.start(qb, qb.modelData.key) }
+                        MouseArea {
+                            id: qbMouse
+                            objectName: "quick-" + qb.modelData.key
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: (mouse) => {
+                                if (mouse.button === Qt.RightButton) root.openQuickMenu(qb.modelData.key, qb.modelData.name, qb, mouse)
+                                else quick.start(qb, qb.modelData.key)
+                            }
+                        }
                         Accessible.role: Accessible.Button
                         Accessible.name: qb.modelData.name
                     }
@@ -262,7 +300,18 @@ Item {
                             color: Theme.text
                             font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true
                         }
-                        MouseArea { id: qcMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: quick.start(qc, qc.modelData.key) }
+                        MouseArea {
+                            id: qcMouse
+                            objectName: "quick-" + qc.modelData.key
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: (mouse) => {
+                                if (mouse.button === Qt.RightButton) root.openQuickMenu(qc.modelData.key, qc.modelData.name, qc, mouse)
+                                else quick.start(qc, qc.modelData.key)
+                            }
+                        }
                         Accessible.role: Accessible.Button
                         Accessible.name: qc.modelData.name
                     }
@@ -445,6 +494,7 @@ Item {
                     onClicked: (mouse) => {
                         if (mouse.button === Qt.RightButton) {
                             appMenu.desktopId = tile.desktopId
+                            appMenu.fromQuick = false
                             appMenu.appName = tile.name
                             appMenu.pinned = apps.isPinned(tile.desktopId)
                             appMenu.autostart = apps.isAutostart(tile.desktopId)
@@ -635,6 +685,7 @@ Item {
                             if (row.isFolder)
                                 return
                             appMenu.desktopId = row.desktopId
+                            appMenu.fromQuick = false
                             appMenu.appName = row.name
                             appMenu.pinned = apps.isPinned(row.desktopId)
                             appMenu.autostart = apps.isAutostart(row.desktopId)
@@ -831,6 +882,7 @@ Item {
             property bool pinned: false
             property bool autostart: false
             property bool confirming: false
+            property bool fromQuick: false     // vom Schnellstart: nicht „Aus Startmenü entfernen“
             visible: false
             z: 3
             width: 270
@@ -882,6 +934,7 @@ Item {
                 spacing: 4
                 MenuRow {
                     icon: "plus"
+                    objectName: "shelfRow"
                     label: I18n.tr("Zur Ablage hinzufügen")
                     onTriggered: { shelf.addApp(appMenu.desktopId); appMenu.visible = false }
                 }
@@ -903,6 +956,7 @@ Item {
                 }
                 MenuRow {
                     objectName: "hideRow"
+                    visible: !appMenu.fromQuick
                     label: I18n.tr("Aus Startmenü entfernen …")
                     onTriggered: appMenu.confirming = true
                 }

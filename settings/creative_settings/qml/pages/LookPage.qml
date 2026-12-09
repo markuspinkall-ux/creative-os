@@ -266,12 +266,25 @@ SettingsPage {
             hint: look.startMenuStyle === "alphabet" ? I18n.tr("Alle Apps von A bis Z, wie früher")
                   : (look.startMenuStyle === "kacheln" ? I18n.tr("Oben eine Leiste mit Kategorien, darunter die Apps als Kacheln")
                                                        : I18n.tr("Apps nach Kategorien (Internet, Kreativ und Medien, Büro, Spiele …), immer aufgeklappt"))
-            last: true
             Row {
                 spacing: 8
                 CButton { text: I18n.tr("Kategorien"); primary: look.startMenuStyle === "kategorien"; onClicked: look.setStartMenuStyle("kategorien") }
                 CButton { text: "A–Z"; primary: look.startMenuStyle === "alphabet"; onClicked: look.setStartMenuStyle("alphabet") }
                 CButton { text: I18n.tr("Kacheln"); primary: look.startMenuStyle === "kacheln"; onClicked: look.setStartMenuStyle("kacheln") }
+            }
+        }
+        SettingRow {
+            label: I18n.tr("Schnellstart unter der Suche")
+            hint: (look.startMenuQuick === "kacheln" ? I18n.tr("Vier Kacheln mit Symbol und Namen")
+                   : look.startMenuQuick === "chips" ? I18n.tr("Zwei Reihen mit Symbol und Namen nebeneinander, in der Akzentfarbe")
+                                                     : I18n.tr("Runde Knöpfe mit dem Namen darunter"))
+                  + I18n.tr(" – für Dateien, Terminal, Systemsteuerung und Software")
+            last: true
+            Row {
+                spacing: 8
+                CButton { text: I18n.tr("Symbole"); primary: look.startMenuQuick === "symbole"; onClicked: look.setStartMenuQuick("symbole") }
+                CButton { text: I18n.tr("Kacheln"); primary: look.startMenuQuick === "kacheln"; onClicked: look.setStartMenuQuick("kacheln") }
+                CButton { text: I18n.tr("Chips"); primary: look.startMenuQuick === "chips"; onClicked: look.setStartMenuQuick("chips") }
             }
         }
     }

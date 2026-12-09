@@ -32,6 +32,7 @@ DEFAULTS = {
     "taskbarNowPlaying": True,
     "trayPosition": "oben",          # Systemtray: „oben“ (oben links) oder „taskleiste“ (vor der Uhr)
     "startMenuStyle": "kategorien",  # Startmenü: „kategorien“ (Standard), „alphabet“ (A–Z), „kacheln“
+    "startMenuQuick": "symbole",     # Schnellstart unter der Suche: „symbole“, „kacheln“ oder „chips“
     "loginSound": True,
     # Ablage oben mittig auf dem Schreibtisch (Verknüpfungen, wie das Dock bei macOS)
     "desktopShelf": True,
