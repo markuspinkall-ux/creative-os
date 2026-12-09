@@ -344,6 +344,24 @@ class FensterTest(unittest.TestCase):
         got = self.app.read(self.proxy, want=1, rounds=30)
         self.assertIn((7, "xdg_toplevel", "close", []), got)
         self.assertFalse((rt / fenster.SCHLIESSEN).exists())
+        self.assertEqual((rt / fenster.ZU).read_text(), "1")              # Rückmeldung an den Wrapper
+
+    def test_waehrend_freischalten_kein_dazwischenfunken(self):
+        """Beim ersten App-Start öffnet der Wrapper die Oberfläche selbst – der Vermittler darf sie dann
+        weder ausblenden noch auf eine App umschalten (das ließ das Schließen ins Leere laufen)."""
+        rt = self._rt("run6")
+        log = rt / "dazwischen.log"
+        self.proxy.relaunch_cmd = ["sh", "-c", f'echo "$0" >> {log}']
+        self.proxy.hide_cmd = ["sh", "-c", f'echo versteckt >> {log}']
+        (rt / fenster.APP_WUNSCH).write_text("com.whatsapp\n")
+        (rt / fenster.FREISCHALTEN).touch()
+        self._window()
+        self.app.send(7, "xdg_toplevel", "set_app_id", ["Waydroid"])
+        self.kwin.read(self.proxy)
+        for _ in range(20):
+            self.proxy.step(0.05)
+        self.assertFalse(log.exists())
+        self.assertTrue((rt / fenster.APP_WUNSCH).exists())
 
     def test_oberflaeche_ohne_app_wunsch_wird_ausgeblendet(self):
         rt = self._rt("run4")
@@ -508,7 +526,7 @@ esac
             # Mit Vermittler: beim ersten App-Start der Sitzung die Oberfläche öffnen, fertig zeichnen
             # lassen, schließen lassen (wie von Hand) – erst dann die App
             frei = dict(env, GIBEON_WAYDROID_VERMITTLER="1", GIBEON_WAYDROID_ZEICHNEN="0",
-                        GIBEON_WAYDROID_SCHLIESSEN="0", GIBEON_WAYDROID_NETZ="30")
+                        GIBEON_WAYDROID_SCHLIESSEN="0", GIBEON_WAYDROID_NETZ="30", GIBEON_WAYDROID_ZU_VERSUCHE="0")
             subprocess.run(["sh", str(wrapper), "session", "stop"], env=env, timeout=30)
             log.write_text("")
             subprocess.run(["sh", str(wrapper), "app", "launch", "com.frei"], env=frei, timeout=60)
@@ -517,6 +535,7 @@ esac
             self.assertTrue((d / "gibeon-android-oberflaeche-schliessen").exists())   # Bitte an den Vermittler
             self.assertFalse((d / "gibeon-android-oberflaeche").exists())             # nicht mehr „bewusst“
             self.assertTrue((d / "gibeon-android-fenster-bereit").exists())
+            self.assertFalse((d / "gibeon-android-freischalten").exists())          # Vermittler darf wieder
             (d / "gibeon-android-oberflaeche-schliessen").unlink()
             log.write_text("")
             subprocess.run(["sh", str(wrapper), "app", "launch", "com.zwei"], env=frei, timeout=60)

@@ -290,6 +290,11 @@ class Conn:
         key = (iface.name, msg.name)
         if key == ("xdg_toplevel", "destroy"):
             top = self.tops.pop(cid, None)
+            if top and is_full_ui(top.app_id):
+                try:                            # für den Wrapper: Oberfläche ist weg
+                    (Path(runtime_dir()) / (SICHTBAR + "Waydroid")).unlink()
+                except OSError:
+                    pass
             if top:
                 self.p.cancel(top.timer)
                 if top.deco:                    # erst der Rahmen, sonst meldet KWin einen Fehler
@@ -713,6 +718,10 @@ class Proxy:
                     conn.close_toplevel(cid)
                     n += 1
         self.log(f"Oberfläche geschlossen (wie per X): {n} Fenster")
+        try:
+            (Path(runtime_dir()) / ZU).write_text(str(n))
+        except OSError:
+            pass
 
     def serve_forever(self):
         last_check = time.monotonic()
@@ -749,9 +758,15 @@ def _fresh(name, max_age):
         return False
 
 
+FREISCHALTEN = "gibeon-android-freischalten"
+FREISCHALTEN_MAX_AGE = 240
+ZU = "gibeon-android-oberflaeche-zu"
+
+
 def full_ui_wanted():
-    """Wurde die Android-Oberfläche gerade bewusst geöffnet (Startmenü „Android“)?"""
-    return _fresh(OBERFLAECHE, OBERFLAECHE_MAX_AGE)
+    """Wurde die Android-Oberfläche gerade bewusst geöffnet (Startmenü „Android“) – oder öffnet und
+    schließt der Wrapper sie gerade beim ersten App-Start (dann nicht dazwischenfunken)?"""
+    return _fresh(OBERFLAECHE, OBERFLAECHE_MAX_AGE) or _fresh(FREISCHALTEN, FREISCHALTEN_MAX_AGE)
 
 
 SICHTBAR = "gibeon-android-sichtbar."
