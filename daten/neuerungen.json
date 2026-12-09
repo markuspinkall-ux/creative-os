@@ -1,7 +1,11 @@
 [
  {
   "datum": "2026-12-09",
-  "titel": "Android-Apps: erster Start ohne Durcheinander",
+  "titel": "Lüftersteuerung und Android-Apps ohne Durcheinander",
+  "neu": [
+   "Systemsteuerung › Lüfter: Grafikkarten- und Gehäuselüfter selbst einstellen – Automatisch (wie ab Werk), Leise, Ausgewogen, Leistung oder eine eigene Kurve, deren Punkte du im Diagramm mit der Maus ziehst. Gehäuselüfter richten sich wahlweise nach Prozessor, Grafikkarte oder dem wärmeren Teil, jeder Lüfter bekommt einen eigenen Namen und lässt sich einzeln mitsteuern",
+   "Lüfter: Drehzahl, Temperaturen und Lüfterstärke live; wird es zu heiß (Grafikkarte 85 °C, Prozessor 90 °C), laufen alle gesteuerten Lüfter sofort mit voller Kraft. Erkennt Gibeon OS die Gehäuselüfter nicht (häufig bei ASUS-Mainboards), schaltet „Mainboard-Lüfter freischalten“ den Lüfter-Chip frei"
+  ],
   "verbessert": [
    "Systemsteuerung › Updates: Ist Englisch als Sprache eingestellt, erscheinen die Neuerungen jetzt auf Englisch – auch auf der englischen Webseite"
   ],
