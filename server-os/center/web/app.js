@@ -126,10 +126,11 @@ const ICONS = {
   shop: '<path d="M4 7h16l-1.5 12h-13z"/><path d="M9 7a3 3 0 0 1 6 0"/>',
   webseiten: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
   skripte: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4"/>',
+  freigaben: '<path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="16" cy="14" r="1.6"/><path d="M13.2 17.5a2.8 2.8 0 0 1 5.6 0"/>',
   datenbanken: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>',
   system: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
 };
-const SEITEN = [["uebersicht", "Übersicht"], ["shop", "Shop"], ["webseiten", "Webseiten"], ["skripte", "Skripte"], ["datenbanken", "Datenbanken"], ["system", "System"]];
+const SEITEN = [["uebersicht", "Übersicht"], ["shop", "Shop"], ["webseiten", "Webseiten"], ["skripte", "Skripte"], ["freigaben", "Freigaben"], ["datenbanken", "Datenbanken"], ["system", "System"]];
 const icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${ICONS[n]}</svg>`;
 
 // ---------------------------------------------------------------- Anmeldung
@@ -626,6 +627,100 @@ async function skripteAnsicht(el, nr) {
 
 const dbZustand = { db: null, tabelle: null, reiter: "daten", seite: 0, sql: "" };
 
+// ---------------------------------------------------------------- Freigaben
+
+const RECHTE_TEXT = { "": "Kein Zugriff", lesen: "Nur lesen", schreiben: "Lesen und schreiben" };
+
+async function freigabenAnsicht(el, nr) {
+  let d;
+  try { d = await api("GET", "/api/freigaben"); } catch (e) { el.innerHTML = `<div class="leer">${esc(e.message)}</div>`; return; }
+  if (!aktuell(nr)) return;
+  const host = (zustand.hostname || "gibeon-server") + ".local";
+  el.innerHTML = `
+    <div class="kopf"><div><h1>Freigaben</h1><div class="unter reihe">${d.freigaben.length
+        ? `<span class="punkt ${d.aktiv ? "gut" : "warn"}"></span>${d.aktiv ? "Im Heimnetz erreichbar unter" : "Dateifreigabe startet gerade …"} <span class="mono">smb://${esc(host)}</span>`
+        : "Ordner im Heimnetz teilen – Gibeon OS zeigt sie im Dateibrowser links unter den Laufwerken."}</div></div>
+      <div class="reihe"><button class="gross" data-a="benutzerneu">Benutzer anlegen</button>
+        <button class="haupt gross" data-a="neu" ${d.benutzer.length ? "" : "disabled title=\"Erst einen Benutzer anlegen\""}>Neue Freigabe</button></div></div>
+    ${d.benutzer.length ? "" : `<div class="hinweis">Leg zuerst einen Benutzer an. Mit seinem Namen und Passwort meldet sich Gibeon OS
+      (Systemsteuerung › Gibeon Server) an den Freigaben an. Diese Benutzer können sich nicht am Server selbst anmelden.</div>`}
+    <div class="spalten">
+      <div class="haupt">
+        ${d.freigaben.map((f) => `<section class="karte hell">
+          <div class="reihe" style="justify-content:space-between"><div><b class="mono">${esc(f.name)}</b>
+            <div class="leise klein">${esc(f.beschreibung || "")}${f.beschreibung ? " · " : ""}<span class="mono">smb://${esc(host)}/${esc(f.name)}</span></div></div>
+            <button class="gefahr" data-a="weg" data-name="${esc(f.name)}">Löschen</button></div>
+          <div class="felder">${d.benutzer.map((b) => `<div><span class="mono">${esc(b)}</span><span>
+            <select data-a="recht" data-freigabe="${esc(f.name)}" data-benutzer="${esc(b)}" aria-label="Rechte von ${esc(b)} auf ${esc(f.name)}" style="width:auto">
+              ${Object.entries(RECHTE_TEXT).map(([k, n]) => `<option value="${k}" ${((f.rechte || {})[b] || "") === k ? "selected" : ""}>${n}</option>`).join("")}
+            </select></span></div>`).join("")}</div>
+        </section>`).join("") || `<section class="karte"><div class="leer">Noch keine Freigabe.</div></section>`}
+      </div>
+      <aside class="karte seite" style="padding:16px;gap:6px;max-width:340px">
+        <div class="ueberschrift-klein">Benutzer der Freigaben</div>
+        ${d.benutzer.map((b) => `<div class="reihe klein" style="padding:6px 8px;justify-content:space-between"><span class="mono">${esc(b)}</span>
+          <span class="reihe"><button data-a="passwort" data-name="${esc(b)}">Passwort</button><button class="gefahr" data-a="benutzerweg" data-name="${esc(b)}">Löschen</button></span></div>`).join("")
+          || `<div class="leise klein" style="padding:6px 8px">Noch keine Benutzer.</div>`}
+      </aside>
+    </div>`;
+  const neuLaden = () => { if (aktuell(nr)) freigabenAnsicht(el, nr); };
+  const benutzerDialog = (name) => {
+    const titel = name ? "Neues Passwort" : "Benutzer anlegen";
+    const namensFeld = name ? "" : '<label class="feld">Benutzername (Kleinbuchstaben, Ziffern, -)<input type="text" name="name" required pattern="[a-z][a-z0-9-]{0,31}" class="mono" autocomplete="off"></label>';
+    oeffneDialog(`<form class="karte" style="padding:0" data-a="speichern"><h2>${titel}</h2>${namensFeld}
+      <label class="feld">Passwort (mindestens 8 Zeichen)<input type="password" name="passwort" required minlength="8" autocomplete="new-password"></label>
+      <div class="reihe" style="justify-content:flex-end"><button type="button" data-a="schliessen">Abbrechen</button><button class="haupt" type="submit">Speichern</button></div></form>`, {
+      speichern: async (form) => {
+        const f = new FormData(form);
+        const daten = { name: name || f.get("name"), passwort: f.get("passwort") };
+        if (await versuche(() => api("POST", "/api/freigaben/benutzer", daten), "Gespeichert")) {
+          dialog.close(); neuLaden();
+        }
+      },
+    });
+  };
+  binde(el, {
+    benutzerneu: () => benutzerDialog(""),
+    passwort: (b) => benutzerDialog(b.dataset.name),
+    benutzerweg: async (b) => {
+      const frageText = "Er kann danach keine Freigabe mehr öffnen. Die Dateien bleiben erhalten.";
+      if (!(await frage("Diesen Benutzer löschen?", frageText, "Löschen", true))) return;
+      const pfad = "/api/freigaben/benutzer/" + b.dataset.name + "/loeschen";
+      if (await versuche(() => api("POST", pfad, {}), "Gelöscht")) neuLaden();
+    },
+    neu: () => oeffneDialog(`<form class="karte" style="padding:0" data-a="anlegen"><h2>Neue Freigabe</h2>
+        <label class="feld">Name (Kleinbuchstaben, Ziffern, -)<input type="text" name="name" required pattern="[a-z0-9][a-z0-9-]{0,39}" class="mono" autocomplete="off"></label>
+        <label class="feld">Beschreibung (freiwillig)<input type="text" name="beschreibung" maxlength="120"></label>
+        <div class="feld"><span class="leise klein">Wer darf hinein?</span><div class="felder">${d.benutzer.map((b) => `<div><span class="mono">${esc(b)}</span><span>
+          <select name="recht-${esc(b)}" style="width:auto">${Object.entries(RECHTE_TEXT).map(([k, n]) => `<option value="${k}" ${k === "schreiben" ? "selected" : ""}>${n}</option>`).join("")}</select></span></div>`).join("")}</div></div>
+        <div class="reihe" style="justify-content:flex-end"><button type="button" data-a="schliessen">Abbrechen</button><button class="haupt" type="submit">Anlegen</button></div></form>`, {
+      anlegen: async (form) => {
+        const f = new FormData(form), rechte = {};
+        d.benutzer.forEach((b) => { const r = f.get("recht-" + b); if (r) rechte[b] = r; });
+        if (await versuche(() => api("POST", "/api/freigaben", { name: f.get("name"), beschreibung: f.get("beschreibung"), rechte }), "Freigabe angelegt")) {
+          dialog.close(); neuLaden();
+        }
+      },
+    }),
+    recht: async (sel) => {
+      const f = d.freigaben.find((x) => x.name === sel.dataset.freigabe);
+      const rechte = { ...(f.rechte || {}) };
+      if (sel.value) rechte[sel.dataset.benutzer] = sel.value; else delete rechte[sel.dataset.benutzer];
+      if (await versuche(() => api("POST", `/api/freigaben/${f.name}`, { rechte }), "Rechte gespeichert")) f.rechte = rechte;
+    },
+    weg: (b) => oeffneDialog(`<form class="karte" style="padding:0" data-a="loeschen"><h2>Freigabe ${esc(b.dataset.name)} löschen?</h2>
+        <p class="leise">Ohne Haken bleiben die Dateien auf dem Server und tauchen wieder auf, wenn du eine Freigabe mit gleichem Namen anlegst.</p>
+        <label class="haken"><input type="checkbox" name="dateien"> Auch alle Dateien darin löschen</label>
+        <div class="reihe" style="justify-content:flex-end"><button type="button" data-a="schliessen">Abbrechen</button><button class="gefahr" type="submit">Löschen</button></div></form>`, {
+      loeschen: async (form) => {
+        if (await versuche(() => api("POST", `/api/freigaben/${b.dataset.name}/loeschen`, { dateien: !!new FormData(form).get("dateien") }), "Gelöscht")) {
+          dialog.close(); neuLaden();
+        }
+      },
+    }),
+  });
+}
+
 async function datenbankenAnsicht(el, nr) {
   let d;
   try { d = await api("GET", "/api/db"); } catch (e) { el.innerHTML = `<div class="leer">${esc(e.message)}</div>`; return; }
@@ -941,7 +1036,7 @@ async function protokollDialog(dienst) {
   pre.scrollTop = pre.scrollHeight;
 }
 
-const ANSICHTEN = { uebersicht, shop: shopAnsicht, webseiten: webseitenAnsicht, skripte: skripteAnsicht, datenbanken: datenbankenAnsicht, system: systemAnsicht };
+const ANSICHTEN = { uebersicht, shop: shopAnsicht, webseiten: webseitenAnsicht, skripte: skripteAnsicht, freigaben: freigabenAnsicht, datenbanken: datenbankenAnsicht, system: systemAnsicht };
 
 // Sprache wie der Browser (Deutsch, sonst Englisch). Die Seite ist deutsch geschrieben;
 // i18n/gibeon-i18n-dom.js übersetzt alles Sichtbare – auch Meldungen des Servers.

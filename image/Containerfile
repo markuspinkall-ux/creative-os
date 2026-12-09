@@ -692,6 +692,9 @@ RUN chmod 755 /usr/libexec/creative-users-helper
 # ---------------------------------------------------------------------------
 RUN dnf install -y --skip-unavailable caddy php-fpm php-cli nss-mdns avahi && dnf clean all \
  && systemctl enable avahi-daemon.service
+# Gibeon OS Server im Heimnetz: finden (avahi-browse), Freigaben prüfen (smbclient), einhängen (gvfs)
+RUN dnf install -y --skip-unavailable avahi-tools samba-client gvfs gvfs-smb gvfs-fuse && dnf clean all \
+ && for p in avahi-browse smbclient gio; do command -v "$p" >/dev/null || { echo "FEHLT: $p"; exit 1; }; done
 COPY server/creative-server-helper /usr/libexec/creative-server-helper
 COPY server/creative-server.service /usr/lib/systemd/system/creative-server.service
 COPY server/org.creativeos.server.policy /usr/share/polkit-1/actions/org.creativeos.server.policy

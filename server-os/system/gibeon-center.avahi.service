@@ -1,0 +1,10 @@
+<?xml version="1.0" standalone='no'?>
+<!DOCTYPE service-group SYSTEM "avahi-service.dtd">
+<!-- Gibeon OS sucht damit im Heimnetz nach dem Server (Systemsteuerung › Gibeon Server). -->
+<service-group>
+  <name replace-wildcards="yes">Gibeon OS Server auf %h</name>
+  <service>
+    <type>_gibeon-center._tcp</type>
+    <port>8770</port>
+  </service>
+</service-group>

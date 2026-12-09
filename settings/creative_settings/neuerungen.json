@@ -12,7 +12,8 @@
     ],
     "neu": [
       "Qwen 4 kann mit GitHub arbeiten: Dateien lesen, Issues anlegen und kommentieren, Änderungen als Pull Request vorschlagen – nur in freigegebenen Repositories und erst nach deinem „Ja“ im Chat. Verbinden über das Repo-Symbol oben im Qwen-4-Fenster.",
-      "Gesichtsschlüssel: mit dem Gesicht anmelden und den Bildschirm entsperren. Einrichten in Systemsteuerung › Benutzerkonten – pro Konto Fotos hinzufügen oder mit der Kamera aufnehmen. Klappt die Erkennung nicht, geht es wie gewohnt mit dem Passwort."
+      "Gesichtsschlüssel: mit dem Gesicht anmelden und den Bildschirm entsperren. Einrichten in Systemsteuerung › Benutzerkonten – pro Konto Fotos hinzufügen oder mit der Kamera aufnehmen. Klappt die Erkennung nicht, geht es wie gewohnt mit dem Passwort.",
+      "Gibeon Server: In der Systemsteuerung deinen Gibeon OS Server im Heimnetz verbinden – er wird automatisch gefunden. Seine Freigaben stehen danach im Dateibrowser links unter den Laufwerken, mit den Rechten, die du im Server Center vergibst."
     ],
     "behoben": [
       "Android-Apps wie der Play Store passen sich beim Maximieren jetzt der Fenstergröße an (vorher blieb ein durchsichtiger Rand).",

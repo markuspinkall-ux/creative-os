@@ -75,7 +75,7 @@ Flickable {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 48; height: 48; radius: 12
                         color: Theme.tint(0.06)
-                        SvgIcon { anchors.centerIn: parent; name: card.usb ? "usb" : "drive"; size: 24 }
+                        SvgIcon { anchors.centerIn: parent; name: card.usb ? "usb" : (modelData.server === true ? "server" : "drive"); size: 24 }
                     }
                     Column {
                         x: 82

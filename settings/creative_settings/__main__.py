@@ -28,6 +28,7 @@ from .backup import BackupModel  # noqa: E402
 from .cleanup import CleanupModel  # noqa: E402
 from .gpu import GpuModel  # noqa: E402
 from .google_drive import GoogleDriveModel
+from .gibeon_server import GibeonServerModel
 from .drives import DrivesModel  # noqa: E402
 from .server import ServerModel  # noqa: E402
 from .sound import SoundModel  # noqa: E402
@@ -43,6 +44,7 @@ PAGES = {
     "printers": "printers", "drucker": "printers",
     "look": "look", "darstellung": "look", "hintergrund": "look", "wallpaper": "look",
     "google-drive": "google-drive",
+    "gibeon-server": "gibeon-server", "freigaben": "gibeon-server",
     "updates": "updates", "system": "system",
     "drives": "drives", "laufwerke": "drives", "festplatten": "drives",
     "server": "server", "meinserver": "server", "mein-server": "server",
@@ -88,6 +90,7 @@ def main():
         "server": ServerModel(),
         "drives": DrivesModel(),
         "googleDrive": GoogleDriveModel(),
+        "gibeonServer": GibeonServerModel(),
         "backup": BackupModel(),
         "cleanup": CleanupModel(),
         "gpu": GpuModel(),

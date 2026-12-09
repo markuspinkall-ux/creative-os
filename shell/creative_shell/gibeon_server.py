@@ -1,0 +1,251 @@
+"""Verbindung zu Gibeon OS Server im Heimnetz: finden, anmelden, Freigaben einhängen.
+
+Genutzt von der Systemsteuerung (Seite „Gibeon Server“) und vom Dateibrowser (Freigaben links unter
+den Laufwerken). Das Passwort liegt im Schlüsselbund (secret-tool), nicht in einer Datei.
+Eingehängt wird über gvfs (gio mount smb://…) – ohne Administratorrechte; die Dateien liegen dann
+unter /run/user/<uid>/gvfs/ und lassen sich wie ein normaler Ordner öffnen.
+"""
+try:
+    from gibeon_i18n import tr
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
+
+import json
+import os
+import re
+import shutil
+import socket
+import subprocess
+from pathlib import Path
+
+STANDARD_HOST = "gibeon-server.local"
+CENTER_PORT = 8770
+SERVICE = "_gibeon-center._tcp"
+NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
+BENUTZER_RE = re.compile(r"^[a-z][a-z0-9-]{0,31}$")
+HOST_RE = re.compile(r"^[A-Za-z0-9.-]{1,253}$")
+
+
+class ServerFehler(Exception):
+    pass
+
+
+def _config_path():
+    return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "gibeon-server" / "verbindung.json"
+
+
+def verbindung():
+    """{"host", "benutzer", "freigaben": [...]} oder {} wenn nicht verbunden."""
+    try:
+        data = json.loads(_config_path().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict) or not HOST_RE.match(str(data.get("host", ""))) \
+            or not BENUTZER_RE.match(str(data.get("benutzer", ""))):
+        return {}
+    data["freigaben"] = [f for f in data.get("freigaben", []) if isinstance(f, str) and NAME_RE.match(f)]
+    return data
+
+
+def _speichere(data):
+    p = _config_path()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_name(p.name + ".neu")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.replace(p)
+
+
+# ---- Schlüsselbund ----------------------------------------------------------------------------
+
+def _keyring_attrs(host, benutzer):
+    return ["application", "gibeon-server", "host", host, "user", benutzer]
+
+
+def passwort(host, benutzer):
+    if not shutil.which("secret-tool"):
+        return ""
+    try:
+        r = subprocess.run(["secret-tool", "lookup", *_keyring_attrs(host, benutzer)],
+                           capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return r.stdout.rstrip("\n") if r.returncode == 0 else ""
+
+
+def _passwort_speichern(host, benutzer, pw):
+    if not shutil.which("secret-tool"):
+        raise ServerFehler(tr("Der Schlüsselbund fehlt (secret-tool) – das Passwort kann nicht sicher gespeichert werden."))
+    r = subprocess.run(["secret-tool", "store", "--label", f"Gibeon Server ({benutzer}@{host})",
+                        *_keyring_attrs(host, benutzer)], input=pw, capture_output=True, text=True, timeout=20)
+    if r.returncode != 0:
+        raise ServerFehler(tr("Das Passwort ließ sich nicht im Schlüsselbund speichern."))
+
+
+def _passwort_vergessen(host, benutzer):
+    if shutil.which("secret-tool"):
+        subprocess.run(["secret-tool", "clear", *_keyring_attrs(host, benutzer)], capture_output=True, timeout=10)
+
+
+# ---- Im Heimnetz finden -------------------------------------------------------------------------
+
+def parse_avahi(text):
+    """Ausgabe von `avahi-browse -rpt _gibeon-center._tcp` → [{"name", "host", "adresse"}]."""
+    gefunden, gesehen = [], set()
+    for zeile in text.splitlines():
+        teile = zeile.split(";")
+        if len(teile) < 9 or teile[0] != "=":
+            continue
+        name, host, adresse = teile[3].replace("\\032", " "), teile[6], teile[7]
+        if host in gesehen or not HOST_RE.match(host):
+            continue
+        gesehen.add(host)
+        gefunden.append({"name": name, "host": host, "adresse": adresse})
+    return gefunden
+
+
+def finden(timeout=6):
+    """Gibeon-Server im Heimnetz suchen (Avahi), sonst den Standardnamen probieren."""
+    gefunden = []
+    if shutil.which("avahi-browse"):
+        try:
+            r = subprocess.run(["avahi-browse", "-rpt", SERVICE], capture_output=True, text=True, timeout=timeout)
+            gefunden = parse_avahi(r.stdout)
+        except (OSError, subprocess.SubprocessError):
+            pass
+    if not gefunden:
+        try:
+            adresse = socket.getaddrinfo(STANDARD_HOST, CENTER_PORT, proto=socket.IPPROTO_TCP)[0][4][0]
+            gefunden = [{"name": "Gibeon OS Server", "host": STANDARD_HOST, "adresse": adresse}]
+        except OSError:
+            pass
+    return gefunden
+
+
+# ---- Freigaben ----------------------------------------------------------------------------------
+
+def parse_smbclient(text):
+    """`smbclient -g -L` → Namen der Freigaben (Ordner), ohne IPC$ & Co."""
+    out = []
+    for zeile in text.splitlines():
+        teile = zeile.split("|")
+        if len(teile) >= 2 and teile[0] == "Disk" and NAME_RE.match(teile[1]):
+            out.append(teile[1])
+    return sorted(set(out))
+
+
+def freigaben_abrufen(host, benutzer, pw):
+    """Welche Freigaben darf dieser Benutzer öffnen? Prüft dabei Name und Passwort."""
+    if not shutil.which("smbclient"):
+        raise ServerFehler(tr("smbclient fehlt – bitte das nächste Update von Gibeon OS abwarten."))
+    env = dict(os.environ, PASSWD=pw)
+    try:
+        r = subprocess.run(["smbclient", "-g", "-L", f"//{host}", "-U", benutzer, "-m", "SMB3"],
+                           capture_output=True, text=True, timeout=20, env=env, stdin=subprocess.DEVNULL)
+    except subprocess.TimeoutExpired:
+        raise ServerFehler(tr("Der Server antwortet nicht. Ist er eingeschaltet und im selben Netz?")) from None
+    text = (r.stdout or "") + (r.stderr or "")
+    if "NT_STATUS_LOGON_FAILURE" in text or "NT_STATUS_ACCESS_DENIED" in text:
+        raise ServerFehler(tr("Benutzername oder Passwort stimmen nicht."))
+    if r.returncode != 0 and "Disk|" not in text:
+        if "NT_STATUS_CONNECTION_REFUSED" in text or "NT_STATUS_HOST_UNREACHABLE" in text or "NT_STATUS_IO_TIMEOUT" in text:
+            raise ServerFehler(tr("Auf dem Server sind noch keine Freigaben eingerichtet (Server Center › Freigaben)."))
+        raise ServerFehler(tr("Verbindung fehlgeschlagen: {grund}", grund=text.strip().splitlines()[-1][:160] if text.strip() else "?"))
+    return parse_smbclient(r.stdout)
+
+
+def verbinden(host, benutzer, pw):
+    host, benutzer = (host or "").strip(), (benutzer or "").strip()
+    if not HOST_RE.match(host):
+        raise ServerFehler(tr("Bitte eine gültige Serveradresse eingeben."))
+    if not BENUTZER_RE.match(benutzer):
+        raise ServerFehler(tr("Bitte einen gültigen Benutzernamen eingeben (wie im Server Center angelegt)."))
+    if not pw:
+        raise ServerFehler(tr("Bitte das Passwort eingeben."))
+    namen = freigaben_abrufen(host, benutzer, pw)
+    _passwort_speichern(host, benutzer, pw)
+    alt = verbindung()
+    if alt and (alt["host"], alt["benutzer"]) != (host, benutzer):
+        trennen()
+    _speichere({"host": host, "benutzer": benutzer, "freigaben": namen})
+    return namen
+
+
+def aktualisieren():
+    v = verbindung()
+    if not v:
+        return []
+    namen = freigaben_abrufen(v["host"], v["benutzer"], passwort(v["host"], v["benutzer"]))
+    v["freigaben"] = namen
+    _speichere(v)
+    return namen
+
+
+def trennen():
+    v = verbindung()
+    if not v:
+        return
+    for name in v["freigaben"]:
+        aushaengen(name)
+    _passwort_vergessen(v["host"], v["benutzer"])
+    try:
+        _config_path().unlink()
+    except OSError:
+        pass
+
+
+# ---- Einhängen (gvfs) ---------------------------------------------------------------------------
+
+def _gvfs_dir():
+    return Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}") / "gvfs"
+
+
+def pfad(name, host=None):
+    """Eingehängter Ordner einer Freigabe oder None."""
+    host = host or verbindung().get("host", "")
+    if not host:
+        return None
+    try:
+        for p in _gvfs_dir().iterdir():
+            felder = dict(t.split("=", 1) for t in p.name.split(":", 1)[-1].split(",") if "=" in t)
+            if p.name.startswith("smb-share:") and felder.get("share", "").lower() == name.lower() \
+                    and felder.get("server", "").lower() == host.lower():
+                return str(p)
+    except OSError:
+        pass
+    return None
+
+
+def einhaengen(name):
+    """Freigabe einhängen und den Ordner zurückgeben."""
+    v = verbindung()
+    if not v or name not in v["freigaben"]:
+        raise ServerFehler(tr("Diese Freigabe ist nicht (mehr) eingerichtet."))
+    vorhanden = pfad(name, v["host"])
+    if vorhanden:
+        return vorhanden
+    if not shutil.which("gio"):
+        raise ServerFehler(tr("gio fehlt – Freigaben lassen sich nicht einhängen."))
+    pw = passwort(v["host"], v["benutzer"])
+    if not pw:
+        raise ServerFehler(tr("Das Passwort fehlt im Schlüsselbund – bitte in der Systemsteuerung neu verbinden."))
+    # gio fragt nacheinander Benutzer, Domäne und Passwort ab
+    eingabe = f"{v['benutzer']}\nWORKGROUP\n{pw}\n"
+    try:
+        r = subprocess.run(["gio", "mount", f"smb://{v['host']}/{name}"], input=eingabe,
+                           capture_output=True, text=True, timeout=30)
+    except subprocess.TimeoutExpired:
+        raise ServerFehler(tr("Der Server antwortet nicht.")) from None
+    ziel = pfad(name, v["host"])
+    if ziel:
+        return ziel
+    grund = (r.stderr or r.stdout or "").strip().splitlines()
+    raise ServerFehler(tr("„{name}“ ließ sich nicht öffnen: {grund}", name=name, grund=grund[-1][:160] if grund else "?"))
+
+
+def aushaengen(name):
+    p = pfad(name)
+    if p and shutil.which("gio"):
+        v = verbindung()
+        subprocess.run(["gio", "mount", "-u", f"smb://{v.get('host', '')}/{name}"], capture_output=True, timeout=20)
+    return pfad(name) is None

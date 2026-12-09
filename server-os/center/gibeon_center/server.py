@@ -15,7 +15,7 @@ from http import cookies
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import auth, db, files, scripts, shop, sites, system
+from . import auth, db, files, freigaben, scripts, shop, sites, system
 from .util import AUFTRAEGE, SHARE, Fehler
 
 WEB = os.environ.get("GIBEON_WEB", os.path.join(SHARE, "web"))
@@ -291,6 +291,38 @@ def dateien_loeschen(h, q, b, wurzel):
 
 
 # --- System --------------------------------------------------------------------
+
+# --- Freigaben (Ordner im Heimnetz teilen) ----------------------------------------
+
+@route("GET", "/api/freigaben")
+def freigaben_liste(h, q, b):
+    return freigaben.status()
+
+
+@route("POST", "/api/freigaben")
+def freigabe_neu(h, q, b):
+    return freigaben.anlegen(b)
+
+
+@route("POST", "/api/freigaben/benutzer")
+def freigabe_benutzer(h, q, b):
+    return freigaben.benutzer_speichern(b)
+
+
+@route("POST", "/api/freigaben/benutzer/([a-z][a-z0-9-]{0,31})/loeschen")
+def freigabe_benutzer_loeschen(h, q, b, name):
+    return freigaben.benutzer_loeschen(name)
+
+
+@route("POST", "/api/freigaben/([a-z0-9-]+)")
+def freigabe_aendern(h, q, b, name):
+    return freigaben.aendern(name, b)
+
+
+@route("POST", "/api/freigaben/([a-z0-9-]+)/loeschen")
+def freigabe_loeschen(h, q, b, name):
+    return freigaben.loeschen(name, bool(b.get("dateien")))
+
 
 @route("GET", "/api/system")
 def system_info(h, q, b):

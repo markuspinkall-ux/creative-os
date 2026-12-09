@@ -1,5 +1,14 @@
 [
   {
+    "datum": "2026-12-08",
+    "titel": "Freigaben – Ordner im Heimnetz teilen",
+    "neu": [
+      "Freigaben: Ordner auf dem Server im Heimnetz teilen. Pro Benutzer festlegen, wer nur lesen und wer auch schreiben darf – jeder sieht nur die Freigaben, auf die er Zugriff hat.",
+      "Gibeon OS findet den Server im Heimnetz von selbst und zeigt die Freigaben im Dateibrowser links unter den Laufwerken (Systemsteuerung › Gibeon Server).",
+      "Die Freigaben sind nur aus dem Heimnetz erreichbar, wie das Server Center selbst."
+    ]
+  },
+  {
     "datum": "2026-12-05",
     "titel": "Gibeon OS Server – die erste Version",
     "neu": [

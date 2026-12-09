@@ -15,12 +15,13 @@ os.environ.update({
     "GIBEON_STATE": os.path.join(TMP, "state"),
     "GIBEON_SITES": os.path.join(TMP, "sites"),
     "GIBEON_ETC": os.path.join(TMP, "etc"),
+    "GIBEON_FREIGABEN": os.path.join(TMP, "freigaben"),
     "GIBEON_SHARE": os.path.join(ROOT, "server-os", "center"),
     "GIBEON_WEB": os.path.join(ROOT, "server-os", "center", "web"),
 })
 sys.path.insert(0, os.path.join(ROOT, "server-os", "center"))
 
-from gibeon_center import auth, scripts, server, shop, sites  # noqa: E402
+from gibeon_center import auth, freigaben, scripts, server, shop, sites  # noqa: E402
 from gibeon_center.util import Fehler  # noqa: E402
 
 
@@ -109,6 +110,44 @@ class Shop(unittest.TestCase):
     def test_grundsystem_nicht_entfernbar(self):
         with self.assertRaises(Fehler):
             shop.entferne("caddy")
+
+
+class Freigaben(unittest.TestCase):
+    def test_freigabe_mit_rechten(self):
+        freigaben.benutzer_speichern({"name": "familie", "passwort": "geheim123"})
+        freigaben.benutzer_speichern({"name": "gast-pc", "passwort": "geheim123"})
+        st = freigaben.anlegen({"name": "fotos", "beschreibung": "Urlaub\n[global]",
+                                "rechte": {"familie": "schreiben", "gast-pc": "lesen", "fremd": "schreiben"}})
+        self.assertTrue(os.path.isdir(os.path.join(TMP, "freigaben", "fotos")))
+        self.assertEqual(st["freigaben"][0]["rechte"], {"familie": "schreiben", "gast-pc": "lesen"})
+        conf = open(freigaben.SMB_CONF, encoding="utf-8").read()
+        self.assertIn("[fotos]", conf)
+        self.assertIn("valid users = familie gast-pc", conf)
+        self.assertIn("write list = familie", conf)
+        self.assertIn("read only = yes", conf)
+        self.assertIn("access based share enum = yes", conf)       # jeder sieht nur, was er darf
+        self.assertIn("hosts allow = 127. 10. 172.16.0.0/12 192.168.", conf)
+        self.assertNotIn("Urlaub\n", conf)                           # keine Zeilen einschmuggeln
+        self.assertEqual(conf.count("[global]"), 1)
+        # ohne Rechte: Freigabe ist zu (leere „valid users“ hieße sonst: alle)
+        freigaben.aendern("fotos", {"rechte": {}})
+        self.assertIn("available = no", open(freigaben.SMB_CONF, encoding="utf-8").read())
+        # Benutzer löschen nimmt ihm auch die Rechte
+        freigaben.aendern("fotos", {"rechte": {"familie": "lesen"}})
+        st = freigaben.benutzer_loeschen("familie")
+        self.assertEqual(st["freigaben"][0]["rechte"], {})
+        freigaben.loeschen("fotos", dateien=True)
+        self.assertFalse(os.path.exists(os.path.join(TMP, "freigaben", "fotos")))
+        freigaben.benutzer_loeschen("gast-pc")
+
+    def test_ungueltig(self):
+        for name in ("Fotos", "../x", "a b", "", "global", "benutzer"):
+            with self.assertRaises(Fehler):
+                freigaben.anlegen({"name": name})
+        for b in ({"name": "root", "passwort": "geheim123"}, {"name": "x y", "passwort": "geheim123"},
+                  {"name": "neu", "passwort": "kurz"}, {"name": "neu", "passwort": "geheim\n123"}):
+            with self.assertRaises(Fehler):
+                freigaben.benutzer_speichern(b)
 
 
 class Anmeldung(unittest.TestCase):

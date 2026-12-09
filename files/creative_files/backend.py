@@ -764,9 +764,27 @@ class FileManager(QObject):
                         "removable": False, "mounted": mounted, "mountPath": str(cloud),
                         "device": "", "cloud": True, "usedFraction": 0,
                         "info": tr("Online-Speicher") if mounted else tr("Zum Einbinden anklicken")})
+        out += self._server_drives()
         if out != self._drives:
             self._drives = out
             self.drivesChanged.emit()
+
+    @staticmethod
+    def _server_drives():
+        """Freigaben von Gibeon OS Server (Systemsteuerung › Gibeon Server) – links unter den Laufwerken."""
+        try:
+            from creative_shell import gibeon_server
+        except ImportError:
+            return []
+        v = gibeon_server.verbindung()
+        out = []
+        for name in v.get("freigaben", []):
+            mount = gibeon_server.pfad(name, v["host"]) or ""
+            out.append({"name": name, "tag": "Gibeon Server", "system": False, "removable": False,
+                        "mounted": bool(mount), "mountPath": mount, "device": "", "server": True,
+                        "usedFraction": 0,
+                        "info": tr("Freigabe auf {host}", host=v["host"]) if mount else tr("Zum Öffnen anklicken")})
+        return out
 
     @Slot(int)
     def openDrive(self, index):
@@ -782,6 +800,9 @@ class FileManager(QObject):
                     subprocess.Popen(["creative-settings", "--page", "google-drive"])
             except OSError:
                 self._show_toast(tr("Google Drive ist nicht erreichbar."))
+            return
+        if d.get("server"):
+            self._open_server_share(d["name"])
             return
         if d.get("unformatted"):
             subprocess.Popen(["creative-settings", "--page", "drives"], start_new_session=True,
@@ -800,11 +821,44 @@ class FileManager(QObject):
             else:
                 self._show_toast(tr("Laufwerk konnte nicht geöffnet werden."))
 
+    def _open_server_share(self, name):
+        """Freigabe im Hintergrund einhängen (gio mount) und dann öffnen."""
+        from creative_shell import gibeon_server
+        self._show_toast(tr("Verbinde mit „{v0}“ …", v0=name))
+
+        def work():
+            try:
+                ziel, fehler = gibeon_server.einhaengen(name), ""
+            except gibeon_server.ServerFehler as e:
+                ziel, fehler = "", str(e)
+            except Exception as e:  # noqa: BLE001
+                ziel, fehler = "", str(e)
+
+            def fertig():
+                if ziel:
+                    self._clear_toast()
+                    self.navigate(ziel)
+                else:
+                    self._show_toast(fehler)
+                self._load_drives()
+            QTimer.singleShot(0, self, fertig)
+
+        threading.Thread(target=work, daemon=True).start()
+
     @Slot(int)
     def ejectDrive(self, index):
         if not 0 <= index < len(self._drives):
             return
         d = self._drives[index]
+        if d.get("server"):
+            if self._page == "folder" and d["mountPath"] and self._path.startswith(d["mountPath"]):
+                self.openPage("pc")
+            from creative_shell import gibeon_server
+            ok = gibeon_server.aushaengen(d["name"])
+            self._show_toast(tr("„{v0}“ ist getrennt.", v0=d['name']) if ok
+                             else tr("„{v0}“ wird noch benutzt – bitte offene Dateien schließen.", v0=d['name']))
+            self._load_drives()
+            return
         if self._page == "folder" and d["mountPath"] and self._path.startswith(d["mountPath"]):
             self.openPage("pc")
         ok = False
