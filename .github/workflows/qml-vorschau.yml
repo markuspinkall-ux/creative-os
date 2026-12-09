@@ -76,6 +76,29 @@ jobs:
             PATH=/tmp/fake:$PATH CREATIVE_SCREENSHOT=vorschau/grafikkarte-radeon.png timeout 40 python3 -m creative_settings --page gpu 2>&1 | tail -5 || true
           printf '[Look]\ndesign=porzellan\n' > /tmp/porz.conf; mkdir -p /tmp/porzhome/creative-os && cp /tmp/porz.conf /tmp/porzhome/creative-os/look.conf
           XDG_CONFIG_HOME=/tmp/porzhome PATH=/tmp/fake:$PATH CREATIVE_SCREENSHOT=vorschau/grafikkarte-porzellan.png timeout 40 python3 -m creative_settings --page gpu 2>&1 | tail -5 || true
+          # Lüfter: nachgebauter Zustand des Dienstes (RTX 3060, Nuvoton-Chip mit drei Gehäuselüftern)
+          mkdir -p /tmp/luefter
+          cat > /tmp/luefter/status.json <<'JSON'
+          {"zeit": 0, "cpu": 58.0, "gpu": 63.0, "notfall": false, "quelle": 63.0,
+           "grafikkarte": {"name": "NVIDIA GeForce RTX 3060", "modus": "ausgewogen", "min": 30, "steuerbar": true, "prozent": [52, 52]},
+           "gehaeuse": {"modus": "eigen", "quelle": "max"},
+           "luefter": [
+            {"id": "nct6798/pwm1", "chip": "nct6798", "label": "CPU_FAN", "rpm": 1046, "steuerbar": true, "name": "Prozessor-Kühler", "gesteuert": true, "prozent": 48},
+            {"id": "nct6798/pwm2", "chip": "nct6798", "label": "CHA_FAN1", "rpm": 812, "steuerbar": true, "name": "Front", "gesteuert": true, "prozent": 48},
+            {"id": "nct6798/pwm3", "chip": "nct6798", "label": "CHA_FAN2", "rpm": 774, "steuerbar": true, "name": "", "gesteuert": true, "prozent": 48}],
+           "fehler": []}
+          JSON
+          cat > /tmp/luefter/luefter.json <<'JSON'
+          {"grafikkarte": {"modus": "ausgewogen", "kurve": [[40, 30], [55, 42], [65, 55], [75, 75], [82, 100]]},
+           "gehaeuse": {"modus": "eigen", "quelle": "max", "kurve": [[30, 25], [50, 32], [62, 46], [74, 72], [85, 100]]},
+           "luefter": {"nct6798/pwm1": {"name": "Prozessor-Kühler", "gesteuert": true}, "nct6798/pwm2": {"name": "Front", "gesteuert": true}}}
+          JSON
+          sed -i 's/^          //' /tmp/luefter/status.json /tmp/luefter/luefter.json
+          export CREATIVE_LUEFTER_STATUS=/tmp/luefter/status.json CREATIVE_LUEFTER_KONFIG=/tmp/luefter/luefter.json
+          CREATIVE_SCREENSHOT=vorschau/luefter.png timeout 40 python3 -m creative_settings --page luefter 2>&1 | tail -5 || true
+          CREATIVE_SCREENSHOT=vorschau/luefter-unten.png CREATIVE_SCREENSHOT_SCROLL=1 timeout 40 python3 -m creative_settings --page luefter 2>&1 | tail -5 || true
+          XDG_CONFIG_HOME=/tmp/porzhome CREATIVE_SCREENSHOT=vorschau/luefter-porzellan.png timeout 40 python3 -m creative_settings --page luefter 2>&1 | tail -5 || true
+          unset CREATIVE_LUEFTER_STATUS CREATIVE_LUEFTER_KONFIG
           # Ton mit HyperX-Mikrofon (nachgebaut): Knopf und aufgeklappte Beleuchtung
           printf '#!/bin/sh\ncase "$*" in *list-devices*) printf "0: HyperX Quadcast S\\n  Type:           Microphone\\n  Modes: [Direct] Static Breathing Rainbow\\n";; esac\n' > /tmp/fake/openrgb
           CREATIVE_MIC_FAKE="HyperX QuadCast S" PATH=/tmp/fake:$PATH CREATIVE_SCREENSHOT=vorschau/ton-hyperx.png timeout 40 python3 -m creative_settings --page sound 2>&1 | tail -5 || true

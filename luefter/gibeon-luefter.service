@@ -1,0 +1,17 @@
+[Unit]
+Description=Gibeon OS Lüftersteuerung (Grafikkarte und Gehäuselüfter)
+Documentation=file:///usr/libexec/gibeon-luefter
+After=systemd-modules-load.service nvidia-persistenced.service
+
+[Service]
+Type=simple
+ExecStart=/usr/libexec/gibeon-luefter
+Restart=on-failure
+RestartSec=5
+# Beim Stoppen gibt der Dienst alle Lüfter an Mainboard und Grafikkarte zurück
+KillSignal=SIGTERM
+TimeoutStopSec=10
+Nice=-5
+
+[Install]
+WantedBy=multi-user.target

@@ -686,6 +686,13 @@ RUN chmod 755 /usr/bin/creative-settings
 COPY users/creative-users-helper /usr/libexec/creative-users-helper
 COPY users/org.creativeos.users.policy /usr/share/polkit-1/actions/org.creativeos.users.policy
 RUN chmod 755 /usr/libexec/creative-users-helper
+# Lüftersteuerung (Systemsteuerung › Lüfter): Dienst als root, Einstellungen über pkexec-Helfer
+COPY --chmod=755 luefter/gibeon-luefter /usr/libexec/gibeon-luefter
+COPY --chmod=755 luefter/gibeon-luefter-helper /usr/libexec/gibeon-luefter-helper
+COPY luefter/org.creativeos.luefter.policy /usr/share/polkit-1/actions/org.creativeos.luefter.policy
+COPY luefter/gibeon-luefter.service /usr/lib/systemd/system/gibeon-luefter.service
+COPY luefter/gibeon-luefter.conf /usr/lib/modules-load.d/gibeon-luefter.conf
+RUN systemctl enable gibeon-luefter.service
 
 # ---------------------------------------------------------------------------
 # 8b3) Mein Server – Webseite im Heimnetz (Caddy + PHP), Schalter in der Systemsteuerung
@@ -970,6 +977,7 @@ RUN python3 /tmp/qml-check.py \
         /usr/lib/creative-settings/creative_settings/qml/pages/DrivesPage.qml \
         /usr/lib/creative-settings/creative_settings/qml/pages/UpdatesPage.qml \
         /usr/lib/creative-settings/creative_settings/qml/pages/BackupPage.qml \
+        /usr/lib/creative-settings/creative_settings/qml/pages/FansPage.qml \
         /usr/lib/creative-iso/creative_iso/qml/Main.qml \
         /usr/lib/gibeon-android/gibeon_android/qml/Main.qml \
         /usr/lib/creative-capture/creative_capture/qml/Main.qml \
