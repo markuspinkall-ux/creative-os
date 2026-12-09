@@ -2,6 +2,9 @@
  {
   "datum": "2026-12-09",
   "titel": "Android apps: first start without the mix-up",
+  "verbessert": [
+   "Control Panel › Updates: if English is set as the language, the release notes now appear in English – also on the English website"
+  ],
   "behoben": [
    "Android apps: On the first start after booting, the Android interface opened twice and then nothing happened. Now it opens exactly once and closes again without anything interfering – then the app comes up as its own window."
   ]
