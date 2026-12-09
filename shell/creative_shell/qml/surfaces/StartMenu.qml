@@ -178,7 +178,7 @@ Item {
             anchors.rightMargin: 18
             height: !visible ? 0 : root.quickStyle === "kacheln" ? 74 : root.quickStyle === "chips" ? 80 : 66
             function start(item, key) {
-                root.noteLaunch(item)
+                try { root.noteLaunch(item) } catch (e) {}   // nur die Öffnen-Animation – darf den Start nie verhindern
                 apps.launchQuick(key)
                 shell.closePopups()
             }
