@@ -23,6 +23,7 @@
    "Control Panel › Updates: if English is set as the language, the release notes now appear in English – also on the English website"
   ],
   "behoben": [
+   "Updates: “Restart now” came back after every restart although no update was waiting – a boot parameter (start logo in the accent colour) was queued again at every start. Now only once, and the same version with different boot parameters no longer counts as an update. The test channel also stays set at startup",
    "Android apps: On the first start after booting, the Android interface opened twice and then nothing happened. Now it opens exactly once and closes again without anything interfering – then the app comes up as its own window."
   ]
  },
