@@ -5420,5 +5420,7 @@
  "Wartung": "Maintenance",
  "Schnellstart im Startmenü, aufgeräumte Systemsteuerung": "Quick launch in the start menu, tidied-up Control Panel",
  "Systemsteuerung aufgeräumt: Die Bereiche stehen in Gruppen – Verbindungen, Geräte, Personalisierung, Wartung sowie Konto und System. Die Navigation lässt sich rollen, die Suche findet auch die Gruppen": "Control Panel tidied up: the sections are grouped – Connections, Devices, Personalisation, Maintenance and Account and system. The navigation scrolls, and search also finds the groups",
- "Startmenü: Die Gruppe „System“ gibt es nicht mehr – Software, Einstellungen und Systemprogramme stehen unter „Werkzeuge“": "Start menu: the “System” group is gone – Software, settings and system programs are under “Tools”"
+ "Startmenü: Die Gruppe „System“ gibt es nicht mehr – Software, Einstellungen und Systemprogramme stehen unter „Werkzeuge“": "Start menu: the “System” group is gone – Software, settings and system programs are under “Tools”",
+ "Schreibt … ({n} Zeichen)": "Writing … ({n} characters)",
+ "KI-Assistent (Qwen 4) mit GitHub: Beim Programmieren brach er nach 5 Minuten mit „timed out“ ab – lange Antworten (ganze Dateien) kommen jetzt Stück für Stück, der Assistent zeigt dabei „Schreibt … (n Zeichen)“, und er darf längere Dateien und Antworten schreiben": "AI assistant (Qwen 4) with GitHub: when programming it stopped after 5 minutes with “timed out” – long answers (whole files) now arrive piece by piece, the assistant shows “Writing … (n characters)”, and it may write longer files and answers"
 }

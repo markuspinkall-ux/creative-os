@@ -427,7 +427,7 @@ class KiHelfer(QObject):
                 return
             anfrage = {
                 "messages": [{"role": "system", "content": system}] + verlauf,
-                "stream": True, "temperature": 0.4, "max_tokens": 1200,
+                "stream": True, "temperature": 0.4, "max_tokens": 4000,
                 # Qwen 4: kein langes Nachdenken, direkt antworten („off“ = enable_thinking aus;
                 # nicht beides schicken – widersprüchliche Angaben lässt die Chat-Vorlage scheitern)
                 "reasoning_effort": "off",
@@ -468,11 +468,14 @@ class KiHelfer(QObject):
         for _runde in range(8):
             if self._stop.is_set():
                 return
-            anfrage = {"messages": msgs, "tools": ki_github.openai_tools(), "stream": False,
-                       "temperature": 0.3, "max_tokens": 2500, "reasoning_effort": "off"}
-            with self._oeffnen(anfrage) as r:
-                antwort = json.loads(r.read().decode("utf-8", "replace"))
-            nachricht = (antwort.get("choices") or [{}])[0].get("message") or {}
+            # Gestreamt: Beim Programmieren schreibt Qwen 4 ganze Dateien – das dauert auf einer
+            # Spiele-Grafikkarte mehrere Minuten. Ohne Stream kam bis zum Ende kein Byte an und die
+            # Verbindung lief nach 5 Minuten in „timed out“.
+            anfrage = {"messages": msgs, "tools": ki_github.openai_tools(), "stream": True,
+                       "temperature": 0.3, "max_tokens": 8000, "reasoning_effort": "off"}
+            nachricht = self._werkzeug_antwort(anfrage)
+            if self._stop.is_set():
+                return
             aufrufe = nachricht.get("tool_calls") or []
             if not aufrufe:
                 post(self._chunk.emit, (nachricht.get("content") or "").strip() or tr("(keine Antwort)"))
@@ -498,6 +501,43 @@ class KiHelfer(QObject):
                         ergebnis = tr("Fehler: {fehler}", fehler=exc)
                 msgs.append({"role": "tool", "tool_call_id": aufruf.get("id", name), "content": ergebnis})
         post(self._chunk.emit, tr("Ich bin nach mehreren Schritten nicht fertig geworden – frag bitte genauer."))
+
+    def _werkzeug_antwort(self, anfrage):
+        """Gestreamte Antwort mit Werkzeug-Aufrufen einsammeln (OpenAI-Format: Text und tool_calls kommen
+        in Stücken). Zeigt dabei, wie viel Qwen 4 schon geschrieben hat."""
+        text, aufrufe, zeichen, zuletzt = [], {}, 0, 0.0
+        with self._oeffnen(anfrage) as r:
+            for raw in r:
+                if self._stop.is_set():
+                    break
+                line = raw.decode("utf-8", "replace").strip()
+                if not line.startswith("data:"):
+                    continue
+                data = line[5:].strip()
+                if data == "[DONE]":
+                    break
+                try:
+                    delta = json.loads(data)["choices"][0].get("delta") or {}
+                except (ValueError, KeyError, IndexError, TypeError):
+                    continue
+                if delta.get("content"):
+                    text.append(delta["content"])
+                    zeichen += len(delta["content"])
+                for stueck in delta.get("tool_calls") or []:
+                    nr = stueck.get("index", 0)
+                    a = aufrufe.setdefault(nr, {"id": "", "type": "function", "function": {"name": "", "arguments": ""}})
+                    if stueck.get("id"):
+                        a["id"] = stueck["id"]
+                    fn = stueck.get("function") or {}
+                    if fn.get("name"):
+                        a["function"]["name"] += fn["name"]
+                    if fn.get("arguments"):
+                        a["function"]["arguments"] += fn["arguments"]
+                        zeichen += len(fn["arguments"])
+                if zeichen and time.monotonic() - zuletzt > 1.0:
+                    zuletzt = time.monotonic()
+                    post(self._statusMsg.emit, tr("Schreibt … ({n} Zeichen)", n=f"{zeichen:,}".replace(",", ".")))
+        return {"content": "".join(text), "tool_calls": [aufrufe[k] for k in sorted(aufrufe)]}
 
     def _bestaetigen(self, text, vorschau):
         """Rückfrage im Chat; wartet (höchstens 5 Minuten) auf „Ja“ oder „Nein“."""
