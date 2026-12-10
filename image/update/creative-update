@@ -16,7 +16,7 @@
 # (kommt in manchen Heimnetzen und VMs vor), wird IPv6 für diesen einen
 # Versuch kurz ausgeschaltet und danach wieder eingeschaltet.
 set -u
-RUN_DIR=/run/creative-update
+RUN_DIR=${CREATIVE_UPDATE_RUN:-/run/creative-update}
 
 # Mitlesen: braucht keine Rechte, die Dateien sind für alle lesbar
 if [ "${1:-}" = "--verfolgen" ] || [ "${1:-}" = "--follow" ]; then
@@ -159,6 +159,19 @@ if [ "$rc" -ne 0 ] && [ "$rc" -ne 77 ] && \
         sysctl -qw net.ipv6.conf.all.disable_ipv6=0
     fi
 fi
+# Server-Aussetzer bei GitHub (503 Service Unavailable, 502, 504, 429 Too Many Requests, abgebrochene
+# Übertragung): bis zu dreimal mit wachsender Pause neu ansetzen. Schon geladene Teile bleiben liegen,
+# jeder Versuch lädt nur den Rest.
+versuch=1
+while [ "$rc" -ne 0 ] && [ "$rc" -ne 77 ] && [ "$versuch" -le "${CREATIVE_UPDATE_VERSUCHE:-3}" ] && \
+      grep -qiE 'HTTP status: (5[0-9][0-9]|429)|Service Unavailable|Bad Gateway|Gateway Time-?out|Too Many Requests|unexpected EOF|TLS handshake timeout|connection reset by peer' "$log"; do
+    pause=$((versuch * ${CREATIVE_UPDATE_PAUSE:-20}))
+    echo "Der Update-Server hakt gerade (GitHub) – neuer Versuch $versuch von ${CREATIVE_UPDATE_VERSUCHE:-3} in $pause Sekunden …" | tee -a "$live" >&2
+    sleep "$pause"
+    attempt
+    rc=$?
+    versuch=$((versuch + 1))
+done
 if [ "$rc" -eq 0 ] && [ "${1:-}" != "--check" ] && [ "${1:-}" != "--auto" ]; then
     { echo; echo "Fertig. Mit einem Neustart wird das Update aktiv:  systemctl reboot"; } | tee -a "$live"
 fi
