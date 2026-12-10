@@ -9,6 +9,9 @@
   "verbessert": [
    "Systemsteuerung aufgeräumt: Die Bereiche stehen in Gruppen – Verbindungen, Geräte, Personalisierung, Wartung sowie Konto und System. Die Navigation lässt sich rollen, die Suche findet auch die Gruppen",
    "Startmenü: Die Gruppe „System“ gibt es nicht mehr – Software, Einstellungen und Systemprogramme stehen unter „Werkzeuge“"
+  ],
+  "behoben": [
+   "KI-Assistent (Qwen 4) mit GitHub: Beim Programmieren brach er nach 5 Minuten mit „timed out“ ab – lange Antworten (ganze Dateien) kommen jetzt Stück für Stück, der Assistent zeigt dabei „Schreibt … (n Zeichen)“, und er darf längere Dateien und Antworten schreiben"
   ]
  },
  {

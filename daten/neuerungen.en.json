@@ -9,6 +9,9 @@
   "verbessert": [
    "Control Panel tidied up: the sections are grouped – Connections, Devices, Personalisation, Maintenance and Account and system. The navigation scrolls, and search also finds the groups",
    "Start menu: the “System” group is gone – Software, settings and system programs are under “Tools”"
+  ],
+  "behoben": [
+   "AI assistant (Qwen 4) with GitHub: when programming it stopped after 5 minutes with “timed out” – long answers (whole files) now arrive piece by piece, the assistant shows “Writing … (n characters)”, and it may write longer files and answers"
   ]
  },
  {
