@@ -110,7 +110,7 @@ def shop_liste(h, q, b):
 
 @route("POST", "/api/shop/([a-z0-9-]+)/installieren")
 def shop_installieren(h, q, b, eid):
-    return {"auftrag": shop.installiere(eid)}
+    return {"auftrag": shop.installiere(eid, b if isinstance(b, dict) else {})}
 
 
 @route("POST", "/api/shop/([a-z0-9-]+)/entfernen")

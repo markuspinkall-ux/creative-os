@@ -293,28 +293,37 @@ async function shopAnsicht(el, nr) {
     const sichtbar = liste.filter((x) => (shopFilter === "Alle" || x.art === shopFilter) &&
       (!shopSuche || (x.name + " " + x.text).toLowerCase().includes(shopSuche.toLowerCase())));
     el.innerHTML = `
-      <div class="kopf"><div><h1>Shop</h1><div class="unter">Programmiersprachen, Datenbanken und Dienste mit einem Klick installieren.</div></div></div>
+      <div class="kopf"><div><h1>Shop</h1><div class="unter">Programmiersprachen, Datenbanken, Dienste und fertige Anwendungen mit einem Klick installieren.</div></div></div>
       <div class="reihe"><input type="search" placeholder="Erweiterungen suchen" aria-label="Erweiterungen suchen" value="${esc(shopSuche)}" data-a="suche" style="flex:1 1 280px;width:auto">
-        <div class="chips">${["Alle", "Sprachen", "Datenbanken", "Dienste"].map((n) => `<button data-a="filter" data-wert="${n}" aria-pressed="${n === shopFilter}">${n}</button>`).join("")}</div></div>
+        <div class="chips">${["Alle", "Sprachen", "Datenbanken", "Dienste", "Anwendungen"].map((n) => `<button data-a="filter" data-wert="${n}" aria-pressed="${n === shopFilter}">${n}</button>`).join("")}</div></div>
       <div class="raster">${sichtbar.map((x) => `<article class="karte">
         <div class="reihe" style="flex-wrap:nowrap;gap:14px"><div class="symbol">${esc(x.kurz)}</div>
           <div style="flex:1;min-width:0"><h3>${esc(x.name)}</h3><span class="leise klein">${esc(x.art)}</span></div></div>
         <div class="klein" style="color:var(--text-2);line-height:1.45">${esc(x.text)}</div>
         <div class="reihe" style="margin-top:auto">
-          ${x.installiert
+          ${x.anwendung && x.installiert
+            ? `<span class="klein" style="flex:1;color:var(--gut)">Installiert${x.version ? " · " + esc(x.version) : ""}</span>
+               ${x.adressen.map((a) => `<a class="knopf" href="${a.https ? "https" : "http"}://${esc(a.adresse)}" target="_blank" rel="noopener">Öffnen</a>`).join("")}
+               <button data-a="entfernen" data-id="${x.id}">Entfernen</button>`
+            : x.installiert
             ? `<span class="klein" style="flex:1;color:var(--gut)">${x.grund ? "Fest im System" : "Installiert"}${x.version ? " · " + esc(x.version) : ""}</span>
                ${x.grund ? "" : `<button data-a="entfernen" data-id="${x.id}">Entfernen</button>`}`
-            : `<span class="klein leise" style="flex:1">${x.braucht ? "braucht " + esc(x.braucht) : "Nicht installiert"}</span>
+            : `<span class="klein leise" style="flex:1">${x.anwendung ? "Als eigene Webseite" : x.braucht ? "braucht " + esc(x.braucht) : "Nicht installiert"}</span>
                <button class="haupt" data-a="installieren" data-id="${x.id}">Installieren</button>`}
         </div></article>`).join("") || `<div class="leer">Nichts gefunden.</div>`}</div>`;
     binde(el, {
       filter: (b) => { shopFilter = b.dataset.wert; zeichne(); },
       installieren: async (b) => {
+        const x = liste.find((y) => y.id === b.dataset.id);
+        if (x.anwendung) { anwendungDialog(x, () => { if (aktuell(nr)) shopAnsicht(el, nr); }); return; }
         const r = await versuche(() => api("POST", `/api/shop/${b.dataset.id}/installieren`, {}));
         if (r) auftrag(r.auftrag, "Installation", () => { if (aktuell(nr)) shopAnsicht(el, nr); });
       },
       entfernen: async (b) => {
-        if (!(await frage("Entfernen?", "Die Erweiterung wird beim nächsten Neustart entfernt. Webseiten und Skripte, die sie brauchen, laufen dann nicht mehr.", "Entfernen", true))) return;
+        const x = liste.find((y) => y.id === b.dataset.id);
+        if (x.anwendung
+          ? !(await frage("Entfernen?", "Die Webseite wird mit allen Dateien gelöscht. Die Datenbank mit allen Beiträgen bleibt erhalten und lässt sich unter „Datenbanken“ löschen.", "Entfernen", true))
+          : !(await frage("Entfernen?", "Die Erweiterung wird beim nächsten Neustart entfernt. Webseiten und Skripte, die sie brauchen, laufen dann nicht mehr.", "Entfernen", true))) return;
         const r = await versuche(() => api("POST", `/api/shop/${b.dataset.id}/entfernen`, {}));
         if (r) auftrag(r.auftrag, "Entfernen", () => { if (aktuell(nr)) shopAnsicht(el, nr); });
       },
@@ -330,6 +339,26 @@ async function shopAnsicht(el, nr) {
     });
   };
   zeichne();
+}
+
+function anwendungDialog(x, fertig) {
+  oeffneDialog(`<form class="karte" style="padding:0" data-a="los"><h2>${esc(x.name)} installieren</h2>
+    <p class="leise klein" style="margin:0">Das Forum bekommt eine eigene Webseite mit eigener Datenbank. Fehlt PHP noch, wird es gleich mit installiert.</p>
+    <label class="feld">Adresse<input type="text" name="adresse" placeholder="forum.duckdns.org" required autocomplete="off"></label>
+    <label class="feld">Name des Forums<input type="text" name="forum" value="Community" maxlength="100"></label>
+    <label class="feld">Admin-Benutzername<input type="text" name="admin" required minlength="3" maxlength="40" autocomplete="off"></label>
+    <label class="feld">Admin-E-Mail<input type="email" name="email" required autocomplete="off"></label>
+    <label class="feld">Admin-Passwort (mind. 8 Zeichen)<input type="password" name="passwort" required minlength="8" autocomplete="new-password"></label>
+    <label class="haken"><input type="checkbox" name="https" checked> HTTPS automatisch einrichten</label>
+    <div class="reihe" style="justify-content:flex-end"><button type="button" data-a="schliessen">Abbrechen</button><button class="haupt" type="submit">Installieren</button></div></form>`, {
+    los: async (form) => {
+      const f = new FormData(form);
+      const daten = { adresse: f.get("adresse").trim(), forum: f.get("forum"), admin: f.get("admin").trim(),
+        email: f.get("email").trim(), passwort: f.get("passwort"), https: !!f.get("https") };
+      const r = await versuche(() => api("POST", `/api/shop/${x.id}/installieren`, daten));
+      if (r) { dialog.close(); auftrag(r.auftrag, "Installation", fertig); }
+    },
+  });
 }
 
 // ---------------------------------------------------------------- Webseiten

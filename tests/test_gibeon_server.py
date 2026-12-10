@@ -21,7 +21,8 @@ os.environ.update({
 })
 sys.path.insert(0, os.path.join(ROOT, "server-os", "center"))
 
-from gibeon_center import auth, freigaben, scripts, server, shop, sites  # noqa: E402
+from gibeon_center import anwendungen, auth, freigaben, scripts, server, shop, sites  # noqa: E402
+from gibeon_center.util import AUFTRAEGE  # noqa: E402
 from gibeon_center.util import Fehler  # noqa: E402
 
 
@@ -110,6 +111,51 @@ class Shop(unittest.TestCase):
     def test_grundsystem_nicht_entfernbar(self):
         with self.assertRaises(Fehler):
             shop.entferne("caddy")
+
+
+class Anwendungen(unittest.TestCase):
+    def _warte(self, jid):
+        for _ in range(200):
+            job = AUFTRAEGE.hole(jid)
+            if job["status"] != "laeuft":
+                return job
+            threading.Event().wait(0.05)
+        self.fail("Auftrag läuft zu lange")
+
+    def test_forum_im_shop(self):
+        forum = next(x for x in shop.liste() if x["id"] == "klassik-neo-forum")
+        self.assertTrue(forum["anwendung"])
+        self.assertFalse(forum["installiert"])
+        self.assertIn(anwendungen.KATALOG[0]["braucht"], [e["id"] for e in shop.KATALOG])
+
+    def test_angaben_werden_geprueft(self):
+        gut = {"adresse": "forum.duckdns.org", "admin": "markus", "email": "m@example.org", "passwort": "geheim123"}
+        for falsch in ({"admin": "ma"}, {"email": "keine-mail"}, {"passwort": "kurz"}, {"adresse": "forum duckdns"}):
+            with self.assertRaises(Fehler):
+                shop.installiere("klassik-neo-forum", {**gut, **falsch})
+
+    def test_installieren_und_entfernen(self):
+        jid = shop.installiere("klassik-neo-forum", {"adresse": "forum.duckdns.org", "forum": "Gibeon",
+                                                     "admin": "markus", "email": "m@example.org", "passwort": "geheim123"})
+        job = self._warte(jid)
+        self.assertEqual(job["status"], "fertig", job["log"])
+        s = next(x for x in sites.lade() if x["adresse"] == "forum.duckdns.org")
+        self.assertEqual((s["art"], s["anwendung"]), ("php", "klassik-neo-forum"))
+        self.assertTrue(s["datenbank"])
+        ordner = os.path.join(TMP, "sites", s["name"])
+        self.assertTrue(os.path.isfile(os.path.join(ordner, "index.php")))
+        self.assertFalse(os.path.exists(os.path.join(ordner, "install.php")))
+        caddy = open(sites.CADDY_DATEI, encoding="utf-8").read()
+        self.assertIn("@gesperrt path /app/* /install/*", caddy)
+        self.assertIn("respond @gesperrt 404", caddy)
+        self.assertTrue(next(x for x in shop.liste() if x["id"] == "klassik-neo-forum")["installiert"])
+        with self.assertRaises(Fehler):   # Adresse ist jetzt belegt
+            shop.installiere("klassik-neo-forum", {"adresse": "forum.duckdns.org", "admin": "markus",
+                                                   "email": "m@example.org", "passwort": "geheim123"})
+        job = self._warte(shop.entferne("klassik-neo-forum"))
+        self.assertEqual(job["status"], "fertig", job["log"])
+        self.assertFalse(any(x.get("anwendung") for x in sites.lade()))
+        self.assertFalse(os.path.exists(ordner))
 
 
 class Freigaben(unittest.TestCase):

@@ -13,6 +13,8 @@ Mac mini (2014), die im Heimnetz Webseiten, Skripte und Datenbanken bereitstelle
   bereit, startet `gibeon-update-neustart.timer` den Server um 4:30 Uhr neu (im Server Center
   abschaltbar). Von Hand: System › Updates. `bootc-fetch-apply-updates` ist maskiert, damit nichts
   ungefragt neu startet.
+- **Anwendungen** aus dem Shop (Klassik Neo Forum) holt das Server Center von GitHub, legt eine
+  PHP-Webseite mit eigener Datenbank an und richtet sie ohne Browser-Installer ein (`center/gibeon_center/anwendungen/`).
 - **Erweiterungen** aus dem Shop (PHP, Node.js, Go, Rust, Java, PostgreSQL, Valkey, Composer)
   legt `rpm-ostree install --apply-live` dazu – sofort nutzbar und bei Updates dabei.
 
@@ -21,7 +23,7 @@ Mac mini (2014), die im Heimnetz Webseiten, Skripte und Datenbanken bereitstelle
 | Bereich | Was es kann |
 |---|---|
 | Übersicht | Prozessor, Arbeitsspeicher, Speicherplatz, Laufzeit, Dienste, Webseiten, Skripte |
-| Shop | Programmiersprachen, Datenbanken und Dienste installieren und entfernen |
+| Shop | Programmiersprachen, Datenbanken und Dienste installieren und entfernen; Anwendungen (Klassik Neo Forum) als fertige Webseite einrichten |
 | Webseiten | Statisch, PHP, Python, Node.js oder Weiterleitung; HTTPS automatisch über Caddy; Dateien bearbeiten und hochladen |
 | Skripte | Bash, Python, Node.js, PHP; von Hand oder zeitgesteuert (systemd-Timer); Protokoll |
 | Datenbanken | MariaDB: Datenbanken, Tabellen, Struktur, SQL-Editor, Benutzer und Rechte, Import/Export |

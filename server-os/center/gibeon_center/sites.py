@@ -10,6 +10,7 @@ except ImportError:  # außerhalb von Gibeon OS
         return text.format(**values) if values else text
 import os
 import pwd
+import re
 import shutil
 import time
 
@@ -81,6 +82,10 @@ def caddy_block(s):
         zeilen.append(f"\treverse_proxy 127.0.0.1:{s['port']}")
     else:
         zeilen.append(f"\troot * {_ordner(s['name'])}")
+        if s.get("gesperrt"):
+            # Anwendungen aus dem Shop: interne Ordner sperren (Caddy liest keine .htaccess)
+            zeilen.append("\t@gesperrt path " + " ".join(s["gesperrt"]))
+            zeilen.append("\trespond @gesperrt 404")
         if art == "php":
             zeilen.append("\tphp_fastcgi unix//run/php-fpm/www.sock")
         zeilen.append("\tfile_server")
@@ -174,6 +179,9 @@ def anlegen(daten):
          "aktiv": True, "angelegt": int(time.time())}
     if art == "weiterleitung":
         s["ziel"] = _ziel_ok(daten.get("ziel"))
+    if daten.get("anwendung") and art != "weiterleitung":
+        s["anwendung"] = str(daten["anwendung"])
+        s["gesperrt"] = [str(x) for x in daten.get("gesperrt", []) if re.match(r"^/[A-Za-z0-9._*/-]+$", str(x))]
     if art in ("python", "node"):
         s["port"] = _freier_port(seiten)
         s["start"] = (daten.get("start") or STANDARD_START[art]).strip()
