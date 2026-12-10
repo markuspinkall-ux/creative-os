@@ -7,6 +7,7 @@
    "Control Panel › Appearance › Start menu: choose how the quick launch looks – Icons, Tiles or Chips"
   ],
   "verbessert": [
+   "Updates: if GitHub's update server hiccups (e.g. “503 Service Unavailable”), the update no longer aborts – it tries again up to three times after a short pause and only downloads the rest",
    "Control Panel tidied up: the sections are grouped – Connections, Devices, Personalisation, Maintenance and Account and system. The navigation scrolls, and search also finds the groups",
    "Start menu: the “System” group is gone – Software, settings and system programs are under “Tools”"
   ],
