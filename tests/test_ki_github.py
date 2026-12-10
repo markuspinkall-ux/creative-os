@@ -74,3 +74,41 @@ def test_werkzeuge_und_rueckfragen():
     assert "Test" in text and "markus/qwen-test" in text
     assert gh.GITHUB_FRAGE.search("Lies mal die README in meinem Repo")
     assert not gh.GITHUB_FRAGE.search("Wie hoch ist die Zugspitze?")
+
+
+def test_werkzeug_antwort_gestreamt(monkeypatch):
+    """Werkzeug-Runden laufen gestreamt (sonst „timed out“ beim Programmieren): Stücke werden zusammengesetzt."""
+    pytest.importorskip("PySide6")
+    import json as _json
+    import threading
+    from creative_shell import ki
+
+    stuecke = [
+        {"content": "Ich lege "}, {"content": "die Datei an."},
+        {"tool_calls": [{"index": 0, "id": "c1", "function": {"name": "github_aenderung_", "arguments": '{"repo": "m/q'}}]},
+        {"tool_calls": [{"index": 0, "function": {"name": "vorschlagen", "arguments": 'wen-test", "inhalt": "print(1)"}'}}]},
+    ]
+    zeilen = [f"data: {_json.dumps({'choices': [{'delta': d}]})}\n".encode() for d in stuecke] + [b"data: [DONE]\n"]
+
+    class Antwort:
+        def __enter__(self):
+            return iter(zeilen)
+
+        def __exit__(self, *a):
+            return False
+
+    k = ki.KiHelfer.__new__(ki.KiHelfer)
+    k._stop = threading.Event()
+    k._oeffnen = lambda anfrage: Antwort()
+    monkeypatch.setattr(ki, "post", lambda *a, **kw: None)
+    n = ki.KiHelfer._werkzeug_antwort(k, {"stream": True})
+    assert n["content"] == "Ich lege die Datei an."
+    assert n["tool_calls"][0]["id"] == "c1"
+    assert n["tool_calls"][0]["function"]["name"] == "github_aenderung_vorschlagen"
+    assert _json.loads(n["tool_calls"][0]["function"]["arguments"])["inhalt"] == "print(1)"
+
+
+def test_werkzeuge_streamen():
+    src = (Path(__file__).resolve().parents[1] / "shell" / "creative_shell" / "ki.py").read_text(encoding="utf-8")
+    block = src[src.index("def _mit_werkzeugen"):src.index("def _werkzeug_antwort")]
+    assert '"stream": True' in block and '"stream": False' not in block
