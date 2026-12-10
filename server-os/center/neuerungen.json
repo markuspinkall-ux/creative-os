@@ -1,5 +1,15 @@
 [
   {
+    "datum": "2026-12-10",
+    "titel": "Shop: Anwendungen – das Klassik Neo Forum mit einem Klick",
+    "neu": [
+      "Neuer Bereich „Anwendungen“ im Shop: fertige Web-Programme, die als eigene Webseite eingerichtet werden.",
+      "Klassik Neo Forum: Adresse, Forenname und Admin-Konto eingeben – der Server lädt das Forum von GitHub, legt Webseite und Datenbank an und richtet alles ohne Browser-Installer ein. Fehlt PHP, wird es gleich mit installiert.",
+      "Interne Ordner des Forums (app, install, config.php) sind von außen gesperrt; der Installer wird nach der Einrichtung gelöscht.",
+      "Im Shop öffnet „Öffnen“ das Forum direkt. „Entfernen“ löscht die Webseite, die Datenbank mit allen Beiträgen bleibt erhalten."
+    ]
+  },
+  {
     "datum": "2026-12-08",
     "titel": "Freigaben – Ordner im Heimnetz teilen",
     "neu": [
