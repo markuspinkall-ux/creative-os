@@ -72,6 +72,8 @@ def last_text(stamp):
 def user_name():
     """Vorname des angemeldeten Kontos (für „Hallo, Lena!“)."""
     import pwd
+    if os.environ.get("CREATIVE_KINDER_NAME"):          # Vorschau-Fotos
+        return os.environ["CREATIVE_KINDER_NAME"]
     try:
         p = pwd.getpwuid(os.getuid())
         return (p.pw_gecos.split(",")[0].strip() or p.pw_name).split()[0]

@@ -159,10 +159,12 @@ def photos():
     # Kinder-Launcher (Kinderkonto): YouTube Kids, zwei freigegebene Programme, die Spiele, Ausschalten
     share = HOME / ".local/share/applications"
     share.mkdir(parents=True, exist_ok=True)
-    for did, name, icon in (("kinder-malen.desktop", "Malen", "creative-art"), ("kinder-rechnen.desktop", "Rechnen", "creative-calculator")):
+    for did, name, icon in (("kinder-malen.desktop", "Malen", ROOT / "art/creative-art.svg"),
+                            ("kinder-rechnen.desktop", "Rechnen", next(ROOT.glob("calculator/**/*.svg"), ROOT / "art/creative-art.svg"))):
         (share / did).write_text(f"[Desktop Entry]\nType=Application\nName={name}\nIcon={icon}\nExec=true\n", encoding="utf-8")
     (HOME / "kinder-apps").write_text("kinder-malen.desktop\nkinder-rechnen.desktop\n")
     env["CREATIVE_KINDER_APPS"] = str(HOME / "kinder-apps")
+    env["CREATIVE_KINDER_NAME"] = "Lena"
     env["XDG_DATA_HOME"] = str(HOME / ".local/share")
     for design in ("graphit", "porzellan"):
         conf = HOME / f"conf-kinder-{design}"
