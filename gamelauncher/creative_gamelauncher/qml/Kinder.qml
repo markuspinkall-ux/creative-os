@@ -213,8 +213,8 @@ Window {
                         anchors.centerIn: parent
                         anchors.verticalCenterOffset: -win.px(40)
                         width: win.px(190); height: width; radius: win.px(44)
-                        color: Qt.rgba(1, 1, 1, 0.92)
-                        Text { anchors.centerIn: parent; text: "🛍"; font.pixelSize: win.px(110) }
+                        color: Theme.light ? Qt.rgba(1, 1, 1, 0.92) : Qt.rgba(0, 0, 0, 0.28)
+                        SvgIcon { anchors.centerIn: parent; name: "store"; size: win.px(104) }
                     }
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
