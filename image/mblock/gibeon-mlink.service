@@ -1,0 +1,10 @@
+[Unit]
+Description=mLink – Treiber der mBlock-Webversion (Roboter am USB-Kabel)
+Documentation=https://mblock.cc
+# wird vom Kinder-Launcher beim Öffnen von mBlock gestartet (systemctl --user start)
+ConditionPathExists=/usr/lib/gibeon-mlink/mLink/app.js
+
+[Service]
+ExecStart=/usr/libexec/gibeon-mlink
+Restart=on-failure
+RestartSec=3

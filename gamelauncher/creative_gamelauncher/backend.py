@@ -23,6 +23,7 @@ from .pad import Pads
 
 CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "creative-gamelauncher"
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "creative-os" / "gamelauncher.json"
+MBLOCK_URL = "https://ide.mblock.cc/"     # Webversion von mBlock (Makeblock) – Kachel im Kinder-Launcher
 
 
 def load_config():
@@ -328,6 +329,15 @@ class Launcher(QObject):
         QProcess.startDetached("creative-browser", ["--class=creative-youtubekids", "--app=https://www.youtubekids.com",
                                                     "--app-name=youtubekids"])
         self.toast.emit(tr("YouTube Kids startet …"))
+
+    @Slot()
+    def mblock(self):
+        """mBlock (ide.mblock.cc): Roboter mit Bausteinen programmieren – eigenes Fenster ohne
+        Adressleiste. Vorher startet mLink, der Treiber für Roboter am USB-Kabel (gibeon-mlink)."""
+        QProcess.startDetached("systemctl", ["--user", "start", "gibeon-mlink.service"])
+        QProcess.startDetached("creative-browser", ["--class=creative-mblock", f"--app={MBLOCK_URL}",
+                                                    "--app-name=mblock"])
+        self.toast.emit(tr("mBlock startet …"))
 
     def _kid_apps(self):
         """Programme, die ein Erwachsener per Rechtsklick im Startmenü für Kinder freigegeben hat."""

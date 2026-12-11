@@ -5,7 +5,7 @@ import QtQuick.Controls.Basic
 import Creative
 
 // Kinder-Launcher – für Kinderkonten (Systemsteuerung › Benutzerkonten › Kinderkonten).
-// Nach der Anmeldung ist das alles, was das Kind sieht: YouTube Kids, die installierten
+// Nach der Anmeldung ist das alles, was das Kind sieht: YouTube Kids, mBlock, die installierten
 // Steam-Spiele und „Ausschalten“. Bedienbar mit Maus, Tastatur oder Controller.
 Window {
     id: win
@@ -18,10 +18,10 @@ Window {
     readonly property real s: Math.max(0.5, Math.min(width / 1920, height / 1080))
     function px(v) { return Math.round(v * s) }
 
-    // Kacheln: YouTube Kids, freigegebene Programme (Startmenü › Rechtsklick › „Für Kinder freigeben“),
+    // Kacheln: YouTube Kids, mBlock (Roboter programmieren), App-Shop, freigegebene Programme (Startmenü › Rechtsklick › „Für Kinder freigeben“),
     // dann die spielbereiten Steam-Spiele
     readonly property var games: launcher.games.filter(g => g.installed && g.ready)
-    readonly property var items: [{ kind: "youtube" }, { kind: "shop" }]
+    readonly property var items: [{ kind: "youtube" }, { kind: "mblock" }, { kind: "shop" }]
         .concat(launcher.shopInstalled.map(a => ({ kind: "kidapp", app: a })))
         .concat(launcher.kidApps.map(a => ({ kind: "app", app: a })))
         .concat(games.map(g => ({ kind: "game", game: g })))
@@ -41,6 +41,7 @@ Window {
         if (onPower) { asking = true; confirmYes = false; return }
         const it = items[index]
         if (it.kind === "youtube") launcher.youtubeKids()
+        else if (it.kind === "mblock") launcher.mblock()
         else if (it.kind === "shop") openShop()
         else if (it.kind === "kidapp") launcher.launchKidApp(it.app.id)
         else if (it.kind === "app") launcher.launchApp(it.app.path)
@@ -194,13 +195,18 @@ Window {
                 anchors.fill: parent
                 radius: win.px(32)
                 clip: true
-                color: tile.it.kind === "youtube" ? "#ff3d3d" : (tile.it.kind === "shop" ? "#4263eb" : (tile.it.kind === "app" || tile.it.kind === "kidapp" ? appColor : Theme.raised))
+                color: tile.it.kind === "youtube" ? "#ff3d3d" : tile.it.kind === "mblock" ? "#1c9bd6" : (tile.it.kind === "shop" ? "#4263eb" : (tile.it.kind === "app" || tile.it.kind === "kidapp" ? appColor : Theme.raised))
                 readonly property color appColor: ["#7c5cff", "#16a085", "#f08c00", "#1c7ed6", "#d6336c"][tile.index % 5]
-                gradient: tile.it.kind === "youtube" ? ytGrad : null
+                gradient: tile.it.kind === "youtube" ? ytGrad : (tile.it.kind === "mblock" ? mbGrad : null)
                 Gradient {
                     id: ytGrad
                     GradientStop { position: 0; color: "#ff5c5c" }
                     GradientStop { position: 1; color: "#e0242b" }
+                }
+                Gradient {
+                    id: mbGrad
+                    GradientStop { position: 0; color: "#2bb3f0" }
+                    GradientStop { position: 1; color: "#1478c8" }
                 }
                 // YouTube Kids: großes Abspielzeichen
                 Item {
@@ -230,6 +236,69 @@ Window {
                         text: "YouTube Kids"
                         color: "#ffffff"
                         font.family: Theme.fontFamily; font.pixelSize: win.px(48); font.bold: true
+                    }
+                }
+                // mBlock: drei ineinandergreifende Programmier-Bausteine
+                Item {
+                    visible: tile.it.kind === "mblock"
+                    anchors.fill: parent
+                    Rectangle {
+                        anchors.centerIn: parent
+                        anchors.verticalCenterOffset: -win.px(40)
+                        width: win.px(190); height: width; radius: win.px(44)
+                        color: Qt.rgba(1, 1, 1, 0.92)
+                        Canvas {
+                            anchors.centerIn: parent
+                            width: win.px(128); height: win.px(118)
+                            onWidthChanged: requestPaint()
+                            onPaint: {
+                                const c = getContext("2d")
+                                c.reset()
+                                const w = width, bh = height / 3.7, gap = bh * 0.2, n = w * 0.16, nw = w * 0.2, r = bh * 0.22
+                                const cols = ["#f08c00", "#1c9bd6", "#7c5cff"]
+                                const lens = [0.7, 0.84, 0.62]
+                                for (let i = 0; i < 3; i++) {
+                                    const x = 0, y = i * (bh + gap), l = w * lens[i]
+                                    c.fillStyle = cols[i]
+                                    c.beginPath()
+                                    c.moveTo(x + r, y)
+                                    c.lineTo(x + n, y)
+                                    if (i > 0) { c.lineTo(x + n + nw * 0.15, y + gap); c.lineTo(x + n + nw * 0.85, y + gap); c.lineTo(x + n + nw, y) }
+                                    c.lineTo(x + l - r, y)
+                                    c.quadraticCurveTo(x + l, y, x + l, y + r)
+                                    c.lineTo(x + l, y + bh - r)
+                                    c.quadraticCurveTo(x + l, y + bh, x + l - r, y + bh)
+                                    c.lineTo(x + n + nw, y + bh)
+                                    c.lineTo(x + n + nw * 0.85, y + bh + gap)
+                                    c.lineTo(x + n + nw * 0.15, y + bh + gap)
+                                    c.lineTo(x + n, y + bh)
+                                    c.lineTo(x + r, y + bh)
+                                    c.quadraticCurveTo(x, y + bh, x, y + bh - r)
+                                    c.lineTo(x, y + r)
+                                    c.quadraticCurveTo(x, y, x + r, y)
+                                    c.closePath()
+                                    c.fill()
+                                }
+                            }
+                        }
+                    }
+                    Column {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: win.px(40)
+                        spacing: win.px(4)
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: "mBlock"
+                            color: "#ffffff"
+                            font.family: Theme.fontFamily; font.pixelSize: win.px(40); font.bold: true
+                        }
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: I18n.tr("Roboter programmieren")
+                            color: Qt.rgba(1, 1, 1, 0.85)
+                            font.family: Theme.fontFamily; font.pixelSize: win.px(24)
+                        }
                     }
                 }
                 // App-Shop
@@ -319,7 +388,7 @@ Window {
                 onClicked: { win.asking = false; win.index = tile.index; win.activate() }
             }
             Accessible.role: Accessible.Button
-            Accessible.name: tile.it.kind === "youtube" ? "YouTube Kids" : (tile.it.kind === "shop" ? I18n.tr("App-Shop")
+            Accessible.name: tile.it.kind === "youtube" ? "YouTube Kids" : tile.it.kind === "mblock" ? "mBlock" : (tile.it.kind === "shop" ? I18n.tr("App-Shop")
                              : (tile.it.kind === "app" || tile.it.kind === "kidapp" ? tile.it.app.name : tile.it.game.name))
         }
         // keine Spiele: Hinweis neben YouTube Kids

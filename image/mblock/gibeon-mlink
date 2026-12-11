@@ -1,0 +1,17 @@
+#!/bin/sh
+# Startet mLink (Treiber der mBlock-Webversion) für den angemeldeten Benutzer.
+# mLink schreibt Protokolle und Einstellungen in seinen eigenen Ordner – /usr ist bei Gibeon OS
+# schreibgeschützt. Darum läuft eine Kopie im Benutzerordner, die bei neuer Version erneuert wird.
+# Zugriff auf das USB-Kabel des Roboters gibt die udev-Regel 70-gibeon-mblock.rules (uaccess).
+set -eu
+SRC=/usr/lib/gibeon-mlink
+[ -f "$SRC/mLink/app.js" ] || { echo "mLink ist nicht installiert" >&2; exit 1; }
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}/gibeon-mlink"
+if ! cmp -s "$SRC/VERSION" "$DATA/VERSION" 2>/dev/null; then
+    rm -rf "$DATA"
+    mkdir -p "$DATA"
+    cp -r "$SRC/mLink" "$DATA/mLink"
+    cp "$SRC/VERSION" "$DATA/VERSION"
+fi
+cd "$DATA/mLink"
+exec ./mnode app.js
