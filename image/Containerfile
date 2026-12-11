@@ -684,6 +684,10 @@ RUN chmod 755 /usr/libexec/creative-users-helper
 COPY --chmod=755 users/gibeon-bildschirme-teilen /usr/libexec/gibeon-bildschirme-teilen
 COPY users/gibeon-bildschirme-teilen.service /usr/lib/systemd/system/gibeon-bildschirme-teilen.service
 RUN systemctl enable gibeon-bildschirme-teilen.service
+# Gemeinsamer Steam-Spieleordner für alle Konten (Kinder-Launcher zeigt freigegebene Spiele daraus)
+COPY --chmod=755 users/gibeon-steam-gemeinsam /usr/libexec/gibeon-steam-gemeinsam
+COPY users/gibeon-steam-gemeinsam.service /usr/lib/systemd/system/gibeon-steam-gemeinsam.service
+RUN systemctl enable gibeon-steam-gemeinsam.service
 # Lüftersteuerung (Systemsteuerung › Lüfter): Dienst als root, Einstellungen über pkexec-Helfer
 COPY --chmod=755 luefter/gibeon-luefter /usr/libexec/gibeon-luefter
 COPY --chmod=755 luefter/gibeon-luefter-helper /usr/libexec/gibeon-luefter-helper

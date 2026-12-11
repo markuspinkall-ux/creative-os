@@ -19,8 +19,9 @@ Window {
     function px(v) { return Math.round(v * s) }
 
     // Kacheln: YouTube Kids, mBlock (Roboter programmieren), App-Shop, freigegebene Programme (Startmenü › Rechtsklick › „Für Kinder freigeben“),
-    // dann die spielbereiten Steam-Spiele
-    readonly property var games: launcher.games.filter(g => g.installed && g.ready)
+    // dann die Steam-Spiele, die Eltern freigegeben haben (unten „Spiele freigeben“, Eltern-Passwort)
+    readonly property var installedGames: launcher.games.filter(g => g.installed)
+    readonly property var games: launcher.games.filter(g => g.installed && g.ready && launcher.kidAllowed.indexOf(g.appid) >= 0)
     readonly property var items: [{ kind: "youtube" }, { kind: "mblock" }, { kind: "shop" }]
         .concat(launcher.shopInstalled.map(a => ({ kind: "kidapp", app: a })))
         .concat(launcher.kidApps.map(a => ({ kind: "app", app: a })))
@@ -51,6 +52,7 @@ Window {
     function handle(name) {
         if (!win.active) return
         if (shopOpen) { shopHandle(name); return }
+        if (manageOpen) { if (name === "b") manageOpen = false; return }
         switch (name) {
         case "left": move(-1); break
         case "right": move(1); break
@@ -119,6 +121,51 @@ Window {
             y: win.height * modelData.y
             color: modelData.c
             opacity: Theme.light ? 0.16 : 0.10
+        }
+    }
+
+    // ---- Titelbild des gewählten Spiels (wie im Game Launcher) ---------------------------------
+    readonly property var heroGame: !onPower && index < items.length && items[index].kind === "game" ? items[index].game : null
+    Item {
+        anchors.right: parent.right
+        anchors.top: parent.top
+        width: parent.width * 0.646
+        height: parent.height * 0.648
+        opacity: win.heroGame && heroImg.status === Image.Ready ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 260 } }
+        Image {
+            id: heroImg
+            anchors.fill: parent
+            source: win.heroGame ? (win.heroGame.hero || win.heroGame.cover || "") : ""
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            cache: true
+        }
+        Rectangle {
+            anchors.fill: parent
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.0; color: Theme.ground }
+                GradientStop { position: 0.35; color: Qt.rgba(Theme.ground.r, Theme.ground.g, Theme.ground.b, 0.6) }
+                GradientStop { position: 0.7; color: Qt.rgba(Theme.ground.r, Theme.ground.g, Theme.ground.b, 0) }
+            }
+        }
+        Rectangle {
+            anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+            height: win.px(260)
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: Qt.rgba(Theme.ground.r, Theme.ground.g, Theme.ground.b, 0) }
+                GradientStop { position: 1.0; color: Theme.ground }
+            }
+        }
+        // oben abdunkeln, damit die Uhr lesbar bleibt
+        Rectangle {
+            anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+            height: win.px(240)
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: Qt.rgba(Theme.ground.r, Theme.ground.g, Theme.ground.b, 0.75) }
+                GradientStop { position: 1.0; color: Qt.rgba(Theme.ground.r, Theme.ground.g, Theme.ground.b, 0) }
+            }
         }
     }
 
@@ -404,7 +451,7 @@ Window {
                 SvgIcon { name: "games"; size: win.px(56); opacity: 0.6 }
                 Text {
                     width: parent.width
-                    text: I18n.tr("Noch keine Spiele da. Ein Erwachsener kann sie in deinem Konto über Steam installieren.")
+                    text: I18n.tr("Noch keine Spiele freigegeben. Eltern können unten über „Spiele freigeben“ Spiele auswählen.")
                     color: Theme.textMuted; wrapMode: Text.WordWrap
                     font.family: Theme.fontFamily; font.pixelSize: win.px(26)
                 }
@@ -469,8 +516,30 @@ Window {
         Accessible.role: Accessible.Button
         Accessible.name: I18n.tr("Für Erwachsene")
     }
-    Text {
+    // Spiele freigeben: Eltern wählen installierte Steam-Spiele aus (Speichern mit Eltern-Passwort)
+    Rectangle {
+        id: manageBtn
         anchors.left: adult.right
+        anchors.leftMargin: win.px(14)
+        anchors.verticalCenter: power.verticalCenter
+        width: manageRow.implicitWidth + win.px(36)
+        height: win.px(56)
+        radius: height / 2
+        color: manageMouse.containsMouse ? Theme.pressed : "transparent"
+        border.color: Theme.hairline
+        Row {
+            id: manageRow
+            anchors.centerIn: parent
+            spacing: win.px(10)
+            SvgIcon { anchors.verticalCenter: parent.verticalCenter; name: "games"; size: win.px(20); opacity: 0.7 }
+            Text { anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Spiele freigeben"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: win.px(20) }
+        }
+        MouseArea { id: manageMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.openManage() }
+        Accessible.role: Accessible.Button
+        Accessible.name: I18n.tr("Spiele freigeben")
+    }
+    Text {
+        anchors.left: manageBtn.right
         anchors.leftMargin: win.px(28)
         anchors.verticalCenter: power.verticalCenter
         text: launcher.pads > 0 ? I18n.tr("Mit dem Controller: ◀ ▶ auswählen, A starten") : I18n.tr("Zum Starten einfach auf ein Bild klicken")
@@ -719,6 +788,176 @@ Window {
             visible: running
         }
     }
+    // ---- Spiele freigeben (für Eltern) ------------------------------------------------------------
+    // Alle installierten Steam-Spiele (eigenes Steam des Kontos und gemeinsamer Ordner „Gibeon-Spiele“).
+    // Anklicken = freigeben/entfernen; „Speichern“ fragt nach dem Passwort eines Administrators.
+    property bool manageOpen: false
+    property var manageDraft: []
+    function openManage() { manageDraft = launcher.kidAllowed.slice(); manageOpen = true }
+    function toggleDraft(appid) {
+        const d = manageDraft.slice()
+        const i = d.indexOf(appid)
+        if (i >= 0) d.splice(i, 1); else d.push(appid)
+        manageDraft = d
+    }
+    Rectangle {
+        anchors.fill: parent
+        visible: win.manageOpen
+        color: Theme.ground
+        MouseArea { anchors.fill: parent }
+        Rectangle {
+            id: mBack
+            x: win.px(96); y: win.px(64)
+            width: mBackRow.implicitWidth + win.px(48)
+            height: win.px(72)
+            radius: height / 2
+            color: mBackMouse.containsMouse ? Theme.pressed : (Theme.light ? "#ffffff" : Theme.raised)
+            border.color: Theme.hairline
+            Row {
+                id: mBackRow
+                anchors.centerIn: parent
+                spacing: win.px(12)
+                Text { anchors.verticalCenter: parent.verticalCenter; text: "←"; color: Theme.text; font.pixelSize: win.px(34); font.bold: true }
+                Text { anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Abbrechen"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: win.px(28); font.bold: true }
+            }
+            MouseArea { id: mBackMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.manageOpen = false }
+            Accessible.role: Accessible.Button
+            Accessible.name: I18n.tr("Abbrechen")
+        }
+        Column {
+            anchors.left: mBack.right; anchors.leftMargin: win.px(36)
+            anchors.verticalCenter: mBack.verticalCenter
+            spacing: win.px(4)
+            Text {
+                text: I18n.tr("Spiele freigeben")
+                color: Theme.text
+                font.family: Theme.fontFamily; font.pixelSize: win.px(48); font.bold: true
+            }
+            Text {
+                text: I18n.tr("{n} von {m} Spielen freigegeben – zum Freigeben oder Entfernen auf ein Spiel klicken")
+                    .replace("{n}", win.manageDraft.filter(a => win.installedGames.some(g => g.appid === a)).length)
+                    .replace("{m}", win.installedGames.length)
+                color: Theme.textMuted
+                font.family: Theme.fontFamily; font.pixelSize: win.px(22)
+            }
+        }
+        Rectangle {
+            id: mSave
+            anchors.right: parent.right; anchors.rightMargin: win.px(96)
+            anchors.verticalCenter: mBack.verticalCenter
+            width: mSaveRow.implicitWidth + win.px(56)
+            height: win.px(72)
+            radius: height / 2
+            color: mSaveMouse.containsMouse ? Qt.darker(Theme.accent, 1.1) : Theme.accent
+            Row {
+                id: mSaveRow
+                anchors.centerIn: parent
+                spacing: win.px(12)
+                SvgIcon { anchors.verticalCenter: parent.verticalCenter; name: "lock"; size: win.px(24) }
+                Text { anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Speichern"); color: Theme.accentText; font.family: Theme.fontFamily; font.pixelSize: win.px(28); font.bold: true }
+            }
+            MouseArea {
+                id: mSaveMouse
+                anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                onClicked: { launcher.saveKidGames(win.manageDraft); win.manageOpen = false }
+            }
+            Accessible.role: Accessible.Button
+            Accessible.name: I18n.tr("Speichern")
+        }
+        GridView {
+            id: manageGrid
+            x: win.px(96)
+            y: win.px(196)
+            width: parent.width - win.px(192)
+            height: parent.height - y - win.px(130)
+            clip: true
+            cellWidth: width / 6
+            cellHeight: cellWidth * 1.5 + win.px(8)
+            model: win.installedGames
+            boundsBehavior: Flickable.StopAtBounds
+            delegate: Item {
+                id: mc
+                required property var modelData
+                readonly property bool frei: win.manageDraft.indexOf(modelData.appid) >= 0
+                width: manageGrid.cellWidth
+                height: manageGrid.cellHeight
+                Rectangle {
+                    id: mcCard
+                    anchors.fill: parent
+                    anchors.margins: win.px(10)
+                    radius: win.px(22)
+                    color: Theme.raised
+                    border.color: mc.frei ? Theme.accent : Theme.hairline
+                    border.width: mc.frei ? win.px(5) : 1
+                    clip: true
+                    Image {
+                        anchors.fill: parent
+                        anchors.margins: mcCard.border.width
+                        source: mc.modelData.cover || ""
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        cache: true
+                        opacity: mc.frei ? 1 : 0.45
+                    }
+                    Rectangle {
+                        anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+                        height: win.px(110)
+                        gradient: Gradient {
+                            GradientStop { position: 0; color: Qt.rgba(0, 0, 0, 0) }
+                            GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.8) }
+                        }
+                    }
+                    Text {
+                        x: win.px(16); width: parent.width - win.px(32)
+                        anchors.bottom: parent.bottom; anchors.bottomMargin: win.px(16)
+                        text: mc.modelData.name
+                        color: "#ffffff"
+                        elide: Text.ElideRight
+                        font.family: Theme.fontFamily; font.pixelSize: win.px(20); font.bold: true
+                    }
+                    Rectangle {
+                        anchors.right: parent.right; anchors.top: parent.top
+                        anchors.margins: win.px(14)
+                        width: win.px(46); height: width; radius: width / 2
+                        color: mc.frei ? Theme.accent : Qt.rgba(0, 0, 0, 0.55)
+                        border.color: "#ffffff"; border.width: mc.frei ? 0 : win.px(2)
+                        Text { anchors.centerIn: parent; visible: mc.frei; text: "✓"; color: Theme.accentText; font.pixelSize: win.px(28); font.bold: true }
+                    }
+                    Rectangle {
+                        visible: !mc.modelData.ready
+                        x: win.px(14); y: win.px(14)
+                        width: lt.implicitWidth + win.px(24); height: win.px(36); radius: height / 2
+                        color: Qt.rgba(0, 0, 0, 0.6)
+                        Text { id: lt; anchors.centerIn: parent; text: I18n.tr("Wird geladen …"); color: "#ffffff"; font.family: Theme.fontFamily; font.pixelSize: win.px(16) }
+                    }
+                }
+                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.toggleDraft(mc.modelData.appid) }
+                Accessible.role: Accessible.CheckBox
+                Accessible.checked: frei
+                Accessible.name: modelData.name
+            }
+        }
+        Text {
+            visible: win.installedGames.length === 0
+            anchors.centerIn: manageGrid
+            width: win.px(900)
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
+            text: I18n.tr("Noch keine Steam-Spiele installiert.")
+            color: Theme.textMuted
+            font.family: Theme.fontFamily; font.pixelSize: win.px(30)
+        }
+        Text {
+            x: win.px(96)
+            anchors.bottom: parent.bottom; anchors.bottomMargin: win.px(48)
+            width: parent.width - win.px(192)
+            wrapMode: Text.WordWrap
+            text: I18n.tr("Fehlt ein Spiel? In deinem eigenen Konto in Steam unter Einstellungen › Speicher das Spiel in den Ordner „Gibeon-Spiele“ verschieben oder dorthin installieren – dann taucht es hier auf. Zum Spielen muss im Steam dieses Kontos einmal ein Steam-Konto angemeldet sein, das die Spiele besitzt oder über die Steam-Familie teilt.")
+            color: Theme.textMuted
+            font.family: Theme.fontFamily; font.pixelSize: win.px(20)
+        }
+    }
+
     // ---- Meldung --------------------------------------------------------------------------------
     Rectangle {
         id: toast

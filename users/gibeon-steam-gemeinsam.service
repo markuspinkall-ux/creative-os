@@ -1,0 +1,11 @@
+[Unit]
+Description=Gemeinsamen Steam-Spieleordner für alle Konten bereitstellen (Kinder-Launcher)
+Before=display-manager.service
+RequiresMountsFor=/var/lib
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/gibeon-steam-gemeinsam
+
+[Install]
+WantedBy=multi-user.target

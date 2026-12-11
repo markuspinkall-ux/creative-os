@@ -11,7 +11,10 @@
 #   creative-users-helper kind-pause            Erwachsene: Kinder-Launcher bis zum Abmelden verlassen
 #                                               (prüft nur das Administrator-Passwort über pkexec)
 #   creative-users-helper kind-app <id.desktop> <0|1>   Programm im Kinder-Launcher zeigen (Startmenü › Rechtsklick)
+#   creative-users-helper kind-spiele <appid,appid,…>   Eltern geben im Kinder-Launcher Steam-Spiele frei
+#                                               (für das Kinderkonto, das pkexec aufruft; leer = keine)
 # Freigegebene Programme stehen in /var/lib/creative-os/kinder-apps.
+# Freigegebene Spiele stehen in /var/lib/creative-os/kinder-spiele/<login>.
 # Kinderkonten stehen in /var/lib/creative-os/kinderkonten (lesbar für Sitzung und Systemsteuerung).
 # Ausgabe bei Fehlern: eine verständliche Zeile auf stderr, Exit-Code ≠ 0.
 set -u
@@ -97,6 +100,8 @@ add)
     getent passwd "$login" >/dev/null || die "Das Konto ließ sich nicht anlegen."
     set_password "$login" "$pw" || { userdel -r "$login" >/dev/null 2>&1; mark_nopw "$login" 0; die "Das Passwort ließ sich nicht setzen."; }
     prepare_home "$login"
+    # gemeinsamer Steam-Spieleordner (gibeon-steam-gemeinsam): neues Konto gleich dazunehmen
+    getent group gibeon-spiele >/dev/null && usermod -aG gibeon-spiele "$login" 2>/dev/null
     if [ -z "$pw" ]; then echo "Konto „$login“ ohne Passwort angelegt."; else echo "Konto „$login“ angelegt."; fi
     ;;
 delete)
@@ -155,6 +160,16 @@ admin)
 kind-pause)
     # pkexec hat das Passwort eines Administrators schon geprüft – mehr ist nicht zu tun
     echo "Freigegeben."
+    ;;
+kind-spiele)
+    list="${2:-}"
+    [[ "$list" =~ ^([0-9]{1,10}(,[0-9]{1,10})*)?$ ]] || die "Ungültige Spieleliste."
+    [ -n "$caller" ] && grep -qx "$caller" "$KIDS" 2>/dev/null || die "Spiele lassen sich nur für Kinderkonten freigeben."
+    d=/var/lib/creative-os/kinder-spiele
+    mkdir -p "$d"; chmod 755 "$d"
+    tr ',' '\n' <<< "$list" | grep -v '^$' > "$d/$caller.neu" || true
+    mv "$d/$caller.neu" "$d/$caller"; chmod 644 "$d/$caller"
+    echo "Freigaben gespeichert."
     ;;
 kind-app)
     app="${2:-}"; on="${3:-0}"

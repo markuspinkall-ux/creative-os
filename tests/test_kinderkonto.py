@@ -37,6 +37,23 @@ class HelferTest(unittest.TestCase):
         self.assertEqual(self.run_helper("kind", "lena", "0").returncode, 0)
         self.assertEqual((self.tmp / "kinderkonten").read_text().split(), [])
 
+    def test_kind_spiele(self):
+        """Eltern geben Steam-Spiele frei – nur für Kinderkonten, nur Zahlen."""
+        b = self.tmp / "bin"
+        (b / "getent").write_text('#!/bin/sh\n[ "$1 $2" = "passwd 1001" ] && echo "lena:x:1001:1001::/home/lena:/bin/bash"\nexit 0\n')
+        env = dict(self.env, PKEXEC_UID="1001")
+
+        def run(*args):
+            return subprocess.run(["bash", str(self.helper), *args], env=env, capture_output=True, text=True)
+        self.assertNotEqual(run("kind-spiele", "620,1245620").returncode, 0)     # lena ist (noch) kein Kind
+        self.assertEqual(self.run_helper("kind", "lena", "1").returncode, 0)
+        self.assertEqual(run("kind-spiele", "620,1245620").returncode, 0)
+        self.assertEqual((self.tmp / "kinder-spiele/lena").read_text().split(), ["620", "1245620"])
+        self.assertNotEqual(run("kind-spiele", "620;rm -rf /").returncode, 0)
+        self.assertNotEqual(run("kind-spiele", "../x").returncode, 0)
+        self.assertEqual(run("kind-spiele", "").returncode, 0)
+        self.assertEqual((self.tmp / "kinder-spiele/lena").read_text().split(), [])
+
     def test_admin_kein_kind(self):
         r = self.run_helper("kind", "markus", "1")
         self.assertNotEqual(r.returncode, 0)
@@ -106,3 +123,47 @@ class LauncherTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GemeinsamerSpieleordnerTest(unittest.TestCase):
+    """Steam: gemeinsamer Ordner „Gibeon-Spiele“ wird eingetragen und gelesen, Freigaben gefiltert."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.shared = self.tmp / "gemeinsam"
+        (self.shared / "steamapps").mkdir(parents=True)
+        (self.shared / "libraryfolder.vdf").write_text('"libraryfolder"\n{\n\t"contentid"\t\t"4711"\n}\n')
+        (self.shared / "steamapps/appmanifest_620.acf").write_text(
+            '"AppState"\n{\n\t"appid"\t\t"620"\n\t"name"\t\t"Portal 2"\n\t"StateFlags"\t\t"4"\n\t"SizeOnDisk"\t\t"100"\n}\n')
+        os.environ["GIBEON_STEAM_GEMEINSAM"] = str(self.shared)
+        sys.path.insert(0, str(ROOT / "gamelauncher"))
+        import importlib
+        import creative_gamelauncher.steam as steam
+        self.steam = importlib.reload(steam)
+
+    def tearDown(self):
+        os.environ.pop("GIBEON_STEAM_GEMEINSAM", None)
+
+    def test_ohne_eigenes_steam(self):
+        games = self.steam.installed_games(None)
+        self.assertEqual(list(games), [620])
+        self.assertTrue(games[620]["ready"])
+
+    def test_eintragen(self):
+        root = self.tmp / "Steam"
+        (root / "steamapps").mkdir(parents=True)
+        (root / "steamapps/libraryfolders.vdf").write_text(
+            '"libraryfolders"\n{\n\t"0"\n\t{\n\t\t"path"\t\t"%s"\n\t\t"apps"\n\t\t{\n\t\t}\n\t}\n}\n' % root)
+        self.assertTrue(self.steam.register_shared(root))
+        self.assertFalse(self.steam.register_shared(root))                 # nur einmal
+        data = self.steam.parse_vdf((root / "steamapps/libraryfolders.vdf").read_text())["libraryfolders"]
+        self.assertEqual(data["1"]["path"], str(self.shared))
+        self.assertEqual(data["1"]["contentid"], "4711")
+        self.assertEqual(data["0"]["path"], str(root))
+        self.assertIn(620, self.steam.installed_games(root))
+        # frisches Steam ohne libraryfolders.vdf
+        root2 = self.tmp / "Steam2"
+        (root2 / "steamapps").mkdir(parents=True)
+        self.assertTrue(self.steam.register_shared(root2))
+        data = self.steam.parse_vdf((root2 / "steamapps/libraryfolders.vdf").read_text())["libraryfolders"]
+        self.assertEqual(sorted(v["path"] for v in data.values()), sorted([str(root2), str(self.shared)]))

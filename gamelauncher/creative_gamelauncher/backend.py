@@ -23,6 +23,9 @@ from .pad import Pads
 
 CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "creative-gamelauncher"
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "creative-os" / "gamelauncher.json"
+# Freigegebene Steam-Spiele eines Kinderkontos (eine appid pro Zeile) – schreibt nur
+# creative-users-helper (Administrator-Passwort), das Kind kann sie nur lesen.
+KINDER_SPIELE = Path(os.environ.get("GIBEON_KINDER_SPIELE", "/var/lib/creative-os/kinder-spiele"))
 MBLOCK_URL = "https://ide.mblock.cc/"     # Webversion von mBlock (Makeblock) – Kachel im Kinder-Launcher
 
 
@@ -104,6 +107,17 @@ def user_name():
         return ""
 
 
+def kid_allowed(login=None):
+    """appids der Spiele, die Eltern für dieses Kinderkonto freigegeben haben."""
+    import pwd
+    try:
+        login = login or pwd.getpwuid(os.getuid()).pw_name
+        text = (KINDER_SPIELE / login).read_text(encoding="utf-8")
+    except (OSError, KeyError):
+        return []
+    return [int(x) for x in text.split() if x.isdigit()]
+
+
 def steam_command():
     for c in ("steam",):
         if shutil.which(c):
@@ -141,6 +155,7 @@ class Launcher(QObject):
         super().__init__(parent)
         self._root = None
         self._games = []
+        self._allowed = kid_allowed()
         self._pads = 0
         self._loading = True
         self._images = queue.Queue()
@@ -168,6 +183,8 @@ class Launcher(QObject):
     def refresh(self):
         def work():
             try:
+                if not steam_running():           # gemeinsamen Spieleordner in Steam eintragen
+                    steam.register_shared(steam.steam_root())
                 root, games = steam.library()
             except Exception as exc:  # noqa: BLE001 – kaputte Steam-Dateien dürfen nichts abstürzen lassen
                 print("Game Launcher: Bibliothek nicht lesbar:", exc)
@@ -177,6 +194,7 @@ class Launcher(QObject):
 
     def _apply(self, root, games):
         self._root = root
+        self._allowed = kid_allowed()
         self._games = [self._decorate(g) for g in games]
         self._loading = False
         self.gamesChanged.emit()
@@ -486,6 +504,24 @@ class Launcher(QObject):
         proc.start("pkexec", ["/usr/libexec/creative-users-helper", "kind-pause"])
         self._adult_proc = proc
 
+    @Slot("QVariantList")
+    def saveKidGames(self, appids):
+        """Eltern geben im Kinder-Launcher Spiele frei: einmal das Passwort eines Administrators,
+        dann steht die Liste in /var/lib/creative-os/kinder-spiele/<Konto>."""
+        ids = sorted({int(a) for a in appids if str(a).isdigit() or isinstance(a, (int, float))})
+        proc = QProcess(self)
+
+        def fertig(code, _status=None):
+            if code == 0:
+                self._allowed = kid_allowed()
+                self.gamesChanged.emit()
+                self.toast.emit(tr("Freigaben gespeichert."))
+            elif code not in (126, 127):
+                self.toast.emit(tr("Das hat nicht geklappt."))
+        proc.finished.connect(fertig)
+        proc.start("pkexec", ["/usr/libexec/creative-users-helper", "kind-spiele", ",".join(map(str, ids))])
+        self._kid_proc = proc
+
     @Slot()
     def powerOff(self):
         QProcess.startDetached("systemctl", ["poweroff"])
@@ -499,6 +535,7 @@ class Launcher(QObject):
     userName = Property(str, lambda self: user_name(), constant=True)
     wallpaper = Property(str, lambda self: wallpaper_url(), constant=True)
     kidApps = Property("QVariantList", lambda self: self._kid_apps(), notify=gamesChanged)
+    kidAllowed = Property("QVariantList", lambda self: self._allowed, notify=gamesChanged)
     steamFound = Property(bool, lambda self: self._root is not None, notify=changed)
     steamInstalled = Property(bool, lambda self: steam_command() is not None, constant=True)
     loading = Property(bool, lambda self: self._loading, notify=changed)
