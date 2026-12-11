@@ -1,0 +1,35 @@
+#!/bin/bash
+# Gemeinsamer Steam-Spieleordner für alle Konten (läuft als root beim Start).
+# Spiele, die Eltern in Steam in diesen Ordner installieren oder verschieben, sehen alle Konten –
+# Kinderkonten zeigen davon im Kinder-Launcher die Spiele, die Eltern freigegeben haben.
+# Alle normalen Konten sind in der Gruppe gibeon-spiele und dürfen dort schreiben (Steam aktualisiert
+# Spiele auch aus anderen Konten). Die Standard-ACL sorgt dafür, dass neue Dateien für die Gruppe
+# beschreibbar bleiben – sonst könnte nur das Konto, das ein Spiel installiert hat, es aktualisieren.
+set -u
+DIR=/var/lib/gibeon-steam/SteamLibrary
+GRP=gibeon-spiele
+
+getent group "$GRP" >/dev/null || groupadd -r "$GRP" || exit 0
+getent passwd | while IFS=: read -r name _ uid _; do
+    [ "$uid" -ge 1000 ] && [ "$uid" -lt 60000 ] || continue
+    id -nG "$name" 2>/dev/null | tr ' ' '\n' | grep -qx "$GRP" || usermod -aG "$GRP" "$name" 2>/dev/null
+done
+
+neu=0
+[ -d "$DIR/steamapps" ] || neu=1
+mkdir -p "$DIR/steamapps"
+chown root:"$GRP" /var/lib/gibeon-steam "$DIR" "$DIR/steamapps"
+chmod 2775 /var/lib/gibeon-steam "$DIR" "$DIR/steamapps"
+if [ ! -s "$DIR/libraryfolder.vdf" ]; then
+    printf '"libraryfolder"\n{\n\t"contentid"\t\t"%s"\n\t"label"\t\t"Gibeon-Spiele"\n}\n' \
+        "$(od -An -N7 -tu8 /dev/urandom | tr -d ' ')" > "$DIR/libraryfolder.vdf"
+    chgrp "$GRP" "$DIR/libraryfolder.vdf"; chmod 664 "$DIR/libraryfolder.vdf"
+fi
+if command -v setfacl >/dev/null; then
+    if [ "$neu" = 1 ]; then
+        setfacl -R -m "g:$GRP:rwX" -m "d:g:$GRP:rwX" -m "d:m::rwX" "$DIR"
+    else
+        setfacl -m "g:$GRP:rwX" -m "d:g:$GRP:rwX" -m "d:m::rwX" "$DIR" "$DIR/steamapps"
+    fi
+fi
+exit 0

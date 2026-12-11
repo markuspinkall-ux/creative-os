@@ -13,6 +13,9 @@ from pathlib import Path
 
 TOOLS = re.compile(r"proton|steam linux runtime|steamworks common|steamvr|redistributable|soundtrack|dedicated server|sdk$",
                    re.I)
+# Gemeinsamer Spieleordner für alle Konten (Gibeon OS legt ihn beim Start an, Gruppe gibeon-spiele).
+# Was dort installiert ist, sehen alle Konten – auch Kinderkonten, die Eltern Spiele freigeben.
+GEMEINSAM = Path(os.environ.get("GIBEON_STEAM_GEMEINSAM", "/var/lib/gibeon-steam/SteamLibrary"))
 TOOL_IDS = {228980, 1070560, 1391110, 1628350, 1493710, 2180100, 2348590, 961940, 1161040, 1580130, 1887720}
 
 
@@ -63,16 +66,79 @@ def _lower(d):
     return {k.lower(): v for k, v in d.items()} if isinstance(d, dict) else {}
 
 
+def shared_folder():
+    """Gemeinsamer Spieleordner, falls vorhanden."""
+    return GEMEINSAM if (GEMEINSAM / "steamapps").is_dir() else None
+
+
 def library_folders(root):
-    folders = [root / "steamapps"]
-    data = _lower(_read_vdf(root / "steamapps/libraryfolders.vdf")).get("libraryfolders", {})
-    for v in (data or {}).values():
-        path = v.get("path") if isinstance(v, dict) else (v if isinstance(v, str) and v.startswith("/") else None)
-        if path:
-            p = Path(path) / "steamapps"
-            if p.is_dir() and p.resolve() not in [f.resolve() for f in folders]:
-                folders.append(p)
-    return folders
+    folders = []
+    if root is not None:
+        folders.append(root / "steamapps")
+        data = _lower(_read_vdf(root / "steamapps/libraryfolders.vdf")).get("libraryfolders", {})
+        for v in (data or {}).values():
+            path = v.get("path") if isinstance(v, dict) else (v if isinstance(v, str) and v.startswith("/") else None)
+            if path:
+                folders.append(Path(path) / "steamapps")
+    shared = shared_folder()
+    if shared is not None:
+        folders.append(shared / "steamapps")
+    out = []
+    for p in folders:
+        try:
+            if p.is_dir() and p.resolve() not in [f.resolve() for f in out]:
+                out.append(p)
+        except OSError:
+            continue
+    return out
+
+
+def register_shared(root):
+    """Den gemeinsamen Spieleordner in Steams Bibliotheksliste eintragen, damit Steam die Spiele
+    dort kennt (starten, aktualisieren, neu installieren). Nur aufrufen, wenn Steam nicht läuft –
+    Steam schreibt die Datei beim Beenden sonst wieder zurück. True = eingetragen."""
+    shared = shared_folder()
+    if root is None or shared is None:
+        return False
+    target = str(shared)
+    contentid = _lower(_lower(_read_vdf(shared / "libraryfolder.vdf")).get("libraryfolder", {})).get("contentid", "0")
+    changed = False
+    for vdf in (root / "steamapps/libraryfolders.vdf", root / "config/libraryfolders.vdf"):
+        try:
+            text = vdf.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            if vdf.parent.name != "steamapps":
+                continue
+            text = ""
+        except OSError:
+            continue
+        data = _lower(parse_vdf(text)).get("libraryfolders", {})
+        entries = data if isinstance(data, dict) else {}
+        if any(isinstance(v, dict) and _lower(v).get("path", "").rstrip("/") == target for v in entries.values()):
+            continue
+        nums = [int(k) for k in entries if k.isdigit()]
+        block = (f'\t"{max(nums) + 1 if nums else 1}"\n\t{{\n\t\t"path"\t\t"{target}"\n\t\t"label"\t\t"Gibeon-Spiele"\n'
+                 f'\t\t"contentid"\t\t"{contentid}"\n\t\t"totalsize"\t\t"0"\n'
+                 '\t\t"update_clean_bytes_tobedeleted"\t\t"0"\n\t\t"update_dirty_bytes_tobedeleted"\t\t"0"\n'
+                 '\t\t"apps"\n\t\t{\n\t\t}\n\t}\n')
+        if not entries:
+            home = str(root)
+            text = ('"libraryfolders"\n{\n\t"0"\n\t{\n\t\t"path"\t\t"' + home + '"\n\t\t"label"\t\t""\n'
+                    '\t\t"contentid"\t\t"0"\n\t\t"totalsize"\t\t"0"\n\t\t"apps"\n\t\t{\n\t\t}\n\t}\n' + block + '}\n')
+        else:
+            end = text.rstrip().rfind("}")
+            if end < 0:
+                continue
+            text = text[:end].rstrip("\n") + "\n" + block + "}\n"
+        try:
+            vdf.parent.mkdir(parents=True, exist_ok=True)
+            tmp = vdf.with_suffix(".gibeon-neu")
+            tmp.write_text(text, encoding="utf-8")
+            tmp.replace(vdf)
+            changed = True
+        except OSError:
+            continue
+    return changed
 
 
 def installed_games(root):
@@ -262,10 +328,14 @@ CDN_NAMES = {"cover": "library_600x900_2x.jpg", "hero": "library_hero.jpg", "hea
 # ---- Gesamtliste -------------------------------------------------------------------------------------
 
 def library(root=None):
-    """Alle Spiele: installierte + weitere aus der Bibliothek, sortiert nach zuletzt gespielt."""
+    """Alle Spiele: installierte + weitere aus der Bibliothek, sortiert nach zuletzt gespielt.
+    Ohne eigenes Steam (z. B. frisches Kinderkonto) nur die Spiele im gemeinsamen Ordner."""
     root = root or steam_root()
     if root is None:
-        return None, []
+        games = installed_games(None)
+        for g in games.values():
+            g["minutes"] = 0
+        return None, sorted((g for g in games.values() if g["name"]), key=lambda g: g["name"].casefold())
     games = installed_games(root)
     stats = play_stats(root)
     candidates = (_cached_ids(root) | set(stats)) - set(games) - TOOL_IDS
