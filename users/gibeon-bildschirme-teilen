@@ -1,0 +1,24 @@
+#!/bin/bash
+# Bildschirm-Anordnung für Kinderkonten (läuft als root: beim Start und beim Anlegen eines Kinderkontos).
+# KWin merkt sich Hauptbildschirm, Anordnung und Auflösung pro Konto (~/.config/kwinoutputconfig.json).
+# Ein Kinderkonto richtet nie selbst Bildschirme ein – ohne diese Datei nimmt KWin einfach den ersten
+# Anschluss (oft HDMI) als Hauptbildschirm, und der Kinder-Launcher landet auf dem falschen Monitor.
+# Darum: die zuletzt geänderte Anordnung eines Administrators nach /var/lib/creative-os kopieren;
+# creative-session übernimmt sie bei jeder Anmeldung eines Kinderkontos.
+set -u
+ZIEL=/var/lib/creative-os/kwinoutputconfig.json
+neueste=""
+for u in $(getent group wheel | cut -d: -f4 | tr ',' ' '); do
+    uid=$(id -u "$u" 2>/dev/null) || continue
+    [ "$uid" -ge 1000 ] && [ "$uid" -lt 60000 ] || continue
+    home=$(getent passwd "$u" | cut -d: -f6)
+    f="$home/.config/kwinoutputconfig.json"
+    [ -f "$f" ] && [ ! -L "$f" ] || continue
+    if [ -z "$neueste" ] || [ "$f" -nt "$neueste" ]; then neueste="$f"; fi
+done
+[ -n "$neueste" ] || exit 0
+# nur gültiges JSON übernehmen
+python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$neueste" 2>/dev/null || exit 0
+mkdir -p "$(dirname "$ZIEL")"
+install -m 644 -o root -g root "$neueste" "$ZIEL.neu" && mv -f "$ZIEL.neu" "$ZIEL"
+exit 0

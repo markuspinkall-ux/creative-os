@@ -270,6 +270,7 @@ function prepareSession(ses, isPrivate) {
   const AUTO = new Set(['fullscreen', 'clipboard-sanitized-write', 'pointerLock', 'keyboardLock', 'speaker-selection']);
   ses.setPermissionRequestHandler((wc, permission, callback, details) => {
     if (AUTO.has(permission)) return callback(true);
+    if (permission === 'serial' && mblockSerial(details.requestingUrl || wc.getURL())) return callback(true);
     const origin = originOf(details.requestingUrl || wc.getURL());
     const key = `${origin}|${permission}`;
     const remembered = isPrivate ? undefined : store.data.permissions[key];
@@ -283,8 +284,11 @@ function prepareSession(ses, isPrivate) {
   });
   ses.setPermissionCheckHandler((wc, permission, requestingOrigin) => {
     if (AUTO.has(permission)) return true;
+    if (permission === 'serial' && mblockSerial(requestingOrigin)) return true;
     return store.data.permissions[`${originOf(requestingOrigin)}|${permission}`] === true;
   });
+
+  if (APP_NAME === 'mblock' && APP_URL) setupMblockSerial(ses);
 
   ses.on('will-download', (_e, item, wc) => {
     const dir = app.getPath('downloads');
@@ -315,6 +319,34 @@ function prepareSession(ses, isPrivate) {
     }
     broadcast();
   });
+}
+
+// ---- mBlock (Kinder-Launcher): Roboter am USB-Kabel ------------------------------------------------
+// Die Webversion von mBlock verbindet sich per „Direktverbindung“ (Web Serial) oder über mLink.
+// Für die Direktverbindung braucht Electron eine eigene Portauswahl: Nur im mBlock-Fenster und nur
+// für Seiten von mblock.cc/makeblock.com wird der Roboter ohne Rückfrage gewählt – Kinder sollen
+// keine Gerätelisten verstehen müssen. Überall sonst bleibt Web Serial aus.
+const MBLOCK_SITES = /(^|\.)(mblock\.cc|makeblock\.com)$/i;
+// USB-Seriell-Chips von mBot, CyberPi, Ranger, Arduino: CH340, CP210x, FTDI, Arduino, Espressif
+const MBLOCK_VENDORS = new Set([0x1a86, 0x10c4, 0x0403, 0x2341, 0x2a03, 0x303a]);
+
+function mblockSerial(u) {
+  if (APP_NAME !== 'mblock' || !APP_URL) return false;
+  try { return new URL(u).protocol === 'https:' && MBLOCK_SITES.test(new URL(u).hostname); } catch (_) { return false; }
+}
+
+function setupMblockSerial(ses) {
+  const known = (p) => {
+    const v = String(p.vendorId || '');
+    return MBLOCK_VENDORS.has(parseInt(v, 10)) || MBLOCK_VENDORS.has(parseInt(v, 16));
+  };
+  ses.on('select-serial-port', (event, ports, wc, callback) => {
+    event.preventDefault();
+    if (!mblockSerial(wc.getURL())) return callback('');
+    const pick = ports.find(known) || ports.find((p) => /tty(USB|ACM)/.test(p.portName || '')) || null;
+    callback(pick ? pick.portId : '');
+  });
+  ses.setDevicePermissionHandler((d) => d.deviceType === 'serial' && mblockSerial(d.origin));
 }
 
 function siteOf(u) {

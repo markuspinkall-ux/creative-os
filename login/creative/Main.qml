@@ -97,6 +97,18 @@ Item {
         }
     }
     onUserIndexChanged: faceAuto.restart()
+    // Anderes Konto gewählt, während die Kamera noch für das vorige schaut: Versuch abbrechen
+    // (der Gesichtsschlüssel prüft diese Datei bei jedem Kamerabild), sonst ginge das vorige
+    // Konto auf, obwohl jemand anderes angemeldet werden soll.
+    property bool faceCancelled: false
+    function cancelFace() {
+        if (!busy || !faceAttempt) return
+        faceCancelled = true
+        message = ""
+        const xhr = new XMLHttpRequest()
+        xhr.open("PUT", "file:///var/lib/sddm/gibeon-gesicht-abbruch")
+        xhr.send(String(Date.now()))
+    }
     function focusField() {
         if (root.passwordless) root.forceActiveFocus()
         else password.forceActiveFocus()
@@ -203,6 +215,15 @@ Item {
         target: sddm
         function onLoginFailed() {
             root.busy = false
+            if (root.faceCancelled) {
+                // abgebrochen wegen Kontowechsel: still zurück, für das neue Konto neu versuchen
+                root.faceCancelled = false
+                root.faceAttempt = false
+                root.message = ""
+                root.focusField()
+                faceAuto.restart()
+                return
+            }
             if (root.passwordless) {
                 // Konto hat doch ein Passwort bekommen: Feld wieder zeigen
                 root.message = root.tt("Bitte dein Passwort eingeben.")
@@ -781,7 +802,7 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: { root.userIndex = index; password.text = ""; root.message = ""; root.focusField() }
+                    onClicked: { if (index !== root.userIndex) root.cancelFace(); root.userIndex = index; password.text = ""; root.message = ""; root.focusField() }
                 }
             }
         }

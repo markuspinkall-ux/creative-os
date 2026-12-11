@@ -16,6 +16,12 @@ export XDG_CONFIG_DIRS="/usr/share/creative-os/xdg:${XDG_CONFIG_DIRS:-/etc/xdg}"
 # Kinderkonto: KWin ohne Bildschirmecken, Fensterübersicht und Windows-Taste (hat Vorrang)
 if grep -qx "$(id -un)" /var/lib/creative-os/kinderkonten 2>/dev/null; then
     export XDG_CONFIG_DIRS="/usr/share/creative-os/xdg-kinder:$XDG_CONFIG_DIRS"
+    # Bildschirme wie bei den Eltern (Hauptbildschirm!) – sonst nimmt KWin den ersten Anschluss,
+    # oft HDMI, und der Kinder-Launcher landet auf dem falschen Monitor
+    if [ -s /var/lib/creative-os/kwinoutputconfig.json ]; then
+        mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}"
+        cp -f /var/lib/creative-os/kwinoutputconfig.json "${XDG_CONFIG_HOME:-$HOME/.config}/kwinoutputconfig.json" 2>/dev/null
+    fi
 fi
 # Aufgeräumtes Startmenü (nur die nötigsten Apps, deutsche Namen, Gibeon-Symbole)
 data="${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"

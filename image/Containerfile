@@ -58,6 +58,19 @@ RUN dnf install -y --skip-unavailable gcc make git libusb1-devel && dnf clean al
  && echo "Mikrofon-Licht: QuadcastRGB ok" || echo "MIKROFON-LICHT: QUADCASTRGB FEHLT"; \
     cd / && rm -rf /tmp/QuadcastRGB; dnf remove -y libusb1-devel >/dev/null 2>&1; dnf clean all
 
+# mBlock im Kinder-Launcher (ide.mblock.cc): Treiber mLink von Makeblock für Roboter am USB-Kabel.
+# brltty (Braillezeilen) schnappt sich sonst die üblichen USB-Seriell-Chips (CH340, CP210x, FTDI)
+# von mBot & Co. – die allgemeine USB-Regel wird abgeschaltet, eigene Braillezeilen-Regeln bleiben.
+COPY image/mblock/install-mlink.sh /tmp/install-mlink.sh
+COPY --chmod=755 image/mblock/gibeon-mlink /usr/libexec/gibeon-mlink
+COPY image/mblock/gibeon-mlink.service /usr/lib/systemd/user/gibeon-mlink.service
+COPY image/mblock/70-gibeon-mblock.rules /usr/lib/udev/rules.d/70-gibeon-mblock.rules
+RUN sh /tmp/install-mlink.sh && rm -f /tmp/install-mlink.sh \
+ && mkdir -p /etc/udev/rules.d \
+ && ln -sf /dev/null /etc/udev/rules.d/90-brltty-usb-generic.rules \
+ && for f in /usr/lib/udev/rules.d/*brltty*usb-generic*.rules; do \
+        [ -e "$f" ] && ln -sf /dev/null "/etc/udev/rules.d/$(basename "$f")"; done; true
+
 # Discord: das offizielle Discord Web im Gibeon-Look (webbrowser/app/discord, gleiche Electron-
 # Laufzeit wie der Browser) – ersetzt den Client von RPM Fusion, heißt aber weiter „Discord“.
 RUN mkdir -p /etc/skel/Bilder
@@ -667,6 +680,10 @@ RUN chmod 755 /usr/bin/creative-settings
 COPY users/creative-users-helper /usr/libexec/creative-users-helper
 COPY users/org.creativeos.users.policy /usr/share/polkit-1/actions/org.creativeos.users.policy
 RUN chmod 755 /usr/libexec/creative-users-helper
+# Kinderkonten: Hauptbildschirm und Anordnung der Administratoren übernehmen (beim Start)
+COPY --chmod=755 users/gibeon-bildschirme-teilen /usr/libexec/gibeon-bildschirme-teilen
+COPY users/gibeon-bildschirme-teilen.service /usr/lib/systemd/system/gibeon-bildschirme-teilen.service
+RUN systemctl enable gibeon-bildschirme-teilen.service
 # Lüftersteuerung (Systemsteuerung › Lüfter): Dienst als root, Einstellungen über pkexec-Helfer
 COPY --chmod=755 luefter/gibeon-luefter /usr/libexec/gibeon-luefter
 COPY --chmod=755 luefter/gibeon-luefter-helper /usr/libexec/gibeon-luefter-helper
