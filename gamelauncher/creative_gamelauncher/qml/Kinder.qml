@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Window
+import QtQml.Models
 import QtQuick.Controls.Basic
 import Creative
 
@@ -73,6 +74,32 @@ Window {
             map[Qt.Key_Left] = "left"; map[Qt.Key_Right] = "right"; map[Qt.Key_Up] = "up"; map[Qt.Key_Down] = "down"
             map[Qt.Key_Return] = "a"; map[Qt.Key_Enter] = "a"; map[Qt.Key_Space] = "a"; map[Qt.Key_Escape] = "b"
             if (map[event.key] !== undefined) { win.handle(map[event.key]); event.accepted = true }
+        }
+    }
+
+    // ---- Weitere Bildschirme: nur der Hintergrund, sonst nichts ----------------------------------
+    // (Wird der Kindermodus mit „Für Erwachsene“ beendet, verschwinden diese Fenster mit dem Launcher
+    // und der normale Desktop kommt auf allen Bildschirmen zurück.)
+    Instantiator {
+        model: Qt.application.screens
+        delegate: Window {
+            required property var modelData
+            readonly property bool other: !!win.screen && modelData.name !== win.screen.name
+            screen: modelData
+            x: modelData.virtualX; y: modelData.virtualY
+            width: modelData.width; height: modelData.height
+            flags: Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus
+            title: I18n.tr("Kinder-Launcher") + " – " + modelData.name
+            color: "#000000"
+            visibility: other && win.visible ? Window.FullScreen : Window.Hidden
+            Image {
+                anchors.fill: parent
+                source: launcher.wallpaper
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                sourceSize: Qt.size(parent.width, parent.height)
+            }
+            MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
         }
     }
 

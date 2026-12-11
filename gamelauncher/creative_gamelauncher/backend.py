@@ -69,6 +69,28 @@ def last_text(stamp):
     return time.strftime("%d.%m.%Y", time.localtime(stamp))
 
 
+def wallpaper_url():
+    """Hintergrund des Kontos (wie auf dem Desktop) – für die anderen Bildschirme im Kindermodus."""
+    try:
+        import creative_shell
+        from creative_shell import config, look
+        qml = Path(creative_shell.__file__).resolve().parent / "qml"
+        raw = config.load().get("wallpaper") or ""
+        scene = None
+        if not raw:
+            scene = look.scene_dir(qml, look.DEFAULT_SCENE)
+        elif raw.startswith(look.SCENE_PREFIX):
+            scene = look.scene_dir(qml, raw[len(look.SCENE_PREFIX):]) or look.scene_dir(qml, look.DEFAULT_SCENE)
+        if scene is not None:
+            return QUrl.fromLocalFile(str(look.accent_file(scene, "bild.svg"))).toString()
+        path = os.path.expanduser(raw)
+        if not path or not os.path.exists(path):
+            path = str(look.default_wallpaper(qml))
+        return QUrl.fromLocalFile(path).toString()
+    except Exception:      # noqa: BLE001 – ohne Hintergrund bleibt der Bildschirm einfach dunkel
+        return ""
+
+
 def user_name():
     """Vorname des angemeldeten Kontos (für „Hallo, Lena!“)."""
     import pwd
@@ -465,6 +487,7 @@ class Launcher(QObject):
     # ---- QML -------------------------------------------------------------------------------
     games = Property("QVariantList", lambda self: self._games, notify=gamesChanged)
     userName = Property(str, lambda self: user_name(), constant=True)
+    wallpaper = Property(str, lambda self: wallpaper_url(), constant=True)
     kidApps = Property("QVariantList", lambda self: self._kid_apps(), notify=gamesChanged)
     steamFound = Property(bool, lambda self: self._root is not None, notify=changed)
     steamInstalled = Property(bool, lambda self: steam_command() is not None, constant=True)
