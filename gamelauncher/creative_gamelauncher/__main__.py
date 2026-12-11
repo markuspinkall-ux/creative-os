@@ -101,8 +101,8 @@ def main():
     launcher = Launcher()
     engine.rootContext().setContextProperty("launcher", launcher)
     if "--kinder" in sys.argv:
-        from creative_shell.icons import Icons
-        icons = Icons()
+        from creative_shell.icons import IconFiles
+        icons = IconFiles()
         engine.rootContext().setContextProperty("iconFiles", icons)
     engine.quit.connect(app.quit)
     problems = []
