@@ -1,5 +1,18 @@
 [
  {
+  "datum": "2026-12-11",
+  "titel": "Child accounts with their own launcher",
+  "neu": [
+   "Child accounts (Control Panel › User accounts): a standard account can be marked as a child account. After signing in only the kids launcher opens – desktop, taskbar, start menu and settings stay locked; if the launcher closes, it's back right away",
+   "Kids launcher: big tiles for YouTube Kids (its own window without an address bar, links to the outside don't open), the installed Steam games and allowed programs, plus “Turn off” with a confirmation – works with mouse, keyboard or controller",
+   "Start menu › right-click › “Allow for children”: the program appears in the kids launcher (administrator password needed); “Block for children” removes it again",
+   "Kids launcher › “For grown-ups”: with an administrator's password the session becomes the normal desktop until signing out – at the next sign-in the kids launcher is back",
+   "Kids launcher › App shop: Flathub, filtered to child-friendly games, learning and painting apps (age rating at most 12+, no shooters like Doom, no chats with strangers). Children install and remove apps themselves – they only land in their account and only appear as a tile in the launcher, nowhere in the normal system",
+   "Child account without a way out: Alt+Tab, window overview, screen corners, the Windows key and all other shortcuts are blocked, links from games don't open a browser – only “For grown-ups” with an administrator's password lifts this until signing out",
+   "Child account with several screens: the kids launcher runs on the main screen, the others only show the wallpaper – after “For grown-ups” everything is back to normal"
+  ]
+ },
+ {
   "datum": "2026-12-10",
   "titel": "Quick launch in the start menu, tidied-up Control Panel",
   "neu": [

@@ -1,5 +1,18 @@
 [
  {
+  "datum": "2026-12-11",
+  "titel": "Kinderkonten mit eigenem Launcher",
+  "neu": [
+   "Kinderkonten (Systemsteuerung › Benutzerkonten): Ein Standardkonto lässt sich als Kinderkonto markieren. Nach der Anmeldung öffnet sich dann nur der Kinder-Launcher – Desktop, Taskleiste, Startmenü und Einstellungen bleiben gesperrt, schließt sich der Launcher, ist er sofort wieder da",
+   "Kinder-Launcher: große Kacheln für YouTube Kids (eigenes Fenster ohne Adressleiste, Links nach draußen gehen nicht), die installierten Steam-Spiele und freigegebene Programme, dazu „Ausschalten“ mit Rückfrage – bedienbar mit Maus, Tastatur oder Controller",
+   "Startmenü › Rechtsklick › „Für Kinder freigeben“: Das Programm erscheint im Kinder-Launcher (Administrator-Passwort nötig); „Für Kinder sperren“ nimmt es wieder heraus",
+   "Kinder-Launcher › „Für Erwachsene“: Mit dem Passwort eines Administrators wird die Sitzung bis zum Abmelden zum normalen Desktop – bei der nächsten Anmeldung ist wieder der Kinder-Launcher da",
+   "Kinder-Launcher › App-Shop: Flathub, gefiltert auf kindgerechte Spiele, Lern- und Mal-Apps (Altersangabe höchstens ab 12, keine Ballerspiele wie Doom, keine Chats mit Fremden). Kinder installieren und entfernen selbst – die Apps landen nur in ihrem Konto und erscheinen nur als Kachel im Launcher, nirgends im normalen System",
+   "Kinderkonto ohne Ausweg: Alt+Tab, Fensterübersicht, Bildschirmecken, Windows-Taste und alle anderen Tastenkürzel sind gesperrt, Links aus Spielen öffnen keinen Browser – erst „Für Erwachsene“ mit dem Passwort eines Administrators hebt das bis zum Abmelden auf",
+   "Kinderkonto mit mehreren Bildschirmen: Der Kinder-Launcher läuft auf dem Hauptbildschirm, die anderen zeigen nur den Hintergrund – nach „Für Erwachsene“ ist alles wieder wie gewohnt"
+  ]
+ },
+ {
   "datum": "2026-12-10",
   "titel": "Schnellstart im Startmenü, aufgeräumte Systemsteuerung",
   "neu": [
