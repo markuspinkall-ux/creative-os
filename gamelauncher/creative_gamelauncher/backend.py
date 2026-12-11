@@ -23,9 +23,9 @@ from .pad import Pads
 
 CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "creative-gamelauncher"
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "creative-os" / "gamelauncher.json"
-# Freigegebene Steam-Spiele eines Kinderkontos (eine appid pro Zeile) – schreibt nur
-# creative-users-helper (Administrator-Passwort), das Kind kann sie nur lesen.
-KINDER_SPIELE = Path(os.environ.get("GIBEON_KINDER_SPIELE", "/var/lib/creative-os/kinder-spiele"))
+# Im Kinder-Launcher ausgeblendete Steam-Spiele eines Kinderkontos (eine appid pro Zeile) –
+# schreibt nur creative-users-helper (Administrator-Passwort), das Kind kann sie nur lesen.
+KINDER_SPIELE = Path(os.environ.get("GIBEON_KINDER_SPIELE", "/var/lib/creative-os/kinder-spiele-aus"))
 MBLOCK_URL = "https://ide.mblock.cc/"     # Webversion von mBlock (Makeblock) – Kachel im Kinder-Launcher
 
 
@@ -107,8 +107,8 @@ def user_name():
         return ""
 
 
-def kid_allowed(login=None):
-    """appids der Spiele, die Eltern für dieses Kinderkonto freigegeben haben."""
+def kid_hidden(login=None):
+    """appids der Spiele, die Eltern im Kinder-Launcher ausgeblendet haben."""
     import pwd
     try:
         login = login or pwd.getpwuid(os.getuid()).pw_name
@@ -150,12 +150,14 @@ class Launcher(QObject):
     gamesChanged = Signal()
     action = Signal(str)            # Controller-Taste: a, b, x, y, lb, rb, menu, view, guide, left, right, up, down
     toast = Signal(str)
+    parentUnlocked = Signal()       # Kinder-Launcher: Eltern-Passwort richtig → Eltern-Menü zeigen
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self._root = None
         self._games = []
-        self._allowed = kid_allowed()
+        self._hidden = kid_hidden()
+        self._blocked = []
         self._pads = 0
         self._loading = True
         self._images = queue.Queue()
@@ -194,7 +196,8 @@ class Launcher(QObject):
 
     def _apply(self, root, games):
         self._root = root
-        self._allowed = kid_allowed()
+        self._hidden = kid_hidden()
+        self._blocked = steam.drive_libraries()[1]
         self._games = [self._decorate(g) for g in games]
         self._loading = False
         self.gamesChanged.emit()
@@ -488,38 +491,52 @@ class Launcher(QObject):
 
     @Slot()
     def adultMode(self):
-        """Für Erwachsene: Passwort eines Administrators abfragen (pkexec), dann bis zum Abmelden
-        den normalen Desktop zeigen (die Sitzung startet ihn, sobald der Launcher sich beendet)."""
+        """Für Erwachsene: Passwort eines Administrators abfragen (pkexec), dann das Eltern-Menü
+        zeigen – „Einträge löschen“ oder „Desktop-Modus starten“."""
         proc = QProcess(self)
 
         def fertig(code, _status=None):
             if code == 0:
-                frei = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / "gibeon-kinder-frei"
-                frei.write_text("1")
-                from PySide6.QtGui import QGuiApplication
-                QGuiApplication.quit()
+                self.parentUnlocked.emit()
             elif code not in (126, 127):
                 self.toast.emit(tr("Das hat nicht geklappt."))
         proc.finished.connect(fertig)
         proc.start("pkexec", ["/usr/libexec/creative-users-helper", "kind-pause"])
         self._adult_proc = proc
 
+    @Slot()
+    def startDesktop(self):
+        """Eltern-Menü › Desktop-Modus: bis zum Abmelden den normalen Desktop zeigen (die Sitzung
+        startet ihn, sobald der Launcher sich beendet). Das Passwort wurde gerade geprüft."""
+        QProcess.startDetached("pkexec", ["/usr/libexec/gibeon-kinder-spiele", "--ende"])
+        frei = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / "gibeon-kinder-frei"
+        frei.write_text("1")
+        from PySide6.QtGui import QGuiApplication
+        QGuiApplication.quit()
+
+    @Slot()
+    def parentDone(self):
+        """Eltern-Menü ohne Speichern geschlossen: die Marke für gibeon-kinder-spiele verfällt."""
+        QProcess.startDetached("pkexec", ["/usr/libexec/gibeon-kinder-spiele", "--ende"])
+
     @Slot("QVariantList")
     def saveKidGames(self, appids):
-        """Eltern geben im Kinder-Launcher Spiele frei: einmal das Passwort eines Administrators,
-        dann steht die Liste in /var/lib/creative-os/kinder-spiele/<Konto>."""
+        """Eltern-Menü › Einträge löschen: ausgeblendete Spiele speichern. Kein zweites Passwort –
+        gibeon-kinder-spiele prüft die Marke, die „Für Erwachsene“ gerade hinterlegt hat."""
         ids = sorted({int(a) for a in appids if str(a).isdigit() or isinstance(a, (int, float))})
         proc = QProcess(self)
 
         def fertig(code, _status=None):
             if code == 0:
-                self._allowed = kid_allowed()
+                self._hidden = kid_hidden()
                 self.gamesChanged.emit()
-                self.toast.emit(tr("Freigaben gespeichert."))
+                self.toast.emit(tr("Gespeichert."))
+            elif code == 3:
+                self.toast.emit(tr("Bitte über „Für Erwachsene“ noch einmal das Passwort eingeben."))
             elif code not in (126, 127):
                 self.toast.emit(tr("Das hat nicht geklappt."))
         proc.finished.connect(fertig)
-        proc.start("pkexec", ["/usr/libexec/creative-users-helper", "kind-spiele", ",".join(map(str, ids))])
+        proc.start("pkexec", ["/usr/libexec/gibeon-kinder-spiele", ",".join(map(str, ids))])
         self._kid_proc = proc
 
     @Slot()
@@ -535,7 +552,8 @@ class Launcher(QObject):
     userName = Property(str, lambda self: user_name(), constant=True)
     wallpaper = Property(str, lambda self: wallpaper_url(), constant=True)
     kidApps = Property("QVariantList", lambda self: self._kid_apps(), notify=gamesChanged)
-    kidAllowed = Property("QVariantList", lambda self: self._allowed, notify=gamesChanged)
+    kidHidden = Property("QVariantList", lambda self: self._hidden, notify=gamesChanged)
+    blockedDrives = Property("QVariantList", lambda self: self._blocked, notify=gamesChanged)
     steamFound = Property(bool, lambda self: self._root is not None, notify=changed)
     steamInstalled = Property(bool, lambda self: steam_command() is not None, constant=True)
     loading = Property(bool, lambda self: self._loading, notify=changed)
