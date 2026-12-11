@@ -12,6 +12,10 @@
       "Kinderkonto mit mehreren Bildschirmen: Der Kinder-Launcher läuft auf dem Hauptbildschirm, die anderen zeigen nur den Hintergrund – nach „Für Erwachsene“ ist alles wieder wie gewohnt",
       "Kinder-Launcher › mBlock: Neue Kachel für die Webversion von mBlock (ide.mblock.cc) – Roboter wie mBot, mBot2/CyberPi oder Arduino mit Bausteinen programmieren, in einem eigenen Fenster ohne Adressleiste",
       "mBlock-Treiber für Linux ab Werk: mLink von Makeblock ist im System und startet beim Öffnen von mBlock von selbst. Roboter am USB-Kabel funktionieren auch in Kinderkonten ohne Administrator-Rechte, und die Direktverbindung von mBlock wählt den Roboter ohne Rückfrage – die Braillezeilen-Erkennung schnappt sich die USB-Kabel von mBot & Co. nicht mehr weg"
+    ],
+    "behoben": [
+      "Kinderkonto: Der Kinder-Launcher erschien auf dem HDMI-Bildschirm statt auf dem Hauptbildschirm. Kinderkonten übernehmen jetzt Hauptbildschirm und Anordnung der Bildschirme von einem Administrator (beim Einschalten und beim Anlegen des Kinderkontos)",
+      "Anmeldebildschirm mit Gesichtsschlüssel: Wurde ein anderes Konto gewählt, während die Kamera noch für das zuvor gewählte schaute, ging das zuvor gewählte Konto auf. Der Versuch wird jetzt beim Kontowechsel abgebrochen – erkannt wird nur noch für das ausgewählte Konto"
     ]
   },
   {
