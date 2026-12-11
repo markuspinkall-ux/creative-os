@@ -333,6 +333,24 @@ class Launcher(QObject):
             QProcess.startDetached("gio", ["launch", path])
 
     @Slot()
+    def adultMode(self):
+        """Für Erwachsene: Passwort eines Administrators abfragen (pkexec), dann bis zum Abmelden
+        den normalen Desktop zeigen (die Sitzung startet ihn, sobald der Launcher sich beendet)."""
+        proc = QProcess(self)
+
+        def fertig(code, _status=None):
+            if code == 0:
+                frei = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / "gibeon-kinder-frei"
+                frei.write_text("1")
+                from PySide6.QtGui import QGuiApplication
+                QGuiApplication.quit()
+            elif code not in (126, 127):
+                self.toast.emit(tr("Das hat nicht geklappt."))
+        proc.finished.connect(fertig)
+        proc.start("pkexec", ["/usr/libexec/creative-users-helper", "kind-pause"])
+        self._adult_proc = proc
+
+    @Slot()
     def powerOff(self):
         QProcess.startDetached("systemctl", ["poweroff"])
 

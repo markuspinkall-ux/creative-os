@@ -42,6 +42,10 @@ class HelferTest(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("Administratoren", r.stderr)
 
+    def test_erwachsene(self):
+        r = self.run_helper("kind-pause")
+        self.assertEqual(r.returncode, 0, r.stderr)
+
     def test_programm_freigeben(self):
         self.assertEqual(self.run_helper("kind-app", "creative-art.desktop", "1").returncode, 0)
         self.assertEqual(self.run_helper("kind-app", "creative-calculator.desktop", "1").returncode, 0)
@@ -56,6 +60,8 @@ class SitzungTest(unittest.TestCase):
         teil = s[s.index("# Kinderkonto"):s.index("# Weitere Platten")]
         self.assertIn("creative-gamelauncher --kinder", teil)
         self.assertIn("/var/lib/creative-os/kinderkonten", teil)
+        # Für Erwachsene: nach dem Administrator-Passwort weiter mit dem normalen Desktop
+        self.assertIn("gibeon-kinder-frei", teil)
         # vor der Shell und vor Autostart
         self.assertLess(s.index("# Kinderkonto"), s.index("/usr/bin/creative-shell &"))
         self.assertLess(s.index("# Kinderkonto"), s.index("creative_shell.autostart"))

@@ -325,9 +325,31 @@ Window {
         Accessible.role: Accessible.Button
         Accessible.name: I18n.tr("Ausschalten")
     }
-    Text {
+    // Für Erwachsene: mit dem Passwort eines Administrators zum normalen Desktop (bis zum Abmelden)
+    Rectangle {
+        id: adult
         anchors.left: parent.left
         anchors.leftMargin: win.px(96)
+        anchors.verticalCenter: power.verticalCenter
+        width: adultRow.implicitWidth + win.px(36)
+        height: win.px(56)
+        radius: height / 2
+        color: adultMouse.containsMouse ? Theme.pressed : "transparent"
+        border.color: Theme.hairline
+        Row {
+            id: adultRow
+            anchors.centerIn: parent
+            spacing: win.px(10)
+            SvgIcon { anchors.verticalCenter: parent.verticalCenter; name: "lock"; size: win.px(20); opacity: 0.7 }
+            Text { anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Für Erwachsene"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: win.px(20) }
+        }
+        MouseArea { id: adultMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: launcher.adultMode() }
+        Accessible.role: Accessible.Button
+        Accessible.name: I18n.tr("Für Erwachsene")
+    }
+    Text {
+        anchors.left: adult.right
+        anchors.leftMargin: win.px(28)
         anchors.verticalCenter: power.verticalCenter
         text: launcher.pads > 0 ? I18n.tr("Mit dem Controller: ◀ ▶ auswählen, A starten") : I18n.tr("Zum Starten einfach auf ein Bild klicken")
         color: Theme.textMuted

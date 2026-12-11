@@ -8,6 +8,8 @@
 # Sie stehen in /var/lib/creative-os/ohne-passwort (lesbar für die Systemsteuerung).
 #   creative-users-helper admin <login> <0|1>
 #   creative-users-helper kind <login> <0|1>     Kinderkonto: nach der Anmeldung nur der Kinder-Launcher
+#   creative-users-helper kind-pause            Erwachsene: Kinder-Launcher bis zum Abmelden verlassen
+#                                               (prüft nur das Administrator-Passwort über pkexec)
 #   creative-users-helper kind-app <id.desktop> <0|1>   Programm im Kinder-Launcher zeigen (Startmenü › Rechtsklick)
 # Freigegebene Programme stehen in /var/lib/creative-os/kinder-apps.
 # Kinderkonten stehen in /var/lib/creative-os/kinderkonten (lesbar für Sitzung und Systemsteuerung).
@@ -149,6 +151,10 @@ admin)
         gpasswd -d "$login" wheel >/dev/null || die "Ging nicht."
         echo "„$login“ ist jetzt ein Standardkonto."
     fi
+    ;;
+kind-pause)
+    # pkexec hat das Passwort eines Administrators schon geprüft – mehr ist nicht zu tun
+    echo "Freigegeben."
     ;;
 kind-app)
     app="${2:-}"; on="${3:-0}"
