@@ -24,6 +24,7 @@ GESICHT_HELPER = "/usr/libexec/gibeon-gesichtsschluessel"
 GESICHT_UEBERSICHT = Path("/var/lib/gibeon-gesichtsschluessel/uebersicht.json")
 ICONS = Path("/var/lib/AccountsService/icons")
 NOPW = Path("/var/lib/creative-os/ohne-passwort")
+KIDS = Path("/var/lib/creative-os/kinderkonten")
 LOGIN_RE = re.compile(r"^[a-z_][a-z0-9_-]{0,31}$")
 
 
@@ -58,8 +59,19 @@ def gesichter():
         return {}
 
 
+def kinderkonten():
+    try:
+        return set(KIDS.read_text(encoding="utf-8").split())
+    except OSError:
+        return set()
+
+
 def accounts():
+    fake = os.environ.get("CREATIVE_USERS_FAKE")     # Vorschau-Fotos (Systemsteuerung Vorschau)
+    if fake:
+        return json.loads(Path(fake).read_text(encoding="utf-8"))
     me = pwd.getpwuid(os.getuid()).pw_name
+    kids = kinderkonten()
     faces = gesichter()
     adm, active = admins(), logged_in()
     try:
@@ -83,7 +95,7 @@ def accounts():
                 pass
         out.append({"login": p.pw_name, "name": name, "initials": initials(name), "picture": picture,
                     "admin": p.pw_name in adm, "me": p.pw_name == me, "active": p.pw_name in active,
-                    "home": p.pw_dir, "nopassword": p.pw_name in nopw,
+                    "home": p.pw_dir, "nopassword": p.pw_name in nopw, "kind": p.pw_name in kids,
                     "gesicht": bool(faces.get(p.pw_name, {}).get("aktiv")),
                     "gesichtBilder": int(faces.get(p.pw_name, {}).get("bilder") or 0)})
     out.sort(key=lambda a: (not a["me"], a["name"].lower()))
@@ -188,6 +200,11 @@ class UsersModel(QObject):
         self._helper(["admin", login, "1" if on else "0"])
 
     # ---- Gesichtsschlüssel ----------------------------------------------------------------
+    @Slot(str, bool)
+    def setChild(self, login, on):
+        """Kinderkonto: nach der Anmeldung nur der Kinder-Launcher (YouTube Kids, Steam-Spiele, Ausschalten)."""
+        self._helper(["kind", login, "1" if on else "0"])
+
     @Slot(str, str)
     def addFace(self, login, url):
         path = QUrl(url).toLocalFile() if url.startswith("file:") else url

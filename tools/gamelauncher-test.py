@@ -156,6 +156,25 @@ def photos():
             print(r.stdout[-3000:], r.stderr[-3000:])
             if "QML:" in r.stdout or r.returncode != 0 or not (OUT / name).is_file():
                 rc = 1
+    # Kinder-Launcher (Kinderkonto): YouTube Kids, zwei freigegebene Programme, die Spiele, Ausschalten
+    share = HOME / ".local/share/applications"
+    share.mkdir(parents=True, exist_ok=True)
+    for did, name, icon in (("kinder-malen.desktop", "Malen", "creative-art"), ("kinder-rechnen.desktop", "Rechnen", "creative-calculator")):
+        (share / did).write_text(f"[Desktop Entry]\nType=Application\nName={name}\nIcon={icon}\nExec=true\n", encoding="utf-8")
+    (HOME / "kinder-apps").write_text("kinder-malen.desktop\nkinder-rechnen.desktop\n")
+    env["CREATIVE_KINDER_APPS"] = str(HOME / "kinder-apps")
+    env["XDG_DATA_HOME"] = str(HOME / ".local/share")
+    for design in ("graphit", "porzellan"):
+        conf = HOME / f"conf-kinder-{design}"
+        (conf / "creative-os").mkdir(parents=True, exist_ok=True)
+        (conf / "creative-os/look.conf").write_text(f"[Look]\ndesign={design}\naccent=gruen\n")
+        env["XDG_CONFIG_HOME"] = str(conf)
+        name = f"kinder-{design}.png"
+        r = subprocess.run([sys.executable, "-m", "creative_gamelauncher", "--kinder", "--foto", str(OUT / name)],
+                           env=env, capture_output=True, text=True, timeout=120)
+        print(r.stdout[-3000:], r.stderr[-3000:])
+        if "QML:" in r.stdout or r.returncode != 0 or not (OUT / name).is_file():
+            rc = 1
     return rc
 
 

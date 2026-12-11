@@ -1,5 +1,14 @@
 [
   {
+    "datum": "2026-12-11",
+    "titel": "Kinderkonten mit eigenem Launcher",
+    "neu": [
+      "Kinderkonten (Systemsteuerung › Benutzerkonten): Ein Standardkonto lässt sich als Kinderkonto markieren. Nach der Anmeldung öffnet sich dann nur der Kinder-Launcher – Desktop, Taskleiste, Startmenü und Einstellungen bleiben gesperrt, schließt sich der Launcher, ist er sofort wieder da",
+      "Kinder-Launcher: große Kacheln für YouTube Kids (eigenes Fenster ohne Adressleiste, Links nach draußen gehen nicht), die installierten Steam-Spiele und freigegebene Programme, dazu „Ausschalten“ mit Rückfrage – bedienbar mit Maus, Tastatur oder Controller",
+      "Startmenü › Rechtsklick › „Für Kinder freigeben“: Das Programm erscheint im Kinder-Launcher (Administrator-Passwort nötig); „Für Kinder sperren“ nimmt es wieder heraus"
+    ]
+  },
+  {
     "datum": "2026-12-10",
     "titel": "Schnellstart im Startmenü, aufgeräumte Systemsteuerung",
     "neu": [

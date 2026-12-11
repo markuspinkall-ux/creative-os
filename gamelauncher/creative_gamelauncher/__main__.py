@@ -4,6 +4,7 @@
   creative-gamelauncher --fenster    im Fenster (zum Ausprobieren)
   creative-gamelauncher --foto BILD  nach dem Laden ein Foto speichern (Prüfung)
   creative-gamelauncher --selftest   ohne Bildschirm laden und Warnungen melden
+  creative-gamelauncher --kinder     Kinder-Launcher (Kinderkonto): YouTube Kids, Spiele, Ausschalten
 """
 
 import json
@@ -99,10 +100,14 @@ def main():
             break
     launcher = Launcher()
     engine.rootContext().setContextProperty("launcher", launcher)
+    if "--kinder" in sys.argv:
+        from creative_shell.icons import Icons
+        icons = Icons()
+        engine.rootContext().setContextProperty("iconFiles", icons)
     engine.quit.connect(app.quit)
     problems = []
     engine.warnings.connect(lambda ws: problems.extend(w.toString() for w in ws))
-    engine.load(QUrl.fromLocalFile(str(HERE / "qml" / "Main.qml")))
+    engine.load(QUrl.fromLocalFile(str(HERE / "qml" / ("Kinder.qml" if "--kinder" in sys.argv else "Main.qml"))))
     if not engine.rootObjects():
         print("\n".join(problems))
         return 1

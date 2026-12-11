@@ -21,6 +21,8 @@ Item {
         appMenu.appName = name
         appMenu.pinned = apps.isPinned(id)
         appMenu.autostart = apps.isAutostart(id)
+        appMenu.kidApp = apps.isKidApp(id)
+        appMenu.kids = apps.hasKids()
         appMenu.confirming = false
         appMenu.fromQuick = true
         const p = item.mapToItem(menu, mouse.x, mouse.y)
@@ -498,6 +500,8 @@ Item {
                             appMenu.appName = tile.name
                             appMenu.pinned = apps.isPinned(tile.desktopId)
                             appMenu.autostart = apps.isAutostart(tile.desktopId)
+                            appMenu.kidApp = apps.isKidApp(tile.desktopId)
+                            appMenu.kids = apps.hasKids()
                             appMenu.confirming = false
                             const p = tile.mapToItem(menu, mouse.x, mouse.y)
                             appMenu.x = Math.min(p.x, menu.width - appMenu.width - 8)
@@ -689,6 +693,8 @@ Item {
                             appMenu.appName = row.name
                             appMenu.pinned = apps.isPinned(row.desktopId)
                             appMenu.autostart = apps.isAutostart(row.desktopId)
+                            appMenu.kidApp = apps.isKidApp(row.desktopId)
+                            appMenu.kids = apps.hasKids()
                             appMenu.confirming = false
                             const p = row.mapToItem(menu, mouse.x, mouse.y)
                             appMenu.x = Math.min(p.x, menu.width - appMenu.width - 8)
@@ -883,6 +889,8 @@ Item {
             property bool autostart: false
             property bool confirming: false
             property bool fromQuick: false     // vom Schnellstart: nicht „Aus Startmenü entfernen“
+            property bool kidApp: false        // im Kinder-Launcher freigegeben
+            property bool kids: false          // gibt es Kinderkonten?
             visible: false
             z: 3
             width: 270
@@ -937,6 +945,13 @@ Item {
                     objectName: "shelfRow"
                     label: I18n.tr("Zur Ablage hinzufügen")
                     onTriggered: { shelf.addApp(appMenu.desktopId); appMenu.visible = false }
+                }
+                MenuRow {
+                    objectName: "kidRow"
+                    visible: appMenu.kids
+                    icon: "users"
+                    label: appMenu.kidApp ? I18n.tr("Für Kinder sperren") : I18n.tr("Für Kinder freigeben")
+                    onTriggered: { apps.setKidApp(appMenu.desktopId, !appMenu.kidApp); appMenu.visible = false }
                 }
                 MenuRow {
                     objectName: "pinRow"

@@ -1,0 +1,406 @@
+import QtQuick
+import QtQuick.Window
+import QtQuick.Controls.Basic
+import Creative
+
+// Kinder-Launcher – für Kinderkonten (Systemsteuerung › Benutzerkonten › Kinderkonten).
+// Nach der Anmeldung ist das alles, was das Kind sieht: YouTube Kids, die installierten
+// Steam-Spiele und „Ausschalten“. Bedienbar mit Maus, Tastatur oder Controller.
+Window {
+    id: win
+    width: 1920
+    height: 1080
+    visible: false
+    title: I18n.tr("Kinder-Launcher")
+    color: Theme.ground
+
+    readonly property real s: Math.max(0.5, Math.min(width / 1920, height / 1080))
+    function px(v) { return Math.round(v * s) }
+
+    // Kacheln: YouTube Kids, freigegebene Programme (Startmenü › Rechtsklick › „Für Kinder freigeben“),
+    // dann die spielbereiten Steam-Spiele
+    readonly property var games: launcher.games.filter(g => g.installed && g.ready)
+    readonly property var items: [{ kind: "youtube" }]
+        .concat(launcher.kidApps.map(a => ({ kind: "app", app: a })))
+        .concat(games.map(g => ({ kind: "game", game: g })))
+    // Auswahl: 0 … items.length-1 = Kacheln, items.length = „Ausschalten“
+    property int index: 0
+    readonly property bool onPower: index === items.length
+    property bool asking: false
+    onItemsChanged: if (index > items.length) index = items.length
+
+    function move(d) {
+        if (asking) { confirmYes = !confirmYes; return }
+        index = Math.max(0, Math.min(items.length, index + d))
+        if (!onPower) row.positionViewAtIndex(index, ListView.Contain)
+    }
+    function activate() {
+        if (asking) { if (confirmYes) launcher.powerOff(); else asking = false; return }
+        if (onPower) { asking = true; confirmYes = false; return }
+        const it = items[index]
+        if (it.kind === "youtube") launcher.youtubeKids()
+        else if (it.kind === "app") launcher.launchApp(it.app.path)
+        else launcher.play(it.game.appid, it.game.name)
+    }
+    property bool confirmYes: false
+    function handle(name) {
+        if (!win.active) return
+        switch (name) {
+        case "left": move(-1); break
+        case "right": move(1); break
+        case "up": if (onPower && !asking) { index = Math.min(index - 1, items.length - 1) } break
+        case "down": if (!asking) index = items.length; break
+        case "a": activate(); break
+        case "b": asking = false; break
+        }
+    }
+    Connections {
+        target: launcher
+        function onAction(name) { win.handle(name) }
+        function onToast(text) { toastText.text = text; toast.opacity = 1; toastTimer.restart() }
+    }
+    onActiveChanged: if (active) launcher.refresh()
+
+    Item {
+        anchors.fill: parent
+        focus: true
+        Keys.onPressed: (event) => {
+            const map = {}
+            map[Qt.Key_Left] = "left"; map[Qt.Key_Right] = "right"; map[Qt.Key_Up] = "up"; map[Qt.Key_Down] = "down"
+            map[Qt.Key_Return] = "a"; map[Qt.Key_Enter] = "a"; map[Qt.Key_Space] = "a"; map[Qt.Key_Escape] = "b"
+            if (map[event.key] !== undefined) { win.handle(map[event.key]); event.accepted = true }
+        }
+    }
+
+    // ---- Hintergrund: ruhige, bunte Kreise ------------------------------------------------------
+    Repeater {
+        model: [
+            { x: 0.82, y: -0.12, r: 0.34, c: "#ff6b6b" }, { x: -0.08, y: 0.62, r: 0.30, c: "#4dabf7" },
+            { x: 0.48, y: 0.92, r: 0.22, c: "#ffd43b" }, { x: 0.30, y: -0.10, r: 0.14, c: "#69db7c" }
+        ]
+        delegate: Rectangle {
+            required property var modelData
+            width: win.width * modelData.r * 2
+            height: width
+            radius: width / 2
+            x: win.width * modelData.x - width / 2 + win.width * modelData.r
+            y: win.height * modelData.y
+            color: modelData.c
+            opacity: Theme.light ? 0.16 : 0.10
+        }
+    }
+
+    // ---- Begrüßung und Uhr ----------------------------------------------------------------------
+    Column {
+        x: win.px(96)
+        y: win.px(84)
+        spacing: win.px(8)
+        Text {
+            text: launcher.userName ? I18n.tr("Hallo, {name}!").replace("{name}", launcher.userName) : I18n.tr("Hallo!")
+            color: Theme.text
+            font.family: Theme.fontFamily; font.pixelSize: win.px(76); font.bold: true
+        }
+        Text {
+            text: I18n.tr("Was möchtest du machen?")
+            color: Theme.textMuted
+            font.family: Theme.fontFamily; font.pixelSize: win.px(30)
+        }
+    }
+    Column {
+        anchors.right: parent.right
+        anchors.rightMargin: win.px(96)
+        y: win.px(92)
+        spacing: win.px(6)
+        Text { id: clock; anchors.right: parent.right; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: win.px(56); font.bold: true }
+        Text { id: day; anchors.right: parent.right; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: win.px(22) }
+    }
+    Timer {
+        interval: 1000; running: true; repeat: true; triggeredOnStart: true
+        onTriggered: {
+            const d = new Date()
+            clock.text = Qt.formatTime(d, "HH:mm")
+            day.text = d.toLocaleDateString(Qt.locale(I18n.lang === "en" ? "en_GB" : "de_DE"), "dddd, d. MMMM")
+        }
+    }
+
+    // ---- Kacheln --------------------------------------------------------------------------------
+    ListView {
+        id: row
+        x: win.px(96) - win.px(24)
+        y: win.px(300)
+        width: win.width - x
+        height: win.px(600)
+        orientation: ListView.Horizontal
+        spacing: win.px(36)
+        leftMargin: win.px(24)
+        rightMargin: win.px(120)
+        clip: false
+        model: win.items.length
+        boundsBehavior: Flickable.StopAtBounds
+        delegate: Item {
+            id: tile
+            required property int index
+            readonly property var it: win.items[index] || ({ kind: "youtube" })
+            readonly property bool on: win.index === index && !win.asking
+            width: it.kind === "youtube" ? win.px(560) : win.px(372)
+            height: win.px(558)
+            y: win.px(20)
+            scale: on ? 1.06 : (tileMouse.containsMouse ? 1.03 : 1)
+            Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+            z: on ? 2 : 1
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: -win.px(8)
+                radius: win.px(40)
+                color: "transparent"
+                border.color: Theme.accent
+                border.width: win.px(6)
+                visible: tile.on
+            }
+            Rectangle {
+                id: card
+                anchors.fill: parent
+                radius: win.px(32)
+                clip: true
+                color: tile.it.kind === "youtube" ? "#ff3d3d" : (tile.it.kind === "app" ? appColor : Theme.raised)
+                readonly property color appColor: ["#7c5cff", "#16a085", "#f08c00", "#1c7ed6", "#d6336c"][tile.index % 5]
+                gradient: tile.it.kind === "youtube" ? ytGrad : null
+                Gradient {
+                    id: ytGrad
+                    GradientStop { position: 0; color: "#ff5c5c" }
+                    GradientStop { position: 1; color: "#e0242b" }
+                }
+                // YouTube Kids: großes Abspielzeichen
+                Item {
+                    visible: tile.it.kind === "youtube"
+                    anchors.fill: parent
+                    Rectangle {
+                        anchors.centerIn: parent
+                        anchors.verticalCenterOffset: -win.px(40)
+                        width: win.px(220); height: win.px(156); radius: win.px(44)
+                        color: "#ffffff"
+                        Canvas {
+                            anchors.centerIn: parent
+                            anchors.horizontalCenterOffset: win.px(6)
+                            width: win.px(70); height: win.px(80)
+                            onPaint: {
+                                const c = getContext("2d")
+                                c.reset()
+                                c.fillStyle = "#e0242b"
+                                c.beginPath(); c.moveTo(0, 0); c.lineTo(width, height / 2); c.lineTo(0, height); c.closePath(); c.fill()
+                            }
+                        }
+                    }
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: win.px(56)
+                        text: "YouTube Kids"
+                        color: "#ffffff"
+                        font.family: Theme.fontFamily; font.pixelSize: win.px(48); font.bold: true
+                    }
+                }
+                // freigegebenes Programm: großes Symbol und Name
+                Item {
+                    visible: tile.it.kind === "app"
+                    anchors.fill: parent
+                    Rectangle {
+                        anchors.centerIn: parent
+                        anchors.verticalCenterOffset: -win.px(40)
+                        width: win.px(190); height: width; radius: win.px(44)
+                        color: Qt.rgba(1, 1, 1, 0.92)
+                        Image {
+                            anchors.centerIn: parent
+                            width: win.px(128); height: width
+                            sourceSize: Qt.size(256, 256)
+                            source: tile.it.kind === "app" && typeof iconFiles !== "undefined" ? iconFiles.app(tile.it.app.icon) : ""
+                            fillMode: Image.PreserveAspectFit
+                            smooth: true
+                        }
+                    }
+                    Text {
+                        x: win.px(20); width: parent.width - win.px(40)
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: win.px(56)
+                        horizontalAlignment: Text.AlignHCenter
+                        text: tile.it.kind === "app" ? tile.it.app.name : ""
+                        color: "#ffffff"
+                        elide: Text.ElideRight
+                        font.family: Theme.fontFamily; font.pixelSize: win.px(36); font.bold: true
+                    }
+                }
+                // Spiel: Titelbild
+                Image {
+                    visible: tile.it.kind === "game"
+                    anchors.fill: parent
+                    source: tile.it.kind === "game" ? (tile.it.game.cover || "") : ""
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    cache: true
+                }
+                Rectangle {
+                    visible: tile.it.kind === "game"
+                    anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+                    height: win.px(150)
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: Qt.rgba(0, 0, 0, 0) }
+                        GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.78) }
+                    }
+                }
+                Text {
+                    visible: tile.it.kind === "game"
+                    x: win.px(26); width: parent.width - win.px(52)
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: win.px(28)
+                    text: tile.it.kind === "game" ? tile.it.game.name : ""
+                    color: "#ffffff"
+                    elide: Text.ElideRight
+                    font.family: Theme.fontFamily; font.pixelSize: win.px(32); font.bold: true
+                }
+            }
+            MouseArea {
+                id: tileMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: { win.asking = false; win.index = tile.index; win.activate() }
+            }
+            Accessible.role: Accessible.Button
+            Accessible.name: tile.it.kind === "youtube" ? "YouTube Kids" : (tile.it.kind === "app" ? tile.it.app.name : tile.it.game.name)
+        }
+        // keine Spiele: Hinweis neben YouTube Kids
+        footer: Item {
+            visible: win.games.length === 0
+            width: visible ? win.px(560) : 0
+            height: win.px(600)
+            Column {
+                x: win.px(36)
+                anchors.verticalCenter: parent.verticalCenter
+                width: win.px(480)
+                spacing: win.px(12)
+                SvgIcon { name: "games"; size: win.px(56); opacity: 0.6 }
+                Text {
+                    width: parent.width
+                    text: I18n.tr("Noch keine Spiele da. Ein Erwachsener kann sie in deinem Konto über Steam installieren.")
+                    color: Theme.textMuted; wrapMode: Text.WordWrap
+                    font.family: Theme.fontFamily; font.pixelSize: win.px(26)
+                }
+            }
+        }
+    }
+
+    // ---- Ausschalten ----------------------------------------------------------------------------
+    Rectangle {
+        id: power
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.rightMargin: win.px(96)
+        anchors.bottomMargin: win.px(72)
+        width: powerRow.implicitWidth + win.px(64)
+        height: win.px(96)
+        radius: height / 2
+        color: win.onPower && !win.asking ? Theme.text : (powerMouse.containsMouse ? Theme.pressed : (Theme.light ? "#ffffff" : Theme.raised))
+        border.color: win.onPower ? Theme.accent : Theme.hairline
+        border.width: win.onPower ? win.px(4) : 1
+        Row {
+            id: powerRow
+            anchors.centerIn: parent
+            spacing: win.px(16)
+            SvgIcon { anchors.verticalCenter: parent.verticalCenter; name: "power"; size: win.px(36) }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: I18n.tr("Ausschalten")
+                color: win.onPower && !win.asking ? Theme.ground : Theme.text
+                font.family: Theme.fontFamily; font.pixelSize: win.px(32); font.bold: true
+            }
+        }
+        MouseArea {
+            id: powerMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: { win.index = win.items.length; win.asking = true; win.confirmYes = false }
+        }
+        Accessible.role: Accessible.Button
+        Accessible.name: I18n.tr("Ausschalten")
+    }
+    Text {
+        anchors.left: parent.left
+        anchors.leftMargin: win.px(96)
+        anchors.verticalCenter: power.verticalCenter
+        text: launcher.pads > 0 ? I18n.tr("Mit dem Controller: ◀ ▶ auswählen, A starten") : I18n.tr("Zum Starten einfach auf ein Bild klicken")
+        color: Theme.textMuted
+        font.family: Theme.fontFamily; font.pixelSize: win.px(22)
+    }
+
+    // ---- Wirklich ausschalten? ------------------------------------------------------------------
+    Rectangle {
+        anchors.fill: parent
+        visible: win.asking
+        color: Qt.rgba(0, 0, 0, 0.55)
+        MouseArea { anchors.fill: parent; onClicked: win.asking = false }
+        Rectangle {
+            anchors.centerIn: parent
+            width: win.px(820)
+            height: win.px(380)
+            radius: win.px(36)
+            color: Theme.surface
+            border.color: Theme.hairline
+            MouseArea { anchors.fill: parent }
+            Column {
+                anchors.centerIn: parent
+                spacing: win.px(40)
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: I18n.tr("Computer ausschalten?")
+                    color: Theme.text
+                    font.family: Theme.fontFamily; font.pixelSize: win.px(54); font.bold: true
+                }
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: win.px(28)
+                    Repeater {
+                        model: [{ yes: false, t: I18n.tr("Nein") }, { yes: true, t: I18n.tr("Ja, ausschalten") }]
+                        delegate: Rectangle {
+                            required property var modelData
+                            readonly property bool on: win.confirmYes === modelData.yes
+                            width: win.px(330); height: win.px(104); radius: height / 2
+                            color: on ? (modelData.yes ? "#e5484d" : Theme.text) : Theme.raised
+                            border.color: Theme.hairline
+                            Text {
+                                anchors.centerIn: parent
+                                text: parent.modelData.t
+                                color: parent.on ? (parent.modelData.yes ? "#ffffff" : Theme.ground) : Theme.text
+                                font.family: Theme.fontFamily; font.pixelSize: win.px(34); font.bold: true
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: { win.confirmYes = parent.modelData.yes; win.activate() }
+                            }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: modelData.t
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // ---- Meldung --------------------------------------------------------------------------------
+    Rectangle {
+        id: toast
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: win.px(200)
+        width: toastText.implicitWidth + win.px(64)
+        height: win.px(76)
+        radius: height / 2
+        color: Theme.text
+        opacity: 0
+        Behavior on opacity { NumberAnimation { duration: 220 } }
+        Text { id: toastText; anchors.centerIn: parent; color: Theme.ground; font.family: Theme.fontFamily; font.pixelSize: win.px(28); font.bold: true }
+        Timer { id: toastTimer; interval: 3500; onTriggered: toast.opacity = 0 }
+    }
+}

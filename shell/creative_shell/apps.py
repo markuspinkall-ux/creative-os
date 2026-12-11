@@ -34,6 +34,22 @@ from PySide6.QtCore import (
 from . import config
 from .runner import spawn_detached
 
+KINDER_KONTEN = Path("/var/lib/creative-os/kinderkonten")
+KINDER_APPS = Path(os.environ.get("CREATIVE_KINDER_APPS", "/var/lib/creative-os/kinder-apps"))
+USERS_HELPER = "/usr/libexec/creative-users-helper"
+
+
+def _zeilen(path):
+    try:
+        return [z for z in path.read_text(encoding="utf-8").split() if z]
+    except OSError:
+        return []
+
+
+def kinder_apps():
+    """Für den Kinder-Launcher freigegebene Programme (Startmenü › Rechtsklick › „Für Kinder freigeben“)."""
+    return _zeilen(KINDER_APPS)
+
 DESKTOP_NAMES = {"creative", "kde"}
 
 NAME, ICON, DESKTOP_ID, LETTER, COMMENT, IS_FOLDER, FOLDER_ICONS, FOLDER_COUNT, FOREIGN = range(
@@ -641,6 +657,22 @@ class AppModel(QAbstractListModel):
                 return False
             self._launch(entry)
         return True
+
+    # ---- Kinder-Launcher: Programme freigeben -------------------------------------------------
+    @Slot(result=bool)
+    def hasKids(self):
+        """Gibt es Kinderkonten? Nur dann zeigt das Rechtsklick-Menü „Für Kinder freigeben“."""
+        return bool(_zeilen(KINDER_KONTEN)) and not os.environ.get("GIBEON_KINDERKONTO")
+
+    @Slot(str, result=bool)
+    def isKidApp(self, desktop_id):
+        return desktop_id in kinder_apps()
+
+    @Slot(str, bool)
+    def setKidApp(self, desktop_id, on):
+        """Freigeben/Sperren über den Konten-Helfer (Administrator-Passwort)."""
+        from PySide6.QtCore import QProcess
+        QProcess.startDetached("pkexec", [USERS_HELPER, "kind-app", desktop_id, "1" if on else "0"])
 
     @Slot(str, result=str)
     def quickId(self, key):

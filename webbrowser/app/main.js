@@ -1111,6 +1111,8 @@ class Win {
 }
 
 function openInBrowser(url) {
+  // Kinderkonto: aus YouTube Kids & Co. führt kein Weg in den normalen Browser
+  if (process.env.GIBEON_KINDERKONTO) return;
   // eigener Prozess: der normale Browser (übernimmt die Adresse, falls er schon läuft)
   const { spawn } = require('child_process');
   try {

@@ -940,6 +940,7 @@ RUN python3 /tmp/qml-check.py \
         /usr/lib/creative-media/creative_media/qml/PlayerBar.qml \
         /usr/lib/creative-taskmanager/creative_taskmanager/qml/Main.qml \
         /usr/lib/creative-gamelauncher/creative_gamelauncher/qml/Main.qml \
+        /usr/lib/creative-gamelauncher/creative_gamelauncher/qml/Kinder.qml \
         /usr/lib/creative-taskmanager/creative_taskmanager/qml/ProcessesPage.qml \
         /usr/lib/creative-taskmanager/creative_taskmanager/qml/PerformancePage.qml \
         /usr/lib/creative-taskmanager/creative_taskmanager/qml/StartupPage.qml \

@@ -44,6 +44,15 @@ class Apps(QAbstractListModel):
     style = Property(str, lambda self: "alphabet", notify=folderChanged)
     quickStyle = Property(str, lambda self: "chips", notify=folderChanged)
 
+    @Slot(result=bool)
+    def hasKids(self): return True
+
+    @Slot(str, result=bool)
+    def isKidApp(self, d): return False
+
+    @Slot(str, bool)
+    def setKidApp(self, d, on): calls.append(("kind", d, on))
+
     @Slot(str, result=str)
     def quickId(self, key):
         return {"dateien": "creative-files.desktop", "terminal": "org.kde.konsole.desktop",

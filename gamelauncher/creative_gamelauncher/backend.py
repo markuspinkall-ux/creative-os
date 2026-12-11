@@ -69,6 +69,16 @@ def last_text(stamp):
     return time.strftime("%d.%m.%Y", time.localtime(stamp))
 
 
+def user_name():
+    """Vorname des angemeldeten Kontos (für „Hallo, Lena!“)."""
+    import pwd
+    try:
+        p = pwd.getpwuid(os.getuid())
+        return (p.pw_gecos.split(",")[0].strip() or p.pw_name).split()[0]
+    except (KeyError, IndexError):
+        return ""
+
+
 def steam_command():
     for c in ("steam",):
         if shutil.which(c):
@@ -287,12 +297,51 @@ class Launcher(QObject):
     def openStore(self):
         self._steam("steam://store", tr("Der Steam-Shop öffnet sich …"))
 
+    # ---- Kinder-Launcher -------------------------------------------------------------------
+    @Slot()
+    def youtubeKids(self):
+        """YouTube Kids als eigenes Fenster ohne Adressleiste (Links nach draußen gehen im Kinderkonto nicht)."""
+        QProcess.startDetached("creative-browser", ["--class=creative-youtubekids", "--app=https://www.youtubekids.com",
+                                                    "--app-name=youtubekids"])
+        self.toast.emit(tr("YouTube Kids startet …"))
+
+    def _kid_apps(self):
+        """Programme, die ein Erwachsener per Rechtsklick im Startmenü für Kinder freigegeben hat."""
+        try:
+            from creative_shell import apps as shell_apps
+        except ImportError:
+            return []
+        out = []
+        for did in shell_apps.kinder_apps():
+            for d in shell_apps.application_dirs():
+                f = d / did
+                if f.is_file():
+                    try:
+                        e = shell_apps.parse_desktop_file(f, did, ["de"])
+                    except Exception:     # noqa: BLE001 – kaputte .desktop-Datei: weglassen
+                        e = None
+                    if e is not None:
+                        out.append({"id": did, "name": e.name, "icon": e.icon or "", "path": str(f)})
+                    break
+        return out
+
+    @Slot(str)
+    def launchApp(self, path):
+        if path:
+            QProcess.startDetached("gio", ["launch", path])
+
+    @Slot()
+    def powerOff(self):
+        QProcess.startDetached("systemctl", ["poweroff"])
+
     @Slot()
     def openSteam(self):
         self._steam("steam://open/main", "")
 
     # ---- QML -------------------------------------------------------------------------------
     games = Property("QVariantList", lambda self: self._games, notify=gamesChanged)
+    userName = Property(str, lambda self: user_name(), constant=True)
+    kidApps = Property("QVariantList", lambda self: self._kid_apps(), notify=gamesChanged)
     steamFound = Property(bool, lambda self: self._root is not None, notify=changed)
     steamInstalled = Property(bool, lambda self: steam_command() is not None, constant=True)
     loading = Property(bool, lambda self: self._loading, notify=changed)

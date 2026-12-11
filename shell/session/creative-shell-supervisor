@@ -66,6 +66,18 @@ for kded in /usr/bin/kded6 /usr/libexec/kf6/kded6; do
     fi
 done
 
+# Kinderkonto (Systemsteuerung › Benutzerkonten › Kinderkonten): nur der Kinder-Launcher –
+# kein Desktop, keine Taskleiste, kein Startmenü. Schließt sich der Launcher (Alt+F4, Absturz),
+# ist er sofort wieder da. Abmelden/Ausschalten geht über den Knopf im Launcher.
+if grep -qx "$(id -un)" /var/lib/creative-os/kinderkonten 2>/dev/null && command -v creative-gamelauncher >/dev/null 2>&1; then
+    export GIBEON_KINDERKONTO=1
+    ( sleep 60; echo ok > "/tmp/creative-shell-state-$uid" ) &     # Gesundheitsprüfung: Sitzung läuft
+    while true; do
+        creative-gamelauncher --kinder 2>&1 | systemd-cat -t creative-kinder
+        sleep 1
+    done
+fi
+
 # Weitere Platten automatisch verbinden (erscheinen nur in „Dieser PC“)
 if command -v creative-automount >/dev/null 2>&1; then
     creative-automount >/dev/null 2>&1 &
