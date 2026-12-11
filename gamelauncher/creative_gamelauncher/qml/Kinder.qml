@@ -20,7 +20,8 @@ Window {
     // Kacheln: YouTube Kids, freigegebene Programme (Startmenü › Rechtsklick › „Für Kinder freigeben“),
     // dann die spielbereiten Steam-Spiele
     readonly property var games: launcher.games.filter(g => g.installed && g.ready)
-    readonly property var items: [{ kind: "youtube" }]
+    readonly property var items: [{ kind: "youtube" }, { kind: "shop" }]
+        .concat(launcher.shopInstalled.map(a => ({ kind: "kidapp", app: a })))
         .concat(launcher.kidApps.map(a => ({ kind: "app", app: a })))
         .concat(games.map(g => ({ kind: "game", game: g })))
     // Auswahl: 0 … items.length-1 = Kacheln, items.length = „Ausschalten“
@@ -39,12 +40,15 @@ Window {
         if (onPower) { asking = true; confirmYes = false; return }
         const it = items[index]
         if (it.kind === "youtube") launcher.youtubeKids()
+        else if (it.kind === "shop") openShop()
+        else if (it.kind === "kidapp") launcher.launchKidApp(it.app.id)
         else if (it.kind === "app") launcher.launchApp(it.app.path)
         else launcher.play(it.game.appid, it.game.name)
     }
     property bool confirmYes: false
     function handle(name) {
         if (!win.active) return
+        if (shopOpen) { shopHandle(name); return }
         switch (name) {
         case "left": move(-1); break
         case "right": move(1); break
@@ -163,7 +167,7 @@ Window {
                 anchors.fill: parent
                 radius: win.px(32)
                 clip: true
-                color: tile.it.kind === "youtube" ? "#ff3d3d" : (tile.it.kind === "app" ? appColor : Theme.raised)
+                color: tile.it.kind === "youtube" ? "#ff3d3d" : (tile.it.kind === "shop" ? "#4263eb" : (tile.it.kind === "app" || tile.it.kind === "kidapp" ? appColor : Theme.raised))
                 readonly property color appColor: ["#7c5cff", "#16a085", "#f08c00", "#1c7ed6", "#d6336c"][tile.index % 5]
                 gradient: tile.it.kind === "youtube" ? ytGrad : null
                 Gradient {
@@ -201,9 +205,29 @@ Window {
                         font.family: Theme.fontFamily; font.pixelSize: win.px(48); font.bold: true
                     }
                 }
-                // freigegebenes Programm: großes Symbol und Name
+                // App-Shop
                 Item {
-                    visible: tile.it.kind === "app"
+                    visible: tile.it.kind === "shop"
+                    anchors.fill: parent
+                    Rectangle {
+                        anchors.centerIn: parent
+                        anchors.verticalCenterOffset: -win.px(40)
+                        width: win.px(190); height: width; radius: win.px(44)
+                        color: Qt.rgba(1, 1, 1, 0.92)
+                        Text { anchors.centerIn: parent; text: "🛍"; font.pixelSize: win.px(110) }
+                    }
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: win.px(56)
+                        text: I18n.tr("App-Shop")
+                        color: "#ffffff"
+                        font.family: Theme.fontFamily; font.pixelSize: win.px(36); font.bold: true
+                    }
+                }
+                // freigegebenes Programm oder App aus dem Kinder-Shop: großes Symbol und Name
+                Item {
+                    visible: tile.it.kind === "app" || tile.it.kind === "kidapp"
                     anchors.fill: parent
                     Rectangle {
                         anchors.centerIn: parent
@@ -214,7 +238,8 @@ Window {
                             anchors.centerIn: parent
                             width: win.px(128); height: width
                             sourceSize: Qt.size(256, 256)
-                            source: tile.it.kind === "app" && typeof iconFiles !== "undefined" ? iconFiles.app(tile.it.app.icon) : ""
+                            source: tile.it.kind === "kidapp" ? (tile.it.app.icon ? "file://" + tile.it.app.icon : "")
+                                  : (tile.it.kind === "app" && typeof iconFiles !== "undefined" ? iconFiles.app(tile.it.app.icon) : "")
                             fillMode: Image.PreserveAspectFit
                             smooth: true
                         }
@@ -224,7 +249,7 @@ Window {
                         anchors.bottom: parent.bottom
                         anchors.bottomMargin: win.px(56)
                         horizontalAlignment: Text.AlignHCenter
-                        text: tile.it.kind === "app" ? tile.it.app.name : ""
+                        text: tile.it.kind === "app" || tile.it.kind === "kidapp" ? tile.it.app.name : ""
                         color: "#ffffff"
                         elide: Text.ElideRight
                         font.family: Theme.fontFamily; font.pixelSize: win.px(36); font.bold: true
@@ -267,7 +292,8 @@ Window {
                 onClicked: { win.asking = false; win.index = tile.index; win.activate() }
             }
             Accessible.role: Accessible.Button
-            Accessible.name: tile.it.kind === "youtube" ? "YouTube Kids" : (tile.it.kind === "app" ? tile.it.app.name : tile.it.game.name)
+            Accessible.name: tile.it.kind === "youtube" ? "YouTube Kids" : (tile.it.kind === "shop" ? I18n.tr("App-Shop")
+                             : (tile.it.kind === "app" || tile.it.kind === "kidapp" ? tile.it.app.name : tile.it.game.name))
         }
         // keine Spiele: Hinweis neben YouTube Kids
         footer: Item {
@@ -410,6 +436,193 @@ Window {
         }
     }
 
+
+    // ---- Kinder-App-Shop ------------------------------------------------------------------------
+    // Flathub, gefiltert auf kindgerechte Apps (Altersangabe höchstens ab 12, Spiele/Lernen/Malen,
+    // keine Sperrliste). Installiert wird nur für dieses Konto – die Apps erscheinen nur hier als Kachel.
+    property bool shopOpen: false
+    property int shopTab: 0
+    property int shopIndex: 0
+    readonly property var shopTabs: [
+        { key: "spiele", t: I18n.tr("Spiele") }, { key: "lernen", t: I18n.tr("Lernen") },
+        { key: "malen", t: I18n.tr("Malen und Musik") }, { key: "meine", t: I18n.tr("Meine Apps") }
+    ]
+    readonly property var shopShown: {
+        const k = shopTabs[shopTab].key
+        const all = launcher.shopApps
+        if (k === "meine") {
+            const drin = launcher.shopInstalled.map(a => a.id)
+            return all.filter(a => drin.indexOf(a.id) >= 0)
+                .concat(launcher.shopInstalled.filter(a => !all.some(b => b.id === a.id)).map(a => Object.assign({ installiert: true, summary: "", alter: -1 }, a)))
+        }
+        return all.filter(a => a.bereich === k)
+    }
+    function openShop() { shopOpen = true; shopIndex = 0; launcher.shopLoad() }
+    Component.onCompleted: if (launcher.shopStartOpen) openShop()
+    function shopAction(a) {
+        if (!a || launcher.shopBusy) return
+        if (a.installiert) launcher.shopRemove(a.id); else launcher.shopInstall(a.id)
+    }
+    function shopHandle(name) {
+        const cols = 3
+        switch (name) {
+        case "left": shopIndex = Math.max(0, shopIndex - 1); break
+        case "right": shopIndex = Math.min(shopShown.length - 1, shopIndex + 1); break
+        case "up": shopIndex = Math.max(0, shopIndex - cols); break
+        case "down": shopIndex = Math.min(shopShown.length - 1, shopIndex + cols); break
+        case "lb": shopTab = (shopTab + shopTabs.length - 1) % shopTabs.length; shopIndex = 0; break
+        case "rb": shopTab = (shopTab + 1) % shopTabs.length; shopIndex = 0; break
+        case "a": shopAction(shopShown[shopIndex]); break
+        case "b": shopOpen = false; break
+        }
+        shopGrid.positionViewAtIndex(shopIndex, GridView.Contain)
+    }
+    Rectangle {
+        anchors.fill: parent
+        visible: win.shopOpen
+        color: Theme.ground
+        MouseArea { anchors.fill: parent }
+        // Kopf
+        Rectangle {
+            id: back
+            x: win.px(96); y: win.px(64)
+            width: backRow.implicitWidth + win.px(48)
+            height: win.px(72)
+            radius: height / 2
+            color: backMouse.containsMouse ? Theme.pressed : (Theme.light ? "#ffffff" : Theme.raised)
+            border.color: Theme.hairline
+            Row {
+                id: backRow
+                anchors.centerIn: parent
+                spacing: win.px(12)
+                Text { anchors.verticalCenter: parent.verticalCenter; text: "←"; color: Theme.text; font.pixelSize: win.px(34); font.bold: true }
+                Text { anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Zurück"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: win.px(28); font.bold: true }
+            }
+            MouseArea { id: backMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.shopOpen = false }
+            Accessible.role: Accessible.Button
+            Accessible.name: I18n.tr("Zurück")
+        }
+        Text {
+            anchors.left: back.right; anchors.leftMargin: win.px(36)
+            anchors.verticalCenter: back.verticalCenter
+            text: I18n.tr("App-Shop")
+            color: Theme.text
+            font.family: Theme.fontFamily; font.pixelSize: win.px(56); font.bold: true
+        }
+        Text {
+            anchors.right: parent.right; anchors.rightMargin: win.px(96)
+            anchors.verticalCenter: back.verticalCenter
+            text: I18n.tr("Nur Apps für Kinder bis {n} Jahre").replace("{n}", launcher.shopMaxAge)
+            color: Theme.textMuted
+            font.family: Theme.fontFamily; font.pixelSize: win.px(22)
+        }
+        // Reiter
+        Row {
+            id: shopTabRow
+            x: win.px(96); y: win.px(176)
+            spacing: win.px(14)
+            Repeater {
+                model: win.shopTabs
+                delegate: Rectangle {
+                    required property var modelData
+                    required property int index
+                    readonly property bool on: win.shopTab === index
+                    width: tabT.implicitWidth + win.px(56); height: win.px(64); radius: height / 2
+                    color: on ? Theme.text : (tabM.containsMouse ? Theme.pressed : (Theme.light ? "#ffffff" : Theme.raised))
+                    border.color: Theme.hairline
+                    Text { id: tabT; anchors.centerIn: parent; text: parent.modelData.t; color: parent.on ? Theme.ground : Theme.text; font.family: Theme.fontFamily; font.pixelSize: win.px(24); font.bold: true }
+                    MouseArea { id: tabM; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { win.shopTab = parent.index; win.shopIndex = 0 } }
+                    Accessible.role: Accessible.PageTab
+                    Accessible.name: modelData.t
+                }
+            }
+        }
+        Text {
+            visible: launcher.shopStatus.length > 0 || (win.shopShown.length === 0 && !launcher.shopLoading)
+            anchors.left: shopTabRow.right; anchors.leftMargin: win.px(32)
+            anchors.verticalCenter: shopTabRow.verticalCenter
+            text: launcher.shopStatus || (win.shopTabs[win.shopTab].key === "meine" ? I18n.tr("Noch keine Apps installiert.") : I18n.tr("Hier gibt es gerade nichts."))
+            color: Theme.textMuted
+            font.family: Theme.fontFamily; font.pixelSize: win.px(22)
+        }
+        GridView {
+            id: shopGrid
+            x: win.px(96)
+            y: win.px(276)
+            width: parent.width - win.px(192)
+            height: parent.height - y - win.px(48)
+            clip: true
+            cellWidth: width / 3
+            cellHeight: win.px(250)
+            model: win.shopShown
+            boundsBehavior: Flickable.StopAtBounds
+            delegate: Item {
+                id: sc
+                required property var modelData
+                required property int index
+                readonly property bool on: win.shopIndex === index
+                readonly property bool busy: launcher.shopBusy === modelData.id
+                width: shopGrid.cellWidth
+                height: shopGrid.cellHeight
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: win.px(12)
+                    radius: win.px(28)
+                    color: Theme.light ? "#ffffff" : Theme.raised
+                    border.color: sc.on ? Theme.accent : Theme.hairline
+                    border.width: sc.on ? win.px(4) : 1
+                    Image {
+                        id: appIcon
+                        x: win.px(28); y: win.px(28)
+                        width: win.px(112); height: width
+                        sourceSize: Qt.size(128, 128)
+                        source: sc.modelData.icon ? "file://" + sc.modelData.icon : ""
+                        fillMode: Image.PreserveAspectFit
+                    }
+                    Column {
+                        x: appIcon.x + appIcon.width + win.px(24)
+                        y: win.px(30)
+                        width: parent.width - x - win.px(24)
+                        spacing: win.px(6)
+                        Text { width: parent.width; text: sc.modelData.name; elide: Text.ElideRight; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: win.px(28); font.bold: true }
+                        Text { width: parent.width; text: sc.modelData.summary || ""; elide: Text.ElideRight; maximumLineCount: 2; wrapMode: Text.WordWrap; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: win.px(19) }
+                    }
+                    Rectangle {
+                        visible: sc.modelData.alter >= 0
+                        x: win.px(28)
+                        anchors.bottom: parent.bottom; anchors.bottomMargin: win.px(28)
+                        width: ageT.implicitWidth + win.px(28); height: win.px(40); radius: height / 2
+                        color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.18)
+                        Text { id: ageT; anchors.centerIn: parent; text: sc.modelData.alter > 0 ? I18n.tr("ab {n}").replace("{n}", sc.modelData.alter) : I18n.tr("für alle"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: win.px(18); font.bold: true }
+                    }
+                    Rectangle {
+                        anchors.right: parent.right; anchors.rightMargin: win.px(24)
+                        anchors.bottom: parent.bottom; anchors.bottomMargin: win.px(22)
+                        width: actT.implicitWidth + win.px(52); height: win.px(60); radius: height / 2
+                        color: sc.busy ? Theme.track : (sc.modelData.installiert ? (actM.containsMouse ? Theme.pressed : Theme.tint(0.08)) : Theme.accent)
+                        border.color: sc.modelData.installiert ? Theme.hairline : "transparent"
+                        opacity: launcher.shopBusy && !sc.busy ? 0.5 : 1
+                        Text {
+                            id: actT
+                            anchors.centerIn: parent
+                            text: sc.busy ? (sc.modelData.installiert ? I18n.tr("Wird entfernt …") : I18n.tr("Wird geladen …"))
+                                          : (sc.modelData.installiert ? I18n.tr("Entfernen") : I18n.tr("Installieren"))
+                            color: sc.modelData.installiert || sc.busy ? Theme.text : Theme.accentText
+                            font.family: Theme.fontFamily; font.pixelSize: win.px(22); font.bold: true
+                        }
+                        MouseArea { id: actM; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { win.shopIndex = sc.index; win.shopAction(sc.modelData) } }
+                        Accessible.role: Accessible.Button
+                        Accessible.name: actT.text + " " + sc.modelData.name
+                    }
+                }
+            }
+        }
+        BusyIndicator {
+            anchors.centerIn: parent
+            running: launcher.shopLoading && win.shopShown.length === 0
+            visible: running
+        }
+    }
     // ---- Meldung --------------------------------------------------------------------------------
     Rectangle {
         id: toast

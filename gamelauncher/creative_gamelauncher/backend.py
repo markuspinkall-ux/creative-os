@@ -18,7 +18,7 @@ from PySide6.QtCore import Property, QObject, QProcess, QTimer, QUrl, Signal, Sl
 
 from creative_shell.mainthread import post
 
-from . import steam
+from . import kindershop, steam
 from .pad import Pads
 
 CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "creative-gamelauncher"
@@ -331,6 +331,110 @@ class Launcher(QObject):
     def launchApp(self, path):
         if path:
             QProcess.startDetached("gio", ["launch", path])
+
+    # ---- Kinder-App-Shop ---------------------------------------------------------------------
+    shopChanged = Signal()
+
+    def _shop_init(self):
+        if getattr(self, "_shop_ready", False):
+            return
+        self._shop_ready = True
+        self._shop = []
+        self._shop_loading = False
+        self._shop_busy = ""          # App-Kennung, die gerade installiert/entfernt wird
+        self._shop_status = ""
+        self._shop_queue = []
+
+    @Slot()
+    def shopLoad(self):
+        """Katalog lesen; fehlt er (oder ist er alt), Flathub fürs Kinderkonto einrichten und laden."""
+        self._shop_init()
+        self._shop = kindershop.katalog()
+        if self._shop:
+            self.shopChanged.emit()
+        if self._shop_loading or os.environ.get("CREATIVE_KINDERSHOP_APPSTREAM"):
+            return
+        self._shop_loading = True
+        self._shop_status = tr("Der Shop lädt die neuesten Apps …") if not self._shop else ""
+        self.shopChanged.emit()
+        self._flatpak([kindershop.befehl_quelle(), kindershop.befehl_katalog()], self._shop_loaded)
+
+    def _shop_loaded(self, ok):
+        self._shop_loading = False
+        self._shop = kindershop.katalog()
+        self._shop_status = "" if self._shop else (tr("Der Shop ist gerade nicht erreichbar – ist das Internet an?") if not ok else tr("Keine Apps gefunden."))
+        self.shopChanged.emit()
+
+    def _flatpak(self, befehle, fertig, ok=True):
+        """Befehle nacheinander ausführen, dann fertig(ok)."""
+        if not befehle:
+            fertig(ok)
+            return
+        proc = QProcess(self)
+        self._shop_proc = proc
+        args = befehle[0]
+
+        def weiter(code, _status=None):
+            self._flatpak(befehle[1:], fertig, ok and code == 0)
+        proc.finished.connect(weiter)
+        proc.errorOccurred.connect(lambda _e: (proc.state() == QProcess.NotRunning) and weiter(1))
+        proc.start(args[0], args[1:])
+
+    @Slot(str)
+    def shopInstall(self, app_id):
+        self._shop_init()
+        app = next((a for a in self._shop if a["id"] == app_id), None)
+        if app is None or self._shop_busy:
+            return
+        self._shop_busy = app_id
+        self._shop_status = tr("„{name}“ wird installiert …", name=app["name"])
+        self.shopChanged.emit()
+
+        def fertig(ok):
+            self._shop_busy = ""
+            if ok:
+                kindershop.merken(app, True)
+                self._shop_status = ""
+                self.toast.emit(tr("„{name}“ ist da!", name=app["name"]))
+            else:
+                self._shop_status = tr("„{name}“ ließ sich nicht installieren.", name=app["name"])
+            self.shopChanged.emit()
+        self._flatpak([kindershop.befehl_quelle(), kindershop.befehl_installieren(app_id)], fertig)
+
+    @Slot(str)
+    def shopRemove(self, app_id):
+        self._shop_init()
+        app = next((a for a in kindershop.installiert() if a["id"] == app_id), None)
+        if app is None or self._shop_busy:
+            return
+        self._shop_busy = app_id
+        self._shop_status = tr("„{name}“ wird entfernt …", name=app["name"])
+        self.shopChanged.emit()
+
+        def fertig(ok):
+            self._shop_busy = ""
+            kindershop.merken(app, False)
+            self._shop_status = ""
+            self.shopChanged.emit()
+        self._flatpak([kindershop.befehl_entfernen(app_id)], fertig)
+
+    @Slot(str)
+    def launchKidApp(self, app_id):
+        cmd = kindershop.befehl_starten(app_id)
+        QProcess.startDetached(cmd[0], cmd[1:])
+
+    def _shop_apps(self):
+        self._shop_init()
+        drin = {a["id"] for a in kindershop.installiert()}
+        return [{**a, "installiert": a["id"] in drin} for a in self._shop]
+
+    shopApps = Property("QVariantList", _shop_apps, notify=shopChanged)
+    shopInstalled = Property("QVariantList", lambda self: kindershop.installiert(), notify=shopChanged)
+    shopBusy = Property(str, lambda self: (self._shop_init(), self._shop_busy)[1], notify=shopChanged)
+    shopStatus = Property(str, lambda self: (self._shop_init(), self._shop_status)[1], notify=shopChanged)
+    shopLoading = Property(bool, lambda self: (self._shop_init(), self._shop_loading)[1], notify=shopChanged)
+    shopMaxAge = Property(int, lambda self: kindershop.ALTER_MAX, constant=True)
+    shopStartOpen = Property(bool, lambda self: bool(os.environ.get("CREATIVE_KINDERSHOP_OFFEN")), constant=True)
 
     @Slot()
     def adultMode(self):

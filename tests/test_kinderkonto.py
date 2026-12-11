@@ -66,6 +66,18 @@ class SitzungTest(unittest.TestCase):
         self.assertLess(s.index("# Kinderkonto"), s.index("/usr/bin/creative-shell &"))
         self.assertLess(s.index("# Kinderkonto"), s.index("creative_shell.autostart"))
 
+    def test_kein_ausweg(self):
+        s = (ROOT / "shell/session/creative-shell-supervisor").read_text(encoding="utf-8")
+        teil = s[s.index("# Kinderkonto"):s.index("# Weitere Platten")]
+        self.assertIn("blockGlobalShortcuts", teil)
+        self.assertIn("gibeon-kinder-gesperrt.desktop", teil)
+        self.assertIn("sperren false", teil)          # „Für Erwachsene“ hebt es wieder auf
+        sess = (ROOT / "shell/session/creative-session").read_text(encoding="utf-8")
+        self.assertIn("xdg-kinder", sess)
+        kwin = (ROOT / "shell/kwin/kinder/kwinrc").read_text(encoding="utf-8")
+        self.assertIn("[ElectricBorders]", kwin)
+        self.assertIn("overviewEnabled=false", kwin)
+
     def test_browser_keine_links_nach_draussen(self):
         js = (ROOT / "webbrowser/app/main.js").read_text(encoding="utf-8")
         teil = js[js.index("function openInBrowser"):js.index("function openInBrowser") + 300]

@@ -5,6 +5,7 @@ Legt ein künstliches Steam-Verzeichnis an (Manifeste, appinfo.vdf v29, Spielzei
 Titelbilder) und startet den Launcher mit --foto.
 """
 
+import json
 import os
 import struct
 import subprocess
@@ -164,6 +165,38 @@ def photos():
         (share / did).write_text(f"[Desktop Entry]\nType=Application\nName={name}\nIcon={icon}\nExec=true\n", encoding="utf-8")
     (HOME / "kinder-apps").write_text("kinder-malen.desktop\nkinder-rechnen.desktop\n")
     env["CREATIVE_KINDER_APPS"] = str(HOME / "kinder-apps")
+    # Kinder-App-Shop: nachgebauter Flathub-Katalog (kindgerechte Apps plus zwei, die rausfliegen)
+    shop = HOME / "shop"
+    (shop / "icons/128x128").mkdir(parents=True, exist_ok=True)
+    shop_apps = [("org.example.Sternenmaler", "Sternenmaler", "Mit Farben und Stempeln eigene Bilder malen", "Graphics", "", (124, 92, 255)),
+                 ("org.example.Kartrennen", "Kartrennen", "Wilde Rennen mit lustigen Tieren", "Game", "violence-cartoon", (22, 160, 133)),
+                 ("org.example.Zahlenzoo", "Zahlenzoo", "Rechnen lernen mit Zootieren", "Education", "", (240, 140, 0)),
+                 ("org.example.Buchstabenburg", "Buchstabenburg", "Lesen und Schreiben üben", "Education", "", (28, 126, 214)),
+                 ("org.example.Pinguinsprung", "Pinguinsprung", "Hüpf mit dem Pinguin über Eisschollen", "Game", "", (214, 51, 108)),
+                 ("org.example.Puzzlewelt", "Puzzlewelt", "Hunderte Puzzles für kleine Tüftler", "Game", "", (55, 178, 77)),
+                 ("org.example.Klangkiste", "Klangkiste", "Musik machen mit bunten Tasten", "Audio", "", (250, 82, 82)),
+                 ("org.example.Gartenbauer", "Gartenbauer", "Einen eigenen Garten anlegen", "Game", "violence-fantasy", (64, 192, 87)),
+                 ("org.zdoom.GZDoom", "GZDoom", "Doom-Engine", "Game", "", (90, 20, 20)),
+                 ("org.example.Blutarena", "Blutarena", "Kämpfe", "Game", "violence-bloodshed:intense", (90, 20, 20))]
+    comps = []
+    for i, (aid, name, summ, cat, attr, color) in enumerate(shop_apps):
+        img = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.rounded_rectangle([4, 4, 124, 124], 28, fill=color)
+        d.ellipse([34, 30, 94, 90], fill=(255, 255, 255, 230))
+        img.save(shop / "icons/128x128" / f"{aid}.png")
+        rating = ""
+        if attr:
+            aname, _, level = attr.partition(":")
+            rating = f'<content_attribute id="{aname}">{level or "mild"}</content_attribute>'
+        comps.append(f'<component type="desktop-application"><id>{aid}</id><name>{name}</name><summary>{summ}</summary>'
+                     f'<icon type="cached" width="128" height="128">{aid}.png</icon>'
+                     f'<categories><category>{cat}</category></categories><content_rating type="oars-1.1">{rating}</content_rating></component>')
+    (shop / "appstream.xml").write_text('<?xml version="1.0"?><components origin="flathub">' + "".join(comps) + "</components>", encoding="utf-8")
+    env["CREATIVE_KINDERSHOP_APPSTREAM"] = str(shop / "appstream.xml")
+    kinder = HOME / ".local/share/gibeon-kinder"
+    kinder.mkdir(parents=True, exist_ok=True)
+    (kinder / "apps.json").write_text(json.dumps([{"id": "org.example.Kartrennen", "name": "Kartrennen", "icon": str(shop / "icons/128x128/org.example.Kartrennen.png")}]), encoding="utf-8")
     env["CREATIVE_KINDER_NAME"] = "Lena"
     env["XDG_DATA_HOME"] = str(HOME / ".local/share")
     for design in ("graphit", "porzellan"):
@@ -171,12 +204,14 @@ def photos():
         (conf / "creative-os").mkdir(parents=True, exist_ok=True)
         (conf / "creative-os/look.conf").write_text(f"[Look]\ndesign={design}\naccent=gruen\n")
         env["XDG_CONFIG_HOME"] = str(conf)
-        name = f"kinder-{design}.png"
-        r = subprocess.run([sys.executable, "-m", "creative_gamelauncher", "--kinder", "--foto", str(OUT / name)],
-                           env=env, capture_output=True, text=True, timeout=120)
-        print(r.stdout[-3000:], r.stderr[-3000:])
-        if "QML:" in r.stdout or r.returncode != 0 or not (OUT / name).is_file():
-            rc = 1
+        for shop_offen in ("", "1"):
+            name = f"kinder-{design}.png" if not shop_offen else f"kindershop-{design}.png"
+            env["CREATIVE_KINDERSHOP_OFFEN"] = shop_offen
+            r = subprocess.run([sys.executable, "-m", "creative_gamelauncher", "--kinder", "--foto", str(OUT / name)],
+                               env=env, capture_output=True, text=True, timeout=120)
+            print(r.stdout[-3000:], r.stderr[-3000:])
+            if "QML:" in r.stdout or r.returncode != 0 or not (OUT / name).is_file():
+                rc = 1
     return rc
 
 

@@ -46,6 +46,16 @@ def _zeilen(path):
         return []
 
 
+def kindershop_ids():
+    """Im Kinder-App-Shop installierte Apps (nur im Kinder-Launcher, nie im Startmenü)."""
+    import json
+    p = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "gibeon-kinder" / "apps.json"
+    try:
+        return {a["id"] + ".desktop" for a in json.loads(p.read_text(encoding="utf-8")) if isinstance(a, dict) and a.get("id")}
+    except (OSError, ValueError, TypeError):
+        return set()
+
+
 def kinder_apps():
     """Für den Kinder-Launcher freigegebene Programme (Startmenü › Rechtsklick › „Für Kinder freigeben“)."""
     return _zeilen(KINDER_APPS)
@@ -353,7 +363,8 @@ class AppModel(QAbstractListModel):
                 found[desktop_id] = parse_desktop_file(path, desktop_id, self._langs)
         entries = [e for e in found.values() if e is not None]
         entries.sort(key=lambda e: (_letter(e.name) == "#", _plain(e.name)))
-        self._all = [e for e in entries if not e.hidden and not is_steam_game(e)]
+        kinder = kindershop_ids()     # Apps aus dem Kinder-App-Shop: nur im Kinder-Launcher
+        self._all = [e for e in entries if not e.hidden and not is_steam_game(e) and e.desktop_id not in kinder]
         self._by_id = {e.desktop_id: e for e in entries}
         self._by_lower = {e.desktop_id.lower(): e for e in entries}
         self._apply_filter()

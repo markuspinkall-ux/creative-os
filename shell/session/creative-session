@@ -13,6 +13,10 @@ layout="$(localectl status 2>/dev/null | awk -F': *' '/X11 Layout/ {print $2; ex
 export XKB_DEFAULT_LAYOUT="${layout:-de}"
 # Orbit-Voreinstellungen (Windows-Taste, Fensterknöpfe rechts, Tastatur …) nur in dieser Sitzung
 export XDG_CONFIG_DIRS="/usr/share/creative-os/xdg:${XDG_CONFIG_DIRS:-/etc/xdg}"
+# Kinderkonto: KWin ohne Bildschirmecken, Fensterübersicht und Windows-Taste (hat Vorrang)
+if grep -qx "$(id -un)" /var/lib/creative-os/kinderkonten 2>/dev/null; then
+    export XDG_CONFIG_DIRS="/usr/share/creative-os/xdg-kinder:$XDG_CONFIG_DIRS"
+fi
 # Aufgeräumtes Startmenü (nur die nötigsten Apps, deutsche Namen, Gibeon-Symbole)
 data="${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 # Flatpak-Apps (aus „Software“) müssen startbar bleiben
