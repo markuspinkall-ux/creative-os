@@ -19,9 +19,10 @@ Window {
     function px(v) { return Math.round(v * s) }
 
     // Kacheln: YouTube Kids, mBlock (Roboter programmieren), App-Shop, freigegebene Programme (Startmenü › Rechtsklick › „Für Kinder freigeben“),
-    // dann die Steam-Spiele, die Eltern freigegeben haben (unten „Spiele freigeben“, Eltern-Passwort)
+    // dann alle installierten Steam-Spiele (auch von weiteren Platten) – wie im Game Launcher;
+    // Eltern blenden einzelne aus: „Für Erwachsene“ › Passwort › „Einträge löschen“
     readonly property var installedGames: launcher.games.filter(g => g.installed)
-    readonly property var games: launcher.games.filter(g => g.installed && g.ready && launcher.kidAllowed.indexOf(g.appid) >= 0)
+    readonly property var games: launcher.games.filter(g => g.installed && g.ready && launcher.kidHidden.indexOf(g.appid) < 0)
     readonly property var items: [{ kind: "youtube" }, { kind: "mblock" }, { kind: "shop" }]
         .concat(launcher.shopInstalled.map(a => ({ kind: "kidapp", app: a })))
         .concat(launcher.kidApps.map(a => ({ kind: "app", app: a })))
@@ -52,7 +53,8 @@ Window {
     function handle(name) {
         if (!win.active) return
         if (shopOpen) { shopHandle(name); return }
-        if (manageOpen) { if (name === "b") manageOpen = false; return }
+        if (manageOpen) { if (name === "b") { manageOpen = false; launcher.parentDone() } return }
+        if (parentOpen) { if (name === "b") { parentOpen = false; launcher.parentDone() } return }
         switch (name) {
         case "left": move(-1); break
         case "right": move(1); break
@@ -451,7 +453,7 @@ Window {
                 SvgIcon { name: "games"; size: win.px(56); opacity: 0.6 }
                 Text {
                     width: parent.width
-                    text: I18n.tr("Noch keine Spiele freigegeben. Eltern können unten über „Spiele freigeben“ Spiele auswählen.")
+                    text: launcher.blockedDrives.length ? I18n.tr("Eine Spiele-Platte ist nur für ein anderes Konto verbunden. In der Systemsteuerung unter Laufwerke „Beim Start verbinden“ einschalten.") : I18n.tr("Noch keine Spiele da. Ein Erwachsener kann sie über Steam installieren.")
                     color: Theme.textMuted; wrapMode: Text.WordWrap
                     font.family: Theme.fontFamily; font.pixelSize: win.px(26)
                 }
@@ -516,30 +518,8 @@ Window {
         Accessible.role: Accessible.Button
         Accessible.name: I18n.tr("Für Erwachsene")
     }
-    // Spiele freigeben: Eltern wählen installierte Steam-Spiele aus (Speichern mit Eltern-Passwort)
-    Rectangle {
-        id: manageBtn
-        anchors.left: adult.right
-        anchors.leftMargin: win.px(14)
-        anchors.verticalCenter: power.verticalCenter
-        width: manageRow.implicitWidth + win.px(36)
-        height: win.px(56)
-        radius: height / 2
-        color: manageMouse.containsMouse ? Theme.pressed : "transparent"
-        border.color: Theme.hairline
-        Row {
-            id: manageRow
-            anchors.centerIn: parent
-            spacing: win.px(10)
-            SvgIcon { anchors.verticalCenter: parent.verticalCenter; name: "games"; size: win.px(20); opacity: 0.7 }
-            Text { anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Spiele freigeben"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: win.px(20) }
-        }
-        MouseArea { id: manageMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.openManage() }
-        Accessible.role: Accessible.Button
-        Accessible.name: I18n.tr("Spiele freigeben")
-    }
     Text {
-        anchors.left: manageBtn.right
+        anchors.left: adult.right
         anchors.leftMargin: win.px(28)
         anchors.verticalCenter: power.verticalCenter
         text: launcher.pads > 0 ? I18n.tr("Mit dem Controller: ◀ ▶ auswählen, A starten") : I18n.tr("Zum Starten einfach auf ein Bild klicken")
@@ -788,12 +768,96 @@ Window {
             visible: running
         }
     }
-    // ---- Spiele freigeben (für Eltern) ------------------------------------------------------------
-    // Alle installierten Steam-Spiele (eigenes Steam des Kontos und gemeinsamer Ordner „Gibeon-Spiele“).
-    // Anklicken = freigeben/entfernen; „Speichern“ fragt nach dem Passwort eines Administrators.
+    // ---- Eltern-Menü: nach „Für Erwachsene“ und richtigem Passwort ------------------------------
+    property bool parentOpen: false
+    Connections {
+        target: launcher
+        function onParentUnlocked() { win.asking = false; win.parentOpen = true }
+    }
+    Rectangle {
+        anchors.fill: parent
+        visible: win.parentOpen
+        color: Qt.rgba(0, 0, 0, 0.55)
+        MouseArea { anchors.fill: parent; onClicked: { win.parentOpen = false; launcher.parentDone() } }
+        Rectangle {
+            anchors.centerIn: parent
+            width: win.px(760)
+            height: pCol.implicitHeight + win.px(96)
+            radius: win.px(36)
+            color: Theme.light ? "#ffffff" : Theme.raised
+            border.color: Theme.hairline
+            MouseArea { anchors.fill: parent }
+            Column {
+                id: pCol
+                anchors.centerIn: parent
+                width: parent.width - win.px(96)
+                spacing: win.px(18)
+                Text {
+                    text: I18n.tr("Für Erwachsene")
+                    color: Theme.text
+                    font.family: Theme.fontFamily; font.pixelSize: win.px(40); font.bold: true
+                }
+                Text {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    text: I18n.tr("Was möchtest du tun?")
+                    color: Theme.textMuted
+                    font.family: Theme.fontFamily; font.pixelSize: win.px(24)
+                }
+                Repeater {
+                    model: [
+                        { key: "loeschen", icon: "trash", label: I18n.tr("Einträge löschen"), hint: I18n.tr("Spiele aus dem Kinder-Launcher entfernen oder zurückholen") },
+                        { key: "desktop", icon: "pc", label: I18n.tr("Desktop-Modus starten"), hint: I18n.tr("Bis zum Abmelden den normalen Desktop zeigen") }
+                    ]
+                    delegate: Rectangle {
+                        id: pBtn
+                        required property var modelData
+                        width: pCol.width
+                        height: win.px(104)
+                        radius: win.px(24)
+                        color: pMouse.containsMouse ? Theme.pressed : (Theme.light ? "#f3f4f7" : Theme.ground)
+                        border.color: Theme.hairline
+                        Row {
+                            anchors.left: parent.left; anchors.leftMargin: win.px(28)
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: win.px(22)
+                            SvgIcon { anchors.verticalCenter: parent.verticalCenter; name: pBtn.modelData.icon; size: win.px(36) }
+                            Column {
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: win.px(4)
+                                Text { text: pBtn.modelData.label; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: win.px(28); font.bold: true }
+                                Text { text: pBtn.modelData.hint; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: win.px(20) }
+                            }
+                        }
+                        MouseArea {
+                            id: pMouse
+                            anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                win.parentOpen = false
+                                if (pBtn.modelData.key === "loeschen") win.openManage()
+                                else launcher.startDesktop()
+                            }
+                        }
+                        Accessible.role: Accessible.Button
+                        Accessible.name: modelData.label
+                    }
+                }
+                Text {
+                    text: I18n.tr("Abbrechen")
+                    color: Theme.textMuted
+                    font.family: Theme.fontFamily; font.pixelSize: win.px(22)
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { win.parentOpen = false; launcher.parentDone() } }
+                }
+            }
+        }
+    }
+
+    // ---- Einträge löschen (für Eltern, nach dem Eltern-Menü) -------------------------------------
+    // Alle installierten Steam-Spiele; Anklicken = Kachel ausblenden/zurückholen (manageDraft =
+    // ausgeblendete appids). „Speichern“ fragt nach dem Passwort eines Administrators.
     property bool manageOpen: false
     property var manageDraft: []
-    function openManage() { manageDraft = launcher.kidAllowed.slice(); manageOpen = true }
+    function openManage() { manageDraft = launcher.kidHidden.slice(); manageOpen = true }
     function toggleDraft(appid) {
         const d = manageDraft.slice()
         const i = d.indexOf(appid)
@@ -820,7 +884,7 @@ Window {
                 Text { anchors.verticalCenter: parent.verticalCenter; text: "←"; color: Theme.text; font.pixelSize: win.px(34); font.bold: true }
                 Text { anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Abbrechen"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: win.px(28); font.bold: true }
             }
-            MouseArea { id: mBackMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.manageOpen = false }
+            MouseArea { id: mBackMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { win.manageOpen = false; launcher.parentDone() } }
             Accessible.role: Accessible.Button
             Accessible.name: I18n.tr("Abbrechen")
         }
@@ -829,13 +893,13 @@ Window {
             anchors.verticalCenter: mBack.verticalCenter
             spacing: win.px(4)
             Text {
-                text: I18n.tr("Spiele freigeben")
+                text: I18n.tr("Einträge löschen")
                 color: Theme.text
                 font.family: Theme.fontFamily; font.pixelSize: win.px(48); font.bold: true
             }
             Text {
-                text: I18n.tr("{n} von {m} Spielen freigegeben – zum Freigeben oder Entfernen auf ein Spiel klicken")
-                    .replace("{n}", win.manageDraft.filter(a => win.installedGames.some(g => g.appid === a)).length)
+                text: I18n.tr("{n} von {m} Spielen sichtbar – zum Entfernen oder Zurückholen auf ein Spiel klicken")
+                    .replace("{n}", win.installedGames.filter(g => win.manageDraft.indexOf(g.appid) < 0).length)
                     .replace("{m}", win.installedGames.length)
                 color: Theme.textMuted
                 font.family: Theme.fontFamily; font.pixelSize: win.px(22)
@@ -853,7 +917,6 @@ Window {
                 id: mSaveRow
                 anchors.centerIn: parent
                 spacing: win.px(12)
-                SvgIcon { anchors.verticalCenter: parent.verticalCenter; name: "lock"; size: win.px(24) }
                 Text { anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Speichern"); color: Theme.accentText; font.family: Theme.fontFamily; font.pixelSize: win.px(28); font.bold: true }
             }
             MouseArea {
@@ -878,7 +941,7 @@ Window {
             delegate: Item {
                 id: mc
                 required property var modelData
-                readonly property bool frei: win.manageDraft.indexOf(modelData.appid) >= 0
+                readonly property bool frei: win.manageDraft.indexOf(modelData.appid) < 0     // sichtbar
                 width: manageGrid.cellWidth
                 height: manageGrid.cellHeight
                 Rectangle {
@@ -952,7 +1015,8 @@ Window {
             anchors.bottom: parent.bottom; anchors.bottomMargin: win.px(48)
             width: parent.width - win.px(192)
             wrapMode: Text.WordWrap
-            text: I18n.tr("Fehlt ein Spiel? In deinem eigenen Konto in Steam unter Einstellungen › Speicher das Spiel in den Ordner „Gibeon-Spiele“ verschieben oder dorthin installieren – dann taucht es hier auf. Zum Spielen muss im Steam dieses Kontos einmal ein Steam-Konto angemeldet sein, das die Spiele besitzt oder über die Steam-Familie teilt.")
+            text: (launcher.blockedDrives.length ? I18n.tr("Eine Spiele-Platte ist nur für ein anderes Konto verbunden. In der Systemsteuerung unter Laufwerke „Beim Start verbinden“ einschalten.") + " " : "")
+                  + I18n.tr("Zum Spielen muss im Steam dieses Kontos einmal ein Steam-Konto angemeldet sein, das die Spiele besitzt.")
             color: Theme.textMuted
             font.family: Theme.fontFamily; font.pixelSize: win.px(20)
         }

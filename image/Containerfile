@@ -680,6 +680,7 @@ RUN chmod 755 /usr/bin/creative-settings
 COPY users/creative-users-helper /usr/libexec/creative-users-helper
 COPY users/org.creativeos.users.policy /usr/share/polkit-1/actions/org.creativeos.users.policy
 RUN chmod 755 /usr/libexec/creative-users-helper
+COPY --chmod=755 users/gibeon-kinder-spiele /usr/libexec/gibeon-kinder-spiele
 # Kinderkonten: Hauptbildschirm und Anordnung der Administratoren übernehmen (beim Start)
 COPY --chmod=755 users/gibeon-bildschirme-teilen /usr/libexec/gibeon-bildschirme-teilen
 COPY users/gibeon-bildschirme-teilen.service /usr/lib/systemd/system/gibeon-bildschirme-teilen.service

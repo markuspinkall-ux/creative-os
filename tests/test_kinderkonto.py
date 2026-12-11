@@ -38,21 +38,40 @@ class HelferTest(unittest.TestCase):
         self.assertEqual((self.tmp / "kinderkonten").read_text().split(), [])
 
     def test_kind_spiele(self):
-        """Eltern geben Steam-Spiele frei – nur für Kinderkonten, nur Zahlen."""
+        """Einträge löschen: nur nach dem Eltern-Passwort (Marke von kind-pause), nur Kinderkonten,
+        nur Zahlen, Marke gilt einmal."""
         b = self.tmp / "bin"
         (b / "getent").write_text('#!/bin/sh\n[ "$1 $2" = "passwd 1001" ] && echo "lena:x:1001:1001::/home/lena:/bin/bash"\nexit 0\n')
-        env = dict(self.env, PKEXEC_UID="1001")
+        marken = self.tmp / "marken"
+        env = dict(self.env, PKEXEC_UID="1001", GIBEON_KINDER_ELTERN=str(marken),
+                   GIBEON_KINDERKONTEN=str(self.tmp / "kinderkonten"),
+                   GIBEON_KINDER_SPIELE=str(self.tmp / "kinder-spiele-aus"))
+        spiele = ROOT / "users/gibeon-kinder-spiele"
 
         def run(*args):
-            return subprocess.run(["bash", str(self.helper), *args], env=env, capture_output=True, text=True)
-        self.assertNotEqual(run("kind-spiele", "620,1245620").returncode, 0)     # lena ist (noch) kein Kind
+            return subprocess.run(["bash", str(spiele), *args], env=env, capture_output=True, text=True)
+
+        def eltern():
+            return subprocess.run(["bash", str(self.helper), "kind-pause"], env=env, capture_output=True, text=True)
+        self.assertNotEqual(run("620").returncode, 0)                   # lena ist (noch) kein Kind
         self.assertEqual(self.run_helper("kind", "lena", "1").returncode, 0)
-        self.assertEqual(run("kind-spiele", "620,1245620").returncode, 0)
-        self.assertEqual((self.tmp / "kinder-spiele/lena").read_text().split(), ["620", "1245620"])
-        self.assertNotEqual(run("kind-spiele", "620;rm -rf /").returncode, 0)
-        self.assertNotEqual(run("kind-spiele", "../x").returncode, 0)
-        self.assertEqual(run("kind-spiele", "").returncode, 0)
-        self.assertEqual((self.tmp / "kinder-spiele/lena").read_text().split(), [])
+        self.assertEqual(run("620").returncode, 3)                      # ohne Eltern-Passwort
+        self.assertEqual(eltern().returncode, 0)
+        self.assertTrue((marken / "lena").exists())
+        self.assertNotEqual(run("620;rm -rf /").returncode, 0)
+        self.assertNotEqual(run("../x").returncode, 0)
+        self.assertEqual(run("620,1245620").returncode, 0)
+        self.assertEqual((self.tmp / "kinder-spiele-aus/lena").read_text().split(), ["620", "1245620"])
+        self.assertEqual(run("").returncode, 3)                         # Marke verbraucht
+        eltern()
+        os.utime(marken / "lena", (1, 1))                               # zu alt
+        self.assertEqual(run("").returncode, 3)
+        eltern()
+        self.assertEqual(run("--ende").returncode, 0)
+        self.assertFalse((marken / "lena").exists())
+        eltern()
+        self.assertEqual(run("").returncode, 0)
+        self.assertEqual((self.tmp / "kinder-spiele-aus/lena").read_text().split(), [])
 
     def test_admin_kein_kind(self):
         r = self.run_helper("kind", "markus", "1")
@@ -167,3 +186,26 @@ class GemeinsamerSpieleordnerTest(unittest.TestCase):
         self.assertTrue(self.steam.register_shared(root2))
         data = self.steam.parse_vdf((root2 / "steamapps/libraryfolders.vdf").read_text())["libraryfolders"]
         self.assertEqual(sorted(v["path"] for v in data.values()), sorted([str(root2), str(self.shared)]))
+
+    def test_spiele_platte(self):
+        """Steam-Bibliothek auf einer weiteren Platte wird gefunden, auch eine Ebene tiefer."""
+        platte = self.tmp / "platte"
+        lib = platte / "Spiele/SteamLibrary"
+        (lib / "steamapps").mkdir(parents=True)
+        (lib / "libraryfolder.vdf").write_text('"libraryfolder"\n{\n\t"contentid"\t\t"99"\n}\n')
+        (lib / "steamapps/appmanifest_70.acf").write_text(
+            '"AppState"\n{\n\t"appid"\t\t"70"\n\t"name"\t\t"Half-Life"\n\t"StateFlags"\t\t"4"\n}\n')
+        zu = self.tmp / "fremd"
+        zu.mkdir(mode=0o000)
+        self.steam._mountpoints = lambda: [platte, zu]
+        libs, blocked = self.steam.drive_libraries()
+        self.assertEqual(libs, [lib])
+        if os.geteuid() != 0:
+            self.assertEqual(blocked, [str(zu)])
+        self.assertIn(70, self.steam.installed_games(None))
+        root = self.tmp / "Steam"
+        (root / "steamapps").mkdir(parents=True)
+        self.assertTrue(self.steam.register_shared(root))
+        paths = [v["path"] for v in self.steam.parse_vdf((root / "steamapps/libraryfolders.vdf").read_text())["libraryfolders"].values()]
+        self.assertIn(str(lib), paths)
+        zu.chmod(0o755)

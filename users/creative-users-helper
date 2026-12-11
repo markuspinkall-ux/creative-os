@@ -11,10 +11,8 @@
 #   creative-users-helper kind-pause            Erwachsene: Kinder-Launcher bis zum Abmelden verlassen
 #                                               (prüft nur das Administrator-Passwort über pkexec)
 #   creative-users-helper kind-app <id.desktop> <0|1>   Programm im Kinder-Launcher zeigen (Startmenü › Rechtsklick)
-#   creative-users-helper kind-spiele <appid,appid,…>   Eltern geben im Kinder-Launcher Steam-Spiele frei
-#                                               (für das Kinderkonto, das pkexec aufruft; leer = keine)
 # Freigegebene Programme stehen in /var/lib/creative-os/kinder-apps.
-# Freigegebene Spiele stehen in /var/lib/creative-os/kinder-spiele/<login>.
+# Ausgeblendete Spiele stehen in /var/lib/creative-os/kinder-spiele-aus/<login> (gibeon-kinder-spiele).
 # Kinderkonten stehen in /var/lib/creative-os/kinderkonten (lesbar für Sitzung und Systemsteuerung).
 # Ausgabe bei Fehlern: eine verständliche Zeile auf stderr, Exit-Code ≠ 0.
 set -u
@@ -158,18 +156,15 @@ admin)
     fi
     ;;
 kind-pause)
-    # pkexec hat das Passwort eines Administrators schon geprüft – mehr ist nicht zu tun
+    # pkexec hat das Passwort eines Administrators schon geprüft. Im Kinderkonto zusätzlich eine
+    # Marke für gibeon-kinder-spiele hinterlegen: Eltern können im Eltern-Menü Einträge löschen,
+    # ohne das Passwort ein zweites Mal einzugeben (Marke gilt 15 Minuten, einmal).
+    if [ -n "$caller" ] && grep -qx "$caller" "$KIDS" 2>/dev/null; then
+        m="${GIBEON_KINDER_ELTERN:-/run/gibeon-kinder-eltern}"
+        mkdir -p "$m"; chmod 700 "$m"
+        rm -f "$m/$caller"; : > "$m/$caller"; chmod 600 "$m/$caller"
+    fi
     echo "Freigegeben."
-    ;;
-kind-spiele)
-    list="${2:-}"
-    [[ "$list" =~ ^([0-9]{1,10}(,[0-9]{1,10})*)?$ ]] || die "Ungültige Spieleliste."
-    [ -n "$caller" ] && grep -qx "$caller" "$KIDS" 2>/dev/null || die "Spiele lassen sich nur für Kinderkonten freigeben."
-    d=/var/lib/creative-os/kinder-spiele
-    mkdir -p "$d"; chmod 755 "$d"
-    tr ',' '\n' <<< "$list" | grep -v '^$' > "$d/$caller.neu" || true
-    mv "$d/$caller.neu" "$d/$caller"; chmod 644 "$d/$caller"
-    echo "Freigaben gespeichert."
     ;;
 kind-app)
     app="${2:-}"; on="${3:-0}"

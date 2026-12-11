@@ -71,6 +71,59 @@ def shared_folder():
     return GEMEINSAM if (GEMEINSAM / "steamapps").is_dir() else None
 
 
+DRIVE_PREFIXES = ("/var/mnt/", "/run/media/", "/mnt/", "/media/")
+
+
+def _mountpoints():
+    out = []
+    try:
+        with open("/proc/self/mounts", encoding="utf-8") as fh:
+            for line in fh:
+                mp = line.split()[1].replace("\\040", " ")
+                if mp.startswith(DRIVE_PREFIXES):
+                    out.append(Path(mp))
+    except OSError:
+        pass
+    return out
+
+
+def _is_library(p):
+    sa = p / "steamapps"
+    try:
+        return sa.is_dir() and ((p / "libraryfolder.vdf").is_file() or any(sa.glob("appmanifest_*.acf")))
+    except OSError:
+        return False
+
+
+def drive_libraries():
+    """Steam-Bibliotheken auf weiteren Platten (z. B. /var/mnt/Spiele/SteamLibrary) – so sieht auch
+    ein Kinderkonto die Spiele, die Eltern auf eine eigene Platte installiert haben.
+    Rückgabe: (Bibliotheken, Platten, die nur für ein anderes Konto lesbar sind)."""
+    libs, blocked = [], []
+    for mp in _mountpoints():
+        if not os.access(mp, os.R_OK | os.X_OK):
+            blocked.append(str(mp))
+            continue
+        todo = [mp]
+        for depth in range(3):                      # Platte, Unterordner, Unter-Unterordner
+            nxt = []
+            for d in todo:
+                if _is_library(d):
+                    libs.append(d)
+                    continue
+                if depth == 2:
+                    continue
+                try:
+                    for e in os.scandir(d):
+                        if e.is_dir(follow_symlinks=False) and not e.name.startswith((".", "$")) \
+                                and e.name not in ("System Volume Information", "lost+found", "steamapps"):
+                            nxt.append(Path(e.path))
+                except OSError:
+                    continue
+            todo = nxt[:400]
+    return libs, blocked
+
+
 def library_folders(root):
     folders = []
     if root is not None:
@@ -83,6 +136,7 @@ def library_folders(root):
     shared = shared_folder()
     if shared is not None:
         folders.append(shared / "steamapps")
+    folders += [lib / "steamapps" for lib in drive_libraries()[0]]
     out = []
     for p in folders:
         try:
@@ -94,14 +148,22 @@ def library_folders(root):
 
 
 def register_shared(root):
-    """Den gemeinsamen Spieleordner in Steams Bibliotheksliste eintragen, damit Steam die Spiele
-    dort kennt (starten, aktualisieren, neu installieren). Nur aufrufen, wenn Steam nicht läuft –
-    Steam schreibt die Datei beim Beenden sonst wieder zurück. True = eingetragen."""
-    shared = shared_folder()
-    if root is None or shared is None:
+    """Gemeinsamen Spieleordner und Steam-Bibliotheken auf weiteren Platten in Steams
+    Bibliotheksliste eintragen, damit Steam die Spiele dort kennt und starten kann.
+    Nur aufrufen, wenn Steam nicht läuft – sonst schreibt Steam die Datei zurück."""
+    if root is None:
         return False
-    target = str(shared)
-    contentid = _lower(_lower(_read_vdf(shared / "libraryfolder.vdf")).get("libraryfolder", {})).get("contentid", "0")
+    libs = ([shared_folder()] if shared_folder() is not None else []) + drive_libraries()[0]
+    changed = False
+    for lib in libs:
+        changed = _register(root, lib) or changed
+    return changed
+
+
+def _register(root, lib):
+    target = str(lib).rstrip("/")
+    label = "Gibeon-Spiele" if lib == GEMEINSAM else ""
+    contentid = _lower(_lower(_read_vdf(lib / "libraryfolder.vdf")).get("libraryfolder", {})).get("contentid", "0")
     changed = False
     for vdf in (root / "steamapps/libraryfolders.vdf", root / "config/libraryfolders.vdf"):
         try:
@@ -114,10 +176,11 @@ def register_shared(root):
             continue
         data = _lower(parse_vdf(text)).get("libraryfolders", {})
         entries = data if isinstance(data, dict) else {}
-        if any(isinstance(v, dict) and _lower(v).get("path", "").rstrip("/") == target for v in entries.values()):
+        if any(isinstance(v, dict) and _lower(v).get("path", "").rstrip("/") in (target, str(Path(target).resolve()))
+               for v in entries.values()):
             continue
         nums = [int(k) for k in entries if k.isdigit()]
-        block = (f'\t"{max(nums) + 1 if nums else 1}"\n\t{{\n\t\t"path"\t\t"{target}"\n\t\t"label"\t\t"Gibeon-Spiele"\n'
+        block = (f'\t"{max(nums) + 1 if nums else 1}"\n\t{{\n\t\t"path"\t\t"{target}"\n\t\t"label"\t\t"{label}"\n'
                  f'\t\t"contentid"\t\t"{contentid}"\n\t\t"totalsize"\t\t"0"\n'
                  '\t\t"update_clean_bytes_tobedeleted"\t\t"0"\n\t\t"update_dirty_bytes_tobedeleted"\t\t"0"\n'
                  '\t\t"apps"\n\t\t{\n\t\t}\n\t}\n')
