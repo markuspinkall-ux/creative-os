@@ -11,7 +11,10 @@
    "Child account without a way out: Alt+Tab, window overview, screen corners, the Windows key and all other shortcuts are blocked, links from games don't open a browser – only “For grown-ups” with an administrator's password lifts this until signing out",
    "Child account with several screens: the kids launcher runs on the main screen, the others only show the wallpaper – after “For grown-ups” everything is back to normal",
    "Kids launcher › mBlock: new tile for the web version of mBlock (ide.mblock.cc) – program robots such as mBot, mBot2/CyberPi or Arduino with blocks, in a window of its own without an address bar",
-   "mBlock driver for Linux out of the box: Makeblock's mLink is part of the system and starts by itself when mBlock opens. Robots on a USB cable also work in child accounts without administrator rights, and mBlock's direct connection picks the robot without asking – braille display detection no longer grabs the USB cables of mBot & co."
+   "mBlock driver for Linux out of the box: Makeblock's mLink is part of the system and starts by itself when mBlock opens. Robots on a USB cable also work in child accounts without administrator rights, and mBlock's direct connection picks the robot without asking – braille display detection no longer grabs the USB cables of mBot & co.",
+   "Kids launcher › Approve games: under “Approve games”, parents choose from all installed Steam games what their child may play – and remove games the same way. Saving needs an administrator's password; the kids launcher shows only approved games",
+   "Kids launcher: the selected game shows its large title image in the background – like in the Game Launcher",
+   "Shared Steam game folder “Gibeon-Spiele” for all accounts: games installed there, or moved there in Steam under Settings › Storage, are visible to every account – child accounts don't have to download them again. Steam picks up the folder by itself"
   ],
   "behoben": [
    "Child account: the kids launcher appeared on the HDMI screen instead of the main screen. Child accounts now take over the main screen and screen arrangement from an administrator (at power-on and when the child account is created)",
