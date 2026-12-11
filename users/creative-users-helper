@@ -174,6 +174,8 @@ kind)
         is_admin "$login" && die "Administratoren können keine Kinderkonten sein. Bitte zuerst zum Standardkonto machen."
         [ "$login" = "$caller" ] && die "Du kannst dein eigenes Konto nicht zum Kinderkonto machen."
         mark_kid "$login" 1
+        # Bildschirm-Anordnung (Hauptbildschirm) eines Administrators fürs Kinderkonto bereitstellen
+        [ -x /usr/libexec/gibeon-bildschirme-teilen ] && /usr/libexec/gibeon-bildschirme-teilen
         echo "„$login“ ist jetzt ein Kinderkonto – nach der Anmeldung öffnet sich nur der Kinder-Launcher."
     else
         mark_kid "$login" 0

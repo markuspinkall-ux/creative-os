@@ -680,6 +680,10 @@ RUN chmod 755 /usr/bin/creative-settings
 COPY users/creative-users-helper /usr/libexec/creative-users-helper
 COPY users/org.creativeos.users.policy /usr/share/polkit-1/actions/org.creativeos.users.policy
 RUN chmod 755 /usr/libexec/creative-users-helper
+# Kinderkonten: Hauptbildschirm und Anordnung der Administratoren übernehmen (beim Start)
+COPY --chmod=755 users/gibeon-bildschirme-teilen /usr/libexec/gibeon-bildschirme-teilen
+COPY users/gibeon-bildschirme-teilen.service /usr/lib/systemd/system/gibeon-bildschirme-teilen.service
+RUN systemctl enable gibeon-bildschirme-teilen.service
 # Lüftersteuerung (Systemsteuerung › Lüfter): Dienst als root, Einstellungen über pkexec-Helfer
 COPY --chmod=755 luefter/gibeon-luefter /usr/libexec/gibeon-luefter
 COPY --chmod=755 luefter/gibeon-luefter-helper /usr/libexec/gibeon-luefter-helper

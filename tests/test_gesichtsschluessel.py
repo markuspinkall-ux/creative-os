@@ -74,6 +74,40 @@ def test_pam_erkennt_gesicht(tmp_path, monkeypatch):
     assert g.pam() == 1
 
 
+def test_pam_kontowechsel_bricht_ab(tmp_path, monkeypatch):
+    """Anderes Konto gewählt, während die Kamera noch schaut: das vorige Konto geht nicht auf."""
+    g = laden(tmp_path, monkeypatch)
+    abbruch = tmp_path / "abbruch"
+    monkeypatch.setattr(g, "ABBRUCH", str(abbruch))
+    ich = pwd.getpwuid(os.getuid()).pw_name
+    os.makedirs(g.DATEN)
+    gesicht = [1.0] + [0.0] * 127
+    Path(g.DATEN, "uebersicht.json").write_text(json.dumps({ich: {"aktiv": True, "bilder": 1}}))
+    Path(g.DATEN, f"{ich}.json").write_text(json.dumps({"merkmale": [gesicht]}))
+
+    class Kamera:
+        def bilder(self, _dauer):
+            yield gesicht
+            abbruch.write_text("1")           # Kind wird angeklickt, Papa schaut weiter in die Kamera
+            yield gesicht
+            yield gesicht
+
+        def merkmal(self, bild):
+            return bild
+
+    monkeypatch.setenv("PAM_USER", ich)
+    monkeypatch.setattr(sys, "stdin", io.TextIOWrapper(io.BytesIO(b"")))
+    monkeypatch.setattr(g, "Erkennung", Kamera)
+    assert g.pam() == 1
+    signal.alarm(0)
+    # alter Abbruch (vor dem Versuch) stört einen neuen Versuch nicht
+    os.utime(abbruch, (1, 1))
+    monkeypatch.setattr(g, "Erkennung", lambda: type("K", (), {"bilder": lambda s, d: iter([gesicht, gesicht]),
+                                                             "merkmal": lambda s, b: b})())
+    assert g.pam() == 0
+    signal.alarm(0)
+
+
 @pytest.mark.skipif(os.geteuid() != 0, reason="chown braucht root")
 def test_speichern_und_loeschen(tmp_path, monkeypatch):
     g = laden(tmp_path, monkeypatch)
