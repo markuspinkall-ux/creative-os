@@ -170,6 +170,7 @@ SettingsPage {
                         Badge { visible: modelData.active && !modelData.me; text: "angemeldet"; tint: "#6fdcc0"; anchors.verticalCenter: parent.verticalCenter }
                         Badge { visible: modelData.nopassword; text: I18n.tr("ohne Passwort"); tint: "#c3a6ff"; anchors.verticalCenter: parent.verticalCenter }
                         Badge { visible: modelData.gesicht; text: I18n.tr("Gesichtsschlüssel"); tint: "#8fb3ff"; anchors.verticalCenter: parent.verticalCenter }
+                        Badge { visible: !!modelData.kind; text: I18n.tr("Kinderkonto"); tint: "#ffd166"; anchors.verticalCenter: parent.verticalCenter }
                     }
                     Text {
                         text: modelData.login + "  ·  " + modelData.home
@@ -195,7 +196,7 @@ SettingsPage {
                     }
                     CButton {
                         text: modelData.admin ? I18n.tr("Zum Standardkonto") : I18n.tr("Zum Administrator")
-                        enabled: !users.busy && !(modelData.admin && (modelData.me || users.adminCount <= 1)) && !(modelData.nopassword && !modelData.admin)
+                        enabled: !users.busy && !(modelData.admin && (modelData.me || users.adminCount <= 1)) && !(modelData.nopassword && !modelData.admin) && !modelData.kind
                         onClicked: users.setAdmin(modelData.login, !modelData.admin)
                     }
                     CButton {
@@ -204,6 +205,64 @@ SettingsPage {
                         enabled: !users.busy && !modelData.me
                         onClicked: deletePopup.openFor(modelData)
                     }
+                }
+            }
+        }
+    }
+
+    // Kinderkonten: nach der Anmeldung nur der Kinder-Launcher, der Rest ist gesperrt
+    Card {
+        id: kidCard
+        readonly property var candidates: users.accounts.filter(a => !a.admin && !a.me)
+        title: I18n.tr("Kinderkonten")
+        subtitle: I18n.tr("Nach der Anmeldung öffnet sich nur der Kinder-Launcher – Desktop, Startmenü und Einstellungen bleiben gesperrt")
+        Row {
+            width: parent.width
+            spacing: 14
+            bottomPadding: 14
+            Repeater {
+                model: [
+                    { icon: "youtube", t: I18n.tr("YouTube Kids") },
+                    { icon: "games", t: I18n.tr("Steam-Spiele") },
+                    { icon: "power", t: I18n.tr("Ausschalten") }
+                ]
+                delegate: Rectangle {
+                    required property var modelData
+                    width: (kidCard.width - 48 - 28) / 3
+                    height: 52
+                    radius: 12
+                    color: Theme.tint(0.05)
+                    border.color: Theme.hairline
+                    Row {
+                        anchors.centerIn: parent
+                        spacing: 10
+                        SvgIcon { anchors.verticalCenter: parent.verticalCenter; name: modelData.icon; size: 20 }
+                        Text { anchors.verticalCenter: parent.verticalCenter; text: modelData.t; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 14; font.bold: true }
+                    }
+                }
+            }
+        }
+        Text {
+            visible: kidCard.candidates.length === 0
+            width: parent.width
+            bottomPadding: 8
+            text: I18n.tr("Lege zuerst ein Standardkonto für dein Kind an – Administratoren können keine Kinderkonten sein.")
+            color: Theme.textMuted; wrapMode: Text.WordWrap; font.family: Theme.fontFamily; font.pixelSize: 13
+        }
+        Repeater {
+            model: kidCard.candidates
+            delegate: SettingRow {
+                required property var modelData
+                required property int index
+                label: modelData.name
+                hint: modelData.kind ? I18n.tr("Kinderkonto – sieht nach der Anmeldung nur den Kinder-Launcher")
+                                     : I18n.tr("Normales Standardkonto")
+                last: index === kidCard.candidates.length - 1
+                CSwitch {
+                    checked: modelData.kind
+                    enabled: !users.busy
+                    label: I18n.tr("Kinderkonto")
+                    onToggled: (v) => users.setChild(modelData.login, v)
                 }
             }
         }

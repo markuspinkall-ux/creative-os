@@ -7,6 +7,12 @@
 # Konten ohne Passwort gibt es nur als Standardkonto (Administratoren brauchen eines).
 # Sie stehen in /var/lib/creative-os/ohne-passwort (lesbar für die Systemsteuerung).
 #   creative-users-helper admin <login> <0|1>
+#   creative-users-helper kind <login> <0|1>     Kinderkonto: nach der Anmeldung nur der Kinder-Launcher
+#   creative-users-helper kind-pause            Erwachsene: Kinder-Launcher bis zum Abmelden verlassen
+#                                               (prüft nur das Administrator-Passwort über pkexec)
+#   creative-users-helper kind-app <id.desktop> <0|1>   Programm im Kinder-Launcher zeigen (Startmenü › Rechtsklick)
+# Freigegebene Programme stehen in /var/lib/creative-os/kinder-apps.
+# Kinderkonten stehen in /var/lib/creative-os/kinderkonten (lesbar für Sitzung und Systemsteuerung).
 # Ausgabe bei Fehlern: eine verständliche Zeile auf stderr, Exit-Code ≠ 0.
 set -u
 export LC_ALL=C
@@ -37,6 +43,14 @@ read_password() {   # leer erlaubt (= ohne Passwort)
     printf '%s' "$pw"
 }
 NOPW=/var/lib/creative-os/ohne-passwort
+KIDS=/var/lib/creative-os/kinderkonten
+mark_kid() {   # mark_kid <login> <1|0>
+    mkdir -p "$(dirname "$KIDS")"
+    touch "$KIDS"; chmod 644 "$KIDS"
+    grep -vx "$1" "$KIDS" > "$KIDS.neu" 2>/dev/null || true
+    [ "$2" = 1 ] && echo "$1" >> "$KIDS.neu"
+    mv "$KIDS.neu" "$KIDS"; chmod 644 "$KIDS"
+}
 mark_nopw() {   # mark_nopw <login> <1|0>
     mkdir -p "$(dirname "$NOPW")"
     touch "$NOPW"; chmod 644 "$NOPW"
@@ -128,6 +142,7 @@ admin)
     regular "$login"
     if [ "$on" = 1 ]; then
         grep -qx "$login" "$NOPW" 2>/dev/null && die "Konten ohne Passwort können keine Administratoren sein. Bitte zuerst ein Passwort vergeben."
+        grep -qx "$login" "$KIDS" 2>/dev/null && die "Kinderkonten können keine Administratoren sein. Bitte zuerst „Kinderkonto“ ausschalten."
         usermod -aG wheel "$login" || die "Ging nicht."
         echo "„$login“ ist jetzt Administrator."
     else
@@ -135,6 +150,34 @@ admin)
         [ "$(admins | grep -vx "$login" | wc -l)" -eq 0 ] && die "Es muss mindestens einen Administrator geben."
         gpasswd -d "$login" wheel >/dev/null || die "Ging nicht."
         echo "„$login“ ist jetzt ein Standardkonto."
+    fi
+    ;;
+kind-pause)
+    # pkexec hat das Passwort eines Administrators schon geprüft – mehr ist nicht zu tun
+    echo "Freigegeben."
+    ;;
+kind-app)
+    app="${2:-}"; on="${3:-0}"
+    [[ "$app" =~ ^[A-Za-z0-9._-]{1,120}\.desktop$ ]] || die "Ungültiges Programm."
+    f=/var/lib/creative-os/kinder-apps
+    mkdir -p "$(dirname "$f")"; touch "$f"
+    grep -vx "$app" "$f" > "$f.neu" 2>/dev/null || true
+    [ "$on" = 1 ] && echo "$app" >> "$f.neu"
+    mv "$f.neu" "$f"; chmod 644 "$f"
+    if [ "$on" = 1 ]; then echo "Für Kinder freigegeben."; else echo "Für Kinder nicht mehr freigegeben."; fi
+    ;;
+kind)
+    login="${2:-}"; on="${3:-0}"
+    valid_login "$login" || die "Ungültiger Benutzername."
+    regular "$login"
+    if [ "$on" = 1 ]; then
+        is_admin "$login" && die "Administratoren können keine Kinderkonten sein. Bitte zuerst zum Standardkonto machen."
+        [ "$login" = "$caller" ] && die "Du kannst dein eigenes Konto nicht zum Kinderkonto machen."
+        mark_kid "$login" 1
+        echo "„$login“ ist jetzt ein Kinderkonto – nach der Anmeldung öffnet sich nur der Kinder-Launcher."
+    else
+        mark_kid "$login" 0
+        echo "„$login“ ist wieder ein normales Konto."
     fi
     ;;
 *)

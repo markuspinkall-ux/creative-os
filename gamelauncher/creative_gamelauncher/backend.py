@@ -18,7 +18,7 @@ from PySide6.QtCore import Property, QObject, QProcess, QTimer, QUrl, Signal, Sl
 
 from creative_shell.mainthread import post
 
-from . import steam
+from . import kindershop, steam
 from .pad import Pads
 
 CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "creative-gamelauncher"
@@ -67,6 +67,40 @@ def last_text(stamp):
     if days < 14:
         return f"vor {int(days)} Tagen"
     return time.strftime("%d.%m.%Y", time.localtime(stamp))
+
+
+def wallpaper_url():
+    """Hintergrund des Kontos (wie auf dem Desktop) – für die anderen Bildschirme im Kindermodus."""
+    try:
+        import creative_shell
+        from creative_shell import config, look
+        qml = Path(creative_shell.__file__).resolve().parent / "qml"
+        raw = config.load().get("wallpaper") or ""
+        scene = None
+        if not raw:
+            scene = look.scene_dir(qml, look.DEFAULT_SCENE)
+        elif raw.startswith(look.SCENE_PREFIX):
+            scene = look.scene_dir(qml, raw[len(look.SCENE_PREFIX):]) or look.scene_dir(qml, look.DEFAULT_SCENE)
+        if scene is not None:
+            return QUrl.fromLocalFile(str(look.accent_file(scene, "bild.svg"))).toString()
+        path = os.path.expanduser(raw)
+        if not path or not os.path.exists(path):
+            path = str(look.default_wallpaper(qml))
+        return QUrl.fromLocalFile(path).toString()
+    except Exception:      # noqa: BLE001 – ohne Hintergrund bleibt der Bildschirm einfach dunkel
+        return ""
+
+
+def user_name():
+    """Vorname des angemeldeten Kontos (für „Hallo, Lena!“)."""
+    import pwd
+    if os.environ.get("CREATIVE_KINDER_NAME"):          # Vorschau-Fotos
+        return os.environ["CREATIVE_KINDER_NAME"]
+    try:
+        p = pwd.getpwuid(os.getuid())
+        return (p.pw_gecos.split(",")[0].strip() or p.pw_name).split()[0]
+    except (KeyError, IndexError):
+        return ""
 
 
 def steam_command():
@@ -287,12 +321,174 @@ class Launcher(QObject):
     def openStore(self):
         self._steam("steam://store", tr("Der Steam-Shop öffnet sich …"))
 
+    # ---- Kinder-Launcher -------------------------------------------------------------------
+    @Slot()
+    def youtubeKids(self):
+        """YouTube Kids als eigenes Fenster ohne Adressleiste (Links nach draußen gehen im Kinderkonto nicht)."""
+        QProcess.startDetached("creative-browser", ["--class=creative-youtubekids", "--app=https://www.youtubekids.com",
+                                                    "--app-name=youtubekids"])
+        self.toast.emit(tr("YouTube Kids startet …"))
+
+    def _kid_apps(self):
+        """Programme, die ein Erwachsener per Rechtsklick im Startmenü für Kinder freigegeben hat."""
+        try:
+            from creative_shell import apps as shell_apps
+        except ImportError:
+            return []
+        out = []
+        for did in shell_apps.kinder_apps():
+            for d in shell_apps.application_dirs():
+                f = d / did
+                if f.is_file():
+                    try:
+                        e = shell_apps.parse_desktop_file(f, did, ["de"])
+                    except Exception:     # noqa: BLE001 – kaputte .desktop-Datei: weglassen
+                        e = None
+                    if e is not None:
+                        out.append({"id": did, "name": e.name, "icon": e.icon or "", "path": str(f)})
+                    break
+        return out
+
+    @Slot(str)
+    def launchApp(self, path):
+        if path:
+            QProcess.startDetached("gio", ["launch", path])
+
+    # ---- Kinder-App-Shop ---------------------------------------------------------------------
+    shopChanged = Signal()
+
+    def _shop_init(self):
+        if getattr(self, "_shop_ready", False):
+            return
+        self._shop_ready = True
+        self._shop = []
+        self._shop_loading = False
+        self._shop_busy = ""          # App-Kennung, die gerade installiert/entfernt wird
+        self._shop_status = ""
+        self._shop_queue = []
+
+    @Slot()
+    def shopLoad(self):
+        """Katalog lesen; fehlt er (oder ist er alt), Flathub fürs Kinderkonto einrichten und laden."""
+        self._shop_init()
+        self._shop = kindershop.katalog()
+        if self._shop:
+            self.shopChanged.emit()
+        if self._shop_loading or os.environ.get("CREATIVE_KINDERSHOP_APPSTREAM"):
+            return
+        self._shop_loading = True
+        self._shop_status = tr("Der Shop lädt die neuesten Apps …") if not self._shop else ""
+        self.shopChanged.emit()
+        self._flatpak([kindershop.befehl_quelle(), kindershop.befehl_katalog()], self._shop_loaded)
+
+    def _shop_loaded(self, ok):
+        self._shop_loading = False
+        self._shop = kindershop.katalog()
+        self._shop_status = "" if self._shop else (tr("Der Shop ist gerade nicht erreichbar – ist das Internet an?") if not ok else tr("Keine Apps gefunden."))
+        self.shopChanged.emit()
+
+    def _flatpak(self, befehle, fertig, ok=True):
+        """Befehle nacheinander ausführen, dann fertig(ok)."""
+        if not befehle:
+            fertig(ok)
+            return
+        proc = QProcess(self)
+        self._shop_proc = proc
+        args = befehle[0]
+
+        def weiter(code, _status=None):
+            self._flatpak(befehle[1:], fertig, ok and code == 0)
+        proc.finished.connect(weiter)
+        proc.errorOccurred.connect(lambda _e: (proc.state() == QProcess.NotRunning) and weiter(1))
+        proc.start(args[0], args[1:])
+
+    @Slot(str)
+    def shopInstall(self, app_id):
+        self._shop_init()
+        app = next((a for a in self._shop if a["id"] == app_id), None)
+        if app is None or self._shop_busy:
+            return
+        self._shop_busy = app_id
+        self._shop_status = tr("„{name}“ wird installiert …", name=app["name"])
+        self.shopChanged.emit()
+
+        def fertig(ok):
+            self._shop_busy = ""
+            if ok:
+                kindershop.merken(app, True)
+                self._shop_status = ""
+                self.toast.emit(tr("„{name}“ ist da!", name=app["name"]))
+            else:
+                self._shop_status = tr("„{name}“ ließ sich nicht installieren.", name=app["name"])
+            self.shopChanged.emit()
+        self._flatpak([kindershop.befehl_quelle(), kindershop.befehl_installieren(app_id)], fertig)
+
+    @Slot(str)
+    def shopRemove(self, app_id):
+        self._shop_init()
+        app = next((a for a in kindershop.installiert() if a["id"] == app_id), None)
+        if app is None or self._shop_busy:
+            return
+        self._shop_busy = app_id
+        self._shop_status = tr("„{name}“ wird entfernt …", name=app["name"])
+        self.shopChanged.emit()
+
+        def fertig(ok):
+            self._shop_busy = ""
+            kindershop.merken(app, False)
+            self._shop_status = ""
+            self.shopChanged.emit()
+        self._flatpak([kindershop.befehl_entfernen(app_id)], fertig)
+
+    @Slot(str)
+    def launchKidApp(self, app_id):
+        cmd = kindershop.befehl_starten(app_id)
+        QProcess.startDetached(cmd[0], cmd[1:])
+
+    def _shop_apps(self):
+        self._shop_init()
+        drin = {a["id"] for a in kindershop.installiert()}
+        return [{**a, "installiert": a["id"] in drin} for a in self._shop]
+
+    shopApps = Property("QVariantList", _shop_apps, notify=shopChanged)
+    shopInstalled = Property("QVariantList", lambda self: kindershop.installiert(), notify=shopChanged)
+    shopBusy = Property(str, lambda self: (self._shop_init(), self._shop_busy)[1], notify=shopChanged)
+    shopStatus = Property(str, lambda self: (self._shop_init(), self._shop_status)[1], notify=shopChanged)
+    shopLoading = Property(bool, lambda self: (self._shop_init(), self._shop_loading)[1], notify=shopChanged)
+    shopMaxAge = Property(int, lambda self: kindershop.ALTER_MAX, constant=True)
+    shopStartOpen = Property(bool, lambda self: bool(os.environ.get("CREATIVE_KINDERSHOP_OFFEN")), constant=True)
+
+    @Slot()
+    def adultMode(self):
+        """Für Erwachsene: Passwort eines Administrators abfragen (pkexec), dann bis zum Abmelden
+        den normalen Desktop zeigen (die Sitzung startet ihn, sobald der Launcher sich beendet)."""
+        proc = QProcess(self)
+
+        def fertig(code, _status=None):
+            if code == 0:
+                frei = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / "gibeon-kinder-frei"
+                frei.write_text("1")
+                from PySide6.QtGui import QGuiApplication
+                QGuiApplication.quit()
+            elif code not in (126, 127):
+                self.toast.emit(tr("Das hat nicht geklappt."))
+        proc.finished.connect(fertig)
+        proc.start("pkexec", ["/usr/libexec/creative-users-helper", "kind-pause"])
+        self._adult_proc = proc
+
+    @Slot()
+    def powerOff(self):
+        QProcess.startDetached("systemctl", ["poweroff"])
+
     @Slot()
     def openSteam(self):
         self._steam("steam://open/main", "")
 
     # ---- QML -------------------------------------------------------------------------------
     games = Property("QVariantList", lambda self: self._games, notify=gamesChanged)
+    userName = Property(str, lambda self: user_name(), constant=True)
+    wallpaper = Property(str, lambda self: wallpaper_url(), constant=True)
+    kidApps = Property("QVariantList", lambda self: self._kid_apps(), notify=gamesChanged)
     steamFound = Property(bool, lambda self: self._root is not None, notify=changed)
     steamInstalled = Property(bool, lambda self: steam_command() is not None, constant=True)
     loading = Property(bool, lambda self: self._loading, notify=changed)

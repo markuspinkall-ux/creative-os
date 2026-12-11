@@ -66,6 +66,41 @@ for kded in /usr/bin/kded6 /usr/libexec/kf6/kded6; do
     fi
 done
 
+# Kinderkonto (Systemsteuerung › Benutzerkonten › Kinderkonten): nur der Kinder-Launcher –
+# kein Desktop, keine Taskleiste, kein Startmenü. Schließt sich der Launcher (Alt+F4, Absturz),
+# ist er sofort wieder da. Abmelden/Ausschalten geht über den Knopf im Launcher.
+if grep -qx "$(id -un)" /var/lib/creative-os/kinderkonten 2>/dev/null && command -v creative-gamelauncher >/dev/null 2>&1; then
+    export GIBEON_KINDERKONTO=1
+    ( sleep 60; echo ok > "/tmp/creative-shell-state-$uid" ) &     # Gesundheitsprüfung: Sitzung läuft
+    # Kein Weg hinaus: alle Tastenkürzel (Alt+Tab, Alt+F3, Strg+Alt+Entf, Übersicht …) sperren –
+    # immer wieder, falls KWin sie neu lädt. Erst „Für Erwachsene“ mit Passwort hebt das auf.
+    sperren() {
+        gdbus call --session --dest org.kde.kglobalaccel --object-path /kglobalaccel \
+            --method org.kde.KGlobalAccel.blockGlobalShortcuts "$1" >/dev/null 2>&1
+    }
+    ( while true; do sperren true; sleep 3; done ) &
+    sperre=$!
+    # Links aus Spielen und Apps öffnen keinen Browser (YouTube Kids startet der Launcher selbst)
+    kinder_links="x-scheme-handler/http x-scheme-handler/https text/html"
+    # shellcheck disable=SC2086
+    xdg-mime default gibeon-kinder-gesperrt.desktop $kinder_links 2>/dev/null
+    # „Für Erwachsene“ im Launcher: mit dem Passwort eines Administrators diese Sitzung bis zum
+    # Abmelden in den normalen Modus schalten (der Launcher legt dann die Freigabe-Datei an)
+    frei="${XDG_RUNTIME_DIR:-/tmp}/gibeon-kinder-frei"
+    rm -f "$frei"
+    while [ ! -e "$frei" ]; do
+        creative-gamelauncher --kinder 2>&1 | systemd-cat -t creative-kinder
+        [ -e "$frei" ] || sleep 1
+    done
+    rm -f "$frei"
+    unset GIBEON_KINDERKONTO
+    kill "$sperre" 2>/dev/null
+    sperren false
+    # shellcheck disable=SC2086
+    xdg-mime default creative-browser.desktop $kinder_links 2>/dev/null
+    logger -t creative-kinder "Kinder-Launcher mit Administrator-Passwort verlassen – normaler Desktop bis zum Abmelden"
+fi
+
 # Weitere Platten automatisch verbinden (erscheinen nur in „Dieser PC“)
 if command -v creative-automount >/dev/null 2>&1; then
     creative-automount >/dev/null 2>&1 &

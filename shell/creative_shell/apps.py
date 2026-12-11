@@ -34,6 +34,32 @@ from PySide6.QtCore import (
 from . import config
 from .runner import spawn_detached
 
+KINDER_KONTEN = Path("/var/lib/creative-os/kinderkonten")
+KINDER_APPS = Path(os.environ.get("CREATIVE_KINDER_APPS", "/var/lib/creative-os/kinder-apps"))
+USERS_HELPER = "/usr/libexec/creative-users-helper"
+
+
+def _zeilen(path):
+    try:
+        return [z for z in path.read_text(encoding="utf-8").split() if z]
+    except OSError:
+        return []
+
+
+def kindershop_ids():
+    """Im Kinder-App-Shop installierte Apps (nur im Kinder-Launcher, nie im Startmenü)."""
+    import json
+    p = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "gibeon-kinder" / "apps.json"
+    try:
+        return {a["id"] + ".desktop" for a in json.loads(p.read_text(encoding="utf-8")) if isinstance(a, dict) and a.get("id")}
+    except (OSError, ValueError, TypeError):
+        return set()
+
+
+def kinder_apps():
+    """Für den Kinder-Launcher freigegebene Programme (Startmenü › Rechtsklick › „Für Kinder freigeben“)."""
+    return _zeilen(KINDER_APPS)
+
 DESKTOP_NAMES = {"creative", "kde"}
 
 NAME, ICON, DESKTOP_ID, LETTER, COMMENT, IS_FOLDER, FOLDER_ICONS, FOLDER_COUNT, FOREIGN = range(
@@ -337,7 +363,8 @@ class AppModel(QAbstractListModel):
                 found[desktop_id] = parse_desktop_file(path, desktop_id, self._langs)
         entries = [e for e in found.values() if e is not None]
         entries.sort(key=lambda e: (_letter(e.name) == "#", _plain(e.name)))
-        self._all = [e for e in entries if not e.hidden and not is_steam_game(e)]
+        kinder = kindershop_ids()     # Apps aus dem Kinder-App-Shop: nur im Kinder-Launcher
+        self._all = [e for e in entries if not e.hidden and not is_steam_game(e) and e.desktop_id not in kinder]
         self._by_id = {e.desktop_id: e for e in entries}
         self._by_lower = {e.desktop_id.lower(): e for e in entries}
         self._apply_filter()
@@ -641,6 +668,22 @@ class AppModel(QAbstractListModel):
                 return False
             self._launch(entry)
         return True
+
+    # ---- Kinder-Launcher: Programme freigeben -------------------------------------------------
+    @Slot(result=bool)
+    def hasKids(self):
+        """Gibt es Kinderkonten? Nur dann zeigt das Rechtsklick-Menü „Für Kinder freigeben“."""
+        return bool(_zeilen(KINDER_KONTEN)) and not os.environ.get("GIBEON_KINDERKONTO")
+
+    @Slot(str, result=bool)
+    def isKidApp(self, desktop_id):
+        return desktop_id in kinder_apps()
+
+    @Slot(str, bool)
+    def setKidApp(self, desktop_id, on):
+        """Freigeben/Sperren über den Konten-Helfer (Administrator-Passwort)."""
+        from PySide6.QtCore import QProcess
+        QProcess.startDetached("pkexec", [USERS_HELPER, "kind-app", desktop_id, "1" if on else "0"])
 
     @Slot(str, result=str)
     def quickId(self, key):

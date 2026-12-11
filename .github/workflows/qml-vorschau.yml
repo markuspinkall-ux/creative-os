@@ -37,6 +37,15 @@ jobs:
           head -c 5000000 /dev/zero > "$HOME/.local/share/Trash/files/alt.txt"
           CREATIVE_CLEANUP_AUTO=1 CREATIVE_SCREENSHOT=vorschau/bereinigung.png timeout 40 python3 -m creative_settings --page bereinigung 2>&1 | tail -5 || true
           CREATIVE_SCREENSHOT=vorschau/benutzerkonten.png timeout 40 python3 -m creative_settings --page users 2>&1 | tail -5 || true
+          # Kinderkonten: nachgebaute Familie (Eltern, zwei Kinder – eines als Kinderkonto)
+          cat > /tmp/konten.json <<'JSON'
+          [{"login": "markus", "name": "Markus", "initials": "M", "picture": "", "admin": true, "me": true, "active": true, "home": "/var/home/markus", "nopassword": false, "kind": false, "gesicht": true, "gesichtBilder": 3},
+           {"login": "kathrin", "name": "Kathrin", "initials": "K", "picture": "", "admin": true, "me": false, "active": false, "home": "/var/home/kathrin", "nopassword": false, "kind": false, "gesicht": false, "gesichtBilder": 0},
+           {"login": "lena", "name": "Lena", "initials": "L", "picture": "", "admin": false, "me": false, "active": false, "home": "/var/home/lena", "nopassword": true, "kind": true, "gesicht": false, "gesichtBilder": 0},
+           {"login": "jonas", "name": "Jonas", "initials": "J", "picture": "", "admin": false, "me": false, "active": false, "home": "/var/home/jonas", "nopassword": false, "kind": false, "gesicht": false, "gesichtBilder": 0}]
+          JSON
+          CREATIVE_USERS_FAKE=/tmp/konten.json CREATIVE_SCREENSHOT=vorschau/kinderkonten.png CREATIVE_SCREENSHOT_SCROLL=1 timeout 40 python3 -m creative_settings --page users 2>&1 | tail -5 || true
+          CREATIVE_USERS_FAKE=/tmp/konten.json CREATIVE_SCREENSHOT=vorschau/konten-familie.png timeout 40 python3 -m creative_settings --page users 2>&1 | tail -5 || true
           # Apps: die mitgelieferten Startmenü-Einträge (ohne TryExec) als installierte Apps, eine davon ausgeschaltet
           mkdir -p "$HOME/.local/share/applications" "$HOME/.config/creative-os"
           for f in $(find .. -name '*.desktop' -not -path '*/.git/*'); do sed '/^TryExec=/d' "$f" > "$HOME/.local/share/applications/$(basename "$f")"; done
