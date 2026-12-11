@@ -12,7 +12,7 @@
    "Child account with several screens: the kids launcher runs on the main screen, the others only show the wallpaper – after “For grown-ups” everything is back to normal",
    "Kids launcher › mBlock: new tile for the web version of mBlock (ide.mblock.cc) – program robots such as mBot, mBot2/CyberPi or Arduino with blocks, in a window of its own without an address bar",
    "mBlock driver for Linux out of the box: Makeblock's mLink is part of the system and starts by itself when mBlock opens. Robots on a USB cable also work in child accounts without administrator rights, and mBlock's direct connection picks the robot without asking – braille display detection no longer grabs the USB cables of mBot & co.",
-   "Kids launcher › Approve games: under “Approve games”, parents choose from all installed Steam games what their child may play – and remove games the same way. Saving needs an administrator's password; the kids launcher shows only approved games",
+   "Kids launcher › Steam games like in the Game Launcher: all installed games show up as tiles by themselves – from extra drives too. “For grown-ups” asks for the password and then offers “Remove entries” (hide games or bring them back) or “Start desktop mode”",
    "Kids launcher: the selected game shows its large title image in the background – like in the Game Launcher",
    "Shared Steam game folder “Gibeon-Spiele” for all accounts: games installed there, or moved there in Steam under Settings › Storage, are visible to every account – child accounts don't have to download them again. Steam picks up the folder by itself"
   ],
