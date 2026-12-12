@@ -10,7 +10,8 @@
   ],
   "behoben": [
    "Kinderkonto: Nach „Desktop-Modus starten“, Abmelden und erneuter Anmeldung (auch per Gesichtsschlüssel) erschien der normale Desktop statt des Kinder-Launchers. Der Desktop-Modus gilt jetzt nur für genau diese Sitzung und endet beim Abmelden, Sperren oder Kontowechsel endgültig – die nächste Anmeldung startet immer mit dem Kinder-Launcher",
-   "Kinderkonto: Steam konnte die Spiele-Platte der Eltern nicht hinzufügen, wollte die Spiele neu herunterladen und brach mit einer Fehlermeldung ab – es fehlten die Schreibrechte"
+   "Kinderkonto: Steam konnte die Spiele-Platte der Eltern nicht hinzufügen, wollte die Spiele neu herunterladen und brach mit einer Fehlermeldung ab – es fehlten die Schreibrechte",
+   "Systemsteuerung › Gibeon Server: Lässt der Server keine Verbindung zu den Freigaben zu, steht das jetzt so da – statt fälschlich „noch keine Freigaben eingerichtet“"
   ]
  },
  {

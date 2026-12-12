@@ -5,6 +5,10 @@
   "neu": [
    "Shares: every user shows their user name and password. “Show” reveals the password, “Hide” hides it again – handy for signing in from Gibeon OS (Control Panel › Gibeon Server).",
    "From now on the Server Center knows the password for new users and after every “Change”. For older users, set it again once via “Change”."
+  ],
+  "behoben": [
+   "Updates › Check now also works when extensions from the shop are installed (before: “local rpm-ostree modifications … The check didn't work”).",
+   "Shares on servers installed before shares existed: the firewall blocked the share port, so Gibeon OS said “no shares yet”. The Server Center now adds the rule by itself (home network only)."
   ]
  },
  {

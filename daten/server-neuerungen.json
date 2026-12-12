@@ -5,6 +5,10 @@
   "neu": [
    "Freigaben: Bei jedem Benutzer stehen Benutzername und Passwort. „Anzeigen“ blendet das Passwort ein, „Verbergen“ wieder aus – praktisch zum Anmelden in Gibeon OS (Systemsteuerung › Gibeon Server).",
    "Das Passwort kennt das Server Center ab jetzt für neue Benutzer und bei jedem „Ändern“. Für ältere Benutzer einmal über „Ändern“ neu festlegen."
+  ],
+  "behoben": [
+   "Updates › Prüfen klappt jetzt auch, wenn Erweiterungen aus dem Shop installiert sind (vorher: „local rpm-ostree modifications … Die Prüfung hat nicht geklappt“).",
+   "Freigaben auf Servern, die vor den Freigaben installiert wurden: Die Firewall ließ den Freigabe-Port nicht durch, Gibeon OS meldete deshalb „noch keine Freigaben“. Das Server Center trägt die Regel jetzt selbst nach (nur fürs Heimnetz)."
   ]
  },
  {
