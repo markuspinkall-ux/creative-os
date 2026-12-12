@@ -244,7 +244,7 @@ async function uebersicht(el, nr) {
     el.innerHTML = `
       <div class="kopf"><div><h1>Übersicht</h1>
         <div class="unter reihe"><span class="punkt ${alleLaufen ? "gut" : "warn"}"></span>${alleLaufen ? "Alle Dienste laufen" : "Nicht alle Dienste laufen"}</div></div>
-        <div class="reihe"><a class="knopf gross" href="#system">Updates prüfen</a><a class="knopf haupt gross" href="#webseiten">Neue Webseite</a></div></div>
+        <div class="reihe"><a class="knopf gross" href="#system">Updates prüfen</a><button class="gross" data-a="www">www-Ordner</button><a class="knopf haupt gross" href="#webseiten">Neue Webseite</a></div></div>
       <div class="raster" style="--min:200px">
         <div class="karte"><span class="leise klein">Prozessor</span><div class="zahl">${Math.round(a.cpu)} %</div><div class="balken"><i style="width:${Math.min(100, a.cpu)}%"></i></div></div>
         <div class="karte"><span class="leise klein">Arbeitsspeicher</span><div class="zahl">${groesse(a.ram_belegt)} <small>/ ${groesse(a.ram_gesamt)}</small></div><div class="balken"><i style="width:${prozent(a.ram_belegt, a.ram_gesamt)}%"></i></div></div>
@@ -264,6 +264,7 @@ async function uebersicht(el, nr) {
           ${d.skripte.length ? d.skripte.map((s) => `<div class="zeile"><div class="mitte"><span class="mono">${esc(s.datei)}</span><span class="leise klein">${esc(planText(s))}</span></div>
             ${ergebnisMarke(s.ergebnis)}</div>`).join("") : `<div class="leer">Noch keine Skripte.</div>`}</div></section>
       </div>`;
+    binde(el, { www: () => dateiDialog("webseiten", "") });
   };
   await zeichne();
   if (aktuell(nr)) ansichtTimer = setInterval(zeichne, 5000);
@@ -344,7 +345,8 @@ async function webseitenAnsicht(el, nr) {
   if (!aktuell(nr)) return;
   const lokal = neueSeite.art === "lokal";
   el.innerHTML = `
-    <div class="kopf"><div><h1>Webseiten</h1><div class="unter">Caddy verteilt alle Anfragen von außen nach Adresse.</div></div></div>
+    <div class="kopf"><div><h1>Webseiten</h1><div class="unter">Caddy verteilt alle Anfragen von außen nach Adresse.</div></div>
+      <div class="reihe"><button class="haupt gross" data-a="www">www-Ordner öffnen</button></div></div>
     <div class="spalten">
       <div class="haupt">${seiten.length ? seiten.map((s) => `<article class="karte">
         <div class="reihe" style="flex-wrap:nowrap"><span class="punkt ${s.laeuft ? "gut" : "warn"}" style="width:10px;height:10px"></span>
@@ -399,6 +401,7 @@ async function webseitenAnsicht(el, nr) {
       neuLaden();
     },
     dateien: (b) => dateiDialog("webseiten", b.dataset.name),
+    www: () => dateiDialog("webseiten", ""),
     protokoll: async (b) => {
       const r = await versuche(() => api("GET", `/api/webseiten/${b.dataset.name}/protokoll`));
       if (r) oeffneDialog(`<h2>Protokoll</h2><div class="konsole"><pre>${esc(r.text)}</pre></div><div class="reihe" style="justify-content:flex-end"><button data-a="schliessen">Schließen</button></div>`);
@@ -459,11 +462,12 @@ async function dateiDialog(wurzel, pfad) {
   oeffneDialog(`<div class="titel" style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>Dateien</h2>
       <div class="reihe"><button data-a="ordner">Neuer Ordner</button><button data-a="neu">Neue Datei</button>
       <label class="knopf haupt">Hochladen<input type="file" multiple data-a="hoch" hidden></label></div></div>
-    <div class="pfad"><button data-a="gehe" data-pfad="">${wurzel === "webseiten" ? "sites" : "skripte"}</button>${teile.map((t, i) => `/<button data-a="gehe" data-pfad="${esc(pfadZu(i))}">${esc(t)}</button>`).join("")}</div>
+    <div class="pfad"><button data-a="gehe" data-pfad="">${wurzel === "webseiten" ? "www" : "skripte"}</button>${teile.map((t, i) => `/<button data-a="gehe" data-pfad="${esc(pfadZu(i))}">${esc(t)}</button>`).join("")}</div>
     <div class="dateiliste" style="max-height:50vh;overflow:auto">${d.eintraege.map((e) => `<div class="zeile">
       <span class="mono" style="width:18px;color:var(--text-3)">${e.ordner ? "▸" : ""}</span>
       <div class="mitte">${e.ordner ? `<button data-a="gehe" data-pfad="${esc(voll(e.name))}" style="justify-content:flex-start;border:0;background:transparent;padding:0;min-height:28px">${esc(e.name)}</button>` : `<span class="mono">${esc(e.name)}</span>`}
-        <span class="leise klein">${e.ordner ? "Ordner" : groesse(e.groesse)} · ${zeit(e.geaendert)}</span></div>
+        <span class="leise klein">${e.ordner ? "Ordner" : groesse(e.groesse)} · ${zeit(e.geaendert)} · <span class="mono">${esc(e.modus || "")}</span></span></div>
+      <button data-a="rechte" data-pfad="${esc(voll(e.name))}" data-modus="${esc(e.modus || "")}" data-ordner="${e.ordner ? 1 : ""}">Rechte</button>
       ${e.ordner ? "" : `<button data-a="bearbeite" data-pfad="${esc(voll(e.name))}">Bearbeiten</button><a class="knopf" style="min-height:32px;padding:0 10px" href="/api/dateien/${wurzel}/laden?pfad=${encodeURIComponent(voll(e.name))}">Laden</a>`}
       <button class="gefahr" data-a="weg" data-pfad="${esc(voll(e.name))}">Löschen</button></div>`).join("") || `<div class="leer">Leerer Ordner</div>`}</div>
     <div class="reihe" style="justify-content:flex-end"><button data-a="schliessen">Schließen</button></div>`, {
@@ -478,6 +482,7 @@ async function dateiDialog(wurzel, pfad) {
       },
     }),
     neu: () => textEditor(wurzel, "", d.pfad),
+    rechte: (b) => rechteDialog(wurzel, b.dataset.pfad, b.dataset.modus, !!b.dataset.ordner, d.pfad),
     bearbeite: (b) => textEditor(wurzel, b.dataset.pfad, d.pfad),
     weg: async (b) => {
       const ok = await frage("Löschen?", `„${b.dataset.pfad}“ wird endgültig gelöscht.`, "Löschen", true);
@@ -492,6 +497,32 @@ async function dateiDialog(wurzel, pfad) {
       dateiDialog(wurzel, d.pfad);
     },
   });
+}
+
+// Rechte wie bei FTP-Programmen: drei Ziffern (Besitzer, Gruppe, Alle), je 4 = lesen, 2 = schreiben, 1 = ausführen
+function rechteText(m) {
+  const teil = (z) => ["lesen", "schreiben", "ausführen"].filter((_, i) => z & (4 >> i)).join(", ") || "nichts";
+  if (!/^[0-7]{3}$/.test(m)) return "";
+  return `Besitzer: ${teil(+m[0])} · Gruppe: ${teil(+m[1])} · Alle: ${teil(+m[2])}`;
+}
+
+function rechteDialog(wurzel, pfad, modus, ordner, zurueck) {
+  oeffneDialog(`<form class="karte" style="padding:0" data-a="los"><h2>Rechte für ${esc(pfad)}</h2>
+      <label class="feld">Rechte (z. B. 644, 755, 777)<input type="text" name="modus" value="${esc(modus)}" required pattern="0?[0-7]{3}" inputmode="numeric" maxlength="4" class="mono"></label>
+      <div class="chips">${["644", "664", "755", "775", "777"].map((m) => `<button type="button" data-a="wahl" data-wert="${m}">${m}</button>`).join("")}</div>
+      <div class="leise klein" id="rechte-text">${esc(rechteText(modus))}</div>
+      ${ordner ? `<label class="haken"><input type="checkbox" name="rekursiv"> Auch für alle Dateien und Ordner darin</label>` : ""}
+      <p class="leise klein">Üblich: 644 für HTML-, PHP- und Bilddateien, 755 für Ordner und ausführbare Skripte. 777 erlaubt allen alles – nur nutzen, wenn ein Programm darin schreiben muss.</p>
+      <div class="reihe" style="justify-content:flex-end"><button type="button" data-a="zurueck">Abbrechen</button><button class="haupt" type="submit">Übernehmen</button></div></form>`, {
+    zurueck: () => dateiDialog(wurzel, zurueck),
+    wahl: (b) => { const f = dialogInhalt.querySelector("input[name=modus]"); f.value = b.dataset.wert; document.getElementById("rechte-text").textContent = rechteText(f.value); },
+    los: async (form) => {
+      const fd = new FormData(form);
+      if (await versuche(() => api("POST", `/api/dateien/${wurzel}/rechte`, { pfad, modus: fd.get("modus").trim(), rekursiv: !!fd.get("rekursiv") }), "Rechte gesetzt")) dateiDialog(wurzel, zurueck);
+    },
+  });
+  const feld = dialogInhalt.querySelector("input[name=modus]");
+  feld.addEventListener("input", () => { document.getElementById("rechte-text").textContent = rechteText(feld.value.replace(/^0(?=\d{3}$)/, "")); });
 }
 
 function dateiAlsBase64(datei) {

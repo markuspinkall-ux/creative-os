@@ -21,7 +21,7 @@ os.environ.update({
 })
 sys.path.insert(0, os.path.join(ROOT, "server-os", "center"))
 
-from gibeon_center import auth, freigaben, scripts, server, shop, sites  # noqa: E402
+from gibeon_center import auth, files, freigaben, scripts, server, shop, sites  # noqa: E402
 from gibeon_center.util import Fehler  # noqa: E402
 
 
@@ -136,6 +136,25 @@ class Shop(unittest.TestCase):
         self.assertFalse(l["java"]["installiert"])
         self.assertTrue(l["java"]["nach_neustart"])
         self.assertFalse(l["php"]["nach_neustart"])
+
+
+class DateiRechte(unittest.TestCase):
+    def test_rechte_setzen(self):
+        files.neuer_ordner("webseiten", "seite/cgi")
+        files.schreiben("webseiten", "seite/cgi/run.sh", text="echo hi\n")
+        files.schreiben("webseiten", "seite/index.html", text="<h1>x</h1>")
+        files.rechte("webseiten", "seite/index.html", "644")
+        eintrag = {e["name"]: e for e in files.liste("webseiten", "seite")["eintraege"]}
+        self.assertEqual(eintrag["index.html"]["modus"], "644")
+        files.rechte("webseiten", "seite/cgi", "0775", rekursiv=True)
+        self.assertEqual(files.liste("webseiten", "seite/cgi")["eintraege"][0]["modus"], "775")
+        for falsch in ("4755", "999", "rwx", "", "7777", "75"):
+            with self.assertRaises(Fehler):
+                files.rechte("webseiten", "seite/index.html", falsch)
+        with self.assertRaises(Fehler):
+            files.rechte("webseiten", "", "777")                     # Hauptordner nicht
+        with self.assertRaises(Fehler):
+            files.rechte("webseiten", "../../etc/passwd", "777")     # nicht außerhalb
 
 
 class Freigaben(unittest.TestCase):
