@@ -1527,7 +1527,7 @@ Item {
         property var blocked: ({})        // "Spalte:Zeile" unter Widgets
 
         // Alle Widgets auf diesem Monitor – ändert sich eins (Lage, Größe, an/aus), neu anordnen
-        readonly property var widgetItems: [feedRss, feedWeather, extraClock, extraNotes, extraTwitch, extraKi, statsBox, shelfBox]
+        readonly property var widgetItems: [feedRss, feedWeather, extraClock, extraNotes, extraTwitch, extraKi, statsBox, shelfBox, helpBox]
         readonly property string widgetSig: widgetItems.map(w => w && w.visible
             ? [Math.round(w.x), Math.round(w.y), Math.round(w.width), Math.round(w.height)].join(",") : "-").join(";")
         onWidgetSigChanged: relayoutTimer.restart()
@@ -1855,6 +1855,65 @@ Item {
         border.width: 2
         Behavior on x { NumberAnimation { duration: 90 } }
         Behavior on y { NumberAnimation { duration: 90 } }
+    }
+
+    // ---- Hilfe-Knöpfe oben rechts: Gibeon-Forum und Fehler melden ----------------------------
+    // Fest auf dem Hauptbildschirm (statt im Startmenü). Runde Glas-Knöpfe nur mit Symbol,
+    // der Name erscheint beim Drüberfahren links daneben.
+    Column {
+        id: helpBox
+        visible: root.widgetOnScreen("hilfe")
+        x: root.width - width - 16
+        y: root.topSpace + 16
+        spacing: 10
+        Repeater {
+            model: [
+                { id: "gibeon-forum.desktop", icon: "forum", label: I18n.tr("Gibeon-Forum") },
+                { id: "gibeon-fehler-melden.desktop", icon: "fehler", label: I18n.tr("Fehler melden") }
+            ]
+            delegate: Item {
+                id: helpItem
+                required property var modelData
+                width: 44
+                height: 44
+                Rectangle {
+                    anchors.fill: parent
+                    radius: width / 2
+                    color: helpMouse.pressed ? Theme.pressed : Theme.glass
+                    border.color: helpMouse.containsMouse ? Theme.glassShine : Theme.glassEdge
+                    border.width: 1
+                    SvgIcon { anchors.centerIn: parent; name: helpItem.modelData.icon; size: 20 }
+                }
+                Rectangle {
+                    visible: helpMouse.containsMouse
+                    anchors.right: parent.left
+                    anchors.rightMargin: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: helpLabel.implicitWidth + 20
+                    height: 28
+                    radius: 8
+                    color: Theme.glassSolid
+                    border.color: Theme.glassEdge
+                    Text {
+                        id: helpLabel
+                        anchors.centerIn: parent
+                        text: helpItem.modelData.label
+                        color: Theme.text
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 12
+                    }
+                }
+                MouseArea {
+                    id: helpMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: apps.launch(helpItem.modelData.id)
+                }
+                Accessible.role: Accessible.Button
+                Accessible.name: modelData.label
+            }
+        }
     }
 
     // ---- Ablage oben mittig (wie das Dock bei macOS) ------------------------------------
@@ -2275,6 +2334,7 @@ Item {
             { sep: true },
             { label: I18n.tr("Taskmanager"), icon: "taskmanager", act: "taskmanager" },
             { sep: true },
+            { label: I18n.tr("Mini-Player (YouTube, Twitch)"), icon: "player", act: "miniplayer" },
             { label: I18n.tr("Widgets öffnen"), icon: "settings", act: "widgets" },
             { label: I18n.tr("Systemsteuerung"), icon: "settings", act: "settings" }
         ])
@@ -2284,6 +2344,7 @@ Item {
             else if (act === "folder") desktop.openFolder()
             else if (act === "settings") session.openSettings()
             else if (act === "widgets") shell.openWidgetManager()
+            else if (act === "miniplayer") shell.openMiniPlayer()
             else if (act === "taskmanager") desktopStats.openTaskManager()
         }
     }

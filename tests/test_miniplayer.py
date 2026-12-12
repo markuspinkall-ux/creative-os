@@ -1,0 +1,32 @@
+"""Mini-Player: Links und Kanalnamen werden richtig erkannt und eingebettet."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "shell"))
+from creative_shell import miniplayer as m  # noqa: E402
+
+
+def test_youtube():
+    for link in ("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10", "youtu.be/dQw4w9WgXcQ",
+                 "https://www.youtube.com/live/dQw4w9WgXcQ?si=abc", "https://m.youtube.com/shorts/dQw4w9WgXcQ",
+                 "dQw4w9WgXcQ"):
+        q = m.quelle(link)
+        assert q == {"art": "youtube", "video": "dQw4w9WgXcQ"}, link
+        assert m.einbettung(q).startswith("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?")
+    assert m.quelle("https://www.youtube.com/playlist?list=PL123") == {"art": "youtube", "liste": "PL123"}
+
+
+def test_twitch():
+    for link in ("https://www.twitch.tv/Gronkh", "twitch.tv/gronkh", "gronkh", "twitch:gronkh"):
+        q = m.quelle(link)
+        assert q == {"art": "twitch", "kanal": "gronkh"}, link
+        url = m.einbettung(q)
+        assert "channel=gronkh" in url and "parent=markuspinkall-ux.github.io" in url
+    assert m.quelle("https://www.twitch.tv/videos/123456") == {"art": "twitch", "vod": "123456"}
+
+
+def test_unbekannt_und_sicher():
+    for link in ("", "https://example.com/watch?v=dQw4w9WgXcQ", "javascript:alert(1)", "<script>", "a b c"):
+        assert m.quelle(link) is None, link
+    html = m.seite(m.quelle("https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PL1'><b"))
+    assert "<b" not in html.split("<iframe", 1)[1].split(">", 1)[0]
