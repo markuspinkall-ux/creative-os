@@ -240,7 +240,8 @@ function ftpKarte(f, ip, host) {
     <div class="leer">Mit einem FTP-Programm (SFTP) Webseiten und Skripte in den www-Ordner hochladen – mit eigenem Benutzer und Passwort.
       <div style="margin-top:12px"><button class="haupt" data-a="ftp-einrichten">FTP-Zugang einrichten</button></div></div></section>`;
   return `<section class="karte"><div class="titel"><h2>FTP-Zugang</h2>
-      ${f.ssh ? `<span class="marke-klein gut">Bereit</span>` : `<span class="marke-klein warn">Fernzugang aus</span>`}</div>
+      <span class="reihe">${f.ssh ? `<span class="marke-klein gut">Bereit</span>` : `<span class="marke-klein warn">Fernzugang aus</span>`}
+      <button class="haupt" data-a="ftp-schnell" data-host="${esc(ip || host)}" title="Öffnet das FTP-Programm von Gibeon OS und verbindet sofort">Schnell verbinden</button></span></div>
     ${f.ssh ? "" : `<div class="reihe klein" style="color:var(--warn)">Der Fernzugang (SSH) ist aus – so kommt kein FTP-Programm rein. <button data-a="ssh-an">Einschalten</button></div>`}
     <div>
       ${zeile("Adresse (Server)", ip || host, true)}
@@ -308,6 +309,13 @@ async function uebersicht(el, nr) {
         if (!(await frage("Neues Passwort?", "Der FTP-Zugang bekommt ein neues, zufälliges Passwort. Das alte gilt dann nicht mehr – auch nicht in deinem FTP-Programm.", "Neues Passwort"))) return;
         const r = await versuche(() => api("POST", "/api/ftp/einrichten", {}), "Neues Passwort festgelegt");
         if (r) { ftpOffen = (await api("GET", "/api/ftp/passwort")).passwort; zeichne(); }
+      },
+      "ftp-schnell": async (b) => {
+        const r = await versuche(() => api("GET", "/api/ftp/passwort"));
+        if (!r) return;
+        const host = b.dataset.host.includes(":") ? `[${b.dataset.host}]` : b.dataset.host;
+        toast("Das FTP-Programm von Gibeon OS öffnet sich und verbindet …");
+        location.href = `sftp://${encodeURIComponent(r.benutzer)}:${encodeURIComponent(r.passwort)}@${host}:${d.ftp.port}`;
       },
       "ssh-an": async () => { if (await versuche(() => api("POST", "/api/system/ssh", { an: true }), "Fernzugang eingeschaltet")) zeichne(); },
     });

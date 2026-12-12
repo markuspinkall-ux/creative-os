@@ -5560,5 +5560,10 @@
  "Kopieren ging nicht – bitte markieren und mit Strg+C kopieren.": "Copying did not work – please select it and copy with Ctrl+C.",
  "Neues Passwort?": "New password?",
  "Der FTP-Zugang bekommt ein neues, zufälliges Passwort. Das alte gilt dann nicht mehr – auch nicht in deinem FTP-Programm.": "FTP access gets a new random password. The old one stops working – in your FTP program too.",
- "Neues Passwort festgelegt": "New password set"
+ "Neues Passwort festgelegt": "New password set",
+ "FTP-Zugang: „Schnell verbinden“ öffnet unter Gibeon OS direkt das FTP-Programm und meldet sich mit Benutzer und Passwort an.": "FTP access: “Quick connect” opens the FTP program directly on Gibeon OS and signs in with user name and password.",
+ "FTP: Links wie sftp://benutzer:passwort@server öffnen das FTP-Programm und verbinden sofort – z. B. „Schnell verbinden“ im Gibeon Server Center": "FTP: links like sftp://user:password@server open the FTP program and connect right away – e.g. “Quick connect” in the Gibeon Server Center",
+ "Unbekannter Link: {link}": "Unknown link: {link}",
+ "Schnellverbindung zu {host}": "Quick connection to {host}",
+ "Das FTP-Programm von Gibeon OS öffnet sich und verbindet …": "The Gibeon OS FTP program opens and connects …"
 }

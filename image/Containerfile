@@ -328,6 +328,9 @@ COPY media/bin/creative-player /usr/bin/creative-player
 COPY media/creative-player.desktop /usr/share/applications/creative-player.desktop
 COPY media/creative-player.svg /usr/share/icons/hicolor/scalable/apps/creative-player.svg
 COPY media/mimeapps.list /etc/xdg/mimeapps.list
+# Schnellverbindung: sftp://-, ftps://- und ftp://-Links (z. B. aus dem Server Center) öffnet das FTP-Programm
+RUN sed -n 's/^MimeType=//p' /usr/share/applications/creative-ftp.desktop | tr ';' '\n' \
+    | sed '/^$/d; s/$/=creative-ftp.desktop/' >> /etc/xdg/mimeapps.list
 RUN chmod 755 /usr/bin/creative-player
 # Gibeon TV (Android/Fire TV): Vorlage, in die der Player seine Senderliste legt (IPTV › „Gibeon TV
 # erstellen“). Die APK baut .github/workflows/gibeon-tv.yml; Signierschlüssel wie in gibeon-tv/app.

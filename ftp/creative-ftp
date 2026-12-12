@@ -15,6 +15,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 import paramiko
 from PySide6.QtCore import Qt, Signal
@@ -37,6 +38,21 @@ except ImportError:
     def T(value):
         return value
 
+
+
+def parse_link(link):
+    """Schnellverbindung aus einem Link (sftp://benutzer:passwort@server:port/ordner, auch ftps:// und
+    ftp://) – z. B. aus dem Gibeon Server Center. Liefert (Profil, Passwort, Ordner) oder wirft ValueError."""
+    teile = urlsplit(link.strip())
+    protocol = {"sftp": "SFTP", "ftps": "FTPS", "ftp": "FTP"}.get(teile.scheme.lower())
+    if not protocol or not teile.hostname:
+        raise ValueError(tr("Unbekannter Link: {link}", link=link))
+    try:
+        port = teile.port or PORTS[protocol]
+    except ValueError:
+        raise ValueError(tr("Unbekannter Link: {link}", link=link)) from None
+    profile = dict(protocol=protocol, host=teile.hostname, port=port, user=unquote(teile.username or ""), key="")
+    return profile, unquote(teile.password or ""), unquote(teile.path or "").rstrip("/")
 
 
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "creative-os/ftp"
@@ -346,7 +362,7 @@ class CreativeFTP(QMainWindow):
             return
         self.open_connection(profile, self.password.text())
 
-    def open_connection(self, profile, secret):
+    def open_connection(self, profile, secret, start=""):
         known = CONFIG / "known_hosts"
         self.log.appendPlainText(tr("Verbinde per {v0} mit {v1}:{v2} …", v0=profile['protocol'], v1=profile['host'], v2=profile['port']))
 
@@ -354,6 +370,11 @@ class CreativeFTP(QMainWindow):
             session = Session(profile, secret, known)
             try:
                 folder = session.home()
+                if start:
+                    try:
+                        return session, start, session.list(start)
+                    except Exception:
+                        pass                      # Ordner gibt es nicht – im Startordner bleiben
                 return session, folder, session.list(folder)
             except Exception:
                 session.close()
@@ -374,7 +395,7 @@ class CreativeFTP(QMainWindow):
                     except OSError as save_error:
                         self.log.appendPlainText(str(save_error))
                     else:
-                        self.open_connection(profile, secret)
+                        self.open_connection(profile, secret, start)
             elif result:
                 self.session, self.remote_dir, entries = result
                 self.profile, self.secret = profile, secret
@@ -382,6 +403,28 @@ class CreativeFTP(QMainWindow):
                 self.remote.show_entries(self.remote_dir, entries)
                 self.log.appendPlainText("Verbunden.")
         self.run(work, opened)
+
+    def quick_connect(self, link):
+        """Schnellverbindung: Felder ausfüllen und sofort verbinden (Link wie sftp://www:…@server)."""
+        try:
+            profile, secret, folder = parse_link(link)
+        except ValueError as error:
+            self.log.appendPlainText(str(error))
+            return
+        self.protocol.setCurrentText(profile["protocol"])
+        self.host.setText(profile["host"])
+        self.port.setValue(profile["port"])
+        self.user.setText(profile["user"])
+        self.keyfile = ""
+        self.log.appendPlainText(tr("Schnellverbindung zu {host}", host=profile["host"]))
+        if profile["protocol"] == "FTP" and QMessageBox.question(
+            self, "Unverschlüsseltes FTP", "Bei FTP werden Passwort und Dateien unverschlüsselt übertragen. Verbinden?"
+        ) != QMessageBox.StandardButton.Yes:
+            return
+        if not secret:
+            self.password.setFocus()
+            return
+        self.open_connection(profile, secret, folder)
 
     def disconnect(self):
         if self.busy or not self.session:
@@ -612,6 +655,9 @@ def main():
         window.close()
         return 0
     window.show()
+    links = [a for a in sys.argv[1:] if "://" in a]
+    if links:
+        window.quick_connect(links[0])
     return app.exec()
 
 
