@@ -94,7 +94,9 @@ QUICK_IDS = {d for ids in QUICK.values() for d in ids}
 QUICK_STYLES = ("symbole", "kacheln", "chips")
 ALWAYS_HIDDEN = {"creative-widgets.desktop", "creative-pictures.desktop", "creative-3dansicht.desktop",
                  "creative-broadcast.desktop", "creative-deck.desktop", "creative-shots.desktop",
-                 "creative-chatgpt.desktop", "creative-taskmanager.desktop"}
+                 "creative-chatgpt.desktop", "creative-taskmanager.desktop",
+                 # Forum und Fehler melden: runde Knöpfe oben rechts auf dem Schreibtisch statt im Startmenü
+                 "gibeon-forum.desktop", "gibeon-fehler-melden.desktop"}
 OLD_PREFIX = "Creative "        # alte Namen ohne „Creative“ anzeigen
 
 

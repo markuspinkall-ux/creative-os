@@ -63,6 +63,8 @@ def test_gruppen_kommunikation_support_und_stern():
         assert apps.category_of(_e(app, ["Network"])) == "Kommunikation", app
     for app in ("gibeon-forum.desktop", "gibeon-fehler-melden.desktop"):
         assert apps.category_of(_e(app, ["Network"])) == "Support", app
+        # stehen als runde Knöpfe oben rechts auf dem Schreibtisch, nicht im Startmenü
+        assert app in apps.ALWAYS_HIDDEN, app
     # Steam, Epic Games Launcher und Terminal werden mit Gibeon OS ausgeliefert – kein Stern
     assert not apps.is_foreign(_e("steam.desktop", ["Game"]))
     assert not apps.is_foreign(_e("com.valvesoftware.Steam.desktop", ["Game"]))

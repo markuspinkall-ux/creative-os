@@ -5523,5 +5523,8 @@
  "Taskleiste: Beim Sperren und beim Benutzerwechsel gab es einen Fehler im Hintergrund (fehlende Sprechblase) – behoben": "Taskbar: locking the screen or switching users caused a background error (missing speech bubble) – fixed",
  "Kinderkonto: Windows-Spiele (Proton) gingen nach einer Sekunde wieder zu, wenn Proton nur im Konto der Eltern installiert war. Jetzt lädt Steam Proton einmalig für das Kinderkonto nach, mit Hinweis auf dem Bildschirm – danach startet das Spiel": "Child account: Windows games (Proton) closed again after a second when Proton was only installed in the parent's account. Steam now downloads Proton once for the child account, with a notice on screen – after that the game starts",
  "Shop: Node.js (und andere Pakete, die Fedora nach Version benennt) wurden installiert, aber nicht als „Installiert“ angezeigt. Pakete, die erst nach dem nächsten Neustart aktiv werden, stehen jetzt als solche da": "Shop: Node.js (and other packages Fedora names by version) were installed but not shown as “Installed”. Packages that only become active after the next restart are now shown as such",
- "Installiert – aktiv nach dem nächsten Neustart (System)": "Installed – active after the next restart (System)"
+ "Installiert – aktiv nach dem nächsten Neustart (System)": "Installed – active after the next restart (System)",
+ "Schreibtisch: Oben rechts auf dem Hauptbildschirm gibt es zwei runde Knöpfe – Gibeon-Forum und Fehler melden. Beim Drüberfahren steht der Name daneben. Im Startmenü stehen die beiden nicht mehr": "Desktop: two round buttons at the top right of the main screen – Gibeon Forum and Report a Problem. Hovering shows the name next to them. They're no longer in the Start menu",
+ "Gibeon-Forum": "Gibeon Forum",
+ "Fehler melden": "Report a Problem"
 }
