@@ -6,12 +6,14 @@
    "Steam games for all accounts: game drives can now be read and written by every account, including new games and updates. Child accounts play their parents' games straight from their library – nothing is downloaded again",
    "Internal game drives are mounted permanently under /var/mnt from the next start, so all accounts see them under the same path. NTFS and exFAT drives with games then become writable for all accounts too",
    "Only one drive: fully installed games from an administrator's Steam library move into the shared game folder “Gibeon-Spiele” at start-up (only if there is a child account). It is the same drive – they are just renamed, nothing is copied or downloaded again",
-   "Child accounts start Windows games with their own Proton prefix (“Gibeon Proton”): child and parent save games stay separate, and Proton games from the parents' library also start in the child account"
+   "Child accounts start Windows games with their own Proton prefix (“Gibeon Proton”): child and parent save games stay separate, and Proton games from the parents' library also start in the child account",
+   "Game mode: while it runs, all other monitors are covered in grey – like in kids mode. Game mode itself stays on the main screen; clicking the grey areas won't pull you out of the game"
   ],
   "behoben": [
    "Child account: after “Start desktop mode”, signing out and signing in again (also with the face key), the normal desktop appeared instead of the kids launcher. Desktop mode now applies to exactly that session only and ends for good on sign-out, lock or account switch – the next sign-in always starts with the kids launcher",
    "Child account: Steam could not add the parents' game drive, wanted to download the games again and stopped with an error – write permissions were missing",
-   "Control Panel › Gibeon Server: if the server refuses connections to its shares, it now says so – instead of wrongly “no shares set up yet”"
+   "Control Panel › Gibeon Server: if the server refuses connections to its shares, it now says so – instead of wrongly “no shares set up yet”",
+   "FTP: on SFTP connections, links to folders now show up as folders and can be opened – e.g. “www” on Gibeon OS Server"
   ]
  },
  {

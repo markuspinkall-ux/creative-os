@@ -4,7 +4,8 @@
   "titel": "Shares – look up user name and password",
   "neu": [
    "Shares: every user shows their user name and password. “Show” reveals the password, “Hide” hides it again – handy for signing in from Gibeon OS (Control Panel › Gibeon Server).",
-   "From now on the Server Center knows the password for new users and after every “Change”. For older users, set it again once via “Change”."
+   "From now on the Server Center knows the password for new users and after every “Change”. For older users, set it again once via “Change”.",
+   "FTP/SFTP: every administrator's home folder now has a “www” folder with all websites. Website files and scripts can be uploaded and edited there directly (e.g. with Gibeon OS's FTP app over SFTP)."
   ],
   "behoben": [
    "Updates › Check now also works when extensions from the shop are installed (before: “local rpm-ostree modifications … The check didn't work”).",

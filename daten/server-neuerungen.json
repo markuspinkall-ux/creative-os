@@ -4,7 +4,8 @@
   "titel": "Freigaben – Benutzername und Passwort nachschauen",
   "neu": [
    "Freigaben: Bei jedem Benutzer stehen Benutzername und Passwort. „Anzeigen“ blendet das Passwort ein, „Verbergen“ wieder aus – praktisch zum Anmelden in Gibeon OS (Systemsteuerung › Gibeon Server).",
-   "Das Passwort kennt das Server Center ab jetzt für neue Benutzer und bei jedem „Ändern“. Für ältere Benutzer einmal über „Ändern“ neu festlegen."
+   "Das Passwort kennt das Server Center ab jetzt für neue Benutzer und bei jedem „Ändern“. Für ältere Benutzer einmal über „Ändern“ neu festlegen.",
+   "FTP/SFTP: Im Home-Ordner jedes Administrators gibt es jetzt den Ordner „www“ mit allen Webseiten. Dort lassen sich Dateien und Skripte der Webseiten direkt hochladen und bearbeiten (z. B. mit dem FTP-Programm von Gibeon OS über SFTP)."
   ],
   "behoben": [
    "Updates › Prüfen klappt jetzt auch, wenn Erweiterungen aus dem Shop installiert sind (vorher: „local rpm-ostree modifications … Die Prüfung hat nicht geklappt“).",
