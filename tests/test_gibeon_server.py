@@ -111,6 +111,32 @@ class Shop(unittest.TestCase):
         with self.assertRaises(Fehler):
             shop.entferne("caddy")
 
+    def test_erkennung_sammelname_und_neustart(self):
+        """nodejs ist nur ein Sammelname (nodejs22 …): erkannt per --whatprovides; was erst in der
+        nächsten Systemversion steckt, heißt „nach Neustart“."""
+        import json as _json
+        aufrufe = []
+        status = {"deployments": [{"booted": False, "requested-packages": ["java-21-openjdk-headless"]},
+                                  {"booted": True, "requested-packages": ["php"]}]}
+
+        def falsch_run(cmd, timeout=None, **_):
+            aufrufe.append(cmd)
+            if cmd[:2] == ["rpm", "-q"]:
+                return (0, "nodejs22-22.1") if cmd[-1] == "nodejs" and "--whatprovides" in cmd else (1, "")
+            if cmd[:2] == ["rpm-ostree", "status"]:
+                return 0, _json.dumps(status)
+            return 0, "v22.1.0"
+        alt = shop.run
+        shop.run = falsch_run
+        try:
+            l = {x["id"]: x for x in shop.liste()}
+        finally:
+            shop.run = alt
+        self.assertTrue(l["nodejs"]["installiert"])
+        self.assertFalse(l["java"]["installiert"])
+        self.assertTrue(l["java"]["nach_neustart"])
+        self.assertFalse(l["php"]["nach_neustart"])
+
 
 class Freigaben(unittest.TestCase):
     def test_freigabe_mit_rechten(self):
