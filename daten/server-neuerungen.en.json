@@ -9,7 +9,8 @@
   ],
   "behoben": [
    "Updates › Check now also works when extensions from the shop are installed (before: “local rpm-ostree modifications … The check didn't work”).",
-   "Shares on servers installed before shares existed: the firewall blocked the share port, so Gibeon OS said “no shares yet”. The Server Center now adds the rule by itself (home network only)."
+   "Shares on servers installed before shares existed: the firewall blocked the share port, so Gibeon OS said “no shares yet”. The Server Center now adds the rule by itself (home network only).",
+   "Shop: Node.js (and other packages Fedora names by version) were installed but not shown as “Installed”. Packages that only become active after the next restart are now shown as such"
   ]
  },
  {
