@@ -99,7 +99,10 @@ if grep -qx "$(id -un)" /var/lib/creative-os/kinderkonten 2>/dev/null && command
     freigegeben() { [ -e "$frei" ] && [ "$(cat "$frei" 2>/dev/null)" = "${sitzung:-1}" ]; }
     until freigegeben; do
         rm -f "$frei"
-        creative-gamelauncher --kinder 2>&1 | systemd-cat -t creative-kinder
+        # Nicht über eine Pipe protokollieren: Steam, Spiele & Co. erben sonst die Pipe, und die
+        # Schleife wartet nach „Desktop-Modus starten“ ewig auf sie (nur Mauszeiger, kein Desktop).
+        # systemd-cat mit Befehl startet den Launcher direkt am Journal – gewartet wird nur auf ihn.
+        systemd-cat -t creative-kinder creative-gamelauncher --kinder
         freigegeben || sleep 1
     done
     rm -f "$frei"
