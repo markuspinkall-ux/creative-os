@@ -658,8 +658,15 @@ async function freigabenAnsicht(el, nr) {
       </div>
       <aside class="karte seite" style="padding:16px;gap:6px;max-width:340px">
         <div class="ueberschrift-klein">Benutzer der Freigaben</div>
-        ${d.benutzer.map((b) => `<div class="reihe klein" style="padding:6px 8px;justify-content:space-between"><span class="mono">${esc(b)}</span>
-          <span class="reihe"><button data-a="passwort" data-name="${esc(b)}">Passwort</button><button class="gefahr" data-a="benutzerweg" data-name="${esc(b)}">Löschen</button></span></div>`).join("")
+        ${d.benutzer.length ? `<div class="leise klein" style="padding:0 8px 6px">Mit diesem Namen und Passwort meldest du dich in Gibeon OS an:
+          Systemsteuerung › Gibeon Server, Adresse <span class="mono">${esc(location.hostname || "gibeon-server.local")}</span>.</div>` : ""}
+        ${d.benutzer.map((b) => `<div style="padding:8px;border-top:1px solid var(--linie, rgba(127,127,127,.2))">
+          <div class="reihe klein" style="justify-content:space-between"><span><span class="leise">Benutzername</span><br><span class="mono">${esc(b)}</span></span>
+            <button class="gefahr" data-a="benutzerweg" data-name="${esc(b)}">Löschen</button></div>
+          <div class="reihe klein" style="justify-content:space-between;margin-top:6px"><span><span class="leise">Passwort</span><br>
+            <span class="mono" data-pw="${esc(b)}">••••••••</span></span>
+            <span class="reihe"><button data-a="zeigen" data-name="${esc(b)}">Anzeigen</button><button data-a="passwort" data-name="${esc(b)}">Ändern</button></span></div>
+        </div>`).join("")
           || `<div class="leise klein" style="padding:6px 8px">Noch keine Benutzer.</div>`}
       </aside>
     </div>`;
@@ -682,6 +689,16 @@ async function freigabenAnsicht(el, nr) {
   binde(el, {
     benutzerneu: () => benutzerDialog(""),
     passwort: (b) => benutzerDialog(b.dataset.name),
+    zeigen: async (b) => {
+      const feld = el.querySelector(`[data-pw="${CSS.escape(b.dataset.name)}"]`);
+      if (!feld) return;
+      if (b.dataset.offen) { feld.textContent = "••••••••"; b.textContent = "Anzeigen"; delete b.dataset.offen; return; }
+      try {
+        const r = await api("GET", "/api/freigaben/benutzer/" + b.dataset.name + "/passwort");
+        if (r.passwort == null) { toast("Unbekannt – das Passwort wurde vor diesem Update gesetzt. Über „Ändern“ neu festlegen."); return; }
+        feld.textContent = r.passwort; b.textContent = "Verbergen"; b.dataset.offen = "1";
+      } catch (e) { toast(e.message, true); }
+    },
     benutzerweg: async (b) => {
       const frageText = "Er kann danach keine Freigabe mehr öffnen. Die Dateien bleiben erhalten.";
       if (!(await frage("Diesen Benutzer löschen?", frageText, "Löschen", true))) return;

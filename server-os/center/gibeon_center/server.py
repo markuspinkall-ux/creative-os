@@ -309,6 +309,11 @@ def freigabe_benutzer(h, q, b):
     return freigaben.benutzer_speichern(b)
 
 
+@route("GET", "/api/freigaben/benutzer/([a-z][a-z0-9-]{0,31})/passwort")
+def freigaben_benutzer_passwort(h, q, b, name):
+    return freigaben.benutzer_passwort(name)
+
+
 @route("POST", "/api/freigaben/benutzer/([a-z][a-z0-9-]{0,31})/loeschen")
 def freigabe_benutzer_loeschen(h, q, b, name):
     return freigaben.benutzer_loeschen(name)
