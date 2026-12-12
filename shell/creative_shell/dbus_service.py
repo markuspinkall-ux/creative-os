@@ -56,11 +56,13 @@ class ShellBus(QObject):
 
     @Slot(bool)
     def screenSaverChanged(self, active):
-        if active:
-            self._shell.closePopups()
-            self._shell.hideBubble()
-        else:
-            self._shell.restoreDesktop()
+        # Sperren/Benutzerwechsel: Popups schließen. Nicht jede Oberfläche hat jede Funktion
+        # (z. B. die Sprechblase des Sprachassistenten) – fehlende einfach überspringen.
+        namen = ("closePopups", "hideBubble") if active else ("restoreDesktop",)
+        for name in namen:
+            fn = getattr(self._shell, name, None)
+            if callable(fn):
+                fn()
 
     # ---- Startmenü: ausgeblendete Apps (Systemsteuerung › Darstellung) ----
     @Slot(result=str)

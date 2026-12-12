@@ -13,7 +13,10 @@
       "Kinderkonto: Nach „Desktop-Modus starten“, Abmelden und erneuter Anmeldung (auch per Gesichtsschlüssel) erschien der normale Desktop statt des Kinder-Launchers. Der Desktop-Modus gilt jetzt nur für genau diese Sitzung und endet beim Abmelden, Sperren oder Kontowechsel endgültig – die nächste Anmeldung startet immer mit dem Kinder-Launcher",
       "Kinderkonto: Steam konnte die Spiele-Platte der Eltern nicht hinzufügen, wollte die Spiele neu herunterladen und brach mit einer Fehlermeldung ab – es fehlten die Schreibrechte",
       "Systemsteuerung › Gibeon Server: Lässt der Server keine Verbindung zu den Freigaben zu, steht das jetzt so da – statt fälschlich „noch keine Freigaben eingerichtet“",
-      "FTP: Bei SFTP-Verbindungen erscheinen Verknüpfungen auf Ordner jetzt als Ordner und lassen sich öffnen – z. B. „www“ auf Gibeon OS Server"
+      "FTP: Bei SFTP-Verbindungen erscheinen Verknüpfungen auf Ordner jetzt als Ordner und lassen sich öffnen – z. B. „www“ auf Gibeon OS Server",
+      "Kinderkonto › Für Erwachsene › Desktop-Modus: Lief vorher ein Spiel oder Steam, kam kein Desktop – nur der Mauszeiger. Der Desktop startet jetzt sofort, egal was noch läuft",
+      "Taskleiste: Beim Sperren und beim Benutzerwechsel gab es einen Fehler im Hintergrund (fehlende Sprechblase) – behoben",
+      "Kinderkonto: Windows-Spiele (Proton) gingen nach einer Sekunde wieder zu, wenn Proton nur im Konto der Eltern installiert war. Jetzt lädt Steam Proton einmalig für das Kinderkonto nach, mit Hinweis auf dem Bildschirm – danach startet das Spiel"
     ]
   },
   {
