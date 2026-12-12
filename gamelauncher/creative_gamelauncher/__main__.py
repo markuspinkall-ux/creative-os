@@ -42,19 +42,33 @@ def primary_output():
     return outs[0].get("name", "") if outs else ""
 
 
+ABDUNKELN = "gibeon-gamemode-abdunkeln:"
+
+
 def kwin_to_output(name):
     """KWin bitten, dieses Fenster auf den Bildschirm `name` zu legen und ins Vollbild zu schalten
-    (unter Wayland darf ein Programm das nicht selbst)."""
+    (unter Wayland darf ein Programm das nicht selbst). Graue Flächen des Gamemodes (Titel
+    „gibeon-gamemode-abdunkeln:<Monitor>“) kommen auf ihren eigenen Monitor, ohne Taskleiste."""
     if not name:
         return
     code = (
         f"const target = workspace.screens.find(o => o.name === {json.dumps(name)});\n"
+        f"const prefix = {json.dumps(ABDUNKELN)};\n"
+        "let main = null;\n"
         "for (const w of workspace.windowList()) {\n"
         f"    if (w.pid !== {os.getpid()} || !w.normalWindow) continue;\n"
+        "    if (w.caption.startsWith(prefix)) {\n"
+        "        const out = workspace.screens.find(o => o.name === w.caption.slice(prefix.length));\n"
+        "        if (out && w.output !== out) workspace.sendClientToScreen(w, out);\n"
+        "        w.skipTaskbar = true; w.skipSwitcher = true; w.skipPager = true;\n"
+        "        w.fullScreen = true;\n"
+        "        continue;\n"
+        "    }\n"
         "    if (target && w.output !== target) workspace.sendClientToScreen(w, target);\n"
         "    w.fullScreen = true;\n"
-        "    workspace.activeWindow = w;\n"
+        "    main = w;\n"
         "}\n"
+        "if (main) workspace.activeWindow = main;\n"
     )
     script = Path(tempfile.gettempdir()) / f"creative-gamelauncher-{os.getpid()}.js"
     plugin = f"creative-gamelauncher-{os.getpid()}"
@@ -128,11 +142,31 @@ def main():
     if screen is not None:
         win.setScreen(screen)
         win.setGeometry(screen.geometry())
+    grau = []
     if "--fenster" in sys.argv or "--foto" in sys.argv:
         win.resize(1920, 1080)
         win.show()
     else:
         win.showFullScreen()
+        # Gamemode: alle anderen Monitore grau, solange er läuft (Kinder-Launcher braucht das nicht –
+        # im Kinderkonto läuft ohnehin kein Desktop auf den anderen Monitoren)
+        if "--kinder" not in sys.argv and screen is not None:
+            from PySide6.QtQml import QQmlComponent
+            comp = QQmlComponent(engine, QUrl.fromLocalFile(str(HERE / "qml" / "Abdunkeln.qml")))
+            for sc in app.screens():
+                if sc.name() == screen.name():
+                    continue
+                obj = comp.createWithInitialProperties({"ausgabe": sc.name()})
+                if obj is None:
+                    print("Abdunkeln:", comp.errorString())
+                    break
+                obj.setScreen(sc)
+                obj.setGeometry(sc.geometry())
+                obj.showFullScreen()
+                grau.append(obj)
+            win.requestActivate()
+            # Gamemode-Fenster zu (z. B. Alt+F4) → ganz beenden, sonst blieben die grauen Flächen stehen
+            win.closing.connect(lambda *_: app.quit())
         # Sicherheitshalber KWin den Bildschirm vorgeben (einmal sofort, einmal nach dem Aufbau)
         QTimer.singleShot(300, lambda: kwin_to_output(screen.name() if screen else main_output))
         QTimer.singleShot(1500, lambda: kwin_to_output(screen.name() if screen else main_output))
