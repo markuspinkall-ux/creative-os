@@ -2,6 +2,7 @@
 Description=Gemeinsamen Steam-Spieleordner für alle Konten bereitstellen (Kinder-Launcher)
 Before=display-manager.service
 RequiresMountsFor=/var/lib
+After=local-fs.target
 
 [Service]
 Type=oneshot

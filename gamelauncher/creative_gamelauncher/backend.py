@@ -187,6 +187,9 @@ class Launcher(QObject):
             try:
                 if not steam_running():           # gemeinsamen Spieleordner in Steam eintragen
                     steam.register_shared(steam.steam_root())
+                    if os.environ.get("GIBEON_KINDERKONTO") and (Path.home() / ".local/share/Steam").is_dir():
+                        # Windows-Spiele mit eigenem Proton-Prefix im Kinderkonto (siehe steam.py)
+                        steam.set_default_compat_tool(Path.home() / ".local/share/Steam")
                 root, games = steam.library()
             except Exception as exc:  # noqa: BLE001 – kaputte Steam-Dateien dürfen nichts abstürzen lassen
                 print("Game Launcher: Bibliothek nicht lesbar:", exc)
@@ -510,7 +513,7 @@ class Launcher(QObject):
         startet ihn, sobald der Launcher sich beendet). Das Passwort wurde gerade geprüft."""
         QProcess.startDetached("pkexec", ["/usr/libexec/gibeon-kinder-spiele", "--ende"])
         frei = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / "gibeon-kinder-frei"
-        frei.write_text("1")
+        frei.write_text(os.environ.get("XDG_SESSION_ID") or "1")   # gilt nur für diese Sitzung
         from PySide6.QtGui import QGuiApplication
         QGuiApplication.quit()
 

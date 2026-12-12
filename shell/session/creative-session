@@ -2,6 +2,9 @@
 # Startet die Gibeon-OS-Sitzung: KWin als Fenstermanager, darauf die
 # Shell (Taskleiste, Startmenü, Schnellzugriff).
 export XDG_CURRENT_DESKTOP=Creative:KDE
+# Neue Dateien auch für die Gruppe beschreibbar (Fedora-Standard bei eigenen Benutzergruppen):
+# Spiele, die Steam in gemeinsame Bibliotheken schreibt, bleiben so für alle Konten aktualisierbar
+umask 0002
 export XDG_SESSION_DESKTOP=creative
 # Sprache: eigene Wahl aus Systemsteuerung › System › Sprache (sonst die des Systems)
 case "$(cat "${XDG_CONFIG_HOME:-$HOME/.config}/gibeon/sprache" 2>/dev/null)" in

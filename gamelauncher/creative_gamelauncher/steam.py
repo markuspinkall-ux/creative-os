@@ -137,13 +137,16 @@ def library_folders(root):
     if shared is not None:
         folders.append(shared / "steamapps")
     folders += [lib / "steamapps" for lib in drive_libraries()[0]]
-    out = []
+    out, seen = [], set()
     for p in folders:
         try:
-            if p.is_dir() and p.resolve() not in [f.resolve() for f in out]:
-                out.append(p)
+            st = p.stat()
         except OSError:
             continue
+        # gleiche Platte unter zwei Pfaden (z. B. /run/media/… und /var/mnt/…) nur einmal
+        if p.is_dir() and (st.st_dev, st.st_ino) not in seen:
+            seen.add((st.st_dev, st.st_ino))
+            out.append(p)
     return out
 
 
@@ -176,8 +179,22 @@ def _register(root, lib):
             continue
         data = _lower(parse_vdf(text)).get("libraryfolders", {})
         entries = data if isinstance(data, dict) else {}
-        if any(isinstance(v, dict) and _lower(v).get("path", "").rstrip("/") in (target, str(Path(target).resolve()))
-               for v in entries.values()):
+        if any(isinstance(v, dict) and _same_dir(_lower(v).get("path", ""), target) for v in entries.values()):
+            continue
+        # Dieselbe Bibliothek unter neuem Pfad (Platte jetzt fest unter /var/mnt statt /run/media/…):
+        # den alten, nicht mehr vorhandenen Pfad ersetzen statt einen zweiten Eintrag anzulegen
+        old = next((_lower(v).get("path", "") for v in entries.values() if isinstance(v, dict)
+                    and contentid not in ("", "0") and _lower(v).get("contentid") == contentid
+                    and not Path(_lower(v).get("path", "") or "/nicht-da").is_dir()), None)
+        if old:
+            text = text.replace(f'"{old}"', f'"{target}"', 1)
+            try:
+                tmp = vdf.with_suffix(".gibeon-neu")
+                tmp.write_text(text, encoding="utf-8")
+                tmp.replace(vdf)
+                changed = True
+            except OSError:
+                pass
             continue
         nums = [int(k) for k in entries if k.isdigit()]
         block = (f'\t"{max(nums) + 1 if nums else 1}"\n\t{{\n\t\t"path"\t\t"{target}"\n\t\t"label"\t\t"{label}"\n'
@@ -202,6 +219,96 @@ def _register(root, lib):
         except OSError:
             continue
     return changed
+
+
+def _same_dir(a, b):
+    a, b = (a or "").rstrip("/"), (b or "").rstrip("/")
+    if not a or not b:
+        return False
+    if a == b or str(Path(a).resolve()) == str(Path(b).resolve()):
+        return True
+    try:
+        sa, sb = os.stat(a), os.stat(b)
+        return (sa.st_dev, sa.st_ino) == (sb.st_dev, sb.st_ino)
+    except OSError:
+        return False
+
+
+# ---- Kinderkonten: eigene Proton-Spielstände ---------------------------------------------------
+# Wine/Proton startet nur mit einem Prefix (compatdata), der dem eigenen Konto gehört. In gemeinsamen
+# Bibliotheken gehören die Prefixe dem Konto, das das Spiel zuerst gestartet hat – im Kinderkonto
+# brach Windows-Spielen deshalb der Start ab. Kinderkonten nutzen als Steam-Play-Standard das
+# Werkzeug „gibeon-proton“ (/usr/share/steam/compatibilitytools.d): Es startet das vorhandene
+# Proton der Eltern, aber mit einem eigenen Prefix im Kinderkonto.
+KINDER_PROTON = "gibeon-proton"
+
+
+def _vdf_blocks(text):
+    """Pfad (kleingeschrieben, als Tupel) → (Position nach „{“, Position von „}“) für jeden Block."""
+    blocks, stack, key = {}, [], None
+    for m in _TOKEN.finditer(text):
+        s, brace = m.group(1), m.group(2)
+        if brace == "{":
+            stack.append(((key or "").lower(), m.end()))
+            key = None
+        elif brace == "}":
+            if stack:
+                path = tuple(k for k, _ in stack)
+                blocks.setdefault(path, (stack[-1][1], m.start()))
+                stack.pop()
+            key = None
+        elif key is None:
+            key = s
+        else:
+            key = None
+    return blocks
+
+
+def set_default_compat_tool(root, name=KINDER_PROTON):
+    """Steam Play: Standard-Werkzeug für alle Windows-Spiele dieses Kontos festlegen
+    (config/config.vdf › CompatToolMapping › "0"). Nur aufrufen, wenn Steam nicht läuft."""
+    if root is None:
+        return False
+    vdf = Path(root) / "config/config.vdf"
+    try:
+        text = vdf.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        text = '"InstallConfigStore"\n{\n\t"Software"\n\t{\n\t\t"Valve"\n\t\t{\n\t\t\t"Steam"\n\t\t\t{\n\t\t\t}\n\t\t}\n\t}\n}\n'
+    except OSError:
+        return False
+    steam_key = ("installconfigstore", "software", "valve", "steam")
+    current = _lower(_lower(_lower(_lower(_lower(parse_vdf(text)).get("installconfigstore", {})).get("software", {}))
+                            .get("valve", {})).get("steam", {}))
+    mapping = _lower(current.get("compattoolmapping", {}))
+    if _lower(mapping.get("0", {})).get("name") == name:
+        return False
+    entry = f'\n\t\t\t\t\t"0"\n\t\t\t\t\t{{\n\t\t\t\t\t\t"name"\t\t"{name}"\n\t\t\t\t\t\t"config"\t\t""\n' \
+            '\t\t\t\t\t\t"priority"\t\t"250"\n\t\t\t\t\t}'
+    blocks = _vdf_blocks(text)
+    zero = blocks.get(steam_key + ("compattoolmapping", "0"))
+    ctm = blocks.get(steam_key + ("compattoolmapping",))
+    if zero:                                         # vorhandenen Eintrag "0" ersetzen
+        start = text.rfind('"0"', 0, zero[0])
+        text = text[:start].rstrip() + entry + text[zero[1] + 1:]
+    elif ctm:
+        text = text[:ctm[0]] + entry + text[ctm[0]:]
+    elif steam_key in blocks:
+        at = blocks[steam_key][0]
+        text = text[:at] + '\n\t\t\t\t"CompatToolMapping"\n\t\t\t\t{' + entry + '\n\t\t\t\t}' + text[at:]
+    else:
+        return False
+    try:
+        vdf.parent.mkdir(parents=True, exist_ok=True)
+        if vdf.exists():
+            backup = vdf.with_name("config.vdf.gibeon-sicherung")
+            if not backup.exists():
+                backup.write_bytes(vdf.read_bytes())
+        tmp = vdf.with_suffix(".gibeon-neu")
+        tmp.write_text(text, encoding="utf-8")
+        tmp.replace(vdf)
+    except OSError:
+        return False
+    return True
 
 
 def installed_games(root):

@@ -689,6 +689,16 @@ RUN systemctl enable gibeon-bildschirme-teilen.service
 COPY --chmod=755 users/gibeon-steam-gemeinsam /usr/libexec/gibeon-steam-gemeinsam
 COPY users/gibeon-steam-gemeinsam.service /usr/lib/systemd/system/gibeon-steam-gemeinsam.service
 RUN systemctl enable gibeon-steam-gemeinsam.service
+# Steam-Bibliotheken aller Platten für alle Konten (Schreibrechte, feste Einbindung, eine Festplatte)
+COPY --chmod=755 users/gibeon-steam-freigabe /usr/libexec/gibeon-steam-freigabe
+COPY users/gibeon-steam-freigabe.service /usr/lib/systemd/system/gibeon-steam-freigabe.service
+COPY users/gibeon-steam-freigabe.timer /usr/lib/systemd/system/gibeon-steam-freigabe.timer
+RUN systemctl enable gibeon-steam-freigabe.timer
+# Kinderkonten: eigenes Proton-Prefix für Windows-Spiele (Steam-Play-Werkzeug „gibeon-proton“)
+COPY users/gibeon-proton/compatibilitytool.vdf users/gibeon-proton/toolmanifest.vdf /usr/share/steam/compatibilitytools.d/gibeon-proton/
+COPY --chmod=755 users/gibeon-proton/gibeon-proton /usr/share/steam/compatibilitytools.d/gibeon-proton/gibeon-proton
+# Kinderkonto im Desktop-Modus: endet beim Abmelden, Sperren oder Kontowechsel endgültig
+COPY --chmod=755 users/gibeon-kinder-waechter /usr/libexec/gibeon-kinder-waechter
 # Lüftersteuerung (Systemsteuerung › Lüfter): Dienst als root, Einstellungen über pkexec-Helfer
 COPY --chmod=755 luefter/gibeon-luefter /usr/libexec/gibeon-luefter
 COPY --chmod=755 luefter/gibeon-luefter-helper /usr/libexec/gibeon-luefter-helper

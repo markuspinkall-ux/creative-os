@@ -1,0 +1,13 @@
+"compatibilitytools"
+{
+	"compat_tools"
+	{
+		"gibeon-proton"
+		{
+			"install_path"	"."
+			"display_name"	"Gibeon Proton (eigene Spielstände)"
+			"from_oslist"	"windows"
+			"to_oslist"	"linux"
+		}
+	}
+}
