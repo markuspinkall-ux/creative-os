@@ -33,7 +33,16 @@ if [ -z "$proton" ] && [ "${#kandidaten[@]}" -gt 0 ]; then
     [ -n "$proton" ] || proton="${kandidaten[0]}"
 fi
 if [ -z "$proton" ]; then
-    echo "Gibeon Proton: Kein Proton gefunden – bitte in einem Elternkonto ein Windows-Spiel einmal starten oder Proton in Steam installieren." >&2
+    # Kein lesbares Proton (es liegt z. B. nur im Home-Ordner der Eltern): Proton Experimental für
+    # dieses Konto installieren lassen und Bescheid geben, statt das Spiel still zu beenden.
+    echo "Gibeon Proton: Kein Proton gefunden – Proton Experimental wird für dieses Konto installiert." >&2
+    if command -v steam >/dev/null 2>&1; then
+        ( steam "steam://install/1493710" >/dev/null 2>&1 & )
+    fi
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send -a "Gibeon OS" -i steam "Windows-Spiele werden vorbereitet" \
+            "Steam lädt einmalig Proton für dieses Konto. Danach das Spiel bitte noch einmal starten." 2>/dev/null
+    fi
     exit 1
 fi
 exec "$proton/proton" "$verb" "$@"

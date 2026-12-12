@@ -15,7 +15,8 @@
       "Systemsteuerung › Gibeon Server: Lässt der Server keine Verbindung zu den Freigaben zu, steht das jetzt so da – statt fälschlich „noch keine Freigaben eingerichtet“",
       "FTP: Bei SFTP-Verbindungen erscheinen Verknüpfungen auf Ordner jetzt als Ordner und lassen sich öffnen – z. B. „www“ auf Gibeon OS Server",
       "Kinderkonto › Für Erwachsene › Desktop-Modus: Lief vorher ein Spiel oder Steam, kam kein Desktop – nur der Mauszeiger. Der Desktop startet jetzt sofort, egal was noch läuft",
-      "Taskleiste: Beim Sperren und beim Benutzerwechsel gab es einen Fehler im Hintergrund (fehlende Sprechblase) – behoben"
+      "Taskleiste: Beim Sperren und beim Benutzerwechsel gab es einen Fehler im Hintergrund (fehlende Sprechblase) – behoben",
+      "Kinderkonto: Windows-Spiele (Proton) gingen nach einer Sekunde wieder zu, wenn Proton nur im Konto der Eltern installiert war. Jetzt lädt Steam Proton einmalig für das Kinderkonto nach, mit Hinweis auf dem Bildschirm – danach startet das Spiel"
     ]
   },
   {
