@@ -5549,5 +5549,6 @@
  "disabled title=\\\"Erst einen Benutzer anlegen\\\"": "disabled title=\\\"Create a user first\\\"",
  "Kinderkonto: Kein Ton in Spielen – das Kinderkonto gab den Ton oft auf dem Monitor aus. Es übernimmt jetzt Tonausgabe und Lautstärke von einem Administrator (wie schon den Hauptbildschirm; nach dem nächsten Neustart)": "Child account: no sound in games – the child account often sent sound to the monitor. It now takes over sound output and volume from an administrator (like the main screen already; after the next restart)",
  "Kinder-Launcher: Unten neben dem Ausschalten gibt es jetzt Lauter, Leiser und Ton an/aus": "Kids launcher: next to the power button there are now louder, quieter and sound on/off",
- "Ton an/aus": "Sound on/off"
+ "Ton an/aus": "Sound on/off",
+ "Spiele mit Anti-Cheat (z. B. Fortnite über den Epic Games Launcher): IOMMU wird eingeschaltet und kexec gesperrt, wie es Easy Anti-Cheat für Linux verlangt (nach dem Neustart)": "Games with anti-cheat (e.g. Fortnite via the Epic Games Launcher): IOMMU is switched on and kexec is locked, as Easy Anti-Cheat for Linux requires (after restart)"
 }

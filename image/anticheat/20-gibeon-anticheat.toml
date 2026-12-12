@@ -1,0 +1,4 @@
+# Easy Anti-Cheat Linux v2 (Fortnite u. a.) verlangt eine eingeschaltete IOMMU.
+# intel_iommu=on schaltet sie auf Intel ein (AMD hat sie ohnehin an), iommu=pt hält
+# Grafikkarte und Platten dabei ohne Umweg schnell.
+kargs = ["intel_iommu=on", "iommu=pt"]

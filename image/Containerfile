@@ -870,6 +870,10 @@ RUN dnf install -y --skip-unavailable plymouth-plugin-two-step plymouth-theme-sp
  && mkdir -p /usr/lib/bootc/kargs.d \
  && printf 'kargs = ["rhgb", "quiet", "splash", "loglevel=3", "rd.udev.log_level=3", "rd.systemd.show_status=false", "systemd.show_status=false", "plymouth.use-simpledrm"]\n' > /usr/lib/bootc/kargs.d/10-creative-splash.toml
 
+# Anti-Cheat für Linux (Easy Anti-Cheat v2, z. B. Fortnite): IOMMU an, kexec aus
+COPY image/anticheat/20-gibeon-anticheat.toml /usr/lib/bootc/kargs.d/20-gibeon-anticheat.toml
+COPY image/anticheat/60-gibeon-anticheat.conf /usr/lib/sysctl.d/60-gibeon-anticheat.conf
+
 # ---------------------------------------------------------------------------
 # 9) Systemeinstellungen
 # ---------------------------------------------------------------------------
