@@ -9,7 +9,9 @@
    "Kinderkonten starten Windows-Spiele mit eigenem Proton-Prefix („Gibeon Proton“): Spielstände von Kind und Eltern bleiben getrennt, und Proton-Spiele aus der Bibliothek der Eltern starten auch im Kinderkonto",
    "Gamemode: Solange er läuft, sind alle anderen Monitore grau abgedeckt – wie im Kindermodus. Der Gamemode selbst bleibt auf dem Hauptbildschirm; ein Klick auf die grauen Flächen holt dich nicht aus dem Spiel",
    "Schreibtisch: Oben rechts auf dem Hauptbildschirm gibt es zwei runde Knöpfe – Gibeon-Forum und Fehler melden. Beim Drüberfahren steht der Name daneben. Im Startmenü stehen die beiden nicht mehr",
-   "Mini-Player: Rechtsklick auf den Schreibtisch › „Mini-Player (YouTube, Twitch)“ – ein kleines, frei verschieb- und skalierbares Fenster, das über allen anderen bleibt. YouTube-Link oder Twitch-Kanal einfügen und nebenher schauen und hören. Anheften lässt sich ein- und ausschalten; Größe und letztes Video bleiben gespeichert"
+   "Mini-Player: Rechtsklick auf den Schreibtisch › „Mini-Player (YouTube, Twitch)“ – ein kleines, frei verschieb- und skalierbares Fenster, das über allen anderen bleibt. YouTube-Link oder Twitch-Kanal einfügen und nebenher schauen und hören. Anheften lässt sich ein- und ausschalten; Größe und letztes Video bleiben gespeichert",
+   "Kinder-Launcher: Unten neben dem Ausschalten gibt es jetzt Lauter, Leiser und Ton an/aus",
+   "Spiele mit Anti-Cheat (z. B. Fortnite über den Epic Games Launcher): IOMMU wird eingeschaltet und kexec gesperrt, wie es Easy Anti-Cheat für Linux verlangt (nach dem Neustart)"
   ],
   "behoben": [
    "Kinderkonto: Nach „Desktop-Modus starten“, Abmelden und erneuter Anmeldung (auch per Gesichtsschlüssel) erschien der normale Desktop statt des Kinder-Launchers. Der Desktop-Modus gilt jetzt nur für genau diese Sitzung und endet beim Abmelden, Sperren oder Kontowechsel endgültig – die nächste Anmeldung startet immer mit dem Kinder-Launcher",
@@ -18,7 +20,8 @@
    "FTP: Bei SFTP-Verbindungen erscheinen Verknüpfungen auf Ordner jetzt als Ordner und lassen sich öffnen – z. B. „www“ auf Gibeon OS Server",
    "Kinderkonto › Für Erwachsene › Desktop-Modus: Lief vorher ein Spiel oder Steam, kam kein Desktop – nur der Mauszeiger. Der Desktop startet jetzt sofort, egal was noch läuft",
    "Taskleiste: Beim Sperren und beim Benutzerwechsel gab es einen Fehler im Hintergrund (fehlende Sprechblase) – behoben",
-   "Kinderkonto: Windows-Spiele (Proton) gingen nach einer Sekunde wieder zu, wenn Proton nur im Konto der Eltern installiert war. Jetzt lädt Steam Proton einmalig für das Kinderkonto nach, mit Hinweis auf dem Bildschirm – danach startet das Spiel"
+   "Kinderkonto: Windows-Spiele (Proton) gingen nach einer Sekunde wieder zu, wenn Proton nur im Konto der Eltern installiert war. Jetzt lädt Steam Proton einmalig für das Kinderkonto nach, mit Hinweis auf dem Bildschirm – danach startet das Spiel",
+   "Kinderkonto: Kein Ton in Spielen – das Kinderkonto gab den Ton oft auf dem Monitor aus. Es übernimmt jetzt Tonausgabe und Lautstärke von einem Administrator (wie schon den Hauptbildschirm; nach dem nächsten Neustart)"
   ]
  },
  {
