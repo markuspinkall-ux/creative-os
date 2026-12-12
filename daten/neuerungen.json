@@ -7,7 +7,9 @@
    "Interne Spiele-Platten werden ab dem nächsten Start fest unter /var/mnt verbunden, damit alle Konten sie unter demselben Pfad sehen. NTFS- und exFAT-Platten mit Spielen sind dann ebenfalls für alle Konten beschreibbar",
    "Nur eine Festplatte: Fertig installierte Spiele aus der Steam-Bibliothek eines Administrators wandern beim Einschalten in den gemeinsamen Spieleordner „Gibeon-Spiele“ (nur wenn es ein Kinderkonto gibt). Das ist dieselbe Platte – es wird nur umbenannt, nichts kopiert oder neu geladen",
    "Kinderkonten starten Windows-Spiele mit eigenem Proton-Prefix („Gibeon Proton“): Spielstände von Kind und Eltern bleiben getrennt, und Proton-Spiele aus der Bibliothek der Eltern starten auch im Kinderkonto",
-   "Gamemode: Solange er läuft, sind alle anderen Monitore grau abgedeckt – wie im Kindermodus. Der Gamemode selbst bleibt auf dem Hauptbildschirm; ein Klick auf die grauen Flächen holt dich nicht aus dem Spiel"
+   "Gamemode: Solange er läuft, sind alle anderen Monitore grau abgedeckt – wie im Kindermodus. Der Gamemode selbst bleibt auf dem Hauptbildschirm; ein Klick auf die grauen Flächen holt dich nicht aus dem Spiel",
+   "Schreibtisch: Oben rechts auf dem Hauptbildschirm gibt es zwei runde Knöpfe – Gibeon-Forum und Fehler melden. Beim Drüberfahren steht der Name daneben. Im Startmenü stehen die beiden nicht mehr",
+   "Mini-Player: Rechtsklick auf den Schreibtisch › „Mini-Player (YouTube, Twitch)“ – ein kleines, frei verschieb- und skalierbares Fenster, das über allen anderen bleibt. YouTube-Link oder Twitch-Kanal einfügen und nebenher schauen und hören. Anheften lässt sich ein- und ausschalten; Größe und letztes Video bleiben gespeichert"
   ],
   "behoben": [
    "Kinderkonto: Nach „Desktop-Modus starten“, Abmelden und erneuter Anmeldung (auch per Gesichtsschlüssel) erschien der normale Desktop statt des Kinder-Launchers. Der Desktop-Modus gilt jetzt nur für genau diese Sitzung und endet beim Abmelden, Sperren oder Kontowechsel endgültig – die nächste Anmeldung startet immer mit dem Kinder-Launcher",
