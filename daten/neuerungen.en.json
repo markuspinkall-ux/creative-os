@@ -11,7 +11,8 @@
    "Desktop: two round buttons at the top right of the main screen – Gibeon Forum and Report a Problem. Hovering shows the name next to them. They're no longer in the Start menu",
    "Mini player: right-click the desktop › “Mini player (YouTube, Twitch)” – a small window you can move and resize freely that stays above all others. Paste a YouTube link or Twitch channel and watch and listen on the side. Pinning can be switched on and off; size and last video are remembered",
    "Kids launcher: next to the power button there are now louder, quieter and sound on/off",
-   "Games with anti-cheat (e.g. Fortnite via the Epic Games Launcher): IOMMU is switched on and kexec is locked, as Easy Anti-Cheat for Linux requires (after restart)"
+   "Games with anti-cheat (e.g. Fortnite via the Epic Games Launcher): IOMMU is switched on and kexec is locked, as Easy Anti-Cheat for Linux requires (after restart)",
+   "FTP: links like sftp://user:password@server open the FTP program and connect right away – e.g. “Quick connect” in the Gibeon Server Center"
   ],
   "behoben": [
    "Child account: after “Start desktop mode”, signing out and signing in again (also with the face key), the normal desktop appeared instead of the kids launcher. Desktop mode now applies to exactly that session only and ends for good on sign-out, lock or account switch – the next sign-in always starts with the kids launcher",
