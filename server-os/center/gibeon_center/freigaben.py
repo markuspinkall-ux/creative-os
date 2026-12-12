@@ -116,6 +116,11 @@ def firewall_pruefen():
             _firewall_445()
     except Exception as e:                      # nie den Start des Server Centers verhindern
         print(f"Firewall für Freigaben: {e}", flush=True)
+    try:
+        from . import sites
+        sites.www_einrichten()
+    except Exception as e:
+        print(f"www-Ordner: {e}", flush=True)
 
 
 def _anwenden(daten):

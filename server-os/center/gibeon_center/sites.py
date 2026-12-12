@@ -158,6 +158,59 @@ def _besitzer(pfad):
             os.chown(os.path.join(wurzel, d), pw.pw_uid, pw.pw_gid)
 
 
+def _gruppe_beschreibbar(pfad):
+    """Webseiten-Ordner für die Gruppe gibeon-web beschreibbar machen (setgid + Standard-ACL):
+    Administratoren in dieser Gruppe laden per SFTP hoch, die Webseite selbst (gibeon-web) liest
+    und schreibt dieselben Dateien – egal wer sie angelegt hat."""
+    if DRY:
+        return
+    for wurzel, ordner, _ in os.walk(pfad):
+        try:
+            os.chmod(wurzel, 0o2775)
+        except OSError:
+            pass
+    run(["setfacl", "-R", "-m", f"g:{APP_USER}:rwX", "-m", f"d:g:{APP_USER}:rwX", "-m", "d:m::rwX", pfad], timeout=120)
+
+
+def www_einrichten():
+    """Ordner „www“ im Home-Ordner jedes Administrators (zeigt auf die Webseiten), damit FTP-/SFTP-
+    Programme die Webseiten finden; Administratoren kommen in die Gruppe gibeon-web und dürfen dort
+    schreiben. Läuft beim Start des Server Centers – auch für Server, die vorher installiert wurden."""
+    if DRY:
+        return
+    import grp
+    try:
+        web = pwd.getpwnam(APP_USER)
+        admins = grp.getgrnam("wheel").gr_mem
+        web_mitglieder = grp.getgrnam(APP_USER).gr_mem
+    except KeyError:
+        return
+    os.makedirs(SITES_ROOT, exist_ok=True)
+    os.chown(SITES_ROOT, web.pw_uid, web.pw_gid)
+    marke = os.path.join(STATE, "www-rechte-1")
+    if not os.path.exists(marke):               # einmal alle vorhandenen Webseiten umstellen
+        _gruppe_beschreibbar(SITES_ROOT)
+        schreibe_datei(marke, "1\n", 0o600)
+    else:
+        os.chmod(SITES_ROOT, 0o2775)
+    for name in admins:
+        try:
+            p = pwd.getpwnam(name)
+        except KeyError:
+            continue
+        if p.pw_uid < 1000:
+            continue
+        if name not in web_mitglieder:
+            run(["usermod", "-aG", APP_USER, name], timeout=30)
+        link = os.path.join(p.pw_dir, "www")
+        if os.path.isdir(p.pw_dir) and not os.path.lexists(link):
+            try:
+                os.symlink(SITES_ROOT, link)
+                os.lchown(link, p.pw_uid, p.pw_gid)
+            except OSError:
+                pass
+
+
 def anlegen(daten):
     seiten = lade()
     art = daten.get("art")
@@ -196,6 +249,7 @@ def anlegen(daten):
             schreibe_datei(pfad, inhalt.format(adr=adresse), 0o644)
         os.chmod(ordner, 0o755)
         _besitzer(ordner)
+        _gruppe_beschreibbar(ordner)
         web_kennzeichnen(ordner)
 
     if daten.get("datenbank") and art != "weiterleitung":
