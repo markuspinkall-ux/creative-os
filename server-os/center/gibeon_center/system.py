@@ -181,14 +181,16 @@ def update_stand():
 
 def update_pruefen():
     def pruefen(log):
-        rc, out = run(["bootc", "upgrade", "--check"], timeout=300)
+        # rpm-ostree statt bootc: bootc verweigert die Prüfung, sobald Erweiterungen aus dem Shop
+        # dazugelegt sind („local rpm-ostree modifications“). rpm-ostree meldet 77 = kein Update.
+        rc, out = run(["rpm-ostree", "upgrade", "--check"], timeout=300)
         log(out)
-        if rc != 0:
-            raise Fehler(tr("Die Prüfung hat nicht geklappt."))
-        if re.search(r"No changes|No update available|keine", out, re.I):
+        if rc == 77 or re.search(r"No updates? available|No changes", out, re.I):
             log("\nGibeon OS Server ist auf dem neuesten Stand.\n")
-        else:
+        elif rc == 0:
             log("\nEin Update ist verfügbar – „Update installieren“ lädt es.\n")
+        else:
+            raise Fehler(tr("Die Prüfung hat nicht geklappt."))
     return AUFTRAEGE.starte(tr("Update prüfen"), [pruefen], paket=True)
 
 

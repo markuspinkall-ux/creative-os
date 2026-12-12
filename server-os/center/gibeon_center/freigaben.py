@@ -92,9 +92,36 @@ def _einzeilig(text):
     return re.sub(r"[\r\n\[\]]", " ", str(text or ""))[:120].strip()
 
 
+FIREWALL_NETZE = (("ipv4", "10.0.0.0/8"), ("ipv4", "172.16.0.0/12"), ("ipv4", "192.168.0.0/16"), ("ipv6", "fd00::/8"))
+
+
+def _firewall_445():
+    """Port 445 (Freigaben) fürs Heimnetz öffnen, falls die Regel fehlt. Server, die vor den
+    Freigaben installiert wurden, haben sie nicht – das Abbild trägt sie nur bei der Installation ein."""
+    geaendert = False
+    for fam, netz in FIREWALL_NETZE:
+        regel = f'rule family="{fam}" source address="{netz}" port port="445" protocol="tcp" accept'
+        code, _ = run(["firewall-cmd", "--permanent", "--query-rich-rule", regel], timeout=20)
+        if code != 0:
+            run(["firewall-cmd", "--permanent", "--add-rich-rule", regel], timeout=20)
+            geaendert = True
+    if geaendert:
+        run(["firewall-cmd", "--reload"], timeout=60)
+
+
+def firewall_pruefen():
+    """Beim Start des Server Centers: gibt es Freigaben, muss Port 445 im Heimnetz offen sein."""
+    try:
+        if lade()["freigaben"]:
+            _firewall_445()
+    except Exception as e:                      # nie den Start des Server Centers verhindern
+        print(f"Firewall für Freigaben: {e}", flush=True)
+
+
 def _anwenden(daten):
     schreibe_datei(SMB_CONF, smb_conf(daten), 0o644)
     if daten["freigaben"]:
+        _firewall_445()
         run(["systemctl", "enable", "--now", "smb.service"], timeout=60)
         run(["systemctl", "reload-or-restart", "smb.service"], timeout=60)
     else:

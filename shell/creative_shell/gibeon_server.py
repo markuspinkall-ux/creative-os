@@ -149,7 +149,7 @@ def freigaben_abrufen(host, benutzer, pw):
         raise ServerFehler(tr("Benutzername oder Passwort stimmen nicht."))
     if r.returncode != 0 and "Disk|" not in text:
         if "NT_STATUS_CONNECTION_REFUSED" in text or "NT_STATUS_HOST_UNREACHABLE" in text or "NT_STATUS_IO_TIMEOUT" in text:
-            raise ServerFehler(tr("Auf dem Server sind noch keine Freigaben eingerichtet (Server Center › Freigaben)."))
+            raise ServerFehler(tr("Der Server lässt keine Verbindung zu den Freigaben zu. Gibt es im Server Center unter Freigaben schon eine Freigabe? Dann den Server einmal auf den neuesten Stand bringen – ältere Installationen haben den Freigabe-Port in der Firewall noch zu."))
         raise ServerFehler(tr("Verbindung fehlgeschlagen: {grund}", grund=text.strip().splitlines()[-1][:160] if text.strip() else "?"))
     return parse_smbclient(r.stdout)
 
