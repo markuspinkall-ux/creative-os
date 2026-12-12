@@ -6,7 +6,8 @@
    "Shares: every user shows their user name and password. “Show” reveals the password, “Hide” hides it again – handy for signing in from Gibeon OS (Control Panel › Gibeon Server).",
    "From now on the Server Center knows the password for new users and after every “Change”. For older users, set it again once via “Change”.",
    "FTP/SFTP: every administrator's home folder now has a “www” folder with all websites. Website files and scripts can be uploaded and edited there directly (e.g. with Gibeon OS's FTP app over SFTP).",
-   "Website files: new “Open www folder” button (under Websites and on the overview) – takes you straight to the folder with all websites. Upload, edit and delete files and scripts there; every file and folder now shows its permissions (e.g. 644), which you can change via “Permissions”, like in FTP programs (644, 755, 777 …, for folders optionally including everything inside)"
+   "Website files: new “Open www folder” button (under Websites and on the overview) – takes you straight to the folder with all websites. Upload, edit and delete files and scripts there; every file and folder now shows its permissions (e.g. 644), which you can change via “Permissions”, like in FTP programs (644, 755, 777 …, for folders optionally including everything inside)",
+   "Shares › www: the folder with all websites can now be switched on as the share “www” – at the top of Shares, choose “Read only” or “Read and write” per user. It then shows up in Gibeon OS's file browser, where homepages, scripts and pictures can be edited and copied in directly"
   ],
   "behoben": [
    "Updates › Check now also works when extensions from the shop are installed (before: “local rpm-ostree modifications … The check didn't work”).",
