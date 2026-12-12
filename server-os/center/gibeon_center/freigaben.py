@@ -14,7 +14,7 @@ import pwd
 import re
 import shutil
 
-from .util import ETC, STATE, Fehler, lese_json, pruefe_name, run, schreibe_datei, schreibe_json
+from .util import ETC, SITES_ROOT, STATE, Fehler, lese_json, pruefe_name, run, schreibe_datei, schreibe_json
 
 DATEI = os.path.join(STATE, "freigaben.json")
 # Passwörter der Freigabe-Benutzer zum Nachschauen im Server Center (Samba selbst kennt nur den
@@ -30,10 +30,22 @@ BENUTZER_RE = re.compile(r"^[a-z][a-z0-9-]{0,31}$")
 HEIMNETZ = "127. 10. 172.16.0.0/12 192.168. ::1 fd00::/8 fe80::/10"
 
 
+# Der www-Ordner (alle Webseiten) als eigene Freigabe „www“: So landet man im Dateibrowser von
+# Gibeon OS direkt bei den Homepages. Schreiben läuft über die Gruppe gibeon-web wie beim Server Center.
+WWW = "www"
+WEB_GRUPPE = "gibeon-web"
+
+
 def lade():
     daten = lese_json(DATEI, {})
+    www = daten.get(WWW) if isinstance(daten.get(WWW), dict) else {}
     return {"benutzer": [b for b in daten.get("benutzer", []) if isinstance(b, str)],
-            "freigaben": [f for f in daten.get("freigaben", []) if isinstance(f, dict) and f.get("name")]}
+            "freigaben": [f for f in daten.get("freigaben", []) if isinstance(f, dict) and f.get("name")],
+            WWW: {"rechte": www.get("rechte") if isinstance(www.get("rechte"), dict) else {}}}
+
+
+def _www_aktiv(daten):
+    return any(r in RECHTE for b, r in daten[WWW]["rechte"].items() if b in daten["benutzer"])
 
 
 def _speichere(daten):
@@ -45,6 +57,7 @@ def status():
     _, aktiv = run(["systemctl", "is-active", "smb.service"], timeout=10)
     for f in daten["freigaben"]:
         f["pfad"] = os.path.join(WURZEL, f["name"])
+    daten[WWW]["pfad"] = SITES_ROOT
     return {**daten, "aktiv": aktiv.strip() == "active", "wurzel": WURZEL}
 
 
@@ -85,6 +98,21 @@ def smb_conf(daten):
             "   directory mask = 2775",
             "",
         ]
+    if _www_aktiv(daten):
+        rechte = {b: r for b, r in daten[WWW]["rechte"].items() if b in daten["benutzer"] and r in RECHTE}
+        schreiber = sorted(b for b, r in rechte.items() if r == "schreiben")
+        zeilen += [
+            f"[{WWW}]",
+            f"   path = {SITES_ROOT}",
+            "   comment = Webseiten (www-Ordner)",
+            f"   valid users = {' '.join(sorted(rechte))}",
+            "   read only = yes",
+            f"   write list = {' '.join(schreiber)}" if schreiber else "   write list =",
+            f"   force group = {WEB_GRUPPE}",
+            "   create mask = 0664",
+            "   directory mask = 2775",
+            "",
+        ]
     return "\n".join(zeilen)
 
 
@@ -112,7 +140,8 @@ def _firewall_445():
 def firewall_pruefen():
     """Beim Start des Server Centers: gibt es Freigaben, muss Port 445 im Heimnetz offen sein."""
     try:
-        if lade()["freigaben"]:
+        d = lade()
+        if d["freigaben"] or _www_aktiv(d):
             _firewall_445()
     except Exception as e:                      # nie den Start des Server Centers verhindern
         print(f"Firewall für Freigaben: {e}", flush=True)
@@ -125,7 +154,12 @@ def firewall_pruefen():
 
 def _anwenden(daten):
     schreibe_datei(SMB_CONF, smb_conf(daten), 0o644)
-    if daten["freigaben"]:
+    if _www_aktiv(daten):
+        # SELinux: Samba darf die Webseiten (httpd-Dateien) nur mit diesem Schalter freigeben
+        code, out = run(["getsebool", "samba_export_all_rw"], timeout=20)
+        if code == 0 and "--> on" not in out:
+            run(["setsebool", "-P", "samba_export_all_rw", "on"], timeout=300)
+    if daten["freigaben"] or _www_aktiv(daten):
         _firewall_445()
         run(["systemctl", "enable", "--now", "smb.service"], timeout=60)
         run(["systemctl", "reload-or-restart", "smb.service"], timeout=60)
@@ -140,7 +174,7 @@ def anlegen(b):
     name = pruefe_name(b.get("name"), tr("Name der Freigabe"))
     if any(f["name"] == name for f in daten["freigaben"]):
         raise Fehler(tr("Eine Freigabe „{name}“ gibt es schon.", name=name), 409)
-    if name in ("global", "homes", "printers", "ipc", "benutzer"):
+    if name in ("global", "homes", "printers", "ipc", "benutzer", WWW):
         raise Fehler(tr("Dieser Name ist bei Samba reserviert."))
     pfad = os.path.join(WURZEL, name)
     os.makedirs(pfad, exist_ok=True)
@@ -162,6 +196,12 @@ def _rechte(werte, benutzer):
 
 def aendern(name, b):
     daten = lade()
+    if name == WWW:                               # www-Ordner: nur Rechte
+        if "rechte" in b:
+            daten[WWW]["rechte"] = _rechte(b["rechte"], daten["benutzer"])
+        _speichere(daten)
+        _anwenden(daten)
+        return status()
     f = next((f for f in daten["freigaben"] if f["name"] == name), None)
     if not f:
         raise Fehler(tr("Freigabe nicht gefunden."), 404)

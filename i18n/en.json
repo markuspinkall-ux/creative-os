@@ -5544,5 +5544,7 @@
  "Besitzer: {0} · Gruppe: {1} · Alle: {2}": "Owner: {0} · Group: {1} · Everyone: {2}",
  "lesen": "read",
  "schreiben": "write",
- "nichts": "nothing"
+ "nichts": "nothing",
+ "Freigaben › www: Der Ordner mit allen Webseiten lässt sich jetzt als Freigabe „www“ einschalten – oben unter Freigaben pro Benutzer „Nur lesen“ oder „Lesen und schreiben“ wählen. Dann erscheint er im Dateibrowser von Gibeon OS, und Homepages, Skripte und Bilder lassen sich direkt dort bearbeiten und hineinkopieren": "Shares › www: the folder with all websites can now be switched on as the share “www” – at the top of Shares, choose “Read only” or “Read and write” per user. It then shows up in Gibeon OS's file browser, where homepages, scripts and pictures can be edited and copied in directly",
+ "disabled title=\\\"Erst einen Benutzer anlegen\\\"": "disabled title=\\\"Create a user first\\\""
 }

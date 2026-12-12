@@ -180,6 +180,20 @@ class Freigaben(unittest.TestCase):
         self.assertIn("hosts allow = 127. 10. 172.16.0.0/12 192.168.", conf)
         self.assertNotIn("Urlaub\n", conf)                           # keine Zeilen einschmuggeln
         self.assertEqual(conf.count("[global]"), 1)
+        # www-Ordner (Webseiten) als eigene Freigabe, nur mit Rechten; Name „www“ reserviert
+        self.assertNotIn("[www]", conf)
+        st = freigaben.aendern("www", {"rechte": {"familie": "schreiben", "fremd": "lesen"}})
+        self.assertEqual(st["www"]["rechte"], {"familie": "schreiben"})
+        conf = open(freigaben.SMB_CONF, encoding="utf-8").read()
+        www = conf.split("[www]", 1)[1]
+        self.assertIn(f"path = {os.path.join(TMP, 'sites')}", www)
+        self.assertIn("valid users = familie", www)
+        self.assertIn("write list = familie", www)
+        self.assertIn("force group = gibeon-web", www)
+        with self.assertRaises(Fehler):
+            freigaben.anlegen({"name": "www", "rechte": {}})
+        freigaben.aendern("www", {"rechte": {}})
+        self.assertNotIn("[www]", open(freigaben.SMB_CONF, encoding="utf-8").read())
         # ohne Rechte: Freigabe ist zu (leere „valid users“ hieße sonst: alle)
         freigaben.aendern("fotos", {"rechte": {}})
         self.assertIn("available = no", open(freigaben.SMB_CONF, encoding="utf-8").read())
