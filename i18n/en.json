@@ -5536,5 +5536,13 @@
  "Über anderen Fenstern halten": "Keep above other windows",
  "Mini-Player schließen": "Close mini player",
  "Das ist kein YouTube-Link und kein Twitch-Kanal.": "That's not a YouTube link or a Twitch channel.",
- "Video": "Video"
+ "Video": "Video",
+ "Webseiten-Dateien: Neuer Knopf „www-Ordner öffnen“ (unter Webseiten und in der Übersicht) – führt direkt in den Ordner mit allen Webseiten. Dort Dateien und Skripte hochladen, bearbeiten und löschen; bei jeder Datei und jedem Ordner stehen jetzt die Rechte (z. B. 644) und lassen sich über „Rechte“ ändern, wie bei FTP-Programmen (644, 755, 777 …, für Ordner auf Wunsch mit allem darin)": "Website files: new “Open www folder” button (under Websites and on the overview) – takes you straight to the folder with all websites. Upload, edit and delete files and scripts there; every file and folder now shows its permissions (e.g. 644), which you can change via “Permissions”, like in FTP programs (644, 755, 777 …, for folders optionally including everything inside)",
+ "Bitte drei Ziffern von 0 bis 7 angeben, z. B. 755.": "Please enter three digits from 0 to 7, e.g. 755.",
+ "Der Hauptordner behält seine Rechte.": "The main folder keeps its permissions.",
+ "ausführen": "execute",
+ "Besitzer: {0} · Gruppe: {1} · Alle: {2}": "Owner: {0} · Group: {1} · Everyone: {2}",
+ "lesen": "read",
+ "schreiben": "write",
+ "nichts": "nothing"
 }

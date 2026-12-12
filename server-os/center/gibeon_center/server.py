@@ -284,6 +284,12 @@ def dateien_ordner(h, q, b, wurzel):
     return {"ok": True}
 
 
+@route("POST", "/api/dateien/(webseiten|skripte)/rechte")
+def dateien_rechte(h, q, b, wurzel):
+    files.rechte(wurzel, b.get("pfad"), b.get("modus"), bool(b.get("rekursiv")))
+    return {"ok": True}
+
+
 @route("POST", "/api/dateien/(webseiten|skripte)/loeschen")
 def dateien_loeschen(h, q, b, wurzel):
     files.loeschen(wurzel, b.get("pfad"))
