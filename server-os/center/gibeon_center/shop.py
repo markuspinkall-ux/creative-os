@@ -8,6 +8,7 @@ try:
 except ImportError:  # außerhalb von Gibeon OS
     def tr(text, **values):
         return text.format(**values) if values else text
+import json
 import os
 import re
 
@@ -66,8 +67,28 @@ def eintrag(eid):
 
 
 def installiert(e):
-    rc, _ = run(["rpm", "-q", e["pruef"]], timeout=15)
+    # --whatprovides: Fedora benennt manche Pakete nach Version (nodejs → nodejs22/nodejs24,
+    # Java ähnlich) – „nodejs“ ist dann nur noch ein Sammelname, den rpm -q nicht findet.
+    rc, _ = run(["rpm", "-q", "--whatprovides", e["pruef"]], timeout=15)
     return rc == 0
+
+
+def _vorgemerkt():
+    """Pakete, die eine noch nicht gestartete Systemversion schon enthält (rpm-ostree konnte sie
+    nicht sofort live einspielen, z. B. weil ein Update auf den Neustart wartet)."""
+    rc, out = run(["rpm-ostree", "status", "--json"], timeout=30)
+    if rc != 0:
+        return set()
+    try:
+        deps = json.loads(out).get("deployments", [])
+    except ValueError:
+        return set()
+    vor = set()
+    for d in deps:
+        if d.get("booted"):
+            break                                   # nur Versionen vor der laufenden zählen
+        vor.update(d.get("requested-packages", []) or [])
+    return vor
 
 
 def version(e):
@@ -82,11 +103,13 @@ def version(e):
 
 def liste():
     ergebnis = []
+    vor = _vorgemerkt()
     for e in KATALOG:
         drin = installiert(e)
         ergebnis.append({
             "id": e["id"], "name": e["name"], "kurz": e["kurz"], "art": e["art"], "text": e["text"],
             "installiert": drin, "grund": bool(e.get("grund")), "version": version(e) if drin else "",
+            "nach_neustart": (not drin) and any(p in vor for p in e["pakete"]),
             "braucht": e.get("braucht", ""),
         })
     return ergebnis

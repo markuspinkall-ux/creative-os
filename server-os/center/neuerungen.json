@@ -9,7 +9,8 @@
     ],
     "behoben": [
       "Updates › Prüfen klappt jetzt auch, wenn Erweiterungen aus dem Shop installiert sind (vorher: „local rpm-ostree modifications … Die Prüfung hat nicht geklappt“).",
-      "Freigaben auf Servern, die vor den Freigaben installiert wurden: Die Firewall ließ den Freigabe-Port nicht durch, Gibeon OS meldete deshalb „noch keine Freigaben“. Das Server Center trägt die Regel jetzt selbst nach (nur fürs Heimnetz)."
+      "Freigaben auf Servern, die vor den Freigaben installiert wurden: Die Firewall ließ den Freigabe-Port nicht durch, Gibeon OS meldete deshalb „noch keine Freigaben“. Das Server Center trägt die Regel jetzt selbst nach (nur fürs Heimnetz).",
+      "Shop: Node.js (und andere Pakete, die Fedora nach Version benennt) wurden installiert, aber nicht als „Installiert“ angezeigt. Pakete, die erst nach dem nächsten Neustart aktiv werden, stehen jetzt als solche da"
     ]
   },
   {

@@ -304,6 +304,8 @@ async function shopAnsicht(el, nr) {
           ${x.installiert
             ? `<span class="klein" style="flex:1;color:var(--gut)">${x.grund ? "Fest im System" : "Installiert"}${x.version ? " · " + esc(x.version) : ""}</span>
                ${x.grund ? "" : `<button data-a="entfernen" data-id="${x.id}">Entfernen</button>`}`
+            : x.nach_neustart
+            ? `<span class="klein" style="flex:1;color:var(--text-2)">Installiert – aktiv nach dem nächsten Neustart (System)</span>`
             : `<span class="klein leise" style="flex:1">${x.braucht ? "braucht " + esc(x.braucht) : "Nicht installiert"}</span>
                <button class="haupt" data-a="installieren" data-id="${x.id}">Installieren</button>`}
         </div></article>`).join("") || `<div class="leer">Nichts gefunden.</div>`}</div>`;
