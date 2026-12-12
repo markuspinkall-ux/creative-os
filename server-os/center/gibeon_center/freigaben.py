@@ -17,6 +17,10 @@ import shutil
 from .util import ETC, STATE, Fehler, lese_json, pruefe_name, run, schreibe_datei, schreibe_json
 
 DATEI = os.path.join(STATE, "freigaben.json")
+# Passwörter der Freigabe-Benutzer zum Nachschauen im Server Center (Samba selbst kennt nur den
+# Hash). Nur root kann die Datei lesen (0600 in /var/lib/gibeon-server, 0700); das Server Center ist
+# nur nach Anmeldung und nur aus dem Heimnetz erreichbar.
+PASSWOERTER = os.path.join(STATE, "freigaben-passwoerter.json")
 WURZEL = os.environ.get("GIBEON_FREIGABEN", "/var/srv/freigaben")
 SMB_CONF = os.path.join(ETC, "samba", "smb.conf")
 GRUPPE = "gibeon-freigabe"
@@ -186,11 +190,22 @@ def benutzer_speichern(b):
             run(["userdel", name])
         raise Fehler(tr("Samba hat das Passwort nicht angenommen: {grund}", grund=out.strip()[-200:]), 500)
     run(["smbpasswd", "-e", name])
+    pw = lese_json(PASSWOERTER, {})
+    pw[name] = passwort
+    schreibe_json(PASSWOERTER, pw)
     if neu:
         daten["benutzer"].append(name)
         daten["benutzer"].sort()
         _speichere(daten)
     return status()
+
+
+def benutzer_passwort(name):
+    """Passwort eines Freigabe-Benutzers zum Anzeigen (None, wenn es vor dieser Funktion gesetzt wurde)."""
+    if name not in lade()["benutzer"]:
+        raise Fehler(tr("Benutzer nicht gefunden."), 404)
+    pw = lese_json(PASSWOERTER, {}).get(name)
+    return {"name": name, "passwort": pw if isinstance(pw, str) else None}
 
 
 def benutzer_loeschen(name):
@@ -199,6 +214,9 @@ def benutzer_loeschen(name):
         raise Fehler(tr("Benutzer nicht gefunden."), 404)
     run(["smbpasswd", "-x", name])
     run(["userdel", name])
+    pw = lese_json(PASSWOERTER, {})
+    if pw.pop(name, None) is not None:
+        schreibe_json(PASSWOERTER, pw)
     daten["benutzer"].remove(name)
     for f in daten["freigaben"]:
         (f.get("rechte") or {}).pop(name, None)

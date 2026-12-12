@@ -116,6 +116,12 @@ class Freigaben(unittest.TestCase):
     def test_freigabe_mit_rechten(self):
         freigaben.benutzer_speichern({"name": "familie", "passwort": "geheim123"})
         freigaben.benutzer_speichern({"name": "gast-pc", "passwort": "geheim123"})
+        self.assertEqual(freigaben.benutzer_passwort("familie")["passwort"], "geheim123")
+        self.assertEqual(oct(os.stat(freigaben.PASSWOERTER).st_mode & 0o777), "0o600")
+        freigaben.benutzer_speichern({"name": "familie", "passwort": "neues-geheim"})
+        self.assertEqual(freigaben.benutzer_passwort("familie")["passwort"], "neues-geheim")
+        with self.assertRaises(Exception):
+            freigaben.benutzer_passwort("gibtsnicht")
         st = freigaben.anlegen({"name": "fotos", "beschreibung": "Urlaub\n[global]",
                                 "rechte": {"familie": "schreiben", "gast-pc": "lesen", "fremd": "schreiben"}})
         self.assertTrue(os.path.isdir(os.path.join(TMP, "freigaben", "fotos")))
