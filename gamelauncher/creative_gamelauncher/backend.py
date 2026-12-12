@@ -8,7 +8,9 @@ except ImportError:  # außerhalb von Gibeon OS
 import json
 import os
 import queue
+import re
 import shutil
+import subprocess
 import threading
 import time
 from pathlib import Path
@@ -506,6 +508,37 @@ class Launcher(QObject):
         proc.finished.connect(fertig)
         proc.start("pkexec", ["/usr/libexec/creative-users-helper", "kind-pause"])
         self._adult_proc = proc
+
+    # ---- Lautstärke (Kinder-Launcher) ------------------------------------------------------------
+    volumeChanged = Signal()
+    volume = Property(int, lambda self: getattr(self, "_volume", 0), notify=volumeChanged)
+    muted = Property(bool, lambda self: getattr(self, "_muted", False), notify=volumeChanged)
+
+    @Slot()
+    def refreshVolume(self):
+        """Lautstärke des Standard-Ausgabegeräts lesen (wpctl: „Volume: 0.45 [MUTED]“)."""
+        try:
+            out = subprocess.run(["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"], capture_output=True,
+                                 text=True, timeout=3).stdout
+        except (OSError, subprocess.SubprocessError):
+            return
+        m = re.search(r"([0-9.]+)", out)
+        if m:
+            self._volume = round(float(m.group(1)) * 100)
+            self._muted = "MUTED" in out
+            self.volumeChanged.emit()
+
+    @Slot(int)
+    def stepVolume(self, delta):
+        schritt = f"{abs(int(delta))}%{'+' if delta > 0 else '-'}"
+        subprocess.run(["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "0"], capture_output=True, timeout=3)
+        subprocess.run(["wpctl", "set-volume", "-l", "1.0", "@DEFAULT_AUDIO_SINK@", schritt], capture_output=True, timeout=3)
+        self.refreshVolume()
+
+    @Slot()
+    def toggleMute(self):
+        subprocess.run(["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"], capture_output=True, timeout=3)
+        self.refreshVolume()
 
     @Slot()
     def startDesktop(self):

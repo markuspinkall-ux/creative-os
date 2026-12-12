@@ -25,6 +25,17 @@ if grep -qx "$(id -un)" /var/lib/creative-os/kinderkonten 2>/dev/null; then
         mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}"
         cp -f /var/lib/creative-os/kwinoutputconfig.json "${XDG_CONFIG_HOME:-$HOME/.config}/kwinoutputconfig.json" 2>/dev/null
     fi
+    # Ton wie bei den Eltern (Ausgabegerät und Lautstärke) – sonst landet er oft auf dem Monitor
+    wp="${XDG_STATE_HOME:-$HOME/.local/state}/wireplumber"
+    geteilt=""
+    for f in default-nodes default-routes; do
+        if [ -s "/var/lib/creative-os/wireplumber/$f" ]; then
+            mkdir -p "$wp"
+            cp -f "/var/lib/creative-os/wireplumber/$f" "$wp/$f" 2>/dev/null && geteilt=1
+        fi
+    done
+    # WirePlumber läuft evtl. schon (startet mit der Anmeldung) – dann die Einstellung neu einlesen
+    [ -n "$geteilt" ] && systemctl --user try-restart wireplumber.service >/dev/null 2>&1
 fi
 # Aufgeräumtes Startmenü (nur die nötigsten Apps, deutsche Namen, Gibeon-Symbole)
 data="${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"

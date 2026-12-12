@@ -527,6 +527,69 @@ Window {
         font.family: Theme.fontFamily; font.pixelSize: win.px(22)
     }
 
+    // ---- Lautstärke (links neben dem Ausschalten) ----------------------------------------------
+    Rectangle {
+        id: lautRegler
+        anchors.right: power.left
+        anchors.rightMargin: win.px(20)
+        anchors.verticalCenter: power.verticalCenter
+        width: lautRow.implicitWidth + win.px(24)
+        height: win.px(72)
+        radius: height / 2
+        color: Theme.light ? "#ffffff" : Theme.raised
+        border.color: Theme.hairline
+        Component.onCompleted: launcher.refreshVolume()
+        Row {
+            id: lautRow
+            anchors.centerIn: parent
+            spacing: win.px(6)
+            Repeater {
+                model: [{ key: "leiser", text: "−", label: I18n.tr("Leiser") }, { key: "ton", text: "", label: I18n.tr("Ton an/aus") }, { key: "lauter", text: "+", label: I18n.tr("Lauter") }]
+                delegate: Rectangle {
+                    id: lautKnopf
+                    required property var modelData
+                    width: modelData.key === "ton" ? lautText.implicitWidth + win.px(70) : win.px(56)
+                    height: win.px(56)
+                    radius: height / 2
+                    color: lautMouse.containsMouse ? Theme.pressed : "transparent"
+                    Text {
+                        visible: lautKnopf.modelData.key !== "ton"
+                        anchors.centerIn: parent
+                        text: lautKnopf.modelData.text
+                        color: Theme.text
+                        font.family: Theme.fontFamily; font.pixelSize: win.px(34); font.bold: true
+                    }
+                    Row {
+                        visible: lautKnopf.modelData.key === "ton"
+                        anchors.centerIn: parent
+                        spacing: win.px(8)
+                        SvgIcon { anchors.verticalCenter: parent.verticalCenter; name: launcher.muted ? "volume-off" : "volume"; size: win.px(28) }
+                        Text {
+                            id: lautText
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: launcher.muted ? I18n.tr("Aus") : launcher.volume + " %"
+                            color: Theme.text
+                            font.family: Theme.fontFamily; font.pixelSize: win.px(22)
+                        }
+                    }
+                    MouseArea {
+                        id: lautMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            if (lautKnopf.modelData.key === "leiser") launcher.stepVolume(-5)
+                            else if (lautKnopf.modelData.key === "lauter") launcher.stepVolume(5)
+                            else launcher.toggleMute()
+                        }
+                    }
+                    Accessible.role: Accessible.Button
+                    Accessible.name: modelData.label
+                }
+            }
+        }
+    }
+
     // ---- Wirklich ausschalten? ------------------------------------------------------------------
     Rectangle {
         anchors.fill: parent

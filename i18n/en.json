@@ -5546,5 +5546,8 @@
  "schreiben": "write",
  "nichts": "nothing",
  "Freigaben › www: Der Ordner mit allen Webseiten lässt sich jetzt als Freigabe „www“ einschalten – oben unter Freigaben pro Benutzer „Nur lesen“ oder „Lesen und schreiben“ wählen. Dann erscheint er im Dateibrowser von Gibeon OS, und Homepages, Skripte und Bilder lassen sich direkt dort bearbeiten und hineinkopieren": "Shares › www: the folder with all websites can now be switched on as the share “www” – at the top of Shares, choose “Read only” or “Read and write” per user. It then shows up in Gibeon OS's file browser, where homepages, scripts and pictures can be edited and copied in directly",
- "disabled title=\\\"Erst einen Benutzer anlegen\\\"": "disabled title=\\\"Create a user first\\\""
+ "disabled title=\\\"Erst einen Benutzer anlegen\\\"": "disabled title=\\\"Create a user first\\\"",
+ "Kinderkonto: Kein Ton in Spielen – das Kinderkonto gab den Ton oft auf dem Monitor aus. Es übernimmt jetzt Tonausgabe und Lautstärke von einem Administrator (wie schon den Hauptbildschirm; nach dem nächsten Neustart)": "Child account: no sound in games – the child account often sent sound to the monitor. It now takes over sound output and volume from an administrator (like the main screen already; after the next restart)",
+ "Kinder-Launcher: Unten neben dem Ausschalten gibt es jetzt Lauter, Leiser und Ton an/aus": "Kids launcher: next to the power button there are now louder, quieter and sound on/off",
+ "Ton an/aus": "Sound on/off"
 }
