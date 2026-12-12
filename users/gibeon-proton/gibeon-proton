@@ -1,0 +1,39 @@
+#!/bin/bash
+# Gibeon Proton – Steam-Play-Standard in Kinderkonten.
+# Startet das Proton, das schon in einer Steam-Bibliothek liegt (meist von den Eltern installiert),
+# aber mit einem eigenen Wine-Prefix im eigenen Konto. Wine verweigert den Start mit einem Prefix,
+# der einem anderen Konto gehört („is not owned by you“) – genau das passiert in gemeinsamen
+# Bibliotheken. Nebenbei bleiben die Spielstände von Kind und Eltern getrennt.
+verb="${1:-waitforexitandrun}"
+shift
+app="${STEAM_COMPAT_APP_ID:-${SteamAppId:-0}}"
+eigen="${GIBEON_PROTON_DATEN:-$HOME/.local/share/gibeon-proton/compatdata}/$app"
+mkdir -p "$eigen"
+export STEAM_COMPAT_DATA_PATH="$eigen"
+
+# Proton suchen: alle Bibliotheken, die Steam übergibt, dazu die üblichen Orte
+kandidaten=()
+IFS=: read -ra libs <<< "${STEAM_COMPAT_LIBRARY_PATHS:-}:${STEAM_COMPAT_CLIENT_INSTALL_PATH:-}"
+for l in "${libs[@]}" /var/lib/gibeon-steam/SteamLibrary "$HOME/.local/share/Steam" /var/mnt/* /var/mnt/*/* \
+         /run/media/*/* /run/media/*/*/*; do
+    [ -n "$l" ] || continue
+    for c in "$l/common" "$l/steamapps/common"; do
+        for p in "$c"/Proton*; do
+            [ -x "$p/proton" ] && kandidaten+=("$p")
+        done
+    done
+done
+proton=""
+for p in "${kandidaten[@]}"; do
+    case "$(basename "$p")" in "Proton - Experimental") proton="$p"; break ;; esac
+done
+if [ -z "$proton" ] && [ "${#kandidaten[@]}" -gt 0 ]; then
+    proton=$(for p in "${kandidaten[@]}"; do printf '%s\t%s\n' "$(basename "$p")" "$p"; done \
+             | grep -E '^Proton [0-9]' | sort -V | tail -n1 | cut -f2)
+    [ -n "$proton" ] || proton="${kandidaten[0]}"
+fi
+if [ -z "$proton" ]; then
+    echo "Gibeon Proton: Kein Proton gefunden – bitte in einem Elternkonto ein Windows-Spiel einmal starten oder Proton in Steam installieren." >&2
+    exit 1
+fi
+exec "$proton/proton" "$verb" "$@"

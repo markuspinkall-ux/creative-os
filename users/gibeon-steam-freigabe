@@ -1,0 +1,375 @@
+#!/usr/bin/python3 -I
+"""Gibeon OS: Steam-Spiele für alle Konten freigeben (läuft als root).
+
+Kinderkonten (und alle anderen Konten) sollen die Spiele der Eltern spielen können, ohne sie neu
+herunterzuladen. Dafür braucht Steam in jeder Bibliothek Schreibrechte – sonst lässt sich die Platte
+in Steam nicht hinzufügen, Steam hält die Spiele für nicht installiert und will sie neu laden.
+
+  • Steam-Bibliotheken auf weiteren Platten (/var/mnt, /run/media …): Lesen und Schreiben für die
+    Gruppe gibeon-spiele (alle Konten), auch für neue Dateien (Standard-ACL). Auf eine Platte, die ein
+    anderes Konto verbunden hat (/run/media/<Konto>), dürfen alle hindurch.
+  • Interne Spiele-Platten bekommen einen festen Platz unter /var/mnt (fstab, ab dem nächsten Start):
+    alle Konten sehen sie unter demselben Pfad, egal wer angemeldet ist. NTFS/exFAT gehören dann der
+    Gruppe gibeon-spiele (umask=002), denn dort gibt es keine Rechte pro Datei.
+  • Nur eine Festplatte (--start, beim Einschalten): Fertig installierte Spiele aus der Steam-Bibliothek
+    eines Administrators wandern in den gemeinsamen Ordner /var/lib/gibeon-steam/SteamLibrary. Das ist
+    dieselbe Platte, also nur ein Umbenennen – sofort fertig, nichts wird kopiert oder neu geladen.
+    Steam der Eltern bekommt den Ordner eingetragen. Nur, wenn es Kinderkonten gibt.
+  • Kinderkonten (--start): Steam Play startet Windows-Spiele mit „gibeon-proton“ – eigenes
+    Wine-Prefix im Kinderkonto (Wine startet nicht mit dem Prefix eines anderen Kontos).
+
+  gibeon-steam-freigabe            Bibliotheken freigeben (Zeitgeber, im Hintergrund)
+  gibeon-steam-freigabe --start    beim Einschalten: Spiele der Eltern teilen, Kinderkonten einrichten
+"""
+import grp
+import json
+import os
+import pwd
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, os.environ.get("GIBEON_GAMELAUNCHER_LIB", "/usr/lib/creative-gamelauncher"))
+from creative_gamelauncher import steam  # noqa: E402
+
+GRP = "gibeon-spiele"
+KIDS = Path(os.environ.get("GIBEON_KINDERKONTEN", "/var/lib/creative-os/kinderkonten"))
+FSTAB = Path(os.environ.get("GIBEON_FSTAB", "/etc/fstab"))
+RUN = Path(os.environ.get("GIBEON_FREIGABE_RUN", "/run/gibeon-steam-freigabe"))
+VAR_MNT = Path(os.environ.get("GIBEON_VAR_MNT", "/var/mnt"))
+MARK = "# Gibeon OS: Spiele-Platte für alle Konten (Kinder-Launcher)"
+POSIX = {"ext4", "ext3", "ext2", "btrfs", "xfs", "f2fs", "bcachefs"}
+FAT = {"ntfs", "ntfs3", "fuseblk", "exfat", "vfat"}
+SPEC = f"g:{GRP}:rwX,m::rwX"
+DSPEC = f"d:g:{GRP}:rwX,d:m::rwX"
+
+
+def log(msg):
+    print(msg, flush=True)
+
+
+def run(*args):
+    try:
+        return subprocess.run(args, capture_output=True, text=True, timeout=3600)
+    except (OSError, subprocess.SubprocessError) as exc:
+        return subprocess.CompletedProcess(args, 1, "", str(exc))
+
+
+def group_gid():
+    try:
+        return grp.getgrnam(GRP).gr_gid
+    except KeyError:
+        return None
+
+
+def kids():
+    try:
+        return [l.strip() for l in KIDS.read_text(encoding="utf-8").splitlines() if l.strip()]
+    except OSError:
+        return []
+
+
+# ---- Platten ------------------------------------------------------------------------------------
+def mounts():
+    out = []
+    try:
+        with open("/proc/self/mounts", encoding="utf-8") as fh:
+            for line in fh:
+                dev, mp, fstype = line.split()[:3]
+                out.append((dev, mp.replace("\\040", " "), fstype))
+    except OSError:
+        pass
+    return out
+
+
+def mount_of(path):
+    path = str(path)
+    best = None
+    for dev, mp, fstype in mounts():
+        if path == mp or path.startswith(mp.rstrip("/") + "/"):
+            if best is None or len(mp) > len(best[1]):
+                best = (dev, mp, fstype)
+    return best
+
+
+def blockinfo(dev):
+    r = run("lsblk", "-J", "-o", "UUID,FSTYPE,RM,HOTPLUG,LABEL", dev)
+    try:
+        nodes = json.loads(r.stdout).get("blockdevices", [])
+        return nodes[0] if nodes else {}
+    except (ValueError, AttributeError):
+        return {}
+
+
+# ---- Rechte --------------------------------------------------------------------------------------
+def lacks_group_write(p):
+    try:
+        return not (os.lstat(p).st_mode & 0o020)
+    except OSError:
+        return False
+
+
+def share_entries(paths):
+    """Nur die angegebenen Einträge (nicht rekursiv) für die Gruppe beschreibbar machen."""
+    dirs = [str(p) for p in paths if p.is_dir() and not p.is_symlink() and lacks_group_write(p)]
+    files = [str(p) for p in paths if p.is_file() and not p.is_symlink() and lacks_group_write(p)]
+    for i in range(0, len(dirs), 200):
+        run("setfacl", "-m", f"{SPEC},{DSPEC}", *dirs[i:i + 200])
+    for i in range(0, len(files), 200):
+        run("setfacl", "-m", SPEC, *files[i:i + 200])
+
+
+def share_tree(root):
+    """Alles unterhalb von root, dem die Gruppen-Schreibrechte fehlen (bleibt auf der Platte)."""
+    nice = ["nice", "-n", "19", "ionice", "-c", "3"]
+    subprocess.run(nice + ["find", str(root), "-xdev", "-type", "d", "!", "-perm", "-g=w",
+                           "-exec", "setfacl", "-m", f"{SPEC},{DSPEC}", "{}", "+"], capture_output=True)
+    subprocess.run(nice + ["find", str(root), "-xdev", "!", "-type", "d", "!", "-type", "l", "!", "-perm", "-g=w",
+                           "-exec", "setfacl", "-m", SPEC, "{}", "+"], capture_output=True)
+
+
+def shallow(lib):
+    """Was Steam laufend neu anlegt: Spielordner, Manifeste, Prefixe – ohne die ganze Platte zu lesen."""
+    sa = lib / "steamapps"
+    items = [lib, sa, lib / "libraryfolder.vdf", sa / "libraryfolder.vdf", sa / "libraryfolders.vdf"]
+    items += list(sa.glob("*.acf"))
+    for sub in ("common", "compatdata", "shadercache", "downloading", "temp", "workshop", "workshop/content"):
+        d = sa / sub
+        items.append(d)
+        try:
+            items += [d / e for e in os.listdir(d)]
+        except OSError:
+            pass
+    share_entries([p for p in items if p.exists()])
+
+
+def traverse(lib, mp):
+    """Durch die Ordner oberhalb der Bibliothek dürfen alle hindurch (z. B. /run/media/markus)."""
+    p = Path(lib)
+    for parent in [p, *p.parents]:
+        if str(parent) == "/":
+            break
+        try:
+            if not (os.stat(parent).st_mode & 0o001):
+                run("setfacl", "-m", f"g:{GRP}:x", str(parent))
+        except OSError:
+            pass
+
+
+# ---- fstab ---------------------------------------------------------------------------------------
+def fstab_lines():
+    try:
+        return FSTAB.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return []
+
+
+def fstab_write(lines):
+    FSTAB.write_text("\n".join(lines).rstrip("\n") + "\n", encoding="utf-8")
+    run("systemctl", "daemon-reload")
+
+
+def fat_opts(opts, uid, gid):
+    keep = [o for o in opts.split(",") if o and not re.match(r"^(gid|umask|dmask|fmask)=", o)]
+    if not any(o.startswith("uid=") for o in keep):
+        keep.insert(0, f"uid={uid}")
+    return ",".join([keep[0], f"gid={gid}", "umask=002", *keep[1:]])
+
+
+def slug_dir(label):
+    slug = re.sub(r"[^A-Za-z0-9_-]", "_", (label or "Spiele").replace(" ", "_"))[:24] or "Spiele"
+    base, n = VAR_MNT / slug, 2
+    while base.exists() and (os.path.ismount(base) or not base.is_dir() or any(base.iterdir())):
+        base, n = VAR_MNT / f"{slug}_{n}", n + 1
+    return base
+
+
+def fix_fstab(dev, mp, fstype):
+    """Feste Einbindung unter /var/mnt; NTFS/exFAT für die Gruppe beschreibbar."""
+    info = blockinfo(dev)
+    uuid = info.get("uuid")
+    if not uuid:
+        return
+    gid = group_gid()
+    lines = fstab_lines()
+    idx = next((i for i, l in enumerate(lines) if l.split()[:1] == [f"UUID={uuid}"]), None)
+    owner = os.stat(mp).st_uid if os.path.exists(mp) else 0
+    if idx is not None:
+        parts = lines[idx].split()
+        if len(parts) >= 4 and parts[2] in FAT and gid is not None:
+            new = fat_opts(parts[3], owner or 0, gid)
+            if new != parts[3]:
+                parts[3] = new
+                lines[idx] = " ".join(parts)
+                fstab_write(lines)
+                run("mount", "-o", f"remount,gid={gid},umask=002", mp)     # klappt nicht überall – sonst ab Neustart
+                log(f"{mp}: NTFS/exFAT jetzt für alle Konten beschreibbar")
+        return
+    if not mp.startswith("/run/media/"):
+        return
+    if str(info.get("rm")) in ("True", "true", "1") or str(info.get("hotplug")) in ("True", "true", "1"):
+        return                                   # USB-Platte: bleibt, wie sie ist
+    kind = (info.get("fstype") or fstype or "").lower()
+    if kind == "ntfs":
+        kind = "ntfs3"
+    if kind in POSIX:
+        opts = "defaults,nofail,x-systemd.device-timeout=10s"
+    elif kind in FAT and gid is not None:
+        opts = f"uid={owner},gid={gid},umask=002,nofail,x-systemd.device-timeout=10s"
+    else:
+        return
+    target = slug_dir(info.get("label") or Path(mp).name)
+    target.mkdir(parents=True, exist_ok=True)
+    lines += [MARK, f"UUID={uuid} {target} {kind} {opts} 0 0"]
+    fstab_write(lines)
+    log(f"{mp}: ab dem nächsten Start fest unter {target} (für alle Konten)")
+
+
+# ---- Bibliotheken --------------------------------------------------------------------------------
+def libraries():
+    libs = list(steam.drive_libraries()[0])
+    if steam.shared_folder() is not None:
+        libs.append(steam.GEMEINSAM)
+    return libs
+
+
+def check_libraries():
+    RUN.mkdir(parents=True, exist_ok=True)
+    for lib in libraries():
+        m = mount_of(lib)
+        if m is None:
+            continue
+        dev, mp, fstype = m
+        if fstype in POSIX:
+            marke = RUN / re.sub(r"[^A-Za-z0-9]", "_", str(lib))
+            if not marke.exists():                 # einmal pro Start alles prüfen, danach nur das Neue
+                share_tree(lib)
+                marke.touch()
+                log(f"{lib}: für alle Konten freigegeben")
+            else:
+                shallow(lib)
+            traverse(lib, mp)
+        if dev.startswith("/dev/") and lib != steam.GEMEINSAM:
+            fix_fstab(dev, mp, fstype)
+            traverse(lib, mp)
+
+
+# ---- Nur eine Festplatte: Spiele der Eltern in den gemeinsamen Ordner ---------------------------
+def _chown_like(path, uid, gid):
+    try:
+        os.chown(path, uid, gid)
+    except OSError:
+        pass
+
+
+def admins():
+    try:
+        return list(grp.getgrnam("wheel").gr_mem)
+    except KeyError:
+        return []
+
+
+def move_home_games():
+    shared = steam.GEMEINSAM
+    target = shared / "steamapps"
+    if not kids() or not target.is_dir():
+        return
+    sdev = target.stat().st_dev
+    for login in admins():
+        try:
+            pw = pwd.getpwnam(login)
+        except KeyError:
+            continue
+        root = Path(pw.pw_dir) / ".local/share/Steam"
+        sa = root / "steamapps"
+        try:
+            if not sa.is_dir() or sa.stat().st_dev != sdev or sa.resolve() == target.resolve():
+                continue
+        except OSError:
+            continue
+        moved = []
+        for acf in sorted(sa.glob("appmanifest_*.acf")):
+            st = steam._lower(steam._read_vdf(acf).get("AppState", {}))
+            appid, inst = st.get("appid", ""), st.get("installdir", "")
+            if not appid.isdigit() or not inst or "/" in inst or st.get("stateflags") != "4":
+                continue                               # nur fertig installierte Spiele, kein laufendes Update
+            src, dst = sa / "common" / inst, target / "common" / inst
+            if not src.is_dir() or dst.exists() or (target / acf.name).exists():
+                continue
+            pairs = [(src, dst)]
+            for sub in ("compatdata", "shadercache", "workshop/content"):
+                s2, d2 = sa / sub / appid, target / sub / appid
+                if s2.exists() and not d2.exists():
+                    pairs.append((s2, d2))
+            ws = sa / "workshop" / f"appworkshop_{appid}.acf"
+            if ws.exists() and not (target / "workshop" / ws.name).exists():
+                pairs.append((ws, target / "workshop" / ws.name))
+            pairs.append((acf, target / acf.name))         # Manifest zuletzt: Spiel ist erst dann „da“
+            try:
+                for s2, d2 in pairs:
+                    d2.parent.mkdir(parents=True, exist_ok=True)
+                    os.rename(s2, d2)
+            except OSError as exc:
+                log(f"{login}: {inst} nicht verschoben ({exc})")
+                continue
+            moved += [d2 for _, d2 in pairs]
+            log(f"{login}: „{st.get('name', inst)}“ liegt jetzt im gemeinsamen Spieleordner")
+        if moved:                     # den Rest (Inhalt der Spielordner) erledigt der Zeitgeber im Hintergrund
+            share_entries(moved)
+            for d in (target / "common", target / "compatdata", target / "shadercache", target / "workshop"):
+                if d.is_dir():
+                    share_entries([d])
+        _register_for(root, shared, pw.pw_uid, pw.pw_gid)
+
+
+def _register_for(root, lib, uid, gid):
+    """Gemeinsamen Ordner in Steam dieses Kontos eintragen – die Dateien gehören danach wieder ihm."""
+    if steam._register(root, lib):
+        for vdf in (root / "steamapps/libraryfolders.vdf", root / "config/libraryfolders.vdf"):
+            if vdf.exists():
+                _chown_like(vdf, uid, gid)
+
+
+def setup_kids():
+    for login in kids():
+        try:
+            pw = pwd.getpwnam(login)
+        except KeyError:
+            continue
+        root = Path(pw.pw_dir) / ".local/share/Steam"
+        if not root.is_dir() or root.is_symlink():
+            continue
+        cfg = root / "config"
+        neu = not cfg.exists()
+        if steam.set_default_compat_tool(root):
+            if neu:
+                _chown_like(cfg, pw.pw_uid, pw.pw_gid)
+            for f in (cfg / "config.vdf", cfg / "config.vdf.gibeon-sicherung"):
+                if f.exists():
+                    _chown_like(f, pw.pw_uid, pw.pw_gid)
+            log(f"{login}: Windows-Spiele starten mit eigenem Proton-Prefix")
+        for lib in libraries():
+            _register_for(root, lib, pw.pw_uid, pw.pw_gid)
+
+
+def main():
+    if os.geteuid() != 0 and not os.environ.get("GIBEON_FREIGABE_TEST"):
+        print("Nur als root.", file=sys.stderr)
+        return 1
+    if "--start" in sys.argv:         # vor dem Anmeldebildschirm: nur schnelle Schritte
+        for step in (move_home_games, setup_kids):
+            try:
+                step()
+            except Exception as exc:  # noqa: BLE001 – ein Fehler darf den Start nicht aufhalten
+                log(f"{step.__name__}: {exc}")
+        return 0
+    try:
+        check_libraries()
+    except Exception as exc:  # noqa: BLE001
+        log(f"check_libraries: {exc}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

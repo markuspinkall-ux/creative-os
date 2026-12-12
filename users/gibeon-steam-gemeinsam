@@ -32,4 +32,6 @@ if command -v setfacl >/dev/null; then
         setfacl -m "g:$GRP:rwX" -m "d:g:$GRP:rwX" -m "d:m::rwX" "$DIR" "$DIR/steamapps"
     fi
 fi
+# Spiele der Eltern (nur eine Festplatte) teilen, Kinderkonten einrichten – siehe gibeon-steam-freigabe
+[ -x /usr/libexec/gibeon-steam-freigabe ] && /usr/libexec/gibeon-steam-freigabe --start
 exit 0

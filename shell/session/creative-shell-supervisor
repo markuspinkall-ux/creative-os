@@ -86,13 +86,32 @@ if grep -qx "$(id -un)" /var/lib/creative-os/kinderkonten 2>/dev/null && command
     xdg-mime default gibeon-kinder-gesperrt.desktop $kinder_links 2>/dev/null
     # „Für Erwachsene“ im Launcher: mit dem Passwort eines Administrators diese Sitzung bis zum
     # Abmelden in den normalen Modus schalten (der Launcher legt dann die Freigabe-Datei an)
+    # Die Freigabe gilt nur für genau diese Sitzung: In der Datei steht die Sitzungsnummer.
     frei="${XDG_RUNTIME_DIR:-/tmp}/gibeon-kinder-frei"
+    sitzung="${XDG_SESSION_ID:-}"
     rm -f "$frei"
-    while [ ! -e "$frei" ]; do
+    # Ältere Sitzungen dieses Kinderkontos beenden (z. B. ein Desktop-Modus, der beim Abmelden
+    # hängen geblieben ist) – der Anmeldebildschirm könnte sonst dorthin zurückschalten.
+    loginctl list-sessions --no-legend 2>/dev/null | while read -r sid suid _; do
+        [ "$suid" = "$uid" ] && [ -n "$sitzung" ] && [ "$sid" != "$sitzung" ] || continue
+        loginctl kill-session "$sid" -s KILL >/dev/null 2>&1
+    done
+    freigegeben() { [ -e "$frei" ] && [ "$(cat "$frei" 2>/dev/null)" = "${sitzung:-1}" ]; }
+    until freigegeben; do
+        rm -f "$frei"
         creative-gamelauncher --kinder 2>&1 | systemd-cat -t creative-kinder
-        [ -e "$frei" ] || sleep 1
+        freigegeben || sleep 1
     done
     rm -f "$frei"
+    # Desktop-Modus nur bis zum Abmelden: Ein Wächter außerhalb der Sitzung beendet sie endgültig,
+    # sobald sie abgemeldet, gesperrt oder verlassen wird (Kontowechsel). So kann weder das
+    # Passwort noch der Gesichtsschlüssel zurück in diesen Desktop führen – die nächste Anmeldung
+    # startet immer neu mit dem Kinder-Launcher.
+    if [ -n "$sitzung" ] && [ -x /usr/libexec/gibeon-kinder-waechter ]; then
+        systemd-run --user --quiet --collect --unit="gibeon-kinder-waechter-$sitzung" \
+            /usr/libexec/gibeon-kinder-waechter "$sitzung" >/dev/null 2>&1 \
+            || ( setsid /usr/libexec/gibeon-kinder-waechter "$sitzung" >/dev/null 2>&1 & )
+    fi
     unset GIBEON_KINDERKONTO
     kill "$sperre" 2>/dev/null
     sperren false

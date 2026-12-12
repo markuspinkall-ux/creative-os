@@ -1,0 +1,9 @@
+[Unit]
+Description=Steam-Spiele auf allen Platten für alle Konten freigeben (Kinder-Launcher)
+After=local-fs.target gibeon-steam-gemeinsam.service
+
+[Service]
+Type=oneshot
+Nice=19
+IOSchedulingClass=idle
+ExecStart=/usr/libexec/gibeon-steam-freigabe
