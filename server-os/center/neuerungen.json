@@ -6,7 +6,8 @@
       "Freigaben: Bei jedem Benutzer stehen Benutzername und Passwort. „Anzeigen“ blendet das Passwort ein, „Verbergen“ wieder aus – praktisch zum Anmelden in Gibeon OS (Systemsteuerung › Gibeon Server).",
       "Das Passwort kennt das Server Center ab jetzt für neue Benutzer und bei jedem „Ändern“. Für ältere Benutzer einmal über „Ändern“ neu festlegen.",
       "FTP/SFTP: Im Home-Ordner jedes Administrators gibt es jetzt den Ordner „www“ mit allen Webseiten. Dort lassen sich Dateien und Skripte der Webseiten direkt hochladen und bearbeiten (z. B. mit dem FTP-Programm von Gibeon OS über SFTP).",
-      "Webseiten-Dateien: Neuer Knopf „www-Ordner öffnen“ (unter Webseiten und in der Übersicht) – führt direkt in den Ordner mit allen Webseiten. Dort Dateien und Skripte hochladen, bearbeiten und löschen; bei jeder Datei und jedem Ordner stehen jetzt die Rechte (z. B. 644) und lassen sich über „Rechte“ ändern, wie bei FTP-Programmen (644, 755, 777 …, für Ordner auf Wunsch mit allem darin)"
+      "Webseiten-Dateien: Neuer Knopf „www-Ordner öffnen“ (unter Webseiten und in der Übersicht) – führt direkt in den Ordner mit allen Webseiten. Dort Dateien und Skripte hochladen, bearbeiten und löschen; bei jeder Datei und jedem Ordner stehen jetzt die Rechte (z. B. 644) und lassen sich über „Rechte“ ändern, wie bei FTP-Programmen (644, 755, 777 …, für Ordner auf Wunsch mit allem darin)",
+      "Freigaben › www: Der Ordner mit allen Webseiten lässt sich jetzt als Freigabe „www“ einschalten – oben unter Freigaben pro Benutzer „Nur lesen“ oder „Lesen und schreiben“ wählen. Dann erscheint er im Dateibrowser von Gibeon OS, und Homepages, Skripte und Bilder lassen sich direkt dort bearbeiten und hineinkopieren"
     ],
     "behoben": [
       "Updates › Prüfen klappt jetzt auch, wenn Erweiterungen aus dem Shop installiert sind (vorher: „local rpm-ostree modifications … Die Prüfung hat nicht geklappt“).",

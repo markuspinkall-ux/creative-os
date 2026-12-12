@@ -670,7 +670,7 @@ async function freigabenAnsicht(el, nr) {
   if (!aktuell(nr)) return;
   const host = (zustand.hostname || "gibeon-server") + ".local";
   el.innerHTML = `
-    <div class="kopf"><div><h1>Freigaben</h1><div class="unter reihe">${d.freigaben.length
+    <div class="kopf"><div><h1>Freigaben</h1><div class="unter reihe">${(d.freigaben.length || Object.keys((d.www || {}).rechte || {}).length)
         ? `<span class="punkt ${d.aktiv ? "gut" : "warn"}"></span>${d.aktiv ? "Im Heimnetz erreichbar unter" : "Dateifreigabe startet gerade …"} <span class="mono">smb://${esc(host)}</span>`
         : "Ordner im Heimnetz teilen – Gibeon OS zeigt sie im Dateibrowser links unter den Laufwerken."}</div></div>
       <div class="reihe"><button class="gross" data-a="benutzerneu">Benutzer anlegen</button>
@@ -679,6 +679,14 @@ async function freigabenAnsicht(el, nr) {
       (Systemsteuerung › Gibeon Server) an den Freigaben an. Diese Benutzer können sich nicht am Server selbst anmelden.</div>`}
     <div class="spalten">
       <div class="haupt">
+        ${d.benutzer.length ? `<section class="karte hell">
+          <div><b class="mono">www</b> <span class="marke-klein">Webseiten</span>
+            <div class="leise klein">Der Ordner mit allen Homepages – im Dateibrowser von Gibeon OS als „www“ · <span class="mono">smb://${esc(host)}/www</span></div></div>
+          <div class="felder">${d.benutzer.map((b) => `<div><span class="mono">${esc(b)}</span><span>
+            <select data-a="recht" data-freigabe="www" data-benutzer="${esc(b)}" aria-label="Rechte von ${esc(b)} auf www" style="width:auto">
+              ${Object.entries(RECHTE_TEXT).map(([k, n]) => `<option value="${k}" ${(((d.www || {}).rechte || {})[b] || "") === k ? "selected" : ""}>${n}</option>`).join("")}
+            </select></span></div>`).join("")}</div>
+        </section>` : ""}
         ${d.freigaben.map((f) => `<section class="karte hell">
           <div class="reihe" style="justify-content:space-between"><div><b class="mono">${esc(f.name)}</b>
             <div class="leise klein">${esc(f.beschreibung || "")}${f.beschreibung ? " · " : ""}<span class="mono">smb://${esc(host)}/${esc(f.name)}</span></div></div>
@@ -753,7 +761,8 @@ async function freigabenAnsicht(el, nr) {
       },
     }),
     recht: async (sel) => {
-      const f = d.freigaben.find((x) => x.name === sel.dataset.freigabe);
+      const f = sel.dataset.freigabe === "www" ? (d.www = { name: "www", rechte: {}, ...(d.www || {}) })
+        : d.freigaben.find((x) => x.name === sel.dataset.freigabe);
       const rechte = { ...(f.rechte || {}) };
       if (sel.value) rechte[sel.dataset.benutzer] = sel.value; else delete rechte[sel.dataset.benutzer];
       if (await versuche(() => api("POST", `/api/freigaben/${f.name}`, { rechte }), "Rechte gespeichert")) f.rechte = rechte;
