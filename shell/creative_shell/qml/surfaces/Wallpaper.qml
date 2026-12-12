@@ -2334,6 +2334,7 @@ Item {
             { sep: true },
             { label: I18n.tr("Taskmanager"), icon: "taskmanager", act: "taskmanager" },
             { sep: true },
+            { label: I18n.tr("Mini-Player (YouTube, Twitch)"), icon: "player", act: "miniplayer" },
             { label: I18n.tr("Widgets öffnen"), icon: "settings", act: "widgets" },
             { label: I18n.tr("Systemsteuerung"), icon: "settings", act: "settings" }
         ])
@@ -2343,6 +2344,7 @@ Item {
             else if (act === "folder") desktop.openFolder()
             else if (act === "settings") session.openSettings()
             else if (act === "widgets") shell.openWidgetManager()
+            else if (act === "miniplayer") shell.openMiniPlayer()
             else if (act === "taskmanager") desktopStats.openTaskManager()
         }
     }

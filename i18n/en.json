@@ -5526,5 +5526,15 @@
  "Installiert – aktiv nach dem nächsten Neustart (System)": "Installed – active after the next restart (System)",
  "Schreibtisch: Oben rechts auf dem Hauptbildschirm gibt es zwei runde Knöpfe – Gibeon-Forum und Fehler melden. Beim Drüberfahren steht der Name daneben. Im Startmenü stehen die beiden nicht mehr": "Desktop: two round buttons at the top right of the main screen – Gibeon Forum and Report a Problem. Hovering shows the name next to them. They're no longer in the Start menu",
  "Gibeon-Forum": "Gibeon Forum",
- "Fehler melden": "Report a Problem"
+ "Fehler melden": "Report a Problem",
+ "Mini-Player: Rechtsklick auf den Schreibtisch › „Mini-Player (YouTube, Twitch)“ – ein kleines, frei verschieb- und skalierbares Fenster, das über allen anderen bleibt. YouTube-Link oder Twitch-Kanal einfügen und nebenher schauen und hören. Anheften lässt sich ein- und ausschalten; Größe und letztes Video bleiben gespeichert": "Mini player: right-click the desktop › “Mini player (YouTube, Twitch)” – a small window you can move and resize freely that stays above all others. Paste a YouTube link or Twitch channel and watch and listen on the side. Pinning can be switched on and off; size and last video are remembered",
+ "Mini-Player": "Mini player",
+ "Mini-Player (YouTube, Twitch)": "Mini player (YouTube, Twitch)",
+ "YouTube-Link oder Twitch-Kanal oben einfügen und Enter drücken.": "Paste a YouTube link or Twitch channel above and press Enter.",
+ "YouTube-Link oder Twitch-Kanal": "YouTube link or Twitch channel",
+ "Nicht mehr über anderen Fenstern halten": "Stop keeping above other windows",
+ "Über anderen Fenstern halten": "Keep above other windows",
+ "Mini-Player schließen": "Close mini player",
+ "Das ist kein YouTube-Link und kein Twitch-Kanal.": "That's not a YouTube link or a Twitch channel.",
+ "Video": "Video"
 }
