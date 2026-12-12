@@ -1,5 +1,13 @@
 [
  {
+  "datum": "2026-12-12",
+  "titel": "Shares – look up user name and password",
+  "neu": [
+   "Shares: every user shows their user name and password. “Show” reveals the password, “Hide” hides it again – handy for signing in from Gibeon OS (Control Panel › Gibeon Server).",
+   "From now on the Server Center knows the password for new users and after every “Change”. For older users, set it again once via “Change”."
+  ]
+ },
+ {
   "datum": "2026-12-08",
   "titel": "Shares – share folders in the home network",
   "neu": [

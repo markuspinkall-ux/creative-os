@@ -1,5 +1,13 @@
 [
  {
+  "datum": "2026-12-12",
+  "titel": "Freigaben – Benutzername und Passwort nachschauen",
+  "neu": [
+   "Freigaben: Bei jedem Benutzer stehen Benutzername und Passwort. „Anzeigen“ blendet das Passwort ein, „Verbergen“ wieder aus – praktisch zum Anmelden in Gibeon OS (Systemsteuerung › Gibeon Server).",
+   "Das Passwort kennt das Server Center ab jetzt für neue Benutzer und bei jedem „Ändern“. Für ältere Benutzer einmal über „Ändern“ neu festlegen."
+  ]
+ },
+ {
   "datum": "2026-12-08",
   "titel": "Freigaben – Ordner im Heimnetz teilen",
   "neu": [
