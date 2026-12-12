@@ -5550,5 +5550,15 @@
  "Kinderkonto: Kein Ton in Spielen – das Kinderkonto gab den Ton oft auf dem Monitor aus. Es übernimmt jetzt Tonausgabe und Lautstärke von einem Administrator (wie schon den Hauptbildschirm; nach dem nächsten Neustart)": "Child account: no sound in games – the child account often sent sound to the monitor. It now takes over sound output and volume from an administrator (like the main screen already; after the next restart)",
  "Kinder-Launcher: Unten neben dem Ausschalten gibt es jetzt Lauter, Leiser und Ton an/aus": "Kids launcher: next to the power button there are now louder, quieter and sound on/off",
  "Ton an/aus": "Sound on/off",
- "Spiele mit Anti-Cheat (z. B. Fortnite über den Epic Games Launcher): IOMMU wird eingeschaltet und kexec gesperrt, wie es Easy Anti-Cheat für Linux verlangt (nach dem Neustart)": "Games with anti-cheat (e.g. Fortnite via the Epic Games Launcher): IOMMU is switched on and kexec is locked, as Easy Anti-Cheat for Linux requires (after restart)"
+ "Spiele mit Anti-Cheat (z. B. Fortnite über den Epic Games Launcher): IOMMU wird eingeschaltet und kexec gesperrt, wie es Easy Anti-Cheat für Linux verlangt (nach dem Neustart)": "Games with anti-cheat (e.g. Fortnite via the Epic Games Launcher): IOMMU is switched on and kexec is locked, as Easy Anti-Cheat for Linux requires (after restart)",
+ "Übersicht: Neue Karte „FTP-Zugang“ mit Adresse, Port, Benutzername und Passwort zum Kopieren. Der eigene Benutzer „www“ darf nur in den www-Ordner (SFTP), „Neues Passwort“ legt jederzeit ein neues fest.": "Overview: new “FTP access” card with address, port, user name and password to copy. The dedicated user “www” can only reach the www folder (SFTP); “New password” sets a new one at any time.",
+ "Der FTP-Zugang ist noch nicht eingerichtet.": "FTP access is not set up yet.",
+ "Die Einstellung für den Fernzugang ist fehlerhaft: {grund}": "The remote access setting is faulty: {grund}",
+ "Das Passwort braucht mindestens 8 Zeichen (ohne Doppelpunkt).": "The password needs at least 8 characters (no colon).",
+ "Es gibt schon ein Konto „{name}“, das nicht zum Server Center gehört.": "There is already an account “{name}” that does not belong to the Server Center.",
+ "Mit einem FTP-Programm (SFTP) Webseiten und Skripte in den www-Ordner hochladen – mit eigenem Benutzer und Passwort.": "Upload websites and scripts to the www folder with an FTP program (SFTP) – with its own user name and password.",
+ "Kopieren ging nicht – bitte markieren und mit Strg+C kopieren.": "Copying did not work – please select it and copy with Ctrl+C.",
+ "Neues Passwort?": "New password?",
+ "Der FTP-Zugang bekommt ein neues, zufälliges Passwort. Das alte gilt dann nicht mehr – auch nicht in deinem FTP-Programm.": "FTP access gets a new random password. The old one stops working – in your FTP program too.",
+ "Neues Passwort festgelegt": "New password set"
 }

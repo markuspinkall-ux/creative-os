@@ -15,7 +15,7 @@ from http import cookies
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import auth, db, files, freigaben, scripts, shop, sites, system
+from . import auth, db, files, freigaben, ftpzugang, scripts, shop, sites, system
 from .util import AUFTRAEGE, SHARE, Fehler
 
 WEB = os.environ.get("GIBEON_WEB", os.path.join(SHARE, "web"))
@@ -90,7 +90,18 @@ def passwort(h, q, b):
 @route("GET", "/api/uebersicht")
 def uebersicht(h, q, b):
     return {"auslastung": system.auslastung(), "dienste": system.dienste(), "webseiten": sites.status(),
-            "skripte": scripts.status(), "geraet": system.geraet()}
+            "skripte": scripts.status(), "geraet": system.geraet(), "ftp": ftpzugang.status()}
+
+
+@route("GET", "/api/ftp/passwort")
+def ftp_passwort(h, q, b):
+    return ftpzugang.passwort()
+
+
+@route("POST", "/api/ftp/einrichten")
+def ftp_einrichten(h, q, b):
+    """Einrichten oder neues zufälliges Passwort."""
+    return ftpzugang.einrichten()
 
 
 @route("GET", "/api/auftrag/([0-9a-f]+)")

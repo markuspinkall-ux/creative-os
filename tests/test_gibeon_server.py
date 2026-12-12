@@ -21,8 +21,30 @@ os.environ.update({
 })
 sys.path.insert(0, os.path.join(ROOT, "server-os", "center"))
 
-from gibeon_center import auth, files, freigaben, scripts, server, shop, sites  # noqa: E402
+from gibeon_center import auth, files, freigaben, ftpzugang, scripts, server, shop, sites  # noqa: E402
 from gibeon_center.util import Fehler  # noqa: E402
+
+
+class FtpZugang(unittest.TestCase):
+    def test_sshd_einsperren(self):
+        conf = ftpzugang.sshd_conf()
+        self.assertIn("Match User www", conf)
+        self.assertIn("ForceCommand internal-sftp -d /sites", conf)
+        self.assertIn(f"ChrootDirectory {TMP}", conf)
+        self.assertTrue(conf.rstrip().endswith("Match all"))
+
+    def test_einrichten_und_passwort(self):
+        st = ftpzugang.einrichten()
+        self.assertTrue(st["eingerichtet"])
+        self.assertNotIn("passwort", st)                  # Übersicht zeigt es nur auf Wunsch
+        pw = ftpzugang.passwort()["passwort"]
+        self.assertEqual(len(pw), 16)
+        self.assertFalse(set(pw) & set("0O1lI:"))
+        self.assertTrue(os.path.exists(ftpzugang.SSHD_CONF))
+        ftpzugang.einrichten()
+        self.assertNotEqual(ftpzugang.passwort()["passwort"], pw)
+        with self.assertRaises(Fehler):
+            ftpzugang.einrichten("kurz")
 
 
 class Zeitplan(unittest.TestCase):

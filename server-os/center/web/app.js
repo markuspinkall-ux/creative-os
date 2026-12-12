@@ -230,6 +230,30 @@ const aktuell = (nr) => nr === ansichtNr;
 
 // ---------------------------------------------------------------- Übersicht
 
+// angezeigtes FTP-Passwort (bleibt beim Neuzeichnen der Übersicht alle 5 Sekunden sichtbar)
+let ftpOffen = null;
+
+function ftpKarte(f, ip, host) {
+  const zeile = (titel, wert, a) => `<div class="zeile"><div class="mitte"><span class="leise klein">${titel}</span><span class="mono">${esc(wert)}</span></div>
+    ${a ? `<button data-a="kopieren" data-wert="${esc(wert)}">Kopieren</button>` : ""}</div>`;
+  if (!f.eingerichtet) return `<section class="karte"><div class="titel"><h2>FTP-Zugang</h2></div>
+    <div class="leer">Mit einem FTP-Programm (SFTP) Webseiten und Skripte in den www-Ordner hochladen – mit eigenem Benutzer und Passwort.
+      <div style="margin-top:12px"><button class="haupt" data-a="ftp-einrichten">FTP-Zugang einrichten</button></div></div></section>`;
+  return `<section class="karte"><div class="titel"><h2>FTP-Zugang</h2>
+      ${f.ssh ? `<span class="marke-klein gut">Bereit</span>` : `<span class="marke-klein warn">Fernzugang aus</span>`}</div>
+    ${f.ssh ? "" : `<div class="reihe klein" style="color:var(--warn)">Der Fernzugang (SSH) ist aus – so kommt kein FTP-Programm rein. <button data-a="ssh-an">Einschalten</button></div>`}
+    <div>
+      ${zeile("Adresse (Server)", ip || host, true)}
+      ${ip ? zeile("oder", host, true) : ""}
+      ${zeile("Protokoll und Port", f.protokoll + " · Port " + f.port, false)}
+      ${zeile("Benutzername", f.benutzer, true)}
+      <div class="zeile"><div class="mitte"><span class="leise klein">Passwort</span><span class="mono">${ftpOffen ? esc(ftpOffen) : "••••••••••••"}</span></div>
+        <span class="reihe">${ftpOffen ? `<button data-a="kopieren" data-wert="${esc(ftpOffen)}">Kopieren</button>` : ""}
+        <button data-a="ftp-zeigen">${ftpOffen ? "Verbergen" : "Anzeigen"}</button><button data-a="ftp-neu">Neues Passwort</button></span></div>
+    </div>
+    <span class="leise klein">Das Programm landet direkt im www-Ordner (alle Webseiten). Aus dem Internet geht das nur, wenn im Router Port ${f.port} zum Server weitergeleitet ist.</span></section>`;
+}
+
 async function uebersicht(el, nr) {
   const zeichne = async () => {
     let d;
@@ -263,8 +287,30 @@ async function uebersicht(el, nr) {
         <section class="karte"><div class="titel"><h2>Geplante Skripte</h2><a href="#skripte" class="klein">Verwalten</a></div><div>
           ${d.skripte.length ? d.skripte.map((s) => `<div class="zeile"><div class="mitte"><span class="mono">${esc(s.datei)}</span><span class="leise klein">${esc(planText(s))}</span></div>
             ${ergebnisMarke(s.ergebnis)}</div>`).join("") : `<div class="leer">Noch keine Skripte.</div>`}</div></section>
+        ${d.ftp ? ftpKarte(d.ftp, ip, d.geraet.hostname + ".local") : ""}
       </div>`;
-    binde(el, { www: () => dateiDialog("webseiten", "") });
+    binde(el, {
+      www: () => dateiDialog("webseiten", ""),
+      kopieren: async (b) => {
+        try { await navigator.clipboard.writeText(b.dataset.wert); toast("Kopiert"); }
+        catch (e) { toast("Kopieren ging nicht – bitte markieren und mit Strg+C kopieren.", true); }
+      },
+      "ftp-einrichten": async () => {
+        const r = await versuche(() => api("POST", "/api/ftp/einrichten", {}), "FTP-Zugang eingerichtet");
+        if (r) { ftpOffen = (await api("GET", "/api/ftp/passwort")).passwort; zeichne(); }
+      },
+      "ftp-zeigen": async () => {
+        if (ftpOffen) ftpOffen = null;
+        else { const r = await versuche(() => api("GET", "/api/ftp/passwort")); if (!r) return; ftpOffen = r.passwort; }
+        zeichne();
+      },
+      "ftp-neu": async () => {
+        if (!(await frage("Neues Passwort?", "Der FTP-Zugang bekommt ein neues, zufälliges Passwort. Das alte gilt dann nicht mehr – auch nicht in deinem FTP-Programm.", "Neues Passwort"))) return;
+        const r = await versuche(() => api("POST", "/api/ftp/einrichten", {}), "Neues Passwort festgelegt");
+        if (r) { ftpOffen = (await api("GET", "/api/ftp/passwort")).passwort; zeichne(); }
+      },
+      "ssh-an": async () => { if (await versuche(() => api("POST", "/api/system/ssh", { an: true }), "Fernzugang eingeschaltet")) zeichne(); },
+    });
   };
   await zeichne();
   if (aktuell(nr)) ansichtTimer = setInterval(zeichne, 5000);
