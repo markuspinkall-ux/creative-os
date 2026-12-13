@@ -5,7 +5,8 @@
     "neu": [
       "FTP: Rechtsklick-Menü in beiden Dateilisten – Hochladen/Herunterladen, Kopieren und Einfügen (auch zwischen lokal und Server, auch Dateien aus dem Dateibrowser), Neuer Ordner, Umbenennen, Löschen, Neu laden; dazu Strg+C, Strg+V, Entf, F2 und F5",
       "FTP: Übertragungen starten sofort, ohne „Warteschlange starten“",
-      "Mini-Player sieht jetzt aus wie die anderen Widgets: Glas-Karte mit runden Ecken, Griff-Punkte zum Verschieben"
+      "Mini-Player sieht jetzt aus wie die anderen Widgets: Glas-Karte mit runden Ecken, Griff-Punkte zum Verschieben",
+      "Systemsteuerung › Software & Updates: Neu „Auf einen früheren Stand zurückstellen“ – mit einem Klick (und deinem Passwort) startet der PC beim nächsten Neustart wieder mit der vorigen Version; „Rückgängig“ nimmt das zurück"
     ],
     "behoben": [
       "„Schnell verbinden“ im Gibeon Server Center öffnet jetzt wirklich das FTP-Programm (der Browser gibt sftp://-Links direkt weiter)",

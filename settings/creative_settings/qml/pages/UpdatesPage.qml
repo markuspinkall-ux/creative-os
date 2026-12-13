@@ -147,6 +147,61 @@ SettingsPage {
         }
     }
 
+    // Von Hand auf den vorigen Stand zurück (rpm-ostree rollback)
+    Card {
+        id: zurueck
+        visible: u.state !== "classic" && u.state !== "unknown"
+        property bool fragen: false
+        readonly property var vorher: u.previous || ({})
+        readonly property bool da: (vorher.version || "").length > 0
+        title: I18n.tr("Auf einen früheren Stand zurückstellen")
+        subtitle: I18n.tr("Wenn nach einem Update etwas nicht mehr geht")
+        SettingRow {
+            label: u.rollbackPending ? I18n.tr("Früherer Stand ist vorgemerkt")
+                   : (zurueck.da ? I18n.tr("Version ") + zurueck.vorher.version + (zurueck.vorher.datum ? I18n.tr(" vom ") + zurueck.vorher.datum : "")
+                                 : I18n.tr("Noch kein früherer Stand"))
+            hint: u.rollbackError ? u.rollbackError
+                  : (u.rollbackPending ? I18n.tr("Nach dem nächsten Neustart läuft wieder dieser Stand. „Rückgängig“ behält die jetzige Version.")
+                  : (!zurueck.da ? I18n.tr("Nach dem ersten Update steht hier die vorige Version zum Zurückstellen bereit.")
+                  : (zurueck.fragen ? I18n.tr("Wirklich zurückstellen? Der PC startet beim nächsten Neustart mit diesem Stand. Deine Dateien, Einstellungen und Programme aus dem Store bleiben, wie sie sind. Ein neueres Update wird später wieder angeboten.")
+                  : I18n.tr("Das ist die Version vor der jetzigen. Gibeon OS hebt sie auf, damit du jederzeit zurückkannst."))))
+            last: true
+            Row {
+                spacing: 8
+                CButton {
+                    visible: u.rollbackPending
+                    text: I18n.tr("Jetzt neu starten"); primary: true
+                    onClicked: system.reboot()
+                }
+                CButton {
+                    visible: u.rollbackPending
+                    text: I18n.tr("Rückgängig"); enabled: !u.rollbackBusy
+                    onClicked: system.rollback()
+                }
+                CButton {
+                    visible: !u.rollbackPending && zurueck.da && !zurueck.fragen
+                    text: I18n.tr("Zurückstellen …"); enabled: !u.rollbackBusy && !u.busy
+                    onClicked: zurueck.fragen = true
+                }
+                CButton {
+                    visible: !u.rollbackPending && zurueck.fragen
+                    text: u.rollbackBusy ? I18n.tr("Bitte warten …") : I18n.tr("Ja, zurückstellen"); primary: true
+                    enabled: !u.rollbackBusy
+                    onClicked: system.rollback()
+                }
+                CButton {
+                    visible: !u.rollbackPending && zurueck.fragen && !u.rollbackBusy
+                    text: I18n.tr("Abbrechen")
+                    onClicked: zurueck.fragen = false
+                }
+            }
+        }
+        Connections {
+            target: system
+            function onUpdatesChanged() { if (u.rollbackPending) zurueck.fragen = false }
+        }
+    }
+
     Card {
         visible: u.channel === "stabil" || u.channel === "test"
         title: I18n.tr("Update-Kanal")

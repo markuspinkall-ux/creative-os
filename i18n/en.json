@@ -5585,5 +5585,20 @@
  "FTP: Übertragungen starten sofort, ohne „Warteschlange starten“": "FTP: transfers start right away, without “Start queue”",
  "Mini-Player sieht jetzt aus wie die anderen Widgets: Glas-Karte mit runden Ecken, Griff-Punkte zum Verschieben": "The mini player now looks like the other widgets: glass card with rounded corners, grip dots for moving",
  "„Schnell verbinden“ im Gibeon Server Center öffnet jetzt wirklich das FTP-Programm (der Browser gibt sftp://-Links direkt weiter)": "“Quick connect” in the Gibeon Server Center now really opens the FTP program (the browser passes sftp:// links on directly)",
- "Widgets (Twitch, Leistung, RSS …): Unter dem Widget war auf dem bewegten Hintergrund ein dunkles Rechteck zu sehen": "Widgets (Twitch, performance, RSS …): a dark rectangle showed under the widget on the animated background"
+ "Widgets (Twitch, Leistung, RSS …): Unter dem Widget war auf dem bewegten Hintergrund ein dunkles Rechteck zu sehen": "Widgets (Twitch, performance, RSS …): a dark rectangle showed under the widget on the animated background",
+ "Systemsteuerung › Software & Updates: Neu „Auf einen früheren Stand zurückstellen“ – mit einem Klick (und deinem Passwort) startet der PC beim nächsten Neustart wieder mit der vorigen Version; „Rückgängig“ nimmt das zurück": "Settings › Software & Updates: new “Restore an earlier state” – with one click (and your password) the PC starts the previous version again at the next restart; “Undo” takes it back",
+ "Der frühere Stand ist vorgemerkt – er ist nach dem nächsten Neustart aktiv.": "The earlier state is scheduled – it becomes active after the next restart.",
+ "Das Zurückstellen hat nicht geklappt.": "Restoring did not work.",
+ "Auf einen früheren Stand zurückstellen": "Restore an earlier state",
+ "Wenn nach einem Update etwas nicht mehr geht": "If something stops working after an update",
+ "Früherer Stand ist vorgemerkt": "Earlier state is scheduled",
+ "Version ": "Version ",
+ " vom ": " from ",
+ "Noch kein früherer Stand": "No earlier state yet",
+ "Nach dem nächsten Neustart läuft wieder dieser Stand. „Rückgängig“ behält die jetzige Version.": "After the next restart this state runs again. “Undo” keeps the current version.",
+ "Nach dem ersten Update steht hier die vorige Version zum Zurückstellen bereit.": "After the first update, the previous version is available here to restore.",
+ "Wirklich zurückstellen? Der PC startet beim nächsten Neustart mit diesem Stand. Deine Dateien, Einstellungen und Programme aus dem Store bleiben, wie sie sind. Ein neueres Update wird später wieder angeboten.": "Really restore? The PC starts with this state at the next restart. Your files, settings and programs from the Store stay as they are. A newer update will be offered again later.",
+ "Das ist die Version vor der jetzigen. Gibeon OS hebt sie auf, damit du jederzeit zurückkannst.": "This is the version before the current one. Gibeon OS keeps it so you can go back at any time.",
+ "Zurückstellen …": "Restore …",
+ "Ja, zurückstellen": "Yes, restore"
 }
