@@ -113,6 +113,9 @@ def smb_conf(daten):
             # mit Rechten 644 im Dateibrowser nicht speichern. Wer schreiben darf, regelt write list.
             f"   force user = {WEB_GRUPPE}",
             f"   force group = {WEB_GRUPPE}",
+            # Dateien, die per SFTP von jemand anderem kamen, gelten sonst als „schreibgeschützt“ und
+            # ließen sich im Dateibrowser nicht löschen
+            "   delete readonly = yes",
             "   create mask = 0664",
             "   directory mask = 2775",
             "",
@@ -147,6 +150,14 @@ def firewall_pruefen():
         d = lade()
         if d["freigaben"] or _www_aktiv(d):
             _firewall_445()
+            # Nach einem Update gelten neue Samba-Einstellungen (z. B. für „www“) sofort
+            try:
+                with open(SMB_CONF, encoding="utf-8") as fh:
+                    alt = fh.read()
+            except OSError:
+                alt = ""
+            if alt != smb_conf(d):
+                _anwenden(d)
     except Exception as e:                      # nie den Start des Server Centers verhindern
         print(f"Firewall für Freigaben: {e}", flush=True)
     try:

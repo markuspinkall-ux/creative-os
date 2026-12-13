@@ -201,12 +201,6 @@ class ShellController(QObject):
         spawn_detached(["creative-widgets"])
 
     @Slot()
-    def openMiniPlayer(self):
-        """Rechtsklick auf den Schreibtisch › Mini-Player (YouTube/Twitch nebenher schauen)."""
-        from .runner import spawn_detached
-        spawn_detached(["creative-miniplayer"])
-
-    @Slot()
     def refreshPrimary(self):
         self._primary_timer.start()
 

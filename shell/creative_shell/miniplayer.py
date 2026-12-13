@@ -1,13 +1,17 @@
 """Mini-Player: ein YouTube-Video oder einen Twitch-Stream klein nebenher schauen.
 
 Ein schwebendes Fenster über allen anderen (anheftbar), frei verschieb- und skalierbar.
-Start: Rechtsklick auf den Schreibtisch › „Mini-Player“, oder
+Ein- und ausgeschaltet wird er wie jedes Widget unter „Widgets“ (Schalter „Mini-Player“): Die Shell
+startet ihn dann (auch nach jeder Anmeldung), und er beendet sich von selbst, sobald der Schalter
+aus ist. Das Schließen-Kreuz schaltet das Widget aus. Es läuft immer nur ein Mini-Player.
+Design und Akzentfarbe folgen der Systemsteuerung sofort (look.conf wird beobachtet).
     creative-miniplayer [Link oder Twitch-Kanal]
     creative-miniplayer --selftest
 Das Video läuft im offiziellen eingebetteten Player von YouTube bzw. Twitch (nichts wird
 heruntergeladen). Damit beide Player die Einbettung erlauben, bekommt die Seite die Adresse der
 Gibeon-OS-Webseite als Herkunft (YouTube verlangt einen Referer, Twitch einen passenden „parent“).
 """
+import fcntl
 import html
 import json
 import os
@@ -117,6 +121,52 @@ def speichere_einstellungen(d):
         pass
 
 
+def widget_an():
+    """Schalter „Mini-Player“ unter Widgets (shell.json › desktopExtras › miniplayerEnabled)."""
+    try:
+        from . import config
+        return bool(config.load()["desktopExtras"].get("miniplayerEnabled", False))
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def widget_aus():
+    """Schließen-Kreuz: das Widget ausschalten – über die Shell (damit „Widgets“ es gleich zeigt),
+    sonst direkt in shell.json."""
+    try:
+        from PySide6.QtDBus import QDBusConnection, QDBusInterface
+        from .dbus_service import PATH, SERVICE
+        bus = QDBusInterface(SERVICE, PATH, SERVICE, QDBusConnection.sessionBus())
+        bus.setTimeout(1500)
+        if bus.isValid():
+            reply = bus.call("setWidgetEnabled", "miniplayer", False)
+            if reply.arguments() and reply.arguments()[0] == "":
+                return
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        from . import config
+        extras = {**config.load()["desktopExtras"], "miniplayerEnabled": False}
+        config.set_value("desktopExtras", extras)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+_SPERRE = None
+
+
+def einzige_instanz():
+    """True, wenn noch kein Mini-Player läuft (Sperrdatei bleibt bis zum Ende offen)."""
+    global _SPERRE
+    runtime = os.environ.get("XDG_RUNTIME_DIR") or tempfile.gettempdir()
+    try:
+        _SPERRE = open(Path(runtime) / f"gibeon-miniplayer-{os.getuid()}.lock", "w")
+        fcntl.flock(_SPERRE, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return True
+    except OSError:
+        return False
+
+
 def kwin_oben(an):
     """KWin bitten, das Fenster über allen anderen zu halten (unter Wayland darf ein Programm das
     nicht selbst) und es aus Taskleiste/Fensterwechsel herauszuhalten, solange es angeheftet ist."""
@@ -147,7 +197,10 @@ def kwin_oben(an):
 
 
 def main():
-    from PySide6.QtCore import QObject, Property, QTimer, QUrl, Signal, Slot
+    test = "--selftest" in sys.argv
+    if not test and not einzige_instanz():
+        return 0                                  # läuft schon (z. B. nach einem Neustart der Shell)
+    from PySide6.QtCore import QFileSystemWatcher, QObject, Property, QTimer, QUrl, Signal, Slot
     from PySide6.QtGui import QGuiApplication, QIcon
     from PySide6.QtQml import QQmlApplicationEngine
     from PySide6.QtQuickControls2 import QQuickStyle
@@ -158,18 +211,45 @@ def main():
         print(f"Mini-Player: kein eingebauter Browser ({exc})")
         return 1
 
+    from . import look as _look
+
     class Player(QObject):
         changed = Signal()
+        lookChanged = Signal()
+        beenden = Signal()
 
         def __init__(self):
             super().__init__()
             self._cfg = lade_einstellungen()
             self._html = ""
             self._titel = ""
+            self._look = _look.read()
+            self._an = widget_an()
+            # Akzentfarbe/Design geändert oder Widget ausgeschaltet? (Systemsteuerung, Widgets)
+            cfg_dir = Path(CONFIG).parent
+            cfg_dir.mkdir(parents=True, exist_ok=True)
+            self._watch = QFileSystemWatcher([str(cfg_dir)], self)
+            self._watch.directoryChanged.connect(lambda _p: self._pruefen.start())
+            self._pruefen = QTimer(self)
+            self._pruefen.setSingleShot(True)
+            self._pruefen.setInterval(200)
+            self._pruefen.timeout.connect(self.einstellungen_pruefen)
             start = next((a for a in sys.argv[1:] if not a.startswith("-")), "") or self._cfg.get("zuletzt", "")
             if start:
                 self.oeffnen(start)
 
+        def einstellungen_pruefen(self):
+            neu = _look.read()
+            if neu != self._look:
+                self._look = neu
+                self.lookChanged.emit()
+            an = widget_an()
+            if self._an and not an:               # unter „Widgets“ ausgeschaltet
+                self.beenden.emit()
+            self._an = an
+
+        design = Property(str, lambda self: self._look[0], notify=lookChanged)
+        akzent = Property(str, lambda self: self._look[1], notify=lookChanged)
         html = Property(str, lambda self: self._html, notify=changed)
         titel = Property(str, lambda self: self._titel, notify=changed)
         herkunft = Property(str, lambda self: HERKUNFT, constant=True)
@@ -201,6 +281,12 @@ def main():
         def fensterBereit(self):
             QTimer.singleShot(300, lambda: kwin_oben(self._cfg.get("angeheftet", True)))
 
+        @Slot()
+        def schliessen(self):
+            self._an = False
+            widget_aus()
+            self.beenden.emit()
+
         @Slot(int, int)
         def groesse(self, w, h):
             self._cfg["w"], self._cfg["h"] = int(w), int(h)
@@ -215,11 +301,12 @@ def main():
     engine = QQmlApplicationEngine()
     engine.addImportPath(str(HERE / "qml"))
     player = Player()
+    player.beenden.connect(app.quit)
     engine.rootContext().setContextProperty("player", player)
     engine.load(QUrl.fromLocalFile(str(HERE / "qml" / "MiniPlayer.qml")))
     if not engine.rootObjects():
         return 1
-    if "--selftest" in sys.argv:
+    if test:
         app.processEvents()
         return 0
     return app.exec()

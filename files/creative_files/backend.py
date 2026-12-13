@@ -590,6 +590,28 @@ class FileManager(QObject):
 
         self._run_bg(tr("In den Papierkorb …"), work)
 
+    @Slot(result=bool)
+    def selectionWithoutTrash(self):
+        """Liegt etwas von der Auswahl auf einer Server-Freigabe (ohne Papierkorb)? Dann fragt die
+        Oberfläche, ob endgültig gelöscht werden soll."""
+        return self._page == "folder" and any(not fsops.has_trash(p) for p in self._selected_paths())
+
+    @Slot()
+    def deleteSelection(self):
+        """Endgültig löschen – für Server-Freigaben wie „www“, die keinen Papierkorb haben."""
+        if self._page != "folder" or self._busy:
+            return
+        paths = self._selected_paths()
+        if not paths:
+            return
+
+        def work():
+            for p in paths:
+                fsops.delete_permanently(p)
+            return ("delete", [(p, "") for p in paths])
+
+        self._run_bg(tr("Lösche …"), work)
+
     @Slot()
     def restoreSelection(self):
         if self._page != "trash":
@@ -673,14 +695,15 @@ class FileManager(QObject):
         kind, pairs = value
         if kind == "move" and revision == self._clipboard_revision:
             self._clipboard.clear()
-        self._undo = (kind, pairs)
+        self._undo = (kind, pairs) if kind != "delete" else None   # endgültig gelöscht: kein Rückgängig
         self.refresh()
         n = len(pairs)
         if n == 0:
             return
         what = f"„{Path(pairs[0][0]).name}“" if n == 1 else f"{n} Elemente"
-        verb = {"copy": "kopiert", "move": "verschoben", "trash": tr("in den Papierkorb verschoben")}[kind]
-        self._show_toast(f"{what} {'wurde' if n == 1 else 'wurden'} {verb}", undo=True)
+        verb = {"copy": "kopiert", "move": "verschoben", "trash": tr("in den Papierkorb verschoben"),
+                "delete": tr("endgültig gelöscht")}[kind]
+        self._show_toast(f"{what} {'wurde' if n == 1 else 'wurden'} {verb}", undo=kind != "delete")
 
     # ---- Eigenschaften --------------------------------------------------------
     @Slot()

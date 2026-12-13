@@ -52,6 +52,12 @@ ApplicationWindow {
     function emptyTrash() {
         confirmDialog.open()
     }
+    // Löschen: normal in den Papierkorb. Auf Server-Freigaben (z. B. „www“) gibt es keinen –
+    // dann nach Rückfrage endgültig löschen (vorher schlug das Löschen dort einfach fehl).
+    function loeschen() {
+        if (fm.selectionWithoutTrash()) deleteDialog.open()
+        else fm.trashSelection()
+    }
 
     Connections {
         target: fm
@@ -66,7 +72,7 @@ ApplicationWindow {
     Shortcut { sequences: ["Ctrl+Z"]; enabled: win.free; onActivated: fm.undo() }
     Shortcut { sequences: ["Ctrl+A"]; enabled: win.free; onActivated: fm.selectAll() }
     Shortcut { sequences: ["F2"]; enabled: win.free; onActivated: win.rename() }
-    Shortcut { sequences: ["Delete"]; enabled: win.free && (inFolder && hasSel); onActivated: fm.trashSelection() }
+    Shortcut { sequences: ["Delete"]; enabled: win.free && (inFolder && hasSel); onActivated: win.loeschen() }
     Shortcut { sequences: ["Return", "Enter"]; enabled: win.free && (hasSel && !search.activeFocus); onActivated: inTrash ? fm.restoreSelection() : fm.openSelection() }
     Shortcut { sequences: ["Alt+Return"]; enabled: win.free; onActivated: win.properties() }
     Shortcut { sequences: ["Ctrl+Shift+N"]; enabled: win.free; onActivated: win.newFolder() }
@@ -219,7 +225,7 @@ ApplicationWindow {
                 CToolButton { icon: "copy"; text: I18n.tr("Kopieren"); enabled: inFolder && hasSel; onClicked: fm.copySelection() }
                 CToolButton { icon: "paste"; text: I18n.tr("Einfügen"); enabled: fm.canPaste && !fm.busy; onClicked: fm.paste() }
                 CToolButton { icon: "rename"; text: I18n.tr("Umbenennen"); enabled: inFolder && fm.selectedCount === 1; onClicked: win.rename() }
-                CToolButton { icon: "trash"; text: I18n.tr("Löschen"); enabled: inFolder && hasSel; onClicked: fm.trashSelection() }
+                CToolButton { icon: "trash"; text: I18n.tr("Löschen"); enabled: inFolder && hasSel; onClicked: win.loeschen() }
             }
 
             Row {
@@ -385,7 +391,7 @@ ApplicationWindow {
             { label: I18n.tr("Kopieren"), icon: "copy", key: I18n.tr("Strg+C"), act: "fm.copySelection()" },
             { sep: true },
             { label: I18n.tr("Umbenennen"), icon: "rename", key: "F2", enabled: one, act: "win.rename()" },
-            { label: I18n.tr("In den Papierkorb"), icon: "trash", key: I18n.tr("Entf"), act: "fm.trashSelection()" },
+            { label: I18n.tr("In den Papierkorb"), icon: "trash", key: I18n.tr("Entf"), act: "win.loeschen()" },
             { sep: true },
             { label: I18n.tr("Eigenschaften"), icon: "info", key: "Alt+Enter", act: "win.properties()" }
         ]
@@ -459,6 +465,14 @@ ApplicationWindow {
         confirmText: I18n.tr("Endgültig löschen")
         danger: true
         onConfirmed: fm.emptyTrash()
+    }
+    ConfirmDialog {
+        id: deleteDialog
+        title: I18n.tr("Endgültig löschen?")
+        text: I18n.tr("Hier gibt es keinen Papierkorb (Freigabe auf dem Server). Die ausgewählten Dateien werden endgültig gelöscht – das kann nicht rückgängig gemacht werden.")
+        confirmText: I18n.tr("Endgültig löschen")
+        danger: true
+        onConfirmed: fm.deleteSelection()
     }
     PropertiesDialog { id: propsDialog }
 }

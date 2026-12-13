@@ -23,7 +23,21 @@ Window {
     readonly property bool leer: player.html === ""
     readonly property bool voll: win.visibility === Window.FullScreen
 
-    Component.onCompleted: player.fensterBereit()
+    Component.onCompleted: { win.lookUebernehmen(); player.fensterBereit() }
+
+    // Design und Akzentfarbe aus der Systemsteuerung sofort übernehmen (Theme liest look.conf nur beim Start)
+    function lookUebernehmen() {
+        if (Theme.look.design !== player.design) Theme.look.design = player.design
+        if (Theme.look.accent !== player.akzent) Theme.look.accent = player.akzent
+        ecke.requestPaint()
+    }
+    Connections { target: player; function onLookChanged() { win.lookUebernehmen() } }
+
+    // Die Widgets auf dem Schreibtisch zeigen den weichgezeichneten Hintergrund in der Akzentfarbe.
+    // Ein eigenes Fenster kann das nicht – darum wird sein Glas im Farbton der Akzentfarbe getönt
+    // (Blau = Glas des Designs) und bekommt oben einen Schimmer in der Akzentfarbe.
+    readonly property var akzentTon: ({ "gruen": 164, "orange": 24, "lila": 260, "grau": "grau" })[Theme.accentName]
+    readonly property color glas: Theme.hueTint(Theme.glassSolid, akzentTon)
     onWidthChanged: sichern.restart()
     onHeightChanged: sichern.restart()
     Timer { id: sichern; interval: 600; onTriggered: if (!win.voll) player.groesse(win.width, win.height) }
@@ -34,9 +48,19 @@ Window {
         anchors.fill: parent
         radius: win.voll ? 0 : 22
         // ein eigenes Fenster kann den Desktop nicht weichzeichnen – dafür etwas dichteres Glas
-        color: Theme.glassSolid
+        color: win.glas
         border.color: Theme.glassEdge
         border.width: win.voll ? 0 : 1
+        Behavior on color { ColorAnimation { duration: 250 } }
+        Rectangle {
+            anchors.fill: parent
+            radius: karte.radius
+            visible: !win.voll
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, Theme.light ? 0.16 : 0.14) }
+                GradientStop { position: 0.55; color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.0) }
+            }
+        }
         Rectangle {
             x: karte.radius
             y: 1
@@ -132,7 +156,7 @@ Window {
             IconButton {
                 icon: "close"; iconSize: 16; width: 28; height: 28
                 label: I18n.tr("Mini-Player schließen")
-                onClicked: Qt.quit()
+                onClicked: player.schliessen()
             }
         }
         Text {
@@ -204,6 +228,7 @@ Window {
         anchors.bottom: parent.bottom
         anchors.margins: 2
         Canvas {
+            id: ecke
             anchors.fill: parent
             opacity: eckeMaus.containsMouse ? 0.8 : 0.4
             onPaint: {

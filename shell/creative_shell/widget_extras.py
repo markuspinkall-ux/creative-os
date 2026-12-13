@@ -112,6 +112,8 @@ class WidgetExtras(QObject):
         self._timer.timeout.connect(self.refresh)
         self._timer.start()
         QTimer.singleShot(0, self.refresh)
+        if self._settings.get("miniplayerEnabled", False):     # nach der Anmeldung / Neustart der Shell
+            QTimer.singleShot(2500, self.startMiniPlayer)
 
     def _save(self, **changes):
         # frisch lesen: der KI-Helfer speichert im selben Abschnitt
@@ -168,12 +170,20 @@ class WidgetExtras(QObject):
             raise ValueError(tr("Installiere zuerst das Notizen-Widget."))
         if name == "akku" and not self.akkuInstalled:
             raise ValueError(tr("Installiere zuerst das Akku-Widget."))
-        if name not in ("clock", "twitch", "notes", "akku"):
+        if name not in ("clock", "twitch", "notes", "akku", "miniplayer"):
             raise ValueError(tr("Unbekanntes Widget."))
         if not self._save(**{name + "Enabled": enabled}):
             raise ValueError(tr("Die Einstellung konnte nicht gespeichert werden."))
         if name == "twitch" and enabled:
             self.refresh()
+        if name == "miniplayer" and enabled:
+            self.startMiniPlayer()
+
+    def startMiniPlayer(self):
+        """Mini-Player als eigenes, schwebendes Fenster starten – läuft er schon, beendet sich der
+        neue sofort wieder. Ausgeschaltet beendet er sich selbst (er beobachtet shell.json)."""
+        from .runner import spawn_detached
+        spawn_detached(["creative-miniplayer"])
 
     def saveChannels(self, text):
         names = channels_from(text)
@@ -235,6 +245,7 @@ class WidgetExtras(QObject):
     akkuX = Property(float, lambda self: self._position("akku", 0), notify=changed)
     akkuY = Property(float, lambda self: self._position("akku", 1), notify=changed)
     twitchEnabled = Property(bool, lambda self: bool(self._settings.get("twitchEnabled", False)), notify=changed)
+    miniplayerEnabled = Property(bool, lambda self: bool(self._settings.get("miniplayerEnabled", False)), notify=changed)
     twitchRows = Property("QVariantList", lambda self: self._rows, notify=changed)
     busy = Property(bool, lambda self: self._busy, notify=changed)
     clockX = Property(float, lambda self: self._position("clock", 0), notify=changed)
