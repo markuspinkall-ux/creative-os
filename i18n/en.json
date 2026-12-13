@@ -5565,5 +5565,8 @@
  "FTP: Links wie sftp://benutzer:passwort@server öffnen das FTP-Programm und verbinden sofort – z. B. „Schnell verbinden“ im Gibeon Server Center": "FTP: links like sftp://user:password@server open the FTP program and connect right away – e.g. “Quick connect” in the Gibeon Server Center",
  "Unbekannter Link: {link}": "Unknown link: {link}",
  "Schnellverbindung zu {host}": "Quick connection to {host}",
- "Das FTP-Programm von Gibeon OS öffnet sich und verbindet …": "The Gibeon OS FTP program opens and connects …"
+ "Das FTP-Programm von Gibeon OS öffnet sich und verbindet …": "The Gibeon OS FTP program opens and connects …",
+ "Shop: Java ließ sich nicht installieren („Packages not found: java-21-openjdk-headless“) – Fedora 44 hat Java 21 entfernt. Der Shop installiert jetzt OpenJDK 25.": "Shop: Java could not be installed (“Packages not found: java-21-openjdk-headless”) – Fedora 44 removed Java 21. The shop now installs OpenJDK 25.",
+ "Java 25 im Shop": "Java 25 in the shop",
+ "OpenJDK 25 für Java-Anwendungen und Minecraft-Server.": "OpenJDK 25 for Java applications and Minecraft servers."
 }
