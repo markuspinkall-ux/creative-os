@@ -594,10 +594,12 @@ function rechteText(m) {
 function rechteDialog(wurzel, pfad, modus, ordner, zurueck) {
   oeffneDialog(`<form class="karte" style="padding:0" data-a="los"><h2>Rechte für ${esc(pfad)}</h2>
       <label class="feld">Rechte (z. B. 644, 755, 777)<input type="text" name="modus" value="${esc(modus)}" required pattern="0?[0-7]{3}" inputmode="numeric" maxlength="4" class="mono"></label>
-      <div class="chips">${["644", "664", "755", "775", "777"].map((m) => `<button type="button" data-a="wahl" data-wert="${m}">${m}</button>`).join("")}</div>
+      <div class="chips">${["664", "775", "644", "755", "777"].map((m) => `<button type="button" data-a="wahl" data-wert="${m}">${m}</button>`).join("")}</div>
       <div class="leise klein" id="rechte-text">${esc(rechteText(modus))}</div>
       ${ordner ? `<label class="haken"><input type="checkbox" name="rekursiv"> Auch für alle Dateien und Ordner darin</label>` : ""}
-      <p class="leise klein">Üblich: 644 für HTML-, PHP- und Bilddateien, 755 für Ordner und ausführbare Skripte. 777 erlaubt allen alles – nur nutzen, wenn ein Programm darin schreiben muss.</p>
+      <p class="leise klein">${wurzel === "webseiten"
+        ? "Im www-Ordner üblich: 664 für HTML-, PHP- und Bilddateien, 775 für Ordner – dann kannst du sie auch per FTP und im Dateibrowser bearbeiten. 644/755 heißt: nur noch lesen. 777 erlaubt allen alles – nur nutzen, wenn ein Programm darin schreiben muss."
+        : "Üblich: 644 für Dateien, 755 für Ordner und ausführbare Skripte. 777 erlaubt allen alles – nur nutzen, wenn ein Programm darin schreiben muss."}</p>
       <div class="reihe" style="justify-content:flex-end"><button type="button" data-a="zurueck">Abbrechen</button><button class="haupt" type="submit">Übernehmen</button></div></form>`, {
     zurueck: () => dateiDialog(wurzel, zurueck),
     wahl: (b) => { const f = dialogInhalt.querySelector("input[name=modus]"); f.value = b.dataset.wert; document.getElementById("rechte-text").textContent = rechteText(f.value); },

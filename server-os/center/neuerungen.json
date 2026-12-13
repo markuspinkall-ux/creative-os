@@ -4,7 +4,8 @@
     "titel": "Java 25 im Shop",
     "behoben": [
       "Shop: Java ließ sich nicht installieren („Packages not found: java-21-openjdk-headless“) – Fedora 44 hat Java 21 entfernt. Der Shop installiert jetzt OpenJDK 25.",
-      "FTP-Zugang: Hochladen in den www-Ordner scheiterte mit „Permission denied“ – SELinux ließ den FTP-Benutzer nicht in die Webseiten schreiben. Wird beim Start des Server Centers von selbst freigeschaltet."
+      "FTP-Zugang: Hochladen in den www-Ordner scheiterte mit „Permission denied“ – SELinux ließ den FTP-Benutzer nicht in die Webseiten schreiben. Wird beim Start des Server Centers von selbst freigeschaltet.",
+      "www-Freigabe: Dateien wie index.html ließen sich im Dateibrowser von Gibeon OS öffnen, aber nicht speichern. Wer auf „www“ schreiben darf, arbeitet dort jetzt als Webseiten-Benutzer – Speichern klappt unabhängig von den Dateirechten."
     ],
     "neu": [
       "Dateien im www-Ordner: Neuer Knopf „Im Browser“ hinter jeder Datei und jedem Ordner einer Webseite – öffnet direkt die richtige Adresse (z. B. https://creaos.duckdns.org/furchi/)."
