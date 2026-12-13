@@ -3,9 +3,11 @@
   "datum": "2026-12-13",
   "titel": "FTP with context menu, widgets without shadow rectangle",
   "neu": [
+   "New app “Teams”: Microsoft Teams in its own window – video calls with webcam (also Gibeon Camera), chat, files (saved to “Downloads”), screen sharing, notifications and a counter on the taskbar; Teams meeting links open right there",
    "FTP: context menu in both file lists – upload/download, copy and paste (also between local and server, also files from the file browser), new folder, rename, delete, reload; plus Ctrl+C, Ctrl+V, Del, F2 and F5",
    "FTP: transfers start right away, without “Start queue”",
-   "The mini player now looks like the other widgets: glass card with rounded corners, grip dots for moving"
+   "The mini player now looks like the other widgets: glass card with rounded corners, grip dots for moving",
+   "Settings › Software & Updates: new “Restore an earlier state” – with one click (and your password) the PC starts the previous version again at the next restart; “Undo” takes it back"
   ],
   "behoben": [
    "“Quick connect” in the Gibeon Server Center now really opens the FTP program (the browser passes sftp:// links on directly)",
