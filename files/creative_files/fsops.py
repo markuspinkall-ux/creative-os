@@ -214,6 +214,43 @@ def is_google_drive(path):
     return mount is not None and Path(os.path.abspath(path)).is_relative_to(mount)
 
 
+NETZ_DATEISYSTEME = {"cifs", "smb3", "smbfs", "nfs", "nfs4", "fuse.sshfs", "fuse.rclone", "9p", "davfs"}
+
+
+def _mounts():
+    try:
+        with open("/proc/self/mounts", encoding="utf-8") as fh:
+            for line in fh:
+                parts = line.split()
+                if len(parts) >= 3:
+                    yield parts[1].replace("\\040", " "), parts[2]
+    except OSError:
+        return
+
+
+def has_trash(path):
+    """Gibt es für diesen Ort einen Papierkorb? Nein bei Freigaben im Netz – Server-Freigaben (smb://,
+    sftp://) über gio/gvfs, eingehängte Netzlaufwerke (cifs, nfs, sshfs). Dort wird endgültig gelöscht."""
+    p = os.path.abspath(str(path))
+    runtime = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
+    if p.startswith(os.path.join(runtime, "gvfs") + os.sep):
+        return False
+    best, fstype = "", ""
+    for mount, kind in _mounts():
+        if (p == mount or p.startswith(mount.rstrip("/") + "/")) and len(mount) > len(best):
+            best, fstype = mount, kind
+    return fstype not in NETZ_DATEISYSTEME
+
+
+def delete_permanently(path):
+    """Endgültig löschen (für Orte ohne Papierkorb). Verknüpfungen selbst, nicht ihr Ziel."""
+    path = Path(path)
+    if path.is_dir() and not path.is_symlink():
+        shutil.rmtree(path)
+    else:
+        path.unlink()
+
+
 def move_to_trash(path):
     """Legt eine Datei in den Papierkorb. Gibt den Namen im Papierkorb zurück."""
     path = Path(path)

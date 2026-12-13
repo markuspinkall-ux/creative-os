@@ -106,6 +106,7 @@ class ShellBus(QObject):
             **{name: self._widgets[name].enabled for name in ("shelf", "stats", "rss", "weather")},
             "clock": extras.clockEnabled, "clockInstalled": extras.clockInstalled,
             "twitch": extras.twitchEnabled, "channels": extras.channel_names(),
+            "miniplayer": extras.miniplayerEnabled,
             "notes": extras.notesEnabled, "notesInstalled": extras.notesInstalled,
             "akku": extras.akkuEnabled, "akkuInstalled": extras.akkuInstalled,
             "ki": self._widgets["ki"].enabled,
