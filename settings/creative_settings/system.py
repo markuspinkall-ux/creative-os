@@ -99,6 +99,24 @@ def disk_text():
 UPDATE_HISTORY = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "creative-os" / "update-zeiten.json"
 
 
+def frueherer_stand(deps):
+    """Aus „rpm-ostree status --json“: der Stand, zu dem man zurückkehren kann (Version, Datum, Kanal),
+    und ob das Zurückstellen schon vorgemerkt ist (dann startet nach dem Neustart nicht der jetzige)."""
+    booted_i = next((i for i, d in enumerate(deps) if d.get("booted")), None)
+    if booted_i is None:
+        return {}, False
+    andere = [d for d in deps if not d.get("booted") and not d.get("staged")]
+    if not andere:
+        return {}, False
+    vorher = andere[0]
+    vorgemerkt = booted_i > 0 and not deps[0].get("staged") and deps[0] is vorher
+    ref = vorher.get("container-image-reference", "") or ""
+    stamp = vorher.get("timestamp") or 0
+    datum = time.strftime("%d.%m.%Y %H:%M", time.localtime(stamp)) if stamp else ""
+    return {"version": vorher.get("version", "") or vorher.get("checksum", "")[:10], "datum": datum,
+            "kanal": ("test" if ref.endswith("-testing") else "stabil") if ref else ""}, vorgemerkt
+
+
 def _load_update_history():
     """Gemessene Zeiten vom letzten Update (Entpack-Geschwindigkeit, Dauer des Einrichtens)."""
     try:
@@ -172,7 +190,8 @@ class SystemModel(QObject):
         self.refreshSecureBoot()
         self._upd = {"state": "unknown", "text": "", "version": "", "busy": False,
                      "channel": "", "rolledBack": "", "channelBusy": False,
-                     "pendingChannel": "", "wantChannel": "", "progress": -1, "progressText": ""}
+                     "pendingChannel": "", "wantChannel": "", "progress": -1, "progressText": "",
+                     "previous": {}, "rollbackPending": False, "rollbackBusy": False, "rollbackError": ""}
         self.checkStatus()
         # Lädt schon ein Update (z. B. vor dem Schließen gestartet)? Dann Fortschritt weiter zeigen
         QTimer.singleShot(0, self._attach_running)
@@ -314,6 +333,7 @@ class SystemModel(QObject):
         booted = next((d for d in deps if d.get("booted")), {})
         staged = next((d for d in deps if d.get("staged")), None)
         self._upd["version"] = booted.get("version", "")
+        self._upd["previous"], self._upd["rollbackPending"] = frueherer_stand(deps)
 
         def chan(d):
             ref = (d or {}).get("container-image-reference", "") or ""
@@ -326,7 +346,9 @@ class SystemModel(QObject):
             self._upd["rolledBack"] = Path("/var/lib/creative-os/rolled-back").read_text().strip()
         except OSError:
             self._upd["rolledBack"] = ""
-        if staged and self._upd["pendingChannel"]:
+        if self._upd["rollbackPending"]:
+            self._set_upd(state="reboot", text=tr("Der frühere Stand ist vorgemerkt – er ist nach dem nächsten Neustart aktiv."))
+        elif staged and self._upd["pendingChannel"]:
             name = "Test" if self._upd["pendingChannel"] == "test" else tr("Stabil")
             self._set_upd(state="reboot", text=tr("Der Kanal „{name}“ ist vorbereitet – er wird beim nächsten Neustart aktiv.", name=name))
         elif staged and staged.get("checksum") and staged.get("checksum") == booted.get("checksum"):
@@ -522,6 +544,36 @@ class SystemModel(QObject):
                 self._set_upd(state="error", text=tr("Der Kanal konnte nicht gewechselt werden.")
                               + (f" ({detail})" if detail else ""))
         self._stream(self._update_cmd("--channel", name), done)
+
+    # ---- Auf einen früheren Stand zurückstellen -------------------------------------------
+    @Slot()
+    def rollback(self):
+        """Den vorigen Stand (oder – wenn vorgemerkt – wieder den aktuellen) beim Neustart starten.
+        rpm-ostree fragt dafür per polkit nach dem Passwort eines Administrators."""
+        if not self._atomic or self._upd.get("rollbackBusy"):
+            return
+        self._set_upd(rollbackBusy=True, rollbackError="")
+
+        def done(code, _out, err):
+            self._set_upd(rollbackBusy=False)
+            if code != 0:
+                detail = (err.strip().splitlines() or [""])[-1][:160]
+                if "Not authorized" in err or "dismissed" in err.lower():
+                    detail = tr("Abgebrochen.")
+                self._set_upd(rollbackError=tr("Das Zurückstellen hat nicht geklappt.") + (f" ({detail})" if detail else ""))
+            self.checkStatus()
+
+        def rollback(code=0, _out="", err=""):
+            if code != 0:
+                done(code, _out, err)
+                return
+            self._run.run(["rpm-ostree", "rollback"], done, timeout_ms=0)
+
+        # Ein bereits geladenes Update würde sonst beim Neustart gestartet – erst wegräumen
+        if self._upd.get("state") == "reboot" and not self._upd.get("rollbackPending"):
+            self._run.run(["rpm-ostree", "cleanup", "--pending"], rollback, timeout_ms=0)
+        else:
+            rollback()
 
     @staticmethod
     def _update_cmd(*extra):
