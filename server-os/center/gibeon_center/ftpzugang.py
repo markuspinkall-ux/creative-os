@@ -75,6 +75,25 @@ def passwort():
     return {"benutzer": BENUTZER, "passwort": lese_json(DATEI, {}).get("passwort")}
 
 
+def selinux_freigeben():
+    """SELinux: internal-sftp läuft als sftpd_t und darf ohne diesen Schalter nicht in die Webseiten
+    (httpd_sys_content_t) schreiben – das FTP-Programm meldete „[Errno 13] Permission denied“."""
+    if DRY:
+        return
+    code, out = run(["getsebool", "sftpd_full_access"], timeout=15)
+    if code == 0 and out.strip().endswith("off"):
+        run(["setsebool", "-P", "sftpd_full_access", "on"], timeout=300)
+
+
+def pruefen():
+    """Beim Start des Server Centers: einen schon eingerichteten Zugang nachziehen."""
+    try:
+        if eingerichtet():
+            selinux_freigeben()
+    except Exception:  # noqa: BLE001 – der Start darf daran nicht scheitern
+        pass
+
+
 def _sshd_schreiben():
     schreibe_datei(SSHD_CONF, sshd_conf(), 0o600)
     if DRY:
@@ -110,5 +129,6 @@ def einrichten(kennwort=None):
         run(["chpasswd"], input_text=f"{BENUTZER}:{kennwort}\n", check=True)
         run(["usermod", "-U", BENUTZER], timeout=30)
     schreibe_json(DATEI, {"passwort": kennwort})
+    selinux_freigeben()
     _sshd_schreiben()
     return status()
