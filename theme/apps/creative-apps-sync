@@ -53,6 +53,7 @@ VISIBLE = {
     "creative-deck.desktop": (None, None),
     "creative-browser.desktop": (None, None),
     "discord.desktop": ("Discord", "creative-discord"),
+    "gibeon-teams.desktop": (None, None),
     "creative-software.desktop": (None, None),
     "org.kde.konsole.desktop": ("Terminal", "creative-terminal"),
     "creative-notes.desktop": ("Notes", "creative-notes"),

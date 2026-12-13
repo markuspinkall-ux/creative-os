@@ -30,7 +30,7 @@ MINIMIZE_SECONDS = 120
 # Programme mit eigenem Schalter „im Tray starten“ (Schlüssel: Programm- oder Flatpak-Name, klein)
 TRAY_FLAGS = {
     "steam": ["-silent"], "com.valvesoftware.steam": ["-silent"],
-    "discord": ["--start-minimized"], "com.discordapp.discord": ["--start-minimized"],
+    "discord": ["--start-minimized"], "com.discordapp.discord": ["--start-minimized"], "gibeon-teams": ["--start-minimized"],
     "vesktop": ["--start-minimized"], "dev.vencord.vesktop": ["--start-minimized"],
     "telegram-desktop": ["-startintray"], "org.telegram.desktop": ["-startintray"],
     "signal-desktop": ["--start-in-tray"], "org.signal.signal": ["--start-in-tray"],
