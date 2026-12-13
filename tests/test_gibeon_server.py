@@ -138,7 +138,7 @@ class Shop(unittest.TestCase):
         nächsten Systemversion steckt, heißt „nach Neustart“."""
         import json as _json
         aufrufe = []
-        status = {"deployments": [{"booted": False, "requested-packages": ["java-21-openjdk-headless"]},
+        status = {"deployments": [{"booted": False, "requested-packages": ["java-25-openjdk-headless"]},
                                   {"booted": True, "requested-packages": ["php"]}]}
 
         def falsch_run(cmd, timeout=None, **_):
