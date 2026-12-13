@@ -162,6 +162,7 @@ CATEGORY_OVERRIDE = {      # eigene Apps, wo die Freedesktop-Kategorie nicht pas
     # Kommunikation
     "creative-whatsapp.desktop": "Kommunikation",
     "discord.desktop": "Kommunikation",
+    "gibeon-teams.desktop": "Kommunikation",
     "creative-mail.desktop": "Kommunikation",
     "creative-gamelauncher.desktop": "Gamelauncher",
     # KI-Werkzeuge in einer eigenen Gruppe

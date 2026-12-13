@@ -331,6 +331,8 @@ COPY media/mimeapps.list /etc/xdg/mimeapps.list
 # Schnellverbindung: sftp://-, ftps://- und ftp://-Links (z. B. aus dem Server Center) öffnet das FTP-Programm
 RUN sed -n 's/^MimeType=//p' /usr/share/applications/creative-ftp.desktop | tr ';' '\n' \
     | sed '/^$/d; s/$/=creative-ftp.desktop/' >> /etc/xdg/mimeapps.list
+# Teams-Links (msteams:/l/…, z. B. „Besprechung beitreten“) öffnet die Teams-App
+RUN echo 'x-scheme-handler/msteams=gibeon-teams.desktop' >> /etc/xdg/mimeapps.list
 RUN chmod 755 /usr/bin/creative-player
 # Gibeon TV (Android/Fire TV): Vorlage, in die der Player seine Senderliste legt (IPTV › „Gibeon TV
 # erstellen“). Die APK baut .github/workflows/gibeon-tv.yml; Signierschlüssel wie in gibeon-tv/app.
@@ -456,6 +458,9 @@ COPY webbrowser/creative-whatsapp.desktop /usr/share/applications/creative-whats
 COPY --chmod=755 webbrowser/bin/discord /usr/bin/discord
 COPY webbrowser/discord.desktop /usr/share/applications/discord.desktop
 COPY shell/creative_shell/qml/Creative/icons/discord.svg /usr/share/icons/hicolor/scalable/apps/discord.svg
+COPY --chmod=755 webbrowser/bin/gibeon-teams /usr/bin/gibeon-teams
+COPY webbrowser/gibeon-teams.desktop /usr/share/applications/gibeon-teams.desktop
+COPY shell/creative_shell/qml/Creative/icons/gibeon-teams.svg /tmp/gibeon-teams-strich.svg
 COPY webbrowser/creative-webbrowser.svg /usr/share/icons/hicolor/scalable/apps/creative-webbrowser.svg
 COPY theme/icons/tile-icons.py /tmp/tile-icons.py
 RUN chmod 755 /usr/bin/creative-browser /usr/bin/creative-whatsapp \
@@ -464,6 +469,9 @@ RUN chmod 755 /usr/bin/creative-browser /usr/bin/creative-whatsapp \
  && rsvg-convert -w 256 -h 256 /tmp/whatsapp-kachel.svg -o /usr/lib/creative-browser/electron/resources/app/whatsapp/icon.png \
  && python3 /tmp/tile-icons.py --file /usr/share/icons/hicolor/scalable/apps/discord.svg /tmp/discord-kachel.svg \
  && rsvg-convert -w 256 -h 256 /tmp/discord-kachel.svg -o /usr/lib/creative-browser/electron/resources/app/discord/icon.png \
+ && python3 /tmp/tile-icons.py --file /tmp/gibeon-teams-strich.svg /usr/share/icons/hicolor/scalable/apps/gibeon-teams.svg \
+ && rsvg-convert -w 256 -h 256 /usr/share/icons/hicolor/scalable/apps/gibeon-teams.svg -o /usr/lib/creative-browser/electron/resources/app/teams/icon.png \
+ && rm -f /tmp/gibeon-teams-strich.svg \
  && rm -f /tmp/tile-icons.py /tmp/whatsapp-kachel.svg /tmp/discord-kachel.svg \
  && ELECTRON_RUN_AS_NODE=1 /usr/lib/creative-browser/electron/electron -e "const p=require('path'),fs=require('fs');const a=p.join(p.dirname(process.execPath),'resources','app','package.json');console.log('Browser: Electron '+process.versions.electron+', App '+JSON.parse(fs.readFileSync(a)).version)" \
     || echo "CREATIVE BROWSER: ELECTRON STARTET NICHT"

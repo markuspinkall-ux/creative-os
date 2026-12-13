@@ -9,6 +9,11 @@ if (process.argv.includes('--discord')) {
   require('./discord/main.js');
   return;   // eslint-disable-line no-unreachable -- CommonJS: Rest des Browsers nicht laden
 }
+// Teams (Microsoft Teams Web in eigenem Fenster) ebenso – eigene App in teams/
+if (process.argv.includes('--teams')) {
+  require('./teams/main.js');
+  return;   // eslint-disable-line no-unreachable -- CommonJS: Rest des Browsers nicht laden
+}
 // Browser – Hauptprozess.
 // Jedes Fenster: unten die Tabs (je ein WebContentsView), darüber die Oberfläche (ui/), ein
 // durchsichtiger WebContentsView. Öffnet die Oberfläche ein Menü, wird sie kurz fensterhoch.
