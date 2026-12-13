@@ -2,6 +2,9 @@
  {
   "datum": "2026-12-13",
   "titel": "Java 25 in the shop",
+  "neu": [
+   "Files in the www folder: new “In browser” button after every file and folder of a website – opens the right address directly (e.g. https://creaos.duckdns.org/furchi/)."
+  ],
   "behoben": [
    "Shop: Java could not be installed (“Packages not found: java-21-openjdk-headless”) – Fedora 44 removed Java 21. The shop now installs OpenJDK 25.",
    "FTP access: uploading to the www folder failed with “Permission denied” – SELinux did not let the FTP user write to the websites. It is now enabled automatically when the Server Center starts."
