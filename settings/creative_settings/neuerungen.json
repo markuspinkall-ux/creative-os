@@ -11,7 +11,8 @@
     ],
     "behoben": [
       "„Schnell verbinden“ im Gibeon Server Center öffnet jetzt wirklich das FTP-Programm (der Browser gibt sftp://-Links direkt weiter)",
-      "Widgets (Twitch, Leistung, RSS …): Unter dem Widget war auf dem bewegten Hintergrund ein dunkles Rechteck zu sehen"
+      "Widgets (Twitch, Leistung, RSS …): Unter dem Widget war auf dem bewegten Hintergrund ein dunkles Rechteck zu sehen",
+      "Dateibrowser: Neue Freigaben des Gibeon Servers (z. B. „www“ mit den Webseiten) erscheinen jetzt von selbst links – ohne erst in der Systemsteuerung auf „Aktualisieren“ zu klicken"
     ]
   },
   {
