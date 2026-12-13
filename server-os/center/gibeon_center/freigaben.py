@@ -108,6 +108,10 @@ def smb_conf(daten):
             f"   valid users = {' '.join(sorted(rechte))}",
             "   read only = yes",
             f"   write list = {' '.join(schreiber)}" if schreiber else "   write list =",
+            # Alles im www-Ordner gehört gibeon-web (Webseiten, Server Center, Caddy/PHP lesen mit).
+            # Über die Freigabe als dieser Benutzer arbeiten – sonst ließ sich z. B. eine index.html
+            # mit Rechten 644 im Dateibrowser nicht speichern. Wer schreiben darf, regelt write list.
+            f"   force user = {WEB_GRUPPE}",
             f"   force group = {WEB_GRUPPE}",
             "   create mask = 0664",
             "   directory mask = 2775",

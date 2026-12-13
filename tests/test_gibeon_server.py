@@ -211,6 +211,7 @@ class Freigaben(unittest.TestCase):
         self.assertIn(f"path = {os.path.join(TMP, 'sites')}", www)
         self.assertIn("valid users = familie", www)
         self.assertIn("write list = familie", www)
+        self.assertIn("force user = gibeon-web", www)
         self.assertIn("force group = gibeon-web", www)
         with self.assertRaises(Fehler):
             freigaben.anlegen({"name": "www", "rechte": {}})
