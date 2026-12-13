@@ -1,8 +1,9 @@
 [
   {
     "datum": "2026-12-13",
-    "titel": "FTP mit Rechtsklick-Menü, Widgets ohne Schatten-Rechteck",
+    "titel": "Neue App Stimmenklon, FTP mit Rechtsklick-Menü",
     "neu": [
+      "Neue App „Stimmenklon“ (Startmenü › KI Tools): Eine Stimme aus 10–30 Sekunden Aufnahme übernehmen – direkt am Mikrofon mit Vorlesetext oder aus einer Ton-Datei – und beliebige Texte damit vorlesen lassen, in 23 Sprachen mit einstellbarem Ausdruck und Tempo. Läuft lokal auf der NVIDIA-Grafikkarte mit Chatterbox Multilingual (MIT-Lizenz); die KI wird beim ersten Start eingerichtet. Stimmen bleiben auf dem PC, fertige Sprachdateien landen unter Musik › KI-Stimmen und lassen sich als WAV, OGG oder MP3 speichern",
       "Neue App „Teams“: Microsoft Teams im eigenen Fenster – Videoanrufe mit Webcam (auch Gibeon Kamera), Chat, Dateien (landen in „Downloads“), Bildschirm teilen, Benachrichtigungen und Zähler an der Taskleiste; Teams-Links zu Besprechungen öffnen direkt dort",
       "FTP: Rechtsklick-Menü in beiden Dateilisten – Hochladen/Herunterladen, Kopieren und Einfügen (auch zwischen lokal und Server, auch Dateien aus dem Dateibrowser), Neuer Ordner, Umbenennen, Löschen, Neu laden; dazu Strg+C, Strg+V, Entf, F2 und F5",
       "FTP: Übertragungen starten sofort, ohne „Warteschlange starten“",

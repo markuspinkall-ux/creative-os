@@ -50,7 +50,8 @@ def test_eigene_gruppen_ki_und_gamelauncher():
     """KI-Werkzeuge und Spiele-Plattformen haben eigene Gruppen; Kategorien bleiben deutsche Kennungen
     (übersetzt wird erst bei der Anzeige – sonst passt die Sortierung auf Englisch nicht)."""
     for app in ("creative-3d.desktop", "gibeon-3dmalen.desktop", "gibeon-bildgenerator.desktop",
-                "gibeon-musik.desktop", "gibeon-lieder.desktop", "gibeon-thumbnail.desktop"):
+                "gibeon-musik.desktop", "gibeon-lieder.desktop", "gibeon-thumbnail.desktop",
+                "gibeon-stimmen.desktop"):
         assert apps.category_of(_e(app, ["Graphics"])) == "KI Tools", app
     for app in ("gibeon-epic.desktop", "steam.desktop"):
         assert apps.category_of(_e(app, ["Game"])) == "Gamelauncher", app

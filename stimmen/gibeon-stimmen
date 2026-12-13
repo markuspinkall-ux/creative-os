@@ -1,0 +1,975 @@
+#!/usr/bin/python3
+"""Stimmenklon – eine Stimme aus einer kurzen Aufnahme übernehmen und beliebige Texte damit vorlesen.
+
+Lokal auf der NVIDIA-Grafikkarte mit Chatterbox Multilingual (Resemble AI, MIT-Lizenz, 23 Sprachen).
+Etwa 10–30 Sekunden Aufnahme genügen – direkt am Mikrofon oder aus einer Datei. Die Stimmen bleiben auf
+dem PC (~/.local/share/gibeon-stimmen/stimmen), die fertigen Sprachdateien landen unter Musik › KI-Stimmen.
+Chatterbox versieht jede erzeugte Datei mit einem unhörbaren Wasserzeichen (PerTh).
+
+  gibeon-stimmen              App starten
+  gibeon-stimmen --selftest   Prüfung beim Bauen (ohne Grafikkarte und Mikrofon)
+  gibeon-stimmen --screenshot=a.png [--seite=haupt|einrichten|neu]
+"""
+try:
+    from gibeon_i18n import tr, tr_auto
+except ImportError:  # außerhalb von Gibeon OS
+    def tr(text, **values):
+        return text.format(**values) if values else text
+
+    def tr_auto(text):
+        return text
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+try:  # Grafikspeicher freiräumen (Gibeon OS)
+    import gibeon_gpu
+except ImportError:
+    gibeon_gpu = None
+from PySide6.QtCore import QProcess, QProcessEnvironment, QStandardPaths, Qt, QTimer, QUrl
+from PySide6.QtGui import QDesktopServices, QIcon
+from PySide6.QtWidgets import (
+    QApplication, QCheckBox, QComboBox, QFileDialog, QFrame, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
+    QListWidget, QListWidgetItem, QMainWindow, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton,
+    QScrollArea, QSlider, QStackedWidget, QVBoxLayout, QWidget,
+)
+try:
+    from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
+except ImportError:                                            # ohne Multimedia: Anhören über die Standard-App
+    QMediaPlayer = QAudioOutput = None
+try:  # Graphit-Dialoge von Gibeon OS
+    from creative_dialogs import QFileDialog, QInputDialog, QMessageBox  # noqa: F811
+except ImportError:
+    pass
+try:  # Design (Graphit/Porzellan) und Akzentfarbe
+    from creative_look import install as _look_install
+    _look_install()
+except ImportError:
+    pass
+
+LIB = Path(os.environ.get("GIBEON_PREFIX") or "/usr") / "lib/gibeon-stimmen"
+if not (LIB / "stimmen_bibliothek.py").is_file():
+    LIB = Path(__file__).resolve().parent
+sys.path.insert(0, str(LIB))
+import stimmen_bibliothek as sb  # noqa: E402
+
+APP = "Stimmenklon"
+DATA = sb.DATA
+SETUP = LIB / "gibeon-stimmen-setup"
+WORK = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "gibeon-stimmen"
+IMAGE = os.environ.get("STIMMEN_IMAGE", "ghcr.io/markuspinkall-ux/gibeon-stimmen:latest")
+OHNE_STIMME = "__standard__"
+
+STYLE = """
+    QWidget { background:#12151b; color:#dce6ff; font-family:Arial; font-size:13px; }
+    QLabel#title { font-size:22px; font-weight:700; }
+    QLabel#h2 { font-size:18px; font-weight:700; }
+    QLabel#section { color:rgba(220,230,255,0.6); font-size:11px; font-weight:700; letter-spacing:1px; }
+    QLabel#muted { color:rgba(220,230,255,0.6); }
+    QLabel#chip { background:#232836; border-radius:10px; padding:5px 10px; color:rgba(220,230,255,0.75); }
+    QLabel#timer { font-size:28px; font-weight:700; }
+    QFrame#panel QLabel#lesetext { background:#232836; border-radius:10px; padding:12px; font-size:15px; }
+    QFrame#panel { background:#1c2029; border:1px solid rgba(255,255,255,0.08); border-radius:14px; }
+    QFrame#panel QWidget { background:transparent; }
+    QComboBox, QLineEdit, QPlainTextEdit#text { background:#232836; border:1px solid rgba(255,255,255,0.08);
+        border-radius:10px; padding:7px 9px; }
+    QPlainTextEdit#text { font-size:14px; }
+    QComboBox QAbstractItemView { background:#232836; selection-background-color:#3a4252; }
+    QPlainTextEdit#log { background:#12151b; border:none; border-radius:10px; font-family:monospace; font-size:11px;
+        color:rgba(220,230,255,0.7); }
+    QListWidget { background:#12151b; border:none; border-radius:10px; padding:4px; outline:0; }
+    QListWidget::item { border-radius:8px; padding:8px; }
+    QListWidget::item:selected { background:rgba(143,179,255,0.22); color:#dce6ff; }
+    QFrame#panel QPushButton { background:rgba(255,255,255,0.06); border:none; border-radius:10px; padding:9px 14px;
+        font-weight:700; }
+    QFrame#panel QPushButton:hover { background:rgba(255,255,255,0.1); }
+    QFrame#panel QPushButton#primary { background:#8fb3ff; color:#12151b; }
+    QFrame#panel QPushButton#primary:hover { background:#a3c1ff; }
+    QFrame#panel QPushButton#record { background:#e0565b; color:#ffffff; }
+    QFrame#panel QPushButton#record:hover { background:#ea6c70; }
+    QFrame#panel QPushButton:disabled, QFrame#panel QPushButton#primary:disabled {
+        background:rgba(255,255,255,0.04); color:rgba(220,230,255,0.35); }
+    QSlider::groove:horizontal { height:6px; background:#232836; border-radius:3px; }
+    QSlider::sub-page:horizontal { background:#8fb3ff; border-radius:3px; }
+    QSlider::handle:horizontal { background:#dce6ff; width:16px; margin:-6px 0; border-radius:8px; }
+    QProgressBar { background:#12151b; border:none; border-radius:5px; height:10px; }
+    QProgressBar::chunk { background:#8fb3ff; border-radius:5px; }
+    QCheckBox::indicator { width:18px; height:18px; border-radius:5px; background:#232836; border:1px solid rgba(255,255,255,0.15); }
+    QCheckBox::indicator:checked { background:#8fb3ff; }
+    QScrollArea { border:none; background:transparent; }
+    QScrollBar:vertical { background:transparent; width:8px; margin:0; }
+    QScrollBar::handle:vertical { background:rgba(255,255,255,0.18); border-radius:4px; min-height:30px; }
+    QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::sub-page { height:0; background:none; }
+"""
+
+
+def ready():
+    return (DATA / "modelle" / "chatterbox-bereit").is_file()
+
+
+def gpu_name():
+    if not shutil.which("nvidia-smi"):
+        return ""
+    try:
+        out = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"],
+                             capture_output=True, text=True, timeout=5).stdout.strip().splitlines()
+        return out[0] if out else ""
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def output_dir():
+    if os.environ.get("STIMMEN_AUSGABE"):                     # für Selbsttest und Fotos
+        path = Path(os.environ["STIMMEN_AUSGABE"])
+    else:
+        base = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.MusicLocation) or str(Path.home() / "Musik")
+        path = Path(base) / tr("KI-Stimmen")
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def i18n_mount(dest):
+    """Sprache und Übersetzungen in den Container geben (Meldungen des Rechenteils)."""
+    try:
+        import gibeon_i18n
+        args = ["-e", f"GIBEON_LANG={gibeon_i18n.lang()}", "-v", f"{gibeon_i18n.__file__}:{dest}/gibeon_i18n.py:ro"]
+        if Path("/usr/share/gibeon/i18n").is_dir():
+            args += ["-v", "/usr/share/gibeon/i18n:/usr/share/gibeon/i18n:ro"]
+        return args
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def run_override():
+    newer = LIB / "stimmen-run.py"
+    return (["-v", f"{newer}:/opt/gibeon/run.py:ro"] if newer.is_file() else []) + i18n_mount("/opt/gibeon")
+
+
+def duration_text(seconds):
+    m, s = divmod(int(round(seconds)), 60)
+    return f"{m}:{s:02d}"
+
+
+def record_command(path):
+    """Aufnahme vom Standard-Mikrofon: pw-record (PipeWire), sonst ffmpeg über PulseAudio."""
+    if shutil.which("pw-record"):
+        return "pw-record", ["--rate", "48000", "--channels", "1", "--format", "s16", str(path)]
+    return "ffmpeg", ["-y", "-loglevel", "error", "-f", "pulse", "-i", "default", "-ac", "1", "-ar", "48000",
+                      str(path)]
+
+
+class Stimmenklon(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle(APP)
+        self.resize(1260, 820)
+        self.setStyleSheet(STYLE)
+        self.mode = None                   # "setup" | "job"
+        self.buffer = b""
+        self.error = ""
+        self.work = None
+        self.made = None
+        self.rec_file = None
+        self.rec_started = 0.0
+        self.proc = QProcess(self)
+        self.proc.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
+        self.proc.readyReadStandardOutput.connect(self.read_output)
+        self.proc.finished.connect(self.finished)
+        self.rec = QProcess(self)
+        self.rec.finished.connect(self.recording_done)
+        self.rec_timer = QTimer(self)
+        self.rec_timer.setInterval(200)
+        self.rec_timer.timeout.connect(self.tick)
+        self.player = None
+        if QMediaPlayer is not None:
+            self.player = QMediaPlayer(self)
+            self.audio_out = QAudioOutput(self)
+            self.player.setAudioOutput(self.audio_out)
+            self.player.playbackStateChanged.connect(lambda _s: self.refresh())
+
+        root = QWidget()
+        self.setCentralWidget(root)
+        box = QVBoxLayout(root)
+        box.setContentsMargins(18, 14, 18, 14)
+        box.setSpacing(12)
+        top = QHBoxLayout()
+        top.addWidget(QLabel(APP, objectName="title"))
+        top.addWidget(QLabel(tr("Eine Stimme aus wenigen Sekunden übernehmen und Texte vorlesen lassen"),
+                             objectName="muted"))
+        top.addStretch()
+        self.chip = QLabel(objectName="chip")
+        top.addWidget(self.chip)
+        box.addLayout(top)
+        self.pages = QStackedWidget()
+        box.addWidget(self.pages, 1)
+        self.pages.addWidget(self.build_setup())      # 0
+        self.pages.addWidget(self.build_main())       # 1
+        self.pages.addWidget(self.build_new())        # 2
+        self.load_voices()
+        self.show_page()
+
+    # ---- Einrichten -------------------------------------------------------------
+    def build_setup(self):
+        page = QFrame(objectName="panel")
+        lay = QVBoxLayout(page)
+        lay.setContentsMargins(28, 24, 28, 24)
+        lay.setSpacing(10)
+        lay.addWidget(QLabel(tr("KI einrichten"), objectName="h2"))
+        text = QLabel(tr("Alles läuft auf deinem PC – Aufnahmen und Texte verlassen ihn nicht. Einmalig werden der Container (≈ 8 GB) und das Modell (≈ 3 GB) geladen. Während der Einrichtung braucht es ≈ 15 GB freien Platz."), objectName="muted")
+        text.setWordWrap(True)
+        lay.addWidget(text)
+        lay.addSpacing(6)
+        lay.addWidget(QLabel(tr("STIMMEN – CHATTERBOX MULTILINGUAL (MIT-LIZENZ)"), objectName="section"))
+        m = QLabel(tr("Übernimmt eine Stimme aus 10–30 Sekunden Aufnahme und spricht 23 Sprachen, darunter Deutsch und Englisch. Frei nutzbar, auch kommerziell. Jede erzeugte Datei bekommt ein unhörbares Wasserzeichen."), objectName="muted")
+        m.setWordWrap(True)
+        lay.addWidget(m)
+        self.setup_btn = QPushButton(tr("Stimmen-KI einrichten"), objectName="primary")
+        self.setup_btn.clicked.connect(self.start_setup)
+        row = QHBoxLayout()
+        row.addWidget(self.setup_btn)
+        row.addStretch()
+        lay.addLayout(row)
+        self.setup_progress = QProgressBar()
+        self.setup_progress.setTextVisible(False)
+        self.setup_progress.hide()
+        lay.addWidget(self.setup_progress)
+        self.setup_status = QLabel("", objectName="muted")
+        self.setup_status.setWordWrap(True)
+        lay.addWidget(self.setup_status)
+        self.log = QPlainTextEdit(objectName="log")
+        self.log.setReadOnly(True)
+        self.log.hide()
+        lay.addWidget(self.log, 1)
+        back = QHBoxLayout()
+        self.to_main = QPushButton(tr("‹  Zurück"))
+        self.to_main.clicked.connect(lambda: self.pages.setCurrentIndex(1))
+        back.addWidget(self.to_main)
+        back.addStretch()
+        lay.addLayout(back)
+        lay.addStretch()
+        return page
+
+    def start_setup(self):
+        if self.busy():
+            return
+        self.mode, self.error, self.buffer = "setup", "", b""
+        self.log.clear()
+        self.log.show()
+        self.setup_progress.setValue(0)
+        self.setup_progress.show()
+        self.setup_status.setText(tr("Starte …"))
+        self.proc.start("sh", [str(SETUP)])
+        self.refresh()
+
+    def handle_setup_line(self, line):
+        self.log.appendPlainText(line)
+        if line.startswith("STEP "):
+            parts = line.split(" ", 3)
+            try:
+                self.setup_progress.setValue(int((int(parts[1]) - 1) * 100 / int(parts[2])))
+            except (ValueError, IndexError):
+                pass
+            self.setup_status.setText(tr_auto(parts[3]) if len(parts) > 3 else "")
+        elif line.startswith("P "):
+            self.setup_status.setText(tr_auto(line[2:].partition(" ")[2]))
+        elif line.startswith("FEHLER:"):
+            self.setup_status.setText(tr_auto(line[7:].strip()))
+
+    # ---- Neue Stimme --------------------------------------------------------------
+    def build_new(self):
+        page = QFrame(objectName="panel")
+        lay = QVBoxLayout(page)
+        lay.setContentsMargins(28, 24, 28, 24)
+        lay.setSpacing(10)
+        lay.addWidget(QLabel(tr("Neue Stimme"), objectName="h2"))
+        hint = QLabel(tr("Am besten 15–30 Sekunden ruhig und deutlich sprechen, ohne Musik oder Hall im Hintergrund. Die Stimme klingt später so wie in der Aufnahme – fröhlich gesprochen klingt fröhlich."), objectName="muted")
+        hint.setWordWrap(True)
+        lay.addWidget(hint)
+        lay.addWidget(QLabel(tr("NAME"), objectName="section"))
+        self.new_name = QLineEdit()
+        self.new_name.setPlaceholderText(tr("z. B. Meine Stimme"))
+        self.new_name.setAccessibleName(tr("Name der Stimme"))
+        self.new_name.textChanged.connect(lambda _t: self.refresh())
+        lay.addWidget(self.new_name)
+        lay.addWidget(QLabel(tr("SPRACHE DER AUFNAHME"), objectName="section"))
+        self.new_lang = QComboBox()
+        for code, name in sb.SPRACHEN:
+            self.new_lang.addItem(tr(name), code)
+        self.new_lang.setAccessibleName(tr("Sprache der Aufnahme"))
+        self.new_lang.currentIndexChanged.connect(lambda _i: self.update_reading_text())
+        lay.addWidget(self.new_lang)
+
+        lay.addSpacing(6)
+        lay.addWidget(QLabel(tr("AM MIKROFON AUFNEHMEN – DIESEN TEXT VORLESEN"), objectName="section"))
+        self.reading = QLabel(objectName="lesetext")
+        self.reading.setWordWrap(True)
+        self.reading.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        lay.addWidget(self.reading)
+        rec_row = QHBoxLayout()
+        self.rec_btn = QPushButton(tr("●  Aufnahme starten"), objectName="record")
+        self.rec_btn.clicked.connect(self.toggle_record)
+        rec_row.addWidget(self.rec_btn)
+        self.rec_time = QLabel("0:00", objectName="timer")
+        rec_row.addWidget(self.rec_time)
+        rec_row.addSpacing(12)
+        or_label = QLabel(tr("oder"), objectName="muted")
+        rec_row.addWidget(or_label)
+        self.file_btn = QPushButton(tr("Ton-Datei wählen …"))
+        self.file_btn.clicked.connect(self.pick_file)
+        rec_row.addWidget(self.file_btn)
+        rec_row.addStretch()
+        lay.addLayout(rec_row)
+        self.new_source = QLabel("", objectName="muted")
+        self.new_source.setWordWrap(True)
+        lay.addWidget(self.new_source)
+
+        lay.addSpacing(6)
+        self.consent = QCheckBox(tr("Das ist meine eigene Stimme, oder die Person hat mir erlaubt, ihre Stimme zu klonen."))
+        self.consent.toggled.connect(lambda _v: self.refresh())
+        lay.addWidget(self.consent)
+        note = QLabel(tr("Geklonte Stimmen nie nutzen, um andere zu täuschen oder etwas in fremdem Namen zu sagen."), objectName="muted")
+        note.setWordWrap(True)
+        lay.addWidget(note)
+        btns = QHBoxLayout()
+        self.new_cancel = QPushButton(tr("Abbrechen"))
+        self.new_cancel.clicked.connect(self.leave_new)
+        btns.addWidget(self.new_cancel)
+        btns.addStretch()
+        self.new_save = QPushButton(tr("Stimme speichern"), objectName="primary")
+        self.new_save.clicked.connect(self.save_voice)
+        btns.addWidget(self.new_save)
+        lay.addLayout(btns)
+        self.new_status = QLabel("", objectName="muted")
+        self.new_status.setWordWrap(True)
+        lay.addWidget(self.new_status)
+        lay.addStretch()
+        self.new_src = None
+        self.update_reading_text()
+        return page
+
+    def open_new(self):
+        self.new_name.clear()
+        self.new_src = None
+        self.consent.setChecked(False)
+        self.new_source.setText("")
+        self.new_status.setText("")
+        self.rec_time.setText("0:00")
+        lang = self.lang.currentData() if hasattr(self, "lang") else "de"
+        self.new_lang.setCurrentIndex(max(0, self.new_lang.findData(lang)))
+        self.pages.setCurrentIndex(2)
+        self.new_name.setFocus()
+        self.refresh()
+
+    def leave_new(self):
+        if self.rec.state() != QProcess.ProcessState.NotRunning:
+            self.stop_record()
+        self.pages.setCurrentIndex(1)
+        self.refresh()
+
+    def update_reading_text(self):
+        code = self.new_lang.currentData()
+        self.reading.setText(sb.LESETEXT.get(code) or tr("Sprich frei in deiner Sprache, z. B. über deinen Tag – etwa 20 Sekunden."))
+
+    def toggle_record(self):
+        if self.rec.state() != QProcess.ProcessState.NotRunning:
+            self.stop_record()
+            return
+        WORK.mkdir(parents=True, exist_ok=True)
+        self.rec_file = WORK / f"aufnahme-{int(time.time())}.wav"
+        prog, args = record_command(self.rec_file)
+        if not shutil.which(prog):
+            self.new_status.setText(tr("Kein Aufnahmeprogramm gefunden (pw-record oder ffmpeg)."))
+            return
+        self.rec.setProgram(prog)
+        self.rec.setArguments(args)
+        self.rec.start()
+        if not self.rec.waitForStarted(3000):
+            self.new_status.setText(tr("Die Aufnahme ließ sich nicht starten."))
+            return
+        self.rec_started = time.time()
+        self.rec_timer.start()
+        self.new_status.setText(tr("Aufnahme läuft – lies den Text oben vor und klicke dann auf „Aufnahme beenden“."))
+        self.refresh()
+
+    def stop_record(self):
+        if self.rec.state() == QProcess.ProcessState.NotRunning:
+            return
+        if self.rec.program() == "ffmpeg":
+            self.rec.write(b"q")
+        else:
+            self.rec.terminate()                   # pw-record schließt die Datei sauber ab
+        if not self.rec.waitForFinished(3000):
+            self.rec.kill()
+
+    def tick(self):
+        secs = time.time() - self.rec_started
+        self.rec_time.setText(duration_text(secs))
+        if secs >= 45:                             # mehr braucht die KI nicht
+            self.stop_record()
+
+    def recording_done(self, _code, _status):
+        self.rec_timer.stop()
+        secs = time.time() - self.rec_started
+        if self.rec_file and self.rec_file.is_file() and self.rec_file.stat().st_size > 2000:
+            self.new_src = self.rec_file
+            self.new_source.setText(tr("Aufnahme: {dauer} – „Stimme speichern“ entfernt Stille und gleicht die Lautstärke an.",
+                                       dauer=duration_text(secs)))
+            self.new_status.setText("")
+        else:
+            self.new_status.setText(tr("Es kam kein Ton an. Ist das Mikrofon angeschlossen und in der Systemsteuerung › Ton ausgewählt?"))
+        self.refresh()
+
+    def pick_file(self):
+        path, _f = QFileDialog.getOpenFileName(self, tr("Ton-Datei wählen"), str(Path.home()),
+                                               tr("Ton-Dateien (*.wav *.mp3 *.ogg *.flac *.m4a *.opus *.webm *.mp4);;Alle Dateien (*)"))
+        if not path:
+            return
+        self.new_src = Path(path)
+        self.new_source.setText(tr("Datei: {name} – genutzt werden höchstens die ersten 30 Sekunden.", name=self.new_src.name))
+        if not self.new_name.text().strip():
+            self.new_name.setText(self.new_src.stem[:40])
+        self.refresh()
+
+    def save_voice(self):
+        if not (self.new_src and self.consent.isChecked() and self.new_name.text().strip()):
+            return
+        self.new_status.setText(tr("Bereite die Aufnahme auf …"))
+        QApplication.processEvents()
+        try:
+            voice = sb.anlegen(self.new_src, self.new_name.text(), self.new_lang.currentData())
+        except ValueError as error:
+            self.new_status.setText(str(error))
+            return
+        if self.rec_file and self.new_src == self.rec_file:
+            self.rec_file.unlink(missing_ok=True)
+        self.load_voices(select=voice["id"] if voice else None)
+        if voice:
+            self.lang.setCurrentIndex(max(0, self.lang.findData(voice["sprache"])))
+        self.status.setText(tr("Stimme „{name}“ gespeichert ({dauer}, {urteil}).", name=voice["name"],
+                               dauer=duration_text(voice["sekunden"]), urteil=sb.qualitaet(voice["sekunden"]))
+                            if voice else "")
+        self.pages.setCurrentIndex(1)
+        self.refresh()
+
+    # ---- Hauptseite -------------------------------------------------------------
+    def build_main(self):
+        page = QWidget()
+        row = QHBoxLayout(page)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(14)
+
+        left = QFrame(objectName="panel")
+        left.setFixedWidth(540)
+        outer = QVBoxLayout(left)
+        outer.setContentsMargins(0, 0, 0, 0)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        holder = QWidget()
+        lay = QVBoxLayout(holder)
+        lay.setContentsMargins(18, 18, 24, 18)
+        lay.setSpacing(8)
+        scroll.setWidget(holder)
+        outer.addWidget(scroll, 1)
+
+        lay.addWidget(QLabel(tr("STIMME"), objectName="section"))
+        self.voice = QComboBox()
+        self.voice.setAccessibleName(tr("Stimme"))
+        self.voice.currentIndexChanged.connect(lambda _i: self.refresh())
+        lay.addWidget(self.voice)
+        vrow = QHBoxLayout()
+        self.new_btn = QPushButton(tr("+ Neue Stimme"))
+        self.new_btn.clicked.connect(self.open_new)
+        self.sample_btn = QPushButton(tr("▶  Probe"))
+        self.sample_btn.setToolTip(tr("Aufnahme anhören"))
+        self.sample_btn.clicked.connect(self.play_sample)
+        self.voice_menu_rename = QPushButton(tr("Umbenennen"))
+        self.voice_menu_rename.clicked.connect(self.rename_voice)
+        self.voice_delete = QPushButton(tr("Löschen"))
+        self.voice_delete.clicked.connect(self.delete_voice)
+        for b in (self.new_btn, self.sample_btn, self.voice_menu_rename, self.voice_delete):
+            vrow.addWidget(b)
+        vrow.addStretch()
+        lay.addLayout(vrow)
+        self.voice_info = QLabel("", objectName="muted")
+        self.voice_info.setWordWrap(True)
+        lay.addWidget(self.voice_info)
+
+        lay.addSpacing(4)
+        lay.addWidget(QLabel(tr("TEXT"), objectName="section"))
+        self.text = QPlainTextEdit(objectName="text")
+        self.text.setMinimumHeight(190)
+        self.text.setPlaceholderText(tr("Text eingeben oder einfügen – auch mehrere Absätze. Lange Texte werden Satz für Satz gesprochen."))
+        self.text.setAccessibleName(tr("Text zum Vorlesen"))
+        self.text.textChanged.connect(self.text_changed)
+        lay.addWidget(self.text)
+        trow = QHBoxLayout()
+        self.text_info = QLabel("", objectName="muted")
+        trow.addWidget(self.text_info)
+        trow.addStretch()
+        self.text_file_btn = QPushButton(tr("Textdatei laden …"))
+        self.text_file_btn.clicked.connect(self.load_text_file)
+        trow.addWidget(self.text_file_btn)
+        lay.addLayout(trow)
+
+        lay.addWidget(QLabel(tr("SPRACHE DES TEXTES"), objectName="section"))
+        self.lang = QComboBox()
+        for code, name in sb.SPRACHEN:
+            self.lang.addItem(tr(name), code)
+        self.lang.setAccessibleName(tr("Sprache des Textes"))
+        lay.addWidget(self.lang)
+        self.lang_hint = QLabel("", objectName="muted")
+        self.lang_hint.setWordWrap(True)
+        self.lang.currentIndexChanged.connect(lambda _i: self.refresh())
+        lay.addWidget(self.lang_hint)
+
+        lay.addWidget(QLabel(tr("AUSDRUCK"), objectName="section"))
+        self.expr = QSlider(Qt.Orientation.Horizontal)
+        self.expr.setRange(25, 150)
+        self.expr.setValue(50)
+        self.expr.setAccessibleName(tr("Ausdruck"))
+        self.expr_label = QLabel("", objectName="muted")
+        self.expr.valueChanged.connect(lambda _v: self.refresh())
+        lay.addWidget(self.expr)
+        lay.addWidget(self.expr_label)
+        lay.addWidget(QLabel(tr("TEMPO"), objectName="section"))
+        self.pace = QSlider(Qt.Orientation.Horizontal)
+        self.pace.setRange(0, 100)
+        self.pace.setValue(50)
+        self.pace.setAccessibleName(tr("Tempo"))
+        self.pace_label = QLabel("", objectName="muted")
+        self.pace.valueChanged.connect(lambda _v: self.refresh())
+        lay.addWidget(self.pace)
+        lay.addWidget(self.pace_label)
+        lay.addWidget(QLabel(tr("STARTWERT (OPTIONAL)"), objectName="section"))
+        self.seed = QLineEdit()
+        self.seed.setPlaceholderText(tr("zufällig – gleiche Zahl ergibt das gleiche Ergebnis"))
+        self.seed.setAccessibleName(tr("Startwert"))
+        lay.addWidget(self.seed)
+        lay.addStretch()
+
+        bottom = QVBoxLayout()
+        bottom.setContentsMargins(18, 0, 18, 18)
+        self.go = QPushButton(tr("Vorlesen lassen"), objectName="primary")
+        self.go.clicked.connect(self.start_generate)
+        bottom.addWidget(self.go)
+        self.progress = QProgressBar()
+        self.progress.setTextVisible(False)
+        self.progress.hide()
+        bottom.addWidget(self.progress)
+        self.status = QLabel("", objectName="muted")
+        self.status.setWordWrap(True)
+        bottom.addWidget(self.status)
+        outer.addLayout(bottom)
+        row.addWidget(left)
+
+        right = QFrame(objectName="panel")
+        rl = QVBoxLayout(right)
+        rl.setContentsMargins(18, 18, 18, 18)
+        rl.setSpacing(10)
+        rl.addWidget(QLabel(tr("ERGEBNISSE"), objectName="section"))
+        self.results = QListWidget()
+        self.results.setAccessibleName(tr("Ergebnisse"))
+        self.results.itemDoubleClicked.connect(lambda _i: self.play())
+        self.results.currentRowChanged.connect(lambda _r: self.refresh())
+        rl.addWidget(self.results, 1)
+        btns = QHBoxLayout()
+        self.play_btn = QPushButton(tr("▶  Anhören"), objectName="primary")
+        self.play_btn.clicked.connect(self.play)
+        self.save_btn = QPushButton(tr("Speichern unter … (WAV, OGG, MP3)"))
+        self.save_btn.clicked.connect(self.save_as)
+        self.folder_btn = QPushButton(tr("Ordner öffnen"))
+        self.folder_btn.clicked.connect(lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(output_dir()))))
+        for b in (self.play_btn, self.save_btn, self.folder_btn):
+            btns.addWidget(b)
+        btns.addStretch()
+        rl.addLayout(btns)
+        self.setup_more = QPushButton(tr("KI einrichten …"))
+        self.setup_more.clicked.connect(lambda: self.pages.setCurrentIndex(0))
+        rl.addWidget(self.setup_more)
+        row.addWidget(right, 1)
+        self.load_results()
+        self.text_changed()
+        return page
+
+    # ---- Stimmen ----------------------------------------------------------------
+    def load_voices(self, select=None):
+        current = select or self.voice.currentData()
+        self.voice.blockSignals(True)
+        self.voice.clear()
+        for v in sb.alle():
+            self.voice.addItem(f"{v['name']}  ·  {duration_text(v['sekunden'])}", v["id"])
+        self.voice.addItem(tr("Standardstimme (ohne Klon)"), OHNE_STIMME)
+        idx = self.voice.findData(current) if current else -1
+        self.voice.setCurrentIndex(idx if idx >= 0 else 0)
+        self.voice.blockSignals(False)
+        self.refresh()
+
+    def current_voice(self):
+        vid = self.voice.currentData()
+        return None if vid in (None, OHNE_STIMME) else sb.finden(vid)
+
+    def play_sample(self):
+        v = self.current_voice()
+        if v:
+            self.play_file(v["pfad"])
+
+    def rename_voice(self):
+        v = self.current_voice()
+        if not v:
+            return
+        name, ok = QInputDialog.getText(self, tr("Stimme umbenennen"), tr("Neuer Name:"), text=v["name"])
+        if ok and sb.umbenennen(v["id"], name):
+            self.load_voices(select=v["id"])
+
+    def delete_voice(self):
+        v = self.current_voice()
+        if not v:
+            return
+        if QMessageBox.question(self, APP, tr("Stimme „{name}“ löschen? Die damit erzeugten Sprachdateien bleiben erhalten.",
+                                              name=v["name"])) != QMessageBox.StandardButton.Yes:
+            return
+        sb.loeschen(v["id"])
+        self.load_voices()
+
+    # ---- Zustand ----------------------------------------------------------------
+    def busy(self):
+        return self.proc.state() != QProcess.ProcessState.NotRunning
+
+    def show_page(self):
+        self.pages.setCurrentIndex(1 if ready() else 0)
+        self.refresh()
+
+    def text_changed(self):
+        text = self.text.toPlainText().strip()
+        words = len(text.split())
+        # grob 2,5 Wörter pro Sekunde gesprochen
+        self.text_info.setText(tr("{w} Wörter · etwa {dauer} gesprochen", w=words, dauer=duration_text(words / 2.5))
+                               if words else "")
+        self.refresh()
+
+    def refresh(self):
+        if not hasattr(self, "new_save"):          # Seiten werden noch aufgebaut
+            return
+        gpu = gpu_name()
+        self.chip.setText((tr("Grafikkarte: ") + gpu.split(",")[0]) if gpu else tr("Keine NVIDIA-Grafikkarte gefunden"))
+        busy = self.busy()
+        recording = self.rec.state() != QProcess.ProcessState.NotRunning
+        v = self.current_voice()
+        for b in (self.sample_btn, self.voice_menu_rename, self.voice_delete):
+            b.setEnabled(v is not None and not busy)
+        if v:
+            lang_name = dict(sb.SPRACHEN).get(v["sprache"], v["sprache"])
+            self.voice_info.setText(tr("Aufnahme: {dauer} ({urteil}) · {sprache}", dauer=duration_text(v["sekunden"]),
+                                       urteil=sb.qualitaet(v["sekunden"]), sprache=tr(lang_name)))
+        elif self.voice.count() <= 1:
+            self.voice_info.setText(tr("Noch keine eigene Stimme – lege mit „+ Neue Stimme“ eine an. Bis dahin liest die Standardstimme."))
+        else:
+            self.voice_info.setText(tr("Die mitgelieferte Stimme der KI – ohne Klon."))
+        mismatch = v is not None and v["sprache"] != self.lang.currentData()
+        self.lang_hint.setVisible(mismatch)
+        self.lang_hint.setText(tr("Aufnahme und Text sind in verschiedenen Sprachen – dann klingt ein Akzent der Aufnahme mit. Tempo ganz nach links hilft dagegen."))
+        e = self.expr.value()
+        self.expr_label.setText(tr("ruhig und sachlich") if e < 40 else tr("natürlich") if e <= 70
+                                else tr("lebhaft") if e <= 105 else tr("sehr ausdrucksstark (kann übertreiben)"))
+        p = self.pace.value()
+        self.pace_label.setText(tr("frei und schnell") if p < 30 else tr("ausgewogen") if p <= 65
+                                else tr("bedächtig und genau"))
+        self.go.setEnabled(not busy and ready() and bool(self.text.toPlainText().strip()))
+        self.setup_btn.setEnabled(not busy)
+        has = self.results.currentItem() is not None
+        playing = self.player is not None and self.player.playbackState() == QMediaPlayer.PlaybackState.PlayingState
+        self.play_btn.setText(tr("■  Stopp") if playing else tr("▶  Anhören"))
+        self.play_btn.setEnabled(has or playing)
+        self.save_btn.setEnabled(has)
+        # Neue Stimme
+        self.rec_btn.setText(tr("■  Aufnahme beenden") if recording else tr("●  Aufnahme starten"))
+        self.file_btn.setEnabled(not recording)
+        self.new_save.setEnabled(not recording and self.new_src is not None and self.consent.isChecked()
+                                 and bool(self.new_name.text().strip()))
+
+    def load_text_file(self):
+        path, _f = QFileDialog.getOpenFileName(self, tr("Textdatei laden"), str(Path.home()),
+                                               tr("Textdateien (*.txt *.md);;Alle Dateien (*)"))
+        if not path:
+            return
+        try:
+            self.text.setPlainText(Path(path).read_text(encoding="utf-8", errors="replace"))
+        except OSError as error:
+            self.status.setText(str(error))
+
+    # ---- Vorlesen ---------------------------------------------------------------
+    def start_generate(self):
+        text = self.text.toPlainText().strip()
+        if not text:
+            self.status.setText(tr("Bitte gib zuerst einen Text ein."))
+            return
+        if self.busy() or not ready():
+            return
+        if gibeon_gpu and not gibeon_gpu.make_room(self, "stimmen"):
+            return
+        seed = self.seed.text().strip()
+        seed = int(seed) if seed.isdigit() else -1
+        self.work = WORK / time.strftime("%Y%m%d-%H%M%S")
+        self.work.mkdir(parents=True, exist_ok=True)
+        (self.work / "text.txt").write_text(text, encoding="utf-8")
+        v = self.current_voice()
+        self.made = {"voice": v["name"] if v else tr("Standardstimme"), "text": text}
+        mounts = ["-v", f"{self.work}:/out"]
+        extra = ["--sprache", self.lang.currentData(), "--ausdruck", f"{self.expr.value() / 100:.2f}",
+                 "--ruhe", f"{self.pace.value() / 100:.2f}", "--seed", str(seed)]
+        if v:
+            mounts += ["-v", f"{v['pfad'].parent}:/stimme:ro"]
+            extra += ["--stimme", "/stimme/referenz.wav"]
+        env = QProcessEnvironment.systemEnvironment()
+        env.insert("PYTHONUNBUFFERED", "1")
+        self.proc.setProcessEnvironment(env)
+        args = ["run", "--rm", *(gibeon_gpu.run_args("stimmen") if gibeon_gpu else []),
+                "--security-opt", "label=disable", "--device", "nvidia.com/gpu=all",
+                "-e", "HF_HUB_OFFLINE=1", "-e", "TRANSFORMERS_OFFLINE=1",
+                "-v", f"{DATA / 'modelle'}:/cache", *mounts, *run_override(), IMAGE,
+                "--sprechen", "--text-file", "/out/text.txt", "--out", "/out", "--name", "vorlesen", *extra]
+        self.mode, self.error, self.buffer = "job", "", b""
+        self.progress.setValue(0)
+        self.progress.show()
+        self.status.setText(tr("Starte die KI … (beim ersten Mal dauert das Laden am längsten)"))
+        self.proc.start("podman", args)
+        self.refresh()
+
+    def read_output(self):
+        self.buffer += bytes(self.proc.readAllStandardOutput())
+        *lines, self.buffer = self.buffer.split(b"\n")
+        for raw in lines:
+            line = raw.decode(errors="replace").rstrip()
+            if not line:
+                continue
+            if self.mode == "setup":
+                self.handle_setup_line(line)
+                continue
+            kind, _, rest = line.partition(" ")
+            if kind == "P":
+                pct, _, text = rest.partition(" ")
+                if pct.isdigit():
+                    self.progress.setValue(int(pct))
+                self.status.setText(text)
+            elif kind == "AUDIO":
+                self.made["file"] = self.work / rest.split(" ")[0]
+            elif kind == "ERR":
+                self.error = rest
+
+    def finished(self, code, _status):
+        mode, self.mode = self.mode, None
+        self.buffer = b""
+        if mode == "setup":
+            if code == 0 and ready():
+                self.setup_progress.setValue(100)
+                self.setup_status.setText(tr("Fertig – die KI ist bereit."))
+                QTimer.singleShot(1200, self.show_page)
+            elif not self.setup_status.text() or self.setup_status.text() == tr("Starte …"):
+                self.setup_status.setText(tr("Einrichtung fehlgeschlagen – Details siehe unten."))
+            self.refresh()
+            return
+        if code != 0 or self.error or not (self.made or {}).get("file"):
+            self.progress.hide()
+            self.status.setText(self.error or tr("Die KI wurde unerwartet beendet. Bitte erneut versuchen."))
+            self.cleanup()
+            self.refresh()
+            return
+        self.store_result()
+
+    def store_result(self):
+        """Fertige Datei unter Musik › KI-Stimmen ablegen: „Datum Stimme – Textanfang.wav“."""
+        stamp = time.strftime("%Y-%m-%d %H.%M")
+        words = " ".join(self.made["text"].split()[:6])
+        clean = "".join(c for c in f"{self.made['voice']} – {words}" if c.isalnum() or c in " -–_.,")[:70].strip(" .,")
+        target = output_dir() / f"{stamp} {clean}.wav"
+        n = 2
+        while target.exists():
+            target = output_dir() / f"{stamp} {clean} ({n}).wav"
+            n += 1
+        try:
+            shutil.move(str(self.made["file"]), target)
+            (target.with_suffix(".txt")).write_text(self.made["text"] + "\n", encoding="utf-8")
+        except OSError as error:
+            self.status.setText(tr("Speichern fehlgeschlagen: {error}", error=error))
+            self.progress.hide()
+            self.cleanup()
+            return
+        self.cleanup()
+        self.progress.setValue(100)
+        self.progress.hide()
+        self.load_results()
+        self.results.setCurrentRow(0)
+        self.status.setText(tr("Fertig – gespeichert unter Musik › KI-Stimmen: {names}", names=target.name))
+        self.refresh()
+        self.play()
+
+    def cleanup(self):
+        if self.work:
+            shutil.rmtree(self.work, ignore_errors=True)
+            self.work = None
+
+    # ---- Ergebnisse -------------------------------------------------------------
+    def load_results(self):
+        self.results.clear()
+        files = sorted(output_dir().glob("*.wav"), key=lambda p: p.stat().st_mtime, reverse=True)
+        for f in files[:300]:
+            it = QListWidgetItem(f"{f.stem}    ·    {duration_text(sb.wav_sekunden(f))}")
+            it.setData(Qt.ItemDataRole.UserRole, str(f))
+            txt = f.with_suffix(".txt")
+            if txt.is_file():
+                try:
+                    it.setToolTip(txt.read_text(encoding="utf-8")[:600])
+                except OSError:
+                    pass
+            self.results.addItem(it)
+
+    def current_file(self):
+        it = self.results.currentItem()
+        return Path(it.data(Qt.ItemDataRole.UserRole)) if it else None
+
+    def play_file(self, f):
+        if self.player is None:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(f)))
+            return
+        self.player.stop()
+        self.player.setSource(QUrl.fromLocalFile(str(f)))
+        self.player.play()
+
+    def play(self):
+        if self.player is not None and self.player.playbackState() == QMediaPlayer.PlaybackState.PlayingState:
+            self.player.stop()
+            return
+        f = self.current_file()
+        if f:
+            self.play_file(f)
+
+    def save_as(self):
+        f = self.current_file()
+        if not f:
+            return
+        path, chosen = QFileDialog.getSaveFileName(self, tr("Speichern unter"), str(Path.home() / f.name),
+                                                   tr("WAV (*.wav);;OGG Vorbis – für Spiele (*.ogg);;MP3 (*.mp3)"))
+        if not path:
+            return
+        suffix = Path(path).suffix.lower()
+        if suffix not in (".wav", ".ogg", ".mp3"):
+            suffix = ".ogg" if "ogg" in (chosen or "").lower() else ".mp3" if "mp3" in (chosen or "").lower() else ".wav"
+            path += suffix
+        try:
+            if suffix == ".wav":
+                shutil.copyfile(f, path)
+            else:
+                codec = ["-c:a", "libvorbis", "-q:a", "6"] if suffix == ".ogg" else ["-c:a", "libmp3lame", "-b:a", "192k"]
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(f), *codec, path],
+                               check=True, timeout=600)
+            self.status.setText(tr("Gespeichert: {name}", name=Path(path).name))
+        except (OSError, subprocess.SubprocessError) as error:
+            self.status.setText(tr("Speichern fehlgeschlagen: {error}", error=error))
+
+    def closeEvent(self, event):
+        if self.rec.state() != QProcess.ProcessState.NotRunning:
+            self.stop_record()
+        if self.busy():
+            if QMessageBox.question(self, APP, tr("Es läuft noch etwas. Trotzdem beenden?")) \
+                    != QMessageBox.StandardButton.Yes:
+                event.ignore()
+                return
+            self.proc.kill()
+            if gibeon_gpu:
+                gibeon_gpu.stop("stimmen")   # Container läuft sonst weiter und hält den Grafikspeicher
+            self.proc.waitForFinished(2000)
+            self.cleanup()
+        super().closeEvent(event)
+
+
+def selftest(window):
+    """Ohne Grafikkarte und Mikrofon: Stimme aus einer Datei anlegen, umbenennen, löschen; Ergebnis ablegen."""
+    import math
+    import struct
+    import wave as wv
+    work = Path(tempfile.mkdtemp(prefix="stimmen-test-"))
+    src = work / "probe.wav"
+    with wv.open(str(src), "wb") as w:              # 12 s „Sprache“: Ton mit Silbenrhythmus, vorn 1 s Stille
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(16000)
+        frames = bytearray()
+        for i in range(16000 * 13):
+            t = i / 16000
+            amp = 0.0 if t < 1 else 0.4 * (0.5 + 0.5 * math.sin(2 * math.pi * 4 * t))
+            frames += struct.pack("<h", int(amp * 32767 * math.sin(2 * math.pi * 180 * t)))
+        w.writeframes(bytes(frames))
+    assert window.pages.count() == 3
+    window.open_new()
+    assert window.pages.currentIndex() == 2 and not window.new_save.isEnabled()
+    window.new_src = src
+    window.new_name.setText(tr("Testerin"))
+    window.refresh()
+    assert not window.new_save.isEnabled(), "ohne Einverständnis darf nichts gespeichert werden"
+    window.consent.setChecked(True)
+    assert window.new_save.isEnabled()
+    window.save_voice()
+    voices = sb.alle()
+    assert len(voices) == 1 and voices[0]["name"] == tr("Testerin"), voices
+    assert 10 <= voices[0]["sekunden"] <= 12.5, voices[0]["sekunden"]
+    assert window.current_voice()["id"] == voices[0]["id"]
+    assert sb.umbenennen(voices[0]["id"], "Neu") and sb.finden(voices[0]["id"])["name"] == "Neu"
+    # Ergebnis ablegen, wie nach dem Vorlesen
+    window.work = work / "job"
+    window.work.mkdir()
+    shutil.copyfile(src, window.work / "vorlesen.wav")
+    window.made = {"voice": "Neu", "text": "Hallo Welt, das ist ein Test.", "file": window.work / "vorlesen.wav"}
+    window.play = lambda: None                      # im Test nichts abspielen
+    window.store_result()
+    assert window.results.count() == 1 and window.work is None
+    assert list(output_dir().glob("*.txt"))
+    window.text.setPlainText("Eins zwei drei vier fünf")
+    assert "5" in window.text_info.text()
+    assert sb.loeschen(voices[0]["id"]) and not sb.alle()
+    shutil.rmtree(work, ignore_errors=True)
+
+
+def main():
+    test = "--selftest" in sys.argv
+    shot = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--screenshot=")), None)
+    if test or shot:
+        os.environ["STIMMEN_AUSGABE"] = tempfile.mkdtemp(prefix="stimmen-aus-")
+        sb.DATA = Path(tempfile.mkdtemp(prefix="stimmen-daten-"))
+        global DATA
+        DATA = sb.DATA
+    app = QApplication(sys.argv)
+    app.setApplicationName(APP)
+    app.setDesktopFileName("gibeon-stimmen")
+    app.setWindowIcon(QIcon.fromTheme("gibeon-stimmen"))
+    window = Stimmenklon()
+    if test:
+        selftest(window)
+        print("Stimmenklon: Selbsttest ok")
+        sys.stdout.flush()
+        os._exit(0)
+    if shot:
+        page = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--seite=")), "haupt")
+        window.show()
+        if page == "einrichten":
+            window.pages.setCurrentIndex(0)
+        elif page == "neu":
+            window.open_new()
+            window.new_name.setText(tr("Meine Stimme"))
+        else:
+            window.pages.setCurrentIndex(1)
+            window.text.setPlainText(tr("Willkommen bei Gibeon OS! Diese Stimme wurde aus einer kurzen Aufnahme übernommen und liest jeden Text vor."))
+        window.refresh()
+        QTimer.singleShot(600, lambda: (window.grab().save(shot), app.quit()))
+        return app.exec()
+    window.show()
+    return app.exec()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

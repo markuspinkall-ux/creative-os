@@ -1,0 +1,26 @@
+# Stimmenklon – Chatterbox Multilingual (Resemble AI, MIT-Lizenz) auf NVIDIA-Grafikkarten.
+# Gebaut von GitHub (.github/workflows/stimmenklon.yml) → ghcr.io/<besitzer>/gibeon-stimmen
+# Das Modell liegt nicht im Abbild: „--prepare“ lädt es einmalig nach /cache.
+FROM docker.io/nvidia/cuda:12.4.1-runtime-ubuntu22.04
+
+ARG CHATTERBOX_VERSION=0.1.7
+ENV DEBIAN_FRONTEND=noninteractive \
+    PIP_NO_CACHE_DIR=1 \
+    PYTHONUNBUFFERED=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      python3.10 python3-pip git libsndfile1 ffmpeg ca-certificates \
+ && ln -sf /usr/bin/python3.10 /usr/bin/python \
+ && rm -rf /var/lib/apt/lists/*
+
+# Erst PyTorch passend zu CUDA 12.4, dann Chatterbox (fester Stand) samt Abhängigkeiten
+RUN python3 -m pip install --upgrade pip wheel setuptools \
+ && python3 -m pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cu124 \
+ && python3 -m pip install "chatterbox-tts==${CHATTERBOX_VERSION}" soundfile \
+      --extra-index-url https://download.pytorch.org/whl/cu124 \
+ && python3 -c "import torch, chatterbox.mtl_tts; print('ok', torch.__version__)"
+
+COPY run.py /opt/gibeon/run.py
+ENV HF_HOME=/cache/hf \
+    PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+ENTRYPOINT ["python3", "/opt/gibeon/run.py"]

@@ -77,7 +77,7 @@ SUITE = {
     "creative-cut.desktop", "creative-ftp.desktop",
     "creative-iso.desktop", "creative-magazin.desktop", "creative-player.desktop",
     "creative-writer.desktop", "gibeon-studio.desktop", "gibeon-bildgenerator.desktop",
-    "gibeon-thumbnail.desktop", "gibeon-musik.desktop", "gibeon-lieder.desktop",
+    "gibeon-thumbnail.desktop", "gibeon-musik.desktop", "gibeon-lieder.desktop", "gibeon-stimmen.desktop",
 }
 # Broadcast, Deck, Shots, Widgets, Pictures, 3D-Ansicht und Taskmanager stehen nicht im Startmenü (NoDisplay):
 # der Taskmanager kommt wie bei Windows mit Strg+Umschalt+Esc oder Strg+Alt+Entf;
@@ -172,6 +172,7 @@ CATEGORY_OVERRIDE = {      # eigene Apps, wo die Freedesktop-Kategorie nicht pas
     "gibeon-musik.desktop": "KI Tools",
     "gibeon-lieder.desktop": "KI Tools",
     "gibeon-thumbnail.desktop": "KI Tools",
+    "gibeon-stimmen.desktop": "KI Tools",
     # Spiele-Plattformen bekommen eine eigene Gruppe
     "gibeon-epic.desktop": "Gamelauncher",
     "steam.desktop": "Gamelauncher",

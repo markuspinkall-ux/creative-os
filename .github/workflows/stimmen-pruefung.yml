@@ -1,0 +1,36 @@
+name: Stimmenklon prüfen
+# Stimmen-Bibliothek, Satz-Zerlegung des Rechenteils und das Fenster (Selbsttest, Fotos) – ohne Grafikkarte.
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [stimmen/**, tests/test_stimmen.py, .github/workflows/stimmen-pruefung.yml]
+  workflow_dispatch:
+jobs:
+  pruefen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Qt, numpy und ffmpeg
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q libxkbcommon0 libegl1 libgl1 fonts-dejavu-core libpulse0 \
+            libgstreamer1.0-0 libgstreamer-plugins-base1.0-0 ffmpeg
+          pip install -q PySide6 numpy pytest
+      - name: Bibliothek und Rechenteil
+        run: python3 -m pytest -q tests/test_stimmen.py
+      - name: Fenster (Selbsttest und Fotos)
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          python3 stimmen/gibeon-stimmen --selftest
+          mkdir -p fotos
+          timeout 60 python3 stimmen/gibeon-stimmen --seite=haupt --screenshot=fotos/stimmen.png
+          timeout 60 python3 stimmen/gibeon-stimmen --seite=neu --screenshot=fotos/stimmen-neu.png
+          timeout 60 python3 stimmen/gibeon-stimmen --seite=einrichten --screenshot=fotos/stimmen-einrichten.png
+          for f in fotos/*.png; do n=$(basename "$f" .png); base64 -w 0 "$f" | fold -w 3000 | sed "s/^/PNG64:$n:/"; echo; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stimmenklon-fotos
+          path: fotos/
+          if-no-files-found: ignore
