@@ -1,5 +1,12 @@
 [
  {
+  "datum": "2026-12-13",
+  "titel": "Java 25 in the shop",
+  "behoben": [
+   "Shop: Java could not be installed (“Packages not found: java-21-openjdk-headless”) – Fedora 44 removed Java 21. The shop now installs OpenJDK 25."
+  ]
+ },
+ {
   "datum": "2026-12-12",
   "titel": "Shares – look up user name and password",
   "neu": [
