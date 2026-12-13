@@ -726,7 +726,35 @@ class FileManager(QObject):
         threading.Thread(target=work, daemon=True).start()
 
     # ---- Laufwerke ------------------------------------------------------------
+    _server_stand = 0.0
+
+    def _server_auffrischen(self):
+        """Freigaben-Liste des Gibeon Servers im Hintergrund neu holen (höchstens alle 2 Minuten):
+        Freigaben, die erst nach dem Koppeln dazukamen – etwa „www“ mit den Webseiten –, stehen so
+        ohne Umweg über die Systemsteuerung links im Dateibrowser."""
+        import time
+        if time.monotonic() - FileManager._server_stand < 120:
+            return
+        FileManager._server_stand = time.monotonic()
+
+        def work():
+            try:
+                from creative_shell import gibeon_server
+                v = gibeon_server.verbindung()
+                if not v:
+                    return
+                vorher = v.get("freigaben", [])
+                nachher = gibeon_server.aktualisieren()
+            except Exception:  # noqa: BLE001 – Server aus, Passwort geändert …: alte Liste bleibt
+                return
+            if list(nachher or []) != list(vorher):
+                QTimer.singleShot(0, self, self._load_drives)
+
+        threading.Thread(target=work, daemon=True).start()
+
     def _load_drives(self):
+        self._server_auffrischen()
+
         def work():
             try:
                 drives = fsops.list_drives()
