@@ -1,5 +1,18 @@
 [
   {
+    "datum": "2026-12-13",
+    "titel": "FTP mit Rechtsklick-Menü, Widgets ohne Schatten-Rechteck",
+    "neu": [
+      "FTP: Rechtsklick-Menü in beiden Dateilisten – Hochladen/Herunterladen, Kopieren und Einfügen (auch zwischen lokal und Server, auch Dateien aus dem Dateibrowser), Neuer Ordner, Umbenennen, Löschen, Neu laden; dazu Strg+C, Strg+V, Entf, F2 und F5",
+      "FTP: Übertragungen starten sofort, ohne „Warteschlange starten“",
+      "Mini-Player sieht jetzt aus wie die anderen Widgets: Glas-Karte mit runden Ecken, Griff-Punkte zum Verschieben"
+    ],
+    "behoben": [
+      "„Schnell verbinden“ im Gibeon Server Center öffnet jetzt wirklich das FTP-Programm (der Browser gibt sftp://-Links direkt weiter)",
+      "Widgets (Twitch, Leistung, RSS …): Unter dem Widget war auf dem bewegten Hintergrund ein dunkles Rechteck zu sehen"
+    ]
+  },
+  {
     "datum": "2026-12-12",
     "titel": "Kinderkonten: sicher abmelden, Steam-Spiele für alle Konten",
     "neu": [

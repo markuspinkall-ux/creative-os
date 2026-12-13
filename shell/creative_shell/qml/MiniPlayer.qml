@@ -1,105 +1,121 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import QtQuick.Layouts
 import QtQuick.Window
 import QtWebEngine
 import Creative
 
 // Mini-Player: YouTube-Video oder Twitch-Stream klein nebenher schauen (creative_shell/miniplayer.py).
-// Ohne Fensterrahmen: oben eine Leiste zum Verschieben (erscheint beim Drüberfahren),
-// unten rechts eine Ecke zum Größerziehen. Angeheftet bleibt das Fenster über allen anderen.
+// Sieht aus wie die übrigen Desktop-Widgets: Glas-Karte mit runden Ecken, Griff-Punkte links zum
+// Verschieben, Titelzeile oben. Unten rechts eine Ecke zum Größerziehen. Angeheftet bleibt das
+// Fenster über allen anderen.
 Window {
     id: win
     width: player.breite
     height: player.hoehe
-    minimumWidth: 280
-    minimumHeight: 170
+    minimumWidth: 320
+    minimumHeight: 220
     visible: true
     title: player.titel ? I18n.tr("Mini-Player") + " – " + player.titel : I18n.tr("Mini-Player")
-    color: "#000000"
+    color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint
 
     readonly property bool leer: player.html === ""
-    readonly property bool zeigen: leer || hover.hovered || linkFeld.activeFocus
+    readonly property bool voll: win.visibility === Window.FullScreen
 
     Component.onCompleted: player.fensterBereit()
     onWidthChanged: sichern.restart()
     onHeightChanged: sichern.restart()
-    Timer { id: sichern; interval: 600; onTriggered: player.groesse(win.width, win.height) }
+    Timer { id: sichern; interval: 600; onTriggered: if (!win.voll) player.groesse(win.width, win.height) }
 
-    HoverHandler { id: hover }
-
-    WebEngineView {
-        id: web
-        anchors.fill: parent
-        visible: !win.leer
-        settings.playbackRequiresUserGesture: false
-        settings.fullScreenSupportEnabled: true
-        backgroundColor: "#000000"
-        onFullScreenRequested: (req) => {
-            req.accept()
-            if (req.toggleOn) win.showFullScreen(); else win.showNormal()
-        }
-        Component.onCompleted: if (player.html) loadHtml(player.html, player.herkunft)
-        Connections {
-            target: player
-            function onChanged() { if (player.html && web.lastHtml !== player.html) { web.lastHtml = player.html; web.loadHtml(player.html, player.herkunft) } }
-        }
-        property string lastHtml: player.html
-    }
-
-    // Leer: kurze Anleitung
-    Column {
-        visible: win.leer
-        anchors.centerIn: parent
-        anchors.verticalCenterOffset: 18
-        spacing: 8
-        width: parent.width - 48
-        SvgIcon { anchors.horizontalCenter: parent.horizontalCenter; name: "player"; size: 34; opacity: 0.6 }
-        Text {
-            width: parent.width
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.WordWrap
-            text: I18n.tr("YouTube-Link oder Twitch-Kanal oben einfügen und Enter drücken.")
-            color: "#dce6ff"
-            opacity: 0.75
-            font.family: Theme.fontFamily
-            font.pixelSize: 13
-        }
-    }
-
-    // Leiste oben: verschieben, Link eingeben, anheften, schließen
+    // ---- Glas-Karte wie bei den Widgets (Wallpaper.qml › GlassBackdrop) -------------------------
     Rectangle {
-        id: leiste
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
-        height: 44
-        color: Qt.rgba(18 / 255, 21 / 255, 27 / 255, 0.88)
-        opacity: win.zeigen ? 1 : 0
-        visible: opacity > 0
-        Behavior on opacity { NumberAnimation { duration: 160 } }
-
-        DragHandler {
-            target: null
-            onActiveChanged: if (active) win.startSystemMove()
+        id: karte
+        anchors.fill: parent
+        radius: win.voll ? 0 : 22
+        // ein eigenes Fenster kann den Desktop nicht weichzeichnen – dafür etwas dichteres Glas
+        color: Theme.glassSolid
+        border.color: Theme.glassEdge
+        border.width: win.voll ? 0 : 1
+        Rectangle {
+            x: karte.radius
+            y: 1
+            width: Math.max(0, parent.width - 2 * karte.radius)
+            height: 1
+            color: Theme.glassShine
+            visible: !win.voll
         }
-        Row {
+        GlassSheen { radius: karte.radius; visible: !win.voll }
+    }
+
+    // Griff-Punkte links: verschieben (wie bei jedem Widget)
+    Item {
+        id: griff
+        visible: !win.voll
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        width: 30
+        Grid {
+            anchors.centerIn: parent
+            columns: 2
+            spacing: 3
+            opacity: griffMaus.containsMouse || griffMaus.pressed ? 0.8 : 0.35
+            Repeater { model: 6; Rectangle { width: 3; height: 3; radius: 1.5; color: Theme.text } }
+        }
+        MouseArea {
+            id: griffMaus
             anchors.fill: parent
-            anchors.leftMargin: 8
-            anchors.rightMargin: 6
+            hoverEnabled: true
+            cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+            onPressed: win.startSystemMove()
+        }
+        Accessible.role: Accessible.Grip
+        Accessible.name: I18n.tr("Mini-Player verschieben")
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.leftMargin: win.voll ? 0 : 30
+        anchors.rightMargin: win.voll ? 0 : 12
+        anchors.topMargin: win.voll ? 0 : 10
+        anchors.bottomMargin: win.voll ? 0 : 12
+        spacing: 8
+
+        // Titelzeile: Titel, Link, anheften, schließen – leere Stellen verschieben das Fenster
+        RowLayout {
+            visible: !win.voll
+            Layout.fillWidth: true
             spacing: 6
+            Item {
+                Layout.fillHeight: true
+                implicitWidth: titelText.implicitWidth
+                Text {
+                    id: titelText
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: player.titel || I18n.tr("Mini-Player")
+                    color: Theme.text
+                    font.family: Theme.fontFamily
+                    font.bold: true
+                    elide: Text.ElideRight
+                }
+                MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
+            }
             TextField {
                 id: linkFeld
-                width: parent.width - pin.width - zu.width - 12
-                height: 30
-                anchors.verticalCenter: parent.verticalCenter
+                Layout.fillWidth: true
+                Layout.preferredHeight: 30
                 placeholderText: I18n.tr("YouTube-Link oder Twitch-Kanal")
-                placeholderTextColor: Qt.rgba(220 / 255, 230 / 255, 255 / 255, 0.45)
-                color: "#dce6ff"
+                placeholderTextColor: Theme.textMuted
+                color: Theme.text
                 font.family: Theme.fontFamily
                 font.pixelSize: 13
                 leftPadding: 10
-                background: Rectangle { radius: 8; color: Qt.rgba(1, 1, 1, 0.08); border.color: linkFeld.activeFocus ? Theme.accent : Qt.rgba(1, 1, 1, 0.12) }
+                background: Rectangle {
+                    radius: 10
+                    color: Theme.light ? Qt.rgba(0, 0, 0, 0.05) : Qt.rgba(1, 1, 1, 0.07)
+                    border.color: linkFeld.activeFocus ? Theme.accent : Theme.hairline
+                }
                 onAccepted: {
                     if (player.oeffnen(text)) { text = ""; web.forceActiveFocus() }
                     else fehler.visible = true
@@ -108,55 +124,101 @@ Window {
                 Accessible.name: I18n.tr("YouTube-Link oder Twitch-Kanal")
             }
             IconButton {
-                id: pin
-                anchors.verticalCenter: parent.verticalCenter
-                icon: "pin"; iconSize: 16; width: 30; height: 30
+                icon: "pin"; iconSize: 16; width: 28; height: 28
                 opacity: player.angeheftet ? 1 : 0.45
                 label: player.angeheftet ? I18n.tr("Nicht mehr über anderen Fenstern halten") : I18n.tr("Über anderen Fenstern halten")
                 onClicked: player.anheften(!player.angeheftet)
             }
             IconButton {
-                id: zu
-                anchors.verticalCenter: parent.verticalCenter
-                icon: "close"; iconSize: 16; width: 30; height: 30
+                icon: "close"; iconSize: 16; width: 28; height: 28
                 label: I18n.tr("Mini-Player schließen")
                 onClicked: Qt.quit()
             }
         }
-    }
-    Text {
-        id: fehler
-        visible: false
-        anchors.top: leiste.bottom
-        anchors.left: parent.left
-        anchors.leftMargin: 10
-        anchors.topMargin: 6
-        text: I18n.tr("Das ist kein YouTube-Link und kein Twitch-Kanal.")
-        color: "#ffb07a"
-        font.family: Theme.fontFamily
-        font.pixelSize: 12
+        Text {
+            id: fehler
+            visible: false
+            Layout.fillWidth: true
+            text: I18n.tr("Das ist kein YouTube-Link und kein Twitch-Kanal.")
+            color: Theme.flame
+            font.family: Theme.fontFamily
+            font.pixelSize: 12
+            wrapMode: Text.WordWrap
+        }
+
+        // Video in einer Fläche wie die Inhalte der anderen Widgets
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            radius: win.voll ? 0 : 14
+            color: win.leer ? (Theme.light ? Qt.rgba(0, 0, 0, 0.04) : Qt.rgba(1, 1, 1, 0.04)) : "#000000"
+            border.color: win.leer ? Theme.hairline : "transparent"
+            clip: true
+
+            WebEngineView {
+                id: web
+                anchors.fill: parent
+                anchors.margins: win.voll ? 0 : 1
+                visible: !win.leer
+                settings.playbackRequiresUserGesture: false
+                settings.fullScreenSupportEnabled: true
+                backgroundColor: "#000000"
+                onFullScreenRequested: (req) => {
+                    req.accept()
+                    if (req.toggleOn) win.showFullScreen(); else win.showNormal()
+                }
+                Component.onCompleted: if (player.html) loadHtml(player.html, player.herkunft)
+                Connections {
+                    target: player
+                    function onChanged() { if (player.html && web.lastHtml !== player.html) { web.lastHtml = player.html; web.loadHtml(player.html, player.herkunft) } }
+                }
+                property string lastHtml: player.html
+            }
+
+            // Leer: kurze Anleitung
+            Column {
+                visible: win.leer
+                anchors.centerIn: parent
+                spacing: 8
+                width: parent.width - 40
+                SvgIcon { anchors.horizontalCenter: parent.horizontalCenter; name: "player"; size: 34; opacity: 0.6 }
+                Text {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                    text: I18n.tr("YouTube-Link oder Twitch-Kanal oben einfügen und Enter drücken.")
+                    color: Theme.textMuted
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 13
+                }
+            }
+        }
     }
 
     // Ecke unten rechts: Größe ändern
-    Rectangle {
-        width: 18
-        height: 18
+    Item {
+        visible: !win.voll
+        width: 20
+        height: 20
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        color: "transparent"
-        opacity: win.zeigen ? 0.8 : 0
+        anchors.margins: 2
         Canvas {
             anchors.fill: parent
+            opacity: eckeMaus.containsMouse ? 0.8 : 0.4
             onPaint: {
                 const c = getContext("2d")
-                c.strokeStyle = "#dce6ff"; c.lineWidth = 1.5
-                c.beginPath(); c.moveTo(16, 6); c.lineTo(6, 16); c.moveTo(16, 11); c.lineTo(11, 16); c.stroke()
+                c.reset()
+                c.strokeStyle = Theme.text.toString(); c.lineWidth = 1.5
+                c.beginPath(); c.moveTo(16, 7); c.lineTo(7, 16); c.moveTo(16, 12); c.lineTo(12, 16); c.stroke()
             }
         }
-        DragHandler {
-            target: null
+        MouseArea {
+            id: eckeMaus
+            anchors.fill: parent
+            hoverEnabled: true
             cursorShape: Qt.SizeFDiagCursor
-            onActiveChanged: if (active) win.startSystemResize(Qt.RightEdge | Qt.BottomEdge)
+            onPressed: win.startSystemResize(Qt.RightEdge | Qt.BottomEdge)
         }
     }
 }

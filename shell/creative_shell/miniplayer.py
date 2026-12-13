@@ -174,8 +174,8 @@ def main():
         titel = Property(str, lambda self: self._titel, notify=changed)
         herkunft = Property(str, lambda self: HERKUNFT, constant=True)
         angeheftet = Property(bool, lambda self: self._cfg.get("angeheftet", True), notify=changed)
-        breite = Property(int, lambda self: int(self._cfg.get("w", 480)), constant=True)
-        hoehe = Property(int, lambda self: int(self._cfg.get("h", 300)), constant=True)
+        breite = Property(int, lambda self: int(self._cfg.get("w", 540)), constant=True)
+        hoehe = Property(int, lambda self: int(self._cfg.get("h", 360)), constant=True)
 
         @Slot(str, result=bool)
         def oeffnen(self, text):

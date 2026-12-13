@@ -76,17 +76,31 @@ Item {
         property int edgeWidth: 1
         anchors.fill: parent
         z: -1
+        // Der Ausschnitt ist ringsum etwas größer als das Widget (rand), damit die Weichzeichnung
+        // auch an den Kanten echten Hintergrund hat. Die Maske schneidet genau auf die Widget-Form
+        // zu. Ohne autoPadding: Sonst malte MultiEffect einen Streifen über den Rand hinaus – auf dem
+        // bewegten Hintergrund sah man ihn als Rechteck unter dem Widget.
+        readonly property int rand: 32
         ShaderEffectSource {
             id: gbSrc
-            anchors.fill: parent
+            x: -gb.rand
+            y: -gb.rand
+            width: gb.width + 2 * gb.rand
+            height: gb.height + 2 * gb.rand
             sourceItem: root.wallLayer
-            sourceRect: Qt.rect(gb.target.x, gb.target.y, gb.target.width, gb.target.height)
+            sourceRect: Qt.rect(gb.target.x - gb.rand, gb.target.y - gb.rand,
+                                gb.target.width + 2 * gb.rand, gb.target.height + 2 * gb.rand)
             live: true
             visible: false
         }
         MultiEffect {
-            anchors.fill: parent
+            x: -gb.rand
+            y: -gb.rand
+            width: gb.width + 2 * gb.rand
+            height: gb.height + 2 * gb.rand
             source: gbSrc
+            autoPaddingEnabled: false
+            paddingRect: Qt.rect(0, 0, 0, 0)
             blurEnabled: true
             blur: 1.0
             blurMax: 48
@@ -96,10 +110,20 @@ Item {
         }
         Item {
             id: gbMask
-            anchors.fill: parent
+            x: -gb.rand
+            y: -gb.rand
+            width: gb.width + 2 * gb.rand
+            height: gb.height + 2 * gb.rand
             layer.enabled: true
             visible: false
-            Rectangle { anchors.fill: parent; radius: gb.target.radius; color: "black" }
+            Rectangle {
+                x: gb.rand
+                y: gb.rand
+                width: gb.width
+                height: gb.height
+                radius: gb.target.radius
+                color: "black"
+            }
         }
         Rectangle {
             anchors.fill: parent
