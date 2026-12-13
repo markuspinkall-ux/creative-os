@@ -1,8 +1,9 @@
 [
  {
   "datum": "2026-12-13",
-  "titel": "FTP with context menu, widgets without shadow rectangle",
+  "titel": "New app Voice Clone, FTP with right-click menu",
   "neu": [
+   "New app “Voice Clone” (Start menu › AI tools): clone a voice from 10–30 seconds of recording – right at the microphone with a text to read, or from an audio file – and have any text read aloud with it, in 23 languages with adjustable expression and pace. Runs locally on the NVIDIA graphics card with Chatterbox Multilingual (MIT licence); the AI is set up on first start. Voices stay on your PC, finished speech files go to Music › AI voices and can be saved as WAV, OGG or MP3",
    "New app “Teams”: Microsoft Teams in its own window – video calls with webcam (also Gibeon Camera), chat, files (saved to “Downloads”), screen sharing, notifications and a counter on the taskbar; Teams meeting links open right there",
    "FTP: context menu in both file lists – upload/download, copy and paste (also between local and server, also files from the file browser), new folder, rename, delete, reload; plus Ctrl+C, Ctrl+V, Del, F2 and F5",
    "FTP: transfers start right away, without “Start queue”",
