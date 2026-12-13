@@ -541,6 +541,7 @@ def starte(host="0.0.0.0", port=PORT):
     # Ältere Installationen: Freigabe-Port in der Firewall nachtragen (im Hintergrund, blockiert nichts)
     import threading
     threading.Thread(target=freigaben.firewall_pruefen, daemon=True).start()
+    threading.Thread(target=ftpzugang.pruefen, daemon=True).start()
     httpd = ThreadingHTTPServer((host, port), Handler)
     httpd.daemon_threads = True
     print(f"Gibeon Server Center läuft auf Port {port}", flush=True)
