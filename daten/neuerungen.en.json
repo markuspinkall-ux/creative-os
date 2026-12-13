@@ -1,5 +1,18 @@
 [
  {
+  "datum": "2026-12-13",
+  "titel": "FTP with context menu, widgets without shadow rectangle",
+  "neu": [
+   "FTP: context menu in both file lists – upload/download, copy and paste (also between local and server, also files from the file browser), new folder, rename, delete, reload; plus Ctrl+C, Ctrl+V, Del, F2 and F5",
+   "FTP: transfers start right away, without “Start queue”",
+   "The mini player now looks like the other widgets: glass card with rounded corners, grip dots for moving"
+  ],
+  "behoben": [
+   "“Quick connect” in the Gibeon Server Center now really opens the FTP program (the browser passes sftp:// links on directly)",
+   "Widgets (Twitch, performance, RSS …): a dark rectangle showed under the widget on the animated background"
+  ]
+ },
+ {
   "datum": "2026-12-12",
   "titel": "Child accounts: safe sign-out, Steam games for all accounts",
   "neu": [
