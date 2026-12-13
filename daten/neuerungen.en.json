@@ -8,9 +8,12 @@
    "FTP: context menu in both file lists – upload/download, copy and paste (also between local and server, also files from the file browser), new folder, rename, delete, reload; plus Ctrl+C, Ctrl+V, Del, F2 and F5",
    "FTP: transfers start right away, without “Start queue”",
    "The mini player now looks like the other widgets: glass card with rounded corners, grip dots for moving",
+   "Mini-Player is now a widget: switch it on and off under “Widgets” (instead of right-clicking the desktop). When switched on it starts by itself after every login; the close button switches it off",
    "Settings › Software & Updates: new “Restore an earlier state” – with one click (and your password) the PC starts the previous version again at the next restart; “Undo” takes it back"
   ],
   "behoben": [
+   "Mini-Player: now takes on the accent colour and applies design and accent colour immediately when they are changed in the Control Panel",
+   "File browser: files on server shares (e.g. “www”) could not be deleted because there is no recycle bin there. The file browser now asks and deletes them permanently",
    "“Quick connect” in the Gibeon Server Center now really opens the FTP program (the browser passes sftp:// links on directly)",
    "Widgets (Twitch, performance, RSS …): a dark rectangle showed under the widget on the animated background",
    "File browser: new shares of the Gibeon Server (e.g. “www” with the websites) now appear on the left by themselves – without clicking “Refresh” in the settings first"
