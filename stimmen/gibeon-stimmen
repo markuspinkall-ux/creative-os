@@ -73,7 +73,7 @@ STYLE = """
     QLabel#muted { color:rgba(220,230,255,0.6); }
     QLabel#chip { background:#232836; border-radius:10px; padding:5px 10px; color:rgba(220,230,255,0.75); }
     QLabel#timer { font-size:28px; font-weight:700; }
-    QLabel#lesetext { background:#232836; border-radius:10px; padding:12px; font-size:15px; }
+    QFrame#panel QLabel#lesetext { background:#232836; border-radius:10px; padding:12px; font-size:15px; }
     QFrame#panel { background:#1c2029; border:1px solid rgba(255,255,255,0.08); border-radius:14px; }
     QFrame#panel QWidget { background:transparent; }
     QComboBox, QLineEdit, QPlainTextEdit#text { background:#232836; border:1px solid rgba(255,255,255,0.08);
@@ -464,7 +464,7 @@ class Stimmenklon(QMainWindow):
         row.setSpacing(14)
 
         left = QFrame(objectName="panel")
-        left.setFixedWidth(470)
+        left.setFixedWidth(540)
         outer = QVBoxLayout(left)
         outer.setContentsMargins(0, 0, 0, 0)
         scroll = QScrollArea()
@@ -472,7 +472,7 @@ class Stimmenklon(QMainWindow):
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         holder = QWidget()
         lay = QVBoxLayout(holder)
-        lay.setContentsMargins(18, 18, 18, 18)
+        lay.setContentsMargins(18, 18, 24, 18)
         lay.setSpacing(8)
         scroll.setWidget(holder)
         outer.addWidget(scroll, 1)
@@ -485,7 +485,8 @@ class Stimmenklon(QMainWindow):
         vrow = QHBoxLayout()
         self.new_btn = QPushButton(tr("+ Neue Stimme"))
         self.new_btn.clicked.connect(self.open_new)
-        self.sample_btn = QPushButton(tr("Aufnahme anhören"))
+        self.sample_btn = QPushButton(tr("▶  Probe"))
+        self.sample_btn.setToolTip(tr("Aufnahme anhören"))
         self.sample_btn.clicked.connect(self.play_sample)
         self.voice_menu_rename = QPushButton(tr("Umbenennen"))
         self.voice_menu_rename.clicked.connect(self.rename_voice)
