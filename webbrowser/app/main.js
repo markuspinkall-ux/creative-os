@@ -549,8 +549,12 @@ class Win {
     wc.on('zoom-changed', (_e, dir) => tab.win.zoom(dir === 'in' ? 1 : -1, tab));
     wc.on('before-input-event', (e, input) => { if (tab.win.shortcut(input, tab)) e.preventDefault(); });
     wc.on('context-menu', (_e, params) => tab.win.contextMenu(tab, params));
+    const ftpNavigation = (e, url) => { if (FTP_LINK.test(url || '') && openFtpLink(url)) e.preventDefault(); };
+    wc.on('will-navigate', (e, url) => ftpNavigation(e, e.url || url));
+    wc.on('will-frame-navigate', (e) => ftpNavigation(e, e.url));
     wc.on('focus', () => { if (tab.win.overlay) tab.win.send('close-overlays'); });
     wc.setWindowOpenHandler((details) => {
+      if (FTP_LINK.test(details.url) && openFtpLink(details.url)) return { action: 'deny' };
       // Anmelde-Fenster (window.open mit Größe) bleiben echte Fenster, damit window.opener funktioniert
       if (details.disposition === 'new-window') {
         return { action: 'allow', overrideBrowserWindowOptions: { autoHideMenuBar: true, width: 520, height: 680 } };
@@ -1140,6 +1144,22 @@ class Win {
       default: break;
     }
   }
+}
+
+// sftp://-, ftps://- und ftp://-Links (z. B. „Schnell verbinden“ im Gibeon Server Center) öffnet
+// direkt das FTP-Programm. Über xdg-open landeten sie bei KDE im Dateimanager (KIO kennt sftp://)
+// oder bei Chromiums Rückfrage für fremde Programme – und es passierte nichts.
+const FTP_LINK = /^(s?ftp|ftps):\/\//i;
+function openFtpLink(url) {
+  if (process.env.GIBEON_KINDERKONTO) return true;
+  // will-navigate und will-frame-navigate melden denselben Klick – nur einmal öffnen
+  const now = Date.now();
+  if (openFtpLink.last === url && now - openFtpLink.at < 2000) return true;
+  openFtpLink.last = url; openFtpLink.at = now;
+  const { spawn } = require('child_process');
+  const exe = ['/usr/bin/creative-ftp', '/usr/lib/creative-ftp/creative-ftp'].find((f) => fs.existsSync(f));
+  if (!exe) return false;
+  try { spawn(exe, [url], { detached: true, stdio: 'ignore', env: { ...process.env } }).unref(); return true; } catch (_) { return false; }
 }
 
 function openInBrowser(url) {

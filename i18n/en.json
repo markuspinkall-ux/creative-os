@@ -5568,5 +5568,22 @@
  "Das FTP-Programm von Gibeon OS öffnet sich und verbindet …": "The Gibeon OS FTP program opens and connects …",
  "Shop: Java ließ sich nicht installieren („Packages not found: java-21-openjdk-headless“) – Fedora 44 hat Java 21 entfernt. Der Shop installiert jetzt OpenJDK 25.": "Shop: Java could not be installed (“Packages not found: java-21-openjdk-headless”) – Fedora 44 removed Java 21. The shop now installs OpenJDK 25.",
  "Java 25 im Shop": "Java 25 in the shop",
- "OpenJDK 25 für Java-Anwendungen und Minecraft-Server.": "OpenJDK 25 for Java applications and Minecraft servers."
+ "OpenJDK 25 für Java-Anwendungen und Minecraft-Server.": "OpenJDK 25 for Java applications and Minecraft servers.",
+ "Hochladen": "Upload",
+ "im Server-Fenster": "in the server pane",
+ "im lokalen Fenster": "in the local pane",
+ "{n} Einträge kopiert – {ziel} mit Einfügen übertragen.": "{n} entries copied – transfer them {ziel} with Paste.",
+ "Auf dem Server selbst kann das FTP-Programm nicht kopieren – ": "The FTP program cannot copy on the server itself – ",
+ "Auf dem Server selbst kann das FTP-Programm nicht kopieren – erst herunterladen, dann wieder hochladen.": "The FTP program cannot copy on the server itself – download first, then upload again.",
+ "Ordner erstellen": "Create folder",
+ "{n} Einträge in den Papierkorb legen?": "Move {n} entries to the trash?",
+ "Konnte {name} nicht in den Papierkorb legen.": "Could not move {name} to the trash.",
+ "Mini-Player verschieben": "Move mini player",
+ "Kopie": "copy",
+ "FTP mit Rechtsklick-Menü, Widgets ohne Schatten-Rechteck": "FTP with context menu, widgets without shadow rectangle",
+ "FTP: Rechtsklick-Menü in beiden Dateilisten – Hochladen/Herunterladen, Kopieren und Einfügen (auch zwischen lokal und Server, auch Dateien aus dem Dateibrowser), Neuer Ordner, Umbenennen, Löschen, Neu laden; dazu Strg+C, Strg+V, Entf, F2 und F5": "FTP: context menu in both file lists – upload/download, copy and paste (also between local and server, also files from the file browser), new folder, rename, delete, reload; plus Ctrl+C, Ctrl+V, Del, F2 and F5",
+ "FTP: Übertragungen starten sofort, ohne „Warteschlange starten“": "FTP: transfers start right away, without “Start queue”",
+ "Mini-Player sieht jetzt aus wie die anderen Widgets: Glas-Karte mit runden Ecken, Griff-Punkte zum Verschieben": "The mini player now looks like the other widgets: glass card with rounded corners, grip dots for moving",
+ "„Schnell verbinden“ im Gibeon Server Center öffnet jetzt wirklich das FTP-Programm (der Browser gibt sftp://-Links direkt weiter)": "“Quick connect” in the Gibeon Server Center now really opens the FTP program (the browser passes sftp:// links on directly)",
+ "Widgets (Twitch, Leistung, RSS …): Unter dem Widget war auf dem bewegten Hintergrund ein dunkles Rechteck zu sehen": "Widgets (Twitch, performance, RSS …): a dark rectangle showed under the widget on the animated background"
 }
