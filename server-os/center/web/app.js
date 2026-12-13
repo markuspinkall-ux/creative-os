@@ -507,9 +507,39 @@ function zeigeZugang(s) {
 
 // ---------------------------------------------------------------- Dateien (Dialog)
 
+// Adresse im Browser für eine Datei im www-Ordner: „creaos/furchi/index.html“ gehört zur Webseite
+// mit dem Ordner „creaos“ → https://creaos.duckdns.org/furchi/index.html (nur Seiten, die Dateien
+// selbst ausliefern: statisch und PHP)
+async function webAdressen() {
+  try {
+    const seiten = await api("GET", "/api/webseiten");
+    return Object.fromEntries((seiten || []).filter((x) => x.art !== "weiterleitung" && x.art !== "python" && x.art !== "node")
+      .map((x) => [x.name, (x.https ? "https://" : "http://") + x.adresse]));
+  } catch (e) { return {}; }
+}
+function webUrl(adressen, rel) {
+  const teile = rel.split("/");
+  const basis = adressen[teile[0]];
+  if (!basis) return "";
+  const rest = teile.slice(1).map(encodeURIComponent).join("/");
+  return basis + "/" + rest;
+}
+
 async function dateiDialog(wurzel, pfad) {
   let d;
-  try { d = await api("GET", `/api/dateien/${wurzel}?pfad=${encodeURIComponent(pfad)}`); } catch (e) { toast(e.message, true); return; }
+  let adressen = {};
+  try {
+    [d, adressen] = await Promise.all([
+      api("GET", `/api/dateien/${wurzel}?pfad=${encodeURIComponent(pfad)}`),
+      wurzel === "webseiten" ? webAdressen() : Promise.resolve({}),
+    ]);
+  } catch (e) { toast(e.message, true); return; }
+  const oeffnen = (rel, ordner) => {
+    const url = webUrl(adressen, rel);
+    if (!url || !/^https?:\/\//.test(url)) return "";
+    const ziel = url + (ordner && !url.endsWith("/") ? "/" : "");
+    return `<a class="knopf" style="min-height:32px;padding:0 10px" href="${esc(ziel)}" target="_blank" rel="noopener" title="${esc(ziel)}">Im Browser</a>`;
+  };
   const teile = d.pfad ? d.pfad.split("/") : [];
   const pfadZu = (i) => teile.slice(0, i + 1).join("/");
   const voll = (name) => (d.pfad ? d.pfad + "/" : "") + name;
@@ -521,6 +551,7 @@ async function dateiDialog(wurzel, pfad) {
       <span class="mono" style="width:18px;color:var(--text-3)">${e.ordner ? "▸" : ""}</span>
       <div class="mitte">${e.ordner ? `<button data-a="gehe" data-pfad="${esc(voll(e.name))}" style="justify-content:flex-start;border:0;background:transparent;padding:0;min-height:28px">${esc(e.name)}</button>` : `<span class="mono">${esc(e.name)}</span>`}
         <span class="leise klein">${e.ordner ? "Ordner" : groesse(e.groesse)} · ${zeit(e.geaendert)} · <span class="mono">${esc(e.modus || "")}</span></span></div>
+      ${oeffnen(voll(e.name), e.ordner)}
       <button data-a="rechte" data-pfad="${esc(voll(e.name))}" data-modus="${esc(e.modus || "")}" data-ordner="${e.ordner ? 1 : ""}">Rechte</button>
       ${e.ordner ? "" : `<button data-a="bearbeite" data-pfad="${esc(voll(e.name))}">Bearbeiten</button><a class="knopf" style="min-height:32px;padding:0 10px" href="/api/dateien/${wurzel}/laden?pfad=${encodeURIComponent(voll(e.name))}">Laden</a>`}
       <button class="gefahr" data-a="weg" data-pfad="${esc(voll(e.name))}">Löschen</button></div>`).join("") || `<div class="leer">Leerer Ordner</div>`}</div>
