@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Stimmenklon
+Name[en]=Voice Clone
+GenericName=Stimme klonen und Texte vorlesen lassen
+GenericName[en]=Clone a voice and have texts read aloud
+Comment=Eine Stimme aus wenigen Sekunden Aufnahme übernehmen und beliebige Texte damit sprechen lassen – lokal per KI
+Comment[en]=Clone a voice from a few seconds of recording and have any text spoken with it – locally with AI
+Exec=gibeon-stimmen
+Icon=gibeon-stimmen
+Terminal=false
+Categories=AudioVideo;Audio;
+Keywords=KI;AI;Stimme;Stimmenklon;Stimme klonen;Vorlesen;Sprachausgabe;Text zu Sprache;TTS;Sprecher;Hörbuch;Chatterbox;
+Keywords[en]=AI;Voice;Voice clone;Voice cloning;Read aloud;Speech;Text to speech;TTS;Narrator;Audiobook;Chatterbox;
+StartupWMClass=gibeon-stimmen

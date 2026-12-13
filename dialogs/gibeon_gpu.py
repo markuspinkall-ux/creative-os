@@ -1,4 +1,5 @@
-"""Grafikspeicher für die KI-Apps von Gibeon OS (Bildgenerator, 3D Studio, Musik, Liedstudio).
+"""Grafikspeicher für die KI-Apps von Gibeon OS (Bildgenerator, 3D Studio, Musik, Liedstudio,
+Stimmenklon).
 
 Jede KI-Arbeit läuft als eigener Container und gibt den Grafikspeicher frei, sobald sie fertig ist.
 Hängen gebliebene Container (App abgestürzt oder während der Arbeit geschlossen) hielten den Speicher
@@ -27,9 +28,10 @@ NAMES = {
     "3d": "3D Studio",
     "musik": "KI-Musikstudio",
     "lieder": "KI-Musikstudio",
+    "stimmen": "Stimmenklon",
 }
 # Grob benötigter Grafikspeicher (MB) je App – mit Luft für Spitzen
-NEED_MB = {"bildgenerator": 9000, "3d": 8000, "musik": 8000, "lieder": 8500}
+NEED_MB = {"bildgenerator": 9000, "3d": 8000, "musik": 8000, "lieder": 8500, "stimmen": 5000}
 
 
 def _run(cmd, timeout=10):

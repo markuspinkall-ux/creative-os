@@ -270,6 +270,16 @@ COPY musik/gibeon-musik.svg /usr/share/icons/hicolor/scalable/apps/gibeon-musik.
 RUN ln -s /usr/lib/gibeon-musik/gibeon-musik /usr/bin/gibeon-musik \
  && QT_QPA_PLATFORM=offscreen HOME=/tmp/musik-home /usr/bin/gibeon-musik --selftest \
  && rm -rf /tmp/musik-home
+# Stimmenklon – eine Stimme aus 10–30 Sekunden Aufnahme übernehmen und Texte vorlesen lassen
+# (Chatterbox Multilingual, MIT-Lizenz). Die KI (Container ≈ 8 GB, Modell ≈ 3 GB) richtet die App beim ersten Start ein.
+COPY --chmod=755 stimmen/gibeon-stimmen stimmen/gibeon-stimmen-setup /usr/lib/gibeon-stimmen/
+COPY stimmen/stimmen_bibliothek.py /usr/lib/gibeon-stimmen/
+COPY stimmen/container/run.py /usr/lib/gibeon-stimmen/stimmen-run.py
+COPY stimmen/gibeon-stimmen.desktop /usr/share/applications/gibeon-stimmen.desktop
+COPY stimmen/gibeon-stimmen.svg /usr/share/icons/hicolor/scalable/apps/gibeon-stimmen.svg
+RUN ln -s /usr/lib/gibeon-stimmen/gibeon-stimmen /usr/bin/gibeon-stimmen \
+ && QT_QPA_PLATFORM=offscreen HOME=/tmp/stimmen-home /usr/bin/gibeon-stimmen --selftest \
+ && rm -rf /tmp/stimmen-home
 
 # 3D-Ansicht: GLB/glTF per Doppelklick ansehen (nutzt model-viewer aus 3D Studio)
 COPY --chmod=755 viewer3d/creative-3dansicht /usr/lib/creative-3dansicht/creative-3dansicht
