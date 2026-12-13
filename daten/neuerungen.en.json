@@ -11,7 +11,8 @@
   ],
   "behoben": [
    "“Quick connect” in the Gibeon Server Center now really opens the FTP program (the browser passes sftp:// links on directly)",
-   "Widgets (Twitch, performance, RSS …): a dark rectangle showed under the widget on the animated background"
+   "Widgets (Twitch, performance, RSS …): a dark rectangle showed under the widget on the animated background",
+   "File browser: new shares of the Gibeon Server (e.g. “www” with the websites) now appear on the left by themselves – without clicking “Refresh” in the settings first"
   ]
  },
  {
