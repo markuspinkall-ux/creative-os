@@ -7,7 +7,8 @@
   ],
   "behoben": [
    "Shop: Java could not be installed (“Packages not found: java-21-openjdk-headless”) – Fedora 44 removed Java 21. The shop now installs OpenJDK 25.",
-   "FTP access: uploading to the www folder failed with “Permission denied” – SELinux did not let the FTP user write to the websites. It is now enabled automatically when the Server Center starts."
+   "FTP access: uploading to the www folder failed with “Permission denied” – SELinux did not let the FTP user write to the websites. It is now enabled automatically when the Server Center starts.",
+   "www share: files such as index.html could be opened in the Gibeon OS file browser but not saved. Whoever may write to “www” now works there as the website user – saving works regardless of file permissions."
   ]
  },
  {
