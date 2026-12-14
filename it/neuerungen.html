@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Novità – Gibeon OS</title>
-<meta name="description" content="Tutti gli aggiornamenti di Gibeon OS e Gibeon OS Server: novità, miglioramenti e correzioni.">
+<meta name="description" content="Tutti gli aggiornamenti di Gibeon OS: novità, miglioramenti e correzioni.">
 <link rel="icon" href="../bilder/favicon.png">
 <script>(function(){try{var d=localStorage.getItem("creative-design");if(d==="porzellan")document.documentElement.setAttribute("data-design","porzellan");}catch(e){}})();</script>
 <style>
@@ -44,21 +44,8 @@ nav{margin-bottom:24px;font-size:14px}
 <nav><a href="./">← Al sito</a> · <a href="../forum/">Forum</a> · <a href="../impressum.html">Note legali (in tedesco)</a> · <a href="../datenschutz.html">Privacy (in tedesco)</a></nav>
 <h1>Novità</h1>
 <p class="unter">Ogni aggiornamento di Gibeon OS – le stesse voci del Pannello di controllo alla voce «Aggiornamenti». Compaiono qui automaticamente non appena un aggiornamento viene pubblicato.</p>
-<div class="reiter" role="tablist">
-  <button type="button" role="tab" aria-selected="true" data-ziel="os">Gibeon OS</button>
-  <button type="button" role="tab" aria-selected="false" data-ziel="server">Gibeon OS Server</button>
-</div>
 <div class="nw-wrap" id="os" data-neuerungen="neuerungen.json"><noscript><p class="nw-leer">Le novità richiedono JavaScript.</p></noscript></div>
-<div class="nw-wrap" id="server" data-neuerungen="server-neuerungen.json" hidden></div>
 </div>
-<script>
-document.querySelectorAll(".reiter button").forEach(function(b){b.addEventListener("click",function(){
-  document.querySelectorAll(".reiter button").forEach(function(x){x.setAttribute("aria-selected",x===b?"true":"false");});
-  document.getElementById("os").hidden=b.getAttribute("data-ziel")!=="os";
-  document.getElementById("server").hidden=b.getAttribute("data-ziel")!=="server";
-});});
-if(location.hash==="#server")document.querySelector('[data-ziel="server"]').click();
-</script>
 <script src="../neuerungen.js" defer></script>
 
 <!-- sprachen -->
