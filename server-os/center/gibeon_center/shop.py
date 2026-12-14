@@ -55,6 +55,11 @@ KATALOG = [
     {"id": "composer", "name": "Composer", "kurz": "Cp", "art": tr("Dienste"), "pakete": ["composer"],
      "pruef": "composer", "braucht": "php", "version": ["composer", "--version", "--no-ansi"],
      "text": tr("Paketverwaltung für PHP-Projekte (z. B. Laravel).")},
+    # Eigenes Spiel: kommt direkt aus GitHub und läuft als Dienst auf Port 3000
+    {"id": "funracer", "name": "Fun-Racer", "kurz": "FR", "art": tr("Spiele"), "braucht": "nodejs",
+     "spiel": {"repo": "markuspinkall-ux/funracer", "zweig": "main", "port": 3000,
+               "dateien": ["index.html", "server.js", "start.sh", "install.sh"]},
+     "text": tr("Eigenes Kart-Spiel mit Anmeldung, Lobby und Streckenbau. Läuft auf Port 3000 und holt Updates aus GitHub.")},
 ]
 
 _NACH_ID = {e["id"]: e for e in KATALOG}
