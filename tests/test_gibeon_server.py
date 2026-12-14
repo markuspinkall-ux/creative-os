@@ -133,20 +133,22 @@ class Shop(unittest.TestCase):
                 self.assertIn(e["braucht"], ids)
 
     def test_eigene_spiele(self):
-        self.assertNotIn("funracer", [e["id"] for e in shop.KATALOG])   # nicht öffentlich
+        fr = shop.eintrag("funracer")                                   # fest im Katalog
+        self.assertEqual(fr["spiel"]["port"], 3000)
         self.assertEqual(shop.eigene_spiele(), [])
         os.makedirs(os.path.dirname(shop.EIGENE_SPIELE), exist_ok=True)
         with open(shop.EIGENE_SPIELE, "w") as f:
-            json.dump({"funracer": {"name": "Fun-Racer", "repo": "konto/funracer", "port": 3000},
+            json.dump({"meinspiel": {"name": "Mein Spiel", "repo": "konto/meinspiel", "port": 3000},
+                       "funracer": {"repo": "a/b", "port": 3005},
                        "boese": {"repo": "a/b; rm -rf /", "port": 3001},
                        "../x": {"repo": "a/b", "port": 3002},
                        "center": {"repo": "a/b", "port": 8770}}, f)
         try:
-            self.assertEqual([e["id"] for e in shop.eigene_spiele()], ["funracer"])
-            e = shop.eintrag("funracer")
+            self.assertEqual([e["id"] for e in shop.eigene_spiele()], ["meinspiel"])
+            e = shop.eintrag("meinspiel")
             self.assertEqual(e["braucht"], "nodejs")
             unit = shop.spiel_unit(e)
-            self.assertIn("Environment=PORT=3000 GITHUB_REPO=konto/funracer", unit)
+            self.assertIn("Environment=PORT=3000 GITHUB_REPO=konto/meinspiel", unit)
             self.assertIn("Restart=always", unit)                 # Update im Spiel beendet den Prozess
             self.assertIn(f"ReadWritePaths={shop.spiel_ordner(e)}", unit)
             self.assertFalse(shop.installiert(e))

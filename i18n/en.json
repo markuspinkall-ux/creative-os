@@ -5715,5 +5715,6 @@
  "Neueste Version aus GitHub holen": "Get the latest version from GitHub",
  "Das Spiel wird beendet und der Port geschlossen. Konten, Strecken und Grafiken bleiben auf dem Server.": "The game is stopped and the port closed. Accounts, tracks and graphics stay on the server.",
  "Eigenes Spiel aus GitHub, läuft auf Port {v0}.": "Your own game from GitHub, runs on port {v0}.",
- "Es gibt schon eine Webseite namens „{v0}“.": "There is already a website called “{v0}”."
+ "Es gibt schon eine Webseite namens „{v0}“.": "There is already a website called “{v0}”.",
+ "Eigenes Kart-Spiel mit Anmeldung, Lobby und Streckenbau. Läuft auf Port 3000 und holt Updates aus GitHub.": "Custom kart game with sign-in, lobby and track builder. Runs on port 3000 and gets updates from GitHub."
 }
