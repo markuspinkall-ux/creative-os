@@ -1,14 +1,14 @@
 # Neuerungen auf der Webseite: Sobald ein Update wirklich veröffentlicht ist (Bau erfolgreich auf main),
 # landen die Neuerungen dieses Stands auf der Webseite (gh-pages/daten/). Die Seite liest sie von dort.
 #  - Gibeon OS:        settings/creative_settings/neuerungen.json  → daten/neuerungen.json
-#  - Gibeon OS Server: server-os/center/neuerungen.json            → daten/server-neuerungen.json
+#  Gibeon OS Server steht bewusst nicht auf der Webseite – seine Neuerungen bleiben im Server Center.
 # Dazu je eine englische Fassung (*.en.json) aus i18n/en.json – die fremdsprachigen Seiten lesen die.
 # Fehlt eine Übersetzung, bleibt der deutsche Text stehen.
 name: Neuerungen auf die Webseite
 
 on:
   workflow_run:
-    workflows: ["Gibeon OS bauen", "Gibeon OS Server bauen"]
+    workflows: ["Gibeon OS bauen"]
     types: [completed]
   workflow_dispatch:
 
@@ -51,8 +51,7 @@ jobs:
                   if k in e:
                       aus[k] = [en.get(t) or t for t in e[k]]
               return aus
-          ziele = {"settings/creative_settings/neuerungen.json": "neuerungen.json",
-                   "server-os/center/neuerungen.json": "server-neuerungen.json"}
+          ziele = {"settings/creative_settings/neuerungen.json": "neuerungen.json"}
           for src, dst in ziele.items():
               daten = json.loads((q / src).read_text(encoding="utf-8"))
               assert isinstance(daten, list) and all("datum" in e for e in daten), src
