@@ -1,5 +1,13 @@
 [
   {
+    "datum": "2026-12-14",
+    "titel": "Fun-Racer im Shop",
+    "neu": [
+      "Shop: Neue Rubrik „Spiele“ mit Fun-Racer. „Installieren“ holt das Spiel aus GitHub, richtet es als Dienst auf Port 3000 ein und öffnet die Firewall – ganz ohne Terminal.",
+      "Fun-Racer: „Öffnen“ startet das Spiel im Browser, „Aktualisieren“ holt die neueste Version. Konten, Strecken und eigene Grafiken bleiben dabei erhalten."
+    ]
+  },
+  {
     "datum": "2026-12-13",
     "titel": "Java 25 im Shop",
     "behoben": [
