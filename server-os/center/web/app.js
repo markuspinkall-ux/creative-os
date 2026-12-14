@@ -350,7 +350,7 @@ async function shopAnsicht(el, nr) {
     el.innerHTML = `
       <div class="kopf"><div><h1>Shop</h1><div class="unter">Programmiersprachen, Datenbanken und Dienste mit einem Klick installieren.</div></div></div>
       <div class="reihe"><input type="search" placeholder="Erweiterungen suchen" aria-label="Erweiterungen suchen" value="${esc(shopSuche)}" data-a="suche" style="flex:1 1 280px;width:auto">
-        <div class="chips">${["Alle", "Sprachen", "Datenbanken", "Dienste"].map((n) => `<button data-a="filter" data-wert="${n}" aria-pressed="${n === shopFilter}">${n}</button>`).join("")}</div></div>
+        <div class="chips">${["Alle", "Sprachen", "Datenbanken", "Dienste", "Spiele"].map((n) => `<button data-a="filter" data-wert="${n}" aria-pressed="${n === shopFilter}">${n}</button>`).join("")}</div></div>
       <div class="raster">${sichtbar.map((x) => `<article class="karte">
         <div class="reihe" style="flex-wrap:nowrap;gap:14px"><div class="symbol">${esc(x.kurz)}</div>
           <div style="flex:1;min-width:0"><h3>${esc(x.name)}</h3><span class="leise klein">${esc(x.art)}</span></div></div>
@@ -358,6 +358,8 @@ async function shopAnsicht(el, nr) {
         <div class="reihe" style="margin-top:auto">
           ${x.installiert
             ? `<span class="klein" style="flex:1;color:var(--gut)">${x.grund ? "Fest im System" : "Installiert"}${x.version ? " · " + esc(x.version) : ""}</span>
+               ${x.port ? `<a class="knopf" href="${location.protocol === "https:" ? "http:" : location.protocol}//${location.hostname}:${x.port}/" target="_blank" rel="noopener">Öffnen</a>
+                 <button data-a="installieren" data-id="${x.id}" title="Neueste Version aus GitHub holen">Aktualisieren</button>` : ""}
                ${x.grund ? "" : `<button data-a="entfernen" data-id="${x.id}">Entfernen</button>`}`
             : x.nach_neustart
             ? `<span class="klein" style="flex:1;color:var(--text-2)">Installiert – aktiv nach dem nächsten Neustart (System)</span>`
@@ -371,7 +373,8 @@ async function shopAnsicht(el, nr) {
         if (r) auftrag(r.auftrag, "Installation", () => { if (aktuell(nr)) shopAnsicht(el, nr); });
       },
       entfernen: async (b) => {
-        if (!(await frage("Entfernen?", "Die Erweiterung wird beim nächsten Neustart entfernt. Webseiten und Skripte, die sie brauchen, laufen dann nicht mehr.", "Entfernen", true))) return;
+        const spiel = liste.find((x) => x.id === b.dataset.id)?.port;
+        if (!(await frage("Entfernen?", spiel ? "Das Spiel wird beendet und der Port geschlossen. Konten, Strecken und Grafiken bleiben auf dem Server." : "Die Erweiterung wird beim nächsten Neustart entfernt. Webseiten und Skripte, die sie brauchen, laufen dann nicht mehr.", "Entfernen", true))) return;
         const r = await versuche(() => api("POST", `/api/shop/${b.dataset.id}/entfernen`, {}));
         if (r) auftrag(r.auftrag, "Entfernen", () => { if (aktuell(nr)) shopAnsicht(el, nr); });
       },

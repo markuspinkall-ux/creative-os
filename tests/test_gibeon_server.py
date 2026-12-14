@@ -125,9 +125,29 @@ class Shop(unittest.TestCase):
         ids = [e["id"] for e in shop.KATALOG]
         self.assertEqual(len(ids), len(set(ids)))
         for e in shop.KATALOG:
-            self.assertTrue(e["pakete"] and e["pruef"] and e["text"], e["id"])
+            if e.get("spiel"):
+                self.assertTrue(e["spiel"]["repo"] and e["spiel"]["port"] and e["text"], e["id"])
+            else:
+                self.assertTrue(e["pakete"] and e["pruef"] and e["text"], e["id"])
             if e.get("braucht"):
                 self.assertIn(e["braucht"], ids)
+
+    def test_spiel_funracer(self):
+        e = shop.eintrag("funracer")
+        self.assertEqual(e["braucht"], "nodejs")
+        unit = shop.spiel_unit(e)
+        self.assertIn("Environment=PORT=3000 GITHUB_REPO=markuspinkall-ux/funracer", unit)
+        self.assertIn("Restart=always", unit)                 # Update im Spiel beendet den Prozess
+        self.assertIn(f"ReadWritePaths={shop.spiel_ordner(e)}", unit)
+        self.assertFalse(shop.installiert(e))
+        schritte = shop._spiel_schritte(e)
+        befehle = [s for s in schritte if isinstance(s, list)]
+        self.assertIn(["firewall-cmd", "--permanent", "--add-port=3000/tcp"], befehle)
+        for s in schritte:                                    # Probelauf: lädt nichts, legt den Dienst an
+            if callable(s):
+                s(lambda text: None)
+        self.assertTrue(shop.installiert(e))
+        os.unlink(shop._spiel_unit_pfad(e))
 
     def test_grundsystem_nicht_entfernbar(self):
         with self.assertRaises(Fehler):
