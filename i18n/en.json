@@ -5711,11 +5711,9 @@
  "Lösche …": "Deleting …",
  "endgültig gelöscht": "permanently deleted",
  "www-Freigabe: Dateien, die per FTP/SFTP hochgeladen wurden, galten im Dateibrowser als schreibgeschützt und ließen sich nicht löschen. Die neuen Freigabe-Einstellungen gelten nach dem Update von selbst.": "www share: files uploaded via FTP/SFTP counted as read-only in the file browser and could not be deleted. The new share settings apply by themselves after the update.",
- "Eigenes Kart-Spiel mit Anmeldung, Lobby und Streckenbau. Läuft auf Port 3000 und holt Updates aus GitHub.": "Custom kart game with sign-in, lobby and track builder. Runs on port 3000 and gets updates from GitHub.",
  "GitHub nicht erreichbar: {v0}": "GitHub not reachable: {v0}",
  "Neueste Version aus GitHub holen": "Get the latest version from GitHub",
  "Das Spiel wird beendet und der Port geschlossen. Konten, Strecken und Grafiken bleiben auf dem Server.": "The game is stopped and the port closed. Accounts, tracks and graphics stay on the server.",
- "Fun-Racer im Shop": "Fun-Racer in the shop",
- "Shop: Neue Rubrik „Spiele“ mit Fun-Racer. „Installieren“ holt das Spiel aus GitHub, richtet es als Dienst auf Port 3000 ein und öffnet die Firewall – ganz ohne Terminal.": "Shop: new “Games” category with Fun-Racer. “Install” fetches the game from GitHub, sets it up as a service on port 3000 and opens the firewall – no terminal needed.",
- "Fun-Racer: „Öffnen“ startet das Spiel im Browser, „Aktualisieren“ holt die neueste Version. Konten, Strecken und eigene Grafiken bleiben dabei erhalten.": "Fun-Racer: “Open” starts the game in the browser, “Update” gets the latest version. Accounts, tracks and your own graphics are kept."
+ "Eigenes Spiel aus GitHub, läuft auf Port {v0}.": "Your own game from GitHub, runs on port {v0}.",
+ "Es gibt schon eine Webseite namens „{v0}“.": "There is already a website called “{v0}”."
 }

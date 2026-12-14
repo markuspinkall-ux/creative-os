@@ -132,22 +132,33 @@ class Shop(unittest.TestCase):
             if e.get("braucht"):
                 self.assertIn(e["braucht"], ids)
 
-    def test_spiel_funracer(self):
-        e = shop.eintrag("funracer")
-        self.assertEqual(e["braucht"], "nodejs")
-        unit = shop.spiel_unit(e)
-        self.assertIn("Environment=PORT=3000 GITHUB_REPO=markuspinkall-ux/funracer", unit)
-        self.assertIn("Restart=always", unit)                 # Update im Spiel beendet den Prozess
-        self.assertIn(f"ReadWritePaths={shop.spiel_ordner(e)}", unit)
-        self.assertFalse(shop.installiert(e))
-        schritte = shop._spiel_schritte(e)
-        befehle = [s for s in schritte if isinstance(s, list)]
-        self.assertIn(["firewall-cmd", "--permanent", "--add-port=3000/tcp"], befehle)
-        for s in schritte:                                    # Probelauf: lädt nichts, legt den Dienst an
-            if callable(s):
-                s(lambda text: None)
-        self.assertTrue(shop.installiert(e))
-        os.unlink(shop._spiel_unit_pfad(e))
+    def test_eigene_spiele(self):
+        self.assertNotIn("funracer", [e["id"] for e in shop.KATALOG])   # nicht öffentlich
+        self.assertEqual(shop.eigene_spiele(), [])
+        os.makedirs(os.path.dirname(shop.EIGENE_SPIELE), exist_ok=True)
+        with open(shop.EIGENE_SPIELE, "w") as f:
+            json.dump({"funracer": {"name": "Fun-Racer", "repo": "konto/funracer", "port": 3000},
+                       "boese": {"repo": "a/b; rm -rf /", "port": 3001},
+                       "../x": {"repo": "a/b", "port": 3002},
+                       "center": {"repo": "a/b", "port": 8770}}, f)
+        try:
+            self.assertEqual([e["id"] for e in shop.eigene_spiele()], ["funracer"])
+            e = shop.eintrag("funracer")
+            self.assertEqual(e["braucht"], "nodejs")
+            unit = shop.spiel_unit(e)
+            self.assertIn("Environment=PORT=3000 GITHUB_REPO=konto/funracer", unit)
+            self.assertIn("Restart=always", unit)                 # Update im Spiel beendet den Prozess
+            self.assertIn(f"ReadWritePaths={shop.spiel_ordner(e)}", unit)
+            self.assertFalse(shop.installiert(e))
+            schritte = shop._spiel_schritte(e)
+            self.assertIn(["firewall-cmd", "--permanent", "--add-port=3000/tcp"], [s for s in schritte if isinstance(s, list)])
+            for s in schritte:                                    # Probelauf: lädt nichts, legt den Dienst an
+                if callable(s):
+                    s(lambda text: None)
+            self.assertTrue(shop.installiert(e))
+            os.unlink(shop._spiel_unit_pfad(e))
+        finally:
+            os.unlink(shop.EIGENE_SPIELE)
 
     def test_grundsystem_nicht_entfernbar(self):
         with self.assertRaises(Fehler):

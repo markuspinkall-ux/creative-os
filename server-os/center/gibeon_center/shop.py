@@ -13,7 +13,7 @@ import os
 import re
 import urllib.request
 
-from .util import AUFTRAEGE, DRY, ETC, SITES_ROOT, Fehler, lese_json, run, schreibe_datei, web_kennzeichnen
+from .util import AUFTRAEGE, DRY, ETC, SITES_ROOT, STATE, Fehler, lese_json, run, schreibe_datei, web_kennzeichnen
 
 # grund: gehört fest zum System (nicht entfernbar)
 KATALOG = [
@@ -55,19 +55,42 @@ KATALOG = [
     {"id": "composer", "name": "Composer", "kurz": "Cp", "art": tr("Dienste"), "pakete": ["composer"],
      "pruef": "composer", "braucht": "php", "version": ["composer", "--version", "--no-ansi"],
      "text": tr("Paketverwaltung für PHP-Projekte (z. B. Laravel).")},
-    # Eigene Spiele: kommen nicht als Paket, sondern direkt aus einem GitHub-Repository und laufen
-    # als eigener Dienst auf einem festen Port (im Router freigeben, dann von überall spielbar).
-    {"id": "funracer", "name": "Fun-Racer", "kurz": "FR", "art": tr("Spiele"), "braucht": "nodejs",
-     "spiel": {"repo": "markuspinkall-ux/funracer", "zweig": "main", "port": 3000,
-               "dateien": ["index.html", "server.js", "start.sh", "install.sh"]},
-     "text": tr("Eigenes Kart-Spiel mit Anmeldung, Lobby und Streckenbau. Läuft auf Port 3000 und holt Updates aus GitHub.")},
 ]
 
 _NACH_ID = {e["id"]: e for e in KATALOG}
 
+# Eigene Spiele stehen nicht im öffentlichen Katalog, sondern nur auf dem eigenen Server in
+# www/gibeon-spiele.json, z. B. {"meinspiel": {"name": "Mein Spiel", "repo": "konto/repo", "port": 3000}}.
+# Sie kommen direkt aus GitHub und laufen als eigener Dienst auf ihrem Port.
+EIGENE_SPIELE = os.path.join(SITES_ROOT, "gibeon-spiele.json")
+_SPIEL_DATEIEN = ["index.html", "server.js", "start.sh", "install.sh"]
+
+
+def eigene_spiele():
+    daten = lese_json(EIGENE_SPIELE, {})
+    if not isinstance(daten, dict):
+        return []
+    spiele = []
+    for sid, d in daten.items():
+        if not isinstance(d, dict) or sid in _NACH_ID or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,30}", sid):
+            continue
+        repo, port = str(d.get("repo", "")), d.get("port")
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo) or ".." in repo:
+            continue
+        if not isinstance(port, int) or not 1024 <= port <= 65535 or port == 8770:
+            continue
+        zweig = str(d.get("zweig", "main"))
+        if not re.fullmatch(r"[A-Za-z0-9_./-]+", zweig) or ".." in zweig:
+            continue
+        name = str(d.get("name") or sid)[:40]
+        spiele.append({"id": sid, "name": name, "kurz": name[:2], "art": tr("Spiele"), "braucht": "nodejs",
+                       "spiel": {"repo": repo, "zweig": zweig, "port": port, "dateien": _SPIEL_DATEIEN},
+                       "text": str(d.get("text") or tr("Eigenes Spiel aus GitHub, läuft auf Port {v0}.", v0=port))[:200]})
+    return spiele
+
 
 def eintrag(eid):
-    e = _NACH_ID.get(eid)
+    e = _NACH_ID.get(eid) or next((x for x in eigene_spiele() if x["id"] == eid), None)
     if not e:
         raise Fehler(tr("Diese Erweiterung gibt es nicht."), 404)
     return e
@@ -128,7 +151,7 @@ def version(e):
 def liste():
     ergebnis = []
     vor = _vorgemerkt()
-    for e in KATALOG:
+    for e in KATALOG + eigene_spiele():
         drin = installiert(e)
         ergebnis.append({
             "id": e["id"], "name": e["name"], "kurz": e["kurz"], "art": e["art"], "text": e["text"],
@@ -259,6 +282,8 @@ def installiere(eid):
     if e.get("braucht") and not installiert(eintrag(e["braucht"])):
         raise Fehler(f"Bitte zuerst {eintrag(e['braucht'])['name']} installieren.")
     if e.get("spiel"):
+        if any(w.get("name") == e["id"] for w in lese_json(os.path.join(STATE, "webseiten.json"), [])):
+            raise Fehler(tr("Es gibt schon eine Webseite namens „{v0}“.", v0=e["id"]))
         return AUFTRAEGE.starte(f"{e['name']} installieren", _spiel_schritte(e) + [_spiel_hinweis(e)])
     schritte = [["rpm-ostree", "install", "--apply-live", "--idempotent", "--allow-inactive", *e["pakete"]]]
     schritte += _nach_installation(e)

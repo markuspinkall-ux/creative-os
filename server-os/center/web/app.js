@@ -350,7 +350,7 @@ async function shopAnsicht(el, nr) {
     el.innerHTML = `
       <div class="kopf"><div><h1>Shop</h1><div class="unter">Programmiersprachen, Datenbanken und Dienste mit einem Klick installieren.</div></div></div>
       <div class="reihe"><input type="search" placeholder="Erweiterungen suchen" aria-label="Erweiterungen suchen" value="${esc(shopSuche)}" data-a="suche" style="flex:1 1 280px;width:auto">
-        <div class="chips">${["Alle", "Sprachen", "Datenbanken", "Dienste", "Spiele"].map((n) => `<button data-a="filter" data-wert="${n}" aria-pressed="${n === shopFilter}">${n}</button>`).join("")}</div></div>
+        <div class="chips">${["Alle", "Sprachen", "Datenbanken", "Dienste", ...(liste.some((x) => x.port) ? ["Spiele"] : [])].map((n) => `<button data-a="filter" data-wert="${n}" aria-pressed="${n === shopFilter}">${n}</button>`).join("")}</div></div>
       <div class="raster">${sichtbar.map((x) => `<article class="karte">
         <div class="reihe" style="flex-wrap:nowrap;gap:14px"><div class="symbol">${esc(x.kurz)}</div>
           <div style="flex:1;min-width:0"><h3>${esc(x.name)}</h3><span class="leise klein">${esc(x.art)}</span></div></div>
