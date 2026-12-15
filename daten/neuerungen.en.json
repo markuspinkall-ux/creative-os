@@ -1,5 +1,15 @@
 [
  {
+  "datum": "2026-12-15",
+  "titel": "Xbox-Controller über Bluetooth stabil",
+  "neu": [
+   "Xbox-Controller über Bluetooth: Der Treiber xpadneo ist jetzt fest eingebaut – stabilere Verbindung, Vibration und Akkuanzeige"
+  ],
+  "behoben": [
+   "Xbox-Controller verloren über Bluetooth regelmäßig die Verbindung: Der Bluetooth-Stick wird nicht mehr schlafen gelegt, und Controller verbinden sich nach einer Unterbrechung schnell von selbst wieder"
+  ]
+ },
+ {
   "datum": "2026-12-13",
   "titel": "New app Voice Clone, FTP with right-click menu",
   "neu": [
