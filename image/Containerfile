@@ -529,6 +529,36 @@ RUN chmod 755 /usr/bin/creative-pictures /usr/bin/creative-shots \
     | sed '/^$/d; s/$/=creative-pictures.desktop/' >> /etc/xdg/mimeapps.list
 
 # ---------------------------------------------------------------------------
+# 8a5) Xbox-Controller über Bluetooth – Treiber xpadneo (stabile Verbindung,
+#      Vibration, Akkuanzeige). Wie NVIDIA und v4l2loopback wird das Kernelmodul
+#      hier beim Bauen übersetzt und für Secure Boot signiert; auf dem fertigen,
+#      schreibgeschützten System muss nichts kompiliert werden (kein DKMS).
+# ---------------------------------------------------------------------------
+ARG XPADNEO_COMMIT=853c3b8020b2c9e59115538022a5151803d2dfcc
+RUN --mount=type=secret,id=mokkey KVER="$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core | tail -n1)" \
+ && /usr/libexec/creative-kernel-devel \
+ && dnf install -y --skip-unavailable gcc make git binutils \
+ && mkdir -p /tmp/xpadneo && cd /tmp/xpadneo && git init -q \
+ && git fetch -q --depth 1 https://github.com/atar-axis/xpadneo "${XPADNEO_COMMIT}" && git checkout -q FETCH_HEAD \
+ && echo "v0.9-gibeon-$(git rev-parse --short HEAD)" > VERSION \
+ && make -C hid-xpadneo modules KERNEL_SOURCE_DIR="/usr/src/kernels/${KVER}" \
+ && install -Dm644 hid-xpadneo/src/hid-xpadneo.ko "/usr/lib/modules/${KVER}/extra/xpadneo/hid-xpadneo.ko" \
+ && /usr/libexec/creative-sign-modules "${KVER}" 'hid-xpadneo' \
+ && depmod -a "${KVER}" \
+ && install -Dm644 hid-xpadneo/etc-modprobe.d/xpadneo.conf /usr/lib/modprobe.d/xpadneo.conf \
+ && install -Dm644 hid-xpadneo/etc-udev-rules.d/60-xpadneo.rules /usr/lib/udev/rules.d/60-xpadneo.rules \
+ && install -Dm644 hid-xpadneo/etc-udev-rules.d/70-xpadneo-disable-hidraw.rules /usr/lib/udev/rules.d/70-xpadneo-disable-hidraw.rules \
+ && (modinfo -k "${KVER}" hid-xpadneo >/dev/null && echo "Controller: xpadneo ok" || echo "CONTROLLER: XPADNEO FEHLT") \
+ ; cd / && rm -rf /tmp/xpadneo && dnf clean all
+# Bluetooth: Stick nicht schlafen legen, Controller schnell wieder verbinden
+COPY image/controller/creative-btusb.conf /usr/lib/modprobe.d/creative-btusb.conf
+RUN f=/etc/bluetooth/main.conf; [ -f "$f" ] || exit 0; \
+    sed -i -E 's/^#?[[:space:]]*FastConnectable[[:space:]]*=.*/FastConnectable = true/; \
+               s/^#?[[:space:]]*ReconnectAttempts[[:space:]]*=.*/ReconnectAttempts = 7/; \
+               s/^#?[[:space:]]*ReconnectIntervals[[:space:]]*=.*/ReconnectIntervals = 1,2,4,8,16,32,64/' "$f" \
+ && grep -q '^FastConnectable = true' "$f" && echo "Controller: Bluetooth-Einstellungen ok" || echo "CONTROLLER: BLUETOOTH-EINSTELLUNGEN NICHT GESETZT"
+
+# ---------------------------------------------------------------------------
 # 8a6) Broadcast – rauschfreies Mikrofon (DeepFilterNet) und virtueller
 #      Greenscreen (Robust Video Matting → virtuelle Kamera „Gibeon Kamera“)
 # ---------------------------------------------------------------------------
