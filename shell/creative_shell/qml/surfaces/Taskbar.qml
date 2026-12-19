@@ -106,16 +106,15 @@ Item {
         Row {
             id: appsRow
             anchors.left: parent.left
-            anchors.leftMargin: 8
+            anchors.leftMargin: 12
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 6
+            spacing: 14            // luftig wie im Entwurf
 
             StartButton {
                 open: shell.startMenuOpenOn === root.screenName
                 onClicked: shell.toggleStartMenu(root.screenName)
             }
 
-            Item { width: 6; height: 44 }
 
             Repeater {
                 id: taskRepeater
@@ -228,7 +227,7 @@ Item {
                     anchors.centerIn: parent
                     color: Theme.text
                     font.family: Theme.fontFamily
-                    font.pixelSize: 13
+                    font.pixelSize: 14
                 }
                 MouseArea {
                     id: clockMouse
@@ -246,7 +245,7 @@ Item {
                         const now = new Date()
                         // z. B. „Fr, 18. Dez · 14:32“
                         clockText.text = now.toLocaleDateString(I18n.locale, "ddd, d. MMM").replace(".,", ",").replace(/\.$/, "")
-                                         + "  ·  " + Qt.formatTime(now, "HH:mm")
+                                         + "  •  " + Qt.formatTime(now, "HH:mm")
                     }
                 }
                 Accessible.role: Accessible.Button
