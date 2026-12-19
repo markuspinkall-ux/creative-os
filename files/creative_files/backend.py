@@ -10,6 +10,7 @@ except ImportError:  # außerhalb von Gibeon OS
     def tr(text, **values):
         return text.format(**values) if values else text
 
+import errno
 import os
 import shutil
 import subprocess
@@ -33,7 +34,7 @@ from PySide6.QtCore import (
 )
 from PySide6.QtGui import QDesktopServices, QGuiApplication
 
-from . import fsops
+from . import fsops, serververbindungen
 
 ROLES = ["name", "path", "isDir", "typeName", "sizeText", "dateText", "tint", "ext", "selected", "extra", "eigen"]
 ROLE_IDS = {name: Qt.ItemDataRole.UserRole + 1 + i for i, name in enumerate(ROLES)}
@@ -150,6 +151,8 @@ class FileManager(QObject):
     workDone = Signal(object)   # aus Hintergrund-Threads
     propertiesReady = Signal(object)
     cloudFolderReady = Signal(object)
+    serverResult = Signal(bool, str)   # Ergebnis von „Server hinzufügen“ (ok, Fehlertext)
+    serverLinkRequested = Signal(object)  # ftp://-Link ohne gespeicherte Verknüpfung: Dialog vorbelegen
 
     def __init__(self, start_path=None, parent=None):
         super().__init__(parent)
@@ -713,15 +716,19 @@ class FileManager(QObject):
             return
         item = sel[0]
         p = Path(item["path"])
+        mode = -1
         try:
             st = p.lstat()
             changed = fsops.format_date(st.st_mtime)
+            if len(sel) == 1 and not p.is_symlink():
+                mode = st.st_mode & 0o777
         except OSError:
             changed = ""
         info = {"name": item["name"] if len(sel) == 1 else f"{len(sel)} Elemente",
                 "type": item["typeName"] if len(sel) == 1 else tr("Mehrere"),
                 "location": str(p.parent), "changed": changed if len(sel) == 1 else "",
-                "size": tr("wird berechnet …"), "tint": item["tint"], "ext": item["ext"], "isDir": item["isDir"]}
+                "size": tr("wird berechnet …"), "tint": item["tint"], "ext": item["ext"], "isDir": item["isDir"],
+                "path": str(p), "mode": mode}
         self.propertiesReady.emit(info)
         paths = [i["path"] for i in sel]
 
@@ -747,6 +754,24 @@ class FileManager(QObject):
             self.propertiesReady.emit(info2)
 
         threading.Thread(target=work, daemon=True).start()
+
+    @Slot(str, int, result=bool)
+    def setPermissions(self, path, mode):
+        """Rechte setzen (Eigenschaften › Rechte) – lokal, auf USB-Sticks und auf SFTP-Servern."""
+        try:
+            os.chmod(path, mode & 0o777)
+        except PermissionError:
+            self._show_toast(tr("Dafür fehlen die Berechtigungen."))
+            return False
+        except OSError as e:
+            if e.errno in (errno.ENOTSUP, errno.EOPNOTSUPP, errno.ENOSYS):
+                self._show_toast(tr("Hier lassen sich keine Rechte setzen – bei FTP-Servern geht das nur mit SFTP."))
+            else:
+                self._show_toast(self._friendly(e))
+            return False
+        self._show_toast(tr("Rechte für „{v0}“ gesetzt ({v1}).", v0=Path(path).name, v1=f"{mode & 0o777:03o}"))
+        self.refresh()
+        return True
 
     # ---- Laufwerke ------------------------------------------------------------
     _server_stand = 0.0
@@ -816,6 +841,7 @@ class FileManager(QObject):
                         "device": "", "cloud": True, "usedFraction": 0,
                         "info": tr("Online-Speicher") if mounted else tr("Zum Einbinden anklicken")})
         out += self._server_drives()
+        out += self._remote_drives()
         if out != self._drives:
             self._drives = out
             self.drivesChanged.emit()
@@ -837,6 +863,97 @@ class FileManager(QObject):
                         "info": tr("Freigabe auf {host}", host=v["host"]) if mount else tr("Zum Öffnen anklicken")})
         return out
 
+    @staticmethod
+    def _remote_drives():
+        """Eigene Server-Verknüpfungen (FTP, FTPS, SFTP) – unter „Geräte“ wie ein Laufwerk."""
+        out = []
+        for v in serververbindungen.laden():
+            mount = serververbindungen.pfad(v) or ""
+            out.append({"name": v["name"], "tag": serververbindungen.NAMEN[v["protokoll"]], "system": False,
+                        "removable": False, "mounted": bool(mount), "mountPath": mount, "device": "",
+                        "server": True, "remote": True, "id": v["id"], "usedFraction": 0,
+                        "info": serververbindungen.beschreibung(v) if mount
+                        else tr("{v0} · zum Verbinden anklicken", v0=serververbindungen.beschreibung(v))})
+        return out
+
+    @Slot(str, str, str, int, str, str, str)
+    def addServer(self, name, protokoll, host, port, benutzer, passwort, ordner):
+        """„Server hinzufügen“: erst verbinden, nur bei Erfolg speichern – so landen keine
+        Verknüpfungen mit Tippfehlern unter „Geräte“."""
+        try:
+            v = serververbindungen.pruefen(name, protokoll, host, port, benutzer, ordner)
+        except serververbindungen.VerbindungsFehler as e:
+            self.serverResult.emit(False, str(e))
+            return
+
+        def work():
+            ziel, fehler = "", ""
+            try:
+                ziel = serververbindungen.einhaengen(v, passwort)
+                serververbindungen.passwort_speichern(v, passwort)
+                serververbindungen.hinzufuegen(v)
+            except serververbindungen.VerbindungsFehler as e:
+                fehler = str(e)
+            except Exception as e:  # noqa: BLE001
+                fehler = str(e)
+            if fehler and ziel:
+                serververbindungen.aushaengen(v)
+                ziel = ""
+
+            def fertig():
+                self.serverResult.emit(not fehler, fehler)
+                self._load_drives()
+                if ziel:
+                    self._show_toast(tr("„{v0}“ ist verbunden.", v0=v["name"]))
+                    self.navigate(ziel)
+            QTimer.singleShot(0, self, fertig)
+
+        threading.Thread(target=work, daemon=True).start()
+
+    @Slot(str)
+    def removeServer(self, vid):
+        v = serververbindungen.finden(vid)
+        if not v:
+            return
+        if self._page == "folder":
+            mount = serververbindungen.pfad(v)
+            if mount and self._path.startswith(mount):
+                self.openPage("pc")
+        serververbindungen.entfernen(vid)
+        self._show_toast(tr("Die Verknüpfung „{v0}“ wurde entfernt.", v0=v["name"]))
+        self._load_drives()
+
+    @Slot(str)
+    def openLink(self, link):
+        """ftp://-, ftps://- oder sftp://-Link: gespeicherten Server öffnen, sonst „Server hinzufügen“."""
+        v, felder = serververbindungen.zu_link(link)
+        if v:
+            self._open_remote(v)
+        elif felder:
+            self.serverLinkRequested.emit(felder)
+
+    def _open_remote(self, v):
+        self._show_toast(tr("Verbinde mit „{v0}“ …", v0=v["name"]))
+
+        def work():
+            try:
+                ziel, fehler = serververbindungen.einhaengen(v), ""
+            except serververbindungen.VerbindungsFehler as e:
+                ziel, fehler = "", str(e)
+            except Exception as e:  # noqa: BLE001
+                ziel, fehler = "", str(e)
+
+            def fertig():
+                if ziel:
+                    self._clear_toast()
+                    self.navigate(ziel)
+                else:
+                    self._show_toast(fehler)
+                self._load_drives()
+            QTimer.singleShot(0, self, fertig)
+
+        threading.Thread(target=work, daemon=True).start()
+
     @Slot(int)
     def openDrive(self, index):
         if not 0 <= index < len(self._drives):
@@ -851,6 +968,11 @@ class FileManager(QObject):
                     subprocess.Popen(["creative-settings", "--page", "google-drive"])
             except OSError:
                 self._show_toast(tr("Google Drive ist nicht erreichbar."))
+            return
+        if d.get("remote"):
+            v = serververbindungen.finden(d["id"])
+            if v:
+                self._open_remote(v)
             return
         if d.get("server"):
             self._open_server_share(d["name"])
@@ -901,6 +1023,15 @@ class FileManager(QObject):
         if not 0 <= index < len(self._drives):
             return
         d = self._drives[index]
+        if d.get("remote"):
+            if self._page == "folder" and d["mountPath"] and self._path.startswith(d["mountPath"]):
+                self.openPage("pc")
+            v = serververbindungen.finden(d["id"])
+            ok = serververbindungen.aushaengen(v) if v else True
+            self._show_toast(tr("„{v0}“ ist getrennt.", v0=d['name']) if ok
+                             else tr("„{v0}“ wird noch benutzt – bitte offene Dateien schließen.", v0=d['name']))
+            self._load_drives()
+            return
         if d.get("server"):
             if self._page == "folder" and d["mountPath"] and self._path.startswith(d["mountPath"]):
                 self.openPage("pc")

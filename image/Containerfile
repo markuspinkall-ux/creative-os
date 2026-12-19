@@ -200,12 +200,6 @@ RUN site="$(python3 -c 'import sys; print(f"/usr/lib/python{sys.version_info[0]}
  && rm -rf /tmp/dlg-home
 COPY --chmod=755 software/creative-software /usr/bin/creative-software
 COPY software/creative-software.desktop /usr/share/applications/creative-software.desktop
-COPY --chmod=755 ftp/creative-ftp /usr/lib/creative-ftp/creative-ftp
-COPY ftp/ftp_session.py /usr/lib/creative-ftp/ftp_session.py
-COPY ftp/creative-ftp.desktop /usr/share/applications/creative-ftp.desktop
-COPY ftp/creative-ftp.svg /usr/share/icons/hicolor/scalable/apps/creative-ftp.svg
-RUN ln -s /usr/lib/creative-ftp/creative-ftp /usr/bin/creative-ftp \
- && QT_QPA_PLATFORM=offscreen /usr/bin/creative-ftp --selftest
 COPY --chmod=755 cut/creative-cut /usr/lib/creative-cut/creative-cut
 COPY cut/cut_project.py cut/cut_timeline.py /usr/lib/creative-cut/
 COPY cut/creative-cut.desktop /usr/share/applications/creative-cut.desktop
@@ -338,9 +332,9 @@ COPY media/bin/creative-player /usr/bin/creative-player
 COPY media/creative-player.desktop /usr/share/applications/creative-player.desktop
 COPY media/creative-player.svg /usr/share/icons/hicolor/scalable/apps/creative-player.svg
 COPY media/mimeapps.list /etc/xdg/mimeapps.list
-# Schnellverbindung: sftp://-, ftps://- und ftp://-Links (z. B. aus dem Server Center) öffnet das FTP-Programm
-RUN sed -n 's/^MimeType=//p' /usr/share/applications/creative-ftp.desktop | tr ';' '\n' \
-    | sed '/^$/d; s/$/=creative-ftp.desktop/' >> /etc/xdg/mimeapps.list
+# Schnellverbindung: sftp://-, ftps://- und ftp://-Links (z. B. aus dem Server Center) öffnet „Dateien“
+# (das frühere FTP-Programm ist im Dateimanager aufgegangen: Geräte › Server hinzufügen)
+RUN printf 'x-scheme-handler/%s=creative-files.desktop\n' sftp ftps ftp >> /etc/xdg/mimeapps.list
 # Teams-Links (msteams:/l/…, z. B. „Besprechung beitreten“) öffnet die Teams-App
 RUN echo 'x-scheme-handler/msteams=gibeon-teams.desktop' >> /etc/xdg/mimeapps.list
 RUN chmod 755 /usr/bin/creative-player
@@ -770,8 +764,8 @@ RUN systemctl enable gibeon-luefter.service
 RUN dnf install -y --skip-unavailable caddy php-fpm php-cli nss-mdns avahi && dnf clean all \
  && systemctl enable avahi-daemon.service
 # Gibeon OS Server im Heimnetz: finden (avahi-browse), Freigaben prüfen (smbclient), einhängen (gvfs)
-RUN dnf install -y --skip-unavailable avahi-tools samba-client gvfs gvfs-smb gvfs-fuse && dnf clean all \
- && for p in avahi-browse smbclient gio; do command -v "$p" >/dev/null || { echo "FEHLT: $p"; exit 1; }; done
+RUN dnf install -y --skip-unavailable avahi-tools samba-client gvfs gvfs-smb gvfs-fuse openssh-clients && dnf clean all \
+ && for p in avahi-browse smbclient gio ssh ssh-keyscan; do command -v "$p" >/dev/null || { echo "FEHLT: $p"; exit 1; }; done
 COPY server/creative-server-helper /usr/libexec/creative-server-helper
 COPY server/creative-server.service /usr/lib/systemd/system/creative-server.service
 COPY server/org.creativeos.server.policy /usr/share/polkit-1/actions/org.creativeos.server.policy

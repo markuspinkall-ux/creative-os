@@ -19,7 +19,10 @@
       "Taskleiste wie im Entwurf: links das G im dunklen Indigo und die Apps ohne Trenner, rechts schlicht Datum und Uhrzeit, Akku, WLAN, Ton und dein Profilbild – der Tray sitzt jetzt standardmäßig unten, der Papierkorb im Startmenü",
       "Fensterrahmen und Browser im Aurora-Look: Titelleisten in einem seichten Weiß-Grau (nicht zu hell), der Browser hell mit Indigo, Tab-Leiste passend zum Rahmen, Startseite mit Aurora-Hintergrund und dem G",
       "Systemsteuerung › Software entfernen: alle nachträglich installierten Programme (Apps und zusätzliche Systempakete) auf einen Blick – mit „Deinstallieren“ wie bei Windows",
-      "Taskleiste: von rechts nach links Profilbild, Uhrzeit und Systemtray"
+      "Taskleiste: von rechts nach links Profilbild, Uhrzeit und Systemtray",
+      "Dateien › Geräte › Server hinzufügen: FTP-, FTPS- und SFTP-Server als Verknüpfung – Dateien hineinziehen, umbenennen und per Rechtsklick löschen wie in jedem Ordner; das eigene FTP-Programm ist darin aufgegangen (gespeicherte Server werden übernommen)",
+      "Dateien: Rechte per Rechtsklick › „Rechte ändern …“ mit Häkchen für Besitzer, Gruppe und Alle – auch auf SFTP-Servern",
+      "Browser: Downloads landen im Ordner „Downloads“ statt im persönlichen Ordner"
     ]
   },
   {

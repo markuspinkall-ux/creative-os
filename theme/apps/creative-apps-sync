@@ -36,7 +36,6 @@ VISIBLE = {
     "gibeon-musik.desktop": (None, None),
     "gibeon-stimmen.desktop": (None, None),
     "gibeon-lieder.desktop": (None, None),
-    "creative-ftp.desktop": (None, None),
     "creative-widgets.desktop": (None, None),
     "creative-settings.desktop": ("Systemsteuerung", "creative-settings"),
     "systemsettings.desktop": ("Systemsteuerung", "creative-settings"),
