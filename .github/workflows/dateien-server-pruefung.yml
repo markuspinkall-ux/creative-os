@@ -44,13 +44,7 @@ jobs:
           SERVER_HOME: /home/gibeontest
         run: |
           export XDG_RUNTIME_DIR=$(mktemp -d) && chmod 700 "$XDG_RUNTIME_DIR"
-          dbus-run-session -- sh -c '
-            /usr/libexec/gvfsd >/tmp/gvfsd.log 2>&1 &
-            sleep 2
-            python3 tools/dateien-server-test.py fotos'
-      - name: gvfs-Log
-        if: failure()
-        run: cat /tmp/gvfsd.log || true
+          dbus-run-session -- python3 tools/dateien-server-test.py fotos
       - name: Ablegen
         if: always()
         run: |

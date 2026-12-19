@@ -9,12 +9,10 @@ import sys
 import tempfile
 from pathlib import Path
 
+# HOME bleibt (gvfsd-sftp liest ~/.ssh/known_hosts des echten Kontos); Einstellungen getrennt
 home = Path(tempfile.mkdtemp())
-os.environ["HOME"] = str(home)
 os.environ["XDG_CONFIG_HOME"] = str(home / ".config")
 os.environ["XDG_DATA_HOME"] = str(home / ".local" / "share")
-for d in ("Dokumente", "Downloads", "Bilder"):
-    (home / d).mkdir()
 
 fotos = Path(sys.argv[1]) if len(sys.argv) > 1 else None
 root = Path(__file__).resolve().parent.parent
@@ -132,7 +130,16 @@ def ausfuellen():
     click("Verbinden")
 
 
-@step(wait=12000)
+@step(wait=500)
+def warten():
+    # bis zu 45 s auf das Ergebnis der Anmeldung warten
+    for _ in range(90):
+        if ergebnis:
+            break
+        QTest.qWait(500)
+
+
+@step()
 def verbunden():
     shot("3-verbunden.png")
     if not ergebnis.get("ok"):
@@ -146,7 +153,7 @@ def verbunden():
 @step()
 def ziehen():
     # Hineinziehen = Kopieren in den Ordner; dasselbe wie Ablegen per Maus
-    quelle = home / "Dokumente" / "hallo.txt"
+    quelle = home / "hallo.txt"
     quelle.write_text("Hallo Server")
     fm.dropUrls([QUrl.fromLocalFile(str(quelle)).toString()], fm._path, "copy")
 
