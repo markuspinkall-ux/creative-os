@@ -1,12 +1,21 @@
 [
  {
-  "datum": "2026-12-15",
-  "titel": "Xbox-Controller über Bluetooth stabil",
+  "datum": "2026-12-19",
+  "titel": "New design: boot screen, wallpaper and logo",
   "neu": [
-   "Xbox-Controller über Bluetooth: Der Treiber xpadneo ist jetzt fest eingebaut – stabilere Verbindung, Vibration und Akkuanzeige"
+   "New design, part 1: boot screen in the light Aurora look – the new G in a glass circle, a ring fills with the boot progress, a spark of light circles it, pastel waves drift slowly back and forth behind it",
+   "New wallpaper “Aurora”: light pastel background with flowing waves and light edges that move slowly (also on the lock screen as a still image)",
+   "New Gibeon logo: the “G” replaces the rocket – in the start button (spins when clicked) and as the system logo"
+  ]
+ },
+ {
+  "datum": "2026-12-15",
+  "titel": "Xbox controllers stable over Bluetooth",
+  "neu": [
+   "Xbox controllers over Bluetooth: the xpadneo driver is now built in – a more stable connection, rumble and battery display"
   ],
   "behoben": [
-   "Xbox-Controller verloren über Bluetooth regelmäßig die Verbindung: Der Bluetooth-Stick wird nicht mehr schlafen gelegt, und Controller verbinden sich nach einer Unterbrechung schnell von selbst wieder"
+   "Xbox controllers regularly lost their Bluetooth connection: the Bluetooth adapter is no longer put to sleep, and controllers quickly reconnect by themselves after an interruption"
   ]
  },
  {

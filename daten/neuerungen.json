@@ -1,5 +1,14 @@
 [
  {
+  "datum": "2026-12-19",
+  "titel": "Neues Design: Startbildschirm, Hintergrund und Logo",
+  "neu": [
+   "Neues Design, Teil 1: Startbildschirm im hellen Aurora-Look – das neue G im Glaskreis, ein Ring füllt sich mit dem Startfortschritt, ein Lichtpunkt läuft um ihn herum, dahinter wandern Pastellwellen langsam hin und her",
+   "Neuer Hintergrund „Aurora“: heller Pastellgrund mit fließenden Wellen und Lichtkanten, die sich langsam bewegen (auch auf dem Sperrbildschirm als Standbild)",
+   "Neues Gibeon-Logo: das „G“ ersetzt die Rakete – im Startknopf (dreht sich beim Klick) und als Systemlogo"
+  ]
+ },
+ {
   "datum": "2026-12-15",
   "titel": "Xbox-Controller über Bluetooth stabil",
   "neu": [
