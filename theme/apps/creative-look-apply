@@ -54,7 +54,7 @@ if [ "$design" != graphit ] || [ -n "$current" ] || [ "$scheme" != CreativeGraph
         plasma-apply-colorscheme "$scheme" >/dev/null 2>&1 || true
     fi
 fi
-# Bildschirmsperre: Welle im Design und in der Akzentfarbe (wie der Schreibtisch)
+# Bildschirmsperre: derselbe Aurora-Hintergrund wie der Schreibtisch
 if command -v kwriteconfig6 >/dev/null 2>&1; then
     bg=/usr/share/creative-os/lockscreen/background.svg
     [ "$design" = porzellan ] && [ -f /usr/share/creative-os/lockscreen/background-light.svg ] \
@@ -62,7 +62,7 @@ if command -v kwriteconfig6 >/dev/null 2>&1; then
     accent=$(sed -n 's/^accent=//p' "$conf/creative-os/look.conf" 2>/dev/null | head -1)
     welle=/usr/lib/creative-shell/creative_shell/qml/Creative/wallpapers
     [ "$design" = porzellan ] && welle="$welle-light"
-    case "$accent" in gruen|orange|lila|grau) [ -f "$welle/szenen/welle/bild-$accent.svg" ] && bg="$welle/szenen/welle/bild-$accent.svg" ;; esac
+    [ -f "$welle/szenen/aurora/bild.svg" ] && bg="$welle/szenen/aurora/bild.svg"     # Aurora-Design (Dez. 2026)
     kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$bg"
 fi
 # Terminal

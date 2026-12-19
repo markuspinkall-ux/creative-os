@@ -208,9 +208,9 @@ def wallpaper_dir(qml_dir):
 # Bewegter Hintergrund (tools/szenen-wallpaper.py): seit Dez. 2026 gibt es nur noch „Welle“.
 # Er färbt sich nach der Akzentfarbe ein (grund-<akzent>.svg, bild-<akzent>.svg; blau = ohne Zusatz).
 # Früher gewählte Szenen („szene:erde“, „szene:umlaufbahn“ …) zeigen automatisch die Welle.
-SCENES = (("welle", tr("Welle")),)
+SCENES = (("aurora", tr("Aurora")),)
 SCENE_PREFIX = "szene:"
-DEFAULT_SCENE = "welle"
+DEFAULT_SCENE = "aurora"
 
 
 def scene_dir(qml_dir, name):

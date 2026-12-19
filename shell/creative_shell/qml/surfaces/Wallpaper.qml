@@ -526,7 +526,7 @@ Item {
                         readonly property int n: lay.ly.points || 72
                         function curve(r, o, a, p, T, out, back) {
                             const W = 3840, sc = lay.sc, dir = lay.ly.dir || 1, k2 = lay.ly.k2 || 1
-                            const amp = r.amp * (1 + (lay.ly.breath || 0) * Math.sin(T + r.p1))
+                            const amp = r.amp * (1 + (r.breath !== undefined ? r.breath : (lay.ly.breath || 0)) * Math.sin(T + r.p1))
                             for (let j = 0; j <= n; ++j) {
                                 const i = back ? n - j : j
                                 const x = -200 + (W + 400) * i / n
@@ -549,15 +549,21 @@ Item {
                                     waveBox.curve(modelData, modelData.o2, modelData.a2, modelData.p2, waveBox.tt, out, true)
                                     return out
                                 }
+                                // Farben je Band (Aurora: Eisblau → Blau → Flieder), sonst die Farbe der Ebene
+                                readonly property color c0: modelData.c ? modelData.c[0] : waveBox.col
+                                readonly property color c1: modelData.c ? modelData.c[1] : waveBox.col
+                                readonly property color c2: modelData.c ? modelData.c[2] : waveBox.col
+                                readonly property real edge: modelData.c ? 0.06 : 0.12
                                 ShapePath {
                                     strokeWidth: -1
                                     strokeColor: "transparent"
                                     fillGradient: LinearGradient {
                                         x1: -200 * lay.sc; y1: 0; x2: 4040 * lay.sc; y2: 0
-                                        GradientStop { position: 0; color: Qt.rgba(waveBox.col.r, waveBox.col.g, waveBox.col.b, 0) }
-                                        GradientStop { position: 0.12; color: waveBox.col }
-                                        GradientStop { position: 0.88; color: waveBox.col }
-                                        GradientStop { position: 1; color: Qt.rgba(waveBox.col.r, waveBox.col.g, waveBox.col.b, 0) }
+                                        GradientStop { position: 0; color: Qt.rgba(rib.c0.r, rib.c0.g, rib.c0.b, 0) }
+                                        GradientStop { position: rib.edge; color: rib.c0 }
+                                        GradientStop { position: 0.5; color: rib.c1 }
+                                        GradientStop { position: 1 - rib.edge; color: rib.c2 }
+                                        GradientStop { position: 1; color: Qt.rgba(rib.c2.r, rib.c2.g, rib.c2.b, 0) }
                                     }
                                     PathPolyline { path: rib.pts }
                                 }

@@ -5716,5 +5716,13 @@
  "Das Spiel wird beendet und der Port geschlossen. Konten, Strecken und Grafiken bleiben auf dem Server.": "The game is stopped and the port closed. Accounts, tracks and graphics stay on the server.",
  "Eigenes Spiel aus GitHub, läuft auf Port {v0}.": "Your own game from GitHub, runs on port {v0}.",
  "Es gibt schon eine Webseite namens „{v0}“.": "There is already a website called “{v0}”.",
- "Eigenes Kart-Spiel mit Anmeldung, Lobby und Streckenbau. Läuft auf Port 3000 und holt Updates aus GitHub.": "Custom kart game with sign-in, lobby and track builder. Runs on port 3000 and gets updates from GitHub."
+ "Eigenes Kart-Spiel mit Anmeldung, Lobby und Streckenbau. Läuft auf Port 3000 und holt Updates aus GitHub.": "Custom kart game with sign-in, lobby and track builder. Runs on port 3000 and gets updates from GitHub.",
+ "Aurora": "Aurora",
+ "Neues Design: Startbildschirm, Hintergrund und Logo": "New design: boot screen, wallpaper and logo",
+ "Neues Design, Teil 1: Startbildschirm im hellen Aurora-Look – das neue G im Glaskreis, ein Ring füllt sich mit dem Startfortschritt, ein Lichtpunkt läuft um ihn herum, dahinter wandern Pastellwellen langsam hin und her": "New design, part 1: boot screen in the light Aurora look – the new G in a glass circle, a ring fills with the boot progress, a spark of light circles it, pastel waves drift slowly back and forth behind it",
+ "Neuer Hintergrund „Aurora“: heller Pastellgrund mit fließenden Wellen und Lichtkanten, die sich langsam bewegen (auch auf dem Sperrbildschirm als Standbild)": "New wallpaper “Aurora”: light pastel background with flowing waves and light edges that move slowly (also on the lock screen as a still image)",
+ "Neues Gibeon-Logo: das „G“ ersetzt die Rakete – im Startknopf (dreht sich beim Klick) und als Systemlogo": "New Gibeon logo: the “G” replaces the rocket – in the start button (spins when clicked) and as the system logo",
+ "Xbox-Controller über Bluetooth stabil": "Xbox controllers stable over Bluetooth",
+ "Xbox-Controller über Bluetooth: Der Treiber xpadneo ist jetzt fest eingebaut – stabilere Verbindung, Vibration und Akkuanzeige": "Xbox controllers over Bluetooth: the xpadneo driver is now built in – a more stable connection, rumble and battery display",
+ "Xbox-Controller verloren über Bluetooth regelmäßig die Verbindung: Der Bluetooth-Stick wird nicht mehr schlafen gelegt, und Controller verbinden sich nach einer Unterbrechung schnell von selbst wieder": "Xbox controllers regularly lost their Bluetooth connection: the Bluetooth adapter is no longer put to sleep, and controllers quickly reconnect by themselves after an interruption"
 }
