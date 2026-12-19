@@ -1,0 +1,78 @@
+"""Aurora-Widgets: Kalender liest iCal (auch Wiederholungen), Börse/Radar-Hilfen, Widgets im Schreibtisch."""
+import datetime as dt
+import math
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def _reine_funktionen(datei):
+    """Die Funktionen vor der Qt-Klasse laden – ohne PySide6."""
+    src = (ROOT / datei).read_text(encoding="utf-8")
+    teil = src.split("\nclass ")[0]
+    for zeile in ("from PySide6.QtCore import Property, QObject, QTimer, Signal, Slot",
+                  "from PySide6.QtCore import Property, QObject, QRectF, QTimer, QUrl, Signal, Slot",
+                  "from PySide6.QtGui import QColor, QImage, QPainter", "from . import config", "from .mainthread import post"):
+        teil = teil.replace(zeile, "")
+    ns = {}
+    exec(compile(teil, datei, "exec"), ns)
+    return ns
+
+
+ICS = """BEGIN:VCALENDAR
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20261224
+SUMMARY:Heiligabend
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261220T093000
+SUMMARY:Zahnarzt\\, Kontrolle
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:19800105
+RRULE:FREQ=YEARLY
+SUMMARY:Geburtstag
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261201T180000
+RRULE:FREQ=WEEKLY;UNTIL=20261231T000000
+SUMMARY:Training
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20250101T100000
+SUMMARY:Längst vorbei
+END:VEVENT
+END:VCALENDAR"""
+
+
+def test_ical():
+    ns = _reine_funktionen("shell/creative_shell/desktopwidgets.py")
+    ev = ns["ics_events"](ICS, now=dt.datetime(2026, 12, 19, 10))
+    titel = [(e["title"], e["start"]) for e in ev]
+    assert ("Zahnarzt, Kontrolle", "2026-12-20T09:30") in titel
+    assert ("Heiligabend", "2026-12-24T00:00") in titel
+    assert ("Geburtstag", "2027-01-05T00:00") in titel
+    training = [s for t, s in titel if t == "Training"]
+    assert training == ["2026-12-22T18:00", "2026-12-29T18:00"], training      # bis UNTIL
+    assert not any(t == "Längst vorbei" for t, _ in titel)
+    assert [e["start"] for e in ev] == sorted(e["start"] for e in ev)
+
+
+def test_radar_kacheln():
+    ns = _reine_funktionen("shell/creative_shell/radar.py")
+    x, y = ns["tile_xy"](49.79, 9.95)          # Würzburg, Zoom 7
+    assert 67 < x < 68 and 43 < y < 44, (x, y)
+    tiles, cx, cy, cw, ch = ns["tiles_for"](49.79, 9.95)
+    assert 4 <= len(tiles) <= 9 and cw >= ns["WIDTH"] + cx and ch >= ns["HEIGHT"] + cy
+    assert ns["ZOOM"] <= 7 and ns["FRAMES"] * len(tiles) < 100          # RainViewer: max. Zoom 7, < 100 Abrufe/Minute
+
+
+def test_widgets_im_schreibtisch():
+    qml = (ROOT / "shell/creative_shell/qml/surfaces/Wallpaper.qml").read_text(encoding="utf-8")
+    for teil in ('key: "weather"', 'key: "kalender"', 'key: "boerse"', "component WidgetHead", "radar.frames",
+                 "radar.attribution", "calendarWidget.data", "stocksWidget.data", 'icon: "code"'):
+        assert teil in qml, teil
+    main = (ROOT / "shell/creative_shell/__main__.py").read_text(encoding="utf-8")
+    assert '"weather", "kalender", "boerse"' in main and 'DesktopWidget("Calendar")' in main and "Radar(models[\"weatherWidget\"])" in main
+    app = (ROOT / "shell/creative_shell/widgets_app.py").read_text(encoding="utf-8")
+    assert '("kalender", tr("Kalender"))' in app and '("boerse", tr("Börse"))' in app

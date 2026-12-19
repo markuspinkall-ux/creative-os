@@ -690,6 +690,51 @@ Item {
         border.color: Theme.accent
     }
 
+    // Kopfzeile der Widgets im Aurora-Design: Pastell-Kachel mit Symbol, Titel, darunter ein Hinweis
+    component WidgetHead: RowLayout {
+        id: head
+        property string icon: ""
+        property string title: ""
+        property string subtitle: ""
+        property color c1: "#d6e4ff"
+        property color c2: "#e6d9ff"
+        spacing: 10
+        Rectangle {
+            Layout.preferredWidth: 32
+            Layout.preferredHeight: 32
+            radius: 10
+            gradient: Gradient {
+                GradientStop { position: 0; color: head.c1 }
+                GradientStop { position: 1; color: head.c2 }
+            }
+            border.color: Qt.rgba(1, 1, 1, 0.9)
+            SvgIcon { anchors.centerIn: parent; name: head.icon; size: 17 }
+        }
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 0
+            Text {
+                Layout.fillWidth: true
+                text: head.title
+                color: Theme.text
+                font.family: Theme.fontFamily
+                font.pixelSize: 14
+                font.bold: true
+                elide: Text.ElideRight
+            }
+            Text {
+                visible: head.subtitle.length > 0
+                Layout.fillWidth: true
+                text: head.subtitle
+                textFormat: Text.PlainText
+                color: Theme.textMuted
+                font.family: Theme.fontFamily
+                font.pixelSize: 11
+                elide: Text.ElideRight
+            }
+        }
+    }
+
     component WidgetGrip: Item {
         property bool highlighted: false
         implicitWidth: dots.implicitWidth
@@ -712,15 +757,6 @@ Item {
         defaultY: 230
     }
 
-    DesktopFeed {
-        id: feedWeather
-        source: weatherWidget
-        widgetKey: "weather"
-        title: I18n.tr("Wetter")
-        hint: I18n.tr("Ort oder Postleitzahl")
-        defaultY: 430
-        isWeather: true
-    }
 
     component DesktopFeed: Rectangle {
         id: widget
@@ -789,12 +825,12 @@ Item {
             RowLayout {
                 width: parent.width
                 spacing: 6
-                Text {
+                WidgetHead {
                     Layout.fillWidth: true
-                    text: widget.title
-                    color: Theme.text
-                    font.bold: true
-                    elide: Text.ElideRight
+                    icon: "rss"
+                    title: widget.title
+                    c1: "#ffe1d2"
+                    c2: "#ffd6e6"
                 }
                 CButton {
                     text: I18n.tr("Einstellen")
@@ -834,7 +870,6 @@ Item {
                     }
                 }
             }
-            Text { visible: widget.isWeather; text: I18n.tr("Wetterdaten: Open-Meteo"); color: Theme.textMuted }
         }
     }
 
@@ -856,8 +891,13 @@ Item {
             const pos = root.widgetPosition(key, extra, "y")
             return pos < 0 ? Math.max(root.minY, Math.min(defaultY, maxY)) : root.minY + pos * (maxY - root.minY)
         }
+        // Höhe aus dem Inhalt (für Widgets, die mitwachsen)
+        readonly property real bodyHeight: bodyLoader.item ? bodyLoader.item.implicitHeight : 0
         function setPos(x, y) {
-            if (key === "ki") kiHelper.setPos(x, y)
+            if (key === "weather") weatherWidget.setPos(x, y)
+            else if (key === "kalender") calendarWidget.setPos(x, y)
+            else if (key === "boerse") stocksWidget.setPos(x, y)
+            else if (key === "ki") kiHelper.setPos(x, y)
             else if (key === "uebersetzer") uebersetzer.setPos(x, y)
             else if (key === "entwickler") devStats.setPos(x, y)
             else widgetExtras.setPosition(key, x, y)
@@ -872,6 +912,7 @@ Item {
         color: "transparent"
         GlassBackdrop { target: extra }
         Loader {
+            id: bodyLoader
             anchors.fill: parent
             anchors.leftMargin: 30
             anchors.rightMargin: 12
@@ -967,12 +1008,12 @@ Item {
         defaultX: Math.max(8, root.width - 665)
         defaultY: 230
         width: 295
-        height: 66 + 27 * widgetExtras.twitchRows.length
+        height: 78 + 27 * widgetExtras.twitchRows.length
         body: Column {
             spacing: 4
             RowLayout {
                 width: parent.width
-                Text { Layout.fillWidth: true; text: I18n.tr("Twitch-Favoriten"); color: Theme.text; font.bold: true }
+                WidgetHead { Layout.fillWidth: true; icon: "twitch"; title: I18n.tr("Twitch-Favoriten"); c1: "#e5dbff"; c2: "#d9c8ff" }
                 IconButton {
                     icon: "refresh"; iconSize: 16; width: 28; height: 28
                     label: I18n.tr("Twitch-Status aktualisieren")
@@ -1041,16 +1082,21 @@ Item {
         posY: devStats.posY
         defaultX: Math.max(8, root.width - 1000)
         defaultY: 24
-        width: 340
-        height: 96 + 21 * devStats.rows.length + 22 * Math.max(1, Math.min(8, devStats.reports.length))
-                + (devStats.regionsSetup ? 34 + 20 * Math.max(1, devStats.regions.length) : 0)
-                + (devStats.message.length > 0 ? 34 : 0)
+        width: 360
+        height: Math.max(120, bodyHeight + 22)
         body: Column {
             id: devBody
-            spacing: 4
+            spacing: 10
             RowLayout {
                 width: parent.width
-                Text { Layout.fillWidth: true; text: I18n.tr("Gibeon OS – Entwickler"); color: Theme.text; font.bold: true }
+                WidgetHead {
+                    Layout.fillWidth: true
+                    icon: "code"
+                    title: I18n.tr("Gibeon OS – Entwickler")
+                    subtitle: devStats.busy ? I18n.tr("Wird geladen …") : I18n.tr("Besuche, Downloads und Meldungen")
+                    c1: "#d4e6ff"
+                    c2: "#d9d2ff"
+                }
                 IconButton {
                     icon: "refresh"; iconSize: 16; width: 28; height: 28
                     label: I18n.tr("Zahlen aktualisieren")
@@ -1058,106 +1104,174 @@ Item {
                     onClicked: devStats.refresh()
                 }
             }
-            Repeater {
-                model: devStats.rows
-                delegate: RowLayout {
-                    required property var modelData
-                    width: devBody.width
-                    Text {
-                        Layout.fillWidth: true
-                        text: modelData.label
-                        color: Theme.textMuted
-                        font.pixelSize: 12
-                        elide: Text.ElideRight
+            // Kennzahlen als Kacheln: große Zahl, kleine Beschriftung
+            Flow {
+                id: devTiles
+                spacing: 8
+                width: parent.width
+                Repeater {
+                    model: devStats.rows
+                    delegate: Rectangle {
+                        required property var modelData
+                        // lange Werte („1.284 Besuche · 391 Personen“) bekommen die ganze Breite
+                        width: String(modelData.value).length > 10 ? devTiles.width : (devTiles.width - devTiles.spacing) / 2
+                        height: 54
+                        radius: 12
+                        color: Qt.rgba(1, 1, 1, 0.55)
+                        border.color: Qt.rgba(1, 1, 1, 0.9)
+                        Column {
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.leftMargin: 12
+                            anchors.rightMargin: 8
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 2
+                            Text {
+                                width: parent.width
+                                text: modelData.value
+                                color: Theme.text
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 17
+                                font.bold: true
+                                elide: Text.ElideRight
+                            }
+                            Text {
+                                width: parent.width
+                                text: modelData.label
+                                color: Theme.textMuted
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 11
+                                elide: Text.ElideRight
+                            }
+                        }
                     }
-                    Text { text: modelData.value; color: Theme.text; font.pixelSize: 13; font.bold: true }
                 }
             }
             // Regionen: woher die Nutzer kommen (nur gemeldet mit Zustimmung, nur das Land)
-            Item { width: 1; height: 6; visible: devStats.regionsSetup }
-            RowLayout {
+            Column {
                 visible: devStats.regionsSetup
                 width: parent.width
-                Text { Layout.fillWidth: true; text: I18n.tr("Regionen"); color: Theme.text; font.bold: true }
-                Text { text: I18n.tr("Installiert · aktiv ") + devStats.regionsMonth; color: Theme.textMuted; font.pixelSize: 11 }
+                spacing: 4
+                RowLayout {
+                    width: parent.width
+                    Text { Layout.fillWidth: true; text: I18n.tr("Regionen"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true }
+                    Text { text: I18n.tr("Installiert · aktiv ") + devStats.regionsMonth; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
+                }
+                Text {
+                    visible: devStats.regions.length === 0
+                    text: devStats.busy ? I18n.tr("Wird geladen …") : I18n.tr("Noch keine Meldungen")
+                    color: Theme.textMuted
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 12
+                }
+                Repeater {
+                    model: devStats.regionsSetup ? devStats.regions : []
+                    delegate: Item {
+                        required property var modelData
+                        readonly property real maxInst: Math.max(1, ...devStats.regions.map(r => r.inst || 0))
+                        width: devBody.width
+                        height: 22
+                        Rectangle {       // Balken: Anteil an den Installationen
+                            anchors.verticalCenter: parent.verticalCenter
+                            height: 18
+                            radius: 6
+                            width: Math.max(6, parent.width * (modelData.inst || 0) / parent.maxInst)
+                            gradient: Gradient {
+                                orientation: Gradient.Horizontal
+                                GradientStop { position: 0; color: Qt.rgba(0.31, 0.36, 0.89, 0.16) }
+                                GradientStop { position: 1; color: Qt.rgba(0.61, 0.36, 0.94, 0.10) }
+                            }
+                        }
+                        Text {
+                            x: 8
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - 90
+                            text: modelData.land
+                            color: Theme.text
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 12
+                            elide: Text.ElideRight
+                        }
+                        Text {
+                            anchors.right: parent.right
+                            anchors.rightMargin: 4
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: modelData.inst + " · " + modelData.aktiv
+                            color: Theme.text
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 12
+                            font.bold: true
+                        }
+                    }
+                }
             }
-            Text {
-                visible: devStats.regionsSetup && devStats.regions.length === 0
-                text: devStats.busy ? I18n.tr("Wird geladen …") : I18n.tr("Noch keine Meldungen")
-                color: Theme.textMuted
-                font.pixelSize: 12
-            }
-            Repeater {
-                model: devStats.regionsSetup ? devStats.regions : []
-                delegate: RowLayout {
-                    required property var modelData
-                    width: devBody.width
+            Column {
+                width: parent.width
+                spacing: 4
+                RowLayout {
+                    width: parent.width
                     Text {
                         Layout.fillWidth: true
-                        text: modelData.land
-                        color: Theme.textMuted
-                        font.pixelSize: 12
-                        elide: Text.ElideRight
-                    }
-                    Text {
-                        text: modelData.inst + " · " + modelData.aktiv
+                        text: I18n.tr("Fehlermeldungen (") + devStats.reports.length + I18n.tr(" offen)")
                         color: Theme.text
-                        font.pixelSize: 12
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 13
                         font.bold: true
                     }
-                }
-            }
-            Item { width: 1; height: 6 }
-            RowLayout {
-                width: parent.width
-                Text {
-                    Layout.fillWidth: true
-                    text: I18n.tr("Fehlermeldungen (") + devStats.reports.length + I18n.tr(" offen)")
-                    color: Theme.text
-                    font.bold: true
-                }
-                Text {
-                    text: I18n.tr("Alle ansehen")
-                    color: Theme.accent
-                    font.pixelSize: 12
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: devStats.openReports() }
-                }
-            }
-            Text {
-                visible: devStats.reports.length === 0
-                text: devStats.busy ? I18n.tr("Wird geladen …") : I18n.tr("Keine offenen Meldungen")
-                color: Theme.textMuted
-                font.pixelSize: 12
-            }
-            Repeater {
-                model: devStats.reports.slice(0, 8)
-                delegate: Item {
-                    required property var modelData
-                    width: devBody.width
-                    height: 22
                     Text {
-                        anchors.left: parent.left
-                        anchors.right: tag.left
-                        anchors.rightMargin: 6
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "#" + modelData.number + " " + modelData.title
-                        textFormat: Text.PlainText
+                        text: I18n.tr("Alle ansehen")
                         color: Theme.accent
+                        font.family: Theme.fontFamily
                         font.pixelSize: 12
-                        elide: Text.ElideRight
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: devStats.openReports() }
                     }
-                    Text {
-                        id: tag
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: modelData.quelle
-                        color: Theme.textMuted
-                        font.pixelSize: 11
-                    }
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: Qt.openUrlExternally(parent.modelData.url)
+                }
+                Text {
+                    visible: devStats.reports.length === 0
+                    text: devStats.busy ? I18n.tr("Wird geladen …") : I18n.tr("Keine offenen Meldungen")
+                    color: Theme.textMuted
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 12
+                }
+                Repeater {
+                    model: devStats.reports.slice(0, 8)
+                    delegate: Rectangle {
+                        required property var modelData
+                        width: devBody.width
+                        height: 26
+                        radius: 8
+                        color: repMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.6) : "transparent"
+                        Rectangle {        // Quelle als kleines Etikett
+                            id: tag
+                            anchors.right: parent.right
+                            anchors.rightMargin: 4
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: tagText.implicitWidth + 12
+                            height: 18
+                            radius: 9
+                            color: Qt.rgba(0.31, 0.36, 0.89, 0.10)
+                            Text { id: tagText; anchors.centerIn: parent; text: modelData.quelle; color: Theme.accent; font.family: Theme.fontFamily; font.pixelSize: 10 }
+                        }
+                        Text {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 6
+                            anchors.right: tag.left
+                            anchors.rightMargin: 6
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "#" + modelData.number + "  " + modelData.title
+                            textFormat: Text.PlainText
+                            color: Theme.text
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 12
+                            elide: Text.ElideRight
+                        }
+                        MouseArea {
+                            id: repMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: Qt.openUrlExternally(parent.modelData.url)
+                        }
                     }
                 }
             }
@@ -1167,8 +1281,472 @@ Item {
                 text: devStats.message
                 textFormat: Text.PlainText
                 color: Theme.textMuted
+                font.family: Theme.fontFamily
                 font.pixelSize: 11
                 wrapMode: Text.Wrap
+            }
+        }
+    }
+
+    // ---- Aurora-Widgets: Wetter mit Regenradar, Kalender, Börse --------------------------------
+    readonly property var wochentage: [I18n.tr("So"), I18n.tr("Mo"), I18n.tr("Di"), I18n.tr("Mi"), I18n.tr("Do"), I18n.tr("Fr"), I18n.tr("Sa")]
+    readonly property var monate: [I18n.tr("Januar"), I18n.tr("Februar"), I18n.tr("März"), I18n.tr("April"), I18n.tr("Mai"), I18n.tr("Juni"),
+                                    I18n.tr("Juli"), I18n.tr("August"), I18n.tr("September"), I18n.tr("Oktober"), I18n.tr("November"), I18n.tr("Dezember")]
+    function isoDay(text) {               // "2026-12-24" oder "2026-12-24T18:00" → Date (lokal)
+        const p = text.split(/[-T:]/).map(Number)
+        return new Date(p[0], p[1] - 1, p[2], p[3] || 0, p[4] || 0)
+    }
+    function zahl(v, stellen) {           // 1234.5 → „1.234,50“
+        return Number(v).toLocaleString(Qt.locale(), "f", stellen)
+    }
+
+    // Wetter: aktuelle Lage, Regenradar der letzten zwei Stunden, fünf Tage Vorhersage
+    ExtraWidget {
+        id: feedWeather
+        key: "weather"
+        readonly property var w: weatherWidget.data || ({})
+        visible: root.widgetOnScreen("weather") && weatherWidget.enabled
+        posX: weatherWidget.posX
+        posY: weatherWidget.posY
+        defaultX: Math.max(8, root.width - 440)
+        defaultY: 430
+        width: 360
+        height: Math.max(120, bodyHeight + 22)
+        body: Column {
+            id: wBody
+            spacing: 10
+            RowLayout {
+                width: parent.width
+                WidgetHead {
+                    Layout.fillWidth: true
+                    icon: "cloud"
+                    title: I18n.tr("Wetter")
+                    subtitle: feedWeather.w.place || weatherWidget.message || I18n.tr("Ort oder Postleitzahl")
+                    c1: "#d2ecff"
+                    c2: "#dcd7ff"
+                }
+                IconButton {
+                    icon: "settings"; iconSize: 15; width: 28; height: 28
+                    label: I18n.tr("Ort einstellen")
+                    onClicked: widgetEditor.edit(weatherWidget, I18n.tr("Wetter"), I18n.tr("Ort oder Postleitzahl"), true)
+                }
+                IconButton {
+                    icon: "refresh"; iconSize: 15; width: 28; height: 28
+                    label: I18n.tr("Aktualisieren")
+                    onClicked: { weatherWidget.refresh(); radar.refresh() }
+                }
+            }
+            // Jetzt
+            RowLayout {
+                visible: feedWeather.w.temp !== undefined
+                width: parent.width
+                spacing: 12
+                WetterSymbol { code: feedWeather.w.code || 0; day: feedWeather.w.isDay !== false; size: 58 }
+                Text {
+                    text: (feedWeather.w.temp !== undefined ? feedWeather.w.temp : "–") + "°"
+                    color: Theme.text
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 42
+                    font.weight: Font.Light
+                }
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 2
+                    Text { Layout.fillWidth: true; text: feedWeather.w.text || ""; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 14; font.bold: true; elide: Text.ElideRight }
+                    Text {
+                        Layout.fillWidth: true
+                        text: I18n.tr("Gefühlt %1°").arg(feedWeather.w.feels) + "  ·  " + I18n.tr("Wind %1 km/h").arg(feedWeather.w.wind)
+                              + (feedWeather.w.humidity !== undefined && feedWeather.w.humidity !== null ? "  ·  " + feedWeather.w.humidity + " %" : "")
+                        color: Theme.textMuted
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 11
+                        wrapMode: Text.Wrap
+                    }
+                }
+            }
+            Text {
+                visible: feedWeather.w.temp === undefined
+                width: parent.width
+                text: weatherWidget.value ? (weatherWidget.message || I18n.tr("Wird geladen …"))
+                                          : I18n.tr("Über das Zahnrad deinen Ort eintragen – dann erscheinen Wetter und Regenradar.")
+                color: Theme.textMuted
+                font.family: Theme.fontFamily
+                font.pixelSize: 12
+                wrapMode: Text.Wrap
+            }
+            // Regenradar: Karte + die letzten Radarbilder als Schleife
+            Rectangle {
+                id: radarBox
+                visible: radar.mapUrl.length > 0
+                width: parent.width
+                height: Math.round(width * 340 / 560)
+                color: Theme.raised
+                clip: true
+                property int frame: 0
+                Timer {
+                    interval: radarBox.frame === radar.frames.length - 1 ? 1600 : 650
+                    running: radarBox.visible && radar.frames.length > 1 && feedWeather.visible
+                    repeat: true
+                    onTriggered: radarBox.frame = (radarBox.frame + 1) % radar.frames.length
+                }
+                Image { anchors.fill: parent; source: radar.mapUrl; fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: false }
+                Repeater {
+                    model: radar.frames
+                    delegate: Image {
+                        required property int index
+                        required property string modelData
+                        anchors.fill: parent
+                        source: modelData
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        cache: false
+                        opacity: index === radarBox.frame ? 0.85 : 0
+                        Behavior on opacity { NumberAnimation { duration: 250 } }
+                    }
+                }
+                Rectangle {       // der Ort
+                    anchors.centerIn: parent
+                    width: 12; height: 12; radius: 6
+                    color: Theme.accent
+                    border.color: "white"
+                    border.width: 2
+                }
+                Rectangle {
+                    x: 8; y: parent.height - height - 8
+                    height: 20
+                    width: radarTime.implicitWidth + 16
+                    radius: 10
+                    color: Qt.rgba(1, 1, 1, 0.8)
+                    Text {
+                        id: radarTime
+                        anchors.centerIn: parent
+                        text: radar.times.length ? radar.times[Math.min(radarBox.frame, radar.times.length - 1)] : ""
+                        color: Theme.text
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 11
+                        font.bold: true
+                    }
+                }
+                Rectangle { anchors.fill: parent; color: "transparent"; border.color: Qt.rgba(1, 1, 1, 0.9); border.width: 1 }
+                Text {
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    anchors.margins: 6
+                    text: radar.attribution
+                    color: Qt.rgba(0.1, 0.12, 0.23, 0.55)
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 9
+                }
+            }
+            Text {
+                visible: radar.message.length > 0
+                width: parent.width
+                text: radar.message
+                color: Theme.textMuted
+                font.family: Theme.fontFamily
+                font.pixelSize: 11
+                wrapMode: Text.Wrap
+            }
+            // Vorhersage
+            Row {
+                visible: (feedWeather.w.days || []).length > 0
+                width: parent.width
+                Repeater {
+                    model: feedWeather.w.days || []
+                    delegate: Column {
+                        required property var modelData
+                        required property int index
+                        width: wBody.width / Math.max(1, (feedWeather.w.days || []).length)
+                        spacing: 3
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: index === 0 ? I18n.tr("Heute") : root.wochentage[root.isoDay(modelData.date).getDay()]
+                            color: index === 0 ? Theme.text : Theme.textMuted
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 11
+                            font.bold: index === 0
+                        }
+                        WetterSymbol { anchors.horizontalCenter: parent.horizontalCenter; code: modelData.code; size: 26 }
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: modelData.max + "° <font color=\"" + Theme.textMuted + "\">" + modelData.min + "°</font>"
+                            textFormat: Text.StyledText
+                            color: Theme.text
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 12
+                        }
+                    }
+                }
+            }
+            Text {
+                text: I18n.tr("Wetterdaten: Open-Meteo")
+                color: Theme.textMuted
+                font.family: Theme.fontFamily
+                font.pixelSize: 10
+            }
+        }
+    }
+
+    // Kalender: Monat mit heute, Punkte an Tagen mit Terminen, darunter die nächsten Termine (iCal)
+    ExtraWidget {
+        id: extraKalender
+        key: "kalender"
+        readonly property var events: (calendarWidget.data || ({})).events || []
+        property date heute: new Date()
+        Timer { interval: 60000; running: extraKalender.visible; repeat: true; onTriggered: extraKalender.heute = new Date() }
+        visible: root.widgetOnScreen("kalender") && calendarWidget.enabled
+        posX: calendarWidget.posX
+        posY: calendarWidget.posY
+        defaultX: Math.max(8, root.width - 760)
+        defaultY: 430
+        width: 320
+        height: Math.max(120, bodyHeight + 22)
+        function hatTermin(d) {
+            return events.some(e => { const t = root.isoDay(e.start); return t.getFullYear() === d.getFullYear() && t.getMonth() === d.getMonth() && t.getDate() === d.getDate() })
+        }
+        function wann(e) {
+            const t = root.isoDay(e.start)
+            const h = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate())
+            const tage = Math.round((new Date(t.getFullYear(), t.getMonth(), t.getDate()) - h) / 86400000)
+            const tag = tage === 0 ? I18n.tr("Heute") : tage === 1 ? I18n.tr("Morgen")
+                      : root.wochentage[t.getDay()] + " " + t.getDate() + "." + (t.getMonth() + 1) + "."
+            return e.allDay ? tag : tag + ", " + Qt.formatTime(t, "HH:mm")
+        }
+        body: Column {
+            id: kBody
+            spacing: 10
+            readonly property date erster: new Date(extraKalender.heute.getFullYear(), extraKalender.heute.getMonth(), 1)
+            readonly property int versatz: (erster.getDay() + 6) % 7          // Montag zuerst
+            readonly property int tage: new Date(extraKalender.heute.getFullYear(), extraKalender.heute.getMonth() + 1, 0).getDate()
+            RowLayout {
+                width: parent.width
+                WidgetHead {
+                    Layout.fillWidth: true
+                    icon: "calendar"
+                    title: root.monate[extraKalender.heute.getMonth()] + " " + extraKalender.heute.getFullYear()
+                    subtitle: root.wochentage[extraKalender.heute.getDay()] + ", " + extraKalender.heute.getDate() + ". " + root.monate[extraKalender.heute.getMonth()]
+                    c1: "#ffdfe6"
+                    c2: "#e8dcff"
+                }
+                IconButton {
+                    icon: "settings"; iconSize: 15; width: 28; height: 28
+                    label: I18n.tr("Kalender einstellen")
+                    onClicked: widgetEditor.edit(calendarWidget, I18n.tr("Kalender"), I18n.tr("iCal-Adressen, eine pro Zeile (z. B. Google-Kalender › Privatadresse im iCal-Format)"), false)
+                }
+            }
+            Grid {
+                columns: 7
+                width: parent.width
+                Repeater {
+                    model: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]
+                    delegate: Text {
+                        required property string modelData
+                        width: kBody.width / 7
+                        horizontalAlignment: Text.AlignHCenter
+                        text: I18n.tr(modelData)
+                        color: Theme.textMuted
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 10
+                        font.bold: true
+                    }
+                }
+                Repeater {
+                    model: 42
+                    delegate: Item {
+                        required property int index
+                        readonly property int tag: index - kBody.versatz + 1
+                        readonly property bool gueltig: tag >= 1 && tag <= kBody.tage
+                        readonly property bool istHeute: gueltig && tag === extraKalender.heute.getDate()
+                        visible: index < Math.ceil((kBody.versatz + kBody.tage) / 7) * 7
+                        width: kBody.width / 7
+                        height: 30
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: 26; height: 26; radius: 13
+                            visible: parent.istHeute
+                            gradient: Gradient {
+                                GradientStop { position: 0; color: "#5b67f0" }
+                                GradientStop { position: 1; color: "#8b5cf6" }
+                            }
+                        }
+                        Text {
+                            anchors.centerIn: parent
+                            visible: parent.gueltig
+                            text: parent.tag
+                            color: parent.istHeute ? "white" : Theme.text
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 12
+                            font.bold: parent.istHeute
+                        }
+                        Rectangle {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            anchors.bottom: parent.bottom
+                            width: 4; height: 4; radius: 2
+                            color: Theme.accent
+                            visible: parent.gueltig && !parent.istHeute && extraKalender.hatTermin(
+                                         new Date(extraKalender.heute.getFullYear(), extraKalender.heute.getMonth(), parent.tag))
+                        }
+                    }
+                }
+            }
+            Text {
+                text: I18n.tr("Nächste Termine")
+                color: Theme.text
+                font.family: Theme.fontFamily
+                font.pixelSize: 13
+                font.bold: true
+            }
+            Text {
+                visible: extraKalender.events.length === 0
+                width: parent.width
+                text: calendarWidget.value ? (calendarWidget.message || I18n.tr("Keine Termine in den nächsten Wochen"))
+                                           : I18n.tr("Über das Zahnrad deinen Kalender verbinden (iCal-Adresse).")
+                color: Theme.textMuted
+                font.family: Theme.fontFamily
+                font.pixelSize: 12
+                wrapMode: Text.Wrap
+            }
+            Repeater {
+                model: extraKalender.events.slice(0, 4)
+                delegate: Row {
+                    required property var modelData
+                    required property int index
+                    spacing: 10
+                    width: kBody.width
+                    Rectangle {
+                        width: 4; height: 32; radius: 2
+                        color: ["#5b67f0", "#ef8bb0", "#43b89c", "#f0a43a"][index % 4]
+                    }
+                    Column {
+                        width: parent.width - 14
+                        spacing: 1
+                        Text { width: parent.width; text: modelData.title; textFormat: Text.PlainText; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true; elide: Text.ElideRight }
+                        Text { text: extraKalender.wann(modelData); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
+                    }
+                }
+            }
+        }
+    }
+
+    // Börse: Kurse mit Tagesverlauf (Kürzel stellt man am Widget ein)
+    ExtraWidget {
+        id: extraBoerse
+        key: "boerse"
+        readonly property var quotes: (stocksWidget.data || ({})).quotes || []
+        visible: root.widgetOnScreen("boerse") && stocksWidget.enabled
+        posX: stocksWidget.posX
+        posY: stocksWidget.posY
+        defaultX: Math.max(8, root.width - 1100)
+        defaultY: 430
+        width: 330
+        height: Math.max(120, bodyHeight + 22)
+        Timer { interval: 5 * 60 * 1000; running: extraBoerse.visible; repeat: true; onTriggered: stocksWidget.refresh() }
+        body: Column {
+            id: bBody
+            spacing: 8
+            RowLayout {
+                width: parent.width
+                WidgetHead {
+                    Layout.fillWidth: true
+                    icon: "chart"
+                    title: I18n.tr("Börse")
+                    subtitle: stocksWidget.busy ? I18n.tr("Wird geladen …") : I18n.tr("Verzögert · Yahoo Finance")
+                    c1: "#d6f3e9"
+                    c2: "#d6e4ff"
+                }
+                IconButton {
+                    icon: "settings"; iconSize: 15; width: 28; height: 28
+                    label: I18n.tr("Börse einstellen")
+                    onClicked: widgetEditor.edit(stocksWidget, I18n.tr("Börse"), I18n.tr("Börsenkürzel, z. B. ^GDAXI AAPL BTC-EUR (höchstens sechs)"), true)
+                }
+                IconButton {
+                    icon: "refresh"; iconSize: 15; width: 28; height: 28
+                    label: I18n.tr("Aktualisieren")
+                    enabled: !stocksWidget.busy
+                    onClicked: stocksWidget.refresh()
+                }
+            }
+            Text {
+                visible: extraBoerse.quotes.length === 0
+                width: parent.width
+                text: stocksWidget.message || I18n.tr("Wird geladen …")
+                color: Theme.textMuted
+                font.family: Theme.fontFamily
+                font.pixelSize: 12
+                wrapMode: Text.Wrap
+            }
+            Repeater {
+                model: extraBoerse.quotes
+                delegate: Rectangle {
+                    required property var modelData
+                    readonly property bool plus: modelData.change >= 0
+                    readonly property color farbe: plus ? "#1f9e7f" : "#d23c45"
+                    width: bBody.width
+                    height: 48
+                    radius: 12
+                    color: Qt.rgba(1, 1, 1, 0.5)
+                    border.color: Qt.rgba(1, 1, 1, 0.9)
+                    Column {
+                        x: 10
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 96
+                        spacing: 1
+                        Text { width: parent.width; text: modelData.symbol; textFormat: Text.PlainText; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true; elide: Text.ElideRight }
+                        Text { width: parent.width; text: modelData.name; textFormat: Text.PlainText; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 10; elide: Text.ElideRight }
+                    }
+                    Canvas {            // Tagesverlauf
+                        id: spark
+                        x: 112
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width - 112 - 104
+                        height: 28
+                        property var pts: parent.modelData.points || []
+                        property color farbe: parent.farbe
+                        onPtsChanged: requestPaint()
+                        onWidthChanged: requestPaint()
+                        onPaint: {
+                            const ctx = getContext("2d")
+                            ctx.reset()
+                            if (pts.length < 2) return
+                            const lo = Math.min(...pts), hi = Math.max(...pts), span = (hi - lo) || 1
+                            ctx.beginPath()
+                            for (let i = 0; i < pts.length; i++) {
+                                const x = i / (pts.length - 1) * width
+                                const y = height - 2 - (pts[i] - lo) / span * (height - 4)
+                                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y)
+                            }
+                            ctx.strokeStyle = farbe.toString()
+                            ctx.lineWidth = 1.6
+                            ctx.lineJoin = "round"
+                            ctx.stroke()
+                            ctx.lineTo(width, height); ctx.lineTo(0, height); ctx.closePath()
+                            ctx.fillStyle = Qt.rgba(farbe.r, farbe.g, farbe.b, 0.12).toString()
+                            ctx.fill()
+                        }
+                    }
+                    Column {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 10
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 1
+                        Text {
+                            anchors.right: parent.right
+                            text: root.zahl(modelData.price, modelData.price >= 1000 ? 0 : 2) + (modelData.currency === "EUR" ? " €" : modelData.currency === "USD" ? " $" : "")
+                            color: Theme.text
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 13
+                            font.bold: true
+                        }
+                        Text {
+                            anchors.right: parent.right
+                            text: (parent.parent.plus ? "▲ +" : "▼ ") + root.zahl(modelData.change, 2) + " %"
+                            color: parent.parent.farbe
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 11
+                            font.bold: true
+                        }
+                    }
+                }
             }
         }
     }
@@ -1564,7 +2142,7 @@ Item {
         property var blocked: ({})        // "Spalte:Zeile" unter Widgets
 
         // Alle Widgets auf diesem Monitor – ändert sich eins (Lage, Größe, an/aus), neu anordnen
-        readonly property var widgetItems: [feedRss, feedWeather, extraClock, extraNotes, extraTwitch, extraKi, statsBox, shelfBox, helpBox]
+        readonly property var widgetItems: [feedRss, feedWeather, extraKalender, extraBoerse, extraDev, extraClock, extraNotes, extraTwitch, extraKi, statsBox, shelfBox, helpBox]
         readonly property string widgetSig: widgetItems.map(w => w && w.visible
             ? [Math.round(w.x), Math.round(w.y), Math.round(w.width), Math.round(w.height)].join(",") : "-").join(";")
         onWidgetSigChanged: relayoutTimer.restart()
