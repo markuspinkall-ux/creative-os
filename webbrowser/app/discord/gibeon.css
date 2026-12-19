@@ -105,9 +105,9 @@
   --background-tertiary: #d6dce6 !important;
   --background-accent: #c9d2df !important;
   --background-floating: #ffffff !important;
-  --background-modifier-hover: rgba(61, 111, 224, 0.07) !important;
-  --background-modifier-active: rgba(61, 111, 224, 0.11) !important;
-  --background-modifier-selected: rgba(61, 111, 224, 0.15) !important;
+  --background-modifier-hover: rgba(79, 91, 227, 0.07) !important;
+  --background-modifier-active: rgba(79, 91, 227, 0.11) !important;
+  --background-modifier-selected: rgba(79, 91, 227, 0.15) !important;
   --background-base-lowest: #d6dce6 !important;
   --background-base-lower: #e9eef6 !important;
   --background-base-low: #eef2f8 !important;

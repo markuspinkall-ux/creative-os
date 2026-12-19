@@ -1337,6 +1337,13 @@ Item {
 
     // KI-Helfer: lokales Open-Source-Sprachmodell – Fragen stellt man im eigenen Fenster
     KiChat { id: kiChat; ki: kiHelper }
+    Connections {   // Startmenü: „AI fragen“ – Chat auf dem Monitor des Startmenüs, die Frage steht schon drin
+        target: kiHelper
+        function onChatRequested(screen, text) {
+            if (screen === root.screenName || (screen === "" && root.screenName === shell.screenNames[0]))
+                kiChat.openChat(text)
+        }
+    }
 
     ExtraWidget {
         id: extraKi

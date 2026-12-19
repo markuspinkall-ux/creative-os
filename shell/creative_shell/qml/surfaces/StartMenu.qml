@@ -4,14 +4,51 @@ import QtQuick.Window
 import QtQuick.Controls.Basic
 import Creative
 
-// Schlankes Startmenü: Suche oben, alle Apps alphabetisch darunter,
-// unten Benutzer, Sperren und Ein/Aus.
+// Startmenü im Aurora-Design: Suche oben („In Gibeon OS suchen oder AI fragen…“), darunter die
+// Startseite mit „Angeheftet“ und „Zuletzt geöffnet“; „Alle Apps“ zeigt die Liste im gewählten Stil.
+// Unten Benutzer, Sperren und Ein/Aus.
 Item {
     id: root
 
     property string screenName
     // Schnellstart unter der Suche – Aussehen: "symbole", "kacheln" oder "chips" (Systemsteuerung › Darstellung)
     property string quickStyle: apps.quickStyle || "symbole"
+    // Startseite (Angeheftet + Zuletzt geöffnet) oder die Liste aller Apps
+    property bool allApps: false
+    readonly property bool home: !allApps && search.text.length === 0 && apps.folder === ""
+
+    function openAppMenu(desktopId, name, item, mouse, fromQuick) {
+        appMenu.desktopId = desktopId
+        appMenu.appName = name
+        appMenu.pinned = apps.isPinned(desktopId)
+        appMenu.startPinned = apps.isStartPinned(desktopId)
+        appMenu.autostart = apps.isAutostart(desktopId)
+        appMenu.kidApp = apps.isKidApp(desktopId)
+        appMenu.kids = apps.hasKids()
+        appMenu.confirming = false
+        appMenu.fromQuick = fromQuick
+        const p = item.mapToItem(menu, mouse.x, mouse.y)
+        appMenu.x = Math.max(8, Math.min(p.x, menu.width - appMenu.width - 8))
+        appMenu.y = Math.max(8, Math.min(p.y, menu.height - appMenu.height - 8))
+        appMenu.visible = true
+    }
+
+    // Frage an die Gibeon KI (Chatfenster auf diesem Monitor)
+    function askAi(text) {
+        if (typeof kiHelper === "undefined" || !text.trim().length) return
+        kiHelper.openChat(root.screenName, text.trim())
+        shell.closePopups()
+    }
+
+    // „vor 5 Min.“, „Gestern“ … für „Zuletzt geöffnet“
+    function since(when) {
+        const sec = Math.max(0, Date.now() / 1000 - when)
+        if (sec < 60) return I18n.tr("Gerade eben")
+        if (sec < 3600) return I18n.tr("vor %1 Min.").arg(Math.floor(sec / 60))
+        if (sec < 86400) return I18n.tr("vor %1 Std.").arg(Math.floor(sec / 3600))
+        if (sec < 2 * 86400) return I18n.tr("Gestern")
+        return I18n.tr("vor %1 Tagen").arg(Math.floor(sec / 86400))
+    }
 
     // Rechtsklick auf einen Schnellstart-Knopf: dasselbe Menü wie in der Liste (ohne „Aus Startmenü entfernen“)
     function openQuickMenu(key, name, item, mouse) {
@@ -20,6 +57,7 @@ Item {
         appMenu.desktopId = id
         appMenu.appName = name
         appMenu.pinned = apps.isPinned(id)
+        appMenu.startPinned = apps.isStartPinned(id)
         appMenu.autostart = apps.isAutostart(id)
         appMenu.kidApp = apps.isKidApp(id)
         appMenu.kids = apps.hasKids()
@@ -57,6 +95,7 @@ Item {
     function opened() {
         Qt.callLater(updateBlur)
         apps.closeFolder()
+        root.allApps = false
         search.text = ""
         powerMenu.visible = false
         powerMenu.confirmServer = false
@@ -76,6 +115,9 @@ Item {
             apps.closeFolder()
             list.currentIndex = -1
             search.forceActiveFocus()
+        } else if (root.allApps && search.text.length === 0) {
+            root.allApps = false
+            search.forceActiveFocus()
         } else {
             shell.closePopups()
         }
@@ -85,7 +127,7 @@ Item {
     Rectangle {
         id: menu
         x: 8
-        width: 380
+        width: 540
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 10
@@ -119,7 +161,7 @@ Item {
             height: 42
             leftPadding: 42
             rightPadding: 14
-            placeholderText: I18n.tr("Suchen")
+            placeholderText: I18n.tr("In Gibeon OS suchen oder AI fragen…")
             placeholderTextColor: Theme.textMuted
             color: Theme.text
             selectionColor: Theme.accent
@@ -153,8 +195,9 @@ Item {
                 if (list.currentIndex < 0 && list.count > 0)
                     list.currentIndex = 0
             }
-            Keys.onReturnPressed: list.launchCurrent()
-            Keys.onEnterPressed: list.launchCurrent()
+            // Enter: erste passende App – gibt es keine, geht die Frage an die Gibeon KI
+            Keys.onReturnPressed: list.count > 0 ? list.launchCurrent() : root.askAi(text)
+            Keys.onEnterPressed: list.count > 0 ? list.launchCurrent() : root.askAi(text)
             Keys.onEscapePressed: root.back()
 
             Accessible.name: I18n.tr("Apps suchen")
@@ -171,7 +214,7 @@ Item {
                 { key: "software", name: I18n.tr("Software"), icon: "store" }
             ]
             readonly property real cell: (width - 3 * 8) / 4
-            visible: search.text.length === 0
+            visible: search.text.length === 0 && root.allApps
             anchors.top: search.bottom
             anchors.topMargin: visible ? 14 : 0
             anchors.left: parent.left
@@ -323,6 +366,7 @@ Item {
 
         Item {
             id: heading
+            visible: !root.home
             anchors.top: quick.bottom
             anchors.topMargin: 12
             anchors.left: parent.left
@@ -334,7 +378,7 @@ Item {
             // Zurück aus dem Ordner
             Rectangle {
                 id: backButton
-                visible: apps.folder !== ""
+                visible: apps.folder !== "" || (root.allApps && search.text.length === 0)
                 width: 26
                 height: 26
                 radius: 13
@@ -353,7 +397,39 @@ Item {
                     onClicked: root.back()
                 }
                 Accessible.role: Accessible.Button
-                Accessible.name: I18n.tr("Zurück zu allen Apps")
+                Accessible.name: apps.folder !== "" ? I18n.tr("Zurück zu allen Apps") : I18n.tr("Zurück zur Startseite")
+            }
+
+            // Suche: dieselbe Frage an die Gibeon KI stellen
+            Rectangle {
+                id: aiButton
+                visible: search.text.trim().length > 0 && typeof kiHelper !== "undefined"
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                height: 26
+                width: aiText.implicitWidth + 34
+                radius: 13
+                color: aiMouse.containsMouse ? Qt.darker(Theme.accent, 1.08) : Theme.accent
+                Text { x: 10; anchors.verticalCenter: parent.verticalCenter; text: "✦"; color: Theme.accentText; font.pixelSize: 12 }
+                Text {
+                    id: aiText
+                    x: 26
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: I18n.tr("AI fragen")
+                    color: Theme.accentText
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 12
+                    font.bold: true
+                }
+                MouseArea {
+                    id: aiMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.askAi(search.text)
+                }
+                Accessible.role: Accessible.Button
+                Accessible.name: I18n.tr("Gibeon KI fragen")
             }
 
             Text {
@@ -368,7 +444,7 @@ Item {
         }
 
         // Kachel-Ansicht: Kategorien zum Antippen (Systemsteuerung › Darstellung › Startmenü)
-        readonly property bool tilesMode: apps.style === "kacheln" && search.text.length === 0 && apps.folder === ""
+        readonly property bool tilesMode: apps.style === "kacheln" && search.text.length === 0 && apps.folder === "" && !root.home
         Flickable {
             id: chips
             visible: menu.tilesMode
@@ -521,7 +597,7 @@ Item {
 
         ListView {
             id: list
-            visible: !menu.tilesMode
+            visible: !menu.tilesMode && !root.home
 
             function launchCurrent() {
                 if (count === 0)
@@ -752,6 +828,242 @@ Item {
             }
         }
 
+        // Startseite: Angeheftet (Raster) und Zuletzt geöffnet
+        Item {
+            id: homePage
+            objectName: "startHome"
+            visible: root.home
+            anchors {
+                top: search.bottom
+                topMargin: 18
+                left: parent.left
+                right: parent.right
+                bottom: footer.top
+                leftMargin: 18
+                rightMargin: 18
+                bottomMargin: 8
+            }
+
+            component SectionTitle: Text {
+                color: Theme.text
+                font.family: Theme.fontFamily
+                font.pixelSize: 14
+                font.bold: true
+            }
+
+            SectionTitle { id: pinTitle; text: I18n.tr("Angeheftet") }
+            Rectangle {
+                id: allButton
+                objectName: "allAppsButton"
+                anchors.right: parent.right
+                anchors.verticalCenter: pinTitle.verticalCenter
+                height: 28
+                width: allText.implicitWidth + 36
+                radius: 14
+                color: allMouse.containsMouse ? Theme.tint(0.10) : Theme.tint(0.05)
+                Text {
+                    id: allText
+                    x: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: I18n.tr("Alle Apps")
+                    color: Theme.text
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 12
+                }
+                SvgIcon {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 9
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "chevron-left"
+                    size: 11
+                    rotation: 180
+                }
+                MouseArea {
+                    id: allMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: { root.allApps = true; list.currentIndex = -1; list.positionViewAtBeginning() }
+                }
+                Accessible.role: Accessible.Button
+                Accessible.name: I18n.tr("Alle Apps")
+            }
+
+            GridView {
+                id: pinGrid
+                objectName: "startPins"
+                anchors.top: pinTitle.bottom
+                anchors.topMargin: 12
+                anchors.left: parent.left
+                anchors.right: parent.right
+                readonly property int rows: Math.max(1, Math.min(3, Math.ceil(count / 6)))
+                height: rows * cellHeight
+                interactive: false
+                cellWidth: Math.floor(width / 6)
+                cellHeight: 88
+                model: apps.startPins
+                delegate: Item {
+                    id: pin
+                    required property var modelData
+                    width: pinGrid.cellWidth
+                    height: pinGrid.cellHeight
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: 3
+                        radius: 14
+                        color: pinMouse.pressed ? Theme.pressed : (pinMouse.containsMouse ? Theme.tint(0.06) : "transparent")
+                    }
+                    Rectangle {      // helle Glaskachel hinter dem Symbol
+                        id: pinBack
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: 10
+                        width: 46; height: 46; radius: 14
+                        color: Qt.rgba(1, 1, 1, 0.75)
+                        border.color: Qt.rgba(1, 1, 1, 0.95)
+                        Image {
+                            anchors.centerIn: parent
+                            width: 30; height: 30
+                            sourceSize.width: 60; sourceSize.height: 60
+                            fillMode: Image.PreserveAspectFit
+                            source: iconFiles.flat(pin.modelData.icon)
+                            asynchronous: true
+                            smooth: true
+                        }
+                    }
+                    Text {
+                        anchors.top: pinBack.bottom
+                        anchors.topMargin: 6
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: parent.width - 8
+                        horizontalAlignment: Text.AlignHCenter
+                        text: pin.modelData.name
+                        elide: Text.ElideRight
+                        color: Theme.text
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 12
+                    }
+                    MouseArea {
+                        id: pinMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: (mouse) => {
+                            if (mouse.button === Qt.RightButton) {
+                                root.openAppMenu(pin.modelData.desktopId, pin.modelData.name, pin, mouse, false)
+                                return
+                            }
+                            try { root.noteLaunch(pin) } catch (e) {}
+                            apps.launch(pin.modelData.desktopId)
+                            shell.closePopups()
+                        }
+                    }
+                    Accessible.role: Accessible.Button
+                    Accessible.name: pin.modelData.name
+                }
+            }
+            Text {
+                visible: pinGrid.count === 0
+                anchors.top: pinTitle.bottom
+                anchors.topMargin: 16
+                text: I18n.tr("Rechtsklick auf eine App › „An Start anheften“")
+                color: Theme.textMuted
+                font.family: Theme.fontFamily
+                font.pixelSize: 12
+            }
+
+            SectionTitle {
+                id: recentTitle
+                visible: recentGrid.count > 0
+                anchors.top: pinGrid.bottom
+                anchors.topMargin: 18
+                text: I18n.tr("Zuletzt geöffnet")
+            }
+            GridView {
+                id: recentGrid
+                objectName: "startRecent"
+                anchors.top: recentTitle.bottom
+                anchors.topMargin: 10
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                clip: true
+                interactive: false
+                cellWidth: Math.floor(width / 2)
+                cellHeight: 56
+                model: apps.recent
+                delegate: Item {
+                    id: rec
+                    required property var modelData
+                    width: recentGrid.cellWidth
+                    height: recentGrid.cellHeight
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: 3
+                        radius: 12
+                        color: recMouse.pressed ? Theme.pressed : (recMouse.containsMouse ? Theme.tint(0.06) : "transparent")
+                    }
+                    Rectangle {
+                        id: recBack
+                        x: 10
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 36; height: 36; radius: 11
+                        color: Qt.rgba(1, 1, 1, 0.75)
+                        border.color: Qt.rgba(1, 1, 1, 0.95)
+                        Image {
+                            anchors.centerIn: parent
+                            width: 22; height: 22
+                            sourceSize.width: 44; sourceSize.height: 44
+                            fillMode: Image.PreserveAspectFit
+                            source: iconFiles.flat(rec.modelData.icon)
+                            asynchronous: true
+                            smooth: true
+                        }
+                    }
+                    Column {
+                        anchors.left: recBack.right
+                        anchors.leftMargin: 10
+                        anchors.right: parent.right
+                        anchors.rightMargin: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 2
+                        Text {
+                            width: parent.width
+                            text: rec.modelData.name
+                            elide: Text.ElideRight
+                            color: Theme.text
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 13
+                        }
+                        Text {
+                            text: root.since(rec.modelData.when)
+                            color: Theme.textMuted
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 11
+                        }
+                    }
+                    MouseArea {
+                        id: recMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: (mouse) => {
+                            if (mouse.button === Qt.RightButton) {
+                                root.openAppMenu(rec.modelData.desktopId, rec.modelData.name, rec, mouse, false)
+                                return
+                            }
+                            try { root.noteLaunch(rec) } catch (e) {}
+                            apps.launch(rec.modelData.desktopId)
+                            shell.closePopups()
+                        }
+                    }
+                    Accessible.role: Accessible.Button
+                    Accessible.name: rec.modelData.name
+                }
+            }
+        }
+
         // Ein/Aus-Menü
         Rectangle {
             id: powerMenu
@@ -886,6 +1198,7 @@ Item {
             property string desktopId: ""
             property string appName: ""
             property bool pinned: false
+            property bool startPinned: false   // im Startmenü › Angeheftet
             property bool autostart: false
             property bool confirming: false
             property bool fromQuick: false     // vom Schnellstart: nicht „Aus Startmenü entfernen“
@@ -898,7 +1211,10 @@ Item {
             radius: 12
             color: Theme.raised
             border.color: Theme.hairline
-            onVisibleChanged: if (!visible) confirming = false
+            onVisibleChanged: {
+                if (!visible) confirming = false
+                else startPinned = apps.isStartPinned(desktopId)
+            }
 
             component MenuRow: Rectangle {
                 id: mrow
@@ -952,6 +1268,16 @@ Item {
                     icon: "users"
                     label: appMenu.kidApp ? I18n.tr("Für Kinder sperren") : I18n.tr("Für Kinder freigeben")
                     onTriggered: { apps.setKidApp(appMenu.desktopId, !appMenu.kidApp); appMenu.visible = false }
+                }
+                MenuRow {
+                    objectName: "startPinRow"
+                    icon: "pin"
+                    label: appMenu.startPinned ? I18n.tr("Vom Start lösen") : I18n.tr("An Start anheften")
+                    onTriggered: {
+                        if (appMenu.startPinned) apps.unpinStart(appMenu.desktopId)
+                        else apps.pinStart(appMenu.desktopId)
+                        appMenu.visible = false
+                    }
                 }
                 MenuRow {
                     objectName: "pinRow"

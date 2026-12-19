@@ -119,7 +119,7 @@ menu_url = QUrl.fromLocalFile(str(ROOT / "shell/creative_shell/qml/surfaces/Star
 Path(tmp / "test.qml").write_text(f'''
 import QtQuick
 import Creative
-Rectangle {{ width: 460; height: 720; color: Theme.ground
+Rectangle {{ width: 600; height: 720; color: Theme.ground
     property alias menu: ld.item
     Loader {{ id: ld; anchors.fill: parent; source: "{menu_url}" }} }}
 ''')
@@ -128,9 +128,17 @@ errs = [e.toString() for e in view.errors()]
 if errs:
     print("\n".join(errs))
     sys.exit(1)
-view.resize(460, 720)
+view.resize(600, 720)
 view.show()
-steps = [("kategorien", "", ""), ("alphabet", "", ""), ("kacheln", "", ""), ("kacheln", "Kreativ und Medien", "")]
+# Startseite mit echtem Modell: ein paar Apps „zuletzt geöffnet“
+import time  # noqa: E402
+for i, d in enumerate(("creative-mail.desktop", "creative-notes.desktop", "steam.desktop", "creative-files.desktop")):
+    if d in apps._by_id:
+        u = dict(config.load().get("appUsage") or {})
+        u[d] = [1.0, int(time.time()) - 600 * (i + 1) ** 2]
+        config.set_value("appUsage", u)
+apps.refreshStyle()
+steps = [("start", "", ""), ("kategorien", "", ""), ("alphabet", "", ""), ("kacheln", "", ""), ("kacheln", "Kreativ und Medien", "")]
 # Schnellstart unter der Suche in allen Entwürfen: STARTMENUE_SCHNELL=1
 if os.environ.get("STARTMENUE_SCHNELL"):
     steps = [("kategorien", "", v) for v in ("symbole", "kacheln", "chips")]
@@ -142,8 +150,16 @@ def step():
         app.exit(1 if failed else 0)
         return
     style, cat, quick = steps.pop(0)
+    menu = view.rootObject().property("menu")
+    if style == "start":
+        menu.setProperty("allApps", False)
+        QTimer.singleShot(700, lambda: (view.grabWindow().save(str(OUT / (("farbe-" if LOOK else "") + "startmenue-startseite.png"))),
+                                        print("Foto: Startseite", [p["name"] for p in apps.property("startPins")],
+                                              [r["name"] for r in apps.property("recent")]), step()))
+        return
+    menu.setProperty("allApps", True)          # die Stile gelten für „Alle Apps“
     if quick:
-        view.rootObject().property("menu").setProperty("quickStyle", quick)
+        menu.setProperty("quickStyle", quick)
     config.set_value("startMenuStyle", style)
     apps.refreshStyle()
     apps.setCategory(cat)

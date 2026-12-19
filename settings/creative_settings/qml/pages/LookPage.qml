@@ -6,93 +6,47 @@ SettingsPage {
     id: root
     PageHeader {
         title: I18n.tr("Darstellung")
-        subtitle: I18n.tr("Design, Akzentfarbe, Hintergrundbild, Musik-Visualizer, Leistungsanzeige, Widgets")
+        subtitle: I18n.tr("Design, Hintergrundbild, Musik-Visualizer, Leistungsanzeige, Widgets")
         CButton { text: I18n.tr("Aktualisieren"); onClicked: look.refresh() }
     }
 
     Card {
         title: I18n.tr("Design")
-        subtitle: I18n.tr("Gilt für Taskleiste, Startmenü, Einstellungen und alle Gibeon-Programme")
+        subtitle: I18n.tr("Aurora – hell, mit sanft bewegten Pastellwellen und Akzent in Indigo")
         Row {
-            spacing: 14
+            spacing: 16
             bottomPadding: 6
-            Repeater {
-                model: [
-                    { id: "graphit", name: I18n.tr("Graphit"), hint: I18n.tr("dunkel"), ground: "#12151b", win: "#1c2029", bar: "#232836", line: "#2a303d" },
-                    { id: "porzellan", name: I18n.tr("Porzellan"), hint: I18n.tr("hell"), ground: "#e9eef6", win: "#ffffff", bar: "#ffffff", line: "#d9dfe9" }
-                ]
-                delegate: Rectangle {
-                    readonly property bool current: look.design === modelData.id
-                    width: 220; height: 156; radius: 14
-                    color: Theme.raised
-                    border.color: current ? Theme.accent : (dm.containsMouse ? Theme.tint(0.25) : Theme.hairline)
-                    border.width: current ? 3 : 1
-                    Rectangle {
-                        x: 10; y: 10; width: parent.width - 20; height: 100; radius: 10
-                        color: modelData.ground
-                        Rectangle { x: 14; y: 12; width: 110; height: 58; radius: 8; color: modelData.win; border.color: modelData.line }
-                        Rectangle { x: 18; y: 18; width: 34; height: 8; radius: 4; color: Theme.accent }
-                        Rectangle { x: 10; width: parent.width - 20; height: 14; radius: 7; anchors.bottom: parent.bottom; anchors.bottomMargin: 8; color: modelData.bar; border.color: modelData.line }
-                    }
-                    Text {
-                        x: 14; anchors.bottom: parent.bottom; anchors.bottomMargin: 12
-                        text: (parent.current ? "✓ " : "") + modelData.name + "  ·  " + modelData.hint
-                        color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: parent.current
-                    }
-                    MouseArea { id: dm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: look.setDesign(modelData.id) }
-                    Accessible.role: Accessible.Button
-                    Accessible.name: I18n.tr("Design ") + modelData.name
+            Rectangle {
+                width: 220; height: 124; radius: 14
+                clip: true
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: "#fde9e4" }
+                    GradientStop { position: 0.5; color: "#eaf1fd" }
+                    GradientStop { position: 1; color: "#efe6fd" }
                 }
+                border.color: Theme.hairline
+                Rectangle { x: -20; y: 70; width: 260; height: 70; radius: 35; rotation: -6; opacity: 0.7
+                    gradient: Gradient { orientation: Gradient.Horizontal
+                        GradientStop { position: 0; color: "#bfe8f2" } GradientStop { position: 0.5; color: "#c3d3fb" } GradientStop { position: 1; color: "#dcc9fb" } } }
+                Rectangle { x: 24; y: 18; width: 110; height: 56; radius: 10; color: Qt.rgba(1, 1, 1, 0.8); border.color: "#e0e3f0" }
+                Rectangle { x: 30; y: 26; width: 34; height: 8; radius: 4; color: Theme.accent }
+                Rectangle { x: 12; width: parent.width - 24; height: 16; radius: 8; anchors.bottom: parent.bottom; anchors.bottomMargin: 8
+                    color: Qt.rgba(1, 1, 1, 0.85); border.color: "#e0e3f0" }
             }
-        }
-        SettingRow {
-            label: I18n.tr("Akzentfarbe")
-            hint: I18n.tr("Knöpfe, Auswahl, Schalter und Markierungen – der Hintergrund „Welle“ färbt sich mit")
-            last: true
-            Row {
-                spacing: 10
-                Repeater {
-                    model: [
-                        { id: "blau", name: I18n.tr("Blau"), dark: "#8fb3ff", light: "#3d6fe0" },
-                        { id: "gruen", name: I18n.tr("Grün"), dark: "#6fdcc0", light: "#1f9e7f" },
-                        { id: "orange", name: I18n.tr("Orange"), dark: "#ffb07a", light: "#d9773a" },
-                        { id: "lila", name: I18n.tr("Lila"), dark: "#c3a6ff", light: "#7c4ddb" },
-                        { id: "grau", name: I18n.tr("Grau"), dark: "#444448", light: "#505055" }
-                    ]
-                    delegate: Rectangle {
-                        readonly property bool current: look.accent === modelData.id
-                        width: 30; height: 30; radius: 15
-                        color: Theme.light ? modelData.light : modelData.dark
-                        border.width: current ? 3 : 0
-                        border.color: Theme.text
-                        MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: look.setAccent(modelData.id) }
-                        Accessible.role: Accessible.Button
-                        Accessible.name: I18n.tr("Akzentfarbe ") + modelData.name
-                    }
-                }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                width: Math.max(160, root.width - 300)
+                wrapMode: Text.WordWrap
+                text: I18n.tr("Gibeon OS hat ein einheitliches Design. Farben und Akzent sind fest, damit Taskleiste, Startmenü und alle Gibeon-Programme zusammenpassen.")
+                color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13
             }
-        }
-        Text {
-            width: parent.width
-            wrapMode: Text.WordWrap
-            topPadding: 6
-            text: I18n.tr("Beim Umschalten lädt die Taskleiste kurz neu. Offene Programme übernehmen das Design beim nächsten Start.")
-            color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12
         }
     }
 
     Card {
-        title: I18n.tr("Fenster und Startmenü")
-        subtitle: I18n.tr("Passen sich der Akzentfarbe an – so dezent wie das Design selbst")
-        SettingRow {
-            label: I18n.tr("In der Akzentfarbe tönen")
-            hint: I18n.tr("Fenster, Fensterrahmen und Startmenü nehmen den Farbton der Akzentfarbe an. Bei Blau bleibt alles wie im Design, bei Grau wird es neutral grau.")
-            CSwitch {
-                checked: look.accentTint
-                label: I18n.tr("In der Akzentfarbe tönen")
-                onToggled: (v) => look.setAccentTint(v)
-            }
-        }
+        title: I18n.tr("Glas des Startmenüs")
+        subtitle: I18n.tr("Wie durchsichtig das Glas des Startmenüs ist")
         SettingRow {
             label: I18n.tr("Deckkraft des Startmenüs")
             hint: I18n.tr("10 % = fast durchsichtig, 100 % = undurchsichtig")

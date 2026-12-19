@@ -4,9 +4,9 @@
 
 /* libadwaita (GTK 4) */
 :root {
-  --accent-bg-color: #3d6fe0;
+  --accent-bg-color: #4f5be3;
   --accent-fg-color: #e9eef6;
-  --accent-color: #3d6fe0;
+  --accent-color: #4f5be3;
   --destructive-bg-color: #e5484d;
   --destructive-color: #d23c45;
   --success-color: #1f9e7f;
@@ -35,9 +35,9 @@
 }
 
 /* ältere libadwaita- und GTK-3-Programme */
-@define-color accent_bg_color #3d6fe0;
+@define-color accent_bg_color #4f5be3;
 @define-color accent_fg_color #e9eef6;
-@define-color accent_color #3d6fe0;
+@define-color accent_color #4f5be3;
 @define-color window_bg_color #ffffff;
 @define-color window_fg_color #1c2433;
 @define-color view_bg_color #ffffff;
@@ -53,7 +53,7 @@
 @define-color theme_fg_color #1c2433;
 @define-color theme_base_color #ffffff;
 @define-color theme_text_color #1c2433;
-@define-color theme_selected_bg_color #3d6fe0;
+@define-color theme_selected_bg_color #4f5be3;
 @define-color theme_selected_fg_color #e9eef6;
 
 window, .background, label, entry, button {
@@ -96,26 +96,26 @@ button {
 }
 button.flat:hover, button:hover { background-color: rgba(20, 30, 50, 0.08); }
 button.suggested-action, button.default {
-  background-color: #3d6fe0;
+  background-color: #4f5be3;
   color: #e9eef6;
   font-weight: bold;
 }
-button.suggested-action:hover { background-color: #2f5fcf; }
+button.suggested-action:hover { background-color: #4250d6; }
 button.destructive-action { background-color: #e5484d; color: #ffffff; }
 entry, spinbutton {
   border-radius: 10px;
   background-color: #e9eef6;
   border: 1px solid rgba(20, 30, 50, 0.08);
 }
-entry:focus-within, spinbutton:focus-within { border-color: #3d6fe0; outline-color: rgba(143, 179, 255, 0.5); }
-switch:checked { background-color: #3d6fe0; }
+entry:focus-within, spinbutton:focus-within { border-color: #4f5be3; outline-color: rgba(143, 179, 255, 0.5); }
+switch:checked { background-color: #4f5be3; }
 switch:checked > slider { background-color: #ffffff; }
 checkbutton check:checked, radiobutton radio:checked, check:checked, radio:checked {
-  background-color: #3d6fe0;
+  background-color: #4f5be3;
   color: #e9eef6;
 }
-progressbar > trough > progress, levelbar block.filled { background-color: #3d6fe0; }
-scale highlight { background-color: #3d6fe0; }
+progressbar > trough > progress, levelbar block.filled { background-color: #4f5be3; }
+scale highlight { background-color: #4f5be3; }
 
 /* Listen und Karten */
 list.boxed-list, .boxed-list, .card {
@@ -205,15 +205,15 @@ tooltip, tooltip.background {
 }
 frame > border, .frame { border-color: rgba(20, 30, 50, 0.08); border-radius: 12px; }
 notebook > header { background-color: #f4f6fa; border-color: rgba(20, 30, 50, 0.06); }
-notebook > header tab:checked { color: #1c2433; box-shadow: inset 0 -3px #3d6fe0; }
+notebook > header tab:checked { color: #1c2433; box-shadow: inset 0 -3px #4f5be3; }
 notebook > stack:not(:only-child) { background-color: #ffffff; }
 selection, *:selected, entry selection, textview text selection {
   background-color: rgba(143, 179, 255, 0.35);
   color: #ffffff;
 }
 infobar, .app-notification { background-color: #eef1f6; color: #1c2433; }
-spinner { color: #3d6fe0; }
-link, *:link, label:link { color: #3d6fe0; }
+spinner { color: #4f5be3; }
+link, *:link, label:link { color: #4f5be3; }
 
 /* Öffnen/Speichern/Upload: native GTK-Verläufe dürfen Graphit nicht überdecken.
    Adwaita 3 zeichnet in der Kopfleiste zusätzlich ein helles Hintergrundbild. */
@@ -236,12 +236,12 @@ headerbar label, .titlebar label {
 }
 headerbar button.suggested-action, .titlebar button.suggested-action {
   background-image: none;
-  background-color: #3d6fe0;
+  background-color: #4f5be3;
   color: #e9eef6;
   border-color: transparent;
 }
 headerbar button.suggested-action:hover, .titlebar button.suggested-action:hover {
-  background-color: #2f5fcf;
+  background-color: #4250d6;
 }
 headerbar button:disabled, .titlebar button:disabled {
   background-image: none;
@@ -257,7 +257,7 @@ headerbar entry, .titlebar entry, filechooser entry {
   box-shadow: none;
 }
 headerbar entry:focus, .titlebar entry:focus, filechooser entry:focus {
-  border-color: #3d6fe0;
+  border-color: #4f5be3;
 }
 filechooser, filechooser .dialog-action-box, filechooser actionbar {
   background-image: none;

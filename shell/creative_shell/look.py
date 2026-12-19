@@ -1,5 +1,7 @@
-"""Design von Gibeon OS: „graphit“ (dunkel) oder „porzellan“ (hell) und die Akzentfarbe.
-(„obsidian“ gab es kurz im Dez. 2026 – wurde wieder entfernt; gespeichertes „obsidian“ gilt als Graphit.)
+"""Design von Gibeon OS: seit Dez. 2026 nur noch „Aurora“ – hell, Pastellwellen, Akzent Indigo.
+Intern heißt das helle Design weiter „porzellan“ (Farbtabellen, Symbole „icons-light“, KDE-Schema
+CreativePorzellan). Graphit (dunkel), die Wahl der Akzentfarbe und das Einfärben gibt es nicht mehr:
+read() liefert immer ("porzellan", "blau"), egal was in look.conf steht.
 
 Gespeichert in ~/.config/creative-os/look.conf (INI, wird auch von QML gelesen: Theme.qml).
 Python-Programme mit eigenen Farben holen sich hier ihre Palette: palette().
@@ -16,8 +18,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
-DESIGNS = ("graphit", "porzellan")
-ACCENTS = {"blau": ("#8fb3ff", "#3d6fe0"), "gruen": ("#6fdcc0", "#1f9e7f"),
+DESIGNS = ("porzellan",)
+ACCENTS = {"blau": ("#8fb3ff", "#4f5be3"), "gruen": ("#6fdcc0", "#1f9e7f"),
            "orange": ("#ffb07a", "#d9773a"), "lila": ("#c3a6ff", "#7c4ddb"),
            "grau": ("#444448", "#505055")}      # dunkles Grau, helle Schrift darauf
 
@@ -25,9 +27,9 @@ GRAPHIT = {"ground": "#12151b", "surface": "#1c2029", "side": "#171a22", "raised
            "track": "#3a4252", "line": "#2a303d", "text": "#dce6ff", "muted": "#9aa6c4", "dim": "#6f7a92",
            "accent": "#8fb3ff", "accentText": "#12151b", "accentHover": "#a6c3ff", "select": "#2a3a5c",
            "flame": "#ffb07a", "ok": "#6fdcc0", "danger": "#ff8a8e", "star": "#f2d58a", "view": "#161920"}
-PORZELLAN = {"ground": "#e9eef6", "surface": "#ffffff", "side": "#f4f6fa", "raised": "#eef1f6",
-             "track": "#cdd5e2", "line": "#d9dfe9", "text": "#1c2433", "muted": "#5d6884", "dim": "#8a93a8",
-             "accent": "#3d6fe0", "accentText": "#ffffff", "accentHover": "#2f5fcf", "select": "#dbe6fb",
+PORZELLAN = {"ground": "#eef0f8", "surface": "#ffffff", "side": "#f5f6fb", "raised": "#f0f1f9",
+             "track": "#d6d9ec", "line": "#e0e3f0", "text": "#1b1f3a", "muted": "#5c6283", "dim": "#8b90ab",
+             "accent": "#4f5be3", "accentText": "#ffffff", "accentHover": "#4250d6", "select": "#e2e4fb",
              "flame": "#d9773a", "ok": "#1f9e7f", "danger": "#d23c45", "star": "#c99a1e", "view": "#ffffff"}
 
 
@@ -43,9 +45,7 @@ def read():
         cp.read(path(), encoding="utf-8")
     except (OSError, configparser.Error):
         pass
-    design = cp.get("Look", "design", fallback="graphit")
-    accent = cp.get("Look", "accent", fallback="blau")
-    return (design if design in DESIGNS else "graphit"), (accent if accent in ACCENTS else "blau")
+    return "porzellan", "blau"        # Aurora: fest hell, fest Indigo
 
 
 # Tönung in der Akzentfarbe (Systemsteuerung › Darstellung): Fenster, Fensterrahmen und Startmenü
@@ -87,9 +87,8 @@ def _write_all(design, accent, colors):
 
 
 def write(design=None, accent=None):
-    cur_design, cur_accent = read()
-    design = design if design in DESIGNS else cur_design
-    accent = accent if accent in ACCENTS else cur_accent
+    # Aurora: Design und Akzent sind fest – geschrieben wird nur, damit alte Werte verschwinden
+    design, accent = read()
     _write_all(design, accent, read_colors())
     return design, accent
 
@@ -132,9 +131,9 @@ def tinted(value, tint):
 
 def kde_colorscheme(text, accent_rgb, tint):
     """KDE-Farbschema (Fensterrahmen, KDE-Programme) tönen: Hintergründe in den Farbton der
-    Akzentfarbe, Blau (143,179,255 bzw. 61,111,224) durch die Akzentfarbe ersetzen."""
+    Akzentfarbe, Blau (143,179,255 bzw. 79,91,227) durch die Akzentfarbe ersetzen."""
     import re
-    blau = {"143,179,255", "61,111,224", "120,155,230"}
+    blau = {"143,179,255", "79,91,227", "120,155,230"}
 
     def zeile(m):
         key, r, g, b = m.group(1), int(m.group(2)), int(m.group(3)), int(m.group(4))
@@ -205,9 +204,8 @@ def wallpaper_dir(qml_dir):
     return Path(qml_dir) / "Creative" / ("wallpapers-light" if is_light() else "wallpapers")
 
 
-# Bewegter Hintergrund (tools/szenen-wallpaper.py): seit Dez. 2026 gibt es nur noch „Welle“.
-# Er färbt sich nach der Akzentfarbe ein (grund-<akzent>.svg, bild-<akzent>.svg; blau = ohne Zusatz).
-# Früher gewählte Szenen („szene:erde“, „szene:umlaufbahn“ …) zeigen automatisch die Welle.
+# Bewegter Hintergrund (tools/aurora-wallpaper.py): seit dem neuen Design (Dez. 2026) nur noch „Aurora“.
+# Früher gewählte Szenen („szene:welle“, „szene:erde“ …) zeigen automatisch Aurora.
 SCENES = (("aurora", tr("Aurora")),)
 SCENE_PREFIX = "szene:"
 DEFAULT_SCENE = "aurora"
@@ -270,20 +268,20 @@ def apply_system():
 # ins gewählte Akzent – Programmcode der Apps bleibt dabei unverändert.
 _LIGHT = {
     # Flächen
-    "#12151b": "#e9eef6", "#101218": "#e4e9f2", "#10131d": "#e4e9f2", "#111827": "#e9eef6",
+    "#12151b": "#eef0f8", "#101218": "#e4e9f2", "#10131d": "#e4e9f2", "#111827": "#e9eef6",
     "#131722": "#eef1f6", "#141720": "#eef1f6", "#161920": "#f4f6fa", "#161922": "#f4f6fa",
-    "#171a22": "#f4f6fa", "#171b22": "#f4f6fa", "#18192a": "#eef1f6", "#1b1f28": "#f4f6fa", "#1c2029": "#ffffff",
-    "#1d2230": "#ffffff", "#1e222c": "#f2f5fa", "#202634": "#f4f6fa", "#232836": "#eef1f6",
+    "#171a22": "#f5f6fb", "#171b22": "#f4f6fa", "#18192a": "#eef1f6", "#1b1f28": "#f4f6fa", "#1c2029": "#ffffff",
+    "#1d2230": "#ffffff", "#1e222c": "#f2f5fa", "#202634": "#f4f6fa", "#232836": "#f0f1f9",
     "#252643": "#eef1f6", "#252842": "#eef1f6", "#262b39": "#eef1f6", "#2a3040": "#e3e8f0",
-    "#2a303d": "#d9dfe9", "#2a3144": "#e3e8f0", "#2c3242": "#e3e8f0", "#293246": "#e3e8f0",
+    "#2a303d": "#e0e3f0", "#2a3144": "#e3e8f0", "#2c3242": "#e3e8f0", "#293246": "#e3e8f0",
     "#30384a": "#d9dfe9", "#30384f": "#d9dfe9", "#343b4d": "#d2d9e5", "#343c53": "#d2d9e5",
-    "#3a4252": "#cdd5e2", "#3a4460": "#c6cfde", "#3b455e": "#c6cfde", "#404774": "#c6cfde",
+    "#3a4252": "#d6d9ec", "#3a4460": "#c6cfde", "#3b455e": "#c6cfde", "#404774": "#c6cfde",
     "#475576": "#b9c3d6", "#4d5568": "#b5bfd0", "#5a6171": "#8a93a8",
     # Auswahl
     "#2f4675": "#dbe6fb", "#2c3650": "#e3ebfb", "#33405e": "#d3defa", "#243451": "#dbe6fb",
-    "#293855": "#dbe6fb", "#2a3a5c": "#dbe6fb",
+    "#293855": "#dbe6fb", "#2a3a5c": "#e2e4fb",
     # Schrift
-    "#dce6ff": "#1c2433", "#eaf0ff": "#1c2433", "#b8c3de": "#3a4660", "#b9c9ff": "#2f4b8f",
+    "#dce6ff": "#1b1f3a", "#eaf0ff": "#1b1f3a", "#b8c3de": "#3a4660", "#b9c9ff": "#2f4b8f",
     "#9aa6c4": "#5d6884", "#9aa6c2": "#5d6884", "#aab4cb": "#5d6884", "#8993a6": "#5d6884",
     "#8590a6": "#5d6884", "#6f7a92": "#8a93a8",
     # Signalfarben (auf hellem Grund dunkler)
@@ -325,7 +323,7 @@ def themed(value):
         _HEX = re.compile(r"#[0-9a-fA-F]{6}\b")
     out = _HEX.sub(lambda m: table.get(m.group(0).lower(), m.group(0)), value)
     if light:
-        out = re.sub(r"rgba\(\s*255\s*,\s*255\s*,\s*255\s*,", "rgba(28,36,51,", out)
+        out = re.sub(r"rgba\(\s*255\s*,\s*255\s*,\s*255\s*,", "rgba(27,31,58,", out)
     if read()[1] == "grau":
         # Knöpfe in Akzentfarbe: auf dunklem Grau helle statt dunkle Schrift
         acc = palette()["accent"].lower()

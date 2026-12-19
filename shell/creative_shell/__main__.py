@@ -64,7 +64,7 @@ TOP_HEIGHT = 50       # obere Leiste: Tray links, Uhrzeit rechts (Fluid-Design)
 # Menüs des Trays öffnen sich oben unter der Leiste: Schnellzugriff/Bluetooth/Messenger links,
 # der Kalender (Klick auf die Uhr) rechts.
 TRAY_POPUPS = ("panel", "bluetooth", "messenger", "appmenu")
-START_WIDTH = 24 + 380
+START_WIDTH = 24 + 540
 PANEL_WIDTH = 360 + 24
 TRASH_WIDTH = 270 + 8
 POPUPS = ("start", "panel", "trash", "appmenu", "bluetooth", "taskmenu", "messenger")

@@ -31,7 +31,7 @@ PAL = {
     "porzellan": {
         "base0": "#dde5f3", "base1": "#d3dbeb", "blob1": "#d6dff0", "blob2": "#dbe3f4",
         "star": "#7b8aa8", "orbit": "#3d4b66", "orbit_op": 0.08, "night": "rgb(60,52,46)",
-        "rocket_body": "#ffffff", "rocket_fin": "#3d6fe0", "rocket_window": "#1c2433", "flame": "#d9773a",
+        "rocket_body": "#ffffff", "rocket_fin": "#4f5be3", "rocket_window": "#1c2433", "flame": "#d9773a",
         "glow": "#5cc4f2", "glow_op": 0.30, "sun_op": 0.42, "mercury": "#d9a85e", "moon": "#f4f5f8", "moon_shade": "#c3cad8", "moon_shade_op": 0.75,
     },
 }

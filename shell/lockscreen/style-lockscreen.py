@@ -20,7 +20,7 @@ STYLE = '''    // BEGIN CREATIVE LOCKSCREEN STYLE
         property string accent: "blau"
     }
     readonly property bool creativeLight: creativeLook.design === "porzellan"
-    readonly property var creativeAccents: ({ "blau": ["#8fb3ff", "#3d6fe0"], "gruen": ["#6fdcc0", "#1f9e7f"],
+    readonly property var creativeAccents: ({ "blau": ["#8fb3ff", "#4f5be3"], "gruen": ["#6fdcc0", "#1f9e7f"],
                                               "orange": ["#ffb07a", "#d9773a"], "lila": ["#c3a6ff", "#7c4ddb"],
                                               "grau": ["#444448", "#505055"] })
     Kirigami.Theme.textColor: creativeLight ? "#1c2433" : "#dce6ff"
