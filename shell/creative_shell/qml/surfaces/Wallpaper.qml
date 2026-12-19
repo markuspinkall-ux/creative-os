@@ -1105,16 +1105,16 @@ Item {
                 }
             }
             // Kennzahlen als Kacheln: große Zahl, kleine Beschriftung
-            Grid {
+            Flow {
                 id: devTiles
-                columns: 2
                 spacing: 8
                 width: parent.width
                 Repeater {
                     model: devStats.rows
                     delegate: Rectangle {
                         required property var modelData
-                        width: (devTiles.width - devTiles.spacing) / 2
+                        // lange Werte („1.284 Besuche · 391 Personen“) bekommen die ganze Breite
+                        width: String(modelData.value).length > 10 ? devTiles.width : (devTiles.width - devTiles.spacing) / 2
                         height: 54
                         radius: 12
                         color: Qt.rgba(1, 1, 1, 0.55)
@@ -1253,7 +1253,8 @@ Item {
                             Text { id: tagText; anchors.centerIn: parent; text: modelData.quelle; color: Theme.accent; font.family: Theme.fontFamily; font.pixelSize: 10 }
                         }
                         Text {
-                            x: 6
+                            anchors.left: parent.left
+                            anchors.leftMargin: 6
                             anchors.right: tag.left
                             anchors.rightMargin: 6
                             anchors.verticalCenter: parent.verticalCenter
