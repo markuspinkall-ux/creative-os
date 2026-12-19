@@ -31,6 +31,7 @@ ApplicationWindow {
         { key: "printers", group: I18n.tr("Geräte"), name: I18n.tr("Drucker"), icon: "printer", file: "PrintersPage.qml", words: I18n.tr("drucken testseite scanner") },
         { key: "look", group: I18n.tr("Personalisierung"), name: I18n.tr("Darstellung"), icon: "palette", file: "LookPage.qml", words: I18n.tr("hintergrund hintergrundbild wallpaper bild") },
         { key: "apps", group: I18n.tr("Personalisierung"), name: I18n.tr("Apps"), icon: "grid", file: "AppsPage.qml", words: I18n.tr("programme anwendungen startmenü installiert aktivieren deaktivieren einschalten ausschalten ausblenden") },
+        { key: "software-entfernen", group: I18n.tr("Wartung"), name: I18n.tr("Software entfernen"), icon: "trash", file: "RemovePage.qml", words: I18n.tr("deinstallieren entfernen löschen programme apps installiert flatpak paket software windows systemsteuerung") },
         { key: "updates", group: I18n.tr("Wartung"), name: I18n.tr("Software & Updates"), icon: "refresh", file: "UpdatesPage.qml", words: I18n.tr("update aktualisieren version neustart") },
         { key: "cleanup", group: I18n.tr("Wartung"), name: I18n.tr("Bereinigung"), icon: "sparkle", file: "CleanupPage.qml", words: I18n.tr("bereinigen aufräumen ccleaner speicherplatz platz frei cache zwischenspeicher papierkorb müll temporär") },
         { key: "backup", group: I18n.tr("Wartung"), name: I18n.tr("Datensicherung"), icon: "save", file: "BackupPage.qml", words: I18n.tr("sicherung backup sichern externe platte wiederherstellen") },

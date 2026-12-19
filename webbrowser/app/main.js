@@ -95,6 +95,7 @@ function readLook() {
   return lookFor(design, accent);
 }
 function lookFor(design, accent) {
+  design = 'porzellan'; accent = 'blau';     // Aurora: fest hell mit Indigo
   const light = design === 'porzellan';
   const pick = (name) => ACCENTS[name][light ? 1 : 0];
   return { design, accent, light, accentColor: pick(accent), privateColor: pick(accent === 'lila' ? 'orange' : 'lila'),

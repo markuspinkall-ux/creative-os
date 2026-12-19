@@ -113,6 +113,14 @@ jobs:
           printf '#!/bin/sh\ncase "$*" in *list-devices*) printf "0: HyperX Quadcast S\\n  Type:           Microphone\\n  Modes: [Direct] Static Breathing Rainbow\\n";; esac\n' > /tmp/fake/openrgb
           CREATIVE_MIC_FAKE="HyperX QuadCast S" PATH=/tmp/fake:$PATH CREATIVE_SCREENSHOT=vorschau/ton-hyperx.png timeout 40 python3 -m creative_settings --page sound 2>&1 | tail -5 || true
           CREATIVE_MIC_FAKE="HyperX QuadCast S" CREATIVE_MIC_RGB_OPEN=1 PATH=/tmp/fake:$PATH CREATIVE_SCREENSHOT=vorschau/ton-hyperx-rgb.png timeout 40 python3 -m creative_settings --page sound 2>&1 | tail -5 || true
+          # Software entfernen: nachgebaute Liste (Apps für dich/für alle, ein Systempaket)
+          cat > /tmp/software.json <<'JSON'
+          [{"id": "com.discordapp.Discord", "name": "Discord", "version": "0.0.80", "size": "312 MB", "kind": "flatpak", "scope": "user", "icon": "", "source": "App – nur für dich"},
+           {"id": "org.gimp.GIMP", "name": "GIMP", "version": "3.0.6", "size": "421 MB", "kind": "flatpak", "scope": "system", "icon": "", "source": "App – für alle Konten"},
+           {"id": "htop", "name": "htop", "version": "", "size": "", "kind": "paket", "scope": "system", "icon": "", "source": "Systempaket – weg nach dem nächsten Neustart"},
+           {"id": "com.spotify.Client", "name": "Spotify", "version": "1.2.74", "size": "268 MB", "kind": "flatpak", "scope": "user", "icon": "", "source": "App – nur für dich"}]
+          JSON
+          CREATIVE_SOFTWARE_FAKE=/tmp/software.json CREATIVE_SCREENSHOT=vorschau/software-entfernen.png timeout 40 python3 -m creative_settings --page software-entfernen 2>&1 | tail -5 || true
           (cd .. && timeout 90 python3 tools/menue-vorschau.py settings/vorschau/menues.png 2>&1 | tail -8) || true
           ls -la vorschau
         working-directory: settings

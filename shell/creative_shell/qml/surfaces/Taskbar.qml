@@ -3,7 +3,7 @@ import QtQuick.Window
 import Creative
 
 // Die Taskleiste im Aurora-Design (wie im Entwurf): links das G und die Apps ohne Trenner,
-// Mitte „Gerade läuft“, rechts schlicht „Fr, 18. Dez · 14:32“, Akku, Tray-Symbole und das Profilbild.
+// Mitte „Gerade läuft“, rechts Akku, Tray-Symbole, „Fr, 18. Dez • 14:32“ und ganz außen das Profilbild.
 // Der Tray sitzt standardmäßig hier (Systemsteuerung › Darstellung › Systemtray: auch oben möglich).
 Item {
     id: root
@@ -203,13 +203,33 @@ Item {
             Accessible.name: I18n.tr("Gerade läuft: ") + nowplaying.artist + " – " + nowplaying.title
         }
 
-        // Ganz rechts (wie im Entwurf): Datum · Uhrzeit, Akku, Tray-Symbole, Profilbild – ohne Glasfelder
+        // Ganz rechts, von rechts nach links: Profilbild, Datum · Uhrzeit, Tray-Symbole, Akku – ohne Glasfelder
         Row {
             id: rightRow
             anchors.right: parent.right
             anchors.rightMargin: 14
             anchors.verticalCenter: parent.verticalCenter
             spacing: 18
+
+            // Akku (nur bei Laptops)
+            BatteryGlyph {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: akku.present && widgetExtras.akkuInstalled
+                width: 24; height: 12
+                level: akku.percent
+                charging: akku.charging
+                low: akku.low
+                Accessible.role: Accessible.StaticText
+                Accessible.name: I18n.tr("Akku ") + akku.percent + I18n.tr(" Prozent, ") + akku.statusText
+            }
+
+            // Tray-Symbole (WLAN, Ton, Bluetooth, Programme) – Standard: hier in der Taskleiste
+            TrayIcons {
+                id: trayIcons
+                visible: shell.trayInTaskbar
+                anchors.verticalCenter: parent.verticalCenter
+                screenName: root.screenName
+            }
 
             // „Fr, 18. Dez · 14:32“ – Klick öffnet den Kalender
             Item {
@@ -251,26 +271,6 @@ Item {
                 Accessible.role: Accessible.Button
                 Accessible.name: I18n.tr("Kalender – ") + clockText.text
                 Accessible.onPressAction: shell.toggleCalendar(root.screenName)
-            }
-
-            // Akku (nur bei Laptops)
-            BatteryGlyph {
-                anchors.verticalCenter: parent.verticalCenter
-                visible: akku.present && widgetExtras.akkuInstalled
-                width: 24; height: 12
-                level: akku.percent
-                charging: akku.charging
-                low: akku.low
-                Accessible.role: Accessible.StaticText
-                Accessible.name: I18n.tr("Akku ") + akku.percent + I18n.tr(" Prozent, ") + akku.statusText
-            }
-
-            // Tray-Symbole (WLAN, Ton, Bluetooth, Programme) – Standard: hier in der Taskleiste
-            TrayIcons {
-                id: trayIcons
-                visible: shell.trayInTaskbar
-                anchors.verticalCenter: parent.verticalCenter
-                screenName: root.screenName
             }
 
             // Profilbild – öffnet das Startmenü (Benutzer, Sperren, Ein/Aus)

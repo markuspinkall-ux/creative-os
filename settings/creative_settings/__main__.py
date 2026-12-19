@@ -23,6 +23,7 @@ from creative_shell.session import SessionModel  # noqa: E402
 from creative_shell.region import RegionConsent  # noqa: E402
 
 from .apps import AppsModel  # noqa: E402
+from .software_entfernen import SoftwareRemovalModel  # noqa: E402
 from .displays import DisplayModel  # noqa: E402
 from .backup import BackupModel  # noqa: E402
 from .cleanup import CleanupModel  # noqa: E402
@@ -54,6 +55,7 @@ PAGES = {
     "gpu": "gpu", "grafikkarte": "gpu", "grafik": "gpu",
     "fans": "fans", "luefter": "fans", "lüfter": "fans", "kuehlung": "fans",
     "apps": "apps", "programme": "apps", "anwendungen": "apps",
+    "software-entfernen": "software-entfernen", "deinstallieren": "software-entfernen", "entfernen": "software-entfernen",
     "users": "users", "benutzer": "users", "konten": "users", "benutzerkonten": "users",
 }
 
@@ -99,6 +101,7 @@ def main():
         "luefter": LuefterModel(),
         "users": UsersModel(),
         "apps": AppsModel(),
+        "softwareRemoval": SoftwareRemovalModel(),
         "look": LookModel(qml_root / "Creative" / "wallpapers"),
     }
     ctx = engine.rootContext()
