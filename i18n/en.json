@@ -5956,5 +5956,6 @@
  "Linux-Kernel": "Linux kernel",
  "Wird mit jedem Gibeon-OS-Update erneuert – immer passend zu Grafiktreiber und Secure Boot.": "Renewed with every Gibeon OS update – always matching the graphics driver and Secure Boot.",
  "Software & Updates zeigt die Version des Linux-Kernels – er kommt mit jedem Gibeon-OS-Update": "Software & Updates shows the Linux kernel version – it comes with every Gibeon OS update",
- "Eigener Anmelde-Ton „Aurora-Schimmer“: ein sanfter, aufsteigender Glasklang, wenn der Schreibtisch erscheint (abschaltbar unter Ton)": "Own login sound “Aurora Shimmer”: a soft, rising glass chime when the desktop appears (can be turned off under Sound)"
+ "Eigener Anmelde-Ton „Aurora-Schimmer“: ein sanfter, aufsteigender Glasklang, wenn der Schreibtisch erscheint (abschaltbar unter Ton)": "Own login sound “Aurora Shimmer”: a soft, rising glass chime when the desktop appears (can be turned off under Sound)",
+ "Anmeldebildschirm und Oberflächen zeigen nach einem Update sofort das neue Design – keine alten Farben mehr aus dem Zwischenspeicher": "Login screen and interfaces show the new design right after an update – no more old colors from the cache"
 }
