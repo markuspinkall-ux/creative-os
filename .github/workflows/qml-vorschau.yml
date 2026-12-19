@@ -51,6 +51,7 @@ jobs:
           for f in $(find .. -name '*.desktop' -not -path '*/.git/*'); do sed '/^TryExec=/d' "$f" > "$HOME/.local/share/applications/$(basename "$f")"; done
           echo '{"hiddenStartApps": ["creative-magazin.desktop"]}' > "$HOME/.config/creative-os/shell.json"
           CREATIVE_SCREENSHOT=vorschau/apps.png timeout 40 python3 -m creative_settings --page apps 2>&1 | tail -5 || true
+          CREATIVE_SCREENSHOT=vorschau/apps-unten.png CREATIVE_SCREENSHOT_SCROLL=1 timeout 40 python3 -m creative_settings --page apps 2>&1 | tail -5 || true
           rm -f "$HOME/.config/creative-os/shell.json"
           CREATIVE_SCREENSHOT=vorschau/darstellung-unten.png CREATIVE_SCREENSHOT_SCROLL=1 timeout 40 python3 -m creative_settings --page look 2>&1 | tail -5 || true
           CREATIVE_SCREENSHOT=vorschau/darstellung-startmenue.png CREATIVE_SCREENSHOT_SCROLL=1130 timeout 40 python3 -m creative_settings --page look 2>&1 | tail -5 || true
