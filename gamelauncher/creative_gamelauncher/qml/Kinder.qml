@@ -976,7 +976,7 @@ Window {
                         GradientStop { position: 0; color: "#dcd7ff" }
                         GradientStop { position: 1; color: "#c3b4ff" }
                     }
-                    Text { anchors.centerIn: parent; text: "☾"; color: "#5b4bd6"; font.pixelSize: win.px(78) }
+                    WetterSymbol { anchors.centerIn: parent; code: 0; day: false; size: win.px(86) }
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
