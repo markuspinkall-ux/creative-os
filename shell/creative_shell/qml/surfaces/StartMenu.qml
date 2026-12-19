@@ -918,8 +918,8 @@ Item {
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: 10
                         width: 46; height: 46; radius: 14
-                        color: Qt.rgba(1, 1, 1, 0.75)
-                        border.color: Qt.rgba(1, 1, 1, 0.95)
+                        color: Theme.tint(0.045)
+                        border.color: Theme.tint(0.05)
                         Image {
                             anchors.centerIn: parent
                             width: 30; height: 30
@@ -1008,8 +1008,8 @@ Item {
                         x: 10
                         anchors.verticalCenter: parent.verticalCenter
                         width: 36; height: 36; radius: 11
-                        color: Qt.rgba(1, 1, 1, 0.75)
-                        border.color: Qt.rgba(1, 1, 1, 0.95)
+                        color: Theme.tint(0.045)
+                        border.color: Theme.tint(0.05)
                         Image {
                             anchors.centerIn: parent
                             width: 22; height: 22

@@ -128,6 +128,19 @@ class Ki(QObject):
     def openChat(self, screen, text): calls.append(("ki", text))
 
 
+def _hell(path):
+    """Wie im System (Aurora = helles Symbol-Design „CreativePorzellan“): Symbol umfärben."""
+    import importlib.util
+    import tempfile as _t
+    spec = importlib.util.spec_from_file_location("porzellan_icons", ROOT / "theme/icons/porzellan-icons.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    out = Path(_t.gettempdir()) / "hell-symbole" / Path(path).name
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(mod.recolor(Path(path).read_text(encoding="utf-8")), encoding="utf-8")
+    return str(out)
+
+
 class Icons(QObject):
     @Slot(str, result=str)
     def app(self, name):
@@ -141,7 +154,7 @@ class Icons(QObject):
         for cand in (stem, "creative-" + stem, "gibeon-" + stem):
             hits = [p for p in ROOT.rglob(cand + ".svg") if ".git" not in p.parts and "icons-light" not in p.parts]
             if hits:
-                return QUrl.fromLocalFile(flat_svg(str(hits[0])) or str(hits[0])).toString()
+                return QUrl.fromLocalFile(_hell(flat_svg(str(hits[0])) or str(hits[0]))).toString()
         return self.app(name)
 
     @Slot(str, result=str)
