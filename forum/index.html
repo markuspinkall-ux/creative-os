@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-design="porzellan">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gibeon-Forum – Gibeon OS</title>
 <meta name="description" content="Das Forum zu Gibeon OS: Fragen, Hilfe, Ideen und Fehlermeldungen.">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script>(function(){try{var d=localStorage.getItem("creative-design");if(d==="porzellan")document.documentElement.setAttribute("data-design","porzellan");}catch(e){}})();</script>
+
 <style>
 :root{
   --ground:#12151b; --surface:#1a1e27; --raised:#232836; --alt:#1d2230; --track:#3a4252;
@@ -16,12 +16,16 @@
   --shadow:0 1px 2px rgba(0,0,0,.25),0 8px 24px rgba(0,0,0,.18);
 }
 html[data-design="porzellan"]{
-  --ground:#eef1f6; --surface:#ffffff; --raised:#f3f5f9; --alt:#f8f9fc; --track:#d5dae3;
-  --text:#1a2030; --muted:rgba(26,32,48,.66); --faint:rgba(26,32,48,.45);
-  --accent:#3d6fe0; --accent-text:#fff; --flame:#c96a22; --ok:#1f9b7d;
-  --line:rgba(0,0,0,.07); --hover:rgba(0,0,0,.025); --soft:rgba(61,111,224,.1);
-  --shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(20,30,60,.06);
+  /* Aurora (wie Gibeon OS seit Dez. 2026): hell, Akzent Indigo, Pastell-Hintergrund */
+  --ground:#eef0f8; --surface:#ffffff; --raised:#f0f1f9; --alt:#f7f8fd; --track:#d6d9ec;
+  --text:#1b1f3a; --muted:rgba(27,31,58,.66); --faint:rgba(27,31,58,.45);
+  --accent:#4f5be3; --accent-text:#fff; --flame:#d9773a; --ok:#1f9e7f;
+  --line:rgba(27,31,58,.08); --hover:rgba(27,31,58,.03); --soft:rgba(79,91,227,.10);
+  --shadow:0 1px 2px rgba(27,31,58,.05),0 8px 24px rgba(40,50,120,.07);
 }
+html[data-design="porzellan"] body{background:var(--ground) url("../bilder/wall-aurora.jpg") center top/cover fixed}
+html[data-design="porzellan"] .block,html[data-design="porzellan"] .notice{background-color:rgba(255,255,255,.86)}
+html[data-design="porzellan"] .btn.primary{background:linear-gradient(90deg,#5b67f0,#8b5cf6)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--ground);color:var(--text);font:14.5px/1.55 Arial,"Liberation Sans",Helvetica,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--accent);text-decoration:none;cursor:pointer}
@@ -33,7 +37,7 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 .top .wrap{display:flex;align-items:center;gap:22px;height:64px}
 .brand{white-space:nowrap;display:flex;align-items:center;gap:11px;font-weight:700;font-size:17px;color:var(--text)}
 .brand:hover{text-decoration:none}
-.brand .logo{width:36px;height:36px;border-radius:11px;background:#8fb3ff;display:grid;place-items:center}
+.brand .logo{width:36px;height:36px;border-radius:11px;background:#ffffff;box-shadow:0 0 0 1px var(--line);display:grid;place-items:center}
 .brand .logo svg{width:23px;height:23px}
 .brand small{display:none}
 .navbar{display:contents}
@@ -155,7 +159,7 @@ footer a{margin-right:14px;color:var(--muted)}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs>
-<symbol id="rocket" viewBox="0 0 24 24"><path d="M7.5 12.5L5 15.5v3l2.8-1.6z" fill="#12151b"/><path d="M16.5 12.5L19 15.5v3l-2.8-1.6z" fill="#12151b"/><path d="M12 2c3 2.5 4.6 6 4.6 10v4.6H7.4V12C7.4 8 9 4.5 12 2z" fill="#12151b"/><circle cx="12" cy="9.2" r="1.9" fill="#8fb3ff"/><path d="M10 17.6h4l-2 4.4z" fill="#ffb07a"/></symbol>
+<symbol id="rocket" viewBox="0 0 24 24"><svg x="2" y="2" width="20" height="20" viewBox="0 0 512 512"><defs> <linearGradient id="fgband" x1="70" y1="120" x2="440" y2="400" gradientUnits="userSpaceOnUse"> <stop offset="0" stop-color="#2335c9"/> <stop offset="0.45" stop-color="#5a3fe0"/> <stop offset="0.8" stop-color="#9b5cf0"/> <stop offset="1" stop-color="#c79bf7"/> </linearGradient> <linearGradient id="fginnen" x1="120" y1="150" x2="400" y2="380" gradientUnits="userSpaceOnUse"> <stop offset="0" stop-color="#7f9bff"/> <stop offset="0.55" stop-color="#b590ff"/> <stop offset="1" stop-color="#f0dcff"/> </linearGradient> <linearGradient id="fgbalken" x1="300" y1="0" x2="440" y2="0" gradientUnits="userSpaceOnUse"> <stop offset="0" stop-color="#7a4ce8"/> <stop offset="1" stop-color="#d7b3fa"/> </linearGradient> </defs> <path d="M 384.7 148.0 A 168 168 0 1 0 424.0 256.0" fill="none" stroke="url(#fgband)" stroke-width="84" stroke-linecap="butt"/> <path d="M 370.9 172.5 A 142.0 142.0 0 1 0 398.0 256.0" fill="none" stroke="url(#fginnen)" stroke-width="30" stroke-linecap="butt" opacity="0.85"/> <path d="M 402.7 114.3 A 204.0 204.0 0 1 0 459.9 248.9" fill="none" stroke="#1a1f8f" stroke-width="10" opacity="0.35"/> <rect x="272" y="218.0" width="194.0" height="76" rx="6" fill="url(#fgbalken)"/> <rect x="272" y="218.0" width="194.0" height="18" rx="6" fill="#ffffff" opacity="0.28"/></svg></symbol>
 <symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 1.5a10.5 10.5 0 0 0-3.3 20.5c.5.1.7-.2.7-.5v-1.8c-2.9.6-3.5-1.4-3.5-1.4-.5-1.2-1.2-1.5-1.2-1.5-1-.7 0-.7 0-.7 1 .1 1.6 1.1 1.6 1.1.9 1.6 2.5 1.1 3.1.9.1-.7.4-1.1.7-1.4-2.3-.3-4.8-1.2-4.8-5.2 0-1.1.4-2.1 1.1-2.8-.1-.3-.5-1.4.1-2.8 0 0 .9-.3 2.9 1.1a10 10 0 0 1 5.3 0c2-1.4 2.9-1.1 2.9-1.1.6 1.4.2 2.5.1 2.8.7.7 1.1 1.7 1.1 2.8 0 4-2.5 4.9-4.8 5.2.4.3.7 1 .7 2v2.9c0 .3.2.6.7.5A10.5 10.5 0 0 0 12 1.5z"/></symbol>
 <symbol id="chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
 <symbol id="bug" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="13" rx="5"/><path d="M12 7V4M7 12H3M21 12h-4M7 17l-3 2M17 17l3 2M7 9L4 7M17 9l3-2"/></symbol>
@@ -173,7 +177,6 @@ footer a{margin-right:14px;color:var(--muted)}
     <form class="s" onsubmit="suchen(event)"><input id="q" placeholder="Themen durchsuchen …" aria-label="Themen durchsuchen"></form>
   </div></div>
   <div class="right">
-    <button class="btn" title="Hell / Dunkel" aria-label="Hell / Dunkel" style="padding:0 10px" onclick="design()"><svg class="i" style="width:17px;height:17px"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
     <span id="login"></span>
   </div>
 </div></div>
@@ -184,7 +187,7 @@ footer a{margin-right:14px;color:var(--muted)}
 const API = "https://gibeon-forum.markuspinkall.workers.dev";
 const SEITE = location.origin + location.pathname;
 const PRO_SEITE_THEMEN = 30, PRO_SEITE_BEITRAEGE = 20;
-const COL = ["#8fb3ff", "#ffb07a", "#6fdcc0", "#c9a6ff", "#f2d36b", "#ff9a8a"];
+const COL = ["#a9b3ff", "#ffc29a", "#8fe0c8", "#d2b8ff", "#f6dc85", "#ffb0a3"];
 let daten = null, sitzung = null, hinweis = null;
 
 // ---------- Speicher (kann im privaten Modus fehlen)
