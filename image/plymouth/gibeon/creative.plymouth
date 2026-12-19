@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Gibeon OS
+Description=Start- und Herunterfahrbildschirm von Gibeon OS: helles Aurora-Design, G im Glaskreis, Ladering
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/creative
+ScriptFile=/usr/share/plymouth/themes/creative/creative.script

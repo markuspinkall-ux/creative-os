@@ -15,11 +15,9 @@ for a in $(cat /proc/cmdline); do
             missing="$missing --delete-if-present=$a" ;;
     esac
 done
-# Start-/Herunterfahr-Logo passend zur Akzentfarbe (Erde, Mars, …): plymouth.splash=creative-<akzent>.
-# Die Akzentfarbe merkt sich die Systemsteuerung in /var/lib/creative-os/login-look.json.
-accent="$(python3 -c 'import json; print(json.load(open("/var/lib/creative-os/login-look.json")).get("accent", "blau"))' 2>/dev/null || echo blau)"
-case "$accent" in gruen|orange|lila|grau) want="plymouth.splash=creative-$accent" ;; *) want="" ;; esac
-[ -n "$want" ] && [ ! -f "/usr/share/plymouth/themes/creative-$accent/creative-$accent.plymouth" ] && want=""
+# Startbildschirm: seit dem Aurora-Design (Dez. 2026) gibt es nur noch ein Thema („creative“).
+# Ein früher gesetztes plymouth.splash=creative-<akzent> wird einmal entfernt.
+want=""
 for a in $(cat /proc/cmdline); do
     case "$a" in
         plymouth.splash=*) [ "$a" = "$want" ] || missing="$missing --delete-if-present=$a" ;;
@@ -37,7 +35,7 @@ if [ -n "$missing" ] && [ "$staged" = "False" ] && command -v rpm-ostree >/dev/n
     else
         mkdir -p /var/lib/creative-os
         # Im Protokoll festhalten, was geändert wird (journalctl -u creative-quiet-boot)
-        echo "Gibeon OS: Startparameter für den nächsten Neustart vorgemerkt:$missing (Akzent: $accent)" >&2
+        echo "Gibeon OS: Startparameter für den nächsten Neustart vorgemerkt:$missing" >&2
         # shellcheck disable=SC2086
         rpm-ostree kargs $missing && printf '%s' "$missing" > "$versuch"
     fi

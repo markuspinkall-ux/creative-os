@@ -53,13 +53,13 @@ class LookTest(unittest.TestCase):
                          ("#e9f6f3", "#1c2433", "#1f9e7f", "#ffffff"))      # Fläche leicht grün getönt
 
     def test_default_wallpaper(self):
-        """Standard ist die Welle – als Standbild in Design und Akzentfarbe."""
+        """Standard ist „Aurora“ (heller Pastell-Hintergrund mit Wellen) – als Standbild."""
         qml = ROOT / "shell/creative_shell/qml"
         self.assertEqual(look.default_wallpaper(qml).relative_to(qml).as_posix(),
-                         "Creative/wallpapers/szenen/welle/bild.svg")
+                         "Creative/wallpapers/szenen/aurora/bild.svg")
         look.write("porzellan", "lila")
         self.assertEqual(look.default_wallpaper(qml).relative_to(qml).as_posix(),
-                         "Creative/wallpapers-light/szenen/welle/bild-lila.svg")
+                         "Creative/wallpapers-light/szenen/aurora/bild.svg")
 
     def test_toenung_in_akzentfarbe(self):
         """Fenster/Startmenü nehmen den Farbton der Akzentfarbe an – Helligkeit/Sättigung des Designs."""
@@ -108,24 +108,25 @@ class LookTest(unittest.TestCase):
             look.write_colors(accentTint=0)
             self.assertEqual(look.write_kde_scheme(ROOT / "theme", d), "CreativeGraphitGruenUngetoent")
 
-    def test_nur_welle_ohne_rakete(self):
+    def test_nur_aurora(self):
         qml = ROOT / "shell/creative_shell/qml/Creative"
         for base in ("wallpapers", "wallpapers-light"):
-            self.assertEqual(sorted(p.name for p in (qml / base / "szenen").iterdir()), ["welle"])
-            self.assertFalse((qml / base / "szenen/welle/rakete.svg").exists())
-        self.assertEqual([s for s, _ in look.SCENES], ["welle"])
+            self.assertEqual(sorted(p.name for p in (qml / base / "szenen").iterdir()), ["aurora"])
+        self.assertEqual([s for s, _ in look.SCENES], ["aurora"])
 
-    def test_welle_in_akzentfarbe(self):
+    def test_aurora_wellen(self):
+        """Die Wellen bewegen sich langsam (eine Runde 90 s), Bänder mit eigenem Farbverlauf und Lichtkanten."""
         import json
-        data = json.loads((ROOT / "shell/creative_shell/qml/Creative/wallpapers/szenen/welle/ebenen.json").read_text())
-        self.assertFalse(any(l.get("file") == "rakete.svg" for l in data["layers"]))
+        data = json.loads((ROOT / "shell/creative_shell/qml/Creative/wallpapers/szenen/aurora/ebenen.json").read_text())
+        self.assertGreaterEqual(data["duration"], 60000)
+        wellen = [l for l in data["layers"] if l["kind"] == "waves"]
+        self.assertEqual(len(wellen), 2)
+        for l in wellen:
+            for r in l["ribbons"]:
+                self.assertEqual(len(r["c"]), 3)
+        # Altdaten: eine früher gewählte Szene zeigt Aurora
         look.write("graphit", "orange")
-        out = look.accent_scene(json.loads(json.dumps(data)))
-        self.assertEqual(out["grund"], "grund-orange.svg")
-        self.assertEqual({l["color"] for l in out["layers"] if l["kind"] == "waves"}, {data["accents"]["orange"]["color"]})
-        for acc in data["accents"].values():
-            self.assertTrue((ROOT / "shell/creative_shell/qml/Creative/wallpapers/szenen/welle" / acc["grund"]).exists())
-            self.assertTrue((ROOT / "login/creative/welle/graphit" / acc["grund"]).exists())
+        self.assertEqual(look.accent_scene(json.loads(json.dumps(data))), data)
 
     def test_generated_files_current(self):
         res = subprocess.run([sys.executable, str(ROOT / "tools/porzellan.py"), "--check"], capture_output=True, text=True)

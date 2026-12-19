@@ -10,7 +10,7 @@ on:
     branches: [main]
     paths:
       - "server-os/**"
-      - "image/plymouth/**"
+      - "server-os/plymouth/**"
       - "image/version.json"
       - "tests/test_gibeon_server.py"
       - ".github/workflows/server-os.yml"
