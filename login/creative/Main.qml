@@ -1,5 +1,5 @@
-// Gibeon OS – Anmeldebildschirm (SDDM) im Graphit-Look.
-// Sieht aus wie der Sperrbildschirm: Uhr, Benutzer, rundes Passwortfeld.
+// Gibeon OS – Anmeldebildschirm (SDDM) im Aurora-Design: bewegte Pastellwellen, große Uhr,
+// Glaskarte mit Profilbild, Name und Passwortfeld.
 // Die Anmeldung selbst übernimmt SDDM (Objekt "sddm").
 import QtQuick
 import QtQuick.Controls.Basic
@@ -12,15 +12,15 @@ Item {
     // Design wie zuletzt in den Einstellungen gewählt (Graphit/Porzellan + Akzent),
     // geschrieben von /usr/libexec/creative-login-look nach /var/lib/creative-os/login-look.json
     property var look: ({ design: "graphit", accent: "blau" })
-    readonly property bool light: look.design === "porzellan"
+    readonly property bool light: true         // seit Aurora (Dez. 2026) immer hell
     readonly property var accents: ({ "blau": ["#8fb3ff", "#4f5be3"], "gruen": ["#6fdcc0", "#1f9e7f"],
                                       "orange": ["#ffb07a", "#d9773a"], "lila": ["#c3a6ff", "#7c4ddb"],
                                       "grau": ["#444448", "#505055"] })
-    readonly property color textColor: light ? "#1c2433" : "#dce6ff"
-    readonly property color muted: light ? Qt.rgba(28 / 255, 36 / 255, 51 / 255, 0.62) : Qt.rgba(220 / 255, 230 / 255, 255 / 255, 0.6)
-    readonly property color accent: (accents[look.accent] || accents["blau"])[light ? 1 : 0]
-    readonly property color accentText: light ? "#ffffff" : look.accent === "grau" ? "#eef1f6" : "#12151b"
-    readonly property color dark: light ? "#e9eef6" : "#12151b"
+    readonly property color textColor: light ? "#1b1f3a" : "#dce6ff"
+    readonly property color muted: light ? Qt.rgba(27 / 255, 31 / 255, 58 / 255, 0.62) : Qt.rgba(220 / 255, 230 / 255, 255 / 255, 0.6)
+    readonly property color accent: "#4f5be3"       // Aurora: fest Indigo, keine Akzentfarben mehr
+    readonly property color accentText: "#ffffff"
+    readonly property color dark: light ? "#eef0f8" : "#12151b"
     readonly property color flame: light ? "#d9773a" : "#ffb07a"
     readonly property color okColor: light ? "#1f9e7f" : "#6fdcc0"
     // Server-Modus: eigener Aufbau (Raster, Gehäuse, Kennzeichen) in den Farben von Graphit/Porzellan
@@ -249,54 +249,25 @@ Item {
     }
 
     // ---- Hintergrund ----------------------------------------------------------------
-    // Welle wie auf dem Schreibtisch: Grund in der Akzentfarbe, Lichtbänder bewegt (WelleLive.qml).
-    // Klappt das Bewegte nicht, bleibt das Standbild.
-    property var welleData: ({})
-    function readWelle() {
-        const xhr = new XMLHttpRequest()
-        xhr.onreadystatechange = function () {
-            if (xhr.readyState !== XMLHttpRequest.DONE)
-                return
-            try {
-                if (xhr.responseText) root.welleData = JSON.parse(xhr.responseText)
-            } catch (e) { }
-        }
-        xhr.open("GET", Qt.resolvedUrl("welle.json"))
-        xhr.send()
-    }
-    readonly property string welleAccent: ["blau", "gruen", "orange", "lila", "grau"].indexOf(look.accent) >= 0 ? look.accent : "blau"
-    readonly property bool welleLive: welleLoader.status === Loader.Ready && !!welleData.graphit
+    readonly property bool auroraLive: auroraLoader.status === Loader.Ready && auroraLoader.item.ready
     Rectangle { anchors.fill: parent; color: root.dark }
+    // Standbild (ohne QtQuick.Shapes oder bis die Daten geladen sind)
     Image {
         anchors.fill: parent
-        visible: !root.welleLive
-        source: Qt.resolvedUrl(root.light ? "background-light.svg" : (config.background || "background.svg"))
-        fillMode: Image.PreserveAspectCrop
-        sourceSize.width: width
-        sourceSize.height: height
-        asynchronous: true
-    }
-    Image {
-        anchors.fill: parent
-        visible: root.welleLive
-        source: Qt.resolvedUrl("welle/" + (root.light ? "porzellan" : "graphit") + "/"
-                               + (root.welleAccent === "blau" ? "grund.svg" : "grund-" + root.welleAccent + ".svg"))
+        visible: !root.auroraLive
+        source: Qt.resolvedUrl("aurora/bild.svg")
         fillMode: Image.PreserveAspectCrop
         sourceSize.width: width
         sourceSize.height: height
         asynchronous: true
     }
     Loader {
-        id: welleLoader
+        id: auroraLoader
         anchors.fill: parent
-        source: "WelleLive.qml"
-        visible: root.welleLive && !root.serverView
-        onLoaded: {
-            item.d = Qt.binding(() => root.welleData[root.light ? "porzellan" : "graphit"] || ({}))
-            item.accent = Qt.binding(() => root.welleAccent)
-        }
+        source: "AuroraLive.qml"
+        visible: root.auroraLive && !root.serverView
     }
-    Rectangle { anchors.fill: parent; color: root.light ? Qt.rgba(0.93, 0.95, 0.98, 0.25) : Qt.rgba(0.05, 0.06, 0.08, 0.38) }
+    Rectangle { anchors.fill: parent; color: Qt.rgba(1, 1, 1, 0.08) }
 
     // ---- Server-Modus: eigene Szene (einfarbig, Server-Gehäuse, Kennzeichen) --------
     Item {
@@ -443,8 +414,8 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             color: root.textColor
             font.family: root.fontFamily
-            font.pixelSize: 96
-            font.bold: true
+            font.pixelSize: 112
+            font.weight: Font.Light
         }
         Text {
             id: date
@@ -472,19 +443,44 @@ Item {
         }
     }
 
+    // ---- Glaskarte (Aurora) hinter Profilbild, Name und Passwort ----------------------
+    Rectangle {
+        id: loginCard
+        visible: !root.serverView
+        anchors.horizontalCenter: loginBox.horizontalCenter
+        y: loginBox.y - 40
+        width: Math.max(440, loginBox.width + 80)
+        height: loginBox.height + 72
+        radius: 30
+        color: Qt.rgba(1, 1, 1, 0.55)
+        border.color: Qt.rgba(1, 1, 1, 0.95)
+        border.width: 1
+        Rectangle {        // Lichtkante oben
+            x: parent.radius; y: 1
+            width: parent.width - 2 * parent.radius; height: 1
+            color: "white"
+        }
+    }
     // ---- Benutzer + Passwort --------------------------------------------------------
     Column {
         id: loginBox
         visible: !root.serverView
         anchors.horizontalCenter: parent.horizontalCenter
-        y: parent.height * 0.48
+        y: parent.height * 0.44
         spacing: 16
 
         Rectangle {
             id: avatar
             anchors.horizontalCenter: parent.horizontalCenter
             width: 96; height: 96; radius: 48
-            color: face.status === Image.Ready ? "transparent" : root.accent
+            color: face.status === Image.Ready ? "transparent" : "transparent"
+            // Kürzel auf Indigo-Lila-Verlauf wie im Startmenü
+            gradient: face.status === Image.Ready ? null : avatarVerlauf
+            Gradient {
+                id: avatarVerlauf
+                GradientStop { position: 0; color: "#5b67f0" }
+                GradientStop { position: 1; color: "#9b5cf0" }
+            }
             scale: root.passwordless && avatarMouse.containsMouse ? 1.06 : 1
             Behavior on scale { NumberAnimation { duration: 120 } }
             // Ring zeigt: hier klicken zum Anmelden
@@ -569,7 +565,7 @@ Item {
             Rectangle {
                 anchors.fill: parent
                 radius: 25
-                color: root.panel(0.92)
+                color: Qt.rgba(1, 1, 1, 0.8)
                 border.color: password.activeFocus ? root.accent : root.tint(0.12)
                 border.width: password.activeFocus ? 2 : 1
             }
@@ -858,5 +854,5 @@ Item {
     onServerViewChanged: serverView ? root.forceActiveFocus() : root.focusField()
     onPasswordlessChanged: if (!serverView) root.focusField()
 
-    Component.onCompleted: { readLook(); readWelle(); readNoPassword(); readFaces(); root.focusField() }
+    Component.onCompleted: { readLook(); readNoPassword(); readFaces(); root.focusField() }
 }
