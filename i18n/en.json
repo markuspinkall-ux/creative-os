@@ -5955,5 +5955,6 @@
  "Kein Arbeitsflächen-Umschalter mehr: nur noch eine Arbeitsfläche, keine Übersicht über die Ecke oben links": "No more workspace switcher: just one workspace, no overview via the top-left corner",
  "Linux-Kernel": "Linux kernel",
  "Wird mit jedem Gibeon-OS-Update erneuert – immer passend zu Grafiktreiber und Secure Boot.": "Renewed with every Gibeon OS update – always matching the graphics driver and Secure Boot.",
- "Software & Updates zeigt die Version des Linux-Kernels – er kommt mit jedem Gibeon-OS-Update": "Software & Updates shows the Linux kernel version – it comes with every Gibeon OS update"
+ "Software & Updates zeigt die Version des Linux-Kernels – er kommt mit jedem Gibeon-OS-Update": "Software & Updates shows the Linux kernel version – it comes with every Gibeon OS update",
+ "Eigener Anmelde-Ton „Aurora-Schimmer“: ein sanfter, aufsteigender Glasklang, wenn der Schreibtisch erscheint (abschaltbar unter Ton)": "Own login sound “Aurora Shimmer”: a soft, rising glass chime when the desktop appears (can be turned off under Sound)"
 }

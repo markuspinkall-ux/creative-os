@@ -1,5 +1,6 @@
-"""Anmelde-Ton: spielt einmal pro Sitzung den Klang „desktop-login“, sobald der
-Desktop erscheint – das Gegenstück zum Abmelde-Ton „desktop-logout“ von KDE.
+"""Anmelde-Ton: spielt einmal pro Sitzung den Gibeon-Klang „Aurora-Schimmer“ (klaenge/anmelden.oga,
+erzeugt mit tools/klang/aurora-schimmer.py), sobald der Desktop erscheint. Fehlt er, der Klang
+„desktop-login“ des Systems.
 
 Abschaltbar in den Einstellungen → Ton („Ton beim Anmelden“, Schlüssel loginSound).
 """
@@ -11,8 +12,9 @@ from pathlib import Path
 from . import config
 from .runner import spawn_detached
 
-# Gleiches Klangthema wie der Abmelde-Ton zuerst (KDE „ocean“), dann freedesktop
+# Eigener Gibeon-Klang zuerst, sonst KDE „ocean“, dann freedesktop
 CANDIDATES = [
+    str(Path(__file__).resolve().parent / "klaenge" / "anmelden.oga"),
     "/usr/share/sounds/ocean/stereo/desktop-login.oga",
     "/usr/share/sounds/freedesktop/stereo/desktop-login.oga",
     "/usr/share/sounds/freedesktop/stereo/service-login.oga",
