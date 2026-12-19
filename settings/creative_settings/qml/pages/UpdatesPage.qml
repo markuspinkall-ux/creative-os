@@ -256,6 +256,17 @@ SettingsPage {
         SettingRow { label: I18n.tr("Automatisch im Hintergrund"); hint: I18n.tr("Gibeon OS lädt Updates selbst herunter, während du arbeitest."); Item { width: 1; height: 1 } }
         SettingRow { label: I18n.tr("Aktiv nach dem nächsten Neustart"); hint: I18n.tr("Nichts ändert sich mitten in der Arbeit."); Item { width: 1; height: 1 } }
         SettingRow { label: I18n.tr("Immer ein Weg zurück"); hint: I18n.tr("Startet eine neue Version nicht richtig, kehrt Gibeon OS von selbst zur letzten funktionierenden zurück."); Item { width: 1; height: 1 } }
+        // Der Kernel gehört zum System-Abbild: kommt mit jedem Update, passend zu Grafiktreiber und Secure Boot
+        SettingRow {
+            label: I18n.tr("Linux-Kernel")
+            hint: I18n.tr("Wird mit jedem Gibeon-OS-Update erneuert – immer passend zu Grafiktreiber und Secure Boot.")
+            Text {
+                text: system.info.kernel || "–"
+                color: Theme.text
+                font.family: "monospace"
+                font.pixelSize: 13
+            }
+        }
         SettingRow {
             label: I18n.tr("Was ist neu?")
             hint: I18n.tr("Alle Neuerungen jeder freigegebenen Version")
