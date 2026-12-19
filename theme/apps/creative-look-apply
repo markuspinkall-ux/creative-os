@@ -5,7 +5,7 @@
 conf="${XDG_CONFIG_HOME:-$HOME/.config}"
 design=porzellan     # seit Dez. 2026 nur noch das helle Aurora-Design (intern „porzellan“)
 if [ "$design" = porzellan ]; then
-    scheme=CreativePorzellan; css=/usr/share/creative-os/gtk/gtk-light.css; dark=false; gtk=Adwaita; cs=prefer-light
+    scheme=CreativeAurora; css=/usr/share/creative-os/gtk/gtk-light.css; dark=false; gtk=Adwaita; cs=prefer-light
     icons=CreativePorzellan
 else
     scheme=CreativeGraphit; css=/usr/share/creative-os/gtk/gtk.css; dark=true; gtk=Adwaita-dark; cs=prefer-dark
@@ -45,7 +45,7 @@ fi
 # in der Akzentfarbe getöntes Schema (schreibt look.py nach ~/.local/share/color-schemes)
 akzent_schema=$(python3 -c "import sys; sys.path.insert(0, '/usr/lib/creative-shell')
 from creative_shell import look; print(look.write_kde_scheme())" 2>/dev/null | tail -n 1)
-basis="$scheme"                   # Terminal-Profil gibt es nur für Graphit/Porzellan
+basis=CreativePorzellan            # Terminal-Profil gibt es nur für Graphit/Porzellan
 case "$akzent_schema" in Creative*) scheme="$akzent_schema" ;; esac
 current=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme 2>/dev/null)
 if [ "$design" != graphit ] || [ -n "$current" ] || [ "$scheme" != CreativeGraphit ]; then

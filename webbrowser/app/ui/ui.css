@@ -1,4 +1,4 @@
-/* Browser – Graphit (dunkel) und Porzellan (hell) */
+/* Browser – Aurora (hell, Indigo); die Graphit-Werte bleiben nur als Rückfall */
 /* Farben genau wie in Gibeon OS (Theme.qml / look.py). Das Design kommt vom Hauptprozess
    (~/.config/creative-os/look.conf) als data-design am <body>, die Akzentfarbe als --accent. */
 :root, body[data-design="graphit"] {
@@ -10,11 +10,12 @@
   color-scheme: dark;
 }
 body[data-design="porzellan"] {
-  --ground: #e9eef6; --surface: #ffffff; --raised: #eef1f6; --side: #f4f6fa;
-  --text: #1c2433; --muted: rgba(28, 36, 51, 0.62);
-  --line: rgba(18, 27, 45, 0.072); --hover: rgba(18, 27, 45, 0.063); --pressed: rgba(18, 27, 45, 0.108);
+  /* Aurora: Tab-Leiste im seichten Weiß-Grau wie der Fensterrahmen, Inhalt weiß, Akzent Indigo */
+  --ground: #e8eaf1; --surface: #ffffff; --raised: #f0f1f7; --side: #f5f6fb;
+  --text: #1b1f3a; --muted: rgba(27, 31, 58, 0.62);
+  --line: rgba(27, 31, 58, 0.08); --hover: rgba(27, 31, 58, 0.06); --pressed: rgba(27, 31, 58, 0.10);
   --accent-text: #ffffff; --flame: #d9773a; --danger: #d23c45;
-  --field: #eef1f6; --popup: #ffffff; --shadow: 0 18px 44px rgba(28, 36, 51, 0.18);
+  --field: #f0f1f7; --popup: #ffffff; --shadow: 0 18px 44px rgba(40, 50, 120, 0.16);
   color-scheme: light;
 }
 /* Akzent-Schleier für Hover/Auswahl aus der Akzentfarbe */

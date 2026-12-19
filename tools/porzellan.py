@@ -58,6 +58,29 @@ def swap_triplets(text):
                   lambda m: table.get(m.group(1), m.group(1)), text, flags=re.M)
 
 
+# Fensterrahmen (Titelleiste) im Aurora-Design: seichtes Weiß-Grau statt reinem Weiß – nicht zu hell,
+# hebt sich leicht vom weißen Fensterinhalt ab; inaktive Fenster noch etwas heller und ruhiger.
+FENSTERRAHMEN = {"activeBackground": "232,234,241", "activeBlend": "232,234,241", "activeForeground": "27,31,58",
+                 "inactiveBackground": "241,242,247", "inactiveBlend": "241,242,247", "inactiveForeground": "120,125,150"}
+
+
+def fensterrahmen(colors):
+    teile = re.split(r"(?m)^(\[WM\])$", colors)
+    if len(teile) < 3:
+        return colors
+    wm = teile[2]
+    for key, wert in FENSTERRAHMEN.items():
+        wm = re.sub(rf"(?m)^{key}=.*$", f"{key}={wert}", wm)
+    colors = teile[0] + teile[1] + wm + "".join(teile[3:])
+    # Breeze zeichnet die Titelleiste mit den Header-Farben – dieselben Töne
+    for gruppe, wert in (("[Colors:Header]", "232,234,241"), ("[Colors:Header][Inactive]", "241,242,247")):
+        k = colors.index(gruppe + "\n")
+        ende = colors.find("\n[", k + len(gruppe))
+        block = colors[k:ende if ende > 0 else len(colors)]
+        colors = colors.replace(block, re.sub(r"(?m)^BackgroundNormal=.*$", f"BackgroundNormal={wert}", block), 1)
+    return colors
+
+
 def outputs():
     files = {}
     icons = CREATIVE / "icons"
@@ -70,7 +93,11 @@ def outputs():
     colors = (ROOT / "theme/CreativeGraphit.colors").read_text()
     colors = swap_triplets(colors).replace("Name=Graphit", "Name=Porzellan") \
         .replace("ColorScheme=CreativeGraphit", "ColorScheme=CreativePorzellan")
+    colors = fensterrahmen(colors)
     files[ROOT / "theme/CreativePorzellan.colors"] = colors
+    # Aurora: eigener Name, damit KDE das Schema nach dem Update neu übernimmt (kdeglobals merkt sich die Farben)
+    files[ROOT / "theme/CreativeAurora.colors"] = colors.replace("ColorScheme=CreativePorzellan", "ColorScheme=CreativeAurora") \
+        .replace("Name=Porzellan", "Name=Aurora")
     kon = (ROOT / "theme/konsole/CreativeGraphit.colorscheme").read_text()
     kon = swap_triplets(kon).replace("Description=Graphit", "Description=Porzellan")
     files[ROOT / "theme/konsole/CreativePorzellan.colorscheme"] = kon
