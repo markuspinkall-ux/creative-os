@@ -5952,5 +5952,8 @@
  "Broadcast und Deck öffnen sich jetzt direkt am Systemtray wie Lautstärke und Bluetooth – Mikrofon rauschfrei, Kamera-Effekt bzw. Stream Decks und Helligkeit; die ganze App gibt es über „Als Fenster öffnen“": "Broadcast and Deck now open right at the system tray like volume and Bluetooth – noise-free microphone and camera effect, or Stream Decks and brightness; the full app is available via “Open as window”",
  "Deinstallierte Programme verschwinden überall: keine Überreste der alten Android-Funktion (Kontakte, Messages) mehr unter „Ausgeblendete Apps“ oder in Systemsteuerung › Apps": "Uninstalled programs disappear everywhere: no leftovers of the old Android feature (Contacts, Messages) under “Hidden apps” or in Control Center › Apps",
  "Systemsteuerung: „Ausgeblendete Apps“ steht jetzt unter Apps (ganz unten) statt unter Darstellung": "Control Center: “Hidden apps” is now under Apps (at the bottom) instead of Appearance",
- "Kein Arbeitsflächen-Umschalter mehr: nur noch eine Arbeitsfläche, keine Übersicht über die Ecke oben links": "No more workspace switcher: just one workspace, no overview via the top-left corner"
+ "Kein Arbeitsflächen-Umschalter mehr: nur noch eine Arbeitsfläche, keine Übersicht über die Ecke oben links": "No more workspace switcher: just one workspace, no overview via the top-left corner",
+ "Linux-Kernel": "Linux kernel",
+ "Wird mit jedem Gibeon-OS-Update erneuert – immer passend zu Grafiktreiber und Secure Boot.": "Renewed with every Gibeon OS update – always matching the graphics driver and Secure Boot.",
+ "Software & Updates zeigt die Version des Linux-Kernels – er kommt mit jedem Gibeon-OS-Update": "Software & Updates shows the Linux kernel version – it comes with every Gibeon OS update"
 }
