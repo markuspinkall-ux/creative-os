@@ -1,4 +1,4 @@
-"""Design Graphit/Porzellan: Einstellungen lesen/schreiben, Paletten, erzeugte Dateien aktuell."""
+"""Design Aurora (früher Graphit/Porzellan): Einstellungen lesen/schreiben, Paletten, erzeugte Dateien aktuell."""
 import os
 import subprocess
 import sys
@@ -21,111 +21,72 @@ class LookTest(unittest.TestCase):
         os.environ.pop("XDG_CONFIG_HOME", None)
 
     def test_themed(self):
+        """Graphit-Farben fertiger Apps landen im hellen Aurora-Design."""
         css = "background:#12151b; color:#DCE6FF; border:1px solid rgba(255,255,255,0.1); a:#8fb3ff; x:#123456"
-        self.assertEqual(look.themed(css), css)            # Graphit + Blau: unverändert
-        look.write("porzellan", "blau")
         out = look.themed(css)
-        self.assertIn("#e9eef6", out)
-        self.assertIn("#1c2433", out)
-        self.assertIn("rgba(28,36,51,0.1)", out)
-        self.assertIn("#3d6fe0", out)
+        self.assertIn("#eef0f8", out)
+        self.assertIn("#1b1f3a", out)
+        self.assertIn("rgba(27,31,58,0.1)", out)
+        self.assertIn("#4f5be3", out)
         self.assertIn("#123456", out)                      # unbekannte Farben bleiben
-        look.write("graphit", "gruen")
-        self.assertEqual(look.themed("#8fb3ff"), "#6fdcc0")
         self.assertEqual(look.themed(None), None)
 
     def test_default_and_write(self):
-        self.assertEqual(look.read(), ("graphit", "blau"))
-        self.assertEqual(look.write("porzellan"), ("porzellan", "blau"))
-        self.assertEqual(look.write(accent="lila"), ("porzellan", "lila"))
-        self.assertEqual(look.write("quatsch", "pink"), ("porzellan", "lila"))
-        text = look.path().read_text()
-        self.assertIn("[Look]", text)
-        self.assertIn("design=porzellan", text)
+        """Nur noch Aurora (intern „porzellan“) mit festem Indigo – alte Einstellungen zählen nicht."""
+        self.assertEqual(look.read(), ("porzellan", "blau"))
+        self.assertEqual(look.write("graphit", "orange"), ("porzellan", "blau"))
         self.assertTrue(look.is_light())
+        self.assertIsNone(look.tint_for())
 
     def test_palette(self):
-        dark = look.palette({"ground": "x", "eigene": "y"})
-        self.assertEqual(dark, {"ground": "#12151b", "eigene": "y"})
-        look.write("porzellan", "gruen")
         pal = look.palette()
         self.assertEqual((pal["ground"], pal["text"], pal["accent"], pal["accentText"]),
-                         ("#e9f6f3", "#1c2433", "#1f9e7f", "#ffffff"))      # Fläche leicht grün getönt
+                         ("#eef0f8", "#1b1f3a", "#4f5be3", "#ffffff"))
+        self.assertEqual(look.palette({"ground": "x", "eigene": "y"}), {"ground": "#eef0f8", "eigene": "y"})
 
     def test_default_wallpaper(self):
-        """Standard ist die Welle – als Standbild in Design und Akzentfarbe."""
+        """Standard ist „Aurora“ (heller Pastell-Hintergrund mit Wellen) – als Standbild."""
         qml = ROOT / "shell/creative_shell/qml"
         self.assertEqual(look.default_wallpaper(qml).relative_to(qml).as_posix(),
-                         "Creative/wallpapers/szenen/welle/bild.svg")
-        look.write("porzellan", "lila")
-        self.assertEqual(look.default_wallpaper(qml).relative_to(qml).as_posix(),
-                         "Creative/wallpapers-light/szenen/welle/bild-lila.svg")
+                         "Creative/wallpapers-light/szenen/aurora/bild.svg")
 
-    def test_toenung_in_akzentfarbe(self):
-        """Fenster/Startmenü nehmen den Farbton der Akzentfarbe an – Helligkeit/Sättigung des Designs."""
-        import colorsys
-        self.assertEqual(look.read_colors(), {"accentTint": 1, "menuOpacity": 0})
-        look.write("graphit", "blau")
-        self.assertEqual(look.palette()["surface"], look.GRAPHIT["surface"])     # Blau: Design unverändert
-        self.assertEqual(look.themed("background:#12151b"), "background:#12151b")
-        look.write("graphit", "orange")
-        ground = look.palette()["ground"]
-        r, g, b = (int(ground[i:i + 2], 16) for i in (1, 3, 5))
-        self.assertTrue(r > g > b, ground)                                       # warm statt blaugrau
-        l0 = colorsys.rgb_to_hls(*(int(look.GRAPHIT["ground"][i:i + 2], 16) / 255 for i in (1, 3, 5)))[1]
-        l1 = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)[1]
-        self.assertAlmostEqual(l0, l1, delta=0.01)                               # gleich hell
-        self.assertEqual(look.themed("background:#12151b"), "background:" + ground)
-        self.assertEqual(look.themed("color:#dce6ff"), "color:#dce6ff")          # Schrift bleibt
-        look.write("graphit", "grau")
-        s = look.palette()["surface"]
-        self.assertTrue(s[1:3] == s[3:5] == s[5:7], s)                           # neutral grau
-        # ausschalten: Design-Farben, Deckkraft bleibt beim Designwechsel erhalten
-        self.assertEqual(look.write_colors(accentTint=0, menuOpacity=40), {"accentTint": 0, "menuOpacity": 40})
-        look.write("porzellan", "lila")
-        self.assertEqual(look.read_colors(), {"accentTint": 0, "menuOpacity": 40})
-        self.assertEqual(look.palette()["ground"], look.PORZELLAN["ground"])
-        look.write_colors(accentTint=1, menuOpacity=500)
-        self.assertEqual(look.read_colors(), {"accentTint": 1, "menuOpacity": 0})
-        # alte freie Farbregler werden nicht mehr gelesen
-        look.path().write_text("[Look]\ndesign=graphit\naccent=blau\nwindowHue=150\nmenuHue=280\n")
-        self.assertEqual(look.palette()["surface"], look.GRAPHIT["surface"])
-
-    def test_fensterrahmen_in_akzentfarbe(self):
-        import tempfile
+    def test_kein_einfaerben(self):
+        """Akzentfarbe und Tönung gibt es nicht mehr – auch alte look.conf färbt nichts mehr ein."""
+        look.path().parent.mkdir(parents=True, exist_ok=True)
+        look.path().write_text("[Look]\ndesign=graphit\naccent=orange\naccentTint=1\nmenuOpacity=40\n")
+        self.assertEqual(look.read(), ("porzellan", "blau"))
+        self.assertIsNone(look.tint_for())
+        self.assertEqual(look.palette()["surface"], look.PORZELLAN["surface"])
+        self.assertEqual(look.read_colors()["menuOpacity"], 40)            # Deckkraft des Startmenüs bleibt
         with tempfile.TemporaryDirectory() as d:
-            look.write("graphit", "blau")
-            self.assertEqual(look.write_kde_scheme(ROOT / "theme", d), "CreativeGraphit")
-            look.write("graphit", "gruen")
-            name = look.write_kde_scheme(ROOT / "theme", d)
-            self.assertEqual(name, "CreativeGraphitGruen")
-            text = (Path(d) / f"{name}.colors").read_text()
-            self.assertIn("ColorScheme=CreativeGraphitGruen", text)
-            self.assertIn("AccentColor=111,220,192", text)                        # Akzent statt Blau
-            self.assertNotIn("143,179,255", text)
-            self.assertNotIn("activeBackground=28,32,41", text)                   # Titelleiste getönt
-            self.assertIn("ForegroundNormal=220,230,255", text)                   # Schrift bleibt
-            look.write_colors(accentTint=0)
-            self.assertEqual(look.write_kde_scheme(ROOT / "theme", d), "CreativeGraphitGruenUngetoent")
+            self.assertEqual(look.write_kde_scheme(ROOT / "theme", d), "CreativePorzellan")
+        theme = (ROOT / "shell/creative_shell/qml/Creative/Theme.qml").read_text()
+        self.assertIn("readonly property bool light: true", theme)
+        self.assertIn("readonly property var surfaceTint: null", theme)
+        seite = (ROOT / "settings/creative_settings/qml/pages/LookPage.qml").read_text()
+        self.assertNotIn("look.setDesign", seite)
+        self.assertNotIn("look.setAccent", seite)
+        self.assertNotIn("setAccentTint", seite)
 
-    def test_nur_welle_ohne_rakete(self):
+    def test_nur_aurora(self):
         qml = ROOT / "shell/creative_shell/qml/Creative"
         for base in ("wallpapers", "wallpapers-light"):
-            self.assertEqual(sorted(p.name for p in (qml / base / "szenen").iterdir()), ["welle"])
-            self.assertFalse((qml / base / "szenen/welle/rakete.svg").exists())
-        self.assertEqual([s for s, _ in look.SCENES], ["welle"])
+            self.assertEqual(sorted(p.name for p in (qml / base / "szenen").iterdir()), ["aurora"])
+        self.assertEqual([s for s, _ in look.SCENES], ["aurora"])
 
-    def test_welle_in_akzentfarbe(self):
+    def test_aurora_wellen(self):
+        """Die Wellen bewegen sich langsam (eine Runde 90 s), Bänder mit eigenem Farbverlauf und Lichtkanten."""
         import json
-        data = json.loads((ROOT / "shell/creative_shell/qml/Creative/wallpapers/szenen/welle/ebenen.json").read_text())
-        self.assertFalse(any(l.get("file") == "rakete.svg" for l in data["layers"]))
+        data = json.loads((ROOT / "shell/creative_shell/qml/Creative/wallpapers/szenen/aurora/ebenen.json").read_text())
+        self.assertGreaterEqual(data["duration"], 60000)
+        wellen = [l for l in data["layers"] if l["kind"] == "waves"]
+        self.assertEqual(len(wellen), 2)
+        for l in wellen:
+            for r in l["ribbons"]:
+                self.assertEqual(len(r["c"]), 3)
+        # Altdaten: eine früher gewählte Szene zeigt Aurora
         look.write("graphit", "orange")
-        out = look.accent_scene(json.loads(json.dumps(data)))
-        self.assertEqual(out["grund"], "grund-orange.svg")
-        self.assertEqual({l["color"] for l in out["layers"] if l["kind"] == "waves"}, {data["accents"]["orange"]["color"]})
-        for acc in data["accents"].values():
-            self.assertTrue((ROOT / "shell/creative_shell/qml/Creative/wallpapers/szenen/welle" / acc["grund"]).exists())
-            self.assertTrue((ROOT / "login/creative/welle/graphit" / acc["grund"]).exists())
+        self.assertEqual(look.accent_scene(json.loads(json.dumps(data))), data)
 
     def test_generated_files_current(self):
         res = subprocess.run([sys.executable, str(ROOT / "tools/porzellan.py"), "--check"], capture_output=True, text=True)
@@ -137,14 +98,3 @@ class LookTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-
-def test_obsidian_entfernt(tmp_path, monkeypatch):
-    """Obsidian gibt es nicht mehr: ein gespeichertes „obsidian“ gilt als Graphit."""
-    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
-    from creative_shell import look
-    look.path().parent.mkdir(parents=True, exist_ok=True)
-    look.path().write_text("[Look]\ndesign=obsidian\naccent=grau\n")
-    assert look.read() == ("graphit", "grau") and not look.is_light()
-    assert look.palette()["ground"] == "#161616"          # Graphit, mit Akzent Grau neutral getönt
-    assert "obsidian" not in look.DESIGNS

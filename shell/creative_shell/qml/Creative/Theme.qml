@@ -3,8 +3,9 @@ import QtQuick
 import QtCore
 
 // Design von Gibeon OS – alle Farben und Maße an einer Stelle.
-// „Graphit“ (dunkel) oder „Porzellan“ (hell), dazu eine Akzentfarbe.
-// Gewählt wird in den Einstellungen → Darstellung (Datei ~/.config/creative-os/look.conf).
+// Seit Dez. 2026 nur noch „Aurora“: hell, Pastellwellen, Akzent Indigo – fest, ohne Einfärben.
+// (Die dunklen Werte unten stammen von „Graphit“ und werden nicht mehr benutzt.)
+// Deckkraft des Startmenüs: Einstellungen → Darstellung (Datei ~/.config/creative-os/look.conf).
 QtObject {
     id: theme
 
@@ -18,13 +19,12 @@ QtObject {
         property int accentTint: 1
         property int menuOpacity: 0
     }
-    readonly property bool light: look.design === "porzellan"
-    readonly property string accentName: ["blau", "gruen", "orange", "lila", "grau"].indexOf(look.accent) >= 0 ? look.accent : "blau"
+    readonly property bool light: true
+    readonly property string accentName: "blau"
 
     // Tönung in der Akzentfarbe (wie look.tinted in Python): Farbton der Akzentfarbe, Sättigung und
     // Helligkeit des Designs – Blau = unverändert, Grau = neutral grau.
-    readonly property var surfaceTint: look.accentTint === 0 ? null
-                                : ({ "gruen": 164, "orange": 24, "lila": 260, "grau": "grau" })[accentName]
+    readonly property var surfaceTint: null
     readonly property real menuOpacity: look.menuOpacity >= 10 && look.menuOpacity <= 100 ? look.menuOpacity / 100 : 0
     function hueTint(c, t) {
         if (t === null || t === undefined)
@@ -42,15 +42,15 @@ QtObject {
     }
 
     // Flächen
-    readonly property color ground: hueTint(light ? "#e9eef6" : "#12151b", surfaceTint)
+    readonly property color ground: hueTint(light ? "#eef0f8" : "#12151b", surfaceTint)
     readonly property color surface: hueTint(light ? "#ffffff" : "#1c2029", surfaceTint)
-    readonly property color footer: hueTint(light ? "#f4f6fa" : "#171a22", surfaceTint)
-    readonly property color raised: hueTint(light ? "#eef1f6" : "#232836", surfaceTint)
+    readonly property color footer: hueTint(light ? "#f5f6fb" : "#171a22", surfaceTint)
+    readonly property color raised: hueTint(light ? "#f0f1f9" : "#232836", surfaceTint)
     readonly property color bar: light ? Qt.rgba(1, 1, 1, 0.86) : Qt.rgba(26 / 255, 30 / 255, 38 / 255, 0.94)
-    readonly property color track: light ? "#cdd5e2" : "#3a4252"
+    readonly property color track: light ? "#d6d9ec" : "#3a4252"
     // Fluid-Glas: durchscheinend; KWin zeichnet den Hintergrund dahinter weich.
     // Ohne Weichzeichnen (glassSolid) etwas dichter, damit Schrift lesbar bleibt.
-    readonly property color glass: light ? Qt.rgba(1, 1, 1, 0.52) : Qt.rgba(28 / 255, 33 / 255, 46 / 255, 0.50)
+    readonly property color glass: light ? Qt.rgba(1, 1, 1, 0.56) : Qt.rgba(28 / 255, 33 / 255, 46 / 255, 0.50)
     readonly property color glassSolid: light ? Qt.rgba(1, 1, 1, 0.82) : Qt.rgba(26 / 255, 30 / 255, 40 / 255, 0.86)
     readonly property color glassEdge: light ? Qt.rgba(1, 1, 1, 0.85) : Qt.rgba(1, 1, 1, 0.13)
     readonly property color glassShine: light ? Qt.rgba(1, 1, 1, 0.95) : Qt.rgba(1, 1, 1, 0.20)
@@ -59,13 +59,13 @@ QtObject {
     readonly property real sheenStreak: light ? 0.16 : 0.035
 
     // Schrift: eine einheitliche Farbe (Graphit: weiß-blau, Porzellan: dunkles Blaugrau)
-    readonly property color text: light ? "#1c2433" : "#dce6ff"
-    readonly property color textMuted: light ? Qt.rgba(28 / 255, 36 / 255, 51 / 255, 0.62)
+    readonly property color text: light ? "#1b1f3a" : "#dce6ff"
+    readonly property color textMuted: light ? Qt.rgba(27 / 255, 31 / 255, 58 / 255, 0.62)
                                              : Qt.rgba(220 / 255, 230 / 255, 255 / 255, 0.6)
 
     // Akzente
     readonly property var accents: ({
-        "blau":   { dark: "#8fb3ff", light: "#3d6fe0" },
+        "blau":   { dark: "#8fb3ff", light: "#4f5be3" },
         "gruen":  { dark: "#6fdcc0", light: "#1f9e7f" },
         "orange": { dark: "#ffb07a", light: "#d9773a" },
         "lila":   { dark: "#c3a6ff", light: "#7c4ddb" },

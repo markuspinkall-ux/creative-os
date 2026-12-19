@@ -50,7 +50,8 @@ def test_eigene_gruppen_ki_und_gamelauncher():
     """KI-Werkzeuge und Spiele-Plattformen haben eigene Gruppen; Kategorien bleiben deutsche Kennungen
     (übersetzt wird erst bei der Anzeige – sonst passt die Sortierung auf Englisch nicht)."""
     for app in ("creative-3d.desktop", "gibeon-3dmalen.desktop", "gibeon-bildgenerator.desktop",
-                "gibeon-musik.desktop", "gibeon-lieder.desktop", "gibeon-thumbnail.desktop"):
+                "gibeon-musik.desktop", "gibeon-lieder.desktop", "gibeon-thumbnail.desktop",
+                "gibeon-stimmen.desktop"):
         assert apps.category_of(_e(app, ["Graphics"])) == "KI Tools", app
     for app in ("gibeon-epic.desktop", "steam.desktop"):
         assert apps.category_of(_e(app, ["Game"])) == "Gamelauncher", app
@@ -63,6 +64,8 @@ def test_gruppen_kommunikation_support_und_stern():
         assert apps.category_of(_e(app, ["Network"])) == "Kommunikation", app
     for app in ("gibeon-forum.desktop", "gibeon-fehler-melden.desktop"):
         assert apps.category_of(_e(app, ["Network"])) == "Support", app
+        # stehen als runde Knöpfe oben rechts auf dem Schreibtisch, nicht im Startmenü
+        assert app in apps.ALWAYS_HIDDEN, app
     # Steam, Epic Games Launcher und Terminal werden mit Gibeon OS ausgeliefert – kein Stern
     assert not apps.is_foreign(_e("steam.desktop", ["Game"]))
     assert not apps.is_foreign(_e("com.valvesoftware.Steam.desktop", ["Game"]))

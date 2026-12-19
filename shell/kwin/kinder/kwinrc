@@ -1,0 +1,40 @@
+# KWin im Kinderkonto (zusätzlich zu /usr/share/creative-os/xdg/kwinrc, hat Vorrang):
+# keine Bildschirmecken, keine Fensterübersicht, keine Windows-Taste – nur der Kinder-Launcher
+# und was daraus gestartet wurde. Tastenkürzel (Alt+Tab & Co.) sperrt die Sitzung zusätzlich
+# über kglobalaccel, bis ein Erwachsener „Für Erwachsene“ mit seinem Passwort bestätigt.
+
+[ModifierOnlyShortcuts]
+Meta=
+
+[ElectricBorders]
+Top=None
+TopRight=None
+Right=None
+BottomRight=None
+Bottom=None
+BottomLeft=None
+Left=None
+TopLeft=None
+
+[TouchEdges]
+Top=None
+Right=None
+Bottom=None
+Left=None
+
+[Effect-overview]
+BorderActivate=9
+TouchBorderActivate=9
+
+[Effect-windowview]
+BorderActivateAll=9
+TouchBorderActivate=9
+
+[TabBox]
+# Alt+Tab-Liste nie zeigen (die Kürzel selbst sind ohnehin gesperrt)
+ShowTabBox=false
+
+[Plugins]
+overviewEnabled=false
+windowviewEnabled=false
+desktopchangeosdEnabled=false

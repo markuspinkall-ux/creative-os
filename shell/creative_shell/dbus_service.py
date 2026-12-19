@@ -56,11 +56,13 @@ class ShellBus(QObject):
 
     @Slot(bool)
     def screenSaverChanged(self, active):
-        if active:
-            self._shell.closePopups()
-            self._shell.hideBubble()
-        else:
-            self._shell.restoreDesktop()
+        # Sperren/Benutzerwechsel: Popups schließen. Nicht jede Oberfläche hat jede Funktion
+        # (z. B. die Sprechblase des Sprachassistenten) – fehlende einfach überspringen.
+        namen = ("closePopups", "hideBubble") if active else ("restoreDesktop",)
+        for name in namen:
+            fn = getattr(self._shell, name, None)
+            if callable(fn):
+                fn()
 
     # ---- Startmenü: ausgeblendete Apps (Systemsteuerung › Darstellung) ----
     @Slot(result=str)
@@ -101,9 +103,11 @@ class ShellBus(QObject):
     def widgetState(self):
         extras = self._widgets["extras"]
         return json.dumps({
-            **{name: self._widgets[name].enabled for name in ("shelf", "stats", "rss", "weather")},
+            **{name: self._widgets[name].enabled for name in ("shelf", "stats", "rss", "weather", "kalender", "boerse")
+               if name in self._widgets},
             "clock": extras.clockEnabled, "clockInstalled": extras.clockInstalled,
             "twitch": extras.twitchEnabled, "channels": extras.channel_names(),
+            "miniplayer": extras.miniplayerEnabled,
             "notes": extras.notesEnabled, "notesInstalled": extras.notesInstalled,
             "akku": extras.akkuEnabled, "akkuInstalled": extras.akkuInstalled,
             "ki": self._widgets["ki"].enabled,
@@ -115,7 +119,7 @@ class ShellBus(QObject):
     @Slot(str, bool, result=str)
     def setWidgetEnabled(self, name, enabled):
         try:
-            if name in ("shelf", "stats", "rss", "weather", "ki", "uebersetzer", "viz"):
+            if name in ("shelf", "stats", "rss", "weather", "kalender", "boerse", "ki", "uebersetzer", "viz"):
                 self._widgets[name].setEnabled(enabled)
             else:
                 self._widgets["extras"].setEnabled(name, enabled)

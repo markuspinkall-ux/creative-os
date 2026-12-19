@@ -11,7 +11,8 @@ spec.loader.exec_module(gpu)
 
 def test_alle_ki_apps_nutzen_es():
     for path, app in (("bildgenerator/gibeon-bildgenerator", "bildgenerator"), ("creative3d/creative-3d", "3d"),
-                      ("musik/gibeon-musik", "musik"), ("lieder/gibeon-lieder", "lieder")):
+                      ("musik/gibeon-musik", "musik"), ("lieder/gibeon-lieder", "lieder"),
+                      ("stimmen/gibeon-stimmen", "stimmen")):
         text = (ROOT / path).read_text(encoding="utf-8")
         assert f'gibeon_gpu.run_args("{app}")' in text, path
         assert f'gibeon_gpu.make_room(self, "{app}")' in text, path

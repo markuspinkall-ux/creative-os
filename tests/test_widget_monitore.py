@@ -24,7 +24,7 @@ def test_obere_leiste_bei_maximiert():
     assert "maximized: isMaximized(w)" in js and "fullscreen: !!w.fullScreen" in js
     assert "creative-abstandEnabled=false" in (ROOT / "shell/kwin/kwinrc").read_text(encoding="utf-8")
     bar = (ROOT / "shell/creative_shell/qml/surfaces/Taskbar.qml").read_text(encoding="utf-8")
-    assert "id: clockPill" in bar and "anchors.right: clockPill.left" in bar
+    assert "id: clockPill" in bar and "id: rightRow" in bar          # Aurora: Uhr schlicht rechts in der Taskleiste
     top = (ROOT / "shell/creative_shell/qml/surfaces/Topbar.qml").read_text(encoding="utf-8")
     assert "toggleCalendar" not in top
     # eingefahren: nur ein Streifen oben nimmt die Maus, dann fährt die Leiste herein
@@ -63,7 +63,9 @@ def test_obere_leiste_fluid():
     tray = (ROOT / "shell/creative_shell/qml/surfaces/TrayIcons.qml").read_text(encoding="utf-8")
     assert "trayApps.items" in tray and 'text: "Gibeon OS"' in top
     bar = (ROOT / "shell/creative_shell/qml/surfaces/Taskbar.qml").read_text(encoding="utf-8")
-    assert ("toggleQuickPanel" not in bar or "visible: shell.trayInTaskbar" in bar) and "trash.open()" in bar
+    assert ("toggleQuickPanel" not in bar or "visible: shell.trayInTaskbar" in bar)
+    start = (ROOT / "shell/creative_shell/qml/surfaces/StartMenu.qml").read_text(encoding="utf-8")
+    assert "trash.open()" in start                                     # Papierkorb: seit Aurora im Startmenü
     assert "shell.toggleCalendar(root.screenName)" in bar
     main = (ROOT / "shell/creative_shell/__main__.py").read_text(encoding="utf-8")
     assert '"Topbar.qml"' in main and "TOP_HEIGHT = 50" in main

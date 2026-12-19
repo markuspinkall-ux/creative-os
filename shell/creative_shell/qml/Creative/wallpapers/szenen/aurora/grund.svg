@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 3840 2160">
+  <!-- Gibeon OS – Hintergrund „Aurora“ -->
+  <defs><radialGradient id="w0" cx="260" cy="1700" r="1350" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffd3bc" stop-opacity="0.75"/><stop offset="0.55" stop-color="#ffd3bc" stop-opacity="0.338"/><stop offset="1" stop-color="#ffd3bc" stop-opacity="0"/></radialGradient><radialGradient id="w1" cx="2780" cy="820" r="1350" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff0c6" stop-opacity="0.7"/><stop offset="0.55" stop-color="#fff0c6" stop-opacity="0.315"/><stop offset="1" stop-color="#fff0c6" stop-opacity="0"/></radialGradient><radialGradient id="w2" cx="3560" cy="1950" r="1150" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#e2d6ff" stop-opacity="0.75"/><stop offset="0.55" stop-color="#e2d6ff" stop-opacity="0.338"/><stop offset="1" stop-color="#e2d6ff" stop-opacity="0"/></radialGradient><radialGradient id="w3" cx="1900" cy="1780" r="1250" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#cdeefa" stop-opacity="0.65"/><stop offset="0.55" stop-color="#cdeefa" stop-opacity="0.293"/><stop offset="1" stop-color="#cdeefa" stop-opacity="0"/></radialGradient><radialGradient id="w4" cx="3300" cy="120" r="950" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#d3f1fb" stop-opacity="0.6"/><stop offset="0.55" stop-color="#d3f1fb" stop-opacity="0.270"/><stop offset="1" stop-color="#d3f1fb" stop-opacity="0"/></radialGradient><radialGradient id="w5" cx="820" cy="260" r="1100" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#eceffe" stop-opacity="0.55"/><stop offset="0.55" stop-color="#eceffe" stop-opacity="0.248"/><stop offset="1" stop-color="#eceffe" stop-opacity="0"/></radialGradient><radialGradient id="w6" cx="1500" cy="900" r="900" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f4f0ff" stop-opacity="0.45"/><stop offset="0.55" stop-color="#f4f0ff" stop-opacity="0.203"/><stop offset="1" stop-color="#f4f0ff" stop-opacity="0"/></radialGradient></defs>
+  <rect width="3840" height="2160" fill="#f6f7fb"/>
+  <rect width="3840" height="2160" fill="url(#w0)"/>
+  <rect width="3840" height="2160" fill="url(#w1)"/>
+  <rect width="3840" height="2160" fill="url(#w2)"/>
+  <rect width="3840" height="2160" fill="url(#w3)"/>
+  <rect width="3840" height="2160" fill="url(#w4)"/>
+  <rect width="3840" height="2160" fill="url(#w5)"/>
+  <rect width="3840" height="2160" fill="url(#w6)"/>
+</svg>

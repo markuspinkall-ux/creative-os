@@ -31,7 +31,7 @@ W, H = 1280, 720
 BACKGROUNDS = [("farbe", tr("Einfarbig")), ("verlauf", tr("Farbverlauf")), ("bild", tr("Eigenes Bild"))]
 FRAMES = [("kein", tr("Kein Rahmen")), ("schlicht", tr("Schlicht")), ("abgerundet", tr("Abgerundet")),
           ("neon", tr("Neon-Leuchten")), ("comic", tr("Comic-Kante")), ("doppelt", tr("Doppelte Linie"))]
-STICKERS = [("neu", "NEU", "#e5484d"), ("live", "LIVE", "#e5484d"), ("teil", tr("TEIL 2"), "#3d6fe0"),
+STICKERS = [("neu", "NEU", "#e5484d"), ("live", "LIVE", "#e5484d"), ("teil", tr("TEIL 2"), "#4f5be3"),
             ("exklusiv", "EXKLUSIV", "#d9a400"), ("tipp", "TIPP", "#1f9e7f"), ("pfeil", tr("Pfeil"), "#ffd400"),
             ("kreis", tr("Kreis"), "#ffd400")]
 # Farbvorschläge (kräftig, wie auf YouTube üblich)

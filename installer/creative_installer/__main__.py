@@ -245,7 +245,11 @@ def main():
     installer = Installer(demo=demo)
     ctx = engine.rootContext()
     ctx.setContextProperty("installer", installer)
-    ctx.setContextProperty("wallpaperUrl", QUrl.fromLocalFile(str(qml_root / "Creative" / "wallpapers" / "graphit.svg")))
+    # Aurora-Hintergrund wie auf dem Schreibtisch, G-Logo aus dem Gibeon-Design
+    aurora = qml_root / "Creative" / "wallpapers" / "szenen" / "aurora" / "bild.svg"
+    ctx.setContextProperty("wallpaperUrl", QUrl.fromLocalFile(str(aurora if aurora.exists() else
+                                                                   qml_root / "Creative" / "wallpapers" / "graphit.svg")))
+    ctx.setContextProperty("logoUrl", QUrl.fromLocalFile(str(qml_root / "Creative" / "gibeon-g.svg")))
     start_step = 0
     for arg in sys.argv:
         if arg.startswith("--step="):

@@ -11,30 +11,20 @@ from pathlib import Path
 START = '    // BEGIN CREATIVE LOCKSCREEN STYLE\n'
 END = '    // END CREATIVE LOCKSCREEN STYLE\n'
 STYLE = '''    // BEGIN CREATIVE LOCKSCREEN STYLE
-    // Design aus den Einstellungen → Darstellung (Graphit dunkel / Porzellan hell)
-    QtCore.Settings {
-        id: creativeLook
-        location: QtCore.StandardPaths.writableLocation(QtCore.StandardPaths.ConfigLocation) + "/creative-os/look.conf"
-        category: "Look"
-        property string design: "graphit"
-        property string accent: "blau"
-    }
-    readonly property bool creativeLight: creativeLook.design === "porzellan"
-    readonly property var creativeAccents: ({ "blau": ["#8fb3ff", "#3d6fe0"], "gruen": ["#6fdcc0", "#1f9e7f"],
-                                              "orange": ["#ffb07a", "#d9773a"], "lila": ["#c3a6ff", "#7c4ddb"],
-                                              "grau": ["#444448", "#505055"] })
-    Kirigami.Theme.textColor: creativeLight ? "#1c2433" : "#dce6ff"
-    Kirigami.Theme.backgroundColor: creativeLight ? "#ffffff" : "#1c2029"
-    Kirigami.Theme.highlightColor: (creativeAccents[creativeLook.accent] || creativeAccents["blau"])[creativeLight ? 1 : 0]
-    Kirigami.Theme.highlightedTextColor: creativeLight ? "#ffffff" : creativeLook.accent === "grau" ? "#eef1f6" : "#12151b"
-    Kirigami.Theme.negativeTextColor: creativeLight ? "#d23c45" : "#ff8a8e"
+    // Aurora-Design (seit Dez. 2026 fest): hell, Akzent Indigo – wie Anmeldung und Schreibtisch
+    readonly property bool creativeLight: true
+    Kirigami.Theme.textColor: "#1b1f3a"
+    Kirigami.Theme.backgroundColor: "#ffffff"
+    Kirigami.Theme.highlightColor: "#4f5be3"
+    Kirigami.Theme.highlightedTextColor: "#ffffff"
+    Kirigami.Theme.negativeTextColor: "#d23c45"
 
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 28
         text: "Gibeon OS · gesperrt"
-        color: creativeLight ? "#46506a" : "#bac6df"
+        color: "#5c6283"
         font.family: "Arial"
         font.pixelSize: 13
     }

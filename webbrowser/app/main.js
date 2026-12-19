@@ -9,6 +9,11 @@ if (process.argv.includes('--discord')) {
   require('./discord/main.js');
   return;   // eslint-disable-line no-unreachable -- CommonJS: Rest des Browsers nicht laden
 }
+// Teams (Microsoft Teams Web in eigenem Fenster) ebenso – eigene App in teams/
+if (process.argv.includes('--teams')) {
+  require('./teams/main.js');
+  return;   // eslint-disable-line no-unreachable -- CommonJS: Rest des Browsers nicht laden
+}
 // Browser – Hauptprozess.
 // Jedes Fenster: unten die Tabs (je ein WebContentsView), darüber die Oberfläche (ui/), ein
 // durchsichtiger WebContentsView. Öffnet die Oberfläche ein Menü, wird sie kurz fensterhoch.
@@ -71,7 +76,7 @@ process.on('unhandledRejection', (e) => console.error('Browser – Fehler:', e &
 
 // ---- Design von Gibeon OS: Graphit (dunkel) / Porzellan (hell) + Akzentfarbe -------------------
 // Gleiche Quelle wie Taskleiste und Systemsteuerung: ~/.config/creative-os/look.conf
-const ACCENTS = { blau: ['#8fb3ff', '#3d6fe0'], gruen: ['#6fdcc0', '#1f9e7f'], orange: ['#ffb07a', '#d9773a'], lila: ['#c3a6ff', '#7c4ddb'], grau: ['#444448', '#505055'] };
+const ACCENTS = { blau: ['#8fb3ff', '#4f5be3'], gruen: ['#6fdcc0', '#1f9e7f'], orange: ['#ffb07a', '#d9773a'], lila: ['#c3a6ff', '#7c4ddb'], grau: ['#444448', '#505055'] };
 const lookFile = () => path.join(process.env.XDG_CONFIG_HOME || path.join(app.getPath('home'), '.config'), 'creative-os', 'look.conf');
 function readLook() {
   let design = 'graphit';
@@ -270,6 +275,7 @@ function prepareSession(ses, isPrivate) {
   const AUTO = new Set(['fullscreen', 'clipboard-sanitized-write', 'pointerLock', 'keyboardLock', 'speaker-selection']);
   ses.setPermissionRequestHandler((wc, permission, callback, details) => {
     if (AUTO.has(permission)) return callback(true);
+    if (permission === 'serial' && mblockSerial(details.requestingUrl || wc.getURL())) return callback(true);
     const origin = originOf(details.requestingUrl || wc.getURL());
     const key = `${origin}|${permission}`;
     const remembered = isPrivate ? undefined : store.data.permissions[key];
@@ -283,8 +289,11 @@ function prepareSession(ses, isPrivate) {
   });
   ses.setPermissionCheckHandler((wc, permission, requestingOrigin) => {
     if (AUTO.has(permission)) return true;
+    if (permission === 'serial' && mblockSerial(requestingOrigin)) return true;
     return store.data.permissions[`${originOf(requestingOrigin)}|${permission}`] === true;
   });
+
+  if (APP_NAME === 'mblock' && APP_URL) setupMblockSerial(ses);
 
   ses.on('will-download', (_e, item, wc) => {
     const dir = app.getPath('downloads');
@@ -315,6 +324,34 @@ function prepareSession(ses, isPrivate) {
     }
     broadcast();
   });
+}
+
+// ---- mBlock (Kinder-Launcher): Roboter am USB-Kabel ------------------------------------------------
+// Die Webversion von mBlock verbindet sich per „Direktverbindung“ (Web Serial) oder über mLink.
+// Für die Direktverbindung braucht Electron eine eigene Portauswahl: Nur im mBlock-Fenster und nur
+// für Seiten von mblock.cc/makeblock.com wird der Roboter ohne Rückfrage gewählt – Kinder sollen
+// keine Gerätelisten verstehen müssen. Überall sonst bleibt Web Serial aus.
+const MBLOCK_SITES = /(^|\.)(mblock\.cc|makeblock\.com)$/i;
+// USB-Seriell-Chips von mBot, CyberPi, Ranger, Arduino: CH340, CP210x, FTDI, Arduino, Espressif
+const MBLOCK_VENDORS = new Set([0x1a86, 0x10c4, 0x0403, 0x2341, 0x2a03, 0x303a]);
+
+function mblockSerial(u) {
+  if (APP_NAME !== 'mblock' || !APP_URL) return false;
+  try { return new URL(u).protocol === 'https:' && MBLOCK_SITES.test(new URL(u).hostname); } catch (_) { return false; }
+}
+
+function setupMblockSerial(ses) {
+  const known = (p) => {
+    const v = String(p.vendorId || '');
+    return MBLOCK_VENDORS.has(parseInt(v, 10)) || MBLOCK_VENDORS.has(parseInt(v, 16));
+  };
+  ses.on('select-serial-port', (event, ports, wc, callback) => {
+    event.preventDefault();
+    if (!mblockSerial(wc.getURL())) return callback('');
+    const pick = ports.find(known) || ports.find((p) => /tty(USB|ACM)/.test(p.portName || '')) || null;
+    callback(pick ? pick.portId : '');
+  });
+  ses.setDevicePermissionHandler((d) => d.deviceType === 'serial' && mblockSerial(d.origin));
 }
 
 function siteOf(u) {
@@ -517,8 +554,12 @@ class Win {
     wc.on('zoom-changed', (_e, dir) => tab.win.zoom(dir === 'in' ? 1 : -1, tab));
     wc.on('before-input-event', (e, input) => { if (tab.win.shortcut(input, tab)) e.preventDefault(); });
     wc.on('context-menu', (_e, params) => tab.win.contextMenu(tab, params));
+    const ftpNavigation = (e, url) => { if (FTP_LINK.test(url || '') && openFtpLink(url)) e.preventDefault(); };
+    wc.on('will-navigate', (e, url) => ftpNavigation(e, e.url || url));
+    wc.on('will-frame-navigate', (e) => ftpNavigation(e, e.url));
     wc.on('focus', () => { if (tab.win.overlay) tab.win.send('close-overlays'); });
     wc.setWindowOpenHandler((details) => {
+      if (FTP_LINK.test(details.url) && openFtpLink(details.url)) return { action: 'deny' };
       // Anmelde-Fenster (window.open mit Größe) bleiben echte Fenster, damit window.opener funktioniert
       if (details.disposition === 'new-window') {
         return { action: 'allow', overrideBrowserWindowOptions: { autoHideMenuBar: true, width: 520, height: 680 } };
@@ -1110,7 +1151,25 @@ class Win {
   }
 }
 
+// sftp://-, ftps://- und ftp://-Links (z. B. „Schnell verbinden“ im Gibeon Server Center) öffnet
+// direkt das FTP-Programm. Über xdg-open landeten sie bei KDE im Dateimanager (KIO kennt sftp://)
+// oder bei Chromiums Rückfrage für fremde Programme – und es passierte nichts.
+const FTP_LINK = /^(s?ftp|ftps):\/\//i;
+function openFtpLink(url) {
+  if (process.env.GIBEON_KINDERKONTO) return true;
+  // will-navigate und will-frame-navigate melden denselben Klick – nur einmal öffnen
+  const now = Date.now();
+  if (openFtpLink.last === url && now - openFtpLink.at < 2000) return true;
+  openFtpLink.last = url; openFtpLink.at = now;
+  const { spawn } = require('child_process');
+  const exe = ['/usr/bin/creative-ftp', '/usr/lib/creative-ftp/creative-ftp'].find((f) => fs.existsSync(f));
+  if (!exe) return false;
+  try { spawn(exe, [url], { detached: true, stdio: 'ignore', env: { ...process.env } }).unref(); return true; } catch (_) { return false; }
+}
+
 function openInBrowser(url) {
+  // Kinderkonto: aus YouTube Kids & Co. führt kein Weg in den normalen Browser
+  if (process.env.GIBEON_KINDERKONTO) return;
   // eigener Prozess: der normale Browser (übernimmt die Adresse, falls er schon läuft)
   const { spawn } = require('child_process');
   try {

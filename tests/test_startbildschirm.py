@@ -27,15 +27,19 @@ def test_kernelparameter():
     assert "plymouth.use-simpledrm" in qb.split('args="', 1)[1].split('"', 1)[0]
 
 
-def test_logo_je_akzentfarbe():
-    """Erde (blau), Mars (orange) und Varianten – alle in der Startdatei, gewählt per plymouth.splash."""
-    ply = ROOT / "image" / "plymouth"
-    assert (ply / "watermark.png").is_file()
-    for akzent in ("gruen", "orange", "lila", "grau"):
-        assert (ply / "varianten" / f"{akzent}.png").is_file(), akzent
-    assert "creative-$akzent.plymouth" in CF and "90-creative-plymouth-akzente.conf" in CF
-    assert CF.index("90-creative-plymouth-akzente.conf") < CF.index("dracut --no-hostonly")
+def test_aurora_startbildschirm():
+    """Ein Thema für alle: Skript-Thema mit Hintergrund, Wellen, G im Glaskreis und Ladering."""
+    ply = ROOT / "image" / "plymouth" / "gibeon"
+    for f in ("creative.plymouth", "creative.script", "hintergrund.png", "wellen-a.png", "wellen-b.png",
+              "logo.png", "glanz.png", "ring-00.png", "ring-48.png"):
+        assert (ply / f).is_file(), f
+    assert "ModuleName=script" in (ply / "creative.plymouth").read_text(encoding="utf-8")
+    skript = (ply / "creative.script").read_text(encoding="utf-8")
+    for teil in ("SetBootProgressFunction", "SetRefreshFunction", "SetDisplayPasswordFunction", "wellen-a.png"):
+        assert teil in skript, teil
+    assert "plymouth-plugin-script" in CF and "creative.script" in CF
+    assert CF.index("plymouth-set-default-theme creative") < CF.index("dracut --no-hostonly")
     qb = (ROOT / "image" / "quiet-boot" / "creative-quiet-boot").read_text(encoding="utf-8")
-    assert "plymouth.splash=creative-$accent" in qb and "login-look.json" in qb
+    assert 'want=""' in qb and "creative-$accent" not in qb
     look = (ROOT / "login" / "creative-login-look").read_text(encoding="utf-8")
     assert "creative-quiet-boot.service" in look

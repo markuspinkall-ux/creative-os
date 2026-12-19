@@ -230,6 +230,31 @@ const aktuell = (nr) => nr === ansichtNr;
 
 // ---------------------------------------------------------------- Übersicht
 
+// angezeigtes FTP-Passwort (bleibt beim Neuzeichnen der Übersicht alle 5 Sekunden sichtbar)
+let ftpOffen = null;
+
+function ftpKarte(f, ip, host) {
+  const zeile = (titel, wert, a) => `<div class="zeile"><div class="mitte"><span class="leise klein">${titel}</span><span class="mono">${esc(wert)}</span></div>
+    ${a ? `<button data-a="kopieren" data-wert="${esc(wert)}">Kopieren</button>` : ""}</div>`;
+  if (!f.eingerichtet) return `<section class="karte"><div class="titel"><h2>FTP-Zugang</h2></div>
+    <div class="leer">Mit einem FTP-Programm (SFTP) Webseiten und Skripte in den www-Ordner hochladen – mit eigenem Benutzer und Passwort.
+      <div style="margin-top:12px"><button class="haupt" data-a="ftp-einrichten">FTP-Zugang einrichten</button></div></div></section>`;
+  return `<section class="karte"><div class="titel"><h2>FTP-Zugang</h2>
+      <span class="reihe">${f.ssh ? `<span class="marke-klein gut">Bereit</span>` : `<span class="marke-klein warn">Fernzugang aus</span>`}
+      <button class="haupt" data-a="ftp-schnell" data-host="${esc(ip || host)}" title="Öffnet das FTP-Programm von Gibeon OS und verbindet sofort">Schnell verbinden</button></span></div>
+    ${f.ssh ? "" : `<div class="reihe klein" style="color:var(--warn)">Der Fernzugang (SSH) ist aus – so kommt kein FTP-Programm rein. <button data-a="ssh-an">Einschalten</button></div>`}
+    <div>
+      ${zeile("Adresse (Server)", ip || host, true)}
+      ${ip ? zeile("oder", host, true) : ""}
+      ${zeile("Protokoll und Port", f.protokoll + " · Port " + f.port, false)}
+      ${zeile("Benutzername", f.benutzer, true)}
+      <div class="zeile"><div class="mitte"><span class="leise klein">Passwort</span><span class="mono">${ftpOffen ? esc(ftpOffen) : "••••••••••••"}</span></div>
+        <span class="reihe">${ftpOffen ? `<button data-a="kopieren" data-wert="${esc(ftpOffen)}">Kopieren</button>` : ""}
+        <button data-a="ftp-zeigen">${ftpOffen ? "Verbergen" : "Anzeigen"}</button><button data-a="ftp-neu">Neues Passwort</button></span></div>
+    </div>
+    <span class="leise klein">Das Programm landet direkt im www-Ordner (alle Webseiten). Aus dem Internet geht das nur, wenn im Router Port ${f.port} zum Server weitergeleitet ist.</span></section>`;
+}
+
 async function uebersicht(el, nr) {
   const zeichne = async () => {
     let d;
@@ -244,7 +269,7 @@ async function uebersicht(el, nr) {
     el.innerHTML = `
       <div class="kopf"><div><h1>Übersicht</h1>
         <div class="unter reihe"><span class="punkt ${alleLaufen ? "gut" : "warn"}"></span>${alleLaufen ? "Alle Dienste laufen" : "Nicht alle Dienste laufen"}</div></div>
-        <div class="reihe"><a class="knopf gross" href="#system">Updates prüfen</a><a class="knopf haupt gross" href="#webseiten">Neue Webseite</a></div></div>
+        <div class="reihe"><a class="knopf gross" href="#system">Updates prüfen</a><button class="gross" data-a="www">www-Ordner</button><a class="knopf haupt gross" href="#webseiten">Neue Webseite</a></div></div>
       <div class="raster" style="--min:200px">
         <div class="karte"><span class="leise klein">Prozessor</span><div class="zahl">${Math.round(a.cpu)} %</div><div class="balken"><i style="width:${Math.min(100, a.cpu)}%"></i></div></div>
         <div class="karte"><span class="leise klein">Arbeitsspeicher</span><div class="zahl">${groesse(a.ram_belegt)} <small>/ ${groesse(a.ram_gesamt)}</small></div><div class="balken"><i style="width:${prozent(a.ram_belegt, a.ram_gesamt)}%"></i></div></div>
@@ -263,7 +288,37 @@ async function uebersicht(el, nr) {
         <section class="karte"><div class="titel"><h2>Geplante Skripte</h2><a href="#skripte" class="klein">Verwalten</a></div><div>
           ${d.skripte.length ? d.skripte.map((s) => `<div class="zeile"><div class="mitte"><span class="mono">${esc(s.datei)}</span><span class="leise klein">${esc(planText(s))}</span></div>
             ${ergebnisMarke(s.ergebnis)}</div>`).join("") : `<div class="leer">Noch keine Skripte.</div>`}</div></section>
+        ${d.ftp ? ftpKarte(d.ftp, ip, d.geraet.hostname + ".local") : ""}
       </div>`;
+    binde(el, {
+      www: () => dateiDialog("webseiten", ""),
+      kopieren: async (b) => {
+        try { await navigator.clipboard.writeText(b.dataset.wert); toast("Kopiert"); }
+        catch (e) { toast("Kopieren ging nicht – bitte markieren und mit Strg+C kopieren.", true); }
+      },
+      "ftp-einrichten": async () => {
+        const r = await versuche(() => api("POST", "/api/ftp/einrichten", {}), "FTP-Zugang eingerichtet");
+        if (r) { ftpOffen = (await api("GET", "/api/ftp/passwort")).passwort; zeichne(); }
+      },
+      "ftp-zeigen": async () => {
+        if (ftpOffen) ftpOffen = null;
+        else { const r = await versuche(() => api("GET", "/api/ftp/passwort")); if (!r) return; ftpOffen = r.passwort; }
+        zeichne();
+      },
+      "ftp-neu": async () => {
+        if (!(await frage("Neues Passwort?", "Der FTP-Zugang bekommt ein neues, zufälliges Passwort. Das alte gilt dann nicht mehr – auch nicht in deinem FTP-Programm.", "Neues Passwort"))) return;
+        const r = await versuche(() => api("POST", "/api/ftp/einrichten", {}), "Neues Passwort festgelegt");
+        if (r) { ftpOffen = (await api("GET", "/api/ftp/passwort")).passwort; zeichne(); }
+      },
+      "ftp-schnell": async (b) => {
+        const r = await versuche(() => api("GET", "/api/ftp/passwort"));
+        if (!r) return;
+        const host = b.dataset.host.includes(":") ? `[${b.dataset.host}]` : b.dataset.host;
+        toast("Das FTP-Programm von Gibeon OS öffnet sich und verbindet …");
+        location.href = `sftp://${encodeURIComponent(r.benutzer)}:${encodeURIComponent(r.passwort)}@${host}:${d.ftp.port}`;
+      },
+      "ssh-an": async () => { if (await versuche(() => api("POST", "/api/system/ssh", { an: true }), "Fernzugang eingeschaltet")) zeichne(); },
+    });
   };
   await zeichne();
   if (aktuell(nr)) ansichtTimer = setInterval(zeichne, 5000);
@@ -295,7 +350,7 @@ async function shopAnsicht(el, nr) {
     el.innerHTML = `
       <div class="kopf"><div><h1>Shop</h1><div class="unter">Programmiersprachen, Datenbanken, Dienste und fertige Anwendungen mit einem Klick installieren.</div></div></div>
       <div class="reihe"><input type="search" placeholder="Erweiterungen suchen" aria-label="Erweiterungen suchen" value="${esc(shopSuche)}" data-a="suche" style="flex:1 1 280px;width:auto">
-        <div class="chips">${["Alle", "Sprachen", "Datenbanken", "Dienste", "Anwendungen"].map((n) => `<button data-a="filter" data-wert="${n}" aria-pressed="${n === shopFilter}">${n}</button>`).join("")}</div></div>
+        <div class="chips">${["Alle", "Sprachen", "Datenbanken", "Dienste", "Anwendungen", ...(liste.some((x) => x.port) ? ["Spiele"] : [])].map((n) => `<button data-a="filter" data-wert="${n}" aria-pressed="${n === shopFilter}">${n}</button>`).join("")}</div></div>
       <div class="raster">${sichtbar.map((x) => `<article class="karte">
         <div class="reihe" style="flex-wrap:nowrap;gap:14px"><div class="symbol">${esc(x.kurz)}</div>
           <div style="flex:1;min-width:0"><h3>${esc(x.name)}</h3><span class="leise klein">${esc(x.art)}</span></div></div>
@@ -307,7 +362,11 @@ async function shopAnsicht(el, nr) {
                <button data-a="entfernen" data-id="${x.id}">Entfernen</button>`
             : x.installiert
             ? `<span class="klein" style="flex:1;color:var(--gut)">${x.grund ? "Fest im System" : "Installiert"}${x.version ? " · " + esc(x.version) : ""}</span>
+               ${x.port ? `<a class="knopf" href="${location.protocol === "https:" ? "http:" : location.protocol}//${location.hostname}:${x.port}/" target="_blank" rel="noopener">Öffnen</a>
+                 <button data-a="installieren" data-id="${x.id}" title="Neueste Version aus GitHub holen">Aktualisieren</button>` : ""}
                ${x.grund ? "" : `<button data-a="entfernen" data-id="${x.id}">Entfernen</button>`}`
+            : x.nach_neustart
+            ? `<span class="klein" style="flex:1;color:var(--text-2)">Installiert – aktiv nach dem nächsten Neustart (System)</span>`
             : `<span class="klein leise" style="flex:1">${x.anwendung ? "Als eigene Webseite" : x.braucht ? "braucht " + esc(x.braucht) : "Nicht installiert"}</span>
                <button class="haupt" data-a="installieren" data-id="${x.id}">Installieren</button>`}
         </div></article>`).join("") || `<div class="leer">Nichts gefunden.</div>`}</div>`;
@@ -321,9 +380,12 @@ async function shopAnsicht(el, nr) {
       },
       entfernen: async (b) => {
         const x = liste.find((y) => y.id === b.dataset.id);
-        if (x.anwendung
-          ? !(await frage("Entfernen?", "Die Webseite wird mit allen Dateien gelöscht. Die Datenbank mit allen Beiträgen bleibt erhalten und lässt sich unter „Datenbanken“ löschen.", "Entfernen", true))
-          : !(await frage("Entfernen?", "Die Erweiterung wird beim nächsten Neustart entfernt. Webseiten und Skripte, die sie brauchen, laufen dann nicht mehr.", "Entfernen", true))) return;
+        const spiel = x?.port;
+        const text = x?.anwendung
+          ? "Die Webseite wird mit allen Dateien gelöscht. Die Datenbank mit allen Beiträgen bleibt erhalten und lässt sich unter „Datenbanken“ löschen."
+          : spiel ? "Das Spiel wird beendet und der Port geschlossen. Konten, Strecken und Grafiken bleiben auf dem Server."
+          : "Die Erweiterung wird beim nächsten Neustart entfernt. Webseiten und Skripte, die sie brauchen, laufen dann nicht mehr.";
+        if (!(await frage("Entfernen?", text, "Entfernen", true))) return;
         const r = await versuche(() => api("POST", `/api/shop/${b.dataset.id}/entfernen`, {}));
         if (r) auftrag(r.auftrag, "Entfernen", () => { if (aktuell(nr)) shopAnsicht(el, nr); });
       },
@@ -371,7 +433,8 @@ async function webseitenAnsicht(el, nr) {
   if (!aktuell(nr)) return;
   const lokal = neueSeite.art === "lokal";
   el.innerHTML = `
-    <div class="kopf"><div><h1>Webseiten</h1><div class="unter">Caddy verteilt alle Anfragen von außen nach Adresse.</div></div></div>
+    <div class="kopf"><div><h1>Webseiten</h1><div class="unter">Caddy verteilt alle Anfragen von außen nach Adresse.</div></div>
+      <div class="reihe"><button class="haupt gross" data-a="www">www-Ordner öffnen</button></div></div>
     <div class="spalten">
       <div class="haupt">${seiten.length ? seiten.map((s) => `<article class="karte">
         <div class="reihe" style="flex-wrap:nowrap"><span class="punkt ${s.laeuft ? "gut" : "warn"}" style="width:10px;height:10px"></span>
@@ -426,6 +489,7 @@ async function webseitenAnsicht(el, nr) {
       neuLaden();
     },
     dateien: (b) => dateiDialog("webseiten", b.dataset.name),
+    www: () => dateiDialog("webseiten", ""),
     protokoll: async (b) => {
       const r = await versuche(() => api("GET", `/api/webseiten/${b.dataset.name}/protokoll`));
       if (r) oeffneDialog(`<h2>Protokoll</h2><div class="konsole"><pre>${esc(r.text)}</pre></div><div class="reihe" style="justify-content:flex-end"><button data-a="schliessen">Schließen</button></div>`);
@@ -477,20 +541,52 @@ function zeigeZugang(s) {
 
 // ---------------------------------------------------------------- Dateien (Dialog)
 
+// Adresse im Browser für eine Datei im www-Ordner: „creaos/furchi/index.html“ gehört zur Webseite
+// mit dem Ordner „creaos“ → https://creaos.duckdns.org/furchi/index.html (nur Seiten, die Dateien
+// selbst ausliefern: statisch und PHP)
+async function webAdressen() {
+  try {
+    const seiten = await api("GET", "/api/webseiten");
+    return Object.fromEntries((seiten || []).filter((x) => x.art !== "weiterleitung" && x.art !== "python" && x.art !== "node")
+      .map((x) => [x.name, (x.https ? "https://" : "http://") + x.adresse]));
+  } catch (e) { return {}; }
+}
+function webUrl(adressen, rel) {
+  const teile = rel.split("/");
+  const basis = adressen[teile[0]];
+  if (!basis) return "";
+  const rest = teile.slice(1).map(encodeURIComponent).join("/");
+  return basis + "/" + rest;
+}
+
 async function dateiDialog(wurzel, pfad) {
   let d;
-  try { d = await api("GET", `/api/dateien/${wurzel}?pfad=${encodeURIComponent(pfad)}`); } catch (e) { toast(e.message, true); return; }
+  let adressen = {};
+  try {
+    [d, adressen] = await Promise.all([
+      api("GET", `/api/dateien/${wurzel}?pfad=${encodeURIComponent(pfad)}`),
+      wurzel === "webseiten" ? webAdressen() : Promise.resolve({}),
+    ]);
+  } catch (e) { toast(e.message, true); return; }
+  const oeffnen = (rel, ordner) => {
+    const url = webUrl(adressen, rel);
+    if (!url || !/^https?:\/\//.test(url)) return "";
+    const ziel = url + (ordner && !url.endsWith("/") ? "/" : "");
+    return `<a class="knopf" style="min-height:32px;padding:0 10px" href="${esc(ziel)}" target="_blank" rel="noopener" title="${esc(ziel)}">Im Browser</a>`;
+  };
   const teile = d.pfad ? d.pfad.split("/") : [];
   const pfadZu = (i) => teile.slice(0, i + 1).join("/");
   const voll = (name) => (d.pfad ? d.pfad + "/" : "") + name;
   oeffneDialog(`<div class="titel" style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>Dateien</h2>
       <div class="reihe"><button data-a="ordner">Neuer Ordner</button><button data-a="neu">Neue Datei</button>
       <label class="knopf haupt">Hochladen<input type="file" multiple data-a="hoch" hidden></label></div></div>
-    <div class="pfad"><button data-a="gehe" data-pfad="">${wurzel === "webseiten" ? "sites" : "skripte"}</button>${teile.map((t, i) => `/<button data-a="gehe" data-pfad="${esc(pfadZu(i))}">${esc(t)}</button>`).join("")}</div>
+    <div class="pfad"><button data-a="gehe" data-pfad="">${wurzel === "webseiten" ? "www" : "skripte"}</button>${teile.map((t, i) => `/<button data-a="gehe" data-pfad="${esc(pfadZu(i))}">${esc(t)}</button>`).join("")}</div>
     <div class="dateiliste" style="max-height:50vh;overflow:auto">${d.eintraege.map((e) => `<div class="zeile">
       <span class="mono" style="width:18px;color:var(--text-3)">${e.ordner ? "▸" : ""}</span>
       <div class="mitte">${e.ordner ? `<button data-a="gehe" data-pfad="${esc(voll(e.name))}" style="justify-content:flex-start;border:0;background:transparent;padding:0;min-height:28px">${esc(e.name)}</button>` : `<span class="mono">${esc(e.name)}</span>`}
-        <span class="leise klein">${e.ordner ? "Ordner" : groesse(e.groesse)} · ${zeit(e.geaendert)}</span></div>
+        <span class="leise klein">${e.ordner ? "Ordner" : groesse(e.groesse)} · ${zeit(e.geaendert)} · <span class="mono">${esc(e.modus || "")}</span></span></div>
+      ${oeffnen(voll(e.name), e.ordner)}
+      <button data-a="rechte" data-pfad="${esc(voll(e.name))}" data-modus="${esc(e.modus || "")}" data-ordner="${e.ordner ? 1 : ""}">Rechte</button>
       ${e.ordner ? "" : `<button data-a="bearbeite" data-pfad="${esc(voll(e.name))}">Bearbeiten</button><a class="knopf" style="min-height:32px;padding:0 10px" href="/api/dateien/${wurzel}/laden?pfad=${encodeURIComponent(voll(e.name))}">Laden</a>`}
       <button class="gefahr" data-a="weg" data-pfad="${esc(voll(e.name))}">Löschen</button></div>`).join("") || `<div class="leer">Leerer Ordner</div>`}</div>
     <div class="reihe" style="justify-content:flex-end"><button data-a="schliessen">Schließen</button></div>`, {
@@ -505,6 +601,7 @@ async function dateiDialog(wurzel, pfad) {
       },
     }),
     neu: () => textEditor(wurzel, "", d.pfad),
+    rechte: (b) => rechteDialog(wurzel, b.dataset.pfad, b.dataset.modus, !!b.dataset.ordner, d.pfad),
     bearbeite: (b) => textEditor(wurzel, b.dataset.pfad, d.pfad),
     weg: async (b) => {
       const ok = await frage("Löschen?", `„${b.dataset.pfad}“ wird endgültig gelöscht.`, "Löschen", true);
@@ -519,6 +616,34 @@ async function dateiDialog(wurzel, pfad) {
       dateiDialog(wurzel, d.pfad);
     },
   });
+}
+
+// Rechte wie bei FTP-Programmen: drei Ziffern (Besitzer, Gruppe, Alle), je 4 = lesen, 2 = schreiben, 1 = ausführen
+function rechteText(m) {
+  const teil = (z) => ["lesen", "schreiben", "ausführen"].filter((_, i) => z & (4 >> i)).join(", ") || "nichts";
+  if (!/^[0-7]{3}$/.test(m)) return "";
+  return `Besitzer: ${teil(+m[0])} · Gruppe: ${teil(+m[1])} · Alle: ${teil(+m[2])}`;
+}
+
+function rechteDialog(wurzel, pfad, modus, ordner, zurueck) {
+  oeffneDialog(`<form class="karte" style="padding:0" data-a="los"><h2>Rechte für ${esc(pfad)}</h2>
+      <label class="feld">Rechte (z. B. 644, 755, 777)<input type="text" name="modus" value="${esc(modus)}" required pattern="0?[0-7]{3}" inputmode="numeric" maxlength="4" class="mono"></label>
+      <div class="chips">${["664", "775", "644", "755", "777"].map((m) => `<button type="button" data-a="wahl" data-wert="${m}">${m}</button>`).join("")}</div>
+      <div class="leise klein" id="rechte-text">${esc(rechteText(modus))}</div>
+      ${ordner ? `<label class="haken"><input type="checkbox" name="rekursiv"> Auch für alle Dateien und Ordner darin</label>` : ""}
+      <p class="leise klein">${wurzel === "webseiten"
+        ? "Im www-Ordner üblich: 664 für HTML-, PHP- und Bilddateien, 775 für Ordner – dann kannst du sie auch per FTP und im Dateibrowser bearbeiten. 644/755 heißt: nur noch lesen. 777 erlaubt allen alles – nur nutzen, wenn ein Programm darin schreiben muss."
+        : "Üblich: 644 für Dateien, 755 für Ordner und ausführbare Skripte. 777 erlaubt allen alles – nur nutzen, wenn ein Programm darin schreiben muss."}</p>
+      <div class="reihe" style="justify-content:flex-end"><button type="button" data-a="zurueck">Abbrechen</button><button class="haupt" type="submit">Übernehmen</button></div></form>`, {
+    zurueck: () => dateiDialog(wurzel, zurueck),
+    wahl: (b) => { const f = dialogInhalt.querySelector("input[name=modus]"); f.value = b.dataset.wert; document.getElementById("rechte-text").textContent = rechteText(f.value); },
+    los: async (form) => {
+      const fd = new FormData(form);
+      if (await versuche(() => api("POST", `/api/dateien/${wurzel}/rechte`, { pfad, modus: fd.get("modus").trim(), rekursiv: !!fd.get("rekursiv") }), "Rechte gesetzt")) dateiDialog(wurzel, zurueck);
+    },
+  });
+  const feld = dialogInhalt.querySelector("input[name=modus]");
+  feld.addEventListener("input", () => { document.getElementById("rechte-text").textContent = rechteText(feld.value.replace(/^0(?=\d{3}$)/, "")); });
 }
 
 function dateiAlsBase64(datei) {
@@ -666,7 +791,7 @@ async function freigabenAnsicht(el, nr) {
   if (!aktuell(nr)) return;
   const host = (zustand.hostname || "gibeon-server") + ".local";
   el.innerHTML = `
-    <div class="kopf"><div><h1>Freigaben</h1><div class="unter reihe">${d.freigaben.length
+    <div class="kopf"><div><h1>Freigaben</h1><div class="unter reihe">${(d.freigaben.length || Object.keys((d.www || {}).rechte || {}).length)
         ? `<span class="punkt ${d.aktiv ? "gut" : "warn"}"></span>${d.aktiv ? "Im Heimnetz erreichbar unter" : "Dateifreigabe startet gerade …"} <span class="mono">smb://${esc(host)}</span>`
         : "Ordner im Heimnetz teilen – Gibeon OS zeigt sie im Dateibrowser links unter den Laufwerken."}</div></div>
       <div class="reihe"><button class="gross" data-a="benutzerneu">Benutzer anlegen</button>
@@ -675,6 +800,14 @@ async function freigabenAnsicht(el, nr) {
       (Systemsteuerung › Gibeon Server) an den Freigaben an. Diese Benutzer können sich nicht am Server selbst anmelden.</div>`}
     <div class="spalten">
       <div class="haupt">
+        ${d.benutzer.length ? `<section class="karte hell">
+          <div><b class="mono">www</b> <span class="marke-klein">Webseiten</span>
+            <div class="leise klein">Der Ordner mit allen Homepages – im Dateibrowser von Gibeon OS als „www“ · <span class="mono">smb://${esc(host)}/www</span></div></div>
+          <div class="felder">${d.benutzer.map((b) => `<div><span class="mono">${esc(b)}</span><span>
+            <select data-a="recht" data-freigabe="www" data-benutzer="${esc(b)}" aria-label="Rechte von ${esc(b)} auf www" style="width:auto">
+              ${Object.entries(RECHTE_TEXT).map(([k, n]) => `<option value="${k}" ${(((d.www || {}).rechte || {})[b] || "") === k ? "selected" : ""}>${n}</option>`).join("")}
+            </select></span></div>`).join("")}</div>
+        </section>` : ""}
         ${d.freigaben.map((f) => `<section class="karte hell">
           <div class="reihe" style="justify-content:space-between"><div><b class="mono">${esc(f.name)}</b>
             <div class="leise klein">${esc(f.beschreibung || "")}${f.beschreibung ? " · " : ""}<span class="mono">smb://${esc(host)}/${esc(f.name)}</span></div></div>
@@ -687,8 +820,15 @@ async function freigabenAnsicht(el, nr) {
       </div>
       <aside class="karte seite" style="padding:16px;gap:6px;max-width:340px">
         <div class="ueberschrift-klein">Benutzer der Freigaben</div>
-        ${d.benutzer.map((b) => `<div class="reihe klein" style="padding:6px 8px;justify-content:space-between"><span class="mono">${esc(b)}</span>
-          <span class="reihe"><button data-a="passwort" data-name="${esc(b)}">Passwort</button><button class="gefahr" data-a="benutzerweg" data-name="${esc(b)}">Löschen</button></span></div>`).join("")
+        ${d.benutzer.length ? `<div class="leise klein" style="padding:0 8px 6px">Mit diesem Namen und Passwort meldest du dich in Gibeon OS an:
+          Systemsteuerung › Gibeon Server, Adresse <span class="mono">${esc(location.hostname || "gibeon-server.local")}</span>.</div>` : ""}
+        ${d.benutzer.map((b) => `<div style="padding:8px;border-top:1px solid var(--linie, rgba(127,127,127,.2))">
+          <div class="reihe klein" style="justify-content:space-between"><span><span class="leise">Benutzername</span><br><span class="mono">${esc(b)}</span></span>
+            <button class="gefahr" data-a="benutzerweg" data-name="${esc(b)}">Löschen</button></div>
+          <div class="reihe klein" style="justify-content:space-between;margin-top:6px"><span><span class="leise">Passwort</span><br>
+            <span class="mono" data-pw="${esc(b)}">••••••••</span></span>
+            <span class="reihe"><button data-a="zeigen" data-name="${esc(b)}">Anzeigen</button><button data-a="passwort" data-name="${esc(b)}">Ändern</button></span></div>
+        </div>`).join("")
           || `<div class="leise klein" style="padding:6px 8px">Noch keine Benutzer.</div>`}
       </aside>
     </div>`;
@@ -711,6 +851,16 @@ async function freigabenAnsicht(el, nr) {
   binde(el, {
     benutzerneu: () => benutzerDialog(""),
     passwort: (b) => benutzerDialog(b.dataset.name),
+    zeigen: async (b) => {
+      const feld = el.querySelector(`[data-pw="${CSS.escape(b.dataset.name)}"]`);
+      if (!feld) return;
+      if (b.dataset.offen) { feld.textContent = "••••••••"; b.textContent = "Anzeigen"; delete b.dataset.offen; return; }
+      try {
+        const r = await api("GET", "/api/freigaben/benutzer/" + b.dataset.name + "/passwort");
+        if (r.passwort == null) { toast("Unbekannt – das Passwort wurde vor diesem Update gesetzt. Über „Ändern“ neu festlegen."); return; }
+        feld.textContent = r.passwort; b.textContent = "Verbergen"; b.dataset.offen = "1";
+      } catch (e) { toast(e.message, true); }
+    },
     benutzerweg: async (b) => {
       const frageText = "Er kann danach keine Freigabe mehr öffnen. Die Dateien bleiben erhalten.";
       if (!(await frage("Diesen Benutzer löschen?", frageText, "Löschen", true))) return;
@@ -732,7 +882,8 @@ async function freigabenAnsicht(el, nr) {
       },
     }),
     recht: async (sel) => {
-      const f = d.freigaben.find((x) => x.name === sel.dataset.freigabe);
+      const f = sel.dataset.freigabe === "www" ? (d.www = { name: "www", rechte: {}, ...(d.www || {}) })
+        : d.freigaben.find((x) => x.name === sel.dataset.freigabe);
       const rechte = { ...(f.rechte || {}) };
       if (sel.value) rechte[sel.dataset.benutzer] = sel.value; else delete rechte[sel.dataset.benutzer];
       if (await versuche(() => api("POST", `/api/freigaben/${f.name}`, { rechte }), "Rechte gespeichert")) f.rechte = rechte;

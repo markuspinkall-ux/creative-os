@@ -8,7 +8,9 @@ except ImportError:  # außerhalb von Gibeon OS
 import json
 import os
 import queue
+import re
 import shutil
+import subprocess
 import threading
 import time
 from pathlib import Path
@@ -18,11 +20,53 @@ from PySide6.QtCore import Property, QObject, QProcess, QTimer, QUrl, Signal, Sl
 
 from creative_shell.mainthread import post
 
-from . import steam
+from . import kindershop, steam
 from .pad import Pads
 
 CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "creative-gamelauncher"
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "creative-os" / "gamelauncher.json"
+# Im Kinder-Launcher ausgeblendete Steam-Spiele eines Kinderkontos (eine appid pro Zeile) –
+# schreibt nur creative-users-helper (Administrator-Passwort), das Kind kann sie nur lesen.
+KINDER_SPIELE = Path(os.environ.get("GIBEON_KINDER_SPIELE", "/var/lib/creative-os/kinder-spiele-aus"))
+# Bildschirmzeit (gibeon-kinderzeit, nur root schreibt): Tageslimit und heute genutzte Minuten
+KINDER_ZEIT = Path(os.environ.get("GIBEON_KINDERZEIT_DIR", "/var/lib/creative-os/kinder-zeit"))
+# Was beim Ende der Bildschirmzeit weiterlaufen darf (Sitzung, Ton, Launcher selbst)
+SITZUNG_BLEIBT = ("kwin", "plasma", "dbus", "pipewire", "wireplumber", "systemd", "xdg-", "at-spi", "kded", "kglobalaccel",
+                  "polkit", "gvfs", "ksmserver", "kactivitymanage", "baloo", "Xwayland", "startplasma", "sddm",
+                  "ssh-agent", "gpg-agent", "bash", "sh", "pulseaudio", "obexd", "kwalletd")
+SITZUNG_BLEIBT_BEFEHL = ("creative_gamelauncher", "creative-gamelauncher", "creative-shell", "creative_shell",
+                         "/usr/libexec/gibeon-", "/usr/libexec/creative-")
+MBLOCK_URL = "https://ide.mblock.cc/"
+
+
+def bereich(kategorien):
+    """Freedesktop-Kategorien → Bereich im Kinder-Launcher (Spiele, Lernen, Malen, Musik)."""
+    k = set(kategorien or ())
+    if k & {"Game"}:
+        return "spiele"
+    if k & {"Audio", "Music", "AudioVideo"}:
+        return "musik"
+    if k & {"Graphics", "2DGraphics", "RasterGraphics", "VectorGraphics", "Art"}:
+        return "malen"
+    if k & {"Education", "Science", "Math", "Languages", "Geography", "Development"}:
+        return "lernen"
+    return ""
+
+
+def bereich_der_datei(pfad):
+    try:
+        for zeile in Path(pfad).read_text(encoding="utf-8", errors="replace").splitlines():
+            if zeile.startswith("Categories="):
+                return bereich(c for c in zeile[11:].split(";") if c)
+    except OSError:
+        pass
+    return ""
+
+
+def shop_mit_bereich():
+    """Im Kinder-Shop installierte Apps mit Bereich (aus der .desktop-Datei von Flatpak)."""
+    basis = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "flatpak/exports/share/applications"
+    return [dict(a, bereich=bereich_der_datei(basis / (a["id"] + ".desktop"))) for a in kindershop.installiert()]     # Webversion von mBlock (Makeblock) – Kachel im Kinder-Launcher
 
 
 def load_config():
@@ -69,6 +113,51 @@ def last_text(stamp):
     return time.strftime("%d.%m.%Y", time.localtime(stamp))
 
 
+def wallpaper_url():
+    """Hintergrund des Kontos (wie auf dem Desktop) – für die anderen Bildschirme im Kindermodus."""
+    try:
+        import creative_shell
+        from creative_shell import config, look
+        qml = Path(creative_shell.__file__).resolve().parent / "qml"
+        raw = config.load().get("wallpaper") or ""
+        scene = None
+        if not raw:
+            scene = look.scene_dir(qml, look.DEFAULT_SCENE)
+        elif raw.startswith(look.SCENE_PREFIX):
+            scene = look.scene_dir(qml, raw[len(look.SCENE_PREFIX):]) or look.scene_dir(qml, look.DEFAULT_SCENE)
+        if scene is not None:
+            return QUrl.fromLocalFile(str(look.accent_file(scene, "bild.svg"))).toString()
+        path = os.path.expanduser(raw)
+        if not path or not os.path.exists(path):
+            path = str(look.default_wallpaper(qml))
+        return QUrl.fromLocalFile(path).toString()
+    except Exception:      # noqa: BLE001 – ohne Hintergrund bleibt der Bildschirm einfach dunkel
+        return ""
+
+
+def user_name():
+    """Vorname des angemeldeten Kontos (für „Hallo, Lena!“)."""
+    import pwd
+    if os.environ.get("CREATIVE_KINDER_NAME"):          # Vorschau-Fotos
+        return os.environ["CREATIVE_KINDER_NAME"]
+    try:
+        p = pwd.getpwuid(os.getuid())
+        return (p.pw_gecos.split(",")[0].strip() or p.pw_name).split()[0]
+    except (KeyError, IndexError):
+        return ""
+
+
+def kid_hidden(login=None):
+    """appids der Spiele, die Eltern im Kinder-Launcher ausgeblendet haben."""
+    import pwd
+    try:
+        login = login or pwd.getpwuid(os.getuid()).pw_name
+        text = (KINDER_SPIELE / login).read_text(encoding="utf-8")
+    except (OSError, KeyError):
+        return []
+    return [int(x) for x in text.split() if x.isdigit()]
+
+
 def steam_command():
     for c in ("steam",):
         if shutil.which(c):
@@ -101,11 +190,15 @@ class Launcher(QObject):
     gamesChanged = Signal()
     action = Signal(str)            # Controller-Taste: a, b, x, y, lb, rb, menu, view, guide, left, right, up, down
     toast = Signal(str)
+    parentUnlocked = Signal()       # Kinder-Launcher: Eltern-Passwort richtig → Eltern-Menü zeigen
+    zeitChanged = Signal()          # Bildschirmzeit
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self._root = None
         self._games = []
+        self._hidden = kid_hidden()
+        self._blocked = []
         self._pads = 0
         self._loading = True
         self._images = queue.Queue()
@@ -126,13 +219,115 @@ class Launcher(QObject):
         self._steam_wait = QTimer(self)
         self._steam_wait.setInterval(1000)
         self._steam_wait.timeout.connect(self._check_steam_started)
+        # Bildschirmzeit: alle 20 Sekunden den Stand lesen
+        self._zeit = {}
+        self._zeit_warnung = False
+        self._zeit_timer = QTimer(self)
+        self._zeit_timer.setInterval(20_000)
+        self._zeit_timer.timeout.connect(self._zeit_lesen)
+        self._zeit_timer.start()
+        self._zeit_lesen()
         self.refresh()
+
+    # ---- Bildschirmzeit (Kinderkonten) -----------------------------------------------------
+    def _zeit_lesen(self):
+        import datetime as dt
+        login = os.environ.get("USER") or ""
+        try:
+            data = json.loads((KINDER_ZEIT / f"{login}.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            data = {}
+        try:
+            limits = json.loads((KINDER_ZEIT / "limits.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            limits = {}
+        if data.get("datum") != dt.date.today().isoformat():
+            data = {"minuten": 0, "bonus": 0}
+        neu = {"limit": int(limits.get(login, 0) or 0), "minuten": int(data.get("minuten", 0) or 0),
+               "bonus": int(data.get("bonus", 0) or 0)}
+        if neu != self._zeit:
+            war_aus = self.zeitAus
+            self._zeit = neu
+            self.zeitChanged.emit()
+            if self.zeitAus and not war_aus:
+                self.stopKidApps()
+        if self.zeitLimit and 0 < self.zeitRest <= 5 and not self._zeit_warnung:
+            self._zeit_warnung = True
+            self.toast.emit(tr("Noch {n} Minuten Bildschirmzeit für heute.", n=self.zeitRest))
+        if self.zeitRest > 5:
+            self._zeit_warnung = False
+
+    def _zeit_rest(self):
+        z = self._zeit
+        if not z.get("limit"):
+            return -1
+        return max(0, z["limit"] + z.get("bonus", 0) - z.get("minuten", 0))
+
+    @Slot()
+    def stopKidApps(self):
+        """Zeit ist um: alle Programme des Kindes beenden (Spiele, Steam, Browser, Kinder-Apps) –
+        Sitzung, Ton und der Launcher selbst bleiben. Nur in einer echten Kindersitzung."""
+        import signal
+        if not os.environ.get("GIBEON_KINDERKONTO"):
+            return
+        uid, ich = os.getuid(), os.getpid()
+        eltern = set()
+        p = ich
+        while p > 1:                                # eigene Vorfahren nie anfassen
+            eltern.add(p)
+            try:
+                p = int(Path(f"/proc/{p}/stat").read_text().rsplit(")", 1)[1].split()[1])
+            except (OSError, ValueError, IndexError):
+                break
+        for d in Path("/proc").iterdir():
+            if not d.name.isdigit() or int(d.name) in eltern:
+                continue
+            try:
+                if d.stat().st_uid != uid:
+                    continue
+                name = (d / "comm").read_text().strip()
+                cmd = (d / "cmdline").read_bytes().replace(b"\0", b" ").decode(errors="replace")
+            except OSError:
+                continue
+            if name == "sh" or any(name.startswith(k) for k in SITZUNG_BLEIBT if k != "sh") \
+                    or any(k in cmd for k in SITZUNG_BLEIBT_BEFEHL):
+                continue
+            try:
+                os.kill(int(d.name), signal.SIGTERM)
+            except OSError:
+                pass
+
+    @Slot(int)
+    def zeitPlus(self, minuten):
+        """Eltern: heute mehr Zeit (Administrator-Passwort über pkexec)."""
+        proc = QProcess(self)
+
+        def fertig(code, _status=None):
+            if code == 0:
+                self._zeit_lesen()
+                self.toast.emit(tr("Heute {n} Minuten mehr.", n=minuten))
+            elif code not in (126, 127):
+                self.toast.emit(tr("Das hat nicht geklappt."))
+        proc.finished.connect(fertig)
+        proc.start("pkexec", ["/usr/libexec/creative-users-helper", "kind-zeit-plus", str(int(minuten))])
+        self._zeit_proc = proc
+
+    zeitLimit = Property(int, lambda self: self._zeit.get("limit", 0), notify=zeitChanged)
+    zeitGenutzt = Property(int, lambda self: self._zeit.get("minuten", 0), notify=zeitChanged)
+    zeitGesamt = Property(int, lambda self: self._zeit.get("limit", 0) + self._zeit.get("bonus", 0), notify=zeitChanged)
+    zeitRest = Property(int, _zeit_rest, notify=zeitChanged)
+    zeitAus = Property(bool, lambda self: self._zeit_rest() == 0, notify=zeitChanged)
 
     # ---- Bibliothek ------------------------------------------------------------------------
     @Slot()
     def refresh(self):
         def work():
             try:
+                if not steam_running():           # gemeinsamen Spieleordner in Steam eintragen
+                    steam.register_shared(steam.steam_root())
+                    if os.environ.get("GIBEON_KINDERKONTO") and (Path.home() / ".local/share/Steam").is_dir():
+                        # Windows-Spiele mit eigenem Proton-Prefix im Kinderkonto (siehe steam.py)
+                        steam.set_default_compat_tool(Path.home() / ".local/share/Steam")
                 root, games = steam.library()
             except Exception as exc:  # noqa: BLE001 – kaputte Steam-Dateien dürfen nichts abstürzen lassen
                 print("Game Launcher: Bibliothek nicht lesbar:", exc)
@@ -142,6 +337,8 @@ class Launcher(QObject):
 
     def _apply(self, root, games):
         self._root = root
+        self._hidden = kid_hidden()
+        self._blocked = steam.drive_libraries()[1]
         self._games = [self._decorate(g) for g in games]
         self._loading = False
         self.gamesChanged.emit()
@@ -272,6 +469,9 @@ class Launcher(QObject):
 
     @Slot(int, str)
     def play(self, appid, name):
+        if self._zeit and os.environ.get("GIBEON_KINDERKONTO") and self._zeit_rest() == 0:
+            self.toast.emit(tr("Die Bildschirmzeit für heute ist vorbei."))
+            return
         self._steam(f"steam://rungameid/{appid}", tr("„{name}“ startet …", name=name), quiet=True)
 
     @Slot(int, str)
@@ -287,12 +487,261 @@ class Launcher(QObject):
     def openStore(self):
         self._steam("steam://store", tr("Der Steam-Shop öffnet sich …"))
 
+    # ---- Kinder-Launcher -------------------------------------------------------------------
+    @Slot()
+    def youtubeKids(self):
+        if self._zeit and os.environ.get("GIBEON_KINDERKONTO") and self._zeit_rest() == 0:
+            self.toast.emit(tr("Die Bildschirmzeit für heute ist vorbei."))
+            return
+        """YouTube Kids als eigenes Fenster ohne Adressleiste (Links nach draußen gehen im Kinderkonto nicht)."""
+        QProcess.startDetached("creative-browser", ["--class=creative-youtubekids", "--app=https://www.youtubekids.com",
+                                                    "--app-name=youtubekids"])
+        self.toast.emit(tr("YouTube Kids startet …"))
+
+    @Slot()
+    def mblock(self):
+        if self._zeit and os.environ.get("GIBEON_KINDERKONTO") and self._zeit_rest() == 0:
+            self.toast.emit(tr("Die Bildschirmzeit für heute ist vorbei."))
+            return
+        """mBlock (ide.mblock.cc): Roboter mit Bausteinen programmieren – eigenes Fenster ohne
+        Adressleiste. Vorher startet mLink, der Treiber für Roboter am USB-Kabel (gibeon-mlink)."""
+        QProcess.startDetached("systemctl", ["--user", "start", "gibeon-mlink.service"])
+        QProcess.startDetached("creative-browser", ["--class=creative-mblock", f"--app={MBLOCK_URL}",
+                                                    "--app-name=mblock"])
+        self.toast.emit(tr("mBlock startet …"))
+
+    def _kid_apps(self):
+        """Programme, die ein Erwachsener per Rechtsklick im Startmenü für Kinder freigegeben hat."""
+        try:
+            from creative_shell import apps as shell_apps
+        except ImportError:
+            return []
+        out = []
+        for did in shell_apps.kinder_apps():
+            for d in shell_apps.application_dirs():
+                f = d / did
+                if f.is_file():
+                    try:
+                        e = shell_apps.parse_desktop_file(f, did, ["de"])
+                    except Exception:     # noqa: BLE001 – kaputte .desktop-Datei: weglassen
+                        e = None
+                    if e is not None:
+                        out.append({"id": did, "name": e.name, "icon": e.icon or "", "path": str(f),
+                                    "bereich": bereich(e.categories)})
+                    break
+        return out
+
+    @Slot(str)
+    def launchApp(self, path):
+        if self._zeit and os.environ.get("GIBEON_KINDERKONTO") and self._zeit_rest() == 0:
+            self.toast.emit(tr("Die Bildschirmzeit für heute ist vorbei."))
+            return
+        if path:
+            QProcess.startDetached("gio", ["launch", path])
+
+    # ---- Kinder-App-Shop ---------------------------------------------------------------------
+    shopChanged = Signal()
+
+    def _shop_init(self):
+        if getattr(self, "_shop_ready", False):
+            return
+        self._shop_ready = True
+        self._shop = []
+        self._shop_loading = False
+        self._shop_busy = ""          # App-Kennung, die gerade installiert/entfernt wird
+        self._shop_status = ""
+        self._shop_queue = []
+
+    @Slot()
+    def shopLoad(self):
+        """Katalog lesen; fehlt er (oder ist er alt), Flathub fürs Kinderkonto einrichten und laden."""
+        self._shop_init()
+        self._shop = kindershop.katalog()
+        if self._shop:
+            self.shopChanged.emit()
+        if self._shop_loading or os.environ.get("CREATIVE_KINDERSHOP_APPSTREAM"):
+            return
+        self._shop_loading = True
+        self._shop_status = tr("Der Shop lädt die neuesten Apps …") if not self._shop else ""
+        self.shopChanged.emit()
+        self._flatpak([kindershop.befehl_quelle(), kindershop.befehl_katalog()], self._shop_loaded)
+
+    def _shop_loaded(self, ok):
+        self._shop_loading = False
+        self._shop = kindershop.katalog()
+        self._shop_status = "" if self._shop else (tr("Der Shop ist gerade nicht erreichbar – ist das Internet an?") if not ok else tr("Keine Apps gefunden."))
+        self.shopChanged.emit()
+
+    def _flatpak(self, befehle, fertig, ok=True):
+        """Befehle nacheinander ausführen, dann fertig(ok)."""
+        if not befehle:
+            fertig(ok)
+            return
+        proc = QProcess(self)
+        self._shop_proc = proc
+        args = befehle[0]
+
+        def weiter(code, _status=None):
+            self._flatpak(befehle[1:], fertig, ok and code == 0)
+        proc.finished.connect(weiter)
+        proc.errorOccurred.connect(lambda _e: (proc.state() == QProcess.NotRunning) and weiter(1))
+        proc.start(args[0], args[1:])
+
+    @Slot(str)
+    def shopInstall(self, app_id):
+        self._shop_init()
+        app = next((a for a in self._shop if a["id"] == app_id), None)
+        if app is None or self._shop_busy:
+            return
+        self._shop_busy = app_id
+        self._shop_status = tr("„{name}“ wird installiert …", name=app["name"])
+        self.shopChanged.emit()
+
+        def fertig(ok):
+            self._shop_busy = ""
+            if ok:
+                kindershop.merken(app, True)
+                self._shop_status = ""
+                self.toast.emit(tr("„{name}“ ist da!", name=app["name"]))
+            else:
+                self._shop_status = tr("„{name}“ ließ sich nicht installieren.", name=app["name"])
+            self.shopChanged.emit()
+        self._flatpak([kindershop.befehl_quelle(), kindershop.befehl_installieren(app_id)], fertig)
+
+    @Slot(str)
+    def shopRemove(self, app_id):
+        self._shop_init()
+        app = next((a for a in kindershop.installiert() if a["id"] == app_id), None)
+        if app is None or self._shop_busy:
+            return
+        self._shop_busy = app_id
+        self._shop_status = tr("„{name}“ wird entfernt …", name=app["name"])
+        self.shopChanged.emit()
+
+        def fertig(ok):
+            self._shop_busy = ""
+            kindershop.merken(app, False)
+            self._shop_status = ""
+            self.shopChanged.emit()
+        self._flatpak([kindershop.befehl_entfernen(app_id)], fertig)
+
+    @Slot(str)
+    def launchKidApp(self, app_id):
+        if self._zeit and os.environ.get("GIBEON_KINDERKONTO") and self._zeit_rest() == 0:
+            self.toast.emit(tr("Die Bildschirmzeit für heute ist vorbei."))
+            return
+        cmd = kindershop.befehl_starten(app_id)
+        QProcess.startDetached(cmd[0], cmd[1:])
+
+    def _shop_apps(self):
+        self._shop_init()
+        drin = {a["id"] for a in kindershop.installiert()}
+        return [{**a, "installiert": a["id"] in drin} for a in self._shop]
+
+    shopApps = Property("QVariantList", _shop_apps, notify=shopChanged)
+    shopInstalled = Property("QVariantList", lambda self: shop_mit_bereich(), notify=shopChanged)
+    shopBusy = Property(str, lambda self: (self._shop_init(), self._shop_busy)[1], notify=shopChanged)
+    shopStatus = Property(str, lambda self: (self._shop_init(), self._shop_status)[1], notify=shopChanged)
+    shopLoading = Property(bool, lambda self: (self._shop_init(), self._shop_loading)[1], notify=shopChanged)
+    shopMaxAge = Property(int, lambda self: kindershop.ALTER_MAX, constant=True)
+    shopStartOpen = Property(bool, lambda self: bool(os.environ.get("CREATIVE_KINDERSHOP_OFFEN")), constant=True)
+
+    @Slot()
+    def adultMode(self):
+        """Für Erwachsene: Passwort eines Administrators abfragen (pkexec), dann das Eltern-Menü
+        zeigen – „Einträge löschen“ oder „Desktop-Modus starten“."""
+        proc = QProcess(self)
+
+        def fertig(code, _status=None):
+            if code == 0:
+                self.parentUnlocked.emit()
+            elif code not in (126, 127):
+                self.toast.emit(tr("Das hat nicht geklappt."))
+        proc.finished.connect(fertig)
+        proc.start("pkexec", ["/usr/libexec/creative-users-helper", "kind-pause"])
+        self._adult_proc = proc
+
+    # ---- Lautstärke (Kinder-Launcher) ------------------------------------------------------------
+    volumeChanged = Signal()
+    volume = Property(int, lambda self: getattr(self, "_volume", 0), notify=volumeChanged)
+    muted = Property(bool, lambda self: getattr(self, "_muted", False), notify=volumeChanged)
+
+    @Slot()
+    def refreshVolume(self):
+        """Lautstärke des Standard-Ausgabegeräts lesen (wpctl: „Volume: 0.45 [MUTED]“)."""
+        try:
+            out = subprocess.run(["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"], capture_output=True,
+                                 text=True, timeout=3).stdout
+        except (OSError, subprocess.SubprocessError):
+            return
+        m = re.search(r"([0-9.]+)", out)
+        if m:
+            self._volume = round(float(m.group(1)) * 100)
+            self._muted = "MUTED" in out
+            self.volumeChanged.emit()
+
+    @Slot(int)
+    def stepVolume(self, delta):
+        schritt = f"{abs(int(delta))}%{'+' if delta > 0 else '-'}"
+        subprocess.run(["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "0"], capture_output=True, timeout=3)
+        subprocess.run(["wpctl", "set-volume", "-l", "1.0", "@DEFAULT_AUDIO_SINK@", schritt], capture_output=True, timeout=3)
+        self.refreshVolume()
+
+    @Slot()
+    def toggleMute(self):
+        subprocess.run(["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"], capture_output=True, timeout=3)
+        self.refreshVolume()
+
+    @Slot()
+    def startDesktop(self):
+        """Eltern-Menü › Desktop-Modus: bis zum Abmelden den normalen Desktop zeigen (die Sitzung
+        startet ihn, sobald der Launcher sich beendet). Das Passwort wurde gerade geprüft."""
+        QProcess.startDetached("pkexec", ["/usr/libexec/gibeon-kinder-spiele", "--ende"])
+        frei = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / "gibeon-kinder-frei"
+        frei.write_text(os.environ.get("XDG_SESSION_ID") or "1")   # gilt nur für diese Sitzung
+        from PySide6.QtGui import QGuiApplication
+        QGuiApplication.quit()
+
+    @Slot()
+    def parentDone(self):
+        """Eltern-Menü ohne Speichern geschlossen: die Marke für gibeon-kinder-spiele verfällt."""
+        QProcess.startDetached("pkexec", ["/usr/libexec/gibeon-kinder-spiele", "--ende"])
+
+    @Slot("QVariantList")
+    def saveKidGames(self, appids):
+        """Eltern-Menü › Einträge löschen: ausgeblendete Spiele speichern. Kein zweites Passwort –
+        gibeon-kinder-spiele prüft die Marke, die „Für Erwachsene“ gerade hinterlegt hat."""
+        ids = sorted({int(a) for a in appids if str(a).isdigit() or isinstance(a, (int, float))})
+        proc = QProcess(self)
+
+        def fertig(code, _status=None):
+            if code == 0:
+                self._hidden = kid_hidden()
+                self.gamesChanged.emit()
+                self.toast.emit(tr("Gespeichert."))
+            elif code == 3:
+                self.toast.emit(tr("Bitte über „Für Erwachsene“ noch einmal das Passwort eingeben."))
+            elif code not in (126, 127):
+                self.toast.emit(tr("Das hat nicht geklappt."))
+        proc.finished.connect(fertig)
+        proc.start("pkexec", ["/usr/libexec/gibeon-kinder-spiele", ",".join(map(str, ids))])
+        self._kid_proc = proc
+
+    @Slot()
+    def powerOff(self):
+        QProcess.startDetached("systemctl", ["poweroff"])
+
     @Slot()
     def openSteam(self):
         self._steam("steam://open/main", "")
 
     # ---- QML -------------------------------------------------------------------------------
     games = Property("QVariantList", lambda self: self._games, notify=gamesChanged)
+    userName = Property(str, lambda self: user_name(), constant=True)
+    wallpaper = Property(str, lambda self: wallpaper_url(), constant=True)
+    kidApps = Property("QVariantList", lambda self: self._kid_apps(), notify=gamesChanged)
+    kidHidden = Property("QVariantList", lambda self: self._hidden, notify=gamesChanged)
+    blockedDrives = Property("QVariantList", lambda self: self._blocked, notify=gamesChanged)
     steamFound = Property(bool, lambda self: self._root is not None, notify=changed)
     steamInstalled = Property(bool, lambda self: steam_command() is not None, constant=True)
     loading = Property(bool, lambda self: self._loading, notify=changed)

@@ -58,6 +58,19 @@ RUN dnf install -y --skip-unavailable gcc make git libusb1-devel && dnf clean al
  && echo "Mikrofon-Licht: QuadcastRGB ok" || echo "MIKROFON-LICHT: QUADCASTRGB FEHLT"; \
     cd / && rm -rf /tmp/QuadcastRGB; dnf remove -y libusb1-devel >/dev/null 2>&1; dnf clean all
 
+# mBlock im Kinder-Launcher (ide.mblock.cc): Treiber mLink von Makeblock für Roboter am USB-Kabel.
+# brltty (Braillezeilen) schnappt sich sonst die üblichen USB-Seriell-Chips (CH340, CP210x, FTDI)
+# von mBot & Co. – die allgemeine USB-Regel wird abgeschaltet, eigene Braillezeilen-Regeln bleiben.
+COPY image/mblock/install-mlink.sh /tmp/install-mlink.sh
+COPY --chmod=755 image/mblock/gibeon-mlink /usr/libexec/gibeon-mlink
+COPY image/mblock/gibeon-mlink.service /usr/lib/systemd/user/gibeon-mlink.service
+COPY image/mblock/70-gibeon-mblock.rules /usr/lib/udev/rules.d/70-gibeon-mblock.rules
+RUN sh /tmp/install-mlink.sh && rm -f /tmp/install-mlink.sh \
+ && mkdir -p /etc/udev/rules.d \
+ && ln -sf /dev/null /etc/udev/rules.d/90-brltty-usb-generic.rules \
+ && for f in /usr/lib/udev/rules.d/*brltty*usb-generic*.rules; do \
+        [ -e "$f" ] && ln -sf /dev/null "/etc/udev/rules.d/$(basename "$f")"; done; true
+
 # Discord: das offizielle Discord Web im Gibeon-Look (webbrowser/app/discord, gleiche Electron-
 # Laufzeit wie der Browser) – ersetzt den Client von RPM Fusion, heißt aber weiter „Discord“.
 RUN mkdir -p /etc/skel/Bilder
@@ -135,6 +148,7 @@ RUN bash /tmp/kwin-pin.sh && rm -f /tmp/kwin-pin.sh
 COPY shell/creative_shell /usr/lib/creative-shell/creative_shell
 COPY shell/bin/creative-shell /usr/bin/creative-shell
 COPY --chmod=755 shell/bin/creative-widgets /usr/bin/creative-widgets
+COPY --chmod=755 shell/bin/creative-miniplayer /usr/bin/creative-miniplayer
 COPY widgets/creative-widgets.desktop /usr/share/applications/creative-widgets.desktop
 COPY widgets/creative-widgets.svg /usr/share/icons/hicolor/scalable/apps/creative-widgets.svg
 COPY shell/session/creative-session /usr/bin/creative-session
@@ -144,6 +158,8 @@ COPY shell/session/creative.desktop /usr/share/wayland-sessions/creative.desktop
 COPY shell/session/creative-graphical-session.service /usr/lib/systemd/user/creative-graphical-session.service
 COPY shell/session/kde-portal.conf /usr/lib/systemd/user/plasma-xdg-desktop-portal-kde.service.d/50-creative-session.conf
 COPY shell/kwin/kwinrc /usr/share/creative-os/xdg/kwinrc
+COPY shell/kwin/kinder/kwinrc /usr/share/creative-os/xdg-kinder/kwinrc
+COPY shell/kwin/kinder/gibeon-kinder-gesperrt.desktop /usr/share/applications/gibeon-kinder-gesperrt.desktop
 COPY shell/kwin/kscreenlockerrc /usr/share/creative-os/xdg/kscreenlockerrc
 COPY shell/kwin/kxkbrc /usr/share/creative-os/xdg/kxkbrc
 # KDE-Sperrbildschirm nur optisch anpassen; Authentifizierung bleibt original.
@@ -254,6 +270,16 @@ COPY musik/gibeon-musik.svg /usr/share/icons/hicolor/scalable/apps/gibeon-musik.
 RUN ln -s /usr/lib/gibeon-musik/gibeon-musik /usr/bin/gibeon-musik \
  && QT_QPA_PLATFORM=offscreen HOME=/tmp/musik-home /usr/bin/gibeon-musik --selftest \
  && rm -rf /tmp/musik-home
+# Stimmenklon – eine Stimme aus 10–30 Sekunden Aufnahme übernehmen und Texte vorlesen lassen
+# (Chatterbox Multilingual, MIT-Lizenz). Die KI (Container ≈ 8 GB, Modell ≈ 3 GB) richtet die App beim ersten Start ein.
+COPY --chmod=755 stimmen/gibeon-stimmen stimmen/gibeon-stimmen-setup /usr/lib/gibeon-stimmen/
+COPY stimmen/stimmen_bibliothek.py /usr/lib/gibeon-stimmen/
+COPY stimmen/container/run.py /usr/lib/gibeon-stimmen/stimmen-run.py
+COPY stimmen/gibeon-stimmen.desktop /usr/share/applications/gibeon-stimmen.desktop
+COPY stimmen/gibeon-stimmen.svg /usr/share/icons/hicolor/scalable/apps/gibeon-stimmen.svg
+RUN ln -s /usr/lib/gibeon-stimmen/gibeon-stimmen /usr/bin/gibeon-stimmen \
+ && QT_QPA_PLATFORM=offscreen HOME=/tmp/stimmen-home /usr/bin/gibeon-stimmen --selftest \
+ && rm -rf /tmp/stimmen-home
 
 # 3D-Ansicht: GLB/glTF per Doppelklick ansehen (nutzt model-viewer aus 3D Studio)
 COPY --chmod=755 viewer3d/creative-3dansicht /usr/lib/creative-3dansicht/creative-3dansicht
@@ -312,6 +338,11 @@ COPY media/bin/creative-player /usr/bin/creative-player
 COPY media/creative-player.desktop /usr/share/applications/creative-player.desktop
 COPY media/creative-player.svg /usr/share/icons/hicolor/scalable/apps/creative-player.svg
 COPY media/mimeapps.list /etc/xdg/mimeapps.list
+# Schnellverbindung: sftp://-, ftps://- und ftp://-Links (z. B. aus dem Server Center) öffnet das FTP-Programm
+RUN sed -n 's/^MimeType=//p' /usr/share/applications/creative-ftp.desktop | tr ';' '\n' \
+    | sed '/^$/d; s/$/=creative-ftp.desktop/' >> /etc/xdg/mimeapps.list
+# Teams-Links (msteams:/l/…, z. B. „Besprechung beitreten“) öffnet die Teams-App
+RUN echo 'x-scheme-handler/msteams=gibeon-teams.desktop' >> /etc/xdg/mimeapps.list
 RUN chmod 755 /usr/bin/creative-player
 # Gibeon TV (Android/Fire TV): Vorlage, in die der Player seine Senderliste legt (IPTV › „Gibeon TV
 # erstellen“). Die APK baut .github/workflows/gibeon-tv.yml; Signierschlüssel wie in gibeon-tv/app.
@@ -437,6 +468,9 @@ COPY webbrowser/creative-whatsapp.desktop /usr/share/applications/creative-whats
 COPY --chmod=755 webbrowser/bin/discord /usr/bin/discord
 COPY webbrowser/discord.desktop /usr/share/applications/discord.desktop
 COPY shell/creative_shell/qml/Creative/icons/discord.svg /usr/share/icons/hicolor/scalable/apps/discord.svg
+COPY --chmod=755 webbrowser/bin/gibeon-teams /usr/bin/gibeon-teams
+COPY webbrowser/gibeon-teams.desktop /usr/share/applications/gibeon-teams.desktop
+COPY shell/creative_shell/qml/Creative/icons/gibeon-teams.svg /tmp/gibeon-teams-strich.svg
 COPY webbrowser/creative-webbrowser.svg /usr/share/icons/hicolor/scalable/apps/creative-webbrowser.svg
 COPY theme/icons/tile-icons.py /tmp/tile-icons.py
 RUN chmod 755 /usr/bin/creative-browser /usr/bin/creative-whatsapp \
@@ -445,6 +479,9 @@ RUN chmod 755 /usr/bin/creative-browser /usr/bin/creative-whatsapp \
  && rsvg-convert -w 256 -h 256 /tmp/whatsapp-kachel.svg -o /usr/lib/creative-browser/electron/resources/app/whatsapp/icon.png \
  && python3 /tmp/tile-icons.py --file /usr/share/icons/hicolor/scalable/apps/discord.svg /tmp/discord-kachel.svg \
  && rsvg-convert -w 256 -h 256 /tmp/discord-kachel.svg -o /usr/lib/creative-browser/electron/resources/app/discord/icon.png \
+ && python3 /tmp/tile-icons.py --file /tmp/gibeon-teams-strich.svg /usr/share/icons/hicolor/scalable/apps/gibeon-teams.svg \
+ && rsvg-convert -w 256 -h 256 /usr/share/icons/hicolor/scalable/apps/gibeon-teams.svg -o /usr/lib/creative-browser/electron/resources/app/teams/icon.png \
+ && rm -f /tmp/gibeon-teams-strich.svg \
  && rm -f /tmp/tile-icons.py /tmp/whatsapp-kachel.svg /tmp/discord-kachel.svg \
  && ELECTRON_RUN_AS_NODE=1 /usr/lib/creative-browser/electron/electron -e "const p=require('path'),fs=require('fs');const a=p.join(p.dirname(process.execPath),'resources','app','package.json');console.log('Browser: Electron '+process.versions.electron+', App '+JSON.parse(fs.readFileSync(a)).version)" \
     || echo "CREATIVE BROWSER: ELECTRON STARTET NICHT"
@@ -490,6 +527,36 @@ COPY shots/creative-shots.desktop /usr/share/applications/creative-shots.desktop
 RUN chmod 755 /usr/bin/creative-pictures /usr/bin/creative-shots \
  && sed -n 's/^MimeType=//p' /usr/share/applications/creative-pictures.desktop | tr ';' '\n' \
     | sed '/^$/d; s/$/=creative-pictures.desktop/' >> /etc/xdg/mimeapps.list
+
+# ---------------------------------------------------------------------------
+# 8a5) Xbox-Controller über Bluetooth – Treiber xpadneo (stabile Verbindung,
+#      Vibration, Akkuanzeige). Wie NVIDIA und v4l2loopback wird das Kernelmodul
+#      hier beim Bauen übersetzt und für Secure Boot signiert; auf dem fertigen,
+#      schreibgeschützten System muss nichts kompiliert werden (kein DKMS).
+# ---------------------------------------------------------------------------
+ARG XPADNEO_COMMIT=853c3b8020b2c9e59115538022a5151803d2dfcc
+RUN --mount=type=secret,id=mokkey KVER="$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core | tail -n1)" \
+ && /usr/libexec/creative-kernel-devel \
+ && dnf install -y --skip-unavailable gcc make git binutils \
+ && mkdir -p /tmp/xpadneo && cd /tmp/xpadneo && git init -q \
+ && git fetch -q --depth 1 https://github.com/atar-axis/xpadneo "${XPADNEO_COMMIT}" && git checkout -q FETCH_HEAD \
+ && echo "v0.9-gibeon-$(git rev-parse --short HEAD)" > VERSION \
+ && make -C hid-xpadneo modules KERNEL_SOURCE_DIR="/usr/src/kernels/${KVER}" \
+ && install -Dm644 hid-xpadneo/src/hid-xpadneo.ko "/usr/lib/modules/${KVER}/extra/xpadneo/hid-xpadneo.ko" \
+ && /usr/libexec/creative-sign-modules "${KVER}" 'hid-xpadneo' \
+ && depmod -a "${KVER}" \
+ && install -Dm644 hid-xpadneo/etc-modprobe.d/xpadneo.conf /usr/lib/modprobe.d/xpadneo.conf \
+ && install -Dm644 hid-xpadneo/etc-udev-rules.d/60-xpadneo.rules /usr/lib/udev/rules.d/60-xpadneo.rules \
+ && install -Dm644 hid-xpadneo/etc-udev-rules.d/70-xpadneo-disable-hidraw.rules /usr/lib/udev/rules.d/70-xpadneo-disable-hidraw.rules \
+ && (modinfo -k "${KVER}" hid-xpadneo >/dev/null && echo "Controller: xpadneo ok" || echo "CONTROLLER: XPADNEO FEHLT") \
+ ; cd / && rm -rf /tmp/xpadneo && dnf clean all
+# Bluetooth: Stick nicht schlafen legen, Controller schnell wieder verbinden
+COPY image/controller/creative-btusb.conf /usr/lib/modprobe.d/creative-btusb.conf
+RUN f=/etc/bluetooth/main.conf; [ -f "$f" ] || exit 0; \
+    sed -i -E 's/^#?[[:space:]]*FastConnectable[[:space:]]*=.*/FastConnectable = true/; \
+               s/^#?[[:space:]]*ReconnectAttempts[[:space:]]*=.*/ReconnectAttempts = 7/; \
+               s/^#?[[:space:]]*ReconnectIntervals[[:space:]]*=.*/ReconnectIntervals = 1,2,4,8,16,32,64/' "$f" \
+ && grep -q '^FastConnectable = true' "$f" && echo "Controller: Bluetooth-Einstellungen ok" || echo "CONTROLLER: BLUETOOTH-EINSTELLUNGEN NICHT GESETZT"
 
 # ---------------------------------------------------------------------------
 # 8a6) Broadcast – rauschfreies Mikrofon (DeepFilterNet) und virtueller
@@ -665,6 +732,30 @@ RUN chmod 755 /usr/bin/creative-settings
 COPY users/creative-users-helper /usr/libexec/creative-users-helper
 COPY users/org.creativeos.users.policy /usr/share/polkit-1/actions/org.creativeos.users.policy
 RUN chmod 755 /usr/libexec/creative-users-helper
+COPY --chmod=755 users/gibeon-kinder-spiele /usr/libexec/gibeon-kinder-spiele
+# Kinderkonten: Hauptbildschirm und Anordnung der Administratoren übernehmen (beim Start)
+COPY --chmod=755 users/gibeon-bildschirme-teilen /usr/libexec/gibeon-bildschirme-teilen
+COPY users/gibeon-bildschirme-teilen.service /usr/lib/systemd/system/gibeon-bildschirme-teilen.service
+RUN systemctl enable gibeon-bildschirme-teilen.service
+# Gemeinsamer Steam-Spieleordner für alle Konten (Kinder-Launcher zeigt freigegebene Spiele daraus)
+COPY --chmod=755 users/gibeon-steam-gemeinsam /usr/libexec/gibeon-steam-gemeinsam
+COPY users/gibeon-steam-gemeinsam.service /usr/lib/systemd/system/gibeon-steam-gemeinsam.service
+RUN systemctl enable gibeon-steam-gemeinsam.service
+# Steam-Bibliotheken aller Platten für alle Konten (Schreibrechte, feste Einbindung, eine Festplatte)
+COPY --chmod=755 users/gibeon-steam-freigabe /usr/libexec/gibeon-steam-freigabe
+COPY users/gibeon-steam-freigabe.service /usr/lib/systemd/system/gibeon-steam-freigabe.service
+COPY users/gibeon-steam-freigabe.timer /usr/lib/systemd/system/gibeon-steam-freigabe.timer
+RUN systemctl enable gibeon-steam-freigabe.timer
+# Kinderkonten: eigenes Proton-Prefix für Windows-Spiele (Steam-Play-Werkzeug „gibeon-proton“)
+COPY users/gibeon-proton/compatibilitytool.vdf users/gibeon-proton/toolmanifest.vdf /usr/share/steam/compatibilitytools.d/gibeon-proton/
+COPY --chmod=755 users/gibeon-proton/gibeon-proton /usr/share/steam/compatibilitytools.d/gibeon-proton/gibeon-proton
+# Kinderkonto im Desktop-Modus: endet beim Abmelden, Sperren oder Kontowechsel endgültig
+COPY --chmod=755 users/gibeon-kinder-waechter /usr/libexec/gibeon-kinder-waechter
+# Kinderkonten: Bildschirmzeit (Tageslimit, jede Minute gezählt, nur root schreibt)
+COPY --chmod=755 users/gibeon-kinderzeit /usr/libexec/gibeon-kinderzeit
+COPY users/gibeon-kinderzeit.service users/gibeon-kinderzeit.timer /usr/lib/systemd/system/
+RUN mkdir -p /usr/lib/tmpfiles.d && echo "d /var/lib/creative-os/kinder-zeit 0755 root root -" > /usr/lib/tmpfiles.d/gibeon-kinderzeit.conf \
+ && systemctl enable gibeon-kinderzeit.timer
 # Lüftersteuerung (Systemsteuerung › Lüfter): Dienst als root, Einstellungen über pkexec-Helfer
 COPY --chmod=755 luefter/gibeon-luefter /usr/libexec/gibeon-luefter
 COPY --chmod=755 luefter/gibeon-luefter-helper /usr/libexec/gibeon-luefter-helper
@@ -799,26 +890,16 @@ RUN dnf install -y --skip-unavailable python3-opencv python3-numpy checkpolicy &
  && cd / && rm -rf /tmp/gesicht
 
 # ---------------------------------------------------------------------------
-# 8d) Start- und Ausschaltbildschirm mit Gibeon-Logo statt Fedora
-#     (Plymouth-Thema; die Startdatei initramfs wird dafür neu erzeugt).
-#     Je Akzentfarbe ein eigenes Logo (Erde, Mars, …): Thema creative-<akzent>, alle in der
-#     Startdatei; gewählt per Kernel-Parameter plymouth.splash (creative-quiet-boot).
+# 8d) Start- und Ausschaltbildschirm (Plymouth, Skript-Thema „creative“): helles Aurora-Design,
+#     G im Glaskreis, Ladering mit Startfortschritt, langsam wandernde Wellen
+#     (Bilder: tools/aurora-wallpaper.py). Die Startdatei initramfs wird dafür neu erzeugt.
 # ---------------------------------------------------------------------------
-COPY image/plymouth /tmp/creative-plymouth
-RUN dnf install -y --skip-unavailable plymouth-plugin-two-step plymouth-theme-spinner && dnf clean all \
+COPY image/plymouth/gibeon /tmp/creative-plymouth
+RUN dnf install -y --skip-unavailable plymouth-plugin-script && dnf clean all \
+ && rm -rf /usr/share/plymouth/themes/creative /usr/share/plymouth/themes/creative-* \
  && mkdir -p /usr/share/plymouth/themes/creative \
- && cp /usr/share/plymouth/themes/spinner/*.png /usr/share/plymouth/themes/creative/ \
- && cp /tmp/creative-plymouth/creative.plymouth /tmp/creative-plymouth/watermark.png /usr/share/plymouth/themes/creative/ \
- && cp /tmp/creative-plymouth/background-tile.png /usr/share/plymouth/themes/creative/background-tile.png \
- && for akzent in gruen orange lila grau; do \
-      d=/usr/share/plymouth/themes/creative-$akzent; mkdir -p "$d"; \
-      cp /usr/share/plymouth/themes/creative/*.png "$d/"; \
-      cp "/tmp/creative-plymouth/varianten/$akzent.png" "$d/watermark.png"; \
-      sed -e "s|^Name=.*|Name=Gibeon OS ($akzent)|" -e "s|^ImageDir=.*|ImageDir=$d|" \
-          /tmp/creative-plymouth/creative.plymouth > "$d/creative-$akzent.plymouth"; \
-    done \
- && printf 'install_items+=" %s "\n' "$(find /usr/share/plymouth/themes/creative-* -type f | sort | tr '\n' ' ')" \
-      > /usr/lib/dracut/dracut.conf.d/90-creative-plymouth-akzente.conf \
+ && cp /tmp/creative-plymouth/* /usr/share/plymouth/themes/creative/ \
+ && rm -f /usr/lib/dracut/dracut.conf.d/90-creative-plymouth-akzente.conf \
  && rm -rf /tmp/creative-plymouth \
  && plymouth-set-default-theme creative \
  && printf 'ShowDelay=0\nDeviceTimeout=8\nUseSimpledrm=1\n' >> /etc/plymouth/plymouthd.conf \
@@ -826,14 +907,18 @@ RUN dnf install -y --skip-unavailable plymouth-plugin-two-step plymouth-theme-sp
  && KVER="$(ls /usr/lib/modules | sort -V | tail -n1)" \
  && dracut --no-hostonly --kver "$KVER" --reproducible --zstd --add ostree -f "/usr/lib/modules/$KVER/initramfs.img" \
  && chmod 0600 "/usr/lib/modules/$KVER/initramfs.img" \
- && (lsinitrd "/usr/lib/modules/$KVER/initramfs.img" 2>/dev/null | grep -q "plymouth/themes/creative/background-tile.png" \
-     && echo "Startbildschirm: Graphit-Thema in der Startdatei" || echo "STARTBILDSCHIRM: THEMA FEHLT IN DER STARTDATEI") \
- && (lsinitrd "/usr/lib/modules/$KVER/initramfs.img" 2>/dev/null | grep -q "plymouth/themes/creative-orange/creative-orange.plymouth" \
-     && echo "Startbildschirm: Logos je Akzentfarbe in der Startdatei" || echo "STARTBILDSCHIRM: AKZENT-LOGOS FEHLEN IN DER STARTDATEI") \
+ && (lsinitrd "/usr/lib/modules/$KVER/initramfs.img" 2>/dev/null | grep -q "plymouth/themes/creative/creative.script" \
+     && echo "Startbildschirm: Aurora-Thema in der Startdatei" || echo "STARTBILDSCHIRM: THEMA FEHLT IN DER STARTDATEI") \
+ && (lsinitrd "/usr/lib/modules/$KVER/initramfs.img" 2>/dev/null | grep -q "plymouth/script.so" \
+     && echo "Startbildschirm: Skript-Modul in der Startdatei" || echo "STARTBILDSCHIRM: SKRIPT-MODUL FEHLT IN DER STARTDATEI") \
  && (lsinitrd -f etc/plymouth/plymouthd.conf "/usr/lib/modules/$KVER/initramfs.img" 2>/dev/null | grep -q "^UseSimpledrm=1" \
      && echo "Startbildschirm: sofort sichtbar (simpledrm)" || echo "STARTBILDSCHIRM: UseSimpledrm FEHLT IN DER STARTDATEI") \
  && mkdir -p /usr/lib/bootc/kargs.d \
  && printf 'kargs = ["rhgb", "quiet", "splash", "loglevel=3", "rd.udev.log_level=3", "rd.systemd.show_status=false", "systemd.show_status=false", "plymouth.use-simpledrm"]\n' > /usr/lib/bootc/kargs.d/10-creative-splash.toml
+
+# Anti-Cheat für Linux (Easy Anti-Cheat v2, z. B. Fortnite): IOMMU an, kexec aus
+COPY image/anticheat/20-gibeon-anticheat.toml /usr/lib/bootc/kargs.d/20-gibeon-anticheat.toml
+COPY image/anticheat/60-gibeon-anticheat.conf /usr/lib/sysctl.d/60-gibeon-anticheat.conf
 
 # ---------------------------------------------------------------------------
 # 9) Systemeinstellungen
@@ -841,7 +926,7 @@ RUN dnf install -y --skip-unavailable plymouth-plugin-two-step plymouth-theme-sp
 # Name des Systems (ID bleibt "fedora", damit Updates und Paketquellen passen)
 # Überall „Gibeon OS“ statt Fedora (ID bleibt "fedora", damit Updates und
 # Paketquellen weiter passen – Fedora ist nur noch der Unterbau)
-COPY image/plymouth/watermark.png /usr/share/pixmaps/creative-os-logo.png
+COPY image/branding/gibeon-g.png /usr/share/pixmaps/creative-os-logo.png
 COPY LICENSE /usr/share/licenses/creative-os/LICENSE
 # Versionsnummer und Codename (Planeten von innen nach außen, wie die Rakete fliegt)
 COPY image/version.json /usr/share/creative-os/version.json
@@ -940,6 +1025,7 @@ RUN python3 /tmp/qml-check.py \
         /usr/lib/creative-media/creative_media/qml/PlayerBar.qml \
         /usr/lib/creative-taskmanager/creative_taskmanager/qml/Main.qml \
         /usr/lib/creative-gamelauncher/creative_gamelauncher/qml/Main.qml \
+        /usr/lib/creative-gamelauncher/creative_gamelauncher/qml/Kinder.qml \
         /usr/lib/creative-taskmanager/creative_taskmanager/qml/ProcessesPage.qml \
         /usr/lib/creative-taskmanager/creative_taskmanager/qml/PerformancePage.qml \
         /usr/lib/creative-taskmanager/creative_taskmanager/qml/StartupPage.qml \

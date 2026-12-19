@@ -77,8 +77,16 @@ class Session:
 
     def list(self, path):
         if self.sftp:
-            entries = [(item.filename, stat.S_ISDIR(item.st_mode or 0), item.st_size)
-                       for item in self.sftp.listdir_attr(path)]
+            entries = []
+            for item in self.sftp.listdir_attr(path):
+                mode, size = item.st_mode or 0, item.st_size
+                if stat.S_ISLNK(mode):          # Verknüpfung (z. B. „www“ auf Gibeon OS Server): Ziel ansehen
+                    try:
+                        ziel = self.sftp.stat(posixpath.join(path, item.filename))
+                        mode, size = ziel.st_mode or 0, ziel.st_size
+                    except (OSError, IOError):
+                        pass
+                entries.append((item.filename, stat.S_ISDIR(mode), size))
         else:
             try:
                 entries = [(name, facts.get("type") == "dir",

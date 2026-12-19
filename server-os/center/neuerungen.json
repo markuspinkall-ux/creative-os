@@ -1,5 +1,36 @@
 [
   {
+    "datum": "2026-12-13",
+    "titel": "Java 25 im Shop",
+    "behoben": [
+      "Shop: Java ließ sich nicht installieren („Packages not found: java-21-openjdk-headless“) – Fedora 44 hat Java 21 entfernt. Der Shop installiert jetzt OpenJDK 25.",
+      "FTP-Zugang: Hochladen in den www-Ordner scheiterte mit „Permission denied“ – SELinux ließ den FTP-Benutzer nicht in die Webseiten schreiben. Wird beim Start des Server Centers von selbst freigeschaltet.",
+      "www-Freigabe: Dateien, die per FTP/SFTP hochgeladen wurden, galten im Dateibrowser als schreibgeschützt und ließen sich nicht löschen. Die neuen Freigabe-Einstellungen gelten nach dem Update von selbst.",
+      "www-Freigabe: Dateien wie index.html ließen sich im Dateibrowser von Gibeon OS öffnen, aber nicht speichern. Wer auf „www“ schreiben darf, arbeitet dort jetzt als Webseiten-Benutzer – Speichern klappt unabhängig von den Dateirechten."
+    ],
+    "neu": [
+      "Dateien im www-Ordner: Neuer Knopf „Im Browser“ hinter jeder Datei und jedem Ordner einer Webseite – öffnet direkt die richtige Adresse (z. B. https://creaos.duckdns.org/furchi/)."
+    ]
+  },
+  {
+    "datum": "2026-12-12",
+    "titel": "Freigaben – Benutzername und Passwort nachschauen",
+    "neu": [
+      "Freigaben: Bei jedem Benutzer stehen Benutzername und Passwort. „Anzeigen“ blendet das Passwort ein, „Verbergen“ wieder aus – praktisch zum Anmelden in Gibeon OS (Systemsteuerung › Gibeon Server).",
+      "Das Passwort kennt das Server Center ab jetzt für neue Benutzer und bei jedem „Ändern“. Für ältere Benutzer einmal über „Ändern“ neu festlegen.",
+      "FTP/SFTP: Im Home-Ordner jedes Administrators gibt es jetzt den Ordner „www“ mit allen Webseiten. Dort lassen sich Dateien und Skripte der Webseiten direkt hochladen und bearbeiten (z. B. mit dem FTP-Programm von Gibeon OS über SFTP).",
+      "Webseiten-Dateien: Neuer Knopf „www-Ordner öffnen“ (unter Webseiten und in der Übersicht) – führt direkt in den Ordner mit allen Webseiten. Dort Dateien und Skripte hochladen, bearbeiten und löschen; bei jeder Datei und jedem Ordner stehen jetzt die Rechte (z. B. 644) und lassen sich über „Rechte“ ändern, wie bei FTP-Programmen (644, 755, 777 …, für Ordner auf Wunsch mit allem darin)",
+      "Freigaben › www: Der Ordner mit allen Webseiten lässt sich jetzt als Freigabe „www“ einschalten – oben unter Freigaben pro Benutzer „Nur lesen“ oder „Lesen und schreiben“ wählen. Dann erscheint er im Dateibrowser von Gibeon OS, und Homepages, Skripte und Bilder lassen sich direkt dort bearbeiten und hineinkopieren",
+      "Übersicht: Neue Karte „FTP-Zugang“ mit Adresse, Port, Benutzername und Passwort zum Kopieren. Der eigene Benutzer „www“ darf nur in den www-Ordner (SFTP), „Neues Passwort“ legt jederzeit ein neues fest.",
+      "FTP-Zugang: „Schnell verbinden“ öffnet unter Gibeon OS direkt das FTP-Programm und meldet sich mit Benutzer und Passwort an."
+    ],
+    "behoben": [
+      "Updates › Prüfen klappt jetzt auch, wenn Erweiterungen aus dem Shop installiert sind (vorher: „local rpm-ostree modifications … Die Prüfung hat nicht geklappt“).",
+      "Freigaben auf Servern, die vor den Freigaben installiert wurden: Die Firewall ließ den Freigabe-Port nicht durch, Gibeon OS meldete deshalb „noch keine Freigaben“. Das Server Center trägt die Regel jetzt selbst nach (nur fürs Heimnetz).",
+      "Shop: Node.js (und andere Pakete, die Fedora nach Version benennt) wurden installiert, aber nicht als „Installiert“ angezeigt. Pakete, die erst nach dem nächsten Neustart aktiv werden, stehen jetzt als solche da"
+    ]
+  },
+  {
     "datum": "2026-12-10",
     "titel": "Shop: Anwendungen – das Klassik Neo Forum mit einem Klick",
     "neu": [

@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (
 from .dbus_service import PATH, SERVICE
 
 # Gehört zur Taskleiste, nicht zu einem Platz auf dem Schreibtisch – keine Monitorwahl
-NO_MONITOR = {"viz"}
+NO_MONITOR = {"viz", "miniplayer"}       # Mini-Player: eigenes Fenster, frei verschiebbar
 from .widget_extras import CLOCK_URL, clock_descriptor, read_small
 
 try:  # Design (Graphit/Porzellan) und Akzentfarbe von Gibeon OS
@@ -62,9 +62,11 @@ class WidgetWindow(QMainWindow):
         desktop = self.section(layout, tr("Auf dem Desktop"))
         for name, label in (
             ("shelf", tr("Ablage")), ("stats", tr("Leistungsanzeige")), ("rss", "RSS-Nachrichten"),
-            ("weather", tr("Wetter")), ("clock", tr("Analoge Uhr")), ("notes", tr("Notizen")),
+            ("weather", tr("Wetter mit Regenradar")), ("kalender", tr("Kalender")), ("boerse", tr("Börse")),
+            ("clock", tr("Analoge Uhr")), ("notes", tr("Notizen")),
             ("akku", tr("Akku (nur bei Laptops sichtbar)")),
             ("twitch", tr("Twitch-Favoriten")),
+            ("miniplayer", tr("Mini-Player (YouTube, Twitch)")),
             ("ki", tr("KI-Helfer (lokale KI, Open Source)")), ("uebersetzer", tr("Übersetzer (offline, weitere Sprachen ladbar)")), ("viz", tr("Musik-Visualizer (hinter der Taskleiste)")),
         ):
             switch = QCheckBox(label)

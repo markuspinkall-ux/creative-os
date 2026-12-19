@@ -21,9 +21,31 @@ os.environ.update({
 })
 sys.path.insert(0, os.path.join(ROOT, "server-os", "center"))
 
-from gibeon_center import anwendungen, auth, freigaben, scripts, server, shop, sites  # noqa: E402
+from gibeon_center import anwendungen, auth, files, freigaben, ftpzugang, scripts, server, shop, sites  # noqa: E402
 from gibeon_center.util import AUFTRAEGE  # noqa: E402
 from gibeon_center.util import Fehler  # noqa: E402
+
+
+class FtpZugang(unittest.TestCase):
+    def test_sshd_einsperren(self):
+        conf = ftpzugang.sshd_conf()
+        self.assertIn("Match User www", conf)
+        self.assertIn("ForceCommand internal-sftp -d /sites", conf)
+        self.assertIn(f"ChrootDirectory {TMP}", conf)
+        self.assertTrue(conf.rstrip().endswith("Match all"))
+
+    def test_einrichten_und_passwort(self):
+        st = ftpzugang.einrichten()
+        self.assertTrue(st["eingerichtet"])
+        self.assertNotIn("passwort", st)                  # Übersicht zeigt es nur auf Wunsch
+        pw = ftpzugang.passwort()["passwort"]
+        self.assertEqual(len(pw), 16)
+        self.assertFalse(set(pw) & set("0O1lI:"))
+        self.assertTrue(os.path.exists(ftpzugang.SSHD_CONF))
+        ftpzugang.einrichten()
+        self.assertNotEqual(ftpzugang.passwort()["passwort"], pw)
+        with self.assertRaises(Fehler):
+            ftpzugang.einrichten("kurz")
 
 
 class Zeitplan(unittest.TestCase):
@@ -104,13 +126,91 @@ class Shop(unittest.TestCase):
         ids = [e["id"] for e in shop.KATALOG]
         self.assertEqual(len(ids), len(set(ids)))
         for e in shop.KATALOG:
-            self.assertTrue(e["pakete"] and e["pruef"] and e["text"], e["id"])
+            if e.get("spiel"):
+                self.assertTrue(e["spiel"]["repo"] and e["spiel"]["port"] and e["text"], e["id"])
+            else:
+                self.assertTrue(e["pakete"] and e["pruef"] and e["text"], e["id"])
             if e.get("braucht"):
                 self.assertIn(e["braucht"], ids)
+
+    def test_eigene_spiele(self):
+        fr = shop.eintrag("funracer")                                   # fest im Katalog
+        self.assertEqual(fr["spiel"]["port"], 3000)
+        self.assertEqual(shop.eigene_spiele(), [])
+        os.makedirs(os.path.dirname(shop.EIGENE_SPIELE), exist_ok=True)
+        with open(shop.EIGENE_SPIELE, "w") as f:
+            json.dump({"meinspiel": {"name": "Mein Spiel", "repo": "konto/meinspiel", "port": 3000},
+                       "funracer": {"repo": "a/b", "port": 3005},
+                       "boese": {"repo": "a/b; rm -rf /", "port": 3001},
+                       "../x": {"repo": "a/b", "port": 3002},
+                       "center": {"repo": "a/b", "port": 8770}}, f)
+        try:
+            self.assertEqual([e["id"] for e in shop.eigene_spiele()], ["meinspiel"])
+            e = shop.eintrag("meinspiel")
+            self.assertEqual(e["braucht"], "nodejs")
+            unit = shop.spiel_unit(e)
+            self.assertIn("Environment=PORT=3000 GITHUB_REPO=konto/meinspiel", unit)
+            self.assertIn("Restart=always", unit)                 # Update im Spiel beendet den Prozess
+            self.assertIn(f"ReadWritePaths={shop.spiel_ordner(e)}", unit)
+            self.assertFalse(shop.installiert(e))
+            schritte = shop._spiel_schritte(e)
+            self.assertIn(["firewall-cmd", "--permanent", "--add-port=3000/tcp"], [s for s in schritte if isinstance(s, list)])
+            for s in schritte:                                    # Probelauf: lädt nichts, legt den Dienst an
+                if callable(s):
+                    s(lambda text: None)
+            self.assertTrue(shop.installiert(e))
+            os.unlink(shop._spiel_unit_pfad(e))
+        finally:
+            os.unlink(shop.EIGENE_SPIELE)
 
     def test_grundsystem_nicht_entfernbar(self):
         with self.assertRaises(Fehler):
             shop.entferne("caddy")
+
+    def test_erkennung_sammelname_und_neustart(self):
+        """nodejs ist nur ein Sammelname (nodejs22 …): erkannt per --whatprovides; was erst in der
+        nächsten Systemversion steckt, heißt „nach Neustart“."""
+        import json as _json
+        aufrufe = []
+        status = {"deployments": [{"booted": False, "requested-packages": ["java-25-openjdk-headless"]},
+                                  {"booted": True, "requested-packages": ["php"]}]}
+
+        def falsch_run(cmd, timeout=None, **_):
+            aufrufe.append(cmd)
+            if cmd[:2] == ["rpm", "-q"]:
+                return (0, "nodejs22-22.1") if cmd[-1] == "nodejs" and "--whatprovides" in cmd else (1, "")
+            if cmd[:2] == ["rpm-ostree", "status"]:
+                return 0, _json.dumps(status)
+            return 0, "v22.1.0"
+        alt = shop.run
+        shop.run = falsch_run
+        try:
+            l = {x["id"]: x for x in shop.liste()}
+        finally:
+            shop.run = alt
+        self.assertTrue(l["nodejs"]["installiert"])
+        self.assertFalse(l["java"]["installiert"])
+        self.assertTrue(l["java"]["nach_neustart"])
+        self.assertFalse(l["php"]["nach_neustart"])
+
+
+class DateiRechte(unittest.TestCase):
+    def test_rechte_setzen(self):
+        files.neuer_ordner("webseiten", "seite/cgi")
+        files.schreiben("webseiten", "seite/cgi/run.sh", text="echo hi\n")
+        files.schreiben("webseiten", "seite/index.html", text="<h1>x</h1>")
+        files.rechte("webseiten", "seite/index.html", "644")
+        eintrag = {e["name"]: e for e in files.liste("webseiten", "seite")["eintraege"]}
+        self.assertEqual(eintrag["index.html"]["modus"], "644")
+        files.rechte("webseiten", "seite/cgi", "0775", rekursiv=True)
+        self.assertEqual(files.liste("webseiten", "seite/cgi")["eintraege"][0]["modus"], "775")
+        for falsch in ("4755", "999", "rwx", "", "7777", "75"):
+            with self.assertRaises(Fehler):
+                files.rechte("webseiten", "seite/index.html", falsch)
+        with self.assertRaises(Fehler):
+            files.rechte("webseiten", "", "777")                     # Hauptordner nicht
+        with self.assertRaises(Fehler):
+            files.rechte("webseiten", "../../etc/passwd", "777")     # nicht außerhalb
 
 
 class Anwendungen(unittest.TestCase):
@@ -162,6 +262,12 @@ class Freigaben(unittest.TestCase):
     def test_freigabe_mit_rechten(self):
         freigaben.benutzer_speichern({"name": "familie", "passwort": "geheim123"})
         freigaben.benutzer_speichern({"name": "gast-pc", "passwort": "geheim123"})
+        self.assertEqual(freigaben.benutzer_passwort("familie")["passwort"], "geheim123")
+        self.assertEqual(oct(os.stat(freigaben.PASSWOERTER).st_mode & 0o777), "0o600")
+        freigaben.benutzer_speichern({"name": "familie", "passwort": "neues-geheim"})
+        self.assertEqual(freigaben.benutzer_passwort("familie")["passwort"], "neues-geheim")
+        with self.assertRaises(Exception):
+            freigaben.benutzer_passwort("gibtsnicht")
         st = freigaben.anlegen({"name": "fotos", "beschreibung": "Urlaub\n[global]",
                                 "rechte": {"familie": "schreiben", "gast-pc": "lesen", "fremd": "schreiben"}})
         self.assertTrue(os.path.isdir(os.path.join(TMP, "freigaben", "fotos")))
@@ -175,6 +281,21 @@ class Freigaben(unittest.TestCase):
         self.assertIn("hosts allow = 127. 10. 172.16.0.0/12 192.168.", conf)
         self.assertNotIn("Urlaub\n", conf)                           # keine Zeilen einschmuggeln
         self.assertEqual(conf.count("[global]"), 1)
+        # www-Ordner (Webseiten) als eigene Freigabe, nur mit Rechten; Name „www“ reserviert
+        self.assertNotIn("[www]", conf)
+        st = freigaben.aendern("www", {"rechte": {"familie": "schreiben", "fremd": "lesen"}})
+        self.assertEqual(st["www"]["rechte"], {"familie": "schreiben"})
+        conf = open(freigaben.SMB_CONF, encoding="utf-8").read()
+        www = conf.split("[www]", 1)[1]
+        self.assertIn(f"path = {os.path.join(TMP, 'sites')}", www)
+        self.assertIn("valid users = familie", www)
+        self.assertIn("write list = familie", www)
+        self.assertIn("force user = gibeon-web", www)
+        self.assertIn("force group = gibeon-web", www)
+        with self.assertRaises(Fehler):
+            freigaben.anlegen({"name": "www", "rechte": {}})
+        freigaben.aendern("www", {"rechte": {}})
+        self.assertNotIn("[www]", open(freigaben.SMB_CONF, encoding="utf-8").read())
         # ohne Rechte: Freigabe ist zu (leere „valid users“ hieße sonst: alle)
         freigaben.aendern("fotos", {"rechte": {}})
         self.assertIn("available = no", open(freigaben.SMB_CONF, encoding="utf-8").read())

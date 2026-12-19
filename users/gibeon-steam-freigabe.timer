@@ -1,0 +1,10 @@
+[Unit]
+Description=Steam-Spiele regelmäßig für alle Konten freigeben (neue Spiele, angesteckte Platten)
+
+[Timer]
+OnBootSec=45s
+OnUnitInactiveSec=2min
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target

@@ -1,5 +1,103 @@
 [
   {
+    "datum": "2026-12-19",
+    "titel": "Neues Design: Aurora",
+    "neu": [
+      "Neues Design, Teil 1: Startbildschirm im hellen Aurora-Look – das neue G im Glaskreis, ein Ring füllt sich mit dem Startfortschritt, ein Lichtpunkt läuft um ihn herum, dahinter wandern Pastellwellen langsam hin und her",
+      "Neuer Hintergrund „Aurora“: heller Pastellgrund mit fließenden Wellen und Lichtkanten, die sich langsam bewegen (auch auf dem Sperrbildschirm als Standbild)",
+      "Neues Gibeon-Logo: das „G“ ersetzt die Rakete – im Startknopf (dreht sich beim Klick) und als Systemlogo",
+      "Ein einheitliches helles Design „Aurora“ mit Akzent in Indigo ersetzt Graphit und Porzellan – Akzentfarbe und Einfärben gibt es nicht mehr",
+      "Startmenü mit Startseite: „Angeheftet“ (Rechtsklick › An Start anheften oder Vom Start lösen) und „Zuletzt geöffnet“, alle Apps hinter „Alle Apps“",
+      "Suche im Startmenü: „In Gibeon OS suchen oder AI fragen…“ – mit „AI fragen“ (oder Enter, wenn keine App passt) öffnet sich der KI-Chat mit deiner Frage",
+      "Neue Widgets im Aurora-Look: Wetter mit Regenradar der letzten zwei Stunden und fünf Tagen Vorhersage, Kalender mit Monatsansicht und deinen Terminen (iCal, z. B. Google-Kalender) und Börse mit Kursen und Tagesverlauf",
+      "Alle Widgets bekommen eine einheitliche Kopfzeile mit Symbol-Kachel; das Entwickler-Widget zeigt seine Zahlen jetzt als Kacheln, die Regionen als Balken",
+      "Anmeldebildschirm im Aurora-Design: dieselben bewegten Pastellwellen wie auf dem Schreibtisch, große Uhr und eine Glaskarte mit Profilbild und Passwortfeld",
+      "Kindermodus im Aurora-Look mit Bildschirmzeit: Eltern legen in der Systemsteuerung ein Tageslimit fest, ein Ring zeigt die Restzeit, Bereiche (Videos, Spiele, Lernen, Malen, Musik) sortieren die Kacheln – ist die Zeit um, enden alle Programme und es gibt nur noch „Ausschalten“ oder mit Eltern-Passwort mehr Zeit",
+      "Installation im Aurora-Look: helle Glaskarten auf dem Aurora-Hintergrund und das neue G – im Installer des Live-Systems und im Installer der ISO",
+      "Game Hub: der Game Launcher im Aurora-Look – Pastell-Hintergrund, Glas-Reiter mit Indigo-Verlauf, runde Cover-Karten und eine Glasleiste mit den Controller-Tasten",
+      "Sperrbildschirm und Startauswahl (GRUB) passen zum neuen Design: hell, Akzent Indigo, Aurora-Hintergrund und das G",
+      "Taskleiste wie im Entwurf: links das G im dunklen Indigo und die Apps ohne Trenner, rechts schlicht Datum und Uhrzeit, Akku, WLAN, Ton und dein Profilbild – der Tray sitzt jetzt standardmäßig unten, der Papierkorb im Startmenü"
+    ]
+  },
+  {
+    "datum": "2026-12-15",
+    "titel": "Xbox-Controller über Bluetooth stabil",
+    "neu": [
+      "Xbox-Controller über Bluetooth: Der Treiber xpadneo ist jetzt fest eingebaut – stabilere Verbindung, Vibration und Akkuanzeige"
+    ],
+    "behoben": [
+      "Xbox-Controller verloren über Bluetooth regelmäßig die Verbindung: Der Bluetooth-Stick wird nicht mehr schlafen gelegt, und Controller verbinden sich nach einer Unterbrechung schnell von selbst wieder"
+    ]
+  },
+  {
+    "datum": "2026-12-13",
+    "titel": "Neue App Stimmenklon, FTP mit Rechtsklick-Menü",
+    "neu": [
+      "Neue App „Stimmenklon“ (Startmenü › KI Tools): Eine Stimme aus 10–30 Sekunden Aufnahme übernehmen – direkt am Mikrofon mit Vorlesetext oder aus einer Ton-Datei – und beliebige Texte damit vorlesen lassen, in 23 Sprachen mit einstellbarem Ausdruck und Tempo. Läuft lokal auf der NVIDIA-Grafikkarte mit Chatterbox Multilingual (MIT-Lizenz); die KI wird beim ersten Start eingerichtet. Stimmen bleiben auf dem PC, fertige Sprachdateien landen unter Musik › KI-Stimmen und lassen sich als WAV, OGG oder MP3 speichern",
+      "Neue App „Teams“: Microsoft Teams im eigenen Fenster – Videoanrufe mit Webcam (auch Gibeon Kamera), Chat, Dateien (landen in „Downloads“), Bildschirm teilen, Benachrichtigungen und Zähler an der Taskleiste; Teams-Links zu Besprechungen öffnen direkt dort",
+      "FTP: Rechtsklick-Menü in beiden Dateilisten – Hochladen/Herunterladen, Kopieren und Einfügen (auch zwischen lokal und Server, auch Dateien aus dem Dateibrowser), Neuer Ordner, Umbenennen, Löschen, Neu laden; dazu Strg+C, Strg+V, Entf, F2 und F5",
+      "FTP: Übertragungen starten sofort, ohne „Warteschlange starten“",
+      "Mini-Player sieht jetzt aus wie die anderen Widgets: Glas-Karte mit runden Ecken, Griff-Punkte zum Verschieben",
+      "Mini-Player ist jetzt ein Widget: unter „Widgets“ ein- und ausschalten (statt Rechtsklick auf den Schreibtisch). Eingeschaltet startet er nach jeder Anmeldung von selbst, das Schließen-Kreuz schaltet ihn aus",
+      "Systemsteuerung › Software & Updates: Neu „Auf einen früheren Stand zurückstellen“ – mit einem Klick (und deinem Passwort) startet der PC beim nächsten Neustart wieder mit der vorigen Version; „Rückgängig“ nimmt das zurück"
+    ],
+    "behoben": [
+      "Mini-Player: färbt sich jetzt in der Akzentfarbe ein und übernimmt Design und Akzentfarbe sofort, wenn sie in der Systemsteuerung geändert werden",
+      "Dateibrowser: Dateien auf Server-Freigaben (z. B. „www“) ließen sich nicht löschen, weil es dort keinen Papierkorb gibt. Jetzt fragt der Dateibrowser nach und löscht sie endgültig",
+      "„Schnell verbinden“ im Gibeon Server Center öffnet jetzt wirklich das FTP-Programm (der Browser gibt sftp://-Links direkt weiter)",
+      "Widgets (Twitch, Leistung, RSS …): Unter dem Widget war auf dem bewegten Hintergrund ein dunkles Rechteck zu sehen",
+      "Dateibrowser: Neue Freigaben des Gibeon Servers (z. B. „www“ mit den Webseiten) erscheinen jetzt von selbst links – ohne erst in der Systemsteuerung auf „Aktualisieren“ zu klicken"
+    ]
+  },
+  {
+    "datum": "2026-12-12",
+    "titel": "Kinderkonten: sicher abmelden, Steam-Spiele für alle Konten",
+    "neu": [
+      "Steam-Spiele für alle Konten: Spiele-Platten sind jetzt für jedes Konto lesbar und beschreibbar, auch für neue Spiele und Updates. Kinderkonten spielen die Spiele der Eltern direkt aus deren Bibliothek – nichts wird neu heruntergeladen",
+      "Interne Spiele-Platten werden ab dem nächsten Start fest unter /var/mnt verbunden, damit alle Konten sie unter demselben Pfad sehen. NTFS- und exFAT-Platten mit Spielen sind dann ebenfalls für alle Konten beschreibbar",
+      "Nur eine Festplatte: Fertig installierte Spiele aus der Steam-Bibliothek eines Administrators wandern beim Einschalten in den gemeinsamen Spieleordner „Gibeon-Spiele“ (nur wenn es ein Kinderkonto gibt). Das ist dieselbe Platte – es wird nur umbenannt, nichts kopiert oder neu geladen",
+      "Kinderkonten starten Windows-Spiele mit eigenem Proton-Prefix („Gibeon Proton“): Spielstände von Kind und Eltern bleiben getrennt, und Proton-Spiele aus der Bibliothek der Eltern starten auch im Kinderkonto",
+      "Gamemode: Solange er läuft, sind alle anderen Monitore grau abgedeckt – wie im Kindermodus. Der Gamemode selbst bleibt auf dem Hauptbildschirm; ein Klick auf die grauen Flächen holt dich nicht aus dem Spiel",
+      "Schreibtisch: Oben rechts auf dem Hauptbildschirm gibt es zwei runde Knöpfe – Gibeon-Forum und Fehler melden. Beim Drüberfahren steht der Name daneben. Im Startmenü stehen die beiden nicht mehr",
+      "Mini-Player: Rechtsklick auf den Schreibtisch › „Mini-Player (YouTube, Twitch)“ – ein kleines, frei verschieb- und skalierbares Fenster, das über allen anderen bleibt. YouTube-Link oder Twitch-Kanal einfügen und nebenher schauen und hören. Anheften lässt sich ein- und ausschalten; Größe und letztes Video bleiben gespeichert",
+      "Kinder-Launcher: Unten neben dem Ausschalten gibt es jetzt Lauter, Leiser und Ton an/aus",
+      "Spiele mit Anti-Cheat (z. B. Fortnite über den Epic Games Launcher): IOMMU wird eingeschaltet und kexec gesperrt, wie es Easy Anti-Cheat für Linux verlangt (nach dem Neustart)",
+      "FTP: Links wie sftp://benutzer:passwort@server öffnen das FTP-Programm und verbinden sofort – z. B. „Schnell verbinden“ im Gibeon Server Center"
+    ],
+    "behoben": [
+      "Kinderkonto: Nach „Desktop-Modus starten“, Abmelden und erneuter Anmeldung (auch per Gesichtsschlüssel) erschien der normale Desktop statt des Kinder-Launchers. Der Desktop-Modus gilt jetzt nur für genau diese Sitzung und endet beim Abmelden, Sperren oder Kontowechsel endgültig – die nächste Anmeldung startet immer mit dem Kinder-Launcher",
+      "Kinderkonto: Steam konnte die Spiele-Platte der Eltern nicht hinzufügen, wollte die Spiele neu herunterladen und brach mit einer Fehlermeldung ab – es fehlten die Schreibrechte",
+      "Systemsteuerung › Gibeon Server: Lässt der Server keine Verbindung zu den Freigaben zu, steht das jetzt so da – statt fälschlich „noch keine Freigaben eingerichtet“",
+      "FTP: Bei SFTP-Verbindungen erscheinen Verknüpfungen auf Ordner jetzt als Ordner und lassen sich öffnen – z. B. „www“ auf Gibeon OS Server",
+      "Kinderkonto › Für Erwachsene › Desktop-Modus: Lief vorher ein Spiel oder Steam, kam kein Desktop – nur der Mauszeiger. Der Desktop startet jetzt sofort, egal was noch läuft",
+      "Taskleiste: Beim Sperren und beim Benutzerwechsel gab es einen Fehler im Hintergrund (fehlende Sprechblase) – behoben",
+      "Kinderkonto: Windows-Spiele (Proton) gingen nach einer Sekunde wieder zu, wenn Proton nur im Konto der Eltern installiert war. Jetzt lädt Steam Proton einmalig für das Kinderkonto nach, mit Hinweis auf dem Bildschirm – danach startet das Spiel",
+      "Kinderkonto: Kein Ton in Spielen – das Kinderkonto gab den Ton oft auf dem Monitor aus. Es übernimmt jetzt Tonausgabe und Lautstärke von einem Administrator (wie schon den Hauptbildschirm; nach dem nächsten Neustart)"
+    ]
+  },
+  {
+    "datum": "2026-12-11",
+    "titel": "Kinderkonten mit eigenem Launcher",
+    "neu": [
+      "Kinderkonten (Systemsteuerung › Benutzerkonten): Ein Standardkonto lässt sich als Kinderkonto markieren. Nach der Anmeldung öffnet sich dann nur der Kinder-Launcher – Desktop, Taskleiste, Startmenü und Einstellungen bleiben gesperrt, schließt sich der Launcher, ist er sofort wieder da",
+      "Kinder-Launcher: große Kacheln für YouTube Kids (eigenes Fenster ohne Adressleiste, Links nach draußen gehen nicht), die installierten Steam-Spiele und freigegebene Programme, dazu „Ausschalten“ mit Rückfrage – bedienbar mit Maus, Tastatur oder Controller",
+      "Startmenü › Rechtsklick › „Für Kinder freigeben“: Das Programm erscheint im Kinder-Launcher (Administrator-Passwort nötig); „Für Kinder sperren“ nimmt es wieder heraus",
+      "Kinder-Launcher › „Für Erwachsene“: Mit dem Passwort eines Administrators wird die Sitzung bis zum Abmelden zum normalen Desktop – bei der nächsten Anmeldung ist wieder der Kinder-Launcher da",
+      "Kinder-Launcher › App-Shop: Flathub, gefiltert auf kindgerechte Spiele, Lern- und Mal-Apps (Altersangabe höchstens ab 12, keine Ballerspiele wie Doom, keine Chats mit Fremden). Kinder installieren und entfernen selbst – die Apps landen nur in ihrem Konto und erscheinen nur als Kachel im Launcher, nirgends im normalen System",
+      "Kinderkonto ohne Ausweg: Alt+Tab, Fensterübersicht, Bildschirmecken, Windows-Taste und alle anderen Tastenkürzel sind gesperrt, Links aus Spielen öffnen keinen Browser – erst „Für Erwachsene“ mit dem Passwort eines Administrators hebt das bis zum Abmelden auf",
+      "Kinderkonto mit mehreren Bildschirmen: Der Kinder-Launcher läuft auf dem Hauptbildschirm, die anderen zeigen nur den Hintergrund – nach „Für Erwachsene“ ist alles wieder wie gewohnt",
+      "Kinder-Launcher › mBlock: Neue Kachel für die Webversion von mBlock (ide.mblock.cc) – Roboter wie mBot, mBot2/CyberPi oder Arduino mit Bausteinen programmieren, in einem eigenen Fenster ohne Adressleiste",
+      "mBlock-Treiber für Linux ab Werk: mLink von Makeblock ist im System und startet beim Öffnen von mBlock von selbst. Roboter am USB-Kabel funktionieren auch in Kinderkonten ohne Administrator-Rechte, und die Direktverbindung von mBlock wählt den Roboter ohne Rückfrage – die Braillezeilen-Erkennung schnappt sich die USB-Kabel von mBot & Co. nicht mehr weg",
+      "Kinder-Launcher › Steam-Spiele wie im Game Launcher: Alle installierten Spiele erscheinen von selbst als Kacheln – auch von weiteren Platten. „Für Erwachsene“ fragt nach dem Passwort und bietet dann „Einträge löschen“ (Spiele ausblenden oder zurückholen) oder „Desktop-Modus starten“",
+      "Kinder-Launcher: Das gewählte Spiel zeigt sein großes Titelbild im Hintergrund – wie im Game Launcher",
+      "Gemeinsamer Steam-Spieleordner „Gibeon-Spiele“ für alle Konten: Spiele, die dort installiert sind oder in Steam unter Einstellungen › Speicher dorthin verschoben werden, sehen alle Konten – Kinderkonten müssen sie nicht noch einmal herunterladen. Steam trägt den Ordner von selbst ein"
+    ],
+    "behoben": [
+      "Kinderkonto: Der Kinder-Launcher erschien auf dem HDMI-Bildschirm statt auf dem Hauptbildschirm. Kinderkonten übernehmen jetzt Hauptbildschirm und Anordnung der Bildschirme von einem Administrator (beim Einschalten und beim Anlegen des Kinderkontos)",
+      "Anmeldebildschirm mit Gesichtsschlüssel: Wurde ein anderes Konto gewählt, während die Kamera noch für das zuvor gewählte schaute, ging das zuvor gewählte Konto auf. Der Versuch wird jetzt beim Kontowechsel abgebrochen – erkannt wird nur noch für das ausgewählte Konto"
+    ]
+  },
+  {
     "datum": "2026-12-10",
     "titel": "Schnellstart im Startmenü, aufgeräumte Systemsteuerung",
     "neu": [

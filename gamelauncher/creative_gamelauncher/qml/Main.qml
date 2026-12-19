@@ -4,8 +4,8 @@ import QtQuick.Controls.Basic
 import QtCore
 import Creative
 
-// Game Launcher – Steam-Spiele im Vollbild, mit Controller, Tastatur oder Maus.
-// Farben kommen aus Theme: Graphit oder Porzellan, je nach Einstellung.
+// Game Hub (Game Launcher) – Steam-Spiele im Vollbild, mit Controller, Tastatur oder Maus.
+// Aurora-Design: Pastell-Hintergrund, Glas-Leisten, Cover-Karussell, Akzent Indigo.
 Window {
     id: win
     width: 1920
@@ -109,6 +109,16 @@ Window {
         }
     }
 
+    // ---- Hintergrund: Aurora wie auf dem Schreibtisch, mit hellem Schleier ------------------------
+    Image {
+        anchors.fill: parent
+        source: launcher.wallpaper
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+        sourceSize: Qt.size(width, height)
+    }
+    Rectangle { anchors.fill: parent; color: Qt.rgba(Theme.ground.r, Theme.ground.g, Theme.ground.b, 0.45) }
+
     // ---- Titelbild des gewählten Spiels -------------------------------------------------------
     Item {
         id: heroBox
@@ -116,7 +126,7 @@ Window {
         anchors.top: parent.top
         width: parent.width * 0.646
         height: parent.height * 0.648
-        Rectangle { anchors.fill: parent; color: Theme.raised; visible: hero.status !== Image.Ready }
+
         Image {
             id: hero
             anchors.fill: parent
@@ -131,8 +141,8 @@ Window {
             anchors.fill: parent
             gradient: Gradient {
                 orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: Theme.ground }
-                GradientStop { position: 0.35; color: Qt.rgba(Theme.ground.r, Theme.ground.g, Theme.ground.b, 0.6) }
+                GradientStop { position: 0.0; color: Qt.rgba(Theme.ground.r, Theme.ground.g, Theme.ground.b, 0.9) }
+                GradientStop { position: 0.35; color: Qt.rgba(Theme.ground.r, Theme.ground.g, Theme.ground.b, 0.5) }
                 GradientStop { position: 0.7; color: Qt.rgba(Theme.ground.r, Theme.ground.g, Theme.ground.b, 0) }
             }
         }
@@ -143,7 +153,7 @@ Window {
             height: win.px(260)
             gradient: Gradient {
                 GradientStop { position: 0.0; color: Qt.rgba(Theme.ground.r, Theme.ground.g, Theme.ground.b, 0) }
-                GradientStop { position: 1.0; color: Theme.ground }
+                GradientStop { position: 1.0; color: Qt.rgba(Theme.ground.r, Theme.ground.g, Theme.ground.b, 0.9) }
             }
         }
     }
@@ -157,8 +167,17 @@ Window {
         Row {
             anchors.verticalCenter: parent.verticalCenter
             spacing: win.px(12)
-            SvgIcon { anchors.verticalCenter: parent.verticalCenter; name: "games"; size: win.px(32) }
-            Text { text: I18n.tr("Game Launcher"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: win.px(22); font.bold: true; anchors.verticalCenter: parent.verticalCenter }
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: win.px(48); height: win.px(48); radius: win.px(15)
+                gradient: Gradient {
+                    GradientStop { position: 0; color: "#d4e6ff" }
+                    GradientStop { position: 1; color: "#e2d4ff" }
+                }
+                border.color: Qt.rgba(1, 1, 1, 0.95)
+                SvgIcon { anchors.centerIn: parent; name: "games"; size: win.px(28) }
+            }
+            Text { text: "Game Hub"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: win.px(28); font.bold: true; anchors.verticalCenter: parent.verticalCenter }
         }
         Row {
             spacing: win.px(8)
@@ -168,15 +187,23 @@ Window {
                     required property var modelData
                     required property int index
                     readonly property bool on: win.tab === index
-                    width: tabLabel.implicitWidth + win.px(44)
-                    height: win.px(44)
+                    width: tabLabel.implicitWidth + win.px(48)
+                    height: win.px(48)
                     radius: height / 2
-                    color: on ? Theme.text : (tabMouse.containsMouse ? Theme.pressed : (Theme.light ? Qt.rgba(1, 1, 1, 0.75) : Theme.subtle))
+                    color: tabMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.9) : Qt.rgba(1, 1, 1, 0.62)
+                    border.color: on ? "transparent" : Qt.rgba(1, 1, 1, 0.95)
+                    gradient: on ? tabVerlauf : null
+                    Gradient {
+                        id: tabVerlauf
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0; color: "#5b67f0" }
+                        GradientStop { position: 1; color: "#8b5cf6" }
+                    }
                     Text {
                         id: tabLabel
                         anchors.centerIn: parent
                         text: parent.modelData.label
-                        color: parent.on ? Theme.ground : Theme.text
+                        color: parent.on ? "#ffffff" : Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: win.px(17)
                         font.bold: parent.on
@@ -195,7 +222,8 @@ Window {
         height: win.px(52)
         width: statusRow.implicitWidth + win.px(28)
         radius: height / 2
-        color: Theme.light ? Qt.rgba(1, 1, 1, 0.86) : Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.7)
+        color: Qt.rgba(1, 1, 1, 0.62)
+        border.color: Qt.rgba(1, 1, 1, 0.95)
         Row {
             id: statusRow
             anchors.verticalCenter: parent.verticalCenter
@@ -376,10 +404,10 @@ Window {
                     width: parent.width
                     height: tile.on ? win.px(506) : win.px(440)
                     Behavior on height { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-                    radius: win.px(16)
-                    color: Theme.raised
+                    radius: win.px(22)
+                    color: Qt.rgba(1, 1, 1, 0.7)
                     clip: true
-                    opacity: tile.on ? 1 : 0.9
+                    opacity: tile.on ? 1 : 0.92
                     Image {
                         anchors.fill: parent
                         source: tile.modelData.cover
@@ -445,7 +473,7 @@ Window {
                     anchors.margins: -win.px(4)
                     radius: card.radius + win.px(4)
                     color: "transparent"
-                    border.color: Theme.accent
+                    border.color: "#6a5cf0"
                     border.width: win.px(4)
                     visible: tile.on
                 }
@@ -605,11 +633,21 @@ Window {
     }
 
     // ---- Tasten-Hinweise --------------------------------------------------------------------------
+    Rectangle {          // Glasleiste hinter den Tasten-Hinweisen
+        anchors.fill: hintRow
+        anchors.margins: -win.px(12)
+        anchors.leftMargin: -win.px(20)
+        anchors.rightMargin: -win.px(20)
+        radius: height / 2
+        color: Qt.rgba(1, 1, 1, 0.62)
+        border.color: Qt.rgba(1, 1, 1, 0.95)
+    }
     Row {
+        id: hintRow
         anchors.right: parent.right
-        anchors.rightMargin: win.px(64)
+        anchors.rightMargin: win.px(84)
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: win.px(30)
+        anchors.bottomMargin: win.px(34)
         spacing: win.px(30)
         Repeater {
             model: [

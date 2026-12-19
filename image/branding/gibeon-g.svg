@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Gibeon OS – „G“-Zeichen: Band in Blau → Violett → Flieder, innen heller (Tiefe) -->
+  <defs>
+    <linearGradient id="band" x1="70" y1="120" x2="440" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2335c9"/>
+      <stop offset="0.45" stop-color="#5a3fe0"/>
+      <stop offset="0.8" stop-color="#9b5cf0"/>
+      <stop offset="1" stop-color="#c79bf7"/>
+    </linearGradient>
+    <linearGradient id="innen" x1="120" y1="150" x2="400" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7f9bff"/>
+      <stop offset="0.55" stop-color="#b590ff"/>
+      <stop offset="1" stop-color="#f0dcff"/>
+    </linearGradient>
+    <linearGradient id="balken" x1="300" y1="0" x2="440" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7a4ce8"/>
+      <stop offset="1" stop-color="#d7b3fa"/>
+    </linearGradient>
+  </defs>
+  <path d="M 384.7 148.0 A 168 168 0 1 0 424.0 256.0" fill="none" stroke="url(#band)" stroke-width="84" stroke-linecap="butt"/>
+  <path d="M 370.9 172.5 A 142.0 142.0 0 1 0 398.0 256.0" fill="none" stroke="url(#innen)" stroke-width="30" stroke-linecap="butt" opacity="0.85"/>
+  <path d="M 402.7 114.3 A 204.0 204.0 0 1 0 459.9 248.9" fill="none" stroke="#1a1f8f" stroke-width="10" opacity="0.35"/>
+  <rect x="272" y="218.0" width="194.0" height="76" rx="6" fill="url(#balken)"/>
+  <rect x="272" y="218.0" width="194.0" height="18" rx="6" fill="#ffffff" opacity="0.28"/>
+</svg>

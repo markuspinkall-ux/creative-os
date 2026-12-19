@@ -1,0 +1,33 @@
+#!/bin/bash
+# Kinder-Launcher: ausgeblendete Spiele speichern – ohne zweites Passwort.
+# Eltern haben über „Für Erwachsene“ gerade das Passwort eines Administrators eingegeben;
+# creative-users-helper kind-pause hat dafür eine Marke in /run/gibeon-kinder-eltern/<Konto>
+# hinterlegt (nur root). Dieses Programm läuft per pkexec ohne Passwortabfrage, speichert aber nur,
+# wenn die Marke da und höchstens 15 Minuten alt ist – und löscht sie danach.
+#
+#   gibeon-kinder-spiele <appid,appid,…>   ausgeblendete Spiele speichern (leer = alle zeigen)
+#   gibeon-kinder-spiele --ende            Eltern-Menü geschlossen: Marke löschen
+set -u
+KIDS="${GIBEON_KINDERKONTEN:-/var/lib/creative-os/kinderkonten}"
+MARKEN="${GIBEON_KINDER_ELTERN:-/run/gibeon-kinder-eltern}"
+ZIEL="${GIBEON_KINDER_SPIELE:-/var/lib/creative-os/kinder-spiele-aus}"
+
+uid="${PKEXEC_UID:-}"
+[ -n "$uid" ] || { echo "Nur über pkexec." >&2; exit 1; }
+login=$(getent passwd "$uid" | cut -d: -f1)
+[ -n "$login" ] && grep -qx "$login" "$KIDS" 2>/dev/null || { echo "Nur für Kinderkonten." >&2; exit 1; }
+marke="$MARKEN/$login"
+
+if [ "${1:-}" = "--ende" ]; then rm -f "$marke"; exit 0; fi
+
+list="${1:-}"
+[[ "$list" =~ ^([0-9]{1,10}(,[0-9]{1,10})*)?$ ]] || { echo "Ungültige Spieleliste." >&2; exit 1; }
+if [ ! -f "$marke" ] || [ -L "$marke" ]; then echo "Erst das Eltern-Passwort eingeben." >&2; exit 3; fi
+alter=$(( $(date +%s) - $(stat -c %Y "$marke") ))
+if [ "$alter" -lt 0 ] || [ "$alter" -gt 900 ]; then rm -f "$marke"; echo "Erst das Eltern-Passwort eingeben." >&2; exit 3; fi
+
+mkdir -p "$ZIEL"; chmod 755 "$ZIEL"
+tr ',' '\n' <<< "$list" | grep -v '^$' > "$ZIEL/$login.neu" || true
+mv "$ZIEL/$login.neu" "$ZIEL/$login"; chmod 644 "$ZIEL/$login"
+rm -f "$marke"
+echo "Gespeichert."

@@ -46,6 +46,7 @@ from .trash import TrashModel
 from .akku import Akku
 from .desktopstats import DesktopStats
 from .desktopwidgets import DesktopWidget
+from .radar import Radar
 from .widget_extras import WidgetExtras
 from .ki import KiHelfer
 from .uebersetzer import Uebersetzer
@@ -64,13 +65,13 @@ TOP_HEIGHT = 50       # obere Leiste: Tray links, Uhrzeit rechts (Fluid-Design)
 # Menüs des Trays öffnen sich oben unter der Leiste: Schnellzugriff/Bluetooth/Messenger links,
 # der Kalender (Klick auf die Uhr) rechts.
 TRAY_POPUPS = ("panel", "bluetooth", "messenger", "appmenu")
-START_WIDTH = 24 + 380
+START_WIDTH = 24 + 540
 PANEL_WIDTH = 360 + 24
 TRASH_WIDTH = 270 + 8
 POPUPS = ("start", "panel", "trash", "appmenu", "bluetooth", "taskmenu", "messenger")
 SURFACES = POPUPS + ("tasktip",)   # „tasktip“: Name über dem Taskleisten-Symbol (nimmt keine Eingaben)
-DESKTOP_WIDGETS = ("rss", "weather", "stats", "shelf", "clock", "twitch", "notes", "akku", "ki", "entwickler",
-                   "uebersetzer")
+DESKTOP_WIDGETS = ("rss", "weather", "kalender", "boerse", "stats", "shelf", "clock", "twitch", "notes", "akku", "ki",
+                   "entwickler", "uebersetzer")
 
 
 # Kleine Helfer: Die in QML erzeugten Fenster werden über das Qt-Metasystem
@@ -717,6 +718,9 @@ def main():
         "kiHelper": KiHelfer(),
         "uebersetzer": Uebersetzer(),
         "weatherWidget": DesktopWidget("Weather"),
+        # Aurora-Widgets: Kalender (iCal) und Börse
+        "calendarWidget": DesktopWidget("Calendar"),
+        "stocksWidget": DesktopWidget("Stocks"),
         "visualizer": Visualizer(),
         "nowplaying": NowPlaying(),
         "broadcast": BroadcastTray(),
@@ -730,6 +734,8 @@ def main():
         # Land anonym mitteilen (nur mit Zustimmung) – Schalter in Willkommen/Einstellungen
         "regionConsent": RegionConsent(),
     }
+    # Regenradar im Wetter-Widget folgt dem Ort des Wetters
+    models["radar"] = Radar(models["weatherWidget"])
     use_layer = not args.dev and app.platformName() == "wayland" and layer_shell_available(engine)
     if not use_layer and not args.dev:
         print("creative-shell: Layer-Shell nicht verfügbar – starte im einfachen Fenstermodus")
@@ -815,6 +821,7 @@ def main():
     bus = ShellBus(shell, tasks, apps, models["session"], {
         "shelf": models["shelf"], "stats": models["desktopStats"],
         "rss": models["rssWidget"], "weather": models["weatherWidget"],
+        "kalender": models["calendarWidget"], "boerse": models["stocksWidget"],
         "extras": models["widgetExtras"], "ki": models["kiHelper"], "uebersetzer": models["uebersetzer"], "viz": models["visualizer"],
     })
     bus.register()

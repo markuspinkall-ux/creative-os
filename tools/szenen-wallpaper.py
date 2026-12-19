@@ -86,7 +86,7 @@ SAT_W, SAT_H = 220, 90
 
 
 def satellit(p):
-    panel = "#3d6fe0" if p is PAL["porzellan"] else "#5b7fd6"
+    panel = "#4f5be3" if p is PAL["porzellan"] else "#5b7fd6"
     grid = "".join(f'<path d="M{x} 30 V60" stroke="{p["rocket_window"]}" stroke-opacity="0.5" stroke-width="2"/>'
                    for x in (24, 44, 64, 156, 176, 196))
     return wrap(f'''<rect x="6" y="30" width="78" height="30" rx="3" fill="{panel}"/>

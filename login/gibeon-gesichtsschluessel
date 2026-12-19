@@ -29,6 +29,10 @@ SCHWELLE = 0.42        # Kosinus-Ähnlichkeit (SFace empfiehlt 0,363 – wir sin
 TREFFER = 2            # so viele passende Kamerabilder nacheinander
 ZEIT = 5.0             # Sekunden, dann gibt die Kamera auf → Passwort
 MAX_BILDER = 20
+# Kontowechsel am Anmeldebildschirm: Der Anmeldebildschirm (Benutzer sddm) legt diese Datei an,
+# sobald ein anderes Konto gewählt wird, während die Kamera noch für das vorige Konto schaut.
+# Ist sie neuer als der Versuch, bricht er ab – nie darf das zuvor gewählte Konto aufgehen.
+ABBRUCH = os.environ.get("GESICHT_ABBRUCH", "/var/lib/sddm/gibeon-gesicht-abbruch")
 
 
 def fehler(text, code=1):
@@ -151,6 +155,14 @@ class Erkennung:
 
 
 # ---- Befehle -------------------------------------------------------------------------
+def abgebrochen(seit):
+    """Wurde seit `seit` (time.time()) am Anmeldebildschirm ein anderes Konto gewählt?"""
+    try:
+        return os.lstat(ABBRUCH).st_mtime >= seit
+    except OSError:
+        return False
+
+
 def pam():
     """0 = erkannt, 1 = weiter mit dem Passwort. Was auch schiefgeht (Kamera hängt, OpenCV fehlt,
     Absturz): es endet mit 1 – und PAM prüft ganz normal das Passwort."""
@@ -160,6 +172,7 @@ def pam():
     signal.signal(signal.SIGALRM, lambda *_: os._exit(1))
     signal.alarm(int(ZEIT) + 4)
     login = os.environ.get("PAM_USER", "")
+    beginn = time.time() - 0.05
     try:
         passwort = sys.stdin.buffer.read(4096).strip(b"\0\r\n")
     except OSError:
@@ -177,10 +190,12 @@ def pam():
         return 1
     folge = 0
     for bild in erkennung.bilder(ZEIT):
+        if abgebrochen(beginn):           # inzwischen anderes Konto gewählt → dieses bleibt zu
+            return 1
         m = erkennung.merkmal(bild)
         folge = folge + 1 if m is not None and passt(gespeichert, m) else 0
         if folge >= TREFFER:
-            return 0
+            return 1 if abgebrochen(beginn) else 0
     return 1
 
 

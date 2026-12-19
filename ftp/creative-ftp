@@ -9,18 +9,21 @@ except ImportError:  # außerhalb von Gibeon OS
 import json
 import os
 import posixpath
+import shutil
 import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 import paramiko
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QMimeData, Qt, QUrl, Signal
+from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QApplication, QComboBox, QFileDialog, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
-    QMainWindow, QMessageBox, QPlainTextEdit, QPushButton, QSpinBox, QSplitter,
+    QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QPushButton, QSpinBox, QSplitter,
     QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 try:  # Graphit-Dialoge von Gibeon OS statt der Qt-Standarddialoge
@@ -37,6 +40,21 @@ except ImportError:
     def T(value):
         return value
 
+
+
+def parse_link(link):
+    """Schnellverbindung aus einem Link (sftp://benutzer:passwort@server:port/ordner, auch ftps:// und
+    ftp://) – z. B. aus dem Gibeon Server Center. Liefert (Profil, Passwort, Ordner) oder wirft ValueError."""
+    teile = urlsplit(link.strip())
+    protocol = {"sftp": "SFTP", "ftps": "FTPS", "ftp": "FTP"}.get(teile.scheme.lower())
+    if not protocol or not teile.hostname:
+        raise ValueError(tr("Unbekannter Link: {link}", link=link))
+    try:
+        port = teile.port or PORTS[protocol]
+    except ValueError:
+        raise ValueError(tr("Unbekannter Link: {link}", link=link)) from None
+    profile = dict(protocol=protocol, host=teile.hostname, port=port, user=unquote(teile.username or ""), key="")
+    return profile, unquote(teile.password or ""), unquote(teile.path or "").rstrip("/")
 
 
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "creative-os/ftp"
@@ -108,6 +126,11 @@ class CreativeFTP(QMainWindow):
             QPushButton { background: rgba(255,255,255,0.06); border: none; border-radius: 10px;
                           padding: 8px 14px; font-weight: 700; }
             QPushButton:hover { background: rgba(255,255,255,0.1); }
+            QMenu { background: #232836; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 6px; }
+            QMenu::item { background: transparent; padding: 7px 28px 7px 14px; border-radius: 7px; }
+            QMenu::item:selected { background: rgba(255,255,255,0.08); }
+            QMenu::item:disabled { color: rgba(220,230,255,0.35); }
+            QMenu::separator { height: 1px; background: rgba(255,255,255,0.08); margin: 5px 8px; }
             QPushButton:pressed { background: rgba(255,255,255,0.14); }
             QPushButton#primary { background: #8fb3ff; color: #12151b; }
             QPushButton#primary:hover { background: #a3c1ff; }
@@ -139,6 +162,8 @@ class CreativeFTP(QMainWindow):
         self.active = None
         self.busy = False
         self.running = False
+        self.pending_start = False
+        self.clip = None            # ("local" | "remote", Ordner, [(name, ordner?, größe)]) – Kopieren/Einfügen
         self.cancel = threading.Event()
         self.sites = self.read_sites()
 
@@ -212,6 +237,18 @@ class CreativeFTP(QMainWindow):
             self.remote_buttons.append(button)
             remote_actions.addWidget(button)
         self.remote.layout.addLayout(remote_actions)
+        # Rechtsklick-Menü und Tastenkürzel in beiden Dateilisten
+        for side, pane in (("local", self.local), ("remote", self.remote)):
+            pane.tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+            pane.tree.customContextMenuRequested.connect(lambda pos, side=side: self.pane_menu(side, pos))
+            for keys, action in ((QKeySequence.StandardKey.Copy, self.copy_entries),
+                                 (QKeySequence.StandardKey.Paste, self.paste_entries),
+                                 (QKeySequence.StandardKey.Delete, self.delete_entries),
+                                 (QKeySequence("F2"), self.rename_entry),
+                                 (QKeySequence.StandardKey.Refresh, self.refresh_pane)):
+                shortcut = QShortcut(QKeySequence(keys), pane.tree)
+                shortcut.setContext(Qt.ShortcutContext.WidgetShortcut)
+                shortcut.activated.connect(lambda action=action, side=side: action(side))
         panes.addWidget(self.local)
         panes.addWidget(self.remote)
         vertical.addWidget(panes)
@@ -331,6 +368,9 @@ class CreativeFTP(QMainWindow):
             self.log.appendPlainText(str(error))
         callback(result, error)
         self.update_controls()
+        if self.pending_start and not self.busy:
+            self.pending_start = False
+            self.start_queue()
 
     def connect_server(self):
         if self.busy or self.session:
@@ -346,7 +386,7 @@ class CreativeFTP(QMainWindow):
             return
         self.open_connection(profile, self.password.text())
 
-    def open_connection(self, profile, secret):
+    def open_connection(self, profile, secret, start=""):
         known = CONFIG / "known_hosts"
         self.log.appendPlainText(tr("Verbinde per {v0} mit {v1}:{v2} …", v0=profile['protocol'], v1=profile['host'], v2=profile['port']))
 
@@ -354,6 +394,11 @@ class CreativeFTP(QMainWindow):
             session = Session(profile, secret, known)
             try:
                 folder = session.home()
+                if start:
+                    try:
+                        return session, start, session.list(start)
+                    except Exception:
+                        pass                      # Ordner gibt es nicht – im Startordner bleiben
                 return session, folder, session.list(folder)
             except Exception:
                 session.close()
@@ -374,7 +419,7 @@ class CreativeFTP(QMainWindow):
                     except OSError as save_error:
                         self.log.appendPlainText(str(save_error))
                     else:
-                        self.open_connection(profile, secret)
+                        self.open_connection(profile, secret, start)
             elif result:
                 self.session, self.remote_dir, entries = result
                 self.profile, self.secret = profile, secret
@@ -382,6 +427,28 @@ class CreativeFTP(QMainWindow):
                 self.remote.show_entries(self.remote_dir, entries)
                 self.log.appendPlainText("Verbunden.")
         self.run(work, opened)
+
+    def quick_connect(self, link):
+        """Schnellverbindung: Felder ausfüllen und sofort verbinden (Link wie sftp://www:…@server)."""
+        try:
+            profile, secret, folder = parse_link(link)
+        except ValueError as error:
+            self.log.appendPlainText(str(error))
+            return
+        self.protocol.setCurrentText(profile["protocol"])
+        self.host.setText(profile["host"])
+        self.port.setValue(profile["port"])
+        self.user.setText(profile["user"])
+        self.keyfile = ""
+        self.log.appendPlainText(tr("Schnellverbindung zu {host}", host=profile["host"]))
+        if profile["protocol"] == "FTP" and QMessageBox.question(
+            self, "Unverschlüsseltes FTP", "Bei FTP werden Passwort und Dateien unverschlüsselt übertragen. Verbinden?"
+        ) != QMessageBox.StandardButton.Yes:
+            return
+        if not secret:
+            self.password.setFocus()
+            return
+        self.open_connection(profile, secret, folder)
 
     def disconnect(self):
         if self.busy or not self.session:
@@ -489,20 +556,203 @@ class CreativeFTP(QMainWindow):
                 self.session.remove(posixpath.join(self.remote_dir, name), directory)
         self.remote_action(work)
 
-    def enqueue(self, direction):
+    def add_job(self, direction, local, remote, directory, size):
+        source, target = (local, remote) if direction == "Upload" else (remote, local)
+        row = QTreeWidgetItem([direction, source, target, "Wartet"])
+        self.queue.addTopLevelItem(row)
+        self.jobs.append(Transfer(direction, source, target, size, row, directory))
+
+    def enqueue(self, direction, start=True):
         pane = self.local if direction == "Upload" else self.remote
         for item in pane.tree.selectedItems():
             name, directory, size = item.data(0, Qt.ItemDataRole.UserRole)
             if not safe_name(name):
                 self.log.appendPlainText(tr("Nicht übertragbarer Dateiname: {name!r}", name=name))
                 continue
-            local = str(self.local_dir / name)
-            remote = posixpath.join(self.remote_dir, name)
-            source, target = (local, remote) if direction == "Upload" else (remote, local)
-            row = QTreeWidgetItem([direction, source, target, "Wartet"])
-            self.queue.addTopLevelItem(row)
-            self.jobs.append(Transfer(direction, source, target, size, row, directory))
+            self.add_job(direction, str(self.local_dir / name), posixpath.join(self.remote_dir, name), directory, size)
+        if start:
+            self.autostart()
         self.update_controls()
+
+    def autostart(self):
+        """Neue Übertragungen gleich starten (läuft schon etwas, kommen sie hinten dran)."""
+        if not self.session or self.running:
+            return
+        if self.busy:
+            self.pending_start = True
+        else:
+            self.start_queue()
+
+    # ---- Rechtsklick-Menü: Kopieren, Einfügen, Umbenennen, Löschen … ---------------------------
+
+    def pane_menu(self, side, pos):
+        pane = self.local if side == "local" else self.remote
+        item = pane.tree.itemAt(pos)
+        if item is not None and not item.isSelected():
+            pane.tree.clearSelection()
+            item.setSelected(True)
+            pane.tree.setCurrentItem(item)
+        selected = len(pane.tree.selectedItems())
+        usable = side == "local" or (self.session is not None and not self.busy)
+        menu = QMenu(self)
+
+        def add(text, action, enabled=True, keys=None):
+            entry = menu.addAction(text)
+            entry.setEnabled(bool(enabled))
+            if keys:
+                entry.setShortcut(QKeySequence(keys))
+            entry.triggered.connect(lambda _checked=False: action(side))
+            return entry
+
+        if side == "local":
+            add(tr("Hochladen"), lambda _s: self.enqueue("Upload"), selected and self.session is not None)
+        else:
+            add(tr("Herunterladen"), lambda _s: self.enqueue("Download"), selected and usable)
+        menu.addSeparator()
+        add(tr("Kopieren"), self.copy_entries, selected, QKeySequence.StandardKey.Copy)
+        add(tr("Einfügen"), self.paste_entries, self.paste_source(side) is not None and usable, QKeySequence.StandardKey.Paste)
+        menu.addSeparator()
+        add(tr("Neuer Ordner"), self.new_folder_in, usable)
+        add(tr("Umbenennen"), self.rename_entry, selected == 1 and usable, "F2")
+        add(tr("Löschen"), self.delete_entries, selected and usable, QKeySequence.StandardKey.Delete)
+        menu.addSeparator()
+        add(tr("Neu laden"), self.refresh_pane, usable, QKeySequence.StandardKey.Refresh)
+        menu.exec(pane.tree.viewport().mapToGlobal(pos))
+
+    def selected_entries(self, side):
+        pane = self.local if side == "local" else self.remote
+        return [item.data(0, Qt.ItemDataRole.UserRole) for item in pane.tree.selectedItems()]
+
+    def copy_entries(self, side):
+        entries = [e for e in self.selected_entries(side) if safe_name(e[0])]
+        if not entries:
+            return
+        base = self.local_dir if side == "local" else self.remote_dir
+        self.clip = (side, base, entries)
+        data = QMimeData()
+        data.setData("application/x-gibeon-ftp", b"1")
+        if side == "local":           # auch für den Dateibrowser von Gibeon OS
+            data.setUrls([QUrl.fromLocalFile(str(base / name)) for name, _d, _s in entries])
+        else:
+            data.setText("\n".join(posixpath.join(base, name) for name, _d, _s in entries))
+        QApplication.clipboard().setMimeData(data)
+        ziel = tr("im Server-Fenster") if side == "local" else tr("im lokalen Fenster")
+        self.log.appendPlainText(tr("{n} Einträge kopiert – {ziel} mit Einfügen übertragen.", n=len(entries), ziel=ziel))
+
+    def paste_source(self, side):
+        """Was eingefügt würde: ("local" | "remote", [(Pfad, ordner?, größe)]) oder None."""
+        data = QApplication.clipboard().mimeData()
+        if self.clip and data is not None and data.hasFormat("application/x-gibeon-ftp"):
+            origin, base, entries = self.clip
+            if origin == "remote":
+                return "remote", [(posixpath.join(base, n), d, s) for n, d, s in entries]
+            return "local", [(Path(base) / n, d, s) for n, d, s in entries]
+        if data is not None and data.hasUrls():   # z. B. aus dem Dateibrowser kopiert
+            files = []
+            for url in data.urls():
+                if url.isLocalFile():
+                    path = Path(url.toLocalFile())
+                    if path.exists() and safe_name(path.name):
+                        files.append((path, path.is_dir(), None if path.is_dir() else path.stat().st_size))
+            if files:
+                return "local", files
+        return None
+
+    def paste_entries(self, side):
+        source = self.paste_source(side)
+        if source is None:
+            return
+        origin, entries = source
+        if side == "remote":
+            if not self.session:
+                return
+            if origin == "remote":
+                self.log.appendPlainText(tr("Auf dem Server selbst kann das FTP-Programm nicht kopieren – "
+                                            "erst herunterladen, dann wieder hochladen."))
+                return
+            for path, directory, size in entries:
+                self.add_job("Upload", str(path), posixpath.join(self.remote_dir, path.name), directory, size)
+            self.autostart()
+        elif origin == "remote":
+            if not self.session:
+                return
+            for path, directory, size in entries:
+                self.add_job("Download", str(self.local_dir / posixpath.basename(path)), path, directory, size)
+            self.autostart()
+        else:
+            self.copy_local(entries)
+        self.update_controls()
+
+    def copy_local(self, entries):
+        for path, directory, _size in entries:
+            target = self.local_dir / path.name
+            if target.exists():
+                stem, suffix = (path.name, "") if directory else (path.stem, path.suffix)
+                number = 1
+                while target.exists():
+                    target = self.local_dir / (f"{stem} ({tr('Kopie')}){suffix}" if number == 1
+                                               else f"{stem} ({tr('Kopie')} {number}){suffix}")
+                    number += 1
+            try:
+                if directory:
+                    shutil.copytree(path, target, symlinks=True)
+                else:
+                    shutil.copy2(path, target)
+            except OSError as error:
+                self.log.appendPlainText(str(error))
+        self.show_local(self.local_dir)
+
+    def new_folder_in(self, side):
+        if side == "remote":
+            self.new_folder()
+            return
+        name, ok = QInputDialog.getText(self, tr("Ordner erstellen"), tr("Name:"))
+        if ok and safe_name(name):
+            try:
+                (self.local_dir / name).mkdir()
+            except OSError as error:
+                self.log.appendPlainText(str(error))
+            self.show_local(self.local_dir)
+
+    def rename_entry(self, side):
+        if side == "remote":
+            self.rename()
+            return
+        entries = self.selected_entries("local")
+        if len(entries) != 1:
+            return
+        old = entries[0][0]
+        name, ok = QInputDialog.getText(self, tr("Umbenennen"), tr("Neuer Name:"), text=old)
+        if not ok or not safe_name(name) or name == old:
+            return
+        if (self.local_dir / name).exists():
+            self.log.appendPlainText(tr("Der Name {name} ist bereits vergeben.", name=name))
+            return
+        try:
+            (self.local_dir / old).rename(self.local_dir / name)
+        except OSError as error:
+            self.log.appendPlainText(str(error))
+        self.show_local(self.local_dir)
+
+    def delete_entries(self, side):
+        if side == "remote":
+            self.delete()
+            return
+        entries = self.selected_entries("local")
+        if not entries or QMessageBox.question(self, tr("In den Papierkorb"),
+                                               tr("{n} Einträge in den Papierkorb legen?", n=len(entries))) != QMessageBox.StandardButton.Yes:
+            return
+        from PySide6.QtCore import QFile
+        for name, _directory, _size in entries:
+            if not QFile.moveToTrash(str(self.local_dir / name)):
+                self.log.appendPlainText(tr("Konnte {name} nicht in den Papierkorb legen.", name=name))
+        self.show_local(self.local_dir)
+
+    def refresh_pane(self, side):
+        if side == "local":
+            self.show_local(self.local_dir)
+        else:
+            self.refresh_remote()
 
     def start_queue(self):
         if not self.session or self.busy:
@@ -612,6 +862,9 @@ def main():
         window.close()
         return 0
     window.show()
+    links = [a for a in sys.argv[1:] if "://" in a]
+    if links:
+        window.quick_connect(links[0])
     return app.exec()
 
 

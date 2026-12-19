@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Gesperrt (Kinderkonto)
+Comment=Links aus Spielen und Apps öffnen im Kinderkonto keinen Browser
+Exec=true %u
+NoDisplay=true
+MimeType=x-scheme-handler/http;x-scheme-handler/https;text/html;

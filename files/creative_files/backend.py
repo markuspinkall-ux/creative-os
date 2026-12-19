@@ -590,6 +590,28 @@ class FileManager(QObject):
 
         self._run_bg(tr("In den Papierkorb …"), work)
 
+    @Slot(result=bool)
+    def selectionWithoutTrash(self):
+        """Liegt etwas von der Auswahl auf einer Server-Freigabe (ohne Papierkorb)? Dann fragt die
+        Oberfläche, ob endgültig gelöscht werden soll."""
+        return self._page == "folder" and any(not fsops.has_trash(p) for p in self._selected_paths())
+
+    @Slot()
+    def deleteSelection(self):
+        """Endgültig löschen – für Server-Freigaben wie „www“, die keinen Papierkorb haben."""
+        if self._page != "folder" or self._busy:
+            return
+        paths = self._selected_paths()
+        if not paths:
+            return
+
+        def work():
+            for p in paths:
+                fsops.delete_permanently(p)
+            return ("delete", [(p, "") for p in paths])
+
+        self._run_bg(tr("Lösche …"), work)
+
     @Slot()
     def restoreSelection(self):
         if self._page != "trash":
@@ -673,14 +695,15 @@ class FileManager(QObject):
         kind, pairs = value
         if kind == "move" and revision == self._clipboard_revision:
             self._clipboard.clear()
-        self._undo = (kind, pairs)
+        self._undo = (kind, pairs) if kind != "delete" else None   # endgültig gelöscht: kein Rückgängig
         self.refresh()
         n = len(pairs)
         if n == 0:
             return
         what = f"„{Path(pairs[0][0]).name}“" if n == 1 else f"{n} Elemente"
-        verb = {"copy": "kopiert", "move": "verschoben", "trash": tr("in den Papierkorb verschoben")}[kind]
-        self._show_toast(f"{what} {'wurde' if n == 1 else 'wurden'} {verb}", undo=True)
+        verb = {"copy": "kopiert", "move": "verschoben", "trash": tr("in den Papierkorb verschoben"),
+                "delete": tr("endgültig gelöscht")}[kind]
+        self._show_toast(f"{what} {'wurde' if n == 1 else 'wurden'} {verb}", undo=kind != "delete")
 
     # ---- Eigenschaften --------------------------------------------------------
     @Slot()
@@ -726,7 +749,35 @@ class FileManager(QObject):
         threading.Thread(target=work, daemon=True).start()
 
     # ---- Laufwerke ------------------------------------------------------------
+    _server_stand = 0.0
+
+    def _server_auffrischen(self):
+        """Freigaben-Liste des Gibeon Servers im Hintergrund neu holen (höchstens alle 2 Minuten):
+        Freigaben, die erst nach dem Koppeln dazukamen – etwa „www“ mit den Webseiten –, stehen so
+        ohne Umweg über die Systemsteuerung links im Dateibrowser."""
+        import time
+        if time.monotonic() - FileManager._server_stand < 120:
+            return
+        FileManager._server_stand = time.monotonic()
+
+        def work():
+            try:
+                from creative_shell import gibeon_server
+                v = gibeon_server.verbindung()
+                if not v:
+                    return
+                vorher = v.get("freigaben", [])
+                nachher = gibeon_server.aktualisieren()
+            except Exception:  # noqa: BLE001 – Server aus, Passwort geändert …: alte Liste bleibt
+                return
+            if list(nachher or []) != list(vorher):
+                QTimer.singleShot(0, self, self._load_drives)
+
+        threading.Thread(target=work, daemon=True).start()
+
     def _load_drives(self):
+        self._server_auffrischen()
+
         def work():
             try:
                 drives = fsops.list_drives()

@@ -1,0 +1,11 @@
+[Unit]
+Description=Bildschirm-Anordnung der Administratoren für Kinderkonten bereitstellen
+Before=display-manager.service
+RequiresMountsFor=/var/home
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/gibeon-bildschirme-teilen
+
+[Install]
+WantedBy=multi-user.target

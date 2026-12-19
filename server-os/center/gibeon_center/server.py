@@ -15,7 +15,7 @@ from http import cookies
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import auth, db, files, freigaben, scripts, shop, sites, system
+from . import auth, db, files, freigaben, ftpzugang, scripts, shop, sites, system
 from .util import AUFTRAEGE, SHARE, Fehler
 
 WEB = os.environ.get("GIBEON_WEB", os.path.join(SHARE, "web"))
@@ -90,7 +90,18 @@ def passwort(h, q, b):
 @route("GET", "/api/uebersicht")
 def uebersicht(h, q, b):
     return {"auslastung": system.auslastung(), "dienste": system.dienste(), "webseiten": sites.status(),
-            "skripte": scripts.status(), "geraet": system.geraet()}
+            "skripte": scripts.status(), "geraet": system.geraet(), "ftp": ftpzugang.status()}
+
+
+@route("GET", "/api/ftp/passwort")
+def ftp_passwort(h, q, b):
+    return ftpzugang.passwort()
+
+
+@route("POST", "/api/ftp/einrichten")
+def ftp_einrichten(h, q, b):
+    """Einrichten oder neues zufälliges Passwort."""
+    return ftpzugang.einrichten()
 
 
 @route("GET", "/api/auftrag/([0-9a-f]+)")
@@ -284,6 +295,12 @@ def dateien_ordner(h, q, b, wurzel):
     return {"ok": True}
 
 
+@route("POST", "/api/dateien/(webseiten|skripte)/rechte")
+def dateien_rechte(h, q, b, wurzel):
+    files.rechte(wurzel, b.get("pfad"), b.get("modus"), bool(b.get("rekursiv")))
+    return {"ok": True}
+
+
 @route("POST", "/api/dateien/(webseiten|skripte)/loeschen")
 def dateien_loeschen(h, q, b, wurzel):
     files.loeschen(wurzel, b.get("pfad"))
@@ -307,6 +324,11 @@ def freigabe_neu(h, q, b):
 @route("POST", "/api/freigaben/benutzer")
 def freigabe_benutzer(h, q, b):
     return freigaben.benutzer_speichern(b)
+
+
+@route("GET", "/api/freigaben/benutzer/([a-z][a-z0-9-]{0,31})/passwort")
+def freigaben_benutzer_passwort(h, q, b, name):
+    return freigaben.benutzer_passwort(name)
 
 
 @route("POST", "/api/freigaben/benutzer/([a-z][a-z0-9-]{0,31})/loeschen")
@@ -516,6 +538,10 @@ def starte(host="0.0.0.0", port=PORT):
     if not auth.eingerichtet():
         code = auth.einrichtungscode()
         print(f"Gibeon Server Center: noch nicht eingerichtet. Einrichtungscode: {code}", flush=True)
+    # Ältere Installationen: Freigabe-Port in der Firewall nachtragen (im Hintergrund, blockiert nichts)
+    import threading
+    threading.Thread(target=freigaben.firewall_pruefen, daemon=True).start()
+    threading.Thread(target=ftpzugang.pruefen, daemon=True).start()
     httpd = ThreadingHTTPServer((host, port), Handler)
     httpd.daemon_threads = True
     print(f"Gibeon Server Center läuft auf Port {port}", flush=True)

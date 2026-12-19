@@ -1,0 +1,69 @@
+name: Widgets Vorschau
+# Echte Shell mit den Aurora-Widgets fotografieren: Wetter mit Regenradar (Würzburg), Kalender (Beispiel-iCal),
+# Börse (Standardkürzel) und Entwickler-Widget (Beispielzahlen).
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [shell/creative_shell/qml/surfaces/Wallpaper.qml, shell/creative_shell/qml/surfaces/Taskbar.qml, shell/creative_shell/desktopwidgets.py, shell/creative_shell/radar.py,
+            shell/creative_shell/entwickler.py, shell/creative_shell/qml/Creative/**, tools/widgets-vorschau/**, .github/workflows/widgets-vorschau.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fotos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Qt installieren
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q libxkbcommon0 libegl1 libgl1 fonts-liberation dbus
+          pip install -q PySide6 pillow
+          echo '{"screens":[{"name":"Bildschirm","x":0,"y":0,"width":1920,"height":1080,"logicalDpi":96,"logicalBaseDpi":96,"dpr":1}]}' > /tmp/screens.json
+      - name: Beispielkalender bereitstellen
+        run: |
+          mkdir -p /tmp/ical && python3 - <<'PY'
+          import datetime as dt
+          h = dt.date.today()
+          def tag(n): return (h + dt.timedelta(days=n)).strftime("%Y%m%d")
+          ev = [(0, "T1400", "Zahnarzt"), (1, "T0930", "Team-Besprechung"), (3, "", "Geburtstag Oma"),
+                (5, "T1900", "Kino mit Freunden"), (9, "T0800", "Auto in die Werkstatt")]
+          out = ["BEGIN:VCALENDAR", "VERSION:2.0"]
+          for n, t, title in ev:
+              out += ["BEGIN:VEVENT", ("DTSTART:" + tag(n) + t + "00") if t else ("DTSTART;VALUE=DATE:" + tag(n)),
+                      "SUMMARY:" + title, "END:VEVENT"]
+          out.append("END:VCALENDAR")
+          open("/tmp/ical/test.ics", "w").write("\r\n".join(out) + "\r\n")
+          PY
+          (cd /tmp/ical && nohup python3 -m http.server 8765 >/dev/null 2>&1 &)
+          sleep 1
+      - name: Shell fotografieren
+        env:
+          QT_QPA_PLATFORM: "offscreen:configfile=/tmp/screens.json"
+          QT_QUICK_BACKEND: software
+          GIBEON_WIDGET_DEMO: "1"
+        run: |
+          mkdir -p fotos
+          H=$(mktemp -d); mkdir -p "$H/Schreibtisch" "$H/.config/creative-os"
+          cat > "$H/.config/creative-os/shell.json" <<'JSON'
+          {"desktopStats": false, "desktopShelf": false, "trayPosition": "taskleiste",
+           "desktopWidgetWeather": {"enabled": true, "value": "Würzburg", "x": 0.95, "y": 0.0},
+           "desktopWidgetCalendar": {"enabled": true, "value": "http://127.0.0.1:8765/test.ics", "x": 0.66, "y": 0.0},
+           "desktopWidgetStocks": {"enabled": true, "x": 0.37, "y": 0.0},
+           "desktopExtras": {"twitchEnabled": false}}
+          JSON
+          cd "$GITHUB_WORKSPACE/shell" && CREATIVE_TEST_BACKGROUND=1 PYTHONUSERBASE="$HOME/.local" HOME="$H" XDG_CONFIG_HOME="$H/.config" \
+            XDG_CACHE_HOME="$H/.cache" CREATIVE_SCREENSHOT_DELAY=45000 CREATIVE_SCREENSHOT_ALL=1 \
+            PYTHONPATH="$GITHUB_WORKSPACE/tools/screenshots:$GITHUB_WORKSPACE/tools/widgets-vorschau:$GITHUB_WORKSPACE/shell" \
+            CREATIVE_SCREENSHOT="$GITHUB_WORKSPACE/fotos/widgets.png" \
+            timeout 150 dbus-run-session -- python3 -m creative_shell --dev 2>&1 | tail -40 || true
+          python3 "$GITHUB_WORKSPACE/tools/tray-vorschau-bild.py" "$GITHUB_WORKSPACE/fotos/widgets"
+          ls -la "$GITHUB_WORKSPACE/fotos" "$H/.cache/gibeon-os/radar" || true
+          test -s "$GITHUB_WORKSPACE/fotos/widgets.png"
+      - name: Fotos im Branch „widgets-fotos“
+        if: always()
+        run: |
+          cd fotos 2>/dev/null || exit 0
+          git init -q -b widgets-fotos && git add . \
+            && git -c user.name=bot -c user.email=bot@localhost commit -qm "Widgets ${GITHUB_SHA}" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" widgets-fotos

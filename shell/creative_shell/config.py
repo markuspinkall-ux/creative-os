@@ -19,6 +19,9 @@ DEFAULTS = {
     "desktopStats": True,
     "desktopWidgetRSS": {},
     "desktopWidgetWeather": {},
+    # Aurora-Widgets: Kalender (eigene iCal-Adressen) und Börse (Kürzel wie ^GDAXI, AAPL, BTC-EUR)
+    "desktopWidgetCalendar": {},
+    "desktopWidgetStocks": {},
     "desktopStatsPosition": [],
     "desktopExtras": {},
     "desktopWidgetScreens": {},
@@ -30,7 +33,7 @@ DEFAULTS = {
     "visualizerOpacity": 0.1,
     # Interpret und Titel des laufenden Liedes mittig in der Taskleiste
     "taskbarNowPlaying": True,
-    "trayPosition": "oben",          # Systemtray: „oben“ (oben links) oder „taskleiste“ (vor der Uhr)
+    "trayPosition": "taskleiste",    # Systemtray: „taskleiste“ (Standard seit Aurora, vor dem Profilbild) oder „oben“
     "startMenuStyle": "kategorien",  # Startmenü: „kategorien“ (Standard), „alphabet“ (A–Z), „kacheln“
     "startMenuQuick": "symbole",     # Schnellstart unter der Suche: „symbole“, „kacheln“ oder „chips“
     "loginSound": True,
@@ -38,6 +41,10 @@ DEFAULTS = {
     "desktopShelf": True,
     "shelf": [],
     "hiddenStartApps": [],
+    # Startmenü › „Angeheftet“ (Rechtsklick › An Start anheften). Solange startPinsSet falsch ist,
+    # zeigt es den Schnellstart (Dateien, Terminal …) und die Apps der Taskleiste.
+    "startPins": [],
+    "startPinsSet": False,
     # Eigene Auswahl der Taskleisten-Programme (Startmenü › Rechtsklick › An Taskleiste anheften).
     # Solange taskbarAppsSet falsch ist, gilt die Grundausstattung aus "pinned".
     "taskbarApps": [],

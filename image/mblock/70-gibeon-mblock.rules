@@ -1,0 +1,5 @@
+# mBlock (Kinder-Launcher): Roboter und Lernplatinen von Makeblock (mBot, mBot2/CyberPi, Ranger,
+# Arduino Uno/Mega …) melden sich als serielles USB-Gerät (CH340, CP210x, FTDI, Arduino).
+# Der angemeldete Benutzer – auch ein Kinderkonto – bekommt Zugriff (uaccess), ohne Gruppe „dialout“.
+SUBSYSTEM=="tty", KERNEL=="ttyUSB[0-9]*", TAG+="uaccess"
+SUBSYSTEM=="tty", KERNEL=="ttyACM[0-9]*", TAG+="uaccess"

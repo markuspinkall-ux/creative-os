@@ -24,15 +24,12 @@ jobs:
           look() { printf '{"design":"%s","accent":"%s"}' "$1" "${2:-blau}" > /var/lib/creative-os/login-look.json; }
           now=$(date +%s)
           srv() { printf '{"active":true,"server":%s,"updated":%s,"since":%s,"host":"creative-os","ips":["192.168.178.42"],"domain":"markus-server.duckdns.org"}' "$1" "$now" "$((now-3*86400-5*3600))" > /var/lib/creative-servermode/state.json; }
-          look graphit; rm -f /var/lib/creative-servermode/state.json
-          python3 tools/login-vorschau.py fotos/normal-graphit.png
-          srv true;  python3 tools/login-vorschau.py fotos/server-graphit.png
+          # Aurora: alte Einstellungen (Graphit/Orange) dürfen nichts mehr ändern
+          look graphit orange; rm -f /var/lib/creative-servermode/state.json
+          python3 tools/login-vorschau.py fotos/normal.png
+          srv true;  python3 tools/login-vorschau.py fotos/server.png
           srv false; python3 tools/login-vorschau.py fotos/server-stoerung.png
-          look porzellan; srv true; python3 tools/login-vorschau.py fotos/server-porzellan.png
-          rm -f /var/lib/creative-servermode/state.json; python3 tools/login-vorschau.py fotos/normal-porzellan.png
-          # Welle in der Akzentfarbe
-          for a in gruen orange lila grau; do look graphit $a; python3 tools/login-vorschau.py fotos/akzent-graphit-$a.png; done
-          look porzellan lila; python3 tools/login-vorschau.py fotos/akzent-porzellan-lila.png
+          rm -f /var/lib/creative-servermode/state.json
           # Gesichtsschlüssel: schaut in die Kamera / nicht erkannt
           mkdir -p /var/lib/gibeon-gesichtsschluessel
           echo '{"markus":{"aktiv":true,"bilder":3}}' > /var/lib/gibeon-gesichtsschluessel/uebersicht.json

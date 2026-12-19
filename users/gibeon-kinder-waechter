@@ -1,0 +1,32 @@
+#!/bin/bash
+# Kinderkonto im Desktop-Modus („Für Erwachsene“ › „Desktop-Modus starten“): Der Desktop gilt nur
+# bis zum Abmelden. Dieser Wächter läuft außerhalb der Sitzung (systemd --user) und beendet sie
+# hart, sobald sie
+#   – abgemeldet wird und hängen bleibt („closing“),
+#   – gesperrt wird (sonst führt Entsperren, auch per Gesichtsschlüssel, zurück in den Desktop) oder
+#   – nicht mehr aktiv ist (Kontowechsel, Anmeldebildschirm).
+# Die nächste Anmeldung ist dann immer eine neue Sitzung – mit dem Kinder-Launcher.
+#
+#   gibeon-kinder-waechter <Sitzungsnummer>
+set -u
+s="${1:-}"
+[ -n "$s" ] || exit 1
+sleep 5                                    # Desktop erst einmal hochfahren lassen
+while true; do
+    info=$(loginctl show-session "$s" -p State -p Active -p LockedHint 2>/dev/null) || exit 0
+    state=$(sed -n 's/^State=//p' <<< "$info")
+    active=$(sed -n 's/^Active=//p' <<< "$info")
+    locked=$(sed -n 's/^LockedHint=//p' <<< "$info")
+    [ -n "$state" ] || exit 0              # Sitzung ist weg – fertig
+    if [ "$state" = closing ] || [ "$active" = no ] || [ "$locked" = yes ]; then
+        logger -t creative-kinder "Desktop-Modus des Kinderkontos beendet (Sitzung $s: $state, aktiv=$active, gesperrt=$locked)"
+        loginctl terminate-session "$s" >/dev/null 2>&1
+        for _ in 1 2 3 4 5; do
+            loginctl show-session "$s" -p State >/dev/null 2>&1 || exit 0
+            sleep 1
+        done
+        loginctl kill-session "$s" -s KILL >/dev/null 2>&1
+        exit 0
+    fi
+    sleep 1
+done

@@ -166,6 +166,8 @@ def _server_meldung(exc):
 class KiHelfer(QObject):
     changed = Signal()
     messagesChanged = Signal()
+    # Startmenü › „In Gibeon OS suchen oder AI fragen…“: Chatfenster auf diesem Monitor mit der Frage öffnen
+    chatRequested = Signal(str, str)
     _chunk = Signal(str)
     _done = Signal(str, object)
     _setupLine = Signal(str)
@@ -245,6 +247,10 @@ class KiHelfer(QObject):
             raise ValueError(tr("Die Einstellung konnte nicht gespeichert werden."))
         if not enabled:
             self.unload()
+
+    @Slot(str, str)
+    def openChat(self, screen, text):
+        self.chatRequested.emit(screen or "", text or "")
 
     @Slot()
     def toggle(self):

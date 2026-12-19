@@ -34,6 +34,32 @@ from PySide6.QtCore import (
 from . import config
 from .runner import spawn_detached
 
+KINDER_KONTEN = Path("/var/lib/creative-os/kinderkonten")
+KINDER_APPS = Path(os.environ.get("CREATIVE_KINDER_APPS", "/var/lib/creative-os/kinder-apps"))
+USERS_HELPER = "/usr/libexec/creative-users-helper"
+
+
+def _zeilen(path):
+    try:
+        return [z for z in path.read_text(encoding="utf-8").split() if z]
+    except OSError:
+        return []
+
+
+def kindershop_ids():
+    """Im Kinder-App-Shop installierte Apps (nur im Kinder-Launcher, nie im Startmenü)."""
+    import json
+    p = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "gibeon-kinder" / "apps.json"
+    try:
+        return {a["id"] + ".desktop" for a in json.loads(p.read_text(encoding="utf-8")) if isinstance(a, dict) and a.get("id")}
+    except (OSError, ValueError, TypeError):
+        return set()
+
+
+def kinder_apps():
+    """Für den Kinder-Launcher freigegebene Programme (Startmenü › Rechtsklick › „Für Kinder freigeben“)."""
+    return _zeilen(KINDER_APPS)
+
 DESKTOP_NAMES = {"creative", "kde"}
 
 NAME, ICON, DESKTOP_ID, LETTER, COMMENT, IS_FOLDER, FOLDER_ICONS, FOLDER_COUNT, FOREIGN = range(
@@ -51,7 +77,7 @@ SUITE = {
     "creative-cut.desktop", "creative-ftp.desktop",
     "creative-iso.desktop", "creative-magazin.desktop", "creative-player.desktop",
     "creative-writer.desktop", "gibeon-studio.desktop", "gibeon-bildgenerator.desktop",
-    "gibeon-thumbnail.desktop", "gibeon-musik.desktop", "gibeon-lieder.desktop",
+    "gibeon-thumbnail.desktop", "gibeon-musik.desktop", "gibeon-lieder.desktop", "gibeon-stimmen.desktop",
 }
 # Broadcast, Deck, Shots, Widgets, Pictures, 3D-Ansicht und Taskmanager stehen nicht im Startmenü (NoDisplay):
 # der Taskmanager kommt wie bei Windows mit Strg+Umschalt+Esc oder Strg+Alt+Entf;
@@ -68,7 +94,9 @@ QUICK_IDS = {d for ids in QUICK.values() for d in ids}
 QUICK_STYLES = ("symbole", "kacheln", "chips")
 ALWAYS_HIDDEN = {"creative-widgets.desktop", "creative-pictures.desktop", "creative-3dansicht.desktop",
                  "creative-broadcast.desktop", "creative-deck.desktop", "creative-shots.desktop",
-                 "creative-chatgpt.desktop", "creative-taskmanager.desktop"}
+                 "creative-chatgpt.desktop", "creative-taskmanager.desktop",
+                 # Forum und Fehler melden: runde Knöpfe oben rechts auf dem Schreibtisch statt im Startmenü
+                 "gibeon-forum.desktop", "gibeon-fehler-melden.desktop"}
 OLD_PREFIX = "Creative "        # alte Namen ohne „Creative“ anzeigen
 
 
@@ -134,6 +162,7 @@ CATEGORY_OVERRIDE = {      # eigene Apps, wo die Freedesktop-Kategorie nicht pas
     # Kommunikation
     "creative-whatsapp.desktop": "Kommunikation",
     "discord.desktop": "Kommunikation",
+    "gibeon-teams.desktop": "Kommunikation",
     "creative-mail.desktop": "Kommunikation",
     "creative-gamelauncher.desktop": "Gamelauncher",
     # KI-Werkzeuge in einer eigenen Gruppe
@@ -143,6 +172,7 @@ CATEGORY_OVERRIDE = {      # eigene Apps, wo die Freedesktop-Kategorie nicht pas
     "gibeon-musik.desktop": "KI Tools",
     "gibeon-lieder.desktop": "KI Tools",
     "gibeon-thumbnail.desktop": "KI Tools",
+    "gibeon-stimmen.desktop": "KI Tools",
     # Spiele-Plattformen bekommen eine eigene Gruppe
     "gibeon-epic.desktop": "Gamelauncher",
     "steam.desktop": "Gamelauncher",
@@ -288,9 +318,14 @@ def parse_desktop_file(path, desktop_id, langs):
     return entry
 
 
+START_PINS_MAX = 18      # Startmenü › Angeheftet: drei Reihen à sechs
+RECENT_MAX = 6           # Startmenü › Zuletzt geöffnet
+
+
 class AppModel(QAbstractListModel):
     filterTextChanged = Signal()
     pinnedChanged = Signal()
+    startChanged = Signal()
 
     def __init__(self, pinned_config, parent=None):
         super().__init__(parent)
@@ -337,11 +372,13 @@ class AppModel(QAbstractListModel):
                 found[desktop_id] = parse_desktop_file(path, desktop_id, self._langs)
         entries = [e for e in found.values() if e is not None]
         entries.sort(key=lambda e: (_letter(e.name) == "#", _plain(e.name)))
-        self._all = [e for e in entries if not e.hidden and not is_steam_game(e)]
+        kinder = kindershop_ids()     # Apps aus dem Kinder-App-Shop: nur im Kinder-Launcher
+        self._all = [e for e in entries if not e.hidden and not is_steam_game(e) and e.desktop_id not in kinder]
         self._by_id = {e.desktop_id: e for e in entries}
         self._by_lower = {e.desktop_id.lower(): e for e in entries}
         self._apply_filter()
         self._update_pinned()
+        self.startChanged.emit()
 
     def _pin_meta(self, desktop_id):
         """Symbol und Fensternamen aus der Grundausstattung (z. B. für Web-Apps wie Claude)."""
@@ -560,12 +597,78 @@ class AppModel(QAbstractListModel):
             return is_foreign(e)
         return None
 
+    # ---- Startmenü-Startseite: Angeheftet und Zuletzt geöffnet ---------------------
+    def _entry_dict(self, entry):
+        return {"desktopId": entry.desktop_id, "name": entry.name, "icon": entry.icon}
+
+    def start_pin_ids(self):
+        cfg = config.load()
+        if cfg.get("startPinsSet"):
+            ids = [d for d in cfg.get("startPins", []) if isinstance(d, str)]
+        else:   # Grundausstattung: Schnellstart, dann die Apps der Taskleiste
+            ids = [self.quickId(k) for k in QUICK] + [p["desktopId"] for p in self._pinned]
+        out = []
+        for d in ids:
+            if d and d in self._by_id and d not in out:
+                out.append(d)
+        return out[:START_PINS_MAX]
+
+    def _get_start_pins(self):
+        return [self._entry_dict(self._by_id[d]) for d in self.start_pin_ids()]
+
+    def _get_recent(self):
+        """Zuletzt gestartete Apps (neueste zuerst) mit Zeitpunkt für „vor 5 Min.“."""
+        usage = config.load().get("appUsage") or {}
+        hidden = set(config.load().get("hiddenStartApps") or [])
+        rows = []
+        for d, val in usage.items():
+            entry = self._by_id.get(d)
+            if entry is None or entry.hidden or d in hidden or not isinstance(val, list) or len(val) < 2:
+                continue
+            rows.append((val[1], entry))
+        rows.sort(key=lambda r: -r[0])
+        return [dict(self._entry_dict(e), when=int(t)) for t, e in rows[:RECENT_MAX]]
+
+    startPins = Property("QVariantList", _get_start_pins, notify=startChanged)
+    recent = Property("QVariantList", _get_recent, notify=startChanged)
+
+    @Slot(str, result=bool)
+    def isStartPinned(self, desktop_id):
+        return desktop_id in self.start_pin_ids()
+
+    def _set_start_pins(self, ids):
+        config.set_value("startPins", list(ids))
+        config.set_value("startPinsSet", True)
+        self.startChanged.emit()
+
+    @Slot(str)
+    def pinStart(self, desktop_id):
+        ids = self.start_pin_ids()
+        if desktop_id in self._by_id and desktop_id not in ids:
+            self._set_start_pins((ids + [desktop_id])[-START_PINS_MAX:])
+
+    @Slot(str)
+    def unpinStart(self, desktop_id):
+        ids = self.start_pin_ids()
+        if desktop_id in ids:
+            ids.remove(desktop_id)
+            self._set_start_pins(ids)
+
+    @Slot(str, int)
+    def moveStartPin(self, desktop_id, index):
+        ids = self.start_pin_ids()
+        if desktop_id in ids:
+            ids.remove(desktop_id)
+            ids.insert(max(0, min(index, len(ids))), desktop_id)
+            self._set_start_pins(ids)
+
     # ---- Startmenü-Stil und Kategorien --------------------------------------------
     styleChanged = Signal()
 
     @Slot()
     def refreshStyle(self):
         """Beim Öffnen des Startmenüs: Stil aus der Systemsteuerung übernehmen."""
+        self.startChanged.emit()      # Angeheftet / Zuletzt geöffnet neu lesen
         quick = start_menu_quick()
         if quick != self._quick:
             self._quick = quick
@@ -641,6 +744,22 @@ class AppModel(QAbstractListModel):
                 return False
             self._launch(entry)
         return True
+
+    # ---- Kinder-Launcher: Programme freigeben -------------------------------------------------
+    @Slot(result=bool)
+    def hasKids(self):
+        """Gibt es Kinderkonten? Nur dann zeigt das Rechtsklick-Menü „Für Kinder freigeben“."""
+        return bool(_zeilen(KINDER_KONTEN)) and not os.environ.get("GIBEON_KINDERKONTO")
+
+    @Slot(str, result=bool)
+    def isKidApp(self, desktop_id):
+        return desktop_id in kinder_apps()
+
+    @Slot(str, bool)
+    def setKidApp(self, desktop_id, on):
+        """Freigeben/Sperren über den Konten-Helfer (Administrator-Passwort)."""
+        from PySide6.QtCore import QProcess
+        QProcess.startDetached("pkexec", [USERS_HELPER, "kind-app", desktop_id, "1" if on else "0"])
 
     @Slot(str, result=str)
     def quickId(self, key):

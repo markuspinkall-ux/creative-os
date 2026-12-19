@@ -1,9 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="750" height="120" viewBox="0 0 750 120">
-  <rect width="750" height="120" rx="14" fill="#1c2029"/>
-  <rect x="22" y="26" width="68" height="68" rx="18" fill="#8fb3ff"/>
-  <path d="M56 38c8 6 12 15 12 25l6 7-9 2-3 6h-12l-3-6-9-2 6-7c0-10 4-19 12-25z" fill="#12151b"/>
-  <circle cx="56" cy="55" r="4.5" fill="#8fb3ff"/>
-  <path d="M51 80h10l-5 9z" fill="#ffb07a"/>
-  <text x="112" y="52" font-family="Liberation Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#dce6ff">Willkommen bei Gibeon OS</text>
-  <text x="112" y="82" font-family="Liberation Sans, Arial, sans-serif" font-size="14" fill="#a9b6d3">Gleich ist alles eingerichtet – Taskleiste, Startmenü und Apps sind schon dabei.</text>
+  <defs><linearGradient id="kachel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e4e8ff"/><stop offset="1" stop-color="#efe3ff"/></linearGradient></defs><rect x="0.5" y="0.5" width="749" height="119" rx="14" fill="#ffffff" stroke="#e0e3f0"/>
+  <rect x="22" y="26" width="68" height="68" rx="18" fill="url(#kachel)"/><g transform="translate(29,33) scale(0.10546875)">
+  
+  <defs>
+    <linearGradient id="gband" x1="70" y1="120" x2="440" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2335c9"/>
+      <stop offset="0.45" stop-color="#5a3fe0"/>
+      <stop offset="0.8" stop-color="#9b5cf0"/>
+      <stop offset="1" stop-color="#c79bf7"/>
+    </linearGradient>
+    <linearGradient id="ginnen" x1="120" y1="150" x2="400" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7f9bff"/>
+      <stop offset="0.55" stop-color="#b590ff"/>
+      <stop offset="1" stop-color="#f0dcff"/>
+    </linearGradient>
+    <linearGradient id="gbalken" x1="300" y1="0" x2="440" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7a4ce8"/>
+      <stop offset="1" stop-color="#d7b3fa"/>
+    </linearGradient>
+  </defs>
+  <path d="M 384.7 148.0 A 168 168 0 1 0 424.0 256.0" fill="none" stroke="url(#gband)" stroke-width="84" stroke-linecap="butt"/>
+  <path d="M 370.9 172.5 A 142.0 142.0 0 1 0 398.0 256.0" fill="none" stroke="url(#ginnen)" stroke-width="30" stroke-linecap="butt" opacity="0.85"/>
+  <path d="M 402.7 114.3 A 204.0 204.0 0 1 0 459.9 248.9" fill="none" stroke="#1a1f8f" stroke-width="10" opacity="0.35"/>
+  <rect x="272" y="218.0" width="194.0" height="76" rx="6" fill="url(#gbalken)"/>
+  <rect x="272" y="218.0" width="194.0" height="18" rx="6" fill="#ffffff" opacity="0.28"/>
+</g>
+  <text x="112" y="52" font-family="Liberation Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#1b1f3a">Willkommen bei Gibeon OS</text>
+  <text x="112" y="82" font-family="Liberation Sans, Arial, sans-serif" font-size="14" fill="#5c6283">Gleich ist alles eingerichtet – Taskleiste, Startmenü und Apps sind schon dabei.</text>
 </svg>

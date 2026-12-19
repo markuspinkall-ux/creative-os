@@ -6,6 +6,7 @@ except ImportError:  # außerhalb von Gibeon OS
         return text.format(**values) if values else text
 import base64
 import os
+import re
 import shutil
 import stat
 
@@ -54,7 +55,7 @@ def liste(wurzel, rel=""):
         except OSError:
             continue
         eintraege.append({"name": name, "ordner": stat.S_ISDIR(st.st_mode), "groesse": st.st_size,
-                          "geaendert": int(st.st_mtime)})
+                          "geaendert": int(st.st_mtime), "modus": "%03o" % (st.st_mode & 0o777)})
     eintraege.sort(key=lambda e: (not e["ordner"], e["name"].lower()))
     echte_basis = os.path.realpath(basis)
     return {"pfad": "" if voll == echte_basis else os.path.relpath(voll, echte_basis), "eintraege": eintraege}
@@ -103,6 +104,38 @@ def neuer_ordner(wurzel, rel):
     _, voll = _pfad(wurzel, rel)
     os.makedirs(voll, exist_ok=True)
     _nach_schreiben(wurzel, voll)
+
+
+MODUS_RE = re.compile(r"^0?[0-7]{3}$")
+
+
+def rechte(wurzel, rel, modus, rekursiv=False):
+    """Rechte setzen wie bei FTP-Programmen (z. B. 644, 755, 777). Nur die üblichen drei Ziffern –
+    Sonderbits (setuid/setgid/sticky) gibt es hier bewusst nicht. rekursiv: bei einem Ordner auch
+    alles darin (Ordner und Dateien bekommen dieselben Rechte)."""
+    modus = str(modus or "").strip()
+    if not MODUS_RE.match(modus):
+        raise Fehler(tr("Bitte drei Ziffern von 0 bis 7 angeben, z. B. 755."))
+    m = int(modus, 8)
+    basis, voll = _pfad(wurzel, rel)
+    if voll == os.path.realpath(basis):
+        raise Fehler(tr("Der Hauptordner behält seine Rechte."))
+    if os.path.islink(voll) or not os.path.exists(voll):
+        raise Fehler(tr("Nicht gefunden."), 404)
+    # Webseiten-Ordner behalten setgid, damit neue Dateien zur Gruppe gibeon-web gehören
+    halten = stat.S_ISGID if wurzel == "webseiten" else 0
+
+    def setze(p):
+        if os.path.islink(p):
+            return
+        alt = os.lstat(p).st_mode
+        os.chmod(p, m | (alt & halten if stat.S_ISDIR(alt) else 0))
+
+    setze(voll)
+    if rekursiv and os.path.isdir(voll):
+        for wurzel_dir, ordner, dateien in os.walk(voll):
+            for n in ordner + dateien:
+                setze(os.path.join(wurzel_dir, n))
 
 
 def loeschen(wurzel, rel):
