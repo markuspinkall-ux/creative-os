@@ -23,10 +23,26 @@ Window {
     // Eltern blenden einzelne aus: „Für Erwachsene“ › Passwort › „Einträge löschen“
     readonly property var installedGames: launcher.games.filter(g => g.installed)
     readonly property var games: launcher.games.filter(g => g.installed && g.ready && launcher.kidHidden.indexOf(g.appid) < 0)
-    readonly property var items: [{ kind: "youtube" }, { kind: "mblock" }, { kind: "shop" }]
-        .concat(launcher.shopInstalled.map(a => ({ kind: "kidapp", app: a })))
-        .concat(launcher.kidApps.map(a => ({ kind: "app", app: a })))
-        .concat(games.map(g => ({ kind: "game", game: g })))
+    readonly property var allItems: [{ kind: "youtube", bereich: "videos" }, { kind: "mblock", bereich: "lernen" }, { kind: "shop", bereich: "*" }]
+        .concat(launcher.shopInstalled.map(a => ({ kind: "kidapp", app: a, bereich: a.bereich || "" })))
+        .concat(launcher.kidApps.map(a => ({ kind: "app", app: a, bereich: a.bereich || "" })))
+        .concat(games.map(g => ({ kind: "game", game: g, bereich: "spiele" })))
+    // Bereiche oben (wie im Entwurf): Alles, Videos, Spiele, Lernen, Malen, Musik – nur die mit Inhalt
+    readonly property var bereiche: [
+        { key: "", label: I18n.tr("Alles"), icon: "grid", c1: "#d6e4ff", c2: "#e6d9ff" },
+        { key: "videos", label: I18n.tr("Videos"), icon: "youtube", c1: "#ffd9d9", c2: "#ffe7d1" },
+        { key: "spiele", label: I18n.tr("Spiele"), icon: "games", c1: "#d4f2e6", c2: "#d6e8ff" },
+        { key: "lernen", label: I18n.tr("Lernen"), icon: "sparkle", c1: "#fff0c9", c2: "#ffe0d0" },
+        { key: "malen", label: I18n.tr("Malen"), icon: "palette", c1: "#ffd9ec", c2: "#eadcff" },
+        { key: "musik", label: I18n.tr("Musik"), icon: "music", c1: "#dcd9ff", c2: "#d4ecff" }
+    ].filter(b => b.key === "" || allItems.some(i => i.bereich === b.key))
+    property string kat: ""
+    readonly property var items: allItems.filter(i => kat === "" || i.bereich === kat || i.bereich === "*")
+    function nextKat(d) {
+        const keys = bereiche.map(b => b.key)
+        kat = keys[(keys.indexOf(kat) + d + keys.length) % keys.length]
+        index = 0
+    }
     // Auswahl: 0 … items.length-1 = Kacheln, items.length = „Ausschalten“
     property int index: 0
     readonly property bool onPower: index === items.length
@@ -39,6 +55,7 @@ Window {
         if (!onPower) row.positionViewAtIndex(index, ListView.Contain)
     }
     function activate() {
+        if (launcher.zeitAus && !asking && !onPower) return
         if (asking) { if (confirmYes) launcher.powerOff(); else asking = false; return }
         if (onPower) { asking = true; confirmYes = false; return }
         const it = items[index]
@@ -62,6 +79,8 @@ Window {
         case "down": if (!asking) index = items.length; break
         case "a": activate(); break
         case "b": asking = false; break
+        case "lb": nextKat(-1); break
+        case "rb": nextKat(1); break
         }
     }
     Connections {
@@ -108,23 +127,15 @@ Window {
         }
     }
 
-    // ---- Hintergrund: ruhige, bunte Kreise ------------------------------------------------------
-    Repeater {
-        model: [
-            { x: 0.82, y: -0.12, r: 0.34, c: "#ff6b6b" }, { x: -0.08, y: 0.62, r: 0.30, c: "#4dabf7" },
-            { x: 0.48, y: 0.92, r: 0.22, c: "#ffd43b" }, { x: 0.30, y: -0.10, r: 0.14, c: "#69db7c" }
-        ]
-        delegate: Rectangle {
-            required property var modelData
-            width: win.width * modelData.r * 2
-            height: width
-            radius: width / 2
-            x: win.width * modelData.x - width / 2 + win.width * modelData.r
-            y: win.height * modelData.y
-            color: modelData.c
-            opacity: Theme.light ? 0.16 : 0.10
-        }
+    // ---- Hintergrund: Aurora (wie der Schreibtisch), darüber ein heller Schleier ------------------
+    Image {
+        anchors.fill: parent
+        source: launcher.wallpaper
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+        sourceSize: Qt.size(width, height)
     }
+    Rectangle { anchors.fill: parent; color: Qt.rgba(1, 1, 1, 0.22) }
 
     // ---- Titelbild des gewählten Spiels (wie im Game Launcher) ---------------------------------
     readonly property var heroGame: !onPower && index < items.length && items[index].kind === "game" ? items[index].game : null
@@ -187,13 +198,120 @@ Window {
             font.family: Theme.fontFamily; font.pixelSize: win.px(30)
         }
     }
-    Column {
+    // Glaskarte oben rechts: Uhr, Datum und – wenn die Eltern ein Limit gesetzt haben – die Bildschirmzeit als Ring
+    Rectangle {
+        id: zeitKarte
         anchors.right: parent.right
         anchors.rightMargin: win.px(96)
-        y: win.px(92)
-        spacing: win.px(6)
-        Text { id: clock; anchors.right: parent.right; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: win.px(56); font.bold: true }
-        Text { id: day; anchors.right: parent.right; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: win.px(22) }
+        y: win.px(70)
+        width: zeitRow.implicitWidth + win.px(56)
+        height: win.px(150)
+        radius: win.px(32)
+        color: Qt.rgba(1, 1, 1, 0.6)
+        border.color: Qt.rgba(1, 1, 1, 0.95)
+        Row {
+            id: zeitRow
+            anchors.centerIn: parent
+            spacing: win.px(28)
+            Item {
+                visible: launcher.zeitLimit > 0
+                width: win.px(104); height: win.px(104)
+                anchors.verticalCenter: parent.verticalCenter
+                Canvas {
+                    id: zeitRing
+                    anchors.fill: parent
+                    property real anteil: launcher.zeitGesamt > 0 ? Math.max(0, launcher.zeitRest) / launcher.zeitGesamt : 0
+                    onAnteilChanged: requestPaint()
+                    onPaint: {
+                        const c = getContext("2d")
+                        const r = width / 2 - win.px(7)
+                        c.reset()
+                        c.lineWidth = win.px(11)
+                        c.lineCap = "round"
+                        c.strokeStyle = Qt.rgba(0.31, 0.36, 0.89, 0.14)
+                        c.beginPath(); c.arc(width / 2, height / 2, r, 0, 2 * Math.PI); c.stroke()
+                        if (anteil > 0) {
+                            const g = c.createLinearGradient(0, 0, width, height)
+                            g.addColorStop(0, anteil < 0.15 ? "#f0a43a" : "#5b67f0")
+                            g.addColorStop(1, anteil < 0.15 ? "#ef6f6f" : "#a35cf0")
+                            c.strokeStyle = g
+                            c.beginPath(); c.arc(width / 2, height / 2, r, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * anteil); c.stroke()
+                        }
+                    }
+                }
+                Column {
+                    anchors.centerIn: parent
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: Math.max(0, launcher.zeitRest)
+                        color: Theme.text
+                        font.family: Theme.fontFamily; font.pixelSize: win.px(30); font.bold: true
+                    }
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: I18n.tr("Min.")
+                        color: Theme.textMuted
+                        font.family: Theme.fontFamily; font.pixelSize: win.px(15)
+                    }
+                }
+            }
+            Column {
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: win.px(4)
+                Text { id: clock; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: win.px(54); font.weight: Font.Light }
+                Text { id: day; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: win.px(20) }
+                Text {
+                    visible: launcher.zeitLimit > 0
+                    text: I18n.tr("Bildschirmzeit heute: noch %1 von %2 Min.").arg(Math.max(0, launcher.zeitRest)).arg(launcher.zeitGesamt)
+                    color: launcher.zeitRest <= 5 ? "#d9773a" : Theme.textMuted
+                    font.family: Theme.fontFamily; font.pixelSize: win.px(18); font.bold: launcher.zeitRest <= 5
+                }
+            }
+        }
+    }
+
+    // ---- Bereiche: Alles, Videos, Spiele, Lernen, Malen, Musik --------------------------------
+    Row {
+        id: bereichRow
+        x: win.px(96)
+        y: win.px(250)
+        spacing: win.px(16)
+        Repeater {
+            model: win.bereiche
+            delegate: Rectangle {
+                id: chip
+                required property var modelData
+                readonly property bool on: win.kat === modelData.key
+                height: win.px(64)
+                width: chipRow.implicitWidth + win.px(40)
+                radius: height / 2
+                color: on ? Theme.text : (chipMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.85) : Qt.rgba(1, 1, 1, 0.6))
+                border.color: Qt.rgba(1, 1, 1, 0.95)
+                Row {
+                    id: chipRow
+                    anchors.centerIn: parent
+                    spacing: win.px(12)
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: win.px(40); height: win.px(40); radius: win.px(13)
+                        gradient: Gradient {
+                            GradientStop { position: 0; color: chip.modelData.c1 }
+                            GradientStop { position: 1; color: chip.modelData.c2 }
+                        }
+                        SvgIcon { anchors.centerIn: parent; name: chip.modelData.icon; size: win.px(22) }
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: chip.modelData.label
+                        color: chip.on ? "#ffffff" : Theme.text
+                        font.family: Theme.fontFamily; font.pixelSize: win.px(24); font.bold: true
+                    }
+                }
+                MouseArea { id: chipMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { win.kat = chip.modelData.key; win.index = 0 } }
+                Accessible.role: Accessible.Button
+                Accessible.name: chip.modelData.label
+            }
+        }
     }
     Timer {
         interval: 1000; running: true; repeat: true; triggeredOnStart: true
@@ -208,9 +326,9 @@ Window {
     ListView {
         id: row
         x: win.px(96) - win.px(24)
-        y: win.px(300)
+        y: win.px(336)
         width: win.width - x
-        height: win.px(600)
+        height: win.px(560)
         orientation: ListView.Horizontal
         spacing: win.px(36)
         leftMargin: win.px(24)
@@ -223,8 +341,8 @@ Window {
             required property int index
             readonly property var it: win.items[index] || ({ kind: "youtube" })
             readonly property bool on: win.index === index && !win.asking
-            width: it.kind === "youtube" ? win.px(560) : win.px(372)
-            height: win.px(558)
+            width: it.kind === "youtube" ? win.px(520) : win.px(346)
+            height: win.px(518)
             y: win.px(20)
             scale: on ? 1.06 : (tileMouse.containsMouse ? 1.03 : 1)
             Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
@@ -442,7 +560,7 @@ Window {
         }
         // keine Spiele: Hinweis neben YouTube Kids
         footer: Item {
-            visible: win.games.length === 0
+            visible: win.games.length === 0 && (win.kat === "" || win.kat === "spiele")
             width: visible ? win.px(560) : 0
             height: win.px(600)
             Column {
@@ -832,6 +950,73 @@ Window {
         }
     }
     // ---- Eltern-Menü: nach „Für Erwachsene“ und richtigem Passwort ------------------------------
+    // ---- Bildschirmzeit vorbei: nur noch Ausschalten oder „Für Erwachsene“ ------------------------
+    Rectangle {
+        id: zeitAus
+        anchors.fill: parent
+        visible: launcher.zeitAus && !win.parentOpen
+        color: Qt.rgba(0.93, 0.94, 0.98, 0.82)
+        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
+        Rectangle {
+            anchors.centerIn: parent
+            width: win.px(820)
+            height: ausCol.implicitHeight + win.px(110)
+            radius: win.px(44)
+            color: Qt.rgba(1, 1, 1, 0.85)
+            border.color: "#ffffff"
+            Column {
+                id: ausCol
+                anchors.centerIn: parent
+                width: parent.width - win.px(110)
+                spacing: win.px(22)
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: win.px(140); height: win.px(140); radius: width / 2
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: "#dcd7ff" }
+                        GradientStop { position: 1; color: "#c3b4ff" }
+                    }
+                    WetterSymbol { anchors.centerIn: parent; code: 0; day: false; size: win.px(86) }
+                }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: I18n.tr("Für heute ist Schluss!")
+                    color: Theme.text
+                    font.family: Theme.fontFamily; font.pixelSize: win.px(50); font.bold: true
+                }
+                Text {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                    text: I18n.tr("Deine Bildschirmzeit ist aufgebraucht. Morgen geht es weiter – oder frag deine Eltern.")
+                    color: Theme.textMuted
+                    font.family: Theme.fontFamily; font.pixelSize: win.px(26)
+                }
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: win.px(18)
+                    Rectangle {
+                        width: ausA.implicitWidth + win.px(60); height: win.px(80); radius: height / 2
+                        color: ausAMouse.containsMouse ? "#4250d6" : "#4f5be3"
+                        Text { id: ausA; anchors.centerIn: parent; text: I18n.tr("Ausschalten"); color: "#ffffff"; font.family: Theme.fontFamily; font.pixelSize: win.px(28); font.bold: true }
+                        MouseArea { id: ausAMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: launcher.powerOff() }
+                        Accessible.role: Accessible.Button
+                        Accessible.name: I18n.tr("Ausschalten")
+                    }
+                    Rectangle {
+                        width: ausB.implicitWidth + win.px(60); height: win.px(80); radius: height / 2
+                        color: ausBMouse.containsMouse ? Qt.rgba(0, 0, 0, 0.06) : "transparent"
+                        border.color: Theme.hairline
+                        Text { id: ausB; anchors.centerIn: parent; text: I18n.tr("Für Erwachsene"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: win.px(26) }
+                        MouseArea { id: ausBMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: launcher.adultMode() }
+                        Accessible.role: Accessible.Button
+                        Accessible.name: I18n.tr("Für Erwachsene")
+                    }
+                }
+            }
+        }
+    }
+
     property bool parentOpen: false
     Connections {
         target: launcher
@@ -866,6 +1051,33 @@ Window {
                     text: I18n.tr("Was möchtest du tun?")
                     color: Theme.textMuted
                     font.family: Theme.fontFamily; font.pixelSize: win.px(24)
+                }
+                // Bildschirmzeit: heute mehr Zeit geben
+                Row {
+                    visible: launcher.zeitLimit > 0
+                    spacing: win.px(14)
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: I18n.tr("Heute mehr Zeit:")
+                        color: Theme.text
+                        font.family: Theme.fontFamily; font.pixelSize: win.px(24); font.bold: true
+                    }
+                    Repeater {
+                        model: [15, 30, 60]
+                        delegate: Rectangle {
+                            required property int modelData
+                            width: win.px(118); height: win.px(64); radius: win.px(32)
+                            color: plusMouse.containsMouse ? "#4250d6" : "#4f5be3"
+                            Text { anchors.centerIn: parent; text: "+" + parent.modelData + " " + I18n.tr("Min."); color: "#ffffff"; font.family: Theme.fontFamily; font.pixelSize: win.px(22); font.bold: true }
+                            MouseArea {
+                                id: plusMouse
+                                anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                onClicked: { launcher.zeitPlus(parent.modelData); win.parentOpen = false; launcher.parentDone() }
+                            }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: I18n.tr("Heute %1 Minuten mehr").arg(modelData)
+                        }
+                    }
                 }
                 Repeater {
                     model: [

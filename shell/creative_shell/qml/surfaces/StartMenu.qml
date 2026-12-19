@@ -1399,6 +1399,18 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 2
 
+                // Papierkorb (seit Aurora nicht mehr in der Taskleiste)
+                IconButton {
+                    width: 40
+                    height: 40
+                    icon: "trash"
+                    iconSize: 16
+                    label: I18n.tr("Papierkorb")
+                    onClicked: {
+                        shell.closePopups()
+                        if (typeof trash !== "undefined") trash.open()
+                    }
+                }
                 IconButton {
                     width: 40
                     height: 40

@@ -11,6 +11,8 @@
 #   creative-users-helper kind-pause            Erwachsene: Kinder-Launcher bis zum Abmelden verlassen
 #                                               (prüft nur das Administrator-Passwort über pkexec)
 #   creative-users-helper kind-app <id.desktop> <0|1>   Programm im Kinder-Launcher zeigen (Startmenü › Rechtsklick)
+#   creative-users-helper kind-zeit <login> <minuten>   Bildschirmzeit pro Tag (0 = unbegrenzt)
+#   creative-users-helper kind-zeit-plus <minuten>      im Kinderkonto: heute mehr Zeit (Eltern-Passwort)
 # Freigegebene Programme stehen in /var/lib/creative-os/kinder-apps.
 # Ausgeblendete Spiele stehen in /var/lib/creative-os/kinder-spiele-aus/<login> (gibeon-kinder-spiele).
 # Kinderkonten stehen in /var/lib/creative-os/kinderkonten (lesbar für Sitzung und Systemsteuerung).
@@ -175,6 +177,19 @@ kind-app)
     [ "$on" = 1 ] && echo "$app" >> "$f.neu"
     mv "$f.neu" "$f"; chmod 644 "$f"
     if [ "$on" = 1 ]; then echo "Für Kinder freigegeben."; else echo "Für Kinder nicht mehr freigegeben."; fi
+    ;;
+kind-zeit)
+    login="${2:-}"; min="${3:-}"
+    valid_login "$login" || die "Ungültiger Benutzername."
+    grep -qx "$login" "$KIDS" 2>/dev/null || die "„$login“ ist kein Kinderkonto."
+    [[ "$min" =~ ^[0-9]{1,4}$ ]] || die "Ungültige Minutenzahl."
+    exec /usr/libexec/gibeon-kinderzeit limit "$login" "$min"
+    ;;
+kind-zeit-plus)
+    min="${2:-}"
+    [ -n "$caller" ] && grep -qx "$caller" "$KIDS" 2>/dev/null || die "Nur im Kinderkonto möglich."
+    [[ "$min" =~ ^[0-9]{1,4}$ ]] || die "Ungültige Minutenzahl."
+    exec /usr/libexec/gibeon-kinderzeit plus "$caller" "$min"
     ;;
 kind)
     login="${2:-}"; on="${3:-0}"

@@ -1,0 +1,7 @@
+[Unit]
+Description=Bildschirmzeit der Kinderkonten zählen (eine Minute)
+
+[Service]
+Type=oneshot
+Nice=10
+ExecStart=/usr/libexec/gibeon-kinderzeit tick

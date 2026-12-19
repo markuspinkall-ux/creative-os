@@ -41,7 +41,7 @@ jobs:
           cat > /tmp/konten.json <<'JSON'
           [{"login": "markus", "name": "Markus", "initials": "M", "picture": "", "admin": true, "me": true, "active": true, "home": "/var/home/markus", "nopassword": false, "kind": false, "gesicht": true, "gesichtBilder": 3},
            {"login": "kathrin", "name": "Kathrin", "initials": "K", "picture": "", "admin": true, "me": false, "active": false, "home": "/var/home/kathrin", "nopassword": false, "kind": false, "gesicht": false, "gesichtBilder": 0},
-           {"login": "lena", "name": "Lena", "initials": "L", "picture": "", "admin": false, "me": false, "active": false, "home": "/var/home/lena", "nopassword": true, "kind": true, "gesicht": false, "gesichtBilder": 0},
+           {"login": "lena", "name": "Lena", "initials": "L", "picture": "", "admin": false, "me": false, "active": false, "home": "/var/home/lena", "nopassword": true, "kind": true, "zeitLimit": 90, "zeitHeute": 34, "gesicht": false, "gesichtBilder": 0},
            {"login": "jonas", "name": "Jonas", "initials": "J", "picture": "", "admin": false, "me": false, "active": false, "home": "/var/home/jonas", "nopassword": false, "kind": false, "gesicht": false, "gesichtBilder": 0}]
           JSON
           CREATIVE_USERS_FAKE=/tmp/konten.json CREATIVE_SCREENSHOT=vorschau/kinderkonten.png CREATIVE_SCREENSHOT_SCROLL=1 timeout 40 python3 -m creative_settings --page users 2>&1 | tail -5 || true

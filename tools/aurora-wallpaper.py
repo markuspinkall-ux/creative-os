@@ -122,8 +122,8 @@ def szene():
     wd, wb = wellen_svg(EBENEN)
     daten = {"size": [W, H], "duration": DAUER, "starColor": "#ffffff", "stars": [], "layers": [
         {"file": "grund.svg", "kind": "static"}] + EBENEN}
-    for ordner in ("wallpapers", "wallpapers-light"):
-        d = SZENE / ordner / "szenen" / "aurora"
+    # Schreibtisch (hell/dunkel teilen sich seit Aurora dasselbe Bild) und Anmeldebildschirm (SDDM)
+    for d in [SZENE / o / "szenen" / "aurora" for o in ("wallpapers", "wallpapers-light")] + [ROOT / "login/creative/aurora"]:
         d.mkdir(parents=True, exist_ok=True)
         (d / "grund.svg").write_text(svg(gd, gb), encoding="utf-8")
         (d / "bild.svg").write_text(svg(gd + wd, gb + wb), encoding="utf-8")
