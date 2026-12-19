@@ -37,6 +37,8 @@ def test_aurora_startbildschirm():
     skript = (ply / "creative.script").read_text(encoding="utf-8")
     for teil in ("SetBootProgressFunction", "SetRefreshFunction", "SetDisplayPasswordFunction", "wellen-a.png"):
         assert teil in skript, teil
+    # keine Lade-Meldungen („Started …“) auf dem Startbildschirm
+    assert "SetUpdateStatusFunction(keine_meldung)" in skript and "SetMessageFunction(keine_meldung)" in skript
     assert "plymouth-plugin-script" in CF and "creative.script" in CF
     assert CF.index("plymouth-set-default-theme creative") < CF.index("dracut --no-hostonly")
     qb = (ROOT / "image" / "quiet-boot" / "creative-quiet-boot").read_text(encoding="utf-8")
