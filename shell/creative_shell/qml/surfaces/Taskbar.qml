@@ -2,8 +2,9 @@ import QtQuick
 import QtQuick.Window
 import Creative
 
-// Die Taskleiste: links Startmenü und Apps, Mitte „Gerade läuft“, rechts Papierkorb und Uhr.
-// Der Tray (WLAN, Ton, Bluetooth, Programme) sitzt in der oberen Leiste (Topbar.qml).
+// Die Taskleiste im Aurora-Design (wie im Entwurf): links das G und die Apps ohne Trenner,
+// Mitte „Gerade läuft“, rechts schlicht „Fr, 18. Dez · 14:32“, Akku, Tray-Symbole und das Profilbild.
+// Der Tray sitzt standardmäßig hier (Systemsteuerung › Darstellung › Systemtray: auch oben möglich).
 Item {
     id: root
 
@@ -114,16 +115,7 @@ Item {
                 onClicked: shell.toggleStartMenu(root.screenName)
             }
 
-            Item {
-                width: 13
-                height: 44
-                Rectangle {
-                    anchors.centerIn: parent
-                    width: 1
-                    height: 28
-                    color: Theme.tint(0.1)
-                }
-            }
+            Item { width: 6; height: 44 }
 
             Repeater {
                 id: taskRepeater
@@ -169,7 +161,7 @@ Item {
         Item {
             id: nowPlaying
             readonly property real freeL: appsRow.x + appsRow.width + 18
-            readonly property real freeR: trashBtn.x - 26
+            readonly property real freeR: rightRow.x - 26
             // Breite aus dem Text selbst (nicht aus der Zeile – sonst bleibt sie bei 0 hängen)
             width: Math.max(0, Math.min(15 + 9 + npText.implicitWidth + 24, freeR - freeL, 460))
             x: Math.max(freeL, Math.min(bar.width / 2 - width / 2, freeR - width))
@@ -212,162 +204,103 @@ Item {
             Accessible.name: I18n.tr("Gerade läuft: ") + nowplaying.artist + " – " + nowplaying.title
         }
 
-        // Ganz rechts: Uhrzeit, Datum und Akku im Glasfeld – Klick öffnet den Kalender
-        Rectangle {
-            id: clockPill
+        // Ganz rechts (wie im Entwurf): Datum · Uhrzeit, Akku, Tray-Symbole, Profilbild – ohne Glasfelder
+        Row {
+            id: rightRow
             anchors.right: parent.right
-            anchors.rightMargin: 10
+            anchors.rightMargin: 14
             anchors.verticalCenter: parent.verticalCenter
-            width: clockRow.implicitWidth + 28
-            height: 34
-            radius: 17
-            // Nur ein Hauch Grau (10 %) – eine leichte Abgrenzung zur Taskleiste
-            readonly property color base: Theme.glassSolid
-            color: Qt.rgba(base.r, base.g, base.b, clockMouse.containsMouse ? 0.22 : 0.10)
-            // Rand nur angedeutet, keine Lichtkante – bloß eine leichte Nuance
-            border.color: Theme.tint(0.05)
-            border.width: 1
-            MouseArea {
-                id: clockMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: shell.toggleCalendar(root.screenName)
-            }
-            Row {
-                id: clockRow
-                anchors.centerIn: parent
-                spacing: 12
-                Text {
-                    id: clock
-                    anchors.verticalCenter: parent.verticalCenter
-                    color: Theme.text
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 13
-                    font.bold: true
-                }
-                Text {
-                    id: date
-                    anchors.verticalCenter: parent.verticalCenter
-                    color: Theme.text
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 13
-                }
-                // Akku (nur bei Laptops)
-                Row {
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: akku.present && widgetExtras.akkuInstalled
-                    spacing: 6
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: akku.percent + " %"
-                        color: akku.low ? Theme.flame : Theme.text
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 13
-                    }
-                    BatteryGlyph {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 24; height: 12
-                        level: akku.percent
-                        charging: akku.charging
-                        low: akku.low
-                    }
-                    Accessible.role: Accessible.StaticText
-                    Accessible.name: I18n.tr("Akku ") + akku.percent + I18n.tr(" Prozent, ") + akku.statusText
-                }
-            }
-            Timer {
-                interval: 1000
-                running: true
-                repeat: true
-                triggeredOnStart: true
-                onTriggered: {
-                    const now = new Date()
-                    clock.text = Qt.formatTime(now, "HH:mm")
-                    // z. B. „Sa., 21. Nov.“
-                    date.text = now.toLocaleDateString(I18n.locale, "ddd, d. MMM")
-                }
-            }
-            Accessible.role: Accessible.Button
-            Accessible.name: I18n.tr("Kalender – ") + clock.text + ", " + date.text
-            Accessible.onPressAction: shell.toggleCalendar(root.screenName)
-        }
+            spacing: 18
 
-        // Systemtray vor der Uhr – wenn in Systemsteuerung › Darstellung so eingestellt.
-        // Gleiche Darstellung wie die Uhr; Klick auf freie Stelle öffnet den Schnellzugriff.
-        Rectangle {
-            id: trayPill
-            visible: shell.trayInTaskbar
-            anchors.right: clockPill.left
-            anchors.rightMargin: 8
-            anchors.verticalCenter: parent.verticalCenter
-            width: visible ? trayIcons.implicitWidth + 28 : 0
-            height: 34
-            radius: 17
-            readonly property color base: Theme.glassSolid
-            readonly property bool lit: trayMouse.containsMouse || shell.quickPanelOpenOn === root.screenName
-            color: Qt.rgba(base.r, base.g, base.b, lit ? 0.22 : 0.10)
-            border.color: Theme.tint(0.05)
-            border.width: 1
-            MouseArea {
-                id: trayMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: shell.toggleQuickPanel(root.screenName)
+            // „Fr, 18. Dez · 14:32“ – Klick öffnet den Kalender
+            Item {
+                id: clockPill
+                anchors.verticalCenter: parent.verticalCenter
+                width: clockText.implicitWidth + 16
+                height: 34
+                Rectangle {
+                    anchors.fill: parent
+                    radius: 10
+                    color: clockMouse.containsMouse || (shell.quickPanelOpenOn === root.screenName && shell.panelFocus === "calendar") ? Theme.hover : "transparent"
+                }
+                Text {
+                    id: clockText
+                    anchors.centerIn: parent
+                    color: Theme.text
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 13
+                }
+                MouseArea {
+                    id: clockMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: shell.toggleCalendar(root.screenName)
+                }
+                Timer {
+                    interval: 1000
+                    running: true
+                    repeat: true
+                    triggeredOnStart: true
+                    onTriggered: {
+                        const now = new Date()
+                        // z. B. „Fr, 18. Dez · 14:32“
+                        clockText.text = now.toLocaleDateString(I18n.locale, "ddd, d. MMM").replace(".,", ",").replace(/\.$/, "")
+                                         + "  ·  " + Qt.formatTime(now, "HH:mm")
+                    }
+                }
+                Accessible.role: Accessible.Button
+                Accessible.name: I18n.tr("Kalender – ") + clockText.text
+                Accessible.onPressAction: shell.toggleCalendar(root.screenName)
             }
+
+            // Akku (nur bei Laptops)
+            BatteryGlyph {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: akku.present && widgetExtras.akkuInstalled
+                width: 24; height: 12
+                level: akku.percent
+                charging: akku.charging
+                low: akku.low
+                Accessible.role: Accessible.StaticText
+                Accessible.name: I18n.tr("Akku ") + akku.percent + I18n.tr(" Prozent, ") + akku.statusText
+            }
+
+            // Tray-Symbole (WLAN, Ton, Bluetooth, Programme) – Standard: hier in der Taskleiste
             TrayIcons {
                 id: trayIcons
-                anchors.centerIn: parent
+                visible: shell.trayInTaskbar
+                anchors.verticalCenter: parent.verticalCenter
                 screenName: root.screenName
             }
-            Accessible.role: Accessible.Button
-            Accessible.name: I18n.tr("Schnellzugriff: WLAN, Lautstärke, Bluetooth, Helligkeit")
-            Accessible.onPressAction: shell.toggleQuickPanel(root.screenName)
-        }
 
-        // Papierkorb vor dem Tray bzw. der Uhr
-        Rectangle {
-            id: trashBtn
-            anchors.right: trayPill.visible ? trayPill.left : clockPill.left
-            anchors.rightMargin: 8
-            anchors.verticalCenter: parent.verticalCenter
-            width: 40
-            height: 40
-            radius: 12
-            color: (trashMouse.containsMouse || shell.trashMenuOpenOn === root.screenName)
-                   ? Theme.hover : "transparent"
-            SvgIcon {
-                anchors.centerIn: parent
-                name: trash.full ? "trash-full" : "trash"
-                size: 20
-            }
-            MouseArea {
-                id: trashMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                acceptedButtons: Qt.LeftButton | Qt.RightButton
-                cursorShape: Qt.PointingHandCursor
-                onClicked: (mouse) => {
-                    if (mouse.button === Qt.RightButton) {
-                        shell.toggleTrashMenu(root.screenName)
-                    } else {
-                        shell.closePopups()
-                        trash.open()
-                    }
+            // Profilbild – öffnet das Startmenü (Benutzer, Sperren, Ein/Aus)
+            Item {
+                anchors.verticalCenter: parent.verticalCenter
+                width: 32; height: 32
+                Avatar {
+                    anchors.centerIn: parent
+                    size: 30
+                    source: session.avatar
+                    initials: session.initials
                 }
+                Rectangle {
+                    anchors.fill: parent
+                    radius: 16
+                    color: "transparent"
+                    border.color: avatarMouse.containsMouse ? Theme.accent : "transparent"
+                    border.width: 2
+                }
+                MouseArea {
+                    id: avatarMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: shell.toggleStartMenu(root.screenName)
+                }
+                Accessible.role: Accessible.Button
+                Accessible.name: I18n.tr("Benutzer: ") + session.userName
             }
-            Accessible.role: Accessible.Button
-            Accessible.name: trash.full ? I18n.tr("Papierkorb (") + trash.count + I18n.tr(" Elemente)") : I18n.tr("Papierkorb (leer)")
-            Accessible.onPressAction: trash.open()
-        }
-        Rectangle {
-            anchors.right: trashBtn.left
-            anchors.rightMargin: 8
-            anchors.verticalCenter: parent.verticalCenter
-            width: 1
-            height: 24
-            color: Theme.tint(0.1)
         }
     }
 

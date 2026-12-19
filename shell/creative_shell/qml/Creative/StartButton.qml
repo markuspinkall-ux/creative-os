@@ -1,7 +1,7 @@
 import QtQuick
 import Creative
 
-// Startknopf mit dem Gibeon-„G“ – abgerundetes Quadrat in Indigo, das G leuchtet darin.
+// Startknopf mit dem Gibeon-„G“ – wie im Entwurf: dunkles Indigo-Quadrat, das farbige G direkt darauf.
 // Beim Klick dreht sich das G einmal (wie beim Startbildschirm der Ladering).
 Item {
     id: root
@@ -33,23 +33,23 @@ Item {
         scale: mouse.pressed ? 0.94 : 1
         Behavior on scale { NumberAnimation { duration: 90 } }
         gradient: Gradient {
-            GradientStop { position: 0; color: mouse.containsMouse ? "#3a46c8" : "#2b35b0" }
-            GradientStop { position: 1; color: mouse.containsMouse ? "#5b3fd8" : "#4a2fc0" }
+            GradientStop { position: 0; color: mouse.containsMouse ? "#2a3290" : "#1d2266" }
+            GradientStop { position: 1; color: mouse.containsMouse ? "#3a2fa8" : "#2b2388" }
         }
-        border.color: Qt.rgba(1, 1, 1, 0.25)
+        border.color: Qt.rgba(1, 1, 1, 0.22)
         border.width: 1
 
-        // heller Kreis hinter dem G, damit es auf dem Indigo leuchtet
+        // weicher Lichtschein hinter dem G
         Rectangle {
             anchors.centerIn: parent
-            width: 24; height: 24; radius: 12
-            color: "#ffffff"
-            opacity: 0.92
+            width: 26; height: 26; radius: 13
+            color: "#8f9bff"
+            opacity: 0.22
         }
         Image {
             id: g
             anchors.centerIn: parent
-            width: 20; height: 20
+            width: 26; height: 26
             sourceSize: Qt.size(64, 64)
             source: "gibeon-g.svg"
             smooth: true
