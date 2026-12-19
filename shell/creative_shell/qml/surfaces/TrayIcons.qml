@@ -208,18 +208,14 @@ Row {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: {
-                shell.closePopups()
-                // schon offen → nur nach vorn holen
-                if (!tasks.focusApp("creative-broadcast.desktop"))
-                    broadcast.open()
-            }
+            // Menü direkt am Tray (wie Lautstärke); die ganze App gibt es dort über „Als Fenster öffnen“
+            onClicked: shell.toggleBroadcast(tray.screenName)
         }
         Accessible.role: Accessible.Button
         Accessible.name: broadcast.tooltip
     }
 
-    // Deck: öffnet den Stream-Deck-Editor; Punkt = Gerät verbunden
+    // Deck: Menü am Tray (Geräte, Helligkeit, Editor als Fenster); Punkt = Gerät verbunden
     Rectangle {
         id: deckBtn
         visible: deckTray.available
@@ -247,11 +243,7 @@ Row {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: {
-                shell.closePopups()
-                if (!tasks.focusApp("creative-deck.desktop"))
-                    deckTray.open()
-            }
+            onClicked: shell.toggleDeck(tray.screenName)
         }
         Accessible.role: Accessible.Button
         Accessible.name: deckTray.tooltip

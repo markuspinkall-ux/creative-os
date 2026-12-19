@@ -60,9 +60,13 @@ def test_deck_status(tmp_path):
 
 def test_deck_im_tray_und_autostart():
     qml = (ROOT / "shell/creative_shell/qml/surfaces/TrayIcons.qml").read_text(encoding="utf-8")   # Tray (oben oder Taskleiste)
-    assert "deckTray.open()" in qml and 'focusApp("creative-deck.desktop")' in qml
+    assert "shell.toggleDeck(tray.screenName)" in qml and "shell.toggleBroadcast(tray.screenName)" in qml
+    for menu, app in (("DeckMenu.qml", "creative-deck.desktop"), ("BroadcastMenu.qml", "creative-broadcast.desktop")):
+        m = (ROOT / "shell/creative_shell/qml/surfaces" / menu).read_text(encoding="utf-8")
+        assert "Als Fenster öffnen" in m and f'focusApp("{app}")' in m, menu
     main = (ROOT / "shell/creative_shell/__main__.py").read_text(encoding="utf-8")
     assert '"deckTray": DeckTray()' in main
+    assert '"BroadcastMenu.qml"' in main and '"DeckMenu.qml"' in main
     for d in ("icons", "icons-light"):
         assert (ROOT / f"shell/creative_shell/qml/Creative/{d}/deck.svg").is_file()
     sup = (ROOT / "shell/session/creative-shell-supervisor").read_text(encoding="utf-8")
@@ -115,3 +119,15 @@ def test_widgets_nie_im_suite_ordner():
     hidden = src.split("ALWAYS_HIDDEN = {", 1)[1].split("}", 1)[0]
     assert '"creative-widgets.desktop"' in hidden
     assert "desktop_id in ALWAYS_HIDDEN" in src
+
+
+def test_deck_helligkeit(tmp_path):
+    import pytest
+    pytest.importorskip("PySide6")
+    from creative_shell.decktray import read_brightness, write_brightness
+    p = tmp_path / "config.json"
+    p.write_text(json.dumps({"seiten": [1], "helligkeit": 40}), encoding="utf-8")
+    assert read_brightness(p) == 40
+    write_brightness(85, p)
+    data = json.loads(p.read_text(encoding="utf-8"))
+    assert data["helligkeit"] == 85 and data["seiten"] == [1]        # Rest bleibt

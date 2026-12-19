@@ -31,7 +31,8 @@
       "Widgets: übersichtliche Auswahl wie in Systemsteuerung › Apps (Schieberegler je Widget, Katalog-Widgets direkt installieren); die Monitor-Auswahl ist weg – ein Widget kommt auf einen anderen Monitor, indem man es dorthin zieht",
       "Taskleiste: Klick aufs Profilbild ganz rechts öffnet das Konto-Menü – Profilbild mit einem Klick aus deinen Bildern ändern",
       "Mehrere Monitore: Läuft ein Programm (auch minimiert) auf einem anderen Monitor, holt ein Klick auf sein Symbol in der Taskleiste das Fenster auf diesen Monitor – maximiert bleibt maximiert",
-      "Startbildschirm ohne Lade-Meldungen: beim Hochfahren nur noch Logo und Ring"
+      "Startbildschirm ohne Lade-Meldungen: beim Hochfahren nur noch Logo und Ring",
+      "Broadcast und Deck öffnen sich jetzt direkt am Systemtray wie Lautstärke und Bluetooth – Mikrofon rauschfrei, Kamera-Effekt bzw. Stream Decks und Helligkeit; die ganze App gibt es über „Als Fenster öffnen“"
     ]
   },
   {

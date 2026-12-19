@@ -64,11 +64,11 @@ POPUP_GAP = 10        # Abstand zwischen Leiste und Menü
 TOP_HEIGHT = 50       # obere Leiste: Tray links, Uhrzeit rechts (Fluid-Design)
 # Menüs des Trays öffnen sich oben unter der Leiste: Schnellzugriff/Bluetooth/Messenger links,
 # der Kalender (Klick auf die Uhr) rechts.
-TRAY_POPUPS = ("panel", "bluetooth", "messenger", "appmenu")
+TRAY_POPUPS = ("panel", "bluetooth", "messenger", "appmenu", "broadcast", "deck")
 START_WIDTH = 24 + 540
 PANEL_WIDTH = 360 + 24
 TRASH_WIDTH = 270 + 8
-POPUPS = ("start", "panel", "trash", "appmenu", "bluetooth", "taskmenu", "messenger")
+POPUPS = ("start", "panel", "trash", "appmenu", "bluetooth", "taskmenu", "messenger", "broadcast", "deck")
 SURFACES = POPUPS + ("tasktip",)   # „tasktip“: Name über dem Taskleisten-Symbol (nimmt keine Eingaben)
 DESKTOP_WIDGETS = ("rss", "weather", "kalender", "boerse", "stats", "shelf", "clock", "twitch", "notes", "akku", "ki",
                    "entwickler", "uebersetzer")
@@ -420,6 +420,12 @@ class ShellController(QObject):
             elif key == "bluetooth":
                 entry[key] = self._create(screen, side, "BluetoothMenu.qml", PANEL_WIDTH,
                                           self._popup_height(screen, 620), True, key)
+            elif key == "broadcast":
+                entry[key] = self._create(screen, side, "BroadcastMenu.qml", PANEL_WIDTH,
+                                          self._popup_height(screen, 600), True, key)
+            elif key == "deck":
+                entry[key] = self._create(screen, side, "DeckMenu.qml", PANEL_WIDTH,
+                                          self._popup_height(screen, 420), True, key)
             elif key == "messenger":
                 entry[key] = self._create(screen, side, "MessengerMenu.qml", PANEL_WIDTH + 20,
                                           self._popup_height(screen, 640), True, key)
@@ -513,6 +519,16 @@ class ShellController(QObject):
     def toggleCalendar(self, name):
         """Klick auf Uhr/Datum: nur der Kalender."""
         self.toggleQuickSection(name, "calendar")
+
+    @Slot(str)
+    def toggleBroadcast(self, name):
+        """Broadcast-Symbol im Tray: Menü direkt am Tray (wie Lautstärke)."""
+        self._toggle(name, "broadcast")
+
+    @Slot(str)
+    def toggleDeck(self, name):
+        """Deck-Symbol im Tray: Menü direkt am Tray (wie Lautstärke)."""
+        self._toggle(name, "deck")
 
     @Slot(str)
     def toggleMessenger(self, name):
