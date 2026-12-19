@@ -10,7 +10,13 @@
    "Start menu with a home page: “Pinned” (right-click › Pin to Start or Unpin from Start) and “Recently opened”, all apps behind “All apps”",
    "Start menu search: “Search Gibeon OS or ask AI…” – “Ask AI” (or Enter when no app matches) opens the AI chat with your question",
    "New widgets in the Aurora look: weather with rain radar for the last two hours and a five-day forecast, a calendar with month view and your appointments (iCal, e.g. Google Calendar), and stocks with prices and the day's chart",
-   "All widgets get a consistent header with an icon tile; the developer widget now shows its numbers as tiles and the regions as bars"
+   "All widgets get a consistent header with an icon tile; the developer widget now shows its numbers as tiles and the regions as bars",
+   "Login screen in the Aurora design: the same moving pastel waves as on the desktop, a large clock and a glass card with profile picture and password field",
+   "Kids mode in the Aurora look with screen time: parents set a daily limit in the Control Center, a ring shows the time left, sections (videos, games, learning, drawing, music) sort the tiles – when time is up all programs close and only “Shut down” or more time with a parent password remain",
+   "Installation in the Aurora look: light glass cards on the Aurora background and the new G – in the live system installer and in the ISO installer",
+   "Game Hub: the Game Launcher in the Aurora look – pastel background, glass tabs with an indigo gradient, rounded cover cards and a glass bar with the controller buttons",
+   "Lock screen and boot menu (GRUB) match the new design: light, indigo accent, Aurora background and the G",
+   "Taskbar as in the design: on the left the G in dark indigo and the apps without separators, on the right simply date and time, battery, Wi-Fi, sound and your profile picture – the tray now sits at the bottom by default, the trash in the start menu"
   ]
  },
  {
