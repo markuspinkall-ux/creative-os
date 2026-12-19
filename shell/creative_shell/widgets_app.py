@@ -62,7 +62,8 @@ class WidgetWindow(QMainWindow):
         desktop = self.section(layout, tr("Auf dem Desktop"))
         for name, label in (
             ("shelf", tr("Ablage")), ("stats", tr("Leistungsanzeige")), ("rss", "RSS-Nachrichten"),
-            ("weather", tr("Wetter")), ("clock", tr("Analoge Uhr")), ("notes", tr("Notizen")),
+            ("weather", tr("Wetter mit Regenradar")), ("kalender", tr("Kalender")), ("boerse", tr("Börse")),
+            ("clock", tr("Analoge Uhr")), ("notes", tr("Notizen")),
             ("akku", tr("Akku (nur bei Laptops sichtbar)")),
             ("twitch", tr("Twitch-Favoriten")),
             ("miniplayer", tr("Mini-Player (YouTube, Twitch)")),

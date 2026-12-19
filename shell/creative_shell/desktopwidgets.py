@@ -1,4 +1,4 @@
-"""Asynchronous RSS and weather data for the desktop."""
+"""Daten der Schreibtisch-Widgets: RSS, Wetter (mit Vorhersage und Regenradar), Kalender (iCal), Börse."""
 try:
     from gibeon_i18n import tr
 except ImportError:  # außerhalb von Gibeon OS
@@ -55,9 +55,9 @@ def weather(place):
     location = results[0]
     url = "https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode({
         "latitude": location["latitude"], "longitude": location["longitude"],
-        "current": "temperature_2m,weather_code",
-        "daily": "weather_code,temperature_2m_min,temperature_2m_max",
-        "forecast_days": 2, "timezone": "auto",
+        "current": "temperature_2m,weather_code,apparent_temperature,relative_humidity_2m,wind_speed_10m,is_day",
+        "daily": "weather_code,temperature_2m_min,temperature_2m_max,precipitation_probability_max",
+        "forecast_days": 5, "timezone": "auto",
     })
     data = json.loads(read(url))
     current, daily = data["current"], data["daily"]
@@ -76,7 +76,18 @@ def weather(place):
         return tr("Niederschlag")
 
     label = ", ".join(location[key] for key in ("name", "admin1", "country") if location.get(key))
-    return [
+    details = {
+        "place": location.get("name", label), "lat": location["latitude"], "lon": location["longitude"],
+        "temp": round(current["temperature_2m"]), "code": current["weather_code"],
+        "text": condition(current["weather_code"]), "isDay": bool(current.get("is_day", 1)),
+        "feels": round(current.get("apparent_temperature", current["temperature_2m"])),
+        "humidity": current.get("relative_humidity_2m"), "wind": round(current.get("wind_speed_10m") or 0),
+        "days": [{"date": daily["time"][i], "code": daily["weather_code"][i],
+                  "min": round(daily["temperature_2m_min"][i]), "max": round(daily["temperature_2m_max"][i]),
+                  "rain": (daily.get("precipitation_probability_max") or [None] * 5)[i]}
+                 for i in range(min(5, len(daily["time"])))],
+    }
+    return details, [
         {"title": label},
         {"title": f"Jetzt: {current['temperature_2m']:g} °C · {condition(current['weather_code'])}"},
         {"title": f"Morgen: {daily['temperature_2m_min'][1]:g} bis {daily['temperature_2m_max'][1]:g} °C · "
@@ -84,16 +95,152 @@ def weather(place):
     ], ""
 
 
+# ---- Kalender: Termine aus iCal-Adressen (z. B. Google-Kalender › „Privatadresse im iCal-Format“) ----
+def _ics_lines(text):
+    out = []
+    for raw in text.splitlines():
+        if raw[:1] in (" ", "\t") and out:
+            out[-1] += raw[1:]
+        else:
+            out.append(raw)
+    return out
+
+
+def _ics_date(value, params):
+    """DTSTART → (ISO-Text, ganztägig). Zeiten in UTC (…Z) werden in lokale Zeit umgerechnet."""
+    import datetime as dt
+    value = value.strip()
+    if "VALUE=DATE" in params or len(value) == 8:
+        d = dt.date(int(value[:4]), int(value[4:6]), int(value[6:8]))
+        return dt.datetime(d.year, d.month, d.day), True
+    t = dt.datetime.strptime(value[:15], "%Y%m%dT%H%M%S")
+    if value.endswith("Z"):
+        t = t.replace(tzinfo=dt.timezone.utc).astimezone().replace(tzinfo=None)
+    return t, False
+
+
+def ics_events(text, now=None, days=45):
+    """Kommende Termine (heute bis +days) aus einem iCal-Text – einfache Wiederholungen
+    (RRULE FREQ=YEARLY/WEEKLY/DAILY/MONTHLY) werden aufgefaltet."""
+    import datetime as dt
+    now = now or dt.datetime.now()
+    start_day = dt.datetime(now.year, now.month, now.day)
+    end = start_day + dt.timedelta(days=days)
+    events, cur = [], None
+    for line in _ics_lines(text):
+        if line == "BEGIN:VEVENT":
+            cur = {}
+        elif line == "END:VEVENT" and cur is not None:
+            if "start" in cur:
+                events.append(cur)
+            cur = None
+        elif cur is not None and ":" in line:
+            head, value = line.split(":", 1)
+            name, _, params = head.partition(";")
+            if name == "DTSTART":
+                try:
+                    cur["start"], cur["allDay"] = _ics_date(value, params)
+                except ValueError:
+                    pass
+            elif name == "SUMMARY":
+                cur["title"] = value.replace("\\,", ",").replace("\\;", ";").replace("\\n", " ").strip()[:120]
+            elif name == "RRULE":
+                cur["rrule"] = dict(p.split("=", 1) for p in value.split(";") if "=" in p)
+    out = []
+    for ev in events:
+        first = ev["start"]
+        rule = ev.get("rrule") or {}
+        freq = rule.get("FREQ")
+        step = {"DAILY": dt.timedelta(days=1), "WEEKLY": dt.timedelta(weeks=1)}.get(freq)
+        until = None
+        if "UNTIL" in rule:
+            try:
+                until = _ics_date(rule["UNTIL"], "")[0]
+            except ValueError:
+                pass
+        times = [first]
+        if freq == "YEARLY":
+            times = []
+            for y in (now.year - 1, now.year, now.year + 1):
+                try:
+                    times.append(first.replace(year=y))
+                except ValueError:
+                    pass
+        elif freq == "MONTHLY":
+            times = []
+            for k in range(-1, 3):
+                m = now.month - 1 + k
+                try:
+                    times.append(first.replace(year=now.year + m // 12, month=m % 12 + 1))
+                except ValueError:
+                    pass
+        elif step is not None and first < start_day:
+            n = (start_day - first) // step
+            times = [first + step * n + step * i for i in range(0, 60) if first + step * (n + i) <= end]
+        elif step is not None:
+            times = [first + step * i for i in range(0, 60) if first + step * i <= end]
+        for t in times:
+            if t < first or (until and t > until):
+                continue
+            if start_day <= t < end:
+                out.append({"title": ev.get("title") or tr("Termin"), "start": t.strftime("%Y-%m-%dT%H:%M"),
+                            "allDay": ev.get("allDay", False)})
+    out.sort(key=lambda e: e["start"])
+    return out[:40]
+
+
+def calendar(urls):
+    events, failed = [], 0
+    for url in urls:
+        if url.startswith("webcal://"):
+            url = "https://" + url[len("webcal://"):]
+        try:
+            events += ics_events(read(url).decode("utf-8", "replace"))
+        except (OSError, ValueError, UnicodeError):
+            failed += 1
+    events.sort(key=lambda e: e["start"])
+    return {"events": events[:40]}, [], tr("Ein Kalender konnte nicht geladen werden.") if failed else ""
+
+
+# ---- Börse: Kurse über die öffentliche Chart-Schnittstelle von Yahoo Finance (ohne Schlüssel) ----
+STOCK_DEFAULT = "^GDAXI AAPL BTC-EUR"
+SYMBOL = __import__("re").compile(r"[A-Za-z0-9^.=\-]{1,20}")
+
+
+def stocks(symbols):
+    rows, failed = [], 0
+    for sym in symbols[:6]:
+        url = ("https://query1.finance.yahoo.com/v8/finance/chart/" + urllib.parse.quote(sym)
+               + "?range=1d&interval=15m")
+        try:
+            res = json.loads(read(url))["chart"]["result"][0]
+            meta = res["meta"]
+            closes = [c for c in (res.get("indicators", {}).get("quote", [{}])[0].get("close") or []) if c is not None]
+            price = meta.get("regularMarketPrice") or (closes[-1] if closes else None)
+            prev = meta.get("chartPreviousClose") or meta.get("previousClose") or (closes[0] if closes else None)
+            if price is None:
+                raise ValueError
+            rows.append({"symbol": sym, "name": (meta.get("shortName") or meta.get("longName") or sym)[:40],
+                         "price": float(price), "currency": meta.get("currency") or "",
+                         "change": (float(price) / float(prev) - 1) * 100 if prev else 0.0,
+                         "points": [round(float(c), 4) for c in closes[-40:]]})
+        except (OSError, ValueError, KeyError, IndexError, TypeError, ZeroDivisionError):
+            failed += 1
+    return {"quotes": rows}, [], tr("Einige Kurse konnten nicht geladen werden.") if failed else ""
+
+
 class DesktopWidget(QObject):
     changed = Signal()
     _ready = Signal(object)
+    placeFound = Signal(float, float)      # Wetter: Ort gefunden → Regenradar dorthin
 
     def __init__(self, kind):
         super().__init__()
         self._key = "desktopWidget" + kind
+        self._kind = kind
         self._weather = kind == "Weather"
         self._settings = config.load()[self._key]
-        self._rows, self._message = [], ""
+        self._rows, self._message, self._data = [], "", {}
         self._busy = False
         self._ready.connect(self._apply)
         self._timer = QTimer(self)
@@ -124,7 +271,17 @@ class DesktopWidget(QObject):
     @Slot(str, result=str)
     def saveInput(self, value):
         value = value.strip()
-        if not self._weather:
+        if self._kind == "Stocks":
+            syms = list(dict.fromkeys(value.replace(",", " ").upper().split()))
+            if not syms or len(syms) > 6 or any(not SYMBOL.fullmatch(x) for x in syms):
+                return tr("Bis zu sechs Börsenkürzel eingeben, z. B. ^GDAXI AAPL BTC-EUR.")
+            value = " ".join(syms)
+        elif self._kind == "Calendar":
+            urls = list(dict.fromkeys(value.split()))
+            if len(urls) > 5 or any(not u.startswith(("https://", "http://", "webcal://")) for u in urls):
+                return tr("Bis zu fünf iCal-Adressen eingeben (https:// oder webcal://).")
+            value = "\n".join(urls)
+        elif not self._weather:
             urls = list(dict.fromkeys(value.split()))
             if len(urls) > 5 or any(not u.startswith(("https://", "http://")) for u in urls):
                 return tr("Bis zu fünf HTTP- oder HTTPS-Feed-Adressen eingeben.")
@@ -146,16 +303,24 @@ class DesktopWidget(QObject):
 
         def run():
             try:
-                rows, message = weather(value) if self._weather else rss(value.splitlines())
+                data = {}
+                if self._weather:
+                    data, rows, message = weather(value)
+                elif self._kind == "Calendar":
+                    data, rows, message = calendar(value.split())
+                elif self._kind == "Stocks":
+                    data, rows, message = stocks(value.split())
+                else:
+                    rows, message = rss(value.splitlines())
             except (OSError, ValueError, KeyError, IndexError) as exc:
-                rows, message = [], str(exc)
-            post(self._ready.emit, (value, rows, message))
+                data, rows, message = {}, [], str(exc)
+            post(self._ready.emit, (value, rows, message, data))
 
         threading.Thread(target=run, daemon=True).start()
 
     def _apply(self, result):
         self._busy = False
-        value, rows, message = result
+        value, rows, message, data = result
         if value != self.value:
             self._message = ""
             self.changed.emit()
@@ -163,11 +328,18 @@ class DesktopWidget(QObject):
             return
         if rows:
             self._rows = rows
-        self._message = message or (tr("Keine Einträge gefunden.") if not rows else "")
+        if data:
+            self._data = data
+        self._message = message or (tr("Keine Einträge gefunden.") if not rows and not data else "")
         self.changed.emit()
+        if self._weather and data.get("lat") is not None:
+            self.placeFound.emit(float(data["lat"]), float(data["lon"]))
 
     enabled = Property(bool, lambda self: bool(self._settings.get("enabled")), notify=changed)
-    value = Property(str, lambda self: self._settings.get("value", ""), notify=changed)
+    value = Property(str, lambda self: self._settings.get("value", "") or (STOCK_DEFAULT if self._kind == "Stocks" else ""),
+                     notify=changed)
+    data = Property("QVariantMap", lambda self: self._data, notify=changed)
+    busy = Property(bool, lambda self: self._busy, notify=changed)
     posX = Property(float, lambda self: self._settings.get("x", -1.0), notify=changed)
     posY = Property(float, lambda self: self._settings.get("y", -1.0), notify=changed)
     rows = Property("QVariantList", lambda self: self._rows, notify=changed)

@@ -19,6 +19,9 @@ DEFAULTS = {
     "desktopStats": True,
     "desktopWidgetRSS": {},
     "desktopWidgetWeather": {},
+    # Aurora-Widgets: Kalender (eigene iCal-Adressen) und Börse (Kürzel wie ^GDAXI, AAPL, BTC-EUR)
+    "desktopWidgetCalendar": {},
+    "desktopWidgetStocks": {},
     "desktopStatsPosition": [],
     "desktopExtras": {},
     "desktopWidgetScreens": {},
