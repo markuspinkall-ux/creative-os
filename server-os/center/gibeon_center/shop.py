@@ -13,6 +13,7 @@ import os
 import re
 import urllib.request
 
+from . import anwendungen
 from .util import AUFTRAEGE, DRY, ETC, SITES_ROOT, STATE, Fehler, lese_json, run, schreibe_datei, web_kennzeichnen
 
 # grund: gehört fest zum System (nicht entfernbar)
@@ -165,7 +166,7 @@ def liste():
             "braucht": e.get("braucht", ""),
             "port": e["spiel"]["port"] if e.get("spiel") else None,
         })
-    return ergebnis
+    return ergebnis + anwendungen.liste()
 
 
 def _nach_installation(e):
@@ -282,7 +283,16 @@ def _spiel_hinweis(e):
     return hinweis
 
 
-def installiere(eid):
+def _paket_schritte(e):
+    return [["rpm-ostree", "install", "--apply-live", "--idempotent", "--allow-inactive", *e["pakete"]]] + _nach_installation(e)
+
+
+def installiere(eid, daten=None):
+    a = anwendungen.eintrag(eid)
+    if a:
+        # Anwendungen bringen fehlende Voraussetzungen (z. B. PHP) gleich mit
+        noetig = eintrag(a["braucht"])
+        return anwendungen.installiere(eid, daten, [] if installiert(noetig) else _paket_schritte(noetig))
     e = eintrag(eid)
     if e.get("braucht") and not installiert(eintrag(e["braucht"])):
         raise Fehler(f"Bitte zuerst {eintrag(e['braucht'])['name']} installieren.")
@@ -290,12 +300,12 @@ def installiere(eid):
         if any(w.get("name") == e["id"] for w in lese_json(os.path.join(STATE, "webseiten.json"), [])):
             raise Fehler(tr("Es gibt schon eine Webseite namens „{v0}“.", v0=e["id"]))
         return AUFTRAEGE.starte(f"{e['name']} installieren", _spiel_schritte(e) + [_spiel_hinweis(e)])
-    schritte = [["rpm-ostree", "install", "--apply-live", "--idempotent", "--allow-inactive", *e["pakete"]]]
-    schritte += _nach_installation(e)
-    return AUFTRAEGE.starte(f"{e['name']} installieren", schritte, paket=True)
+    return AUFTRAEGE.starte(f"{e['name']} installieren", _paket_schritte(e), paket=True)
 
 
 def entferne(eid):
+    if anwendungen.eintrag(eid):
+        return anwendungen.entferne(eid)
     e = eintrag(eid)
     if e.get("grund"):
         raise Fehler(tr("{v0} gehört fest zum System.", v0=e['name']))
