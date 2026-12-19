@@ -25,6 +25,25 @@ GESICHT_UEBERSICHT = Path("/var/lib/gibeon-gesichtsschluessel/uebersicht.json")
 ICONS = Path("/var/lib/AccountsService/icons")
 NOPW = Path("/var/lib/creative-os/ohne-passwort")
 KIDS = Path("/var/lib/creative-os/kinderkonten")
+KINDER_ZEIT = Path("/var/lib/creative-os/kinder-zeit")
+
+
+def kinder_zeit():
+    """Bildschirmzeit je Kinderkonto: {login: {"limit": Minuten, "heute": Minuten}}."""
+    import datetime as dt
+    try:
+        limits = json.loads((KINDER_ZEIT / "limits.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        limits = {}
+    out = {}
+    for login, limit in (limits.items() if isinstance(limits, dict) else ()):
+        try:
+            stand = json.loads((KINDER_ZEIT / f"{login}.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            stand = {}
+        heute = stand.get("minuten", 0) if stand.get("datum") == dt.date.today().isoformat() else 0
+        out[login] = {"limit": int(limit or 0), "heute": int(heute or 0)}
+    return out
 LOGIN_RE = re.compile(r"^[a-z_][a-z0-9_-]{0,31}$")
 
 
@@ -72,6 +91,7 @@ def accounts():
         return json.loads(Path(fake).read_text(encoding="utf-8"))
     me = pwd.getpwuid(os.getuid()).pw_name
     kids = kinderkonten()
+    zeit = kinder_zeit()
     faces = gesichter()
     adm, active = admins(), logged_in()
     try:
@@ -96,6 +116,7 @@ def accounts():
         out.append({"login": p.pw_name, "name": name, "initials": initials(name), "picture": picture,
                     "admin": p.pw_name in adm, "me": p.pw_name == me, "active": p.pw_name in active,
                     "home": p.pw_dir, "nopassword": p.pw_name in nopw, "kind": p.pw_name in kids,
+                    "zeitLimit": zeit.get(p.pw_name, {}).get("limit", 0), "zeitHeute": zeit.get(p.pw_name, {}).get("heute", 0),
                     "gesicht": bool(faces.get(p.pw_name, {}).get("aktiv")),
                     "gesichtBilder": int(faces.get(p.pw_name, {}).get("bilder") or 0)})
     out.sort(key=lambda a: (not a["me"], a["name"].lower()))
@@ -204,6 +225,11 @@ class UsersModel(QObject):
     def setChild(self, login, on):
         """Kinderkonto: nach der Anmeldung nur der Kinder-Launcher (YouTube Kids, Steam-Spiele, Ausschalten)."""
         self._helper(["kind", login, "1" if on else "0"])
+
+    @Slot(str, int)
+    def setScreenTime(self, login, minutes):
+        """Bildschirmzeit pro Tag für ein Kinderkonto (0 = unbegrenzt)."""
+        self._helper(["kind-zeit", login, str(max(0, int(minutes)))])
 
     @Slot(str, str)
     def addFace(self, login, url):

@@ -1,0 +1,157 @@
+#!/usr/bin/python3
+"""Bildschirmzeit für Kinderkonten (Systemsteuerung › Benutzerkonten › Kinderkonten).
+
+  gibeon-kinderzeit tick                    jede Minute (systemd-Timer, root): Minuten zählen
+  gibeon-kinderzeit limit <login> <minuten> Tageslimit setzen (0 = unbegrenzt) – über creative-users-helper
+  gibeon-kinderzeit plus <login> <minuten>  heute mehr Zeit (Eltern-Passwort im Kinder-Launcher)
+  gibeon-kinderzeit stand <login>           Stand als JSON ausgeben
+
+Gezählt wird nur, solange das Kind wirklich am Kinder-Launcher sitzt: Sitzung aktiv, nicht gesperrt und
+der Launcher läuft („Für Erwachsene“ › Desktop-Modus zählt nicht – da sitzen ja die Eltern).
+Dateien (für alle lesbar, nur root schreibt – das Kind kann nichts verstellen):
+  /var/lib/creative-os/kinder-zeit/limits.json      {"adrian": 90}
+  /var/lib/creative-os/kinder-zeit/<login>.json     {"datum": "2026-12-19", "minuten": 34, "bonus": 15}
+"""
+import datetime as dt
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+BASE = Path(os.environ.get("GIBEON_KINDERZEIT_DIR", "/var/lib/creative-os/kinder-zeit"))
+KIDS = Path(os.environ.get("GIBEON_KINDERKONTEN", "/var/lib/creative-os/kinderkonten"))
+LOGIN = re.compile(r"^[a-z_][a-z0-9_-]{0,31}$")
+
+
+def heute():
+    return dt.date.today().isoformat()
+
+
+def schreiben(path, data):
+    BASE.mkdir(parents=True, exist_ok=True)
+    os.chmod(BASE, 0o755)
+    tmp = path.with_suffix(".neu")
+    tmp.write_text(json.dumps(data, ensure_ascii=False) + "\n", encoding="utf-8")
+    os.chmod(tmp, 0o644)
+    tmp.replace(path)
+
+
+def lesen(path, default):
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, type(default)) else default
+    except (OSError, ValueError):
+        return default
+
+
+def limits():
+    return {k: int(v) for k, v in lesen(BASE / "limits.json", {}).items() if LOGIN.match(k) and str(v).isdigit()}
+
+
+def stand(login):
+    data = lesen(BASE / f"{login}.json", {})
+    if data.get("datum") != heute():          # neuer Tag: von vorn
+        data = {"datum": heute(), "minuten": 0, "bonus": 0}
+    data.setdefault("minuten", 0)
+    data.setdefault("bonus", 0)
+    return data
+
+
+def kinder():
+    try:
+        return [k for k in KIDS.read_text(encoding="utf-8").split() if LOGIN.match(k)]
+    except OSError:
+        return []
+
+
+def sitzt_am_launcher(login):
+    """Aktive, nicht gesperrte Sitzung des Kindes, in der der Kinder-Launcher läuft."""
+    try:
+        out = subprocess.run(["loginctl", "list-sessions", "--no-legend"], capture_output=True, text=True,
+                             timeout=10).stdout
+    except (OSError, subprocess.SubprocessError):
+        return False
+    for zeile in out.splitlines():
+        teile = zeile.split()
+        if len(teile) < 3 or teile[2] != login:
+            continue
+        try:
+            info = subprocess.run(["loginctl", "show-session", teile[0], "-p", "Active", "-p", "LockedHint",
+                                   "-p", "Type"], capture_output=True, text=True, timeout=10).stdout
+        except (OSError, subprocess.SubprocessError):
+            continue
+        werte = dict(l.split("=", 1) for l in info.splitlines() if "=" in l)
+        if werte.get("Active") == "yes" and werte.get("LockedHint") != "yes" and werte.get("Type") in ("wayland", "x11"):
+            launcher = subprocess.run(["pgrep", "-u", login, "-f", "creative-gamelauncher.*--kinder|creative_gamelauncher.*--kinder"],
+                                      capture_output=True).returncode == 0
+            if launcher:
+                return True
+    return False
+
+
+def tick():
+    grenzen = limits()
+    for login in kinder():
+        if not sitzt_am_launcher(login):
+            continue
+        data = stand(login)
+        data["minuten"] = int(data["minuten"]) + 1
+        data["limit"] = grenzen.get(login, 0)
+        schreiben(BASE / f"{login}.json", data)
+
+
+def main(argv):
+    if len(argv) < 2:
+        print(__doc__)
+        return 2
+    cmd = argv[1]
+    if cmd == "tick":
+        tick()
+        return 0
+    login = argv[2] if len(argv) > 2 else ""
+    if not LOGIN.match(login):
+        print("Ungültiger Benutzername.", file=sys.stderr)
+        return 1
+    if cmd == "stand":
+        data = stand(login)
+        data["limit"] = limits().get(login, 0)
+        print(json.dumps(data))
+        return 0
+    try:
+        minuten = int(argv[3])
+    except (IndexError, ValueError):
+        print("Ungültige Minutenzahl.", file=sys.stderr)
+        return 1
+    if cmd == "limit":
+        if not 0 <= minuten <= 24 * 60:
+            print("Ungültige Minutenzahl.", file=sys.stderr)
+            return 1
+        grenzen = limits()
+        if minuten:
+            grenzen[login] = minuten
+        else:
+            grenzen.pop(login, None)
+        schreiben(BASE / "limits.json", grenzen)
+        data = stand(login)
+        data["limit"] = minuten
+        schreiben(BASE / f"{login}.json", data)
+        print("Keine Begrenzung mehr." if not minuten else f"Bildschirmzeit: {minuten} Minuten am Tag.")
+        return 0
+    if cmd == "plus":
+        if not 1 <= minuten <= 24 * 60:
+            print("Ungültige Minutenzahl.", file=sys.stderr)
+            return 1
+        data = stand(login)
+        data["bonus"] = int(data["bonus"]) + minuten
+        data["limit"] = limits().get(login, 0)
+        schreiben(BASE / f"{login}.json", data)
+        print(f"Heute {minuten} Minuten mehr.")
+        return 0
+    print("Unbekannter Befehl.", file=sys.stderr)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

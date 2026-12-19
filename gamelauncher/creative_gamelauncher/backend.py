@@ -28,7 +28,45 @@ CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "c
 # Im Kinder-Launcher ausgeblendete Steam-Spiele eines Kinderkontos (eine appid pro Zeile) –
 # schreibt nur creative-users-helper (Administrator-Passwort), das Kind kann sie nur lesen.
 KINDER_SPIELE = Path(os.environ.get("GIBEON_KINDER_SPIELE", "/var/lib/creative-os/kinder-spiele-aus"))
-MBLOCK_URL = "https://ide.mblock.cc/"     # Webversion von mBlock (Makeblock) – Kachel im Kinder-Launcher
+# Bildschirmzeit (gibeon-kinderzeit, nur root schreibt): Tageslimit und heute genutzte Minuten
+KINDER_ZEIT = Path(os.environ.get("GIBEON_KINDERZEIT_DIR", "/var/lib/creative-os/kinder-zeit"))
+# Was beim Ende der Bildschirmzeit weiterlaufen darf (Sitzung, Ton, Launcher selbst)
+SITZUNG_BLEIBT = ("kwin", "plasma", "dbus", "pipewire", "wireplumber", "systemd", "xdg-", "at-spi", "kded", "kglobalaccel",
+                  "polkit", "gvfs", "ksmserver", "kactivitymanage", "baloo", "Xwayland", "startplasma", "sddm",
+                  "ssh-agent", "gpg-agent", "bash", "sh", "pulseaudio", "obexd", "kwalletd")
+SITZUNG_BLEIBT_BEFEHL = ("creative_gamelauncher", "creative-gamelauncher", "creative-shell", "creative_shell",
+                         "/usr/libexec/gibeon-", "/usr/libexec/creative-")
+MBLOCK_URL = "https://ide.mblock.cc/"
+
+
+def bereich(kategorien):
+    """Freedesktop-Kategorien → Bereich im Kinder-Launcher (Spiele, Lernen, Malen, Musik)."""
+    k = set(kategorien or ())
+    if k & {"Game"}:
+        return "spiele"
+    if k & {"Audio", "Music", "AudioVideo"}:
+        return "musik"
+    if k & {"Graphics", "2DGraphics", "RasterGraphics", "VectorGraphics", "Art"}:
+        return "malen"
+    if k & {"Education", "Science", "Math", "Languages", "Geography", "Development"}:
+        return "lernen"
+    return ""
+
+
+def bereich_der_datei(pfad):
+    try:
+        for zeile in Path(pfad).read_text(encoding="utf-8", errors="replace").splitlines():
+            if zeile.startswith("Categories="):
+                return bereich(c for c in zeile[11:].split(";") if c)
+    except OSError:
+        pass
+    return ""
+
+
+def shop_mit_bereich():
+    """Im Kinder-Shop installierte Apps mit Bereich (aus der .desktop-Datei von Flatpak)."""
+    basis = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "flatpak/exports/share/applications"
+    return [dict(a, bereich=bereich_der_datei(basis / (a["id"] + ".desktop"))) for a in kindershop.installiert()]     # Webversion von mBlock (Makeblock) – Kachel im Kinder-Launcher
 
 
 def load_config():
@@ -153,6 +191,7 @@ class Launcher(QObject):
     action = Signal(str)            # Controller-Taste: a, b, x, y, lb, rb, menu, view, guide, left, right, up, down
     toast = Signal(str)
     parentUnlocked = Signal()       # Kinder-Launcher: Eltern-Passwort richtig → Eltern-Menü zeigen
+    zeitChanged = Signal()          # Bildschirmzeit
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -180,7 +219,104 @@ class Launcher(QObject):
         self._steam_wait = QTimer(self)
         self._steam_wait.setInterval(1000)
         self._steam_wait.timeout.connect(self._check_steam_started)
+        # Bildschirmzeit: alle 20 Sekunden den Stand lesen
+        self._zeit = {}
+        self._zeit_warnung = False
+        self._zeit_timer = QTimer(self)
+        self._zeit_timer.setInterval(20_000)
+        self._zeit_timer.timeout.connect(self._zeit_lesen)
+        self._zeit_timer.start()
+        self._zeit_lesen()
         self.refresh()
+
+    # ---- Bildschirmzeit (Kinderkonten) -----------------------------------------------------
+    def _zeit_lesen(self):
+        import datetime as dt
+        login = os.environ.get("USER") or ""
+        try:
+            data = json.loads((KINDER_ZEIT / f"{login}.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            data = {}
+        try:
+            limits = json.loads((KINDER_ZEIT / "limits.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            limits = {}
+        if data.get("datum") != dt.date.today().isoformat():
+            data = {"minuten": 0, "bonus": 0}
+        neu = {"limit": int(limits.get(login, 0) or 0), "minuten": int(data.get("minuten", 0) or 0),
+               "bonus": int(data.get("bonus", 0) or 0)}
+        if neu != self._zeit:
+            war_aus = self.zeitAus
+            self._zeit = neu
+            self.zeitChanged.emit()
+            if self.zeitAus and not war_aus:
+                self.stopKidApps()
+        if self.zeitLimit and 0 < self.zeitRest <= 5 and not self._zeit_warnung:
+            self._zeit_warnung = True
+            self.toast.emit(tr("Noch {n} Minuten Bildschirmzeit für heute.", n=self.zeitRest))
+        if self.zeitRest > 5:
+            self._zeit_warnung = False
+
+    def _zeit_rest(self):
+        z = self._zeit
+        if not z.get("limit"):
+            return -1
+        return max(0, z["limit"] + z.get("bonus", 0) - z.get("minuten", 0))
+
+    @Slot()
+    def stopKidApps(self):
+        """Zeit ist um: alle Programme des Kindes beenden (Spiele, Steam, Browser, Kinder-Apps) –
+        Sitzung, Ton und der Launcher selbst bleiben. Nur in einer echten Kindersitzung."""
+        import signal
+        if not os.environ.get("GIBEON_KINDERKONTO"):
+            return
+        uid, ich = os.getuid(), os.getpid()
+        eltern = set()
+        p = ich
+        while p > 1:                                # eigene Vorfahren nie anfassen
+            eltern.add(p)
+            try:
+                p = int(Path(f"/proc/{p}/stat").read_text().rsplit(")", 1)[1].split()[1])
+            except (OSError, ValueError, IndexError):
+                break
+        for d in Path("/proc").iterdir():
+            if not d.name.isdigit() or int(d.name) in eltern:
+                continue
+            try:
+                if d.stat().st_uid != uid:
+                    continue
+                name = (d / "comm").read_text().strip()
+                cmd = (d / "cmdline").read_bytes().replace(b"\0", b" ").decode(errors="replace")
+            except OSError:
+                continue
+            if name == "sh" or any(name.startswith(k) for k in SITZUNG_BLEIBT if k != "sh") \
+                    or any(k in cmd for k in SITZUNG_BLEIBT_BEFEHL):
+                continue
+            try:
+                os.kill(int(d.name), signal.SIGTERM)
+            except OSError:
+                pass
+
+    @Slot(int)
+    def zeitPlus(self, minuten):
+        """Eltern: heute mehr Zeit (Administrator-Passwort über pkexec)."""
+        proc = QProcess(self)
+
+        def fertig(code, _status=None):
+            if code == 0:
+                self._zeit_lesen()
+                self.toast.emit(tr("Heute {n} Minuten mehr.", n=minuten))
+            elif code not in (126, 127):
+                self.toast.emit(tr("Das hat nicht geklappt."))
+        proc.finished.connect(fertig)
+        proc.start("pkexec", ["/usr/libexec/creative-users-helper", "kind-zeit-plus", str(int(minuten))])
+        self._zeit_proc = proc
+
+    zeitLimit = Property(int, lambda self: self._zeit.get("limit", 0), notify=zeitChanged)
+    zeitGenutzt = Property(int, lambda self: self._zeit.get("minuten", 0), notify=zeitChanged)
+    zeitGesamt = Property(int, lambda self: self._zeit.get("limit", 0) + self._zeit.get("bonus", 0), notify=zeitChanged)
+    zeitRest = Property(int, _zeit_rest, notify=zeitChanged)
+    zeitAus = Property(bool, lambda self: self._zeit_rest() == 0, notify=zeitChanged)
 
     # ---- Bibliothek ------------------------------------------------------------------------
     @Slot()
@@ -333,6 +469,9 @@ class Launcher(QObject):
 
     @Slot(int, str)
     def play(self, appid, name):
+        if self._zeit and os.environ.get("GIBEON_KINDERKONTO") and self._zeit_rest() == 0:
+            self.toast.emit(tr("Die Bildschirmzeit für heute ist vorbei."))
+            return
         self._steam(f"steam://rungameid/{appid}", tr("„{name}“ startet …", name=name), quiet=True)
 
     @Slot(int, str)
@@ -351,6 +490,9 @@ class Launcher(QObject):
     # ---- Kinder-Launcher -------------------------------------------------------------------
     @Slot()
     def youtubeKids(self):
+        if self._zeit and os.environ.get("GIBEON_KINDERKONTO") and self._zeit_rest() == 0:
+            self.toast.emit(tr("Die Bildschirmzeit für heute ist vorbei."))
+            return
         """YouTube Kids als eigenes Fenster ohne Adressleiste (Links nach draußen gehen im Kinderkonto nicht)."""
         QProcess.startDetached("creative-browser", ["--class=creative-youtubekids", "--app=https://www.youtubekids.com",
                                                     "--app-name=youtubekids"])
@@ -358,6 +500,9 @@ class Launcher(QObject):
 
     @Slot()
     def mblock(self):
+        if self._zeit and os.environ.get("GIBEON_KINDERKONTO") and self._zeit_rest() == 0:
+            self.toast.emit(tr("Die Bildschirmzeit für heute ist vorbei."))
+            return
         """mBlock (ide.mblock.cc): Roboter mit Bausteinen programmieren – eigenes Fenster ohne
         Adressleiste. Vorher startet mLink, der Treiber für Roboter am USB-Kabel (gibeon-mlink)."""
         QProcess.startDetached("systemctl", ["--user", "start", "gibeon-mlink.service"])
@@ -381,12 +526,16 @@ class Launcher(QObject):
                     except Exception:     # noqa: BLE001 – kaputte .desktop-Datei: weglassen
                         e = None
                     if e is not None:
-                        out.append({"id": did, "name": e.name, "icon": e.icon or "", "path": str(f)})
+                        out.append({"id": did, "name": e.name, "icon": e.icon or "", "path": str(f),
+                                    "bereich": bereich(e.categories)})
                     break
         return out
 
     @Slot(str)
     def launchApp(self, path):
+        if self._zeit and os.environ.get("GIBEON_KINDERKONTO") and self._zeit_rest() == 0:
+            self.toast.emit(tr("Die Bildschirmzeit für heute ist vorbei."))
+            return
         if path:
             QProcess.startDetached("gio", ["launch", path])
 
@@ -478,6 +627,9 @@ class Launcher(QObject):
 
     @Slot(str)
     def launchKidApp(self, app_id):
+        if self._zeit and os.environ.get("GIBEON_KINDERKONTO") and self._zeit_rest() == 0:
+            self.toast.emit(tr("Die Bildschirmzeit für heute ist vorbei."))
+            return
         cmd = kindershop.befehl_starten(app_id)
         QProcess.startDetached(cmd[0], cmd[1:])
 
@@ -487,7 +639,7 @@ class Launcher(QObject):
         return [{**a, "installiert": a["id"] in drin} for a in self._shop]
 
     shopApps = Property("QVariantList", _shop_apps, notify=shopChanged)
-    shopInstalled = Property("QVariantList", lambda self: kindershop.installiert(), notify=shopChanged)
+    shopInstalled = Property("QVariantList", lambda self: shop_mit_bereich(), notify=shopChanged)
     shopBusy = Property(str, lambda self: (self._shop_init(), self._shop_busy)[1], notify=shopChanged)
     shopStatus = Property(str, lambda self: (self._shop_init(), self._shop_status)[1], notify=shopChanged)
     shopLoading = Property(bool, lambda self: (self._shop_init(), self._shop_loading)[1], notify=shopChanged)

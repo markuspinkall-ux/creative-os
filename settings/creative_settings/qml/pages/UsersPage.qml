@@ -255,14 +255,33 @@ SettingsPage {
                 required property var modelData
                 required property int index
                 label: modelData.name
-                hint: modelData.kind ? I18n.tr("Kinderkonto – sieht nach der Anmeldung nur den Kinder-Launcher")
+                hint: modelData.kind ? (modelData.zeitLimit > 0
+                                        ? I18n.tr("Kinderkonto – heute %1 von %2 Minuten genutzt").arg(modelData.zeitHeute).arg(modelData.zeitLimit)
+                                        : I18n.tr("Kinderkonto – sieht nach der Anmeldung nur den Kinder-Launcher"))
                                      : I18n.tr("Normales Standardkonto")
                 last: index === kidCard.candidates.length - 1
-                CSwitch {
-                    checked: modelData.kind
-                    enabled: !users.busy
-                    label: I18n.tr("Kinderkonto")
-                    onToggled: (v) => users.setChild(modelData.login, v)
+                Row {
+                    spacing: 14
+                    // Bildschirmzeit pro Tag (nur bei Kinderkonten)
+                    CCombo {
+                        id: zeitWahl
+                        visible: modelData.kind
+                        anchors.verticalCenter: parent.verticalCenter
+                        enabled: !users.busy
+                        readonly property var werte: [0, 30, 60, 90, 120, 180]
+                        model: [I18n.tr("Unbegrenzt"), I18n.tr("30 Minuten am Tag"), I18n.tr("1 Stunde am Tag"),
+                                I18n.tr("1,5 Stunden am Tag"), I18n.tr("2 Stunden am Tag"), I18n.tr("3 Stunden am Tag")]
+                        value: model[Math.max(0, werte.indexOf(modelData.zeitLimit || 0))]
+                        label: I18n.tr("Bildschirmzeit für ") + modelData.name
+                        onActivated: (t) => users.setScreenTime(modelData.login, werte[model.indexOf(t)])
+                    }
+                    CSwitch {
+                        anchors.verticalCenter: parent.verticalCenter
+                        checked: modelData.kind
+                        enabled: !users.busy
+                        label: I18n.tr("Kinderkonto")
+                        onToggled: (v) => users.setChild(modelData.login, v)
+                    }
                 }
             }
         }

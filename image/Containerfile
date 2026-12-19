@@ -751,6 +751,11 @@ COPY users/gibeon-proton/compatibilitytool.vdf users/gibeon-proton/toolmanifest.
 COPY --chmod=755 users/gibeon-proton/gibeon-proton /usr/share/steam/compatibilitytools.d/gibeon-proton/gibeon-proton
 # Kinderkonto im Desktop-Modus: endet beim Abmelden, Sperren oder Kontowechsel endgültig
 COPY --chmod=755 users/gibeon-kinder-waechter /usr/libexec/gibeon-kinder-waechter
+# Kinderkonten: Bildschirmzeit (Tageslimit, jede Minute gezählt, nur root schreibt)
+COPY --chmod=755 users/gibeon-kinderzeit /usr/libexec/gibeon-kinderzeit
+COPY users/gibeon-kinderzeit.service users/gibeon-kinderzeit.timer /usr/lib/systemd/system/
+RUN mkdir -p /usr/lib/tmpfiles.d && echo "d /var/lib/creative-os/kinder-zeit 0755 root root -" > /usr/lib/tmpfiles.d/gibeon-kinderzeit.conf \
+ && systemctl enable gibeon-kinderzeit.timer
 # Lüftersteuerung (Systemsteuerung › Lüfter): Dienst als root, Einstellungen über pkexec-Helfer
 COPY --chmod=755 luefter/gibeon-luefter /usr/libexec/gibeon-luefter
 COPY --chmod=755 luefter/gibeon-luefter-helper /usr/libexec/gibeon-luefter-helper

@@ -90,3 +90,29 @@ def test_anmeldung_im_aurora_design():
     data = json.loads((login / "aurora/ebenen.json").read_text())
     desk = json.loads((ROOT / "shell/creative_shell/qml/Creative/wallpapers/szenen/aurora/ebenen.json").read_text())
     assert data == desk, "Anmeldung und Schreibtisch zeigen dieselben Wellen"
+
+
+def test_bildschirmzeit(tmp_path):
+    import os
+    import subprocess
+    import sys
+    env = dict(os.environ, GIBEON_KINDERZEIT_DIR=str(tmp_path / "z"))
+    tool = str(ROOT / "users/gibeon-kinderzeit")
+    run = lambda *a: subprocess.run([sys.executable, tool, *a], env=env, capture_output=True, text=True)
+    assert run("limit", "lena", "90").returncode == 0
+    assert run("plus", "lena", "15").returncode == 0
+    import json
+    stand = json.loads(run("stand", "lena").stdout)
+    assert stand["limit"] == 90 and stand["bonus"] == 15 and stand["minuten"] == 0
+    assert run("limit", "Lena; rm", "5").returncode != 0          # nur gültige Namen
+    assert run("limit", "lena", "0").returncode == 0
+    assert json.loads(run("stand", "lena").stdout)["limit"] == 0
+    helper = (ROOT / "users/creative-users-helper").read_text(encoding="utf-8")
+    assert "kind-zeit)" in helper and "kind-zeit-plus)" in helper
+    cf = (ROOT / "image/Containerfile").read_text(encoding="utf-8")
+    assert "systemctl enable gibeon-kinderzeit.timer" in cf
+    qml = (ROOT / "gamelauncher/creative_gamelauncher/qml/Kinder.qml").read_text(encoding="utf-8")
+    for teil in ("launcher.zeitAus", "Für heute ist Schluss!", "launcher.zeitPlus(", "win.bereiche", "zeitRing"):
+        assert teil in qml, teil
+    be = (ROOT / "gamelauncher/creative_gamelauncher/backend.py").read_text(encoding="utf-8")
+    assert 'if not os.environ.get("GIBEON_KINDERKONTO"):\n            return' in be      # nie außerhalb der Kindersitzung beenden

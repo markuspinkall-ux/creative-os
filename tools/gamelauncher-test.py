@@ -160,9 +160,9 @@ def photos():
     # Kinder-Launcher (Kinderkonto): YouTube Kids, zwei freigegebene Programme, die Spiele, Ausschalten
     share = HOME / ".local/share/applications"
     share.mkdir(parents=True, exist_ok=True)
-    for did, name, icon in (("kinder-malen.desktop", "Malen", ROOT / "art/creative-art.svg"),
-                            ("kinder-rechnen.desktop", "Rechnen", next(ROOT.glob("calculator/**/*.svg"), ROOT / "art/creative-art.svg"))):
-        (share / did).write_text(f"[Desktop Entry]\nType=Application\nName={name}\nIcon={icon}\nExec=true\n", encoding="utf-8")
+    for did, name, icon, cat in (("kinder-malen.desktop", "Malen", ROOT / "art/creative-art.svg", "Graphics"),
+                                 ("kinder-rechnen.desktop", "Rechnen", next(ROOT.glob("calculator/**/*.svg"), ROOT / "art/creative-art.svg"), "Education")):
+        (share / did).write_text(f"[Desktop Entry]\nType=Application\nName={name}\nIcon={icon}\nExec=true\nCategories={cat};\n", encoding="utf-8")
     (HOME / "kinder-apps").write_text("kinder-malen.desktop\nkinder-rechnen.desktop\n")
     env["CREATIVE_KINDER_APPS"] = str(HOME / "kinder-apps")
     # Kinder-App-Shop: nachgebauter Flathub-Katalog (kindgerechte Apps plus zwei, die rausfliegen)
@@ -197,15 +197,25 @@ def photos():
     kinder = HOME / ".local/share/gibeon-kinder"
     kinder.mkdir(parents=True, exist_ok=True)
     (kinder / "apps.json").write_text(json.dumps([{"id": "org.example.Kartrennen", "name": "Kartrennen", "icon": str(shop / "icons/128x128/org.example.Kartrennen.png")}]), encoding="utf-8")
+    exports = HOME / ".local/share/flatpak/exports/share/applications"
+    exports.mkdir(parents=True, exist_ok=True)
+    (exports / "org.example.Kartrennen.desktop").write_text("[Desktop Entry]\nName=Kartrennen\nCategories=Game;\n", encoding="utf-8")
     env["CREATIVE_KINDER_NAME"] = "Lena"
     env["XDG_DATA_HOME"] = str(HOME / ".local/share")
-    for design in ("graphit", "porzellan"):
-        conf = HOME / f"conf-kinder-{design}"
-        (conf / "creative-os").mkdir(parents=True, exist_ok=True)
-        (conf / "creative-os/look.conf").write_text(f"[Look]\ndesign={design}\naccent=gruen\n")
-        env["XDG_CONFIG_HOME"] = str(conf)
-        for shop_offen in ("", "1"):
-            name = f"kinder-{design}.png" if not shop_offen else f"kindershop-{design}.png"
+    # Bildschirmzeit: 90 Minuten am Tag, 34 genutzt – und einmal aufgebraucht („Für heute ist Schluss“)
+    import datetime as dt
+    zeit = HOME / "kinder-zeit"
+    zeit.mkdir(exist_ok=True)
+    env["GIBEON_KINDERZEIT_DIR"] = str(zeit)
+    env["USER"] = "lena"
+    (zeit / "limits.json").write_text(json.dumps({"lena": 90}), encoding="utf-8")
+    conf = HOME / "conf-kinder"
+    (conf / "creative-os").mkdir(parents=True, exist_ok=True)
+    (conf / "creative-os/look.conf").write_text("[Look]\ndesign=graphit\naccent=gruen\n")     # alte Einstellung: wirkt nicht mehr
+    env["XDG_CONFIG_HOME"] = str(conf)
+    for name, shop_offen, minuten in (("kinder.png", "", 34), ("kindershop.png", "1", 34), ("kinder-zeit-aus.png", "", 95)):
+        if True:
+            (zeit / "lena.json").write_text(json.dumps({"datum": dt.date.today().isoformat(), "minuten": minuten, "bonus": 0}), encoding="utf-8")
             env["CREATIVE_KINDERSHOP_OFFEN"] = shop_offen
             r = subprocess.run([sys.executable, "-m", "creative_gamelauncher", "--kinder", "--foto", str(OUT / name)],
                                env=env, capture_output=True, text=True, timeout=120)
