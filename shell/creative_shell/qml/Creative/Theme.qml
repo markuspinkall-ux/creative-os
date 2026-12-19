@@ -25,7 +25,8 @@ QtObject {
     // Tönung in der Akzentfarbe (wie look.tinted in Python): Farbton der Akzentfarbe, Sättigung und
     // Helligkeit des Designs – Blau = unverändert, Grau = neutral grau.
     readonly property var surfaceTint: null
-    readonly property real menuOpacity: look.menuOpacity >= 10 && look.menuOpacity <= 100 ? look.menuOpacity / 100 : 0
+    // Die eigene Deckkraft des Startmenüs gibt es nicht mehr – immer das Glas des Designs
+    readonly property real menuOpacity: 0
     function hueTint(c, t) {
         if (t === null || t === undefined)
             return c

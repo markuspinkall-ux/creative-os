@@ -73,6 +73,8 @@ class LookTest(unittest.TestCase):
         seite = (ROOT / "settings/creative_settings/qml/pages/LookPage.qml").read_text()
         self.assertNotIn("look.setDesign", seite)
         self.assertNotIn("look.setAccent", seite)
+        self.assertNotIn("setMenuOpacity", seite)                         # kein „Glas des Startmenüs“ mehr
+        self.assertIn("readonly property real menuOpacity: 0", theme)
         self.assertNotIn("setAccentTint", seite)
 
     def test_nur_aurora(self):

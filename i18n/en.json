@@ -5911,5 +5911,6 @@
  "Systemsteuerung › Wartung › Installations-ISO: Installations-ISO erstellen und bootfähige USB-Sticks schreiben – die App „Iso“ ist darin aufgegangen": "Control Center › Maintenance › Installation ISO: create an installation ISO and write bootable USB sticks – the “Iso” app has been merged into it",
  "Musikstudio › Stimmen: der Stimmenklon ist jetzt ein Bereich im Musikstudio (eigene Stimmen bleiben erhalten)": "Music Studio › Voices: voice cloning is now a section of the Music Studio (your voices are kept)",
  "Besser lesbar im Aurora-Design: Überschriften und graue Hinweise in Musikstudio, Stimmen und anderen Programmen sind dunkler": "Easier to read in the Aurora design: headings and grey hints in Music Studio, Voices and other programs are darker",
- "Entfernt: Teams und Thumbnail Studio": "Removed: Teams and Thumbnail Studio"
+ "Entfernt: Teams und Thumbnail Studio": "Removed: Teams and Thumbnail Studio",
+ "Systemsteuerung › Darstellung: „Glas des Startmenüs“ entfernt – das Startmenü nutzt immer das Aurora-Glas": "Control Center › Appearance: “Start menu glass” removed – the start menu always uses the Aurora glass"
 }
