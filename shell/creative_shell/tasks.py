@@ -1,7 +1,9 @@
 """Was in der Taskleiste steht: angeheftete Apps plus laufende Programme.
 
 Jede Taskleiste zeigt nur die Fenster ihres eigenen Monitors – wie in der
-Systemsteuerung unter „Mehrere Bildschirme“ vorgesehen.
+Systemsteuerung unter „Mehrere Bildschirme“ vorgesehen. Läuft ein Programm nur auf einem anderen
+Monitor, holt ein Klick auf sein Symbol das Fenster hierher (statt nichts zu tun oder ein zweites
+Fenster zu starten).
 
 Klickverhalten wie bei Windows:
 - App läuft nicht        → starten
@@ -197,6 +199,15 @@ class TaskModel(QObject):
         wins = [w for w in self._windows
                 if self._window_key(w) == key and (w.get("output") == screen or not w.get("output"))]
         if not wins:
+            elsewhere = [w for w in self._windows if self._window_key(w) == key]
+            if elsewhere:
+                # Läuft auf einem anderen Monitor (auch minimiert): Fenster hierher holen
+                target = next((w for w in elsewhere if w.get("active")), None) \
+                    or max(elsewhere, key=lambda w: (not w.get("minimized"), w.get("z", -1)))
+                self._kwin.bring_to_output(target["id"], screen)
+                if desktop_id:
+                    self._apps.noteUse(desktop_id)
+                return
             if desktop_id:
                 self._apps.launch(desktop_id)      # zählt als Nutzung (Taskleiste nach Nutzung)
             return
