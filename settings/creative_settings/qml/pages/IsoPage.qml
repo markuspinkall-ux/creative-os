@@ -1,64 +1,42 @@
 import QtCore
 import QtQuick
-import QtQuick.Window
 import QtQuick.Controls.Basic
 import Creative
+import ".."
 
-// Iso – Netzinstallations-ISOs und bootfähige USB-Sticks erstellen.
-Window {
-    id: win
-    width: 1000
-    height: 700
-    minimumWidth: 860
-    minimumHeight: 600
-    visible: true
-    title: I18n.tr("Iso")
-    color: Theme.surface
+// Installations-ISO und bootfähiger USB-Stick (früher die App „Iso“).
+// Die Arbeit macht /usr/libexec/creative-iso-helper mit Administratorrechten.
+SettingsPage {
+    id: root
 
     property string mode: "net"     // net | usb
     property bool usbConfirm: false
-    Component.onCompleted: if (Qt.application.arguments.indexOf("--usb") >= 0) mode = "usb"
-    onModeChanged: { usbConfirm = false; if (mode === "usb") iso.refreshUsb() }
-    // Sticks ein-/ausstecken wird laufend erkannt
-    Timer { interval: 2500; repeat: true; running: win.mode === "usb" && !iso.running; onTriggered: iso.refreshUsb() }
     property bool showLog: false
+    onModeChanged: { usbConfirm = false; if (mode === "usb") iso.refreshUsb() }
+    // Sticks ein- und ausstecken wird laufend erkannt
+    Timer { interval: 2500; repeat: true; running: root.visible && root.mode === "usb" && !iso.running; onTriggered: iso.refreshUsb() }
 
-    // ---- Kopf -------------------------------------------------------------------------
-    Row {
-        x: 26
-        y: 20
-        spacing: 12
-        Rectangle {
-            width: 38; height: 38; radius: 12
-            color: Theme.accent
-            SvgIcon { anchors.centerIn: parent; name: "disc"; size: 18 }
-        }
-        Column {
-            anchors.verticalCenter: parent.verticalCenter
-            Text { text: I18n.tr("Iso"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 20; font.bold: true }
-            Text { text: I18n.tr("Installations-ISOs von Gibeon OS erstellen und bootfähige USB-Sticks daraus machen"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
-        }
+    PageHeader {
+        title: I18n.tr("Installations-ISO")
+        subtitle: I18n.tr("Gibeon OS als Installations-ISO erstellen und bootfähige USB-Sticks daraus machen")
     }
 
-    // ---- Auswahl: Art der ISO -----------------------------------------------------------
+    // ---- Was soll entstehen? ----------------------------------------------------------------
     Row {
         id: modes
-        x: 20
-        y: 84
-        width: parent.width - 40
-        spacing: 16
+        width: parent.width
+        spacing: 14
         enabled: !iso.running
         opacity: enabled ? 1 : 0.6
-
         ModeCard {
-            width: (modes.width - 16) / 2
+            width: (modes.width - 14) / 2
             key: "net"
             icon: "download"
             title: I18n.tr("Kleine Installations-ISO")
             text: I18n.tr("Unter 1 GB. Gibeon OS wird während der Installation frisch aus dem Internet geladen – immer die neueste Version.")
         }
         ModeCard {
-            width: (modes.width - 16) / 2
+            width: (modes.width - 14) / 2
             key: "usb"
             icon: "usb"
             title: I18n.tr("Bootfähiger USB-Stick")
@@ -66,27 +44,16 @@ Window {
         }
     }
 
-    // ---- Optionen -----------------------------------------------------------------------
-    Rectangle {
-        id: opts
-        x: 20
-        y: modes.y + modes.height + 16
-        width: parent.width - 40
-        height: optCol.implicitHeight + 36
-        radius: 18
-        color: Theme.raised
-        border.color: Theme.hairline
+    // ---- Einstellungen ---------------------------------------------------------------------
+    Card {
+        title: root.mode === "usb" ? I18n.tr("USB-Stick") : I18n.tr("ISO")
         enabled: !iso.running
         opacity: enabled ? 1 : 0.6
-
         Column {
-            id: optCol
-            x: 20; y: 18
-            width: parent.width - 40
+            width: parent.width
             spacing: 14
-
             OptRow {
-                visible: win.mode === "net"
+                visible: root.mode === "net"
                 label: I18n.tr("Grafik")
                 Chips {
                     current: iso.variant
@@ -95,7 +62,7 @@ Window {
                 }
             }
             OptRow {
-                visible: win.mode === "net"
+                visible: root.mode === "net"
                 label: I18n.tr("Version")
                 Chips {
                     current: iso.channel
@@ -104,25 +71,37 @@ Window {
                 }
             }
             OptRow {
-                visible: win.mode === "net"
+                visible: root.mode === "net"
                 label: I18n.tr("Grundlage")
-                Row {
-                    spacing: 8
-                    Chips {
-                        current: iso.source === "" ? "dl" : "file"
-                        items: [{ k: "dl", t: I18n.tr("Automatisch herunterladen") }, { k: "file", t: iso.sourceName ? iso.sourceName : I18n.tr("Heruntergeladene ISO wählen …") }]
-                        onPicked: (k) => { if (k === "dl") iso.setSource(""); else sourceDialog.open() }
-                    }
+                Chips {
+                    current: iso.source === "" ? "dl" : "file"
+                    items: [{ k: "dl", t: I18n.tr("Automatisch herunterladen") }, { k: "file", t: iso.sourceName ? iso.sourceName : I18n.tr("Heruntergeladene ISO wählen …") }]
+                    onPicked: (k) => { if (k === "dl") iso.setSource(""); else sourceDialog.open() }
                 }
             }
             OptRow {
-                visible: win.mode === "usb"
+                visible: root.mode !== "usb"
+                label: I18n.tr("Speichern in")
+                Row {
+                    spacing: 10
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.min(implicitWidth, 380)
+                        elide: Text.ElideMiddle
+                        text: iso.outdir
+                        color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13
+                    }
+                    CButton { text: I18n.tr("Ändern …"); onClicked: folderDialog.open() }
+                }
+            }
+            OptRow {
+                visible: root.mode === "usb"
                 label: I18n.tr("ISO-Datei")
                 Row {
                     spacing: 10
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        width: Math.min(implicitWidth, 420)
+                        width: Math.min(implicitWidth, 380)
                         elide: Text.ElideMiddle
                         text: iso.usbIsoName ? iso.usbIsoName + "  (" + iso.usbIsoSize + ")" : I18n.tr("Noch keine gewählt")
                         color: iso.usbIsoName ? Theme.text : Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13
@@ -131,91 +110,68 @@ Window {
                 }
             }
             OptRow {
-                visible: win.mode === "usb"
+                visible: root.mode === "usb"
                 label: I18n.tr("USB-Stick")
-                Row {
-                    spacing: 8
+                Item {
+                    width: Math.max(stickChips.width, noStick.width)
+                    height: Math.max(stickChips.height, noStick.height)
                     Chips {
+                        id: stickChips
                         visible: iso.sticks.length > 0
                         current: iso.usbDevice
                         items: iso.sticks.map(s => ({ k: s.device, t: s.label }))
-                        onPicked: (k) => { iso.setUsbDevice(k); win.usbConfirm = false }
+                        onPicked: (k) => { iso.setUsbDevice(k); root.usbConfirm = false }
                     }
                     Text {
+                        id: noStick
                         visible: iso.sticks.length === 0
-                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.min(implicitWidth, root.width - 260)
+                        wrapMode: Text.WordWrap
                         text: I18n.tr("Kein USB-Stick gefunden – bitte einstecken (in einer VM unter „Geräte › USB“ durchreichen).")
                         color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13
                     }
                 }
             }
             Row {
-                visible: win.mode === "usb" && iso.usbDevice !== ""
+                visible: root.mode === "usb" && iso.usbDevice !== ""
                 spacing: 10
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 20; height: 20; radius: 6
-                    color: win.usbConfirm ? "#e5484d" : "transparent"
-                    border.color: win.usbConfirm ? "#e5484d" : Theme.tint(0.35)
+                    color: root.usbConfirm ? Theme.flame : "transparent"
+                    border.color: root.usbConfirm ? Theme.flame : Theme.tint(0.35)
                     border.width: 1.5
-                    Text { anchors.centerIn: parent; visible: win.usbConfirm; text: "✓"; color: "white"; font.pixelSize: 14; font.bold: true }
-                    MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: win.usbConfirm = !win.usbConfirm }
+                    Text { anchors.centerIn: parent; visible: root.usbConfirm; text: "✓"; color: "white"; font.pixelSize: 14; font.bold: true }
+                    MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: root.usbConfirm = !root.usbConfirm }
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: I18n.tr("Ja, alles auf diesem Stick darf gelöscht werden")
                     color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.usbConfirm = !win.usbConfirm }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.usbConfirm = !root.usbConfirm }
                 }
                 Accessible.role: Accessible.CheckBox
                 Accessible.name: I18n.tr("Löschen bestätigen")
-                Accessible.checked: win.usbConfirm
-            }
-            OptRow {
-                visible: win.mode !== "usb"
-                label: I18n.tr("Speichern in")
-                Row {
-                    spacing: 10
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: Math.min(implicitWidth, 420)
-                        elide: Text.ElideMiddle
-                        text: iso.outdir
-                        color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13
-                    }
-                    CButton { text: I18n.tr("Ändern …"); onClicked: folderDialog.open() }
-                }
+                Accessible.checked: root.usbConfirm
             }
             Text {
                 width: parent.width
                 wrapMode: Text.WordWrap
-                text: win.mode === "usb"
+                text: root.mode === "usb"
                       ? (iso.usbIso && iso.usbDevice && !iso.usbFits ? I18n.tr("Der Stick ist zu klein für diese ISO.")
                          : I18n.tr("Danach den Stick in den PC stecken, beim Einschalten das Startmenü öffnen (meist F12, F11 oder Esc) und den Stick wählen."))
                       : (I18n.tr("Benötigt etwa 6 GB freien Speicher (frei: ") + iso.freeSpace.toFixed(0) + I18n.tr(" GB). Ohne eigene ISO wird die Fedora-Netzinstallation (etwa 1 GB) geladen."))
-                color: (win.mode === "usb" ? (iso.usbIso && iso.usbDevice && !iso.usbFits)
-                        : iso.freeSpace < 6) ? Theme.flame : Theme.textMuted
+                color: (root.mode === "usb" ? (iso.usbIso && iso.usbDevice && !iso.usbFits) : iso.freeSpace < 6) ? Theme.flame : Theme.textMuted
                 font.family: Theme.fontFamily; font.pixelSize: 12
             }
         }
     }
 
-    // ---- Start, Fortschritt, Ergebnis ----------------------------------------------------
-    Rectangle {
-        id: run
-        x: 20
-        y: opts.y + opts.height + 16
-        width: parent.width - 40
-        height: parent.height - y - 20
-        radius: 18
-        color: Theme.raised
-        border.color: iso.error ? Qt.rgba(0.9, 0.28, 0.3, 0.6) : (iso.result ? Qt.rgba(0.43, 0.86, 0.75, 0.6) : Theme.hairline)
-
+    // ---- Start, Fortschritt, Ergebnis --------------------------------------------------------
+    Card {
         Column {
-            x: 20; y: 18
-            width: parent.width - 40
+            width: parent.width
             spacing: 12
-
             Row {
                 width: parent.width
                 spacing: 12
@@ -235,9 +191,9 @@ Window {
                         wrapMode: Text.WordWrap
                         text: iso.result ? (iso.result.indexOf("/dev/") === 0 ? I18n.tr("Du kannst den Stick jetzt abziehen und davon starten.") : iso.result)
                               : (iso.error ? iso.error
-                              : (iso.running ? (win.mode === "usb" ? I18n.tr("Den Stick bitte nicht abziehen.") : I18n.tr("Du kannst nebenbei normal weiterarbeiten."))
-                                 : (win.mode === "usb" ? I18n.tr("Mit „Stick erstellen“ geht es los. Dein Passwort wird einmal abgefragt.")
-                                                       : I18n.tr("Mit „ISO erstellen“ geht es los. Dein Passwort wird einmal abgefragt."))))
+                              : (iso.running ? (root.mode === "usb" ? I18n.tr("Den Stick bitte nicht abziehen.") : I18n.tr("Du kannst nebenbei normal weiterarbeiten."))
+                                 : (root.mode === "usb" ? I18n.tr("Mit „Stick erstellen“ geht es los. Dein Passwort wird einmal abgefragt.")
+                                                        : I18n.tr("Mit „ISO erstellen“ geht es los. Dein Passwort wird einmal abgefragt."))))
                         color: iso.error ? Theme.flame : Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12
                     }
                 }
@@ -249,23 +205,21 @@ Window {
                     CButton {
                         visible: iso.result !== "" && iso.result.indexOf("/dev/") !== 0
                         text: I18n.tr("Auf USB-Stick schreiben")
-                        onClicked: { iso.useResultForUsb(); win.mode = "usb" }
+                        onClicked: { iso.useResultForUsb(); root.mode = "usb" }
                     }
                     CButton { visible: iso.running; text: I18n.tr("Abbrechen"); onClicked: iso.cancel() }
                     CButton {
                         visible: !iso.running
                         primary: true
-                        text: win.mode === "usb" ? I18n.tr("Stick erstellen") : (iso.result || iso.error ? I18n.tr("Neue ISO erstellen") : "ISO erstellen")
-                        enabled: win.mode !== "usb" || (iso.usbIso !== "" && iso.usbDevice !== "" && iso.usbFits && win.usbConfirm)
+                        text: root.mode === "usb" ? I18n.tr("Stick erstellen") : (iso.result || iso.error ? I18n.tr("Neue ISO erstellen") : I18n.tr("ISO erstellen"))
+                        enabled: root.mode !== "usb" || (iso.usbIso !== "" && iso.usbDevice !== "" && iso.usbFits && root.usbConfirm)
                         onClicked: {
-                            if (win.mode === "usb") { win.usbConfirm = false; iso.makeUsb() }
+                            if (root.mode === "usb") { root.usbConfirm = false; iso.makeUsb() }
                             else iso.makeNet()
                         }
                     }
                 }
             }
-
-            // Fortschrittsbalken
             Rectangle {
                 visible: iso.running || iso.result !== ""
                 width: parent.width
@@ -280,39 +234,34 @@ Window {
                     Behavior on width { NumberAnimation { duration: 400 } }
                 }
             }
-
             Text {
-                text: (win.showLog ? "▾ " : "▸ ") + I18n.tr("Protokoll")
+                text: (root.showLog ? "▾ " : "▸ ") + I18n.tr("Protokoll")
                 color: Theme.accent; font.family: Theme.fontFamily; font.pixelSize: 12
-                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.showLog = !win.showLog }
+                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.showLog = !root.showLog }
             }
-        }
-
-        // Protokoll
-        Rectangle {
-            visible: win.showLog
-            x: 20
-            y: 150
-            width: parent.width - 40
-            height: parent.height - y - 18
-            radius: 10
-            color: Theme.ground
-            Flickable {
-                id: logView
-                anchors.fill: parent
-                anchors.margins: 10
-                clip: true
-                contentHeight: logText.implicitHeight
-                boundsBehavior: Flickable.StopAtBounds
-                onContentHeightChanged: contentY = Math.max(0, contentHeight - height)
-                Text {
-                    id: logText
-                    width: logView.width
-                    wrapMode: Text.WrapAnywhere
-                    text: iso.log || I18n.tr("Noch keine Ausgabe.")
-                    color: Theme.textMuted
-                    font.family: "monospace"
-                    font.pixelSize: 11
+            Rectangle {
+                visible: root.showLog
+                width: parent.width
+                height: 220
+                radius: 10
+                color: Theme.ground
+                Flickable {
+                    id: logView
+                    anchors.fill: parent
+                    anchors.margins: 10
+                    clip: true
+                    contentHeight: logText.implicitHeight
+                    boundsBehavior: Flickable.StopAtBounds
+                    onContentHeightChanged: contentY = Math.max(0, contentHeight - height)
+                    Text {
+                        id: logText
+                        width: logView.width
+                        wrapMode: Text.WrapAnywhere
+                        text: iso.log || I18n.tr("Noch keine Ausgabe.")
+                        color: Theme.textMuted
+                        font.family: "monospace"
+                        font.pixelSize: 11
+                    }
                 }
             }
         }
@@ -340,37 +289,37 @@ Window {
         onAccepted: (url) => iso.setOutdir(url.toString())
     }
 
-    // ---- Bausteine -------------------------------------------------------------------------
+    // ---- Bausteine ------------------------------------------------------------------------------
     component ModeCard: Rectangle {
         id: mc
         property string key
         property string icon
         property string title
         property string text
-        readonly property bool cur: win.mode === key
-        height: 140
-        radius: 18
-        color: cur ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.12) : (mcMouse.containsMouse ? Theme.tint(0.05) : Theme.raised)
+        readonly property bool cur: root.mode === key
+        height: 132
+        radius: 16
+        color: cur ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.10) : (mcMouse.containsMouse ? Theme.tint(0.05) : Theme.tint(0.03))
         border.color: cur ? Theme.accent : Theme.hairline
         border.width: cur ? 2 : 1
         Row {
-            x: 18; y: 18
+            x: 18; y: 16
             spacing: 10
             Rectangle {
                 width: 32; height: 32; radius: 10
-                color: mc.cur ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.25) : Theme.tint(0.06)
+                color: mc.cur ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.2) : Theme.tint(0.06)
                 SvgIcon { anchors.centerIn: parent; name: mc.icon; size: 16 }
             }
-            Text { anchors.verticalCenter: parent.verticalCenter; text: mc.title; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 16; font.bold: true }
+            Text { anchors.verticalCenter: parent.verticalCenter; text: mc.title; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 15; font.bold: true }
         }
         Text {
-            x: 18; y: 62
+            x: 18; y: 58
             width: parent.width - 36
             wrapMode: Text.WordWrap
             text: mc.text
             color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12
         }
-        MouseArea { id: mcMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.mode = mc.key }
+        MouseArea { id: mcMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.mode = mc.key }
         Accessible.role: Accessible.RadioButton
         Accessible.name: mc.title
     }

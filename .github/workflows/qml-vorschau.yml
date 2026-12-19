@@ -121,6 +121,7 @@ jobs:
            {"id": "com.spotify.Client", "name": "Spotify", "version": "1.2.74", "size": "268 MB", "kind": "flatpak", "scope": "user", "icon": "", "source": "App – nur für dich"}]
           JSON
           CREATIVE_SOFTWARE_FAKE=/tmp/software.json CREATIVE_SCREENSHOT=vorschau/software-entfernen.png timeout 40 python3 -m creative_settings --page software-entfernen 2>&1 | tail -5 || true
+          CREATIVE_SCREENSHOT=vorschau/installations-iso.png timeout 40 python3 -m creative_settings --page iso 2>&1 | tail -5 || true
           (cd .. && timeout 90 python3 tools/menue-vorschau.py settings/vorschau/menues.png 2>&1 | tail -8) || true
           ls -la vorschau
         working-directory: settings

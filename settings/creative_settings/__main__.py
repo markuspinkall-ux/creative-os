@@ -24,6 +24,7 @@ from creative_shell.region import RegionConsent  # noqa: E402
 
 from .apps import AppsModel  # noqa: E402
 from .software_entfernen import SoftwareRemovalModel  # noqa: E402
+from .iso_erstellen import IsoMaker  # noqa: E402
 from .displays import DisplayModel  # noqa: E402
 from .backup import BackupModel  # noqa: E402
 from .cleanup import CleanupModel  # noqa: E402
@@ -56,6 +57,7 @@ PAGES = {
     "fans": "fans", "luefter": "fans", "lüfter": "fans", "kuehlung": "fans",
     "apps": "apps", "programme": "apps", "anwendungen": "apps",
     "software-entfernen": "software-entfernen", "deinstallieren": "software-entfernen", "entfernen": "software-entfernen",
+    "iso": "iso", "installations-iso": "iso", "usb": "iso", "usb-stick": "iso",
     "users": "users", "benutzer": "users", "konten": "users", "benutzerkonten": "users",
 }
 
@@ -102,6 +104,7 @@ def main():
         "users": UsersModel(),
         "apps": AppsModel(),
         "softwareRemoval": SoftwareRemovalModel(),
+        "iso": IsoMaker(),
         "look": LookModel(qml_root / "Creative" / "wallpapers"),
     }
     ctx = engine.rootContext()

@@ -22,7 +22,11 @@
       "Taskleiste: von rechts nach links Profilbild, Uhrzeit und Systemtray",
       "Dateien › Geräte › Server hinzufügen: FTP-, FTPS- und SFTP-Server als Verknüpfung – Dateien hineinziehen, umbenennen und per Rechtsklick löschen wie in jedem Ordner; das eigene FTP-Programm ist darin aufgegangen (gespeicherte Server werden übernommen)",
       "Dateien: Rechte per Rechtsklick › „Rechte ändern …“ mit Häkchen für Besitzer, Gruppe und Alle – auch auf SFTP-Servern",
-      "Browser: Downloads landen im Ordner „Downloads“ statt im persönlichen Ordner"
+      "Browser: Downloads landen im Ordner „Downloads“ statt im persönlichen Ordner",
+      "Systemsteuerung › Wartung › Installations-ISO: Installations-ISO erstellen und bootfähige USB-Sticks schreiben – die App „Iso“ ist darin aufgegangen",
+      "Musikstudio › Stimmen: der Stimmenklon ist jetzt ein Bereich im Musikstudio (eigene Stimmen bleiben erhalten)",
+      "Besser lesbar im Aurora-Design: Überschriften und graue Hinweise in Musikstudio, Stimmen und anderen Programmen sind dunkler",
+      "Entfernt: Teams und Thumbnail Studio"
     ]
   },
   {

@@ -2,20 +2,25 @@
 Type=Application
 Name=Musikstudio
 Name[en]=Music Studio
-GenericName=Musik, Geräusche und Lieder mit Gesang erzeugen
-GenericName[en]=Create music, sounds and songs with vocals
-Comment=Hintergrundmusik, Geräusche und eigene Lieder mit Gesang per Beschreibung erzeugen – lokal per KI
-Comment[en]=Create background music, sounds and your own songs with vocals from a description – locally with AI
+GenericName=Musik, Geräusche, Lieder und Stimmen erzeugen
+GenericName[en]=Create music, sounds, songs and voices
+Comment=Hintergrundmusik, Geräusche, Lieder mit Gesang und geklonte Stimmen erzeugen – lokal per KI
+Comment[en]=Create background music, sounds, songs with vocals and cloned voices – locally with AI
 Exec=gibeon-musik
 Icon=gibeon-musik
 Terminal=false
 Categories=AudioVideo;Audio;Music;
-Keywords=KI;AI;Musik;Hintergrundmusik;Geräusche;Atmosphäre;Spiele;Soundtrack;Vogelgezwitscher;Lied;Song;Songtext;Gesang;Liedstudio;Musikgenerator;Suno;ACE-Step;Stable Audio;MP3;
-Keywords[en]=AI;Music;Background music;Sounds;Sound effects;Ambience;Games;Soundtrack;Birdsong;Song;Lyrics;Vocals;Singing;Song studio;Music generator;Suno;ACE-Step;Stable Audio;MP3;
+Keywords=KI;AI;Musik;Hintergrundmusik;Geräusche;Atmosphäre;Spiele;Soundtrack;Vogelgezwitscher;Lied;Song;Songtext;Gesang;Liedstudio;Musikgenerator;Suno;Stimmenklon;Stimme;Vorlesen;Sprachausgabe;TTS;Chatterbox;ACE-Step;Stable Audio;MP3;
+Keywords[en]=AI;Music;Background music;Sounds;Sound effects;Ambience;Games;Soundtrack;Birdsong;Song;Lyrics;Vocals;Singing;Song studio;Music generator;Suno;Voice cloning;Voice;Read aloud;Text to speech;TTS;Chatterbox;ACE-Step;Stable Audio;MP3;
 StartupWMClass=gibeon-musik
-Actions=lieder;
+Actions=lieder;stimmen;
 
 [Desktop Action lieder]
 Name=Lied mit Gesang erzeugen
 Name[en]=Create a song with vocals
 Exec=gibeon-musik --lieder
+
+[Desktop Action stimmen]
+Name=Stimme klonen und vorlesen
+Name[en]=Clone a voice and read aloud
+Exec=gibeon-musik --stimmen

@@ -2,8 +2,10 @@ name: Musik, Lieder und Bildgenerator prüfen
 on:
   push:
     branches: ["claude/**"]
-    paths: [musik/**, bildgenerator/**, lieder/**, tests/test_musik.py, .github/workflows/musik-pruefung.yml]
+    paths: [musik/**, bildgenerator/**, lieder/**, stimmen/**, shell/creative_shell/look.py, tests/test_musik.py, .github/workflows/musik-pruefung.yml]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   pruefen:
     runs-on: ubuntu-24.04
@@ -13,7 +15,7 @@ jobs:
       - name: Qt und numpy
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q libxkbcommon0 libegl1 libgl1 fonts-dejavu-core libpulse0 \
-            libgstreamer1.0-0 libgstreamer-plugins-base1.0-0
+            libgstreamer1.0-0 libgstreamer-plugins-base1.0-0 ffmpeg
           pip install -q PySide6 numpy pytest
       - name: Mischer und Vorschläge
         run: python3 -m pytest -q tests/test_musik.py tests/test_lieder.py
@@ -30,4 +32,16 @@ jobs:
           timeout 60 python3 musik/gibeon-musik --seite=einrichten --screenshot=fotos/einrichten.png
           timeout 60 python3 lieder/gibeon-lieder --screenshot=fotos/lieder.png
           timeout 60 python3 musik/gibeon-musik --seite=lieder --screenshot=fotos/musikstudio-lieder.png
-          for f in fotos/*.png; do n=$(basename "$f" .png); base64 -w 0 "$f" | fold -w 3000 | sed "s/^/PNG64:$n:/"; echo; done
+          timeout 60 python3 musik/gibeon-musik --seite=stimmen --screenshot=fotos/musikstudio-stimmen.png
+          # So sieht es in Gibeon OS aus: Aurora-Design (creative_look wie im Abbild)
+          mkdir -p /tmp/look && cp shell/creative_shell/look.py /tmp/look/creative_look.py
+          PYTHONPATH=/tmp/look timeout 60 python3 musik/gibeon-musik --seite=haupt --art=musik --screenshot=fotos/aurora-musik.png
+          PYTHONPATH=/tmp/look timeout 60 python3 musik/gibeon-musik --seite=stimmen --screenshot=fotos/aurora-stimmen.png
+          PYTHONPATH=/tmp/look timeout 60 python3 musik/gibeon-musik --seite=stimmen-einrichten --screenshot=fotos/aurora-stimmen-einrichten.png
+      - name: Fotos ablegen
+        if: always()
+        run: |
+          [ -d fotos ] || exit 0
+          cd fotos && git init -q -b musik-fotos && git add . \
+            && git -c user.name=bot -c user.email=bot@localhost commit -qm "Fotos ${GITHUB_SHA}" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" musik-fotos

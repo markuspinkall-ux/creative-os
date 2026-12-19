@@ -5901,5 +5901,15 @@
  "„{v0}“ ist verbunden.": "“{v0}” is connected.",
  "Dateien › Geräte › Server hinzufügen: FTP-, FTPS- und SFTP-Server als Verknüpfung – Dateien hineinziehen, umbenennen und per Rechtsklick löschen wie in jedem Ordner; das eigene FTP-Programm ist darin aufgegangen (gespeicherte Server werden übernommen)": "Files › Devices › Add server: FTP, FTPS and SFTP servers as a shortcut – drag files in, rename and delete with a right-click like in any folder; the separate FTP program has been merged into it (saved servers are carried over)",
  "Dateien: Rechte per Rechtsklick › „Rechte ändern …“ mit Häkchen für Besitzer, Gruppe und Alle – auch auf SFTP-Servern": "Files: permissions via right-click › “Change permissions …” with checkboxes for owner, group and everyone – also on SFTP servers",
- "Browser: Downloads landen im Ordner „Downloads“ statt im persönlichen Ordner": "Browser: downloads go to the “Downloads” folder instead of the personal folder"
+ "Browser: Downloads landen im Ordner „Downloads“ statt im persönlichen Ordner": "Browser: downloads go to the “Downloads” folder instead of the personal folder",
+ "Gibeon OS als Installations-ISO erstellen und bootfähige USB-Sticks daraus machen": "Create Gibeon OS as an installation ISO and turn it into bootable USB sticks",
+ "ISO": "ISO",
+ "ISO erstellen": "Create ISO",
+ "Installations-ISO": "Installation ISO",
+ "Stimmen": "Voices",
+ "iso abbild installation installer usb stick bootfähig boot neu installieren sicherung": "iso image installation installer usb stick bootable boot reinstall backup",
+ "Systemsteuerung › Wartung › Installations-ISO: Installations-ISO erstellen und bootfähige USB-Sticks schreiben – die App „Iso“ ist darin aufgegangen": "Control Center › Maintenance › Installation ISO: create an installation ISO and write bootable USB sticks – the “Iso” app has been merged into it",
+ "Musikstudio › Stimmen: der Stimmenklon ist jetzt ein Bereich im Musikstudio (eigene Stimmen bleiben erhalten)": "Music Studio › Voices: voice cloning is now a section of the Music Studio (your voices are kept)",
+ "Besser lesbar im Aurora-Design: Überschriften und graue Hinweise in Musikstudio, Stimmen und anderen Programmen sind dunkler": "Easier to read in the Aurora design: headings and grey hints in Music Studio, Voices and other programs are darker",
+ "Entfernt: Teams und Thumbnail Studio": "Removed: Teams and Thumbnail Studio"
 }

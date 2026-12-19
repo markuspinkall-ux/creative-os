@@ -1,8 +1,9 @@
 #!/usr/bin/python3
 """KI-Musikstudio – Hintergrundmusik, Geräusche und Lieder mit Gesang, lokal auf der Grafikkarte.
 
-Seit Dez. 2026 ein Programm aus dem früheren KI-Musikgenerator und dem KI-Liedstudio:
-oben umschalten zwischen „Musik & Geräusche“ und „Lieder mit Gesang“ (lieder/gibeon-lieder).
+Seit Dez. 2026 ein Programm aus dem früheren KI-Musikgenerator, dem KI-Liedstudio und dem Stimmenklon:
+oben umschalten zwischen „Musik & Geräusche“, „Lieder mit Gesang“ (lieder/gibeon-lieder) und
+„Stimmen“ (stimmen/gibeon-stimmen – eine Stimme übernehmen und Texte vorlesen lassen).
 
   Musik:      ACE-Step (ACE Studio & StepFun, Apache 2.0) – z. B. Spielmusik, Menümusik, Lo-Fi
   Geräusche:  Stable Audio Open (Stability AI Community License) – z. B. Vogelgezwitscher,
@@ -15,7 +16,8 @@ nahtlos wiederholen (für Spiele) und als WAV, OGG oder MP3 speichern.
   gibeon-musik              App starten
   gibeon-musik --selftest   Prüfung beim Bauen (ohne Grafikkarte)
   gibeon-musik --lieder      gleich mit „Lieder mit Gesang“ starten
-  gibeon-musik --screenshot=a.png [--seite=haupt|einrichten|lieder] [--art=musik|atmo]
+  gibeon-musik --stimmen     gleich mit „Stimmen“ starten
+  gibeon-musik --screenshot=a.png [--seite=haupt|einrichten|lieder|stimmen|stimmen-einrichten] [--art=musik|atmo]
 """
 try:
     from gibeon_i18n import tr, tr_auto
@@ -798,15 +800,33 @@ SWITCH_STYLE = """
 """
 
 
+STIMMEN_DATEI = Path(os.environ.get("GIBEON_PREFIX") or "/usr") / "lib/gibeon-stimmen/gibeon-stimmen"
+if not STIMMEN_DATEI.is_file():
+    STIMMEN_DATEI = Path(__file__).resolve().parent.parent / "stimmen" / "gibeon-stimmen"
+_MODULE = {}
+
+
+def _modul(name, datei):
+    """Ein eingebettetes Programm (Datei ohne .py-Endung) einmal als Modul laden."""
+    if name not in _MODULE:
+        import importlib.machinery
+        import importlib.util
+        loader = importlib.machinery.SourceFileLoader(name, str(datei))
+        spec = importlib.util.spec_from_loader(name, loader)
+        mod = importlib.util.module_from_spec(spec)
+        loader.exec_module(mod)
+        _MODULE[name] = mod
+    return _MODULE[name]
+
+
 def lieder_modul():
-    """Das Liedstudio (lieder/gibeon-lieder) als Modul laden – Datei ohne .py-Endung."""
-    import importlib.machinery
-    import importlib.util
-    loader = importlib.machinery.SourceFileLoader("gibeon_lieder", str(LIEDER_DATEI))
-    spec = importlib.util.spec_from_loader("gibeon_lieder", loader)
-    mod = importlib.util.module_from_spec(spec)
-    loader.exec_module(mod)
-    return mod
+    """Das Liedstudio (lieder/gibeon-lieder)."""
+    return _modul("gibeon_lieder", LIEDER_DATEI)
+
+
+def stimmen_modul():
+    """Der Stimmenklon (stimmen/gibeon-stimmen) – seit Dez. 2026 Teil des Musikstudios."""
+    return _modul("gibeon_stimmen", STIMMEN_DATEI)
 
 
 def _einbetten(win):
@@ -818,7 +838,7 @@ def _einbetten(win):
 
 
 class Musikstudio(QMainWindow):
-    """Oben: Umschalter „Musik & Geräusche“ | „Lieder mit Gesang“, darunter die beiden Bereiche."""
+    """Oben: Umschalter „Musik & Geräusche“ | „Lieder mit Gesang“ | „Stimmen“, darunter die Bereiche."""
 
     def __init__(self):
         super().__init__()
@@ -838,7 +858,7 @@ class Musikstudio(QMainWindow):
         row.setContentsMargins(4, 4, 4, 4)
         row.setSpacing(2)
         self.mode_buttons = []
-        for i, text in enumerate((tr("Musik && Geräusche"), tr("Lieder mit Gesang"))):
+        for i, text in enumerate((tr("Musik && Geräusche"), tr("Lieder mit Gesang"), tr("Stimmen"))):
             b = QPushButton(text)
             b.setCursor(Qt.CursorShape.PointingHandCursor)
             b.clicked.connect(lambda _=False, n=i: self.show_mode(n))
@@ -858,10 +878,18 @@ class Musikstudio(QMainWindow):
         except Exception as exc:   # Liedstudio fehlt: Musik & Geräusche bleiben nutzbar
             print("KI-Musikstudio: Liedstudio nicht geladen:", exc)
             self.mode_buttons[1].hide()
+            self.stack.addWidget(QWidget())                 # Platzhalter: Indizes bleiben gleich
+        self.stimmen = None
+        try:
+            self.stimmen = _einbetten(stimmen_modul().Stimmenklon())
+            self.stack.addWidget(self.stimmen)
+        except Exception as exc:   # Stimmenklon fehlt: der Rest bleibt nutzbar
+            print("KI-Musikstudio: Stimmen nicht geladen:", exc)
+            self.mode_buttons[2].hide()
         self.show_mode(0)
 
     def show_mode(self, n):
-        if n == 1 and self.lieder is None:
+        if (n == 1 and self.lieder is None) or (n == 2 and self.stimmen is None):
             return
         self.stack.setCurrentIndex(n)
         for i, b in enumerate(self.mode_buttons):
@@ -871,7 +899,7 @@ class Musikstudio(QMainWindow):
 
     def closeEvent(self, event):
         # Beide Bereiche fragen, ob noch etwas läuft (sie halten sonst den Grafikspeicher)
-        for part in (self.generator, self.lieder):
+        for part in (self.generator, self.lieder, self.stimmen):
             if part is None:
                 continue
             part.closeEvent(event)
@@ -911,6 +939,8 @@ def main():
     shot = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--screenshot=")), None)
     if test or shot:
         os.environ["MUSIK_AUSGABE"] = tempfile.mkdtemp(prefix="musik-")
+        os.environ["STIMMEN_AUSGABE"] = tempfile.mkdtemp(prefix="stimmen-aus-")
+        os.environ.setdefault("STIMMEN_HOME", tempfile.mkdtemp(prefix="stimmen-daten-"))
     app = QApplication(sys.argv)
     app.setApplicationName(APP)
     app.setDesktopFileName("gibeon-musik")
@@ -921,6 +951,9 @@ def main():
         assert studio.lieder is not None, "Liedstudio fehlt im Musikstudio"
         studio.show_mode(1)
         assert studio.stack.currentWidget() is studio.lieder
+        assert studio.stimmen is not None, "Stimmen fehlen im Musikstudio"
+        studio.show_mode(2)
+        assert studio.stack.currentWidget() is studio.stimmen
         studio.show_mode(0)
         selftest(window)
         window.close()
@@ -935,6 +968,12 @@ def main():
         if page == "lieder" and studio.lieder is not None:
             studio.show_mode(1)
             lieder_modul().example_song(studio.lieder)
+        elif page.startswith("stimmen") and studio.stimmen is not None:
+            studio.show_mode(2)
+            studio.stimmen.pages.setCurrentIndex(0 if page == "stimmen-einrichten" else 1)
+            if page == "stimmen":
+                studio.stimmen.text.setPlainText(tr("Willkommen bei Gibeon OS! Diese Stimme wurde aus einer kurzen Aufnahme übernommen und liest jeden Text vor."))
+            studio.stimmen.refresh()
         else:
             window.pages.setCurrentIndex(0 if page == "einrichten" else 1)
             window.set_kind(mv.ATMO if art == "atmo" else mv.MUSIK)
@@ -944,6 +983,8 @@ def main():
         return app.exec()
     if "--lieder" in sys.argv:
         studio.show_mode(1)
+    elif "--stimmen" in sys.argv:
+        studio.show_mode(2)
     studio.show()
     return app.exec()
 
