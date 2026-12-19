@@ -297,7 +297,7 @@ SettingsPage {
         property string title
         property string text
         readonly property bool cur: root.mode === key
-        height: 132
+        height: 104
         radius: 16
         color: cur ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.10) : (mcMouse.containsMouse ? Theme.tint(0.05) : Theme.tint(0.03))
         border.color: cur ? Theme.accent : Theme.hairline

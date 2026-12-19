@@ -178,7 +178,12 @@ def rechte():
         fehler.append(f"Rechte nicht gesetzt: {oct(mode)}")
     else:
         print("Rechte 640 gesetzt")
+
+
+@step(wait=1500)
+def eigenschaften_oeffnen():
     fm.selectAll()
+    QTest.qWait(300)
     QMetaObject.invokeMethod(win, "properties")
 
 
