@@ -56,7 +56,7 @@ jobs:
             XDG_CACHE_HOME="$H/.cache" CREATIVE_SCREENSHOT_DELAY=25000 CREATIVE_SCREENSHOT_ALL=1 \
             PYTHONPATH="$GITHUB_WORKSPACE/tools/screenshots:$GITHUB_WORKSPACE/tools/widgets-vorschau:$GITHUB_WORKSPACE/shell" \
             CREATIVE_SCREENSHOT="$GITHUB_WORKSPACE/fotos/widgets.png" \
-            timeout 90 dbus-run-session -- python3 -m creative_shell --dev 2>&1 | grep -iE "error|warn|qml|radar|kurs" | tail -30 || true
+            timeout 120 dbus-run-session -- python3 -m creative_shell --dev 2>&1 | tail -40 || true
           python3 "$GITHUB_WORKSPACE/tools/tray-vorschau-bild.py" "$GITHUB_WORKSPACE/fotos/widgets"
           ls -la "$GITHUB_WORKSPACE/fotos" "$H/.cache/gibeon-os/radar" || true
           test -s "$GITHUB_WORKSPACE/fotos/widgets.png"

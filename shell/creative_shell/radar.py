@@ -94,12 +94,16 @@ def compose(parts, canvas, crop, light=False):
         tile = QImage.fromData(data)
         if not tile.isNull():
             p.drawImage(ox, oy, tile)
-    if light:      # Karte aufhellen und entsättigen – passt zum hellen Aurora-Design
-        p.setCompositionMode(QPainter.CompositionMode.CompositionMode_Saturation)
-        p.fillRect(img.rect(), QColor(128, 128, 128, 200))
-        p.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
-        p.fillRect(img.rect(), QColor(246, 247, 252, 130))
     p.end()
+    if light:      # Karte entsättigen und aufhellen – passt zum hellen Aurora-Design
+        grau = img.convertToFormat(QImage.Format.Format_Grayscale8).convertToFormat(QImage.Format.Format_ARGB32_Premultiplied)
+        p = QPainter(grau)
+        p.setOpacity(0.35)                    # ein Hauch der echten Farben bleibt (Wasser, Wald)
+        p.drawImage(0, 0, img)
+        p.setOpacity(1.0)
+        p.fillRect(grau.rect(), QColor(246, 247, 252, 120))
+        p.end()
+        img = grau
     cx, cy = crop
     return img.copy(int(cx), int(cy), WIDTH, HEIGHT)
 
@@ -179,7 +183,7 @@ class Radar(QObject):
             try:
                 result = build(lat, lon)
                 post(self._ready.emit, (result, ""))
-            except (OSError, ValueError, KeyError, TypeError) as exc:
+            except Exception as exc:  # noqa: BLE001 – nie hängen bleiben
                 post(self._ready.emit, (None, tr("Regenradar nicht erreichbar: {fehler}", fehler=exc)))
 
         threading.Thread(target=run, daemon=True).start()
