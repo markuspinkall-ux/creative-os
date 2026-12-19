@@ -18,7 +18,7 @@ ApplicationWindow {
 
     property int step: Math.min(startStep, 4)
     readonly property var steps: [
-        { title: I18n.tr("Willkommen"), icon: "rocket" },
+        { title: I18n.tr("Willkommen"), icon: "sparkle" },
         { title: I18n.tr("Festplatte"), icon: "drive" },
         { title: I18n.tr("Benutzer"), icon: "lock" },
         { title: I18n.tr("Überblick"), icon: "list" },
@@ -142,7 +142,7 @@ ApplicationWindow {
         fillMode: Image.PreserveAspectCrop
         sourceSize.width: 1920
     }
-    Rectangle { anchors.fill: parent; color: Qt.rgba(18 / 255, 21 / 255, 27 / 255, 0.35) }
+    Rectangle { anchors.fill: parent; color: Qt.rgba(1, 1, 1, 0.12) }
 
     // ---- Fenster-Karte ----------------------------------------------------------------------
     Rectangle {
@@ -150,9 +150,9 @@ ApplicationWindow {
         anchors.centerIn: parent
         width: Math.min(parent.width - 80, 980)
         height: Math.min(parent.height - 80, 600)
-        radius: 22
-        color: Qt.rgba(28 / 255, 32 / 255, 41 / 255, 0.97)
-        border.color: Theme.hairline
+        radius: 26
+        color: Qt.rgba(1, 1, 1, 0.9)            // Glaskarte (Aurora)
+        border.color: Qt.rgba(1, 1, 1, 0.95)
         clip: true
 
         // Seitenleiste mit den Schritten
@@ -170,10 +170,11 @@ ApplicationWindow {
             Row {
                 x: 22; y: 24
                 spacing: 12
-                Rectangle {
-                    width: 40; height: 40; radius: 12
-                    color: Theme.accent
-                    SvgIcon { anchors.centerIn: parent; name: "rocket"; size: 24 }
+                Rectangle {          // G-Logo im hellen Glaskreis
+                    width: 42; height: 42; radius: 21
+                    color: "#ffffff"
+                    border.color: Theme.hairline
+                    Image { anchors.centerIn: parent; source: logoUrl; width: 26; height: 26; sourceSize: Qt.size(52, 52); smooth: true }
                 }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
@@ -526,8 +527,9 @@ ApplicationWindow {
                 spacing: 16
                 Rectangle {
                     width: 72; height: 72; radius: 22
-                    color: installer.error.length > 0 ? "#e5484d" : (installer.done ? Theme.ok : Theme.accent)
-                    SvgIcon { anchors.centerIn: parent; name: "rocket"; size: 44; visible: !installer.done && installer.error.length === 0 }
+                    color: installer.error.length > 0 ? "#e5484d" : (installer.done ? Theme.ok : "#ffffff")
+                    border.color: installer.done || installer.error.length > 0 ? "transparent" : Theme.hairline
+                    Image { anchors.centerIn: parent; source: logoUrl; width: 44; height: 44; sourceSize: Qt.size(88, 88); smooth: true; visible: !installer.done && installer.error.length === 0 }
                     Text { anchors.centerIn: parent; visible: installer.done || installer.error.length > 0; text: installer.done ? "✓" : "!"; color: Theme.accentText; font.pixelSize: 34; font.bold: true }
                 }
                 Text {

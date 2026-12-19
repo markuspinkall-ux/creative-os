@@ -116,3 +116,14 @@ def test_bildschirmzeit(tmp_path):
         assert teil in qml, teil
     be = (ROOT / "gamelauncher/creative_gamelauncher/backend.py").read_text(encoding="utf-8")
     assert 'if not os.environ.get("GIBEON_KINDERKONTO"):\n            return' in be      # nie außerhalb der Kindersitzung beenden
+
+
+def test_installer_aurora():
+    css = (ROOT / "image/netinstall/installer/anaconda-gtk.css").read_text(encoding="utf-8")
+    assert "@define-color creative_accent  #4f5be3;" in css and "@define-color creative_surface #ffffff;" in css
+    assert "#8fb3ff" not in css and "#12151b" not in css
+    for f in (ROOT / "image/netinstall/installer/rnotes").glob("*.svg"):
+        t = f.read_text(encoding="utf-8")
+        assert "M56 38c8 6" not in t and "gband" in t, f.name          # Rakete raus, G rein
+    qml = (ROOT / "installer/creative_installer/qml/Main.qml").read_text(encoding="utf-8")
+    assert '"rocket"' not in qml and "logoUrl" in qml
