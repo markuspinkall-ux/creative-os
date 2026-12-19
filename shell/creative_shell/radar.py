@@ -18,6 +18,7 @@ import os
 import threading
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PySide6.QtCore import Property, QObject, QRectF, QTimer, QUrl, Signal, Slot
@@ -115,7 +116,8 @@ def build(lat, lon):
     stamp = f"{lat:.2f}_{lon:.2f}"
     karte = folder / f"karte-{stamp}.png"
     if not karte.exists() or time.time() - karte.stat().st_mtime > MAP_DAYS * 86400:
-        parts = [(map_tile(ZOOM, x, y), ox, oy) for x, y, ox, oy in tiles]
+        with ThreadPoolExecutor(max_workers=2) as pool:      # OSM: höchstens zwei gleichzeitig
+            parts = list(pool.map(lambda t: (map_tile(ZOOM, t[0], t[1]), t[2], t[3]), tiles))
         compose(parts, (cw, ch), (cx, cy), light=True).save(str(karte), "PNG")
     meta = json.loads(fetch(MAPS_URL))
     host = meta.get("host") or "https://tilecache.rainviewer.com"
@@ -125,13 +127,14 @@ def build(lat, lon):
     lauf = int(time.time())                  # neue Dateinamen je Abruf: das Widget lädt sicher neu
     for i, frame in enumerate(chosen):
         path = folder / f"radar-{lauf}-{i}.png"
-        parts = []
-        for x, y, ox, oy in tiles:
-            url = f"{host}{frame['path']}/256/{ZOOM}/{x}/{y}/2/1_1.png"
+        def kachel(t, path=frame["path"]):
+            x, y, ox, oy = t
             try:
-                parts.append((fetch(url), ox, oy))
+                return fetch(f"{host}{path}/256/{ZOOM}/{x}/{y}/2/1_1.png"), ox, oy
             except OSError:
-                pass
+                return None
+        with ThreadPoolExecutor(max_workers=4) as pool:      # vier gleichzeitig – schnell, aber schonend
+            parts = [p for p in pool.map(kachel, tiles) if p]
         compose(parts, (cw, ch), (cx, cy)).save(str(path), "PNG")
         frames.append((path, time.strftime("%H:%M", time.localtime(int(frame.get("time", 0))))))
     for old in folder.glob("radar-*.png"):              # Bilder früherer Abrufe aufräumen

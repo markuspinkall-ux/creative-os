@@ -6,7 +6,7 @@ if os.environ.get("GIBEON_WIDGET_DEMO"):
     try:
         from creative_shell import entwickler
 
-        entwickler.load_conf = lambda: {"x": 0.0, "y": 0.0, "regionen_url": "demo"}
+        entwickler.load_conf = lambda: {"x": 0.0, "y": 0.0, "regionen_url": "demo", "token": "demo", "login": "demo"}
         entwickler.DevStats._enabled = lambda self: True
         entwickler.fetch = lambda *a, **k: {
             "views": 1284, "uniques": 391, "image": 5120, "iso": 214, "apps": {"Studio": 88, "3D Studio": 41},
