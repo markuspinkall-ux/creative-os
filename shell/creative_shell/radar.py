@@ -122,8 +122,9 @@ def build(lat, lon):
     past = (meta.get("radar") or {}).get("past") or []
     chosen = past[::-1][::2][:FRAMES][::-1]          # neuestes zuletzt, jedes zweite Bild
     frames = []
+    lauf = int(time.time())                  # neue Dateinamen je Abruf: das Widget lädt sicher neu
     for i, frame in enumerate(chosen):
-        path = folder / f"radar-{i}.png"
+        path = folder / f"radar-{lauf}-{i}.png"
         parts = []
         for x, y, ox, oy in tiles:
             url = f"{host}{frame['path']}/256/{ZOOM}/{x}/{y}/2/1_1.png"
@@ -133,6 +134,12 @@ def build(lat, lon):
                 pass
         compose(parts, (cw, ch), (cx, cy)).save(str(path), "PNG")
         frames.append((path, time.strftime("%H:%M", time.localtime(int(frame.get("time", 0))))))
+    for old in folder.glob("radar-*.png"):              # Bilder früherer Abrufe aufräumen
+        if not old.name.startswith(f"radar-{lauf}-"):
+            try:
+                old.unlink()
+            except OSError:
+                pass
     for old in folder.glob("karte-*_*.png"):            # alte Orte aufräumen
         if old != karte and time.time() - old.stat().st_mtime > 86400:
             try:
@@ -194,9 +201,8 @@ class Radar(QObject):
         self._message = message
         if result:
             karte, frames = result
-            bust = f"?t={int(time.time())}"            # gleiche Dateinamen: Bilder neu laden lassen
-            self._map = QUrl.fromLocalFile(str(karte)).toString() + bust
-            self._frames = [QUrl.fromLocalFile(str(p)).toString() + bust for p, _t in frames]
+            self._map = QUrl.fromLocalFile(str(karte)).toString()
+            self._frames = [QUrl.fromLocalFile(str(p)).toString() for p, _t in frames]
             self._times = [t for _p, t in frames]
         self.changed.emit()
 

@@ -1307,7 +1307,7 @@ Item {
         visible: root.widgetOnScreen("weather") && weatherWidget.enabled
         posX: weatherWidget.posX
         posY: weatherWidget.posY
-        defaultX: Math.max(8, root.width - 380)
+        defaultX: Math.max(8, root.width - 440)
         defaultY: 430
         width: 360
         height: Math.max(120, bodyHeight + 22)
@@ -1661,7 +1661,7 @@ Item {
                     Layout.fillWidth: true
                     icon: "chart"
                     title: I18n.tr("Börse")
-                    subtitle: stocksWidget.busy ? I18n.tr("Wird geladen …") : I18n.tr("Kurse verzögert · Yahoo Finance")
+                    subtitle: stocksWidget.busy ? I18n.tr("Wird geladen …") : I18n.tr("Verzögert · Yahoo Finance")
                     c1: "#d6f3e9"
                     c2: "#d6e4ff"
                 }
