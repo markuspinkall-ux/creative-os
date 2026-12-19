@@ -15,8 +15,8 @@ def test_recolor_matches_light_shell_icons():
     mod = load()
     dark = (ROOT / "shell/creative_shell/qml/Creative/icons/lock.svg").read_text()
     light = (ROOT / "shell/creative_shell/qml/Creative/icons-light/lock.svg").read_text()
-    # App-Symbole in Porzellan ohne Blau: Akzent schiefergrau statt #3d6fe0 (Shell-Symbole behalten Blau)
-    assert mod.recolor(dark) == light.replace("#3d6fe0", "#5b6576")
+    # App-Symbole in Porzellan ohne Blau: Akzent schiefergrau statt #4f5be3 (Shell-Symbole behalten Blau)
+    assert mod.recolor(dark) == light.replace("#4f5be3", "#5b6576")
 
 
 def test_build_theme(tmp_path):
@@ -32,7 +32,7 @@ def test_build_theme(tmp_path):
     assert "Inherits=breeze,hicolor" in (out / "index.theme").read_text()
     assert "#edf0f5" in (out / "apps/scalable/kcalc.svg").read_text()      # runde Fläche zartes Grau
     kcalc = (out / "apps/scalable/kcalc.svg").read_text()
-    assert "#d3d9e3" in kcalc and "#3d6fe0" not in kcalc.lower()   # Kachelrand hellgrau, kein Blau
+    assert "#d3d9e3" in kcalc and "#4f5be3" not in kcalc.lower()   # Kachelrand hellgrau, kein Blau
     assert "#1c2433" in (out / "apps/scalable/creative-writer.svg").read_text()
 
 

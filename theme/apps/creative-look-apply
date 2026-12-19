@@ -1,10 +1,9 @@
 #!/bin/sh
-# Wendet das gewählte Design (graphit/porzellan) auf GTK-, KDE- und Terminal-Programme an.
+# Wendet das Design (Aurora, intern porzellan) auf GTK-, KDE- und Terminal-Programme an.
 # Aufruf aus den Einstellungen nach dem Umschalten und bei jeder Anmeldung (--no-gtk:
 # GTK erledigt dann creative-theme-user selbst).
 conf="${XDG_CONFIG_HOME:-$HOME/.config}"
-design=$(sed -n 's/^design=//p' "$conf/creative-os/look.conf" 2>/dev/null | head -1)
-case "$design" in porzellan) ;; *) design=graphit ;; esac
+design=porzellan     # seit Dez. 2026 nur noch das helle Aurora-Design (intern „porzellan“)
 if [ "$design" = porzellan ]; then
     scheme=CreativePorzellan; css=/usr/share/creative-os/gtk/gtk-light.css; dark=false; gtk=Adwaita; cs=prefer-light
     icons=CreativePorzellan
@@ -59,7 +58,6 @@ if command -v kwriteconfig6 >/dev/null 2>&1; then
     bg=/usr/share/creative-os/lockscreen/background.svg
     [ "$design" = porzellan ] && [ -f /usr/share/creative-os/lockscreen/background-light.svg ] \
         && bg=/usr/share/creative-os/lockscreen/background-light.svg
-    accent=$(sed -n 's/^accent=//p' "$conf/creative-os/look.conf" 2>/dev/null | head -1)
     welle=/usr/lib/creative-shell/creative_shell/qml/Creative/wallpapers
     [ "$design" = porzellan ] && welle="$welle-light"
     [ -f "$welle/szenen/aurora/bild.svg" ] && bg="$welle/szenen/aurora/bild.svg"     # Aurora-Design (Dez. 2026)

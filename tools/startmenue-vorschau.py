@@ -1,6 +1,7 @@
 """Startmenü › Rechtsklick: angeheftete Apps nur in der Taskleiste lösen, Entfernen mit Nachfrage.
    QT_QPA_PLATFORM=offscreen python3 tools/startmenue-vorschau.py <ordner>"""
 import sys
+import time
 from pathlib import Path
 
 from PySide6.QtCore import QAbstractListModel, QByteArray, QModelIndex, QObject, QPoint, QPointF, Qt, QTimer, QUrl, Property, Signal, Slot
@@ -95,6 +96,50 @@ class Apps(QAbstractListModel):
     @Slot(str)
     def hideFromStartMenu(self, d): calls.append(("hide", d))
 
+    # Startseite: Angeheftet und Zuletzt geöffnet
+    startPins = Property("QVariantList", lambda self: [
+        {"desktopId": d, "name": n, "icon": i} for n, d, i in (
+            ("Dateien", "creative-files.desktop", "files"), ("Terminal", "org.kde.konsole.desktop", "terminal"),
+            ("Systemsteuerung", "creative-settings.desktop", "settings"), ("Software", "creative-software.desktop", "store"),
+            ("Mail", "creative-mail.desktop", "mail"), ("Notes", "creative-notes.desktop", "notes"),
+            ("Steam", "steam.desktop", "games"), ("Taschenrechner", "creative-calculator.desktop", "calculator"))],
+        notify=folderChanged)
+    recent = Property("QVariantList", lambda self: [
+        {"desktopId": d, "name": n, "icon": i, "when": int(time.time()) - age} for n, d, i, age in (
+            ("Mail", "creative-mail.desktop", "mail", 120), ("Notes", "creative-notes.desktop", "notes", 2400),
+            ("Steam", "steam.desktop", "games", 7200), ("Taschenrechner", "creative-calculator.desktop", "calculator", 100000))],
+        notify=folderChanged)
+
+    @Slot(str, result=bool)
+    def isStartPinned(self, d): return d != "creative-pictures.desktop"
+
+    @Slot(str)
+    def pinStart(self, d): calls.append(("startPin", d))
+
+    @Slot(str)
+    def unpinStart(self, d): calls.append(("startUnpin", d))
+
+    @Slot(str)
+    def launch(self, d): calls.append(("launch", d))
+
+
+class Ki(QObject):
+    @Slot(str, str)
+    def openChat(self, screen, text): calls.append(("ki", text))
+
+
+def _hell(path):
+    """Wie im System (Aurora = helles Symbol-Design „CreativePorzellan“): Symbol umfärben."""
+    import importlib.util
+    import tempfile as _t
+    spec = importlib.util.spec_from_file_location("porzellan_icons", ROOT / "theme/icons/porzellan-icons.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    out = Path(_t.gettempdir()) / "hell-symbole" / Path(path).name
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(mod.recolor(Path(path).read_text(encoding="utf-8")), encoding="utf-8")
+    return str(out)
+
 
 class Icons(QObject):
     @Slot(str, result=str)
@@ -109,7 +154,7 @@ class Icons(QObject):
         for cand in (stem, "creative-" + stem, "gibeon-" + stem):
             hits = [p for p in ROOT.rglob(cand + ".svg") if ".git" not in p.parts and "icons-light" not in p.parts]
             if hits:
-                return QUrl.fromLocalFile(flat_svg(str(hits[0])) or str(hits[0])).toString()
+                return QUrl.fromLocalFile(_hell(flat_svg(str(hits[0])) or str(hits[0]))).toString()
         return self.app(name)
 
     @Slot(str, result=str)
@@ -145,18 +190,20 @@ ctx = view.rootContext()
 for name, obj in {"apps": apps, "iconFiles": icons, "shell": dummy, "shelf": dummy}.items():
     ctx.setContextProperty(name, obj)
 ctx.setContextProperty("session", session)
+ki = Ki()
+ctx.setContextProperty("kiHelper", ki)
 menu_url = QUrl.fromLocalFile(str(ROOT / "shell/creative_shell/qml/surfaces/StartMenu.qml")).toString()
 Path("/tmp/startmenue-test.qml").write_text(f'''
 import QtQuick
 import Creative
 Rectangle {{
-    width: 460; height: 760; color: Theme.ground
+    width: 600; height: 760; color: Theme.ground
     Loader {{ anchors.fill: parent; source: "{menu_url}" }}
 }}
 ''')
 view.setSource(QUrl.fromLocalFile("/tmp/startmenue-test.qml"))
 errors = [e.toString() for e in view.errors()]
-view.resize(460, 760)
+view.resize(600, 760)
 view.show()
 ok = []
 
@@ -194,6 +241,42 @@ def shot(name):
 
 def step():
     try:
+        # 0) Startseite: Angeheftet + Zuletzt geöffnet, Rechtsklick „Vom Start lösen“, dann „Alle Apps“
+        home = find("startHome")
+        assert home and home.isVisible(), "Startseite fehlt"
+        assert find("startPins").property("count") == 8, find("startPins").property("count")
+        assert find("startRecent").property("count") == 4
+        shot("startmenue-start.png")
+        QTest.mouseClick(view, Qt.MouseButton.RightButton, Qt.KeyboardModifier.NoModifier, row_point("Software"))
+        QTest.qWait(300)
+        sp = find("startPinRow")
+        assert sp and sp.isVisible() and sp.property("label") == "Vom Start lösen", sp and sp.property("label")
+        shot("startmenue-start-rechtsklick.png")
+        click_item(sp)
+        QTest.qWait(200)
+        assert calls == [("startUnpin", "creative-software.desktop")], calls
+        click_item(find("startPins").childItems()[0].childItems()[0])     # erste Kachel: Dateien
+        QTest.qWait(200)
+        assert calls[-1] == ("launch", "creative-files.desktop"), calls
+        calls.clear()
+        ok.append("Startseite: Angeheftet, Zuletzt geöffnet, vom Start lösen, Start per Klick")
+        # 0b) Suche: „AI fragen“ schickt die Frage an die Gibeon KI
+        search = next(it for it in items() if it.property("placeholderText") == "In Gibeon OS suchen oder AI fragen…")
+        search.setProperty("text", "Wie wird das Wetter morgen?")
+        QTest.qWait(300)
+        shot("startmenue-ai.png")
+        ai = next(it for it in items() if it.property("text") == "AI fragen" and it.isVisible())
+        click_item(ai.parentItem())
+        QTest.qWait(200)
+        assert calls == [("ki", "Wie wird das Wetter morgen?")], calls
+        calls.clear()
+        search.setProperty("text", "")
+        QTest.qWait(200)
+        ok.append("„AI fragen“ öffnet den KI-Chat mit der Frage")
+        click_item(find("allAppsButton"))
+        QTest.qWait(400)
+        assert not find("startHome").isVisible(), "„Alle Apps“ zeigt die Liste nicht"
+        shot("startmenue-alle-apps.png")
         # 1) angeheftete App: kein „lösen“ im Startmenü
         QTest.mouseClick(view, Qt.MouseButton.RightButton, Qt.KeyboardModifier.NoModifier, row_point("Steam"))
         QTest.qWait(300)

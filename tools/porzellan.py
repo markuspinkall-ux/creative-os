@@ -19,7 +19,7 @@ HEX = {
     "#12151b": "#e9eef6", "#171a22": "#f4f6fa", "#171b22": "#f4f6fa", "#1c2029": "#ffffff",
     "#232836": "#eef1f6", "#161920": "#ffffff", "#2c3242": "#d9dfe9", "#2a303d": "#d9dfe9",
     "#3a4252": "#cdd5e2", "#dce6ff": "#1c2433", "#9aa6c4": "#5d6884", "#6f7a92": "#8a93a8",
-    "#8fb3ff": "#3d6fe0", "#a6c3ff": "#2f5fcf", "#a3c1ff": "#2f5fcf", "#6fdcc0": "#1f9e7f",
+    "#8fb3ff": "#4f5be3", "#a6c3ff": "#4250d6", "#a3c1ff": "#4250d6", "#6fdcc0": "#1f9e7f",
     "#ffb07a": "#d9773a", "#ff8a8e": "#d23c45", "#dce2ec": "#2a3448", "#23304a": "#dfe8fb",
     "#1b1f28": "#f4f6fa",
 }
@@ -50,7 +50,7 @@ def swap_triplets(text):
     table = rgb_triplets()
     table.update({"18,21,27": "233,238,246", "28,32,41": "255,255,255", "35,40,54": "238,241,246",
                   "220,230,255": "28,36,51", "140,150,175": "93,104,132", "255,255,255": "28,36,51",
-                  "186,198,223": "70,80,100", "143,179,255": "61,111,224", "111,220,192": "31,158,127",
+                  "186,198,223": "70,80,100", "143,179,255": "79,91,227", "111,220,192": "31,158,127",
                   "255,176,122": "217,119,58", "23,27,34": "244,246,250", "22,25,32": "255,255,255",
                   # jede zweite Zeile in Listen (Dateidialoge, Dolphin): dunkleres Weiß statt Graphit-Blau
                   "27,31,40": "244,246,250"})
@@ -77,7 +77,7 @@ def outputs():
     prof = (ROOT / "theme/konsole/CreativeGraphit.profile").read_text()
     prof = prof.replace("ColorScheme=CreativeGraphit", "ColorScheme=CreativePorzellan") \
         .replace("Name=Graphit", "Name=Porzellan") \
-        .replace("CustomCursorColor=143,179,255", "CustomCursorColor=61,111,224") \
+        .replace("CustomCursorColor=143,179,255", "CustomCursorColor=79,91,227") \
         .replace("CustomCursorTextColor=18,21,27", "CustomCursorTextColor=255,255,255")
     files[ROOT / "theme/konsole/CreativePorzellan.profile"] = prof
     # Hintergrundbilder (Schreibtisch, Anmeldung) baut seit „Emerald Earth“ tools/earth-wallpaper.py

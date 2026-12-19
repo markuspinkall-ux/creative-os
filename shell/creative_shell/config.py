@@ -38,6 +38,10 @@ DEFAULTS = {
     "desktopShelf": True,
     "shelf": [],
     "hiddenStartApps": [],
+    # Startmenü › „Angeheftet“ (Rechtsklick › An Start anheften). Solange startPinsSet falsch ist,
+    # zeigt es den Schnellstart (Dateien, Terminal …) und die Apps der Taskleiste.
+    "startPins": [],
+    "startPinsSet": False,
     # Eigene Auswahl der Taskleisten-Programme (Startmenü › Rechtsklick › An Taskleiste anheften).
     # Solange taskbarAppsSet falsch ist, gilt die Grundausstattung aus "pinned".
     "taskbarApps": [],

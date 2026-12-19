@@ -318,9 +318,14 @@ def parse_desktop_file(path, desktop_id, langs):
     return entry
 
 
+START_PINS_MAX = 18      # Startmenü › Angeheftet: drei Reihen à sechs
+RECENT_MAX = 6           # Startmenü › Zuletzt geöffnet
+
+
 class AppModel(QAbstractListModel):
     filterTextChanged = Signal()
     pinnedChanged = Signal()
+    startChanged = Signal()
 
     def __init__(self, pinned_config, parent=None):
         super().__init__(parent)
@@ -373,6 +378,7 @@ class AppModel(QAbstractListModel):
         self._by_lower = {e.desktop_id.lower(): e for e in entries}
         self._apply_filter()
         self._update_pinned()
+        self.startChanged.emit()
 
     def _pin_meta(self, desktop_id):
         """Symbol und Fensternamen aus der Grundausstattung (z. B. für Web-Apps wie Claude)."""
@@ -591,12 +597,78 @@ class AppModel(QAbstractListModel):
             return is_foreign(e)
         return None
 
+    # ---- Startmenü-Startseite: Angeheftet und Zuletzt geöffnet ---------------------
+    def _entry_dict(self, entry):
+        return {"desktopId": entry.desktop_id, "name": entry.name, "icon": entry.icon}
+
+    def start_pin_ids(self):
+        cfg = config.load()
+        if cfg.get("startPinsSet"):
+            ids = [d for d in cfg.get("startPins", []) if isinstance(d, str)]
+        else:   # Grundausstattung: Schnellstart, dann die Apps der Taskleiste
+            ids = [self.quickId(k) for k in QUICK] + [p["desktopId"] for p in self._pinned]
+        out = []
+        for d in ids:
+            if d and d in self._by_id and d not in out:
+                out.append(d)
+        return out[:START_PINS_MAX]
+
+    def _get_start_pins(self):
+        return [self._entry_dict(self._by_id[d]) for d in self.start_pin_ids()]
+
+    def _get_recent(self):
+        """Zuletzt gestartete Apps (neueste zuerst) mit Zeitpunkt für „vor 5 Min.“."""
+        usage = config.load().get("appUsage") or {}
+        hidden = set(config.load().get("hiddenStartApps") or [])
+        rows = []
+        for d, val in usage.items():
+            entry = self._by_id.get(d)
+            if entry is None or entry.hidden or d in hidden or not isinstance(val, list) or len(val) < 2:
+                continue
+            rows.append((val[1], entry))
+        rows.sort(key=lambda r: -r[0])
+        return [dict(self._entry_dict(e), when=int(t)) for t, e in rows[:RECENT_MAX]]
+
+    startPins = Property("QVariantList", _get_start_pins, notify=startChanged)
+    recent = Property("QVariantList", _get_recent, notify=startChanged)
+
+    @Slot(str, result=bool)
+    def isStartPinned(self, desktop_id):
+        return desktop_id in self.start_pin_ids()
+
+    def _set_start_pins(self, ids):
+        config.set_value("startPins", list(ids))
+        config.set_value("startPinsSet", True)
+        self.startChanged.emit()
+
+    @Slot(str)
+    def pinStart(self, desktop_id):
+        ids = self.start_pin_ids()
+        if desktop_id in self._by_id and desktop_id not in ids:
+            self._set_start_pins((ids + [desktop_id])[-START_PINS_MAX:])
+
+    @Slot(str)
+    def unpinStart(self, desktop_id):
+        ids = self.start_pin_ids()
+        if desktop_id in ids:
+            ids.remove(desktop_id)
+            self._set_start_pins(ids)
+
+    @Slot(str, int)
+    def moveStartPin(self, desktop_id, index):
+        ids = self.start_pin_ids()
+        if desktop_id in ids:
+            ids.remove(desktop_id)
+            ids.insert(max(0, min(index, len(ids))), desktop_id)
+            self._set_start_pins(ids)
+
     # ---- Startmenü-Stil und Kategorien --------------------------------------------
     styleChanged = Signal()
 
     @Slot()
     def refreshStyle(self):
         """Beim Öffnen des Startmenüs: Stil aus der Systemsteuerung übernehmen."""
+        self.startChanged.emit()      # Angeheftet / Zuletzt geöffnet neu lesen
         quick = start_menu_quick()
         if quick != self._quick:
             self._quick = quick
