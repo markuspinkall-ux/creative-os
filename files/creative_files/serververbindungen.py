@@ -211,8 +211,19 @@ def pfad(v, gvfs=None):
 
 
 def _ordner_im_mount(v, wurzel):
-    if v.get("ordner"):
-        ziel = Path(wurzel) / v["ordner"].lstrip("/")
+    """Startordner im eingehängten Server. Bei SFTP zeigt die Wurzel auf „/“ des Servers – ein
+    relativer Startordner wie „www“ meint dann meist den im Benutzerordner, ohne Startordner
+    geht es (wie bei ssh) gleich in den Benutzerordner."""
+    kandidaten = []
+    ordner = (v.get("ordner") or "").strip("/")
+    heim = Path(wurzel) / "home" / v["benutzer"]
+    if ordner:
+        if v["protokoll"] == "sftp":
+            kandidaten.append(heim / ordner)
+        kandidaten.append(Path(wurzel) / ordner)
+    elif v["protokoll"] == "sftp":
+        kandidaten.append(heim)
+    for ziel in kandidaten:
         try:
             if ziel.is_dir():
                 return str(ziel)
