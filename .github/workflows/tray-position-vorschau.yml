@@ -40,7 +40,7 @@ jobs:
           QT_QPA_PLATFORM: offscreen
         run: |
           timeout 30 python3 tools/startknopf-vorschau.py fotos/startknopf-animation.png 2>&1 | tail -3 || true
-          for t in volume printer network calendar; do
+          for t in volume printer network calendar konto; do
             timeout 30 python3 tools/schnellzugriff-vorschau.py "fotos/teil-$t.png" aus vpn-aus $t 2>&1 | tail -3 || true
           done
           python3 - <<'PY'

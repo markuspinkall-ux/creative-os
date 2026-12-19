@@ -50,6 +50,35 @@ def initials(name=None):
     return "?"
 
 
+BILDER = (".jpg", ".jpeg", ".png", ".webp", ".bmp")
+
+
+def pictures_dir():
+    try:
+        out = subprocess.run(["xdg-user-dir", "PICTURES"], capture_output=True, text=True, timeout=3).stdout.strip()
+        if out and Path(out) != HOME and Path(out).is_dir():
+            return Path(out)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    for name in ("Bilder", "Pictures"):
+        if (HOME / name).is_dir():
+            return HOME / name
+    return None
+
+
+def picture_choices(limit=12):
+    """Bilder direkt im Bilder-Ordner, die neuesten zuerst – Vorschläge fürs Profilbild."""
+    folder = pictures_dir()
+    if folder is None:
+        return []
+    try:
+        files = [p for p in folder.iterdir() if p.suffix.lower() in BILDER and p.is_file()]
+    except OSError:
+        return []
+    files.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+    return [str(p) for p in files[:limit]]
+
+
 def avatar_path():
     return str(FACE) if FACE.is_file() and FACE.stat().st_size > 0 else ""
 

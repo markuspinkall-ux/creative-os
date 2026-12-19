@@ -127,10 +127,6 @@ class ShellBus(QObject):
             return str(exc)
         return ""
 
-    @Slot(str, str, result=str)
-    def setWidgetMonitor(self, name, monitor):
-        return self._shell.setWidgetScreen(name, monitor)
-
     @Slot(str, result=str)
     def installClockWidget(self, payload):
         if len(payload) > 4096:

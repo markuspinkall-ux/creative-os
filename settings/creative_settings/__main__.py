@@ -66,6 +66,7 @@ def main():
     parser = argparse.ArgumentParser(prog="creative-settings")
     parser.add_argument("--page", default="network")
     parser.add_argument("--neuerungen", action="store_true", help="Update-Center mit „Was ist neu?“ öffnen")
+    parser.add_argument("--profilbild", action="store_true", help="System › Dein Konto: gleich die Bildauswahl öffnen")
     args, _rest = parser.parse_known_args()
 
     QQuickStyle.setStyle("Basic")
@@ -113,6 +114,7 @@ def main():
     from creative_shell.icons import IconFiles
     icon_files = IconFiles()
     ctx.setContextProperty("iconFiles", icon_files)   # App-Symbole (Seite „Apps“) wie im Startmenü
+    ctx.setContextProperty("openAvatarPicker", bool(args.profilbild))
     ctx.setContextProperty("startPage", "updates" if args.neuerungen else PAGES.get(args.page.lower(), "network"))
     ctx.setContextProperty("showNews", args.neuerungen)
 

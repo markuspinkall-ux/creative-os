@@ -1,6 +1,6 @@
 """Vorschau des Schnellzugriffs (QuickPanel) mit Beispieldaten.
    QT_QPA_PLATFORM=offscreen python3 tools/schnellzugriff-vorschau.py bild.png [an|aus] [vpn-an|vpn-aus|vpn-leer] [teil]
-   teil: network (Standard), volume, printer, calendar – welcher Teil des Schnellzugriffs gezeigt wird"""
+   teil: network (Standard), volume, printer, calendar, konto – welcher Teil des Schnellzugriffs gezeigt wird"""
 import sys
 from pathlib import Path
 
@@ -37,7 +37,8 @@ ctx("network", available=True, busy=False, connected=True, message="", ssid="Zuh
     networks=[{"ssid": "Zuhause", "strength": 80, "secured": True, "inUse": True, "known": True}])
 ctx("brightness", displays=[{"name": "Hauptbildschirm", "key": "1", "value": 70}])
 ctx("printers", attention=False, available=True, name="Brother HL-L2350DW", statusText="Bereit")
-ctx("session", keepAwake=awake, keepAwakeAvailable=True)
+ctx("session", keepAwake=awake, keepAwakeAvailable=True, avatar="", avatarPreview="", initials="MP",
+    fullName="Markus Pinkall")
 ctx("shell", panelFocus=section, quickPanelOpenOn="")
 servers = [] if vpn_state == "vpn-leer" else [
     {"uuid": "u1", "name": "Proton VPN · Niederlande (NL-FREE#12)", "country": "Niederlande",

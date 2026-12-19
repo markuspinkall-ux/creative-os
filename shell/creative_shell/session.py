@@ -104,6 +104,16 @@ class SessionModel(QObject):
         profile.remove_avatar()
         self._avatar = ""
         self.avatarChanged.emit()
+
+    @Slot(result="QVariantList")
+    def avatarChoices(self):
+        """Bilder aus dem Ordner „Bilder“ (neueste zuerst, höchstens 12) für das Konto-Menü der Taskleiste."""
+        return [f"file://{p}" for p in profile.picture_choices()]
+
+    @Slot()
+    def openAccountSettings(self):
+        """Systemsteuerung › System (Dein Konto) – dort gibt es die Bildauswahl mit allen Ordnern."""
+        spawn_detached(["creative-settings", "--page", "system", "--profilbild"])
     # Server-Modus nur anbieten, wenn „Mein Server“ eingeschaltet ist
     serverModeAvailable = Property(bool, lambda self: self._server, notify=serverChanged)
 
