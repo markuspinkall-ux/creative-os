@@ -2949,7 +2949,7 @@ Item {
             { sep: true },
             { label: I18n.tr("Taskmanager"), icon: "taskmanager", act: "taskmanager" },
             { sep: true },
-            { label: I18n.tr("Widgets öffnen"), icon: "settings", act: "widgets" },
+            { label: I18n.tr("Widgets auswählen …"), icon: "grid", act: "widgets" },
             { label: I18n.tr("Systemsteuerung"), icon: "settings", act: "settings" }
         ])
         onTriggered: (act) => {

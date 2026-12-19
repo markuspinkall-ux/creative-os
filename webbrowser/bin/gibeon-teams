@@ -1,8 +1,0 @@
-#!/bin/sh
-# Teams: das echte Microsoft Teams (Web) in einem eigenen Fenster – Videoanrufe mit Webcam,
-# Chat und Dateien (gleiche Electron-Laufzeit wie der Browser).
-#   gibeon-teams                    Fenster öffnen (läuft es schon: nach vorn holen)
-#   gibeon-teams --start-minimized  unsichtbar im Hintergrund starten (Autostart)
-#   gibeon-teams <Teams-Link>       Besprechungs- oder Chat-Link direkt öffnen
-export CHROME_DESKTOP=gibeon-teams.desktop
-exec /usr/lib/creative-browser/electron/electron --class=gibeon-teams --teams "$@"

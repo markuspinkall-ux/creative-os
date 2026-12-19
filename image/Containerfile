@@ -200,12 +200,6 @@ RUN site="$(python3 -c 'import sys; print(f"/usr/lib/python{sys.version_info[0]}
  && rm -rf /tmp/dlg-home
 COPY --chmod=755 software/creative-software /usr/bin/creative-software
 COPY software/creative-software.desktop /usr/share/applications/creative-software.desktop
-COPY --chmod=755 ftp/creative-ftp /usr/lib/creative-ftp/creative-ftp
-COPY ftp/ftp_session.py /usr/lib/creative-ftp/ftp_session.py
-COPY ftp/creative-ftp.desktop /usr/share/applications/creative-ftp.desktop
-COPY ftp/creative-ftp.svg /usr/share/icons/hicolor/scalable/apps/creative-ftp.svg
-RUN ln -s /usr/lib/creative-ftp/creative-ftp /usr/bin/creative-ftp \
- && QT_QPA_PLATFORM=offscreen /usr/bin/creative-ftp --selftest
 COPY --chmod=755 cut/creative-cut /usr/lib/creative-cut/creative-cut
 COPY cut/cut_project.py cut/cut_timeline.py /usr/lib/creative-cut/
 COPY cut/creative-cut.desktop /usr/share/applications/creative-cut.desktop
@@ -242,15 +236,6 @@ RUN ln -s /usr/lib/gibeon-bildgenerator/gibeon-bildgenerator /usr/bin/gibeon-bil
  && QT_QPA_PLATFORM=offscreen HOME=/tmp/bildgen-home /usr/bin/gibeon-bildgenerator --selftest \
  && rm -rf /tmp/bildgen-home
 
-# Thumbnail Studio – YouTube-Thumbnails Schritt für Schritt gestalten, mit eigenen Vorlagen (ohne KI)
-COPY --chmod=755 thumbnail/gibeon-thumbnail /usr/lib/gibeon-thumbnail/gibeon-thumbnail
-COPY thumbnail/thumb_render.py /usr/lib/gibeon-thumbnail/
-COPY thumbnail/gibeon-thumbnail.desktop /usr/share/applications/gibeon-thumbnail.desktop
-COPY thumbnail/gibeon-thumbnail.svg /usr/share/icons/hicolor/scalable/apps/gibeon-thumbnail.svg
-RUN ln -s /usr/lib/gibeon-thumbnail/gibeon-thumbnail /usr/bin/gibeon-thumbnail \
- && QT_QPA_PLATFORM=offscreen HOME=/tmp/thumb-home /usr/bin/gibeon-thumbnail --selftest \
- && rm -rf /tmp/thumb-home
-
 # KI-Musikstudio, Bereich „Lieder mit Gesang“ (früher KI-Liedstudio) – vor dem Musikstudio, dessen Selbsttest es einbettet
 COPY --chmod=755 lieder/gibeon-lieder /usr/lib/gibeon-lieder/gibeon-lieder
 COPY lieder/lied_stil.py /usr/lib/gibeon-lieder/
@@ -259,6 +244,16 @@ COPY lieder/gibeon-lieder.svg /usr/share/icons/hicolor/scalable/apps/gibeon-lied
 RUN ln -s /usr/lib/gibeon-lieder/gibeon-lieder /usr/bin/gibeon-lieder \
  && QT_QPA_PLATFORM=offscreen HOME=/tmp/lieder-home /usr/bin/gibeon-lieder --selftest \
  && rm -rf /tmp/lieder-home
+# KI-Musikstudio, Bereich „Stimmen“ (früher eigene App Stimmenklon) – eine Stimme aus 10–30 Sekunden
+# Aufnahme übernehmen und Texte vorlesen lassen (Chatterbox Multilingual, MIT-Lizenz). Kein eigener
+# Startmenü-Eintrag mehr; vor dem Musikstudio, dessen Selbsttest es einbettet.
+COPY --chmod=755 stimmen/gibeon-stimmen stimmen/gibeon-stimmen-setup /usr/lib/gibeon-stimmen/
+COPY stimmen/stimmen_bibliothek.py /usr/lib/gibeon-stimmen/
+COPY stimmen/container/run.py /usr/lib/gibeon-stimmen/stimmen-run.py
+COPY stimmen/gibeon-stimmen.svg /usr/share/icons/hicolor/scalable/apps/gibeon-stimmen.svg
+RUN ln -s /usr/lib/gibeon-stimmen/gibeon-stimmen /usr/bin/gibeon-stimmen \
+ && QT_QPA_PLATFORM=offscreen HOME=/tmp/stimmen-home /usr/bin/gibeon-stimmen --selftest \
+ && rm -rf /tmp/stimmen-home
 # KI-Musikstudio (früher KI-Musikgenerator + KI-Liedstudio) – Hintergrundmusik (ACE-Step, Apache 2.0), Geräusche
 # (Stable Audio Open) und Lieder mit Gesang per Beschreibung.
 # Die KI (Container ≈ 10 GB, Modelle) richtet die App beim ersten Start ein; zusammengesetzt wird hier mit numpy.
@@ -270,16 +265,6 @@ COPY musik/gibeon-musik.svg /usr/share/icons/hicolor/scalable/apps/gibeon-musik.
 RUN ln -s /usr/lib/gibeon-musik/gibeon-musik /usr/bin/gibeon-musik \
  && QT_QPA_PLATFORM=offscreen HOME=/tmp/musik-home /usr/bin/gibeon-musik --selftest \
  && rm -rf /tmp/musik-home
-# Stimmenklon – eine Stimme aus 10–30 Sekunden Aufnahme übernehmen und Texte vorlesen lassen
-# (Chatterbox Multilingual, MIT-Lizenz). Die KI (Container ≈ 8 GB, Modell ≈ 3 GB) richtet die App beim ersten Start ein.
-COPY --chmod=755 stimmen/gibeon-stimmen stimmen/gibeon-stimmen-setup /usr/lib/gibeon-stimmen/
-COPY stimmen/stimmen_bibliothek.py /usr/lib/gibeon-stimmen/
-COPY stimmen/container/run.py /usr/lib/gibeon-stimmen/stimmen-run.py
-COPY stimmen/gibeon-stimmen.desktop /usr/share/applications/gibeon-stimmen.desktop
-COPY stimmen/gibeon-stimmen.svg /usr/share/icons/hicolor/scalable/apps/gibeon-stimmen.svg
-RUN ln -s /usr/lib/gibeon-stimmen/gibeon-stimmen /usr/bin/gibeon-stimmen \
- && QT_QPA_PLATFORM=offscreen HOME=/tmp/stimmen-home /usr/bin/gibeon-stimmen --selftest \
- && rm -rf /tmp/stimmen-home
 
 # 3D-Ansicht: GLB/glTF per Doppelklick ansehen (nutzt model-viewer aus 3D Studio)
 COPY --chmod=755 viewer3d/creative-3dansicht /usr/lib/creative-3dansicht/creative-3dansicht
@@ -338,11 +323,9 @@ COPY media/bin/creative-player /usr/bin/creative-player
 COPY media/creative-player.desktop /usr/share/applications/creative-player.desktop
 COPY media/creative-player.svg /usr/share/icons/hicolor/scalable/apps/creative-player.svg
 COPY media/mimeapps.list /etc/xdg/mimeapps.list
-# Schnellverbindung: sftp://-, ftps://- und ftp://-Links (z. B. aus dem Server Center) öffnet das FTP-Programm
-RUN sed -n 's/^MimeType=//p' /usr/share/applications/creative-ftp.desktop | tr ';' '\n' \
-    | sed '/^$/d; s/$/=creative-ftp.desktop/' >> /etc/xdg/mimeapps.list
-# Teams-Links (msteams:/l/…, z. B. „Besprechung beitreten“) öffnet die Teams-App
-RUN echo 'x-scheme-handler/msteams=gibeon-teams.desktop' >> /etc/xdg/mimeapps.list
+# Schnellverbindung: sftp://-, ftps://- und ftp://-Links (z. B. aus dem Server Center) öffnet „Dateien“
+# (das frühere FTP-Programm ist im Dateimanager aufgegangen: Geräte › Server hinzufügen)
+RUN printf 'x-scheme-handler/%s=creative-files.desktop\n' sftp ftps ftp >> /etc/xdg/mimeapps.list
 RUN chmod 755 /usr/bin/creative-player
 # Gibeon TV (Android/Fire TV): Vorlage, in die der Player seine Senderliste legt (IPTV › „Gibeon TV
 # erstellen“). Die APK baut .github/workflows/gibeon-tv.yml; Signierschlüssel wie in gibeon-tv/app.
@@ -468,9 +451,6 @@ COPY webbrowser/creative-whatsapp.desktop /usr/share/applications/creative-whats
 COPY --chmod=755 webbrowser/bin/discord /usr/bin/discord
 COPY webbrowser/discord.desktop /usr/share/applications/discord.desktop
 COPY shell/creative_shell/qml/Creative/icons/discord.svg /usr/share/icons/hicolor/scalable/apps/discord.svg
-COPY --chmod=755 webbrowser/bin/gibeon-teams /usr/bin/gibeon-teams
-COPY webbrowser/gibeon-teams.desktop /usr/share/applications/gibeon-teams.desktop
-COPY shell/creative_shell/qml/Creative/icons/gibeon-teams.svg /tmp/gibeon-teams-strich.svg
 COPY webbrowser/creative-webbrowser.svg /usr/share/icons/hicolor/scalable/apps/creative-webbrowser.svg
 COPY theme/icons/tile-icons.py /tmp/tile-icons.py
 RUN chmod 755 /usr/bin/creative-browser /usr/bin/creative-whatsapp \
@@ -479,9 +459,6 @@ RUN chmod 755 /usr/bin/creative-browser /usr/bin/creative-whatsapp \
  && rsvg-convert -w 256 -h 256 /tmp/whatsapp-kachel.svg -o /usr/lib/creative-browser/electron/resources/app/whatsapp/icon.png \
  && python3 /tmp/tile-icons.py --file /usr/share/icons/hicolor/scalable/apps/discord.svg /tmp/discord-kachel.svg \
  && rsvg-convert -w 256 -h 256 /tmp/discord-kachel.svg -o /usr/lib/creative-browser/electron/resources/app/discord/icon.png \
- && python3 /tmp/tile-icons.py --file /tmp/gibeon-teams-strich.svg /usr/share/icons/hicolor/scalable/apps/gibeon-teams.svg \
- && rsvg-convert -w 256 -h 256 /usr/share/icons/hicolor/scalable/apps/gibeon-teams.svg -o /usr/lib/creative-browser/electron/resources/app/teams/icon.png \
- && rm -f /tmp/gibeon-teams-strich.svg \
  && rm -f /tmp/tile-icons.py /tmp/whatsapp-kachel.svg /tmp/discord-kachel.svg \
  && ELECTRON_RUN_AS_NODE=1 /usr/lib/creative-browser/electron/electron -e "const p=require('path'),fs=require('fs');const a=p.join(p.dirname(process.execPath),'resources','app','package.json');console.log('Browser: Electron '+process.versions.electron+', App '+JSON.parse(fs.readFileSync(a)).version)" \
     || echo "CREATIVE BROWSER: ELECTRON STARTET NICHT"
@@ -629,14 +606,12 @@ COPY capture/bin/creative-capture /usr/bin/creative-capture
 COPY capture/creative-capture.desktop /usr/share/applications/creative-capture.desktop
 RUN chmod 755 /usr/bin/creative-capture
 
-# Iso – Installations-ISOs erstellen (aus diesem System oder als Netzinstallation)
-COPY iso/creative_iso /usr/lib/creative-iso/creative_iso
-COPY iso/bin/creative-iso /usr/bin/creative-iso
+# Installations-ISO und bootfähiger USB-Stick – in der Systemsteuerung (Wartung › Installations-ISO);
+# die frühere App „Iso“ ist darin aufgegangen. Die Arbeit macht weiter der Helfer (pkexec).
 COPY iso/creative-iso-helper /usr/libexec/creative-iso-helper
 COPY iso/org.creativeos.iso.policy /usr/share/polkit-1/actions/org.creativeos.iso.policy
-COPY iso/creative-iso.desktop /usr/share/applications/creative-iso.desktop
 COPY image/netinstall /usr/share/creative-iso/netinstall
-RUN chmod 755 /usr/bin/creative-iso /usr/libexec/creative-iso-helper /usr/share/creative-iso/netinstall/brand-iso.sh \
+RUN chmod 755 /usr/libexec/creative-iso-helper /usr/share/creative-iso/netinstall/brand-iso.sh \
  && (command -v podman >/dev/null && echo "Iso: podman da" || echo "CREATIVE-ISO: PODMAN FEHLT") \
  && mkdir -p /usr/share/creative-os && if [ "$NVIDIA" = "1" ]; then echo nvidia; else echo amd; fi > /usr/share/creative-os/variant
 
@@ -770,8 +745,8 @@ RUN systemctl enable gibeon-luefter.service
 RUN dnf install -y --skip-unavailable caddy php-fpm php-cli nss-mdns avahi && dnf clean all \
  && systemctl enable avahi-daemon.service
 # Gibeon OS Server im Heimnetz: finden (avahi-browse), Freigaben prüfen (smbclient), einhängen (gvfs)
-RUN dnf install -y --skip-unavailable avahi-tools samba-client gvfs gvfs-smb gvfs-fuse && dnf clean all \
- && for p in avahi-browse smbclient gio; do command -v "$p" >/dev/null || { echo "FEHLT: $p"; exit 1; }; done
+RUN dnf install -y --skip-unavailable avahi-tools samba-client gvfs gvfs-smb gvfs-fuse openssh-clients && dnf clean all \
+ && for p in avahi-browse smbclient gio ssh ssh-keyscan; do command -v "$p" >/dev/null || { echo "FEHLT: $p"; exit 1; }; done
 COPY server/creative-server-helper /usr/libexec/creative-server-helper
 COPY server/creative-server.service /usr/lib/systemd/system/creative-server.service
 COPY server/org.creativeos.server.policy /usr/share/polkit-1/actions/org.creativeos.server.policy
@@ -1043,7 +1018,7 @@ RUN python3 /tmp/qml-check.py \
         /usr/lib/creative-settings/creative_settings/qml/pages/UpdatesPage.qml \
         /usr/lib/creative-settings/creative_settings/qml/pages/BackupPage.qml \
         /usr/lib/creative-settings/creative_settings/qml/pages/FansPage.qml \
-        /usr/lib/creative-iso/creative_iso/qml/Main.qml \
+        /usr/lib/creative-settings/creative_settings/qml/pages/IsoPage.qml \
         /usr/lib/creative-capture/creative_capture/qml/Main.qml \
         /usr/lib/creative-notify/creative_notify/qml/Main.qml \
         /usr/lib/creative-welcome/creative_welcome/qml/Main.qml \
@@ -1097,8 +1072,6 @@ RUN QT_QPA_PLATFORM=offscreen XDG_RUNTIME_DIR=/tmp HOME=/tmp/studio-home QTWEBEN
 RUN QT_QPA_PLATFORM=offscreen XDG_RUNTIME_DIR=/tmp HOME=/tmp/cap-home timeout 60 /usr/bin/creative-capture --selftest \
     || echo "CAPTURE-SELBSTTEST FEHLGESCHLAGEN"; rm -rf /tmp/cap-home
 # Iso: Oberfläche lädt?
-RUN QT_QPA_PLATFORM=offscreen XDG_RUNTIME_DIR=/tmp HOME=/tmp/iso-home timeout 60 /usr/bin/creative-iso --selftest \
-    || echo "ISO-SELBSTTEST FEHLGESCHLAGEN"; rm -rf /tmp/iso-home
 # Notes kurz ohne Bildschirm durchtesten
 RUN QT_QPA_PLATFORM=offscreen HOME=/tmp/notes-home python3 -c "import sys; sys.path.insert(0, '/usr/lib/creative-notes'); sys.argv=['creative-notes','--selftest']; from creative_notes.__main__ import main; sys.exit(main())" \
     || echo "NOTES-SELBSTTEST FEHLGESCHLAGEN"; rm -rf /tmp/notes-home

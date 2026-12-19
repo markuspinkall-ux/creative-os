@@ -31,6 +31,13 @@ class LookTest(unittest.TestCase):
         self.assertIn("#123456", out)                      # unbekannte Farben bleiben
         self.assertEqual(look.themed(None), None)
 
+    def test_gedaempfte_schrift_lesbar(self):
+        """Überschriften wie „WAS MÖCHTEST DU?“ (rgba der hellen Graphit-Schrift) werden dunkel."""
+        out = look.themed("QLabel#section { color:rgba(220,230,255,0.6); } x { background:rgba(143,179,255,0.22); }")
+        self.assertIn("rgba(27,31,58,0.80)", out)
+        self.assertIn("rgba(79,91,227,0.22)", out)
+        self.assertNotIn("220,230,255", out)
+
     def test_default_and_write(self):
         """Nur noch Aurora (intern „porzellan“) mit festem Indigo – alte Einstellungen zählen nicht."""
         self.assertEqual(look.read(), ("porzellan", "blau"))
@@ -66,6 +73,8 @@ class LookTest(unittest.TestCase):
         seite = (ROOT / "settings/creative_settings/qml/pages/LookPage.qml").read_text()
         self.assertNotIn("look.setDesign", seite)
         self.assertNotIn("look.setAccent", seite)
+        self.assertNotIn("setMenuOpacity", seite)                         # kein „Glas des Startmenüs“ mehr
+        self.assertIn("readonly property real menuOpacity: 0", theme)
         self.assertNotIn("setAccentTint", seite)
 
     def test_nur_aurora(self):

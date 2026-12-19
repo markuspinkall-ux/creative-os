@@ -9,11 +9,6 @@ if (process.argv.includes('--discord')) {
   require('./discord/main.js');
   return;   // eslint-disable-line no-unreachable -- CommonJS: Rest des Browsers nicht laden
 }
-// Teams (Microsoft Teams Web in eigenem Fenster) ebenso – eigene App in teams/
-if (process.argv.includes('--teams')) {
-  require('./teams/main.js');
-  return;   // eslint-disable-line no-unreachable -- CommonJS: Rest des Browsers nicht laden
-}
 // Browser – Hauptprozess.
 // Jedes Fenster: unten die Tabs (je ein WebContentsView), darüber die Oberfläche (ui/), ein
 // durchsichtiger WebContentsView. Öffnet die Oberfläche ein Menü, wird sie kurz fensterhoch.
@@ -163,6 +158,22 @@ const sponsorCache = new Map();     // YouTube-Video → Abschnitte (SponsorBloc
 const SB_WORLD = 1002;
 const windows = new Set();
 const downloads = [];
+
+// Download-Ordner: der XDG-Ordner „Downloads“ – nie der persönliche Ordner selbst. Fehlt
+// user-dirs.dirs oder zeigt XDG_DOWNLOAD_DIR auf $HOME (so liefert es Electron dann), landen
+// Downloads in ~/Downloads; der Ordner wird bei Bedarf angelegt.
+function downloadDir() {
+  const home = app.getPath('home');
+  let dir = '';
+  try {
+    const conf = fs.readFileSync(path.join(process.env.XDG_CONFIG_HOME || path.join(home, '.config'), 'user-dirs.dirs'), 'utf8');
+    const m = conf.match(/^XDG_DOWNLOAD_DIR="?([^"\n]*)"?/m);
+    if (m) dir = m[1].replace(/^\$HOME/, home);
+  } catch (_) { /* keine user-dirs.dirs */ }
+  if (!dir || path.resolve(dir) === path.resolve(home)) dir = path.join(home, 'Downloads');
+  try { fs.mkdirSync(dir, { recursive: true }); } catch (_) { return app.getPath('downloads'); }
+  return dir;
+}
 let nextTabId = 1;
 let nextPromptId = 1;
 const closedTabs = [];
@@ -299,7 +310,7 @@ function prepareSession(ses, isPrivate) {
   if (APP_NAME === 'mblock' && APP_URL) setupMblockSerial(ses);
 
   ses.on('will-download', (_e, item, wc) => {
-    const dir = app.getPath('downloads');
+    const dir = downloadDir();
     let name = item.getFilename() || 'download';
     let target = path.join(dir, name);
     for (let i = 1; fs.existsSync(target); i += 1) {
@@ -1117,7 +1128,7 @@ class Win {
       case 'download-cancel': { const d = downloads.find((x) => x.id === arg1); if (d && d.state === 'progressing') d.item.cancel(); break; }
       case 'download-pause': { const d = downloads.find((x) => x.id === arg1); if (d && d.state === 'progressing') { if (d.item.isPaused()) d.item.resume(); else d.item.pause(); } break; }
       case 'downloads-clear': for (let i = downloads.length - 1; i >= 0; i -= 1) if (downloads[i].state !== 'progressing') downloads.splice(i, 1); broadcast(); break;
-      case 'downloads-folder': shell.openPath(app.getPath('downloads')); break;
+      case 'downloads-folder': shell.openPath(downloadDir()); break;
       case 'quit': app.quit(); break;
       case 'pip': this.pip(a); break;
       case 'reader': this.reader(a); break;
@@ -1165,7 +1176,8 @@ function openFtpLink(url) {
   if (openFtpLink.last === url && now - openFtpLink.at < 2000) return true;
   openFtpLink.last = url; openFtpLink.at = now;
   const { spawn } = require('child_process');
-  const exe = ['/usr/bin/creative-ftp', '/usr/lib/creative-ftp/creative-ftp'].find((f) => fs.existsSync(f));
+  // Server-Links öffnet „Dateien“ (Geräte › Server) – das eigene FTP-Programm gibt es nicht mehr
+  const exe = ['/usr/bin/creative-files'].find((f) => fs.existsSync(f));
   if (!exe) return false;
   try { spawn(exe, [url], { detached: true, stdio: 'ignore', env: { ...process.env } }).unref(); return true; } catch (_) { return false; }
 }

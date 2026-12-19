@@ -75,7 +75,8 @@ def test_widgets_im_schreibtisch():
     main = (ROOT / "shell/creative_shell/__main__.py").read_text(encoding="utf-8")
     assert '"weather", "kalender", "boerse"' in main and 'DesktopWidget("Calendar")' in main and "Radar(models[\"weatherWidget\"])" in main
     app = (ROOT / "shell/creative_shell/widgets_app.py").read_text(encoding="utf-8")
-    assert '("kalender", tr("Kalender"))' in app and '("boerse", tr("Börse"))' in app
+    assert '("kalender", tr("Kalender")' in app and '("boerse", tr("Börse")' in app
+    assert "setWidgetMonitor" not in app and "QComboBox" not in app     # keine Monitor-Auswahl mehr
 
 
 def test_anmeldung_im_aurora_design():

@@ -88,6 +88,9 @@ SettingsPage {
         }
     }
 
+    // Aus dem Konto-Menü der Taskleiste („Anderes Bild wählen …“): Bildauswahl gleich öffnen
+    Component.onCompleted: if (typeof openAvatarPicker !== "undefined" && openAvatarPicker) Qt.callLater(avatarDialog.open)
+
     ImagePicker {
         id: avatarDialog
         title: I18n.tr("Profilbild wählen")

@@ -313,7 +313,7 @@ def _table():
 def themed(value):
     """Graphit-Farben in einem Text (Stylesheet, HTML, einzelne Farbe) ins gewählte Design übersetzen."""
     global _HEX
-    if not isinstance(value, str) or "#" not in value and "rgba(255" not in value:
+    if not isinstance(value, str) or "#" not in value and "rgba(" not in value:
         return value
     table, light = _table()
     if not table:
@@ -324,6 +324,15 @@ def themed(value):
     out = _HEX.sub(lambda m: table.get(m.group(0).lower(), m.group(0)), value)
     if light:
         out = re.sub(r"rgba\(\s*255\s*,\s*255\s*,\s*255\s*,", "rgba(27,31,58,", out)
+
+        # Gedämpfte Schrift (Graphit-Textfarbe #dce6ff mit Deckkraft) wäre auf hellem Grund fast
+        # unsichtbar – dunkle Schrift, etwas kräftiger, damit Überschriften wie „WAS MÖCHTEST DU?“
+        # gut lesbar bleiben. Akzent mit Deckkraft (#8fb3ff) wird zum Aurora-Indigo.
+        def schrift(m):
+            a = float(m.group(1))
+            return f"rgba(27,31,58,{a + (1 - a) * 0.5:.2f})"
+        out = re.sub(r"rgba\(\s*220\s*,\s*230\s*,\s*255\s*,\s*([0-9.]+)\s*\)", schrift, out)
+        out = re.sub(r"rgba\(\s*143\s*,\s*179\s*,\s*255\s*,", "rgba(79,91,227,", out)
     if read()[1] == "grau":
         # Knöpfe in Akzentfarbe: auf dunklem Grau helle statt dunkle Schrift
         acc = palette()["accent"].lower()

@@ -24,6 +24,7 @@ from creative_shell.region import RegionConsent  # noqa: E402
 
 from .apps import AppsModel  # noqa: E402
 from .software_entfernen import SoftwareRemovalModel  # noqa: E402
+from .iso_erstellen import IsoMaker  # noqa: E402
 from .displays import DisplayModel  # noqa: E402
 from .backup import BackupModel  # noqa: E402
 from .cleanup import CleanupModel  # noqa: E402
@@ -56,6 +57,7 @@ PAGES = {
     "fans": "fans", "luefter": "fans", "lüfter": "fans", "kuehlung": "fans",
     "apps": "apps", "programme": "apps", "anwendungen": "apps",
     "software-entfernen": "software-entfernen", "deinstallieren": "software-entfernen", "entfernen": "software-entfernen",
+    "iso": "iso", "installations-iso": "iso", "usb": "iso", "usb-stick": "iso",
     "users": "users", "benutzer": "users", "konten": "users", "benutzerkonten": "users",
 }
 
@@ -64,6 +66,7 @@ def main():
     parser = argparse.ArgumentParser(prog="creative-settings")
     parser.add_argument("--page", default="network")
     parser.add_argument("--neuerungen", action="store_true", help="Update-Center mit „Was ist neu?“ öffnen")
+    parser.add_argument("--profilbild", action="store_true", help="System › Dein Konto: gleich die Bildauswahl öffnen")
     args, _rest = parser.parse_known_args()
 
     QQuickStyle.setStyle("Basic")
@@ -102,6 +105,7 @@ def main():
         "users": UsersModel(),
         "apps": AppsModel(),
         "softwareRemoval": SoftwareRemovalModel(),
+        "iso": IsoMaker(),
         "look": LookModel(qml_root / "Creative" / "wallpapers"),
     }
     ctx = engine.rootContext()
@@ -110,6 +114,7 @@ def main():
     from creative_shell.icons import IconFiles
     icon_files = IconFiles()
     ctx.setContextProperty("iconFiles", icon_files)   # App-Symbole (Seite „Apps“) wie im Startmenü
+    ctx.setContextProperty("openAvatarPicker", bool(args.profilbild))
     ctx.setContextProperty("startPage", "updates" if args.neuerungen else PAGES.get(args.page.lower(), "network"))
     ctx.setContextProperty("showNews", args.neuerungen)
 

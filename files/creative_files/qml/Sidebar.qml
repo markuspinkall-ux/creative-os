@@ -3,6 +3,8 @@ import QtQuick.Controls.Basic
 import Creative
 
 Rectangle {
+    id: side
+    signal addServerRequested()
     color: Theme.footer
 
     Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.tint(0.05) }
@@ -61,6 +63,12 @@ Rectangle {
                     onClicked: fm.openDrive(index)
                     onEjectClicked: fm.ejectDrive(index)
                 }
+            }
+            NavRow {
+                indent: 10
+                text: I18n.tr("Server hinzufügen")
+                icon: "plus"
+                onClicked: side.addServerRequested()
             }
         }
     }

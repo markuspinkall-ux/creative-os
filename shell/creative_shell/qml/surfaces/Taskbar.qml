@@ -273,7 +273,7 @@ Item {
                 Accessible.onPressAction: shell.toggleCalendar(root.screenName)
             }
 
-            // Profilbild – öffnet das Startmenü (Benutzer, Sperren, Ein/Aus)
+            // Profilbild – öffnet das Konto-Menü (Profilbild ändern)
             Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 32; height: 32
@@ -295,10 +295,11 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: shell.toggleStartMenu(root.screenName)
+                    onClicked: shell.toggleAccount(root.screenName)
                 }
                 Accessible.role: Accessible.Button
                 Accessible.name: I18n.tr("Benutzer: ") + session.userName
+                Accessible.onPressAction: shell.toggleAccount(root.screenName)
             }
         }
     }

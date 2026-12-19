@@ -14,7 +14,9 @@ Item {
 
     property string screenName
     // Welcher Teil gezeigt wird: Klick auf Lautstärke, Drucker, Uhr (Kalender) – sonst Netzwerk & Co.
-    readonly property string sec: ["volume", "printer", "calendar"].indexOf(shell.panelFocus) >= 0 ? shell.panelFocus : "network"
+    readonly property string sec: ["volume", "printer", "calendar", "konto"].indexOf(shell.panelFocus) >= 0 ? shell.panelFocus : "network"
+    property var avatarChoices: []
+    property string avatarError: ""
 
     onSecChanged: if (root.visible) root.opened()
 
@@ -26,6 +28,7 @@ Item {
         brightness.refresh()
         printers.refresh()
         calendar.reset()
+        if (root.sec === "konto") { root.avatarChoices = session.avatarChoices(); root.avatarError = "" }
         flick.contentY = 0
         root.forceActiveFocus()
     }
@@ -417,6 +420,125 @@ Item {
                     CalendarView {
                         id: calendar
                         width: parent.width
+                    }
+                }
+                Column {
+                    id: konto
+                    width: parent.width
+                    spacing: 14
+                    visible: root.sec === "konto"
+                    readonly property bool previewing: session.avatarPreview.length > 0
+                    // ---------- Konto: Profilbild ändern ----------
+                    Row {
+                        spacing: 14
+                        Item {
+                            width: 72; height: 72
+                            Avatar {
+                                anchors.centerIn: parent
+                                size: 68
+                                source: konto.previewing ? session.avatarPreview : session.avatar
+                                initials: session.initials
+                            }
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: width / 2
+                                color: "transparent"
+                                border.width: 3
+                                border.color: konto.previewing ? Theme.accent : "transparent"
+                            }
+                        }
+                        Column {
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 4
+                            SectionTitle { text: session.fullName; font.pixelSize: 16 }
+                            BodyText {
+                                width: 230
+                                text: konto.previewing ? I18n.tr("Vorschau – so sieht dein neues Profilbild aus.")
+                                      : I18n.tr("Profilbild für Startmenü, Sperr- und Anmeldebildschirm")
+                                color: konto.previewing ? Theme.accent : Theme.textMuted
+                            }
+                        }
+                    }
+                    Row {
+                        visible: konto.previewing
+                        spacing: 8
+                        CButton {
+                            text: I18n.tr("Übernehmen")
+                            primary: true
+                            onClicked: root.avatarError = session.applyAvatar()
+                        }
+                        CButton { text: I18n.tr("Verwerfen"); onClicked: { session.discardAvatar(); root.avatarError = "" } }
+                    }
+                    BodyText {
+                        visible: root.avatarError.length > 0
+                        width: parent.width
+                        text: root.avatarError
+                        color: Theme.flame
+                    }
+                    SectionTitle { text: I18n.tr("Aus deinen Bildern"); visible: root.avatarChoices.length > 0 }
+                    Grid {
+                        visible: root.avatarChoices.length > 0
+                        columns: 4
+                        spacing: 10
+                        Repeater {
+                            model: root.avatarChoices
+                            delegate: Item {
+                                required property string modelData
+                                width: 72; height: 72
+                                Image {
+                                    anchors.fill: parent
+                                    anchors.margins: 2
+                                    source: modelData
+                                    sourceSize.width: 144
+                                    sourceSize.height: 144
+                                    fillMode: Image.PreserveAspectCrop
+                                    asynchronous: true
+                                }
+                                // Ecken abrunden (ohne Maske, läuft auch mit Software-Grafik)
+                                Rectangle {
+                                    anchors.fill: parent
+                                    radius: 16
+                                    color: "transparent"
+                                    border.width: 4
+                                    border.color: Theme.surface
+                                }
+                                Rectangle {
+                                    anchors.fill: parent
+                                    anchors.margins: 1
+                                    radius: 15
+                                    color: "transparent"
+                                    border.width: 2
+                                    border.color: pick.containsMouse ? Theme.accent : Theme.hairline
+                                }
+                                MouseArea {
+                                    id: pick
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: root.avatarError = session.previewAvatar(modelData)
+                                }
+                                Accessible.role: Accessible.Button
+                                Accessible.name: I18n.tr("Als Profilbild wählen")
+                            }
+                        }
+                    }
+                    BodyText {
+                        visible: root.avatarChoices.length === 0
+                        width: parent.width
+                        text: I18n.tr("Leg Bilder in deinen Ordner „Bilder“ – dann kannst du sie hier mit einem Klick wählen.")
+                        color: Theme.textMuted
+                    }
+                    Row {
+                        spacing: 8
+                        CButton {
+                            text: I18n.tr("Anderes Bild wählen …")
+                            onClicked: { shell.closePopups(); session.openAccountSettings() }
+                        }
+                        CButton {
+                            visible: session.avatar.length > 0 && !konto.previewing
+                            text: I18n.tr("Bild entfernen")
+                            onClicked: session.removeAvatar()
+                        }
                     }
                 }
             }

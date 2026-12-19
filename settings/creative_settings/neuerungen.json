@@ -19,7 +19,17 @@
       "Taskleiste wie im Entwurf: links das G im dunklen Indigo und die Apps ohne Trenner, rechts schlicht Datum und Uhrzeit, Akku, WLAN, Ton und dein Profilbild – der Tray sitzt jetzt standardmäßig unten, der Papierkorb im Startmenü",
       "Fensterrahmen und Browser im Aurora-Look: Titelleisten in einem seichten Weiß-Grau (nicht zu hell), der Browser hell mit Indigo, Tab-Leiste passend zum Rahmen, Startseite mit Aurora-Hintergrund und dem G",
       "Systemsteuerung › Software entfernen: alle nachträglich installierten Programme (Apps und zusätzliche Systempakete) auf einen Blick – mit „Deinstallieren“ wie bei Windows",
-      "Taskleiste: von rechts nach links Profilbild, Uhrzeit und Systemtray"
+      "Taskleiste: von rechts nach links Profilbild, Uhrzeit und Systemtray",
+      "Dateien › Geräte › Server hinzufügen: FTP-, FTPS- und SFTP-Server als Verknüpfung – Dateien hineinziehen, umbenennen und per Rechtsklick löschen wie in jedem Ordner; das eigene FTP-Programm ist darin aufgegangen (gespeicherte Server werden übernommen)",
+      "Dateien: Rechte per Rechtsklick › „Rechte ändern …“ mit Häkchen für Besitzer, Gruppe und Alle – auch auf SFTP-Servern",
+      "Browser: Downloads landen im Ordner „Downloads“ statt im persönlichen Ordner",
+      "Systemsteuerung › Wartung › Installations-ISO: Installations-ISO erstellen und bootfähige USB-Sticks schreiben – die App „Iso“ ist darin aufgegangen",
+      "Musikstudio › Stimmen: der Stimmenklon ist jetzt ein Bereich im Musikstudio (eigene Stimmen bleiben erhalten)",
+      "Besser lesbar im Aurora-Design: Überschriften und graue Hinweise in Musikstudio, Stimmen und anderen Programmen sind dunkler",
+      "Entfernt: Teams und Thumbnail Studio",
+      "Systemsteuerung › Darstellung: „Glas des Startmenüs“ entfernt – das Startmenü nutzt immer das Aurora-Glas",
+      "Widgets: übersichtliche Auswahl wie in Systemsteuerung › Apps (Schieberegler je Widget, Katalog-Widgets direkt installieren); die Monitor-Auswahl ist weg – ein Widget kommt auf einen anderen Monitor, indem man es dorthin zieht",
+      "Taskleiste: Klick aufs Profilbild ganz rechts öffnet das Konto-Menü – Profilbild mit einem Klick aus deinen Bildern ändern"
     ]
   },
   {

@@ -5,6 +5,8 @@ import Creative
 // „Dieser PC“: Ordner und Laufwerke auf einen Blick.
 Flickable {
     id: pc
+    signal addServerRequested()
+    signal serverMenuRequested(var drive, int index, Item src, real mx, real my)
     contentHeight: col.height + 44
     clip: true
     boundsBehavior: Flickable.StopAtBounds
@@ -68,7 +70,18 @@ Flickable {
                     color: dm.containsMouse ? Theme.tint(0.06) : (usb ? Theme.tint(0.05) : Theme.tint(0.03))
                     border.color: usb ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.4) : Theme.tint(0.06)
 
-                    MouseArea { id: dm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: fm.openDrive(index) }
+                    MouseArea {
+                        id: dm
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        onClicked: (mouse) => {
+                            if (mouse.button === Qt.RightButton) {
+                                if (modelData.remote === true) pc.serverMenuRequested(modelData, index, dm, mouse.x, mouse.y)
+                            } else fm.openDrive(index)
+                        }
+                    }
 
                     Rectangle {
                         x: 18
@@ -146,6 +159,47 @@ Flickable {
                     Accessible.role: Accessible.Button
                     Accessible.name: modelData.name + ", " + modelData.info
                 }
+            }
+            // FTP, FTPS oder SFTP als Verknüpfung – danach ein Ordner wie jeder andere
+            Rectangle {
+                id: addCard
+                width: (driveGrid.width - (driveGrid.columns - 1) * 12) / driveGrid.columns
+                height: 84
+                radius: 14
+                color: am.containsMouse ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.08) : "transparent"
+                border.color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, am.containsMouse ? 0.55 : 0.3)
+                border.width: 1.5
+                MouseArea { id: am; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: pc.addServerRequested() }
+                Rectangle {
+                    x: 18
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 48; height: 48; radius: 12
+                    color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.12)
+                    SvgIcon { anchors.centerIn: parent; name: "plus"; size: 22 }
+                }
+                Column {
+                    x: 82
+                    width: addCard.width - 100
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 4
+                    Text {
+                        text: I18n.tr("Server hinzufügen")
+                        color: Theme.text
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 14
+                        font.bold: true
+                    }
+                    Text {
+                        width: parent.width
+                        elide: Text.ElideRight
+                        text: I18n.tr("FTP, FTPS oder SFTP – Dateien hineinziehen wie in einen Ordner")
+                        color: Theme.textMuted
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 12
+                    }
+                }
+                Accessible.role: Accessible.Button
+                Accessible.name: I18n.tr("Server hinzufügen")
             }
         }
     }

@@ -112,6 +112,8 @@ def main():
         return app.exec()
 
     start = start_folder(sys.argv[1:])
+    # ftp://-, ftps://- und sftp://-Links (Browser, Server Center) öffnen den Server hier
+    link = next((a for a in sys.argv[1:] if a.lower().startswith(("ftp://", "ftps://", "sftp://"))), None)
     fm = FileManager(None if start == "trash:" else start)
     if start == "trash:":
         fm.openPage("trash")
@@ -121,6 +123,8 @@ def main():
     if not engine.rootObjects():
         return 1
 
+    if link:
+        QTimer.singleShot(400, lambda: fm.openLink(link))
     signal.signal(signal.SIGINT, lambda *_: app.quit())
     ticker = QTimer()
     ticker.start(300)

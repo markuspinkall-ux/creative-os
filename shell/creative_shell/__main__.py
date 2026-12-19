@@ -480,10 +480,10 @@ class ShellController(QObject):
     def toggleQuickSection(self, name, section):
         """Tray-Symbol angeklickt: nur diesen Teil des Schnellzugriffs zeigen (volume/printer/network/calendar).
         Ist der Schnellzugriff schon mit einem anderen Teil offen, wird nur umgeschaltet."""
-        section = section if section in ("volume", "printer", "network", "calendar") else "network"
-        # Kalender gehört zur Uhr unten in der Taskleiste: über der Taskleiste rechts aufgehen,
-        # mit demselben Abstand wie die anderen Menüs (vorher oben rechts mit großem Abstand)
-        side = "right" if section == "calendar" else self._tray_home()
+        section = section if section in ("volume", "printer", "network", "calendar", "konto") else "network"
+        # Kalender und Konto gehören zu Uhr und Profilbild unten rechts in der Taskleiste: über der
+        # Taskleiste rechts aufgehen, mit demselben Abstand wie die anderen Menüs
+        side = "right" if section in ("calendar", "konto") else self._tray_home()
         if self._open.get("panel") == name and self._panel_focus != section and self._tray_side.get("panel") == side:
             self._panel_focus = section
             self.openChanged.emit()
@@ -503,6 +503,11 @@ class ShellController(QObject):
     @Slot(str)
     def toggleBluetooth(self, name):
         self._toggle(name, "bluetooth")
+
+    @Slot(str)
+    def toggleAccount(self, name):
+        """Klick aufs Profilbild ganz rechts: Konto-Menü (Profilbild ändern)."""
+        self.toggleQuickSection(name, "konto")
 
     @Slot(str)
     def toggleCalendar(self, name):

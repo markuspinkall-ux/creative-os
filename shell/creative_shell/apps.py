@@ -74,10 +74,10 @@ FOLDER_NAME = "Gibeon OS Suite"
 NOT_IN_FOLDER = {"creative-installer.desktop", "creative-browser.desktop"}   # Browser gehört direkt ins Startmenü
 SUITE = {
     "creative-art.desktop", "creative-capture.desktop", "creative-3d.desktop",
-    "creative-cut.desktop", "creative-ftp.desktop",
-    "creative-iso.desktop", "creative-magazin.desktop", "creative-player.desktop",
+    "creative-cut.desktop",
+    "creative-magazin.desktop", "creative-player.desktop",
     "creative-writer.desktop", "gibeon-studio.desktop", "gibeon-bildgenerator.desktop",
-    "gibeon-thumbnail.desktop", "gibeon-musik.desktop", "gibeon-lieder.desktop", "gibeon-stimmen.desktop",
+    "gibeon-musik.desktop", "gibeon-lieder.desktop",
 }
 # Broadcast, Deck, Shots, Widgets, Pictures, 3D-Ansicht und Taskmanager stehen nicht im Startmenü (NoDisplay):
 # der Taskmanager kommt wie bei Windows mit Strg+Umschalt+Esc oder Strg+Alt+Entf;
@@ -154,7 +154,6 @@ CATEGORY_OVERRIDE = {      # eigene Apps, wo die Freedesktop-Kategorie nicht pas
     "creative-notes.desktop": "Büro",
     "creative-deck.desktop": "Kreativ und Medien",
     "creative-shots.desktop": "Kreativ und Medien",
-    "creative-iso.desktop": "Werkzeuge",
     "creative-files.desktop": "Werkzeuge",
     # Hilfe und Rückmeldung
     "gibeon-fehler-melden.desktop": "Support",
@@ -162,7 +161,6 @@ CATEGORY_OVERRIDE = {      # eigene Apps, wo die Freedesktop-Kategorie nicht pas
     # Kommunikation
     "creative-whatsapp.desktop": "Kommunikation",
     "discord.desktop": "Kommunikation",
-    "gibeon-teams.desktop": "Kommunikation",
     "creative-mail.desktop": "Kommunikation",
     "creative-gamelauncher.desktop": "Gamelauncher",
     # KI-Werkzeuge in einer eigenen Gruppe
@@ -171,8 +169,6 @@ CATEGORY_OVERRIDE = {      # eigene Apps, wo die Freedesktop-Kategorie nicht pas
     "gibeon-bildgenerator.desktop": "KI Tools",
     "gibeon-musik.desktop": "KI Tools",
     "gibeon-lieder.desktop": "KI Tools",
-    "gibeon-thumbnail.desktop": "KI Tools",
-    "gibeon-stimmen.desktop": "KI Tools",
     # Spiele-Plattformen bekommen eine eigene Gruppe
     "gibeon-epic.desktop": "Gamelauncher",
     "steam.desktop": "Gamelauncher",
