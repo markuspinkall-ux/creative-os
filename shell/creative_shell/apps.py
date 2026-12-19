@@ -213,7 +213,21 @@ def is_foreign(entry):
 def is_android(entry):
     """Verknüpfungen, die Waydroid früher angelegt hat – Android ist entfernt, sie starten nichts mehr."""
     did = entry.desktop_id.lower()
-    return did.startswith("waydroid") or "X-WayDroid-App" in (entry.categories or ())
+    return (did.startswith("waydroid") or "X-WayDroid-App" in (entry.categories or ())
+            or (entry.exec or "").strip().lower().startswith(("waydroid", "/usr/bin/waydroid")))
+
+
+def program_missing(exec_line):
+    """Zeigt die Verknüpfung auf ein Programm, das es nicht mehr gibt (fester Pfad, deinstalliert)?
+    Programme ohne Pfad werden nicht geprüft – die findet erst die Sitzung über ihren PATH."""
+    import shlex
+    try:
+        args = shlex.split(exec_line or "")
+    except ValueError:
+        return False
+    while args and (args[0] == "env" or ("=" in args[0] and not args[0].startswith("/"))):
+        args = args[1:]
+    return bool(args) and args[0].startswith("/") and not os.path.exists(args[0])
 
 
 def category_of(entry):
@@ -310,7 +324,12 @@ def parse_desktop_file(path, desktop_id, langs):
         s.get("Terminal", "").lower() == "true",
     )
     entry.categories = [c for c in s.get("Categories", "").split(";") if c]
-    entry.hidden = no_display or desktop_id in ALWAYS_HIDDEN or is_android(entry)
+    # Überreste deinstallierter Programme (Android-Apps wie Kontakte oder Messages, gelöschte
+    # AppImages) gelten als nicht installiert – auch nicht unter „Ausgeblendete Apps“ oder in der
+    # Systemsteuerung › Apps
+    if is_android(entry) or program_missing(entry.exec):
+        return None
+    entry.hidden = no_display or desktop_id in ALWAYS_HIDDEN
     return entry
 
 
@@ -534,12 +553,18 @@ class AppModel(QAbstractListModel):
                 self._apply_filter()
 
     def hidden_apps(self):
-        """Ausgeblendete Apps (nur solche, die es noch gibt) – für Systemsteuerung › Darstellung."""
+        """Ausgeblendete Apps (nur solche, die es noch gibt) – für Systemsteuerung › Darstellung.
+        Deinstallierte fliegen dabei auch aus der gespeicherten Liste."""
         rows = []
-        for desktop_id in config.load()["hiddenStartApps"]:
+        stored = config.load()["hiddenStartApps"]
+        keep = []
+        for desktop_id in stored:
             entry = self._by_id.get(desktop_id) if isinstance(desktop_id, str) else None
             if entry:
+                keep.append(desktop_id)
                 rows.append({"desktopId": desktop_id, "name": entry.name, "icon": entry.icon})
+        if self._by_id and keep != list(stored):
+            config.set_value("hiddenStartApps", keep)
         rows.sort(key=lambda r: _plain(r["name"]))
         return rows
 

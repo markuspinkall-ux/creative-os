@@ -20,6 +20,22 @@ glideEnabled=false
 fadeEnabled=false
 squashEnabled=false
 magiclampEnabled=false
+# Kein Arbeitsflächen-Umschalter: Übersicht (zeigt oben die Arbeitsflächen), Wechsel-Anzeige und
+# Schiebe-Animation sind aus, es gibt nur eine Arbeitsfläche
+overviewEnabled=false
+desktopchangeosdEnabled=false
+slideEnabled=false
+
+[Desktops]
+Number=1
+Rows=1
+
+[ElectricBorders]
+# Ecke oben links öffnet nichts (KDE: Übersicht mit Arbeitsflächen)
+TopLeft=None
+
+[Effect-overview]
+BorderActivate=9
 
 [Effect-blur]
 BlurStrength=10

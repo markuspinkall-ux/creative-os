@@ -164,5 +164,48 @@ SettingsPage {
         }
     }
 
-    Component.onCompleted: apps.refresh()
+    // Ausgeblendete Apps (früher unter Darstellung): zuerst nur der erste Eintrag; beim Drüberfahren
+    // (oder Klick auf „weitere“) klappt die Karte auf und bleibt offen, solange die Seite offen ist.
+    property bool hiddenOpen: false
+
+    Card {
+        title: I18n.tr("Ausgeblendete Apps")
+        subtitle: I18n.tr("Apps, die du im Startmenü per Rechtsklick › „Aus Startmenü entfernen“ ausgeblendet hast")
+        HoverHandler {
+            onHoveredChanged: if (hovered && look.hiddenApps.length > 1) root.hiddenOpen = true
+        }
+        Repeater {
+            model: look.hiddenApps
+            delegate: SettingRow {
+                required property var modelData
+                required property int index
+                visible: index === 0 || root.hiddenOpen
+                label: modelData.name
+                hint: I18n.tr("Ausgeblendet")
+                last: root.hiddenOpen ? index === look.hiddenApps.length - 1
+                                         : look.hiddenApps.length === 1
+                CButton {
+                    text: I18n.tr("Wieder anzeigen")
+                    onClicked: { look.showInStartMenu(modelData.desktopId); apps.refresh() }
+                }
+            }
+        }
+        SettingRow {
+            visible: !root.hiddenOpen && look.hiddenApps.length > 1
+            label: "+ " + (look.hiddenApps.length - 1) + (look.hiddenApps.length === 2 ? I18n.tr(" weitere App") : I18n.tr(" weitere Apps"))
+            hint: I18n.tr("Mit der Maus drüberfahren, um alle zu sehen")
+            last: true
+            CButton { text: I18n.tr("Alle zeigen"); onClicked: root.hiddenOpen = true }
+        }
+        SettingRow {
+            visible: look.hiddenApps.length === 0
+            label: I18n.tr("Keine ausgeblendeten Apps")
+            hint: I18n.tr("Alle Apps erscheinen im Startmenü")
+            last: true
+        }
+    }
+
+    // Schalter hier aus/an = App im Startmenü aus-/eingeblendet – Liste unten mitziehen
+    Connections { target: apps; function onChanged() { look.refreshHiddenApps() } }
+    Component.onCompleted: { apps.refresh(); look.refreshHiddenApps() }
 }

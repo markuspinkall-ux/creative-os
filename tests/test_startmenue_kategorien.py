@@ -135,3 +135,18 @@ def test_android_entfernt(tmp_path):
                  "Categories=X-WayDroid-App;\n", encoding="utf-8")
     e = apps.parse_desktop_file(f, f.name, ["de"])
     assert e is None or e.hidden
+
+
+def test_deinstallierte_und_android_verknuepfungen_fehlen(tmp_path):
+    """Kontakte/Messages aus der alten Android-Funktion und Verknüpfungen auf gelöschte Programme
+    erscheinen nirgends mehr – auch nicht unter „Ausgeblendete Apps“."""
+    android = tmp_path / "waydroid.com.android.contacts.desktop"
+    android.write_text("[Desktop Entry]\nType=Application\nName=Kontakte\nExec=waydroid app launch com.android.contacts\n")
+    weg = tmp_path / "alt.desktop"
+    weg.write_text("[Desktop Entry]\nType=Application\nName=Alt\nExec=/home/x/Apps/gibtsnicht.AppImage %U\n")
+    da = tmp_path / "da.desktop"
+    da.write_text("[Desktop Entry]\nType=Application\nName=Da\nExec=env A=1 /bin/sh -c true\n")
+    assert apps.parse_desktop_file(android, android.name, ["de"]) is None
+    assert apps.parse_desktop_file(weg, weg.name, ["de"]) is None
+    assert apps.parse_desktop_file(da, da.name, ["de"]) is not None
+    assert not apps.program_missing("discord --start-minimized")      # ohne Pfad: nicht prüfen
