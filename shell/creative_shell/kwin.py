@@ -92,6 +92,16 @@ class KWinBridge(QObject):
     def activate(self, window_id):
         self._with_window(window_id, "w.minimized = false; workspace.activeWindow = w;")
 
+    def bring_to_output(self, window_id, output_name):
+        """Fenster auf einen anderen Monitor holen und nach vorn bringen. Maximierte Fenster
+        bleiben maximiert – KWin passt sie an den neuen Monitor an."""
+        self._with_window(
+            window_id,
+            "const out = (workspace.screens || []).find(s => s.name === " + json.dumps(output_name) + ");\n"
+            "    w.minimized = false;\n"
+            "    if (out && w.output !== out) workspace.sendClientToScreen(w, out);\n"
+            "    workspace.activeWindow = w;")
+
     def minimize(self, window_id):
         self._with_window(window_id, "w.minimized = true;")
 
