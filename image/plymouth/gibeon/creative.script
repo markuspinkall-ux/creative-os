@@ -92,8 +92,13 @@ fun zeige_meldung(text) {
     meldung.SetImage(bildtext);
     meldung.SetPosition(mx - bildtext.GetWidth() / 2, my + groesse / 2 + 40 * fac, 20);
 }
-Plymouth.SetMessageFunction(zeige_meldung);
-Plymouth.SetUpdateStatusFunction(zeige_meldung);
+# Lade-Meldungen von systemd & Co. („Started …“, Dienstnamen) zeigt der Startbildschirm nicht –
+# nur Logo und Ring. Text gibt es nur noch beim Einspielen eines Updates (unten) und bei der
+# Passwortabfrage einer verschlüsselten Platte.
+fun keine_meldung(text) {
+}
+Plymouth.SetMessageFunction(keine_meldung);
+Plymouth.SetUpdateStatusFunction(keine_meldung);
 
 fun system_update(wert) {
     fortschritt = wert / 100;
