@@ -76,3 +76,17 @@ def test_widgets_im_schreibtisch():
     assert '"weather", "kalender", "boerse"' in main and 'DesktopWidget("Calendar")' in main and "Radar(models[\"weatherWidget\"])" in main
     app = (ROOT / "shell/creative_shell/widgets_app.py").read_text(encoding="utf-8")
     assert '("kalender", tr("Kalender"))' in app and '("boerse", tr("Börse"))' in app
+
+
+def test_anmeldung_im_aurora_design():
+    login = ROOT / "login/creative"
+    main = (login / "Main.qml").read_text(encoding="utf-8")
+    assert 'source: "AuroraLive.qml"' in main and 'aurora/bild.svg' in main
+    assert "readonly property bool light: true" in main and 'accent: "#4f5be3"' in main
+    assert "id: loginCard" in main and "WelleLive" not in main
+    for f in ("grund.svg", "bild.svg", "ebenen.json"):
+        assert (login / "aurora" / f).exists(), f
+    import json
+    data = json.loads((login / "aurora/ebenen.json").read_text())
+    desk = json.loads((ROOT / "shell/creative_shell/qml/Creative/wallpapers/szenen/aurora/ebenen.json").read_text())
+    assert data == desk, "Anmeldung und Schreibtisch zeigen dieselben Wellen"
