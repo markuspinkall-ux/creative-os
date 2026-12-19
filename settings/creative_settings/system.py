@@ -756,8 +756,8 @@ class LookModel(QObject):
         default = _look.default_wallpaper(self._builtin.parent.parent)
         if default.exists():
             images.append({"path": "", "url": QUrl.fromLocalFile(str(default)).toString(),
-                           "label": tr("Welle – Standard (bewegt)")})
-        # Seit Dez. 2026 ist „Welle“ (in der Akzentfarbe) der einzige mitgelieferte Hintergrund;
+                           "label": tr("Aurora – Standard (bewegt)")})
+        # Seit Dez. 2026 ist „Aurora“ der einzige mitgelieferte Hintergrund;
         # dazu kommen die eigenen Bilder aus dem Ordner „Bilder“.
         home = Path.home()
         pics = home / "Bilder"

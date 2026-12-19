@@ -15,7 +15,7 @@ SettingsPage {
         subtitle: I18n.tr("Aurora – hell, mit sanft bewegten Pastellwellen und Akzent in Indigo")
         Row {
             spacing: 16
-            bottomPadding: 6
+            bottomPadding: 14
             Rectangle {
                 width: 220; height: 124; radius: 14
                 clip: true
