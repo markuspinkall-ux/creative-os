@@ -73,6 +73,6 @@ def test_widgets_im_schreibtisch():
                  "radar.attribution", "calendarWidget.data", "stocksWidget.data", 'icon: "code"'):
         assert teil in qml, teil
     main = (ROOT / "shell/creative_shell/__main__.py").read_text(encoding="utf-8")
-    assert '"kalender", "boerse")' in main and 'DesktopWidget("Calendar")' in main and "Radar(models[\"weatherWidget\"])" in main
+    assert '"weather", "kalender", "boerse"' in main and 'DesktopWidget("Calendar")' in main and "Radar(models[\"weatherWidget\"])" in main
     app = (ROOT / "shell/creative_shell/widgets_app.py").read_text(encoding="utf-8")
     assert '("kalender", tr("Kalender"))' in app and '("boerse", tr("Börse"))' in app
