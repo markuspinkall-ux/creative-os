@@ -1,11 +1,16 @@
 [
  {
   "datum": "2026-12-19",
-  "titel": "Neues Design: Startbildschirm, Hintergrund und Logo",
+  "titel": "Neues Design: Aurora",
   "neu": [
    "Neues Design, Teil 1: Startbildschirm im hellen Aurora-Look – das neue G im Glaskreis, ein Ring füllt sich mit dem Startfortschritt, ein Lichtpunkt läuft um ihn herum, dahinter wandern Pastellwellen langsam hin und her",
    "Neuer Hintergrund „Aurora“: heller Pastellgrund mit fließenden Wellen und Lichtkanten, die sich langsam bewegen (auch auf dem Sperrbildschirm als Standbild)",
-   "Neues Gibeon-Logo: das „G“ ersetzt die Rakete – im Startknopf (dreht sich beim Klick) und als Systemlogo"
+   "Neues Gibeon-Logo: das „G“ ersetzt die Rakete – im Startknopf (dreht sich beim Klick) und als Systemlogo",
+   "Ein einheitliches helles Design „Aurora“ mit Akzent in Indigo ersetzt Graphit und Porzellan – Akzentfarbe und Einfärben gibt es nicht mehr",
+   "Startmenü mit Startseite: „Angeheftet“ (Rechtsklick › An Start anheften oder Vom Start lösen) und „Zuletzt geöffnet“, alle Apps hinter „Alle Apps“",
+   "Suche im Startmenü: „In Gibeon OS suchen oder AI fragen…“ – mit „AI fragen“ (oder Enter, wenn keine App passt) öffnet sich der KI-Chat mit deiner Frage",
+   "Neue Widgets im Aurora-Look: Wetter mit Regenradar der letzten zwei Stunden und fünf Tagen Vorhersage, Kalender mit Monatsansicht und deinen Terminen (iCal, z. B. Google-Kalender) und Börse mit Kursen und Tagesverlauf",
+   "Alle Widgets bekommen eine einheitliche Kopfzeile mit Symbol-Kachel; das Entwickler-Widget zeigt seine Zahlen jetzt als Kacheln, die Regionen als Balken"
   ]
  },
  {

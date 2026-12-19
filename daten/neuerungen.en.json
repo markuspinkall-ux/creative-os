@@ -1,11 +1,16 @@
 [
  {
   "datum": "2026-12-19",
-  "titel": "New design: boot screen, wallpaper and logo",
+  "titel": "New design: Aurora",
   "neu": [
    "New design, part 1: boot screen in the light Aurora look – the new G in a glass circle, a ring fills with the boot progress, a spark of light circles it, pastel waves drift slowly back and forth behind it",
    "New wallpaper “Aurora”: light pastel background with flowing waves and light edges that move slowly (also on the lock screen as a still image)",
-   "New Gibeon logo: the “G” replaces the rocket – in the start button (spins when clicked) and as the system logo"
+   "New Gibeon logo: the “G” replaces the rocket – in the start button (spins when clicked) and as the system logo",
+   "A single light design “Aurora” with an indigo accent replaces Graphit and Porzellan – accent colours and tinting are gone",
+   "Start menu with a home page: “Pinned” (right-click › Pin to Start or Unpin from Start) and “Recently opened”, all apps behind “All apps”",
+   "Start menu search: “Search Gibeon OS or ask AI…” – “Ask AI” (or Enter when no app matches) opens the AI chat with your question",
+   "New widgets in the Aurora look: weather with rain radar for the last two hours and a five-day forecast, a calendar with month view and your appointments (iCal, e.g. Google Calendar), and stocks with prices and the day's chart",
+   "All widgets get a consistent header with an icon tile; the developer widget now shows its numbers as tiles and the regions as bars"
   ]
  },
  {
