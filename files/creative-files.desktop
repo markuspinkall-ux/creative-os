@@ -6,13 +6,13 @@ GenericName=Dateimanager
 GenericName[en]=File manager
 Comment=Ordner, Laufwerke und USB-Sticks öffnen
 Comment[en]=Open folders, drives and USB sticks
-Keywords=Dateien;Ordner;Explorer;Dateimanager;Laufwerk;USB;Papierkorb;
-Keywords[en]=Files;Folders;Explorer;File manager;Drive;USB;Trash;Recycle bin;
+Keywords=Dateien;Ordner;Explorer;Dateimanager;Laufwerk;USB;Papierkorb;FTP;SFTP;FTPS;Server;
+Keywords[en]=Files;Folders;Explorer;File manager;Drive;USB;Trash;Recycle bin;FTP;SFTP;FTPS;Server;
 Exec=creative-files %U
 Icon=creative-files
 Terminal=false
 Categories=System;FileManager;Utility;
-MimeType=inode/directory;
+MimeType=inode/directory;x-scheme-handler/sftp;x-scheme-handler/ftps;x-scheme-handler/ftp;
 StartupWMClass=creative-files
 Actions=Trash;
 

@@ -62,6 +62,7 @@ ApplicationWindow {
     Connections {
         target: fm
         function onPropertiesReady(info) { propsDialog.info = info }
+        function onServerLinkRequested(felder) { serverDialog.ask(felder) }
         function onLocationChanged() { search.text = "" }
     }
 
@@ -258,6 +259,7 @@ ApplicationWindow {
         anchors.top: parent.top
         anchors.bottom: status.top
         anchors.left: parent.left
+        onAddServerRequested: serverDialog.ask({})
     }
 
     Item {
@@ -270,6 +272,8 @@ ApplicationWindow {
         PcView {
             anchors.fill: parent
             visible: fm.page === "pc"
+            onAddServerRequested: serverDialog.ask({})
+            onServerMenuRequested: (drive, index, src, mx, my) => win.openServerMenu(drive, index, src, mx, my)
         }
 
         FolderView {
@@ -396,6 +400,19 @@ ApplicationWindow {
             { label: I18n.tr("Eigenschaften"), icon: "info", key: "Alt+Enter", act: "win.properties()" }
         ]
     }
+    // Rechtsklick auf eine Server-Verknüpfung (Dieser PC und Seitenleiste)
+    property var menuDrive: ({})
+    function openServerMenu(drive, index, src, mx, my) {
+        menuDrive = drive
+        serverMenu.items = [
+            { label: drive.mounted ? I18n.tr("Öffnen") : I18n.tr("Verbinden"), icon: "open", act: "fm.openDrive(" + index + ")" },
+            { label: I18n.tr("Trennen"), icon: "eject", enabled: drive.mounted, act: "fm.ejectDrive(" + index + ")" },
+            { sep: true },
+            { label: I18n.tr("Verknüpfung entfernen"), icon: "trash", act: "win.askRemoveServer()" }
+        ]
+        serverMenu.openAt(src, mx, my)
+    }
+    function askRemoveServer() { removeServerDialog.open() }
     function trashItemMenu() {
         return [
             { label: I18n.tr("Wiederherstellen"), icon: "restore", key: "Enter", act: "fm.restoreSelection()" },
@@ -475,4 +492,14 @@ ApplicationWindow {
         onConfirmed: fm.deleteSelection()
     }
     PropertiesDialog { id: propsDialog }
+    ServerDialog { id: serverDialog }
+    MenuPopup { id: serverMenu; onTriggered: (act) => win.run(act) }
+    ConfirmDialog {
+        id: removeServerDialog
+        title: I18n.tr("Verknüpfung entfernen?")
+        text: I18n.tr("„%1“ verschwindet aus „Geräte“ und das gespeicherte Passwort wird gelöscht. Die Dateien auf dem Server bleiben, wie sie sind.").arg(win.menuDrive.name || "")
+        confirmText: I18n.tr("Entfernen")
+        danger: true
+        onConfirmed: fm.removeServer(win.menuDrive.id)
+    }
 }

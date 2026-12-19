@@ -1,0 +1,60 @@
+name: Dateien-Server prüfen
+# Dateien › Geräte › Server hinzufügen: echter SFTP-Server auf localhost, über gvfs eingehängt –
+# Datei hineinziehen, Rechte setzen, löschen, trennen. Fotos auf den Zweig dateien-server-fotos.
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [files/**, tools/dateien-server-test.py, .github/workflows/dateien-server-pruefung.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dateien-server-pruefung
+  cancel-in-progress: false
+jobs:
+  pruefen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Qt, gvfs und SSH-Server installieren
+        timeout-minutes: 10
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libxkbcommon0 libegl1 libgl1 fonts-liberation \
+            openssh-server gvfs-backends gvfs-fuse dbus-x11 fuse3
+          pip install -q PySide6
+      - name: Testserver einrichten
+        run: |
+          sudo useradd -m gibeontest
+          echo 'gibeontest:Geheim123' | sudo chpasswd
+          sudo -u gibeontest mkdir -p /home/gibeontest/www
+          sudo chmod 755 /home/gibeontest /home/gibeontest/www
+          sudo chmod 777 /home/gibeontest/www
+          echo 'PasswordAuthentication yes' | sudo tee /etc/ssh/sshd_config.d/00-test.conf
+          echo 'KbdInteractiveAuthentication yes' | sudo tee -a /etc/ssh/sshd_config.d/00-test.conf
+          sudo systemctl restart ssh || sudo service ssh restart
+          ssh-keyscan localhost >/dev/null
+      - name: Server im Dateimanager testen
+        env:
+          QT_QPA_PLATFORM: offscreen
+          QT_QUICK_BACKEND: software
+          SERVER_USER: gibeontest
+          SERVER_PASS: Geheim123
+          SERVER_HOME: /home/gibeontest
+        run: |
+          export XDG_RUNTIME_DIR=$(mktemp -d) && chmod 700 "$XDG_RUNTIME_DIR"
+          dbus-run-session -- sh -c '
+            /usr/libexec/gvfsd >/tmp/gvfsd.log 2>&1 &
+            sleep 2
+            python3 tools/dateien-server-test.py fotos'
+      - name: gvfs-Log
+        if: failure()
+        run: cat /tmp/gvfsd.log || true
+      - name: Ablegen
+        if: always()
+        run: |
+          [ -d fotos ] || exit 0
+          cd fotos && git init -q -b dateien-server-fotos && git add . \
+            && git -c user.name=bot -c user.email=bot@localhost commit -qm "Fotos ${GITHUB_SHA}" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" dateien-server-fotos
