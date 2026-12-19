@@ -1379,14 +1379,8 @@ Item {
                 visible: radar.mapUrl.length > 0
                 width: parent.width
                 height: Math.round(width * 340 / 560)
-                radius: 14
                 color: Theme.raised
                 clip: true
-                layer.enabled: true
-                layer.effect: MultiEffect {
-                    maskEnabled: true
-                    maskSource: radarMask
-                }
                 property int frame: 0
                 Timer {
                     interval: radarBox.frame === radar.frames.length - 1 ? 1600 : 650
@@ -1432,6 +1426,7 @@ Item {
                         font.bold: true
                     }
                 }
+                Rectangle { anchors.fill: parent; color: "transparent"; border.color: Qt.rgba(1, 1, 1, 0.9); border.width: 1 }
                 Text {
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
@@ -1441,13 +1436,6 @@ Item {
                     font.family: Theme.fontFamily
                     font.pixelSize: 9
                 }
-            }
-            Item {
-                id: radarMask
-                width: radarBox.width; height: radarBox.height
-                visible: false
-                layer.enabled: true
-                Rectangle { anchors.fill: parent; radius: 14; color: "black" }
             }
             Text {
                 visible: radar.message.length > 0
