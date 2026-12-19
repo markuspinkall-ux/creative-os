@@ -151,7 +151,7 @@ def write_kde_scheme(src_dir="/usr/share/color-schemes", dst_dir=None):
     """Farbschema für Fensterrahmen und KDE-Programme in Akzentfarbe schreiben; gibt den Namen zurück
     (für plasma-apply-colorscheme). Blau ohne Tönung = mitgeliefertes Schema unverändert."""
     design, accent = read()
-    base = "CreativePorzellan" if design == "porzellan" else "CreativeGraphit"
+    base = "CreativeAurora" if design == "porzellan" else "CreativeGraphit"     # Aurora: seichter Fensterrahmen
     tint = tint_for(accent)
     if accent == "blau" and tint is None:
         return base

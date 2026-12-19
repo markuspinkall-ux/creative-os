@@ -46,6 +46,7 @@ install -Dm644 breezerc "$XDG/breezerc"
 # Farben und Schrift
 install -Dm644 kdeglobals "$XDG/kdeglobals"
 install -Dm644 CreativeGraphit.colors /usr/share/color-schemes/CreativeGraphit.colors
+install -Dm644 CreativeAurora.colors /usr/share/color-schemes/CreativeAurora.colors
 install -Dm644 CreativePorzellan.colors /usr/share/color-schemes/CreativePorzellan.colors
 
 # Terminal im Graphit-Look: Farben, Schrift, Ränder, Cursor, Reiter, Eingabezeile

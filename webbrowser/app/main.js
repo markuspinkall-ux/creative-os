@@ -79,6 +79,9 @@ process.on('unhandledRejection', (e) => console.error('Browser – Fehler:', e &
 const ACCENTS = { blau: ['#8fb3ff', '#4f5be3'], gruen: ['#6fdcc0', '#1f9e7f'], orange: ['#ffb07a', '#d9773a'], lila: ['#c3a6ff', '#7c4ddb'], grau: ['#444448', '#505055'] };
 const lookFile = () => path.join(process.env.XDG_CONFIG_HOME || path.join(app.getPath('home'), '.config'), 'creative-os', 'look.conf');
 function readLook() {
+  // Aurora (seit Dez. 2026): Gibeon OS ist immer hell mit Akzent Indigo – alte Einstellungen zählen nicht mehr
+  return lookFor('porzellan', 'blau');
+  /* eslint-disable no-unreachable */
   let design = 'graphit';
   let accent = 'blau';
   try {
@@ -92,10 +95,11 @@ function readLook() {
   return lookFor(design, accent);
 }
 function lookFor(design, accent) {
+  design = 'porzellan'; accent = 'blau';     // Aurora: fest hell mit Indigo
   const light = design === 'porzellan';
   const pick = (name) => ACCENTS[name][light ? 1 : 0];
   return { design, accent, light, accentColor: pick(accent), privateColor: pick(accent === 'lila' ? 'orange' : 'lila'),
-    ground: light ? '#e9eef6' : '#12151b', surface: light ? '#ffffff' : '#1c2029' };
+    ground: light ? '#e8eaf1' : '#12151b', surface: light ? '#ffffff' : '#1c2029' };
 }
 let look = null;
 function setLook(next) {
@@ -182,10 +186,9 @@ function errorPage(u) {
   const reason = q.get('r') || '';
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   return `<!doctype html><html lang="${I18N_LANG}"><head><meta charset="utf-8"><title>${T('Seite nicht erreichbar')}</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#12151b;color:#dce6ff;font:15px Arial,sans-serif}
-@media(prefers-color-scheme:light){body{background:#e9eef6;color:#1c2433}}
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#eef0f8;color:#1b1f3a;font:15px Arial,sans-serif}
 main{max-width:520px;padding:32px}h1{font-size:24px}p{opacity:.75;line-height:1.5}code{word-break:break-all}
-a{display:inline-block;margin-top:16px;padding:10px 18px;border-radius:12px;background:#8fb3ff;color:#12151b;text-decoration:none;font-weight:700}</style>
+a{display:inline-block;margin-top:16px;padding:10px 18px;border-radius:12px;background:#4f5be3;color:#ffffff;text-decoration:none;font-weight:700}</style>
 </head><body><main><h1>${T('Diese Seite ist gerade nicht erreichbar')}</h1>
 <p><code>${esc(target)}</code></p><p>${esc(reason)}</p>
 <p>${T('Prüfe die Internetverbindung oder die Adresse und versuche es noch einmal.')}</p>

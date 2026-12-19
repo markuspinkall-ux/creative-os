@@ -59,7 +59,7 @@ class LookTest(unittest.TestCase):
         self.assertEqual(look.palette()["surface"], look.PORZELLAN["surface"])
         self.assertEqual(look.read_colors()["menuOpacity"], 40)            # Deckkraft des Startmenüs bleibt
         with tempfile.TemporaryDirectory() as d:
-            self.assertEqual(look.write_kde_scheme(ROOT / "theme", d), "CreativePorzellan")
+            self.assertEqual(look.write_kde_scheme(ROOT / "theme", d), "CreativeAurora")
         theme = (ROOT / "shell/creative_shell/qml/Creative/Theme.qml").read_text()
         self.assertIn("readonly property bool light: true", theme)
         self.assertIn("readonly property var surfaceTint: null", theme)

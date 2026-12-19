@@ -135,11 +135,11 @@ async function run({ Win, windows, store, START_URL, arg, setLook, lookFor, getE
     win.command('navigate', 'creative://start/');
     await sleep(1200);
     const design = () => within(win.ui.webContents.executeJavaScript('document.body.dataset.design'), 3000, '');
-    check('Graphit als Standard', (await design()) === 'graphit');
-    await shot(win, dir, '5-graphit');
+    check('Aurora (hell) als Standard', (await design()) === 'porzellan');
+    await shot(win, dir, '5-aurora');
     setLook(lookFor('porzellan', 'blau'));
     await sleep(900);
-    check('Porzellan wird übernommen', (await design()) === 'porzellan');
+    check('Aurora bleibt', (await design()) === 'porzellan');
     await shot(win, dir, '6-porzellan');
     await within(win.ui.webContents.executeJavaScript("document.getElementById('menu-btn').click()"), 5000);
     await sleep(500);
@@ -148,8 +148,8 @@ async function run({ Win, windows, store, START_URL, arg, setLook, lookFor, getE
     setLook(lookFor('graphit', 'orange'));
     await sleep(900);
     const acc = await within(win.ui.webContents.executeJavaScript("getComputedStyle(document.body).getPropertyValue('--accent').trim()"), 3000, '');
-    check('Akzentfarbe wird übernommen', acc === '#ffb07a');
-    await shot(win, dir, '8-graphit-orange');
+    check('Alte Einstellung (Graphit/Orange) färbt nichts ein', acc === '#4f5be3' && (await design()) === 'porzellan');
+    await shot(win, dir, '8-alte-einstellung');
     setLook(lookFor('graphit', 'blau'));
     await sleep(300);
 
