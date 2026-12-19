@@ -1,15 +1,11 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-design="porzellan">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gibeon OS – El sistema operativo que se siente como Windows</title>
 <meta name="description" content="Gibeon OS es un sistema operativo gratuito basado en Fedora que se usa como Windows. Steam y el controlador de NVIDIA vienen preinstalados, y las actualizaciones se pueden deshacer.">
 <link rel="icon" type="image/png" href="../bilder/favicon.png">
-<script>
-/* Design merken (Graphit/Porzellan) – vor dem ersten Zeichnen setzen, damit nichts aufblitzt */
-(function(){try{var d=localStorage.getItem("creative-design");if(d==="porzellan")document.documentElement.setAttribute("data-design",d);}catch(e){}})();
-</script>
 <style>
 :root{
   --ground:#12151b; --surface:#1c2029; --footer:#171a22; --raised:#232836; --track:#3a4252;
@@ -455,25 +451,27 @@ footer a{color:var(--text)}
 .desc .know{margin-top:18px;padding:12px 14px;border-radius:12px;background:rgba(143,179,255,.08);box-shadow:inset 0 0 0 1px rgba(143,179,255,.18);font-size:14px;color:var(--text)}
 .desc .know b{color:var(--accent)}
 
-/* ---------- Design „Porzellan“ (hell) – umschaltbar oben rechts ---------- */
+/* ---------- Design „Aurora“ (hell, Akzent Indigo) – seit Dez. 2026 das einzige ---------- */
 html[data-design="porzellan"]{
-  --ground:#e9eef6; --surface:#ffffff; --footer:#f4f6fa; --raised:#eef1f6; --track:#cdd5e2;
-  --text:#1c2433; --muted:rgba(28,36,51,.66); --faint:rgba(28,36,51,.45);
-  --accent:#3d6fe0; --accent-text:#ffffff; --flame:#d9773a; --ok:#1f9e7f; --red:#d23c45;
-  --line:rgba(28,36,51,.10); --hover:rgba(28,36,51,.06); --subtle:rgba(28,36,51,.03);
-  --wall:url("../bilder/wall-porzellan.jpg");
+  --ground:#eef0f8; --surface:#ffffff; --footer:#f5f6fb; --raised:#f0f1f9; --track:#d6d9ec;
+  --text:#1b1f3a; --muted:rgba(27,31,58,.66); --faint:rgba(27,31,58,.45);
+  --accent:#4f5be3; --accent-text:#ffffff; --flame:#d9773a; --ok:#1f9e7f; --red:#d23c45;
+  --line:rgba(27,31,58,.10); --hover:rgba(27,31,58,.06); --subtle:rgba(27,31,58,.03);
+  --wall:url("../bilder/wall-aurora.jpg");
   color-scheme:light;
 }
 html[data-design="porzellan"] header.nav{background:rgba(244,246,250,.82)}
-html[data-design="porzellan"] .btn.primary:hover{background:#2f5fcf}
-html[data-design="porzellan"] .hero::after{background:linear-gradient(180deg,rgba(233,238,246,.30) 0%,rgba(233,238,246,.62) 55%,var(--ground) 100%)}
+html[data-design="porzellan"] .btn.primary{background:linear-gradient(90deg,#5b67f0,#8b5cf6)}
+html[data-design="porzellan"] .btn.primary:hover{background:linear-gradient(90deg,#4f5be3,#7c4ddb)}
+html[data-design="porzellan"] .hero::after{background:linear-gradient(180deg,rgba(238,240,248,.30) 0%,rgba(238,240,248,.62) 55%,var(--ground) 100%)}
 html[data-design="porzellan"] .eyebrow,
 html[data-design="porzellan"] .dlc,
 html[data-design="porzellan"] .req span{background:rgba(255,255,255,.88)}
 html[data-design="porzellan"] .screen-frame,
 html[data-design="porzellan"] .shot{background:linear-gradient(180deg,#ffffff,#e3e8f0);box-shadow:0 30px 80px rgba(28,36,51,.16),0 0 0 1px var(--line)}
 html[data-design="porzellan"] .taskbar{background:rgba(255,255,255,.72)}
-html[data-design="porzellan"] .tb-btn:not(.start){background:#d6dce6}
+html[data-design="porzellan"] .tb-btn:not(.start){background:#e4e6f5}
+html[data-design="porzellan"] .tb-btn.start{background:linear-gradient(135deg,#2b35b0,#4a2fc0)}
 html[data-design="porzellan"] .topbar .tpill{background:rgba(255,255,255,.6);box-shadow:0 0 0 1px rgba(20,30,50,.1)}
 html[data-design="porzellan"] .clockpill{background:rgba(20,30,50,.05);box-shadow:0 0 0 1px rgba(20,30,50,.06)}
 html[data-design="porzellan"] .startmenu,
@@ -485,11 +483,11 @@ html[data-design="porzellan"] .stage{box-shadow:0 0 0 1px var(--line),0 30px 80p
 html[data-design="porzellan"] .m3 .scr{box-shadow:0 0 0 6px #d9dfe9,0 20px 50px rgba(28,36,51,.18)}
 html[data-design="porzellan"] .m3 .stand{background:linear-gradient(#d9dfe9,#c6cfde)}
 html[data-design="porzellan"] .m3 .base{background:#c6cfde}
-html[data-design="porzellan"] .dl::before{background:linear-gradient(90deg,rgba(233,238,246,.94) 30%,rgba(233,238,246,.6))}
+html[data-design="porzellan"] .dl::before{background:linear-gradient(90deg,rgba(238,240,248,.94) 30%,rgba(238,240,248,.6))}
 html[data-design="porzellan"] .paperbg{background:#dfe5ee}
 html[data-design="porzellan"] .sh-hero{background:linear-gradient(110deg,#e3ebfb,#dbe6fb 60%,#d6efe9)}
 html[data-design="porzellan"] .tb-ai,
-html[data-design="porzellan"] .sm-app .ic.k{background:rgba(61,111,224,.12)}
+html[data-design="porzellan"] .sm-app .ic.k{background:rgba(79,91,227,.12)}
 html[data-design="porzellan"] .brand .logo svg path[fill="#12151b"]{fill:#ffffff}
 html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s}
 /* Umschalter */
@@ -569,7 +567,7 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
 <symbol id="book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M8 7h8M8 11h6"/></symbol>
 <symbol id="transfer" viewBox="0 0 24 24"><path d="M7 4v14M3 14l4 4 4-4M17 20V6M13 10l4-4 4 4"/></symbol>
 <symbol id="disc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></symbol>
-<symbol id="rocket" viewBox="0 0 24 24"><path d="M7.5 12.5L5 15.5v3l2.8-1.6z" fill="#12151b"/><path d="M16.5 12.5L19 15.5v3l-2.8-1.6z" fill="#12151b"/><path d="M12 2c3 2.5 4.6 6 4.6 10v4.6H7.4V12C7.4 8 9 4.5 12 2z" fill="#12151b"/><circle cx="12" cy="9.2" r="1.9" fill="#8fb3ff"/><path d="M10 17.6h4l-2 4.4z" fill="#ffb07a"/></symbol>
+<symbol id="rocket" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#ffffff"/><svg x="5.2" y="5.2" width="13.6" height="13.6" viewBox="0 0 512 512"><defs> <linearGradient id="wgband" x1="70" y1="120" x2="440" y2="400" gradientUnits="userSpaceOnUse"> <stop offset="0" stop-color="#2335c9"/> <stop offset="0.45" stop-color="#5a3fe0"/> <stop offset="0.8" stop-color="#9b5cf0"/> <stop offset="1" stop-color="#c79bf7"/> </linearGradient> <linearGradient id="wginnen" x1="120" y1="150" x2="400" y2="380" gradientUnits="userSpaceOnUse"> <stop offset="0" stop-color="#7f9bff"/> <stop offset="0.55" stop-color="#b590ff"/> <stop offset="1" stop-color="#f0dcff"/> </linearGradient> <linearGradient id="wgbalken" x1="300" y1="0" x2="440" y2="0" gradientUnits="userSpaceOnUse"> <stop offset="0" stop-color="#7a4ce8"/> <stop offset="1" stop-color="#d7b3fa"/> </linearGradient> </defs> <path d="M 384.7 148.0 A 168 168 0 1 0 424.0 256.0" fill="none" stroke="url(#wgband)" stroke-width="84" stroke-linecap="butt"/> <path d="M 370.9 172.5 A 142.0 142.0 0 1 0 398.0 256.0" fill="none" stroke="url(#wginnen)" stroke-width="30" stroke-linecap="butt" opacity="0.85"/> <path d="M 402.7 114.3 A 204.0 204.0 0 1 0 459.9 248.9" fill="none" stroke="#1a1f8f" stroke-width="10" opacity="0.35"/> <rect x="272" y="218.0" width="194.0" height="76" rx="6" fill="url(#wgbalken)"/> <rect x="272" y="218.0" width="194.0" height="18" rx="6" fill="#ffffff" opacity="0.28"/></svg></symbol>
   <symbol id="folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
   <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3z"/></symbol>
   <symbol id="term" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9l3 3-3 3M12.5 15H17"/></symbol>
@@ -657,11 +655,7 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
       <a href="#neuerungen">Novedades</a>
       <a href="#faq">Preguntas</a>
       <a href="../forum/">Foro</a>
-    </nav><!-- sprachen --><div class="lang-switch"><button type="button" aria-haspopup="true" aria-label="Sprache / Language"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>ES</button><div class="lang-menu"><a href="../index.html" hreflang="de" data-lang="de">Deutsch</a><a href="../en/index.html" hreflang="en" data-lang="en">English</a><a href="../fr/index.html" hreflang="fr" data-lang="fr">Français</a><a href="../es/index.html" hreflang="es" data-lang="es" aria-current="true">Español</a><a href="../it/index.html" hreflang="it" data-lang="it">Italiano</a></div></div><!-- /sprachen -->    <div class="design-switch" role="group" aria-label="Aspecto de la web">
-      <button type="button" data-design="graphit" aria-pressed="true" title="Grafito – oscuro"><svg class="i"><use href="#moon"/></svg><span>Grafito</span></button>
-      <button type="button" data-design="porzellan" aria-pressed="false" title="Porcelana – claro"><svg class="i"><use href="#sun"/></svg><span>Porcelana</span></button>
-    </div>
-    <a class="btn primary sm" href="#download"><svg class="i"><use href="#down"/></svg>Descargar</a>
+    </nav><!-- sprachen --><div class="lang-switch"><button type="button" aria-haspopup="true" aria-label="Sprache / Language"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>ES</button><div class="lang-menu"><a href="../index.html" hreflang="de" data-lang="de">Deutsch</a><a href="../en/index.html" hreflang="en" data-lang="en">English</a><a href="../fr/index.html" hreflang="fr" data-lang="fr">Français</a><a href="../es/index.html" hreflang="es" data-lang="es" aria-current="true">Español</a><a href="../it/index.html" hreflang="it" data-lang="it">Italiano</a></div></div><!-- /sprachen -->    <a class="btn primary sm" href="#download"><svg class="i"><use href="#down"/></svg>Descargar</a>
   </div>
 </header>
 
@@ -669,7 +663,7 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
 <!-- ============ HERO ============ -->
 <section class="hero">
   <div class="wrap">
-    <span class="eyebrow"><b>Versión 4 · Mellow Mars</b> Novedad: fondo en tu color de acento, pantalla de inicio de sesión animada, gestión de apps y completamente en inglés</span>
+    <span class="eyebrow"><b>Versión 4 · Mellow Mars</b> Nuevo: diseño Aurora con olas en movimiento, radar de lluvia, calendario, bolsa y tiempo de pantalla para niños</span>
     <h1>Se usa como Windows.<br><em>Funciona sin Windows.</em></h1>
     <p class="lead">Gibeon OS es un sistema operativo gratuito basado en Fedora. Steam, Proton y el controlador de NVIDIA ya vienen incluidos. Y si una actualización da problemas, simplemente arrancas la versión anterior.</p>
     <div class="cta">
@@ -756,7 +750,7 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
 
 <div class="strip">
   <div class="wrap">
-    <div class="stat"><b>Grafito &amp; Porcelana</b><span>oscuro o claro, en cinco colores de acento</span></div>
+    <div class="stat"><b>Aurora</b><span>diseño claro con olas en suave movimiento</span></div>
     <div class="stat"><b>Steam + Proton</b><span>preinstalados, no se pueden borrar</span></div>
     <div class="stat"><b>Solo lectura</b><span>el sistema no se rompe a base de clics</span></div>
     <div class="stat"><b>28 programas propios</b><span>en alemán e inglés</span></div>
@@ -780,7 +774,7 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
       <div class="card"><div class="badge f"><svg class="i"><use href="#image"/></svg></div><h3>Imágenes y canciones con IA</h3><p>El generador de imágenes IA y el Estudio musical IA funcionan en tu tarjeta gráfica NVIDIA. Ninguna imagen ni canción va a internet.</p></div>
       <div class="card"><div class="badge g"><svg class="i"><use href="#globe"/></svg></div><h3>Completamente en alemán o en inglés</h3><p>Desde el menú de arranque de la ISO hasta el instalador y cada programa, todo está también en inglés. Puedes cambiarlo cuando quieras en el panel de control. Un widget traductor traduce sin conexión.</p></div>
       <div class="card"><div class="badge"><svg class="i"><use href="#tv"/></svg></div><h3>Tu propia app de TV para Fire TV</h3><p>Con un clic, tu lista de canales IPTV del Player se convierte en la app Gibeon TV para Android y Fire TV, con exactamente tus canales.</p></div>
-      <div class="card" style="grid-column:1/-1"><div class="badge"><svg class="i"><use href="#sun"/></svg></div><h3>Novedad: la ola en tu color de acento</h3><p>El fondo «Ola» toma tu color de acento – azul, verde, naranja, lila o gris – en el escritorio, la pantalla de bloqueo y la pantalla de inicio de sesión, que ahora también se mueve. Nuevo en el panel de control: «Apps» – quita cualquier app del menú Inicio con un interruptor deslizante o vuelve a ponerla.</p></div>
+      <div class="card" style="grid-column:1/-1"><div class="badge"><svg class="i"><use href="#sun"/></svg></div><h3>Nuevo: el diseño Aurora</h3><p>Olas pastel claras que se mueven despacio, desde la pantalla de arranque y el inicio de sesión hasta el escritorio. Además, la nueva G, un menú de inicio con «Anclado», «Abierto recientemente» y «Preguntar a la IA», y widgets de tiempo con radar de lluvia, calendario y bolsa.</p></div>
     </div>
   </div>
 </section>
@@ -1182,7 +1176,7 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
     <div class="head">
       <div class="kicker">Widgets</div>
       <h2>Widgets para el escritorio.</h2>
-      <p class="sub">Tiempo, carga del sistema, noticias y Twitch. Con varios monitores, arrastra widgets, archivos y carpetas con el ratón al monitor donde deban estar.</p>
+      <p class="sub">Tiempo con radar de lluvia, calendario, bolsa, carga del sistema, noticias y Twitch. Con varios monitores arrastras widgets, archivos y carpetas con el ratón al monitor donde deban estar.</p>
     </div>
 
     <div class="screen-frame cq" style="margin-top:0">
@@ -1266,6 +1260,7 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
     </div>
 
   </div>
+  <div class="wrap" style="margin-top:28px"><figure class="shot"><img src="../bilder/aurora-widgets.jpg" alt="Captura real: escritorio Aurora con bolsa, calendario, tiempo con radar de lluvia y widget de desarrollador" loading="lazy"><figcaption>Así se ve de verdad: el tiempo, el radar y las cotizaciones son en directo.</figcaption></figure></div>
 </section>
 
 <!-- ============ GAMING ============ -->
@@ -1276,7 +1271,7 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
       <h2>Hecho para jugar.</h2>
       <p class="sub">Steam y Proton forman parte fija del sistema y no se pueden quitar por error. Muchos juegos de Windows funcionan con ellos sin hacer nada más.</p>
       <ul class="checks">
-        <li><span class="n"><svg class="i"><use href="#tv"/></svg></span><div><b>Game Launcher</b><span>Tus juegos de Steam a pantalla completa, manejables con mando.</span></div></li>
+        <li><span class="n"><svg class="i"><use href="#tv"/></svg></span><div><b>Game Hub</b><span>Tus juegos de Steam a pantalla completa como carrusel de portadas, manejables con el mando.</span></div></li>
         <li><span class="n"><svg class="i"><use href="#pad"/></svg></span><div><b>Steam + Proton de fábrica</b><span>Steam Play ya está activado. Tras iniciar sesión, tu biblioteca está ahí.</span></div></li>
         <li><span class="n"><svg class="i"><use href="#gamepad"/></svg></span><div><b>Epic Games Launcher</b><span>Viene de serie en el menú Inicio, en el grupo «Lanzadores de juegos», justo al lado de Steam. En el primer inicio descarga la versión oficial de Epic para Linux.</span></div></li>
         <li><span class="n"><svg class="i"><use href="#chart"/></svg></span><div><b>GameMode</b><span>Pone el ordenador automáticamente en modo rendimiento mientras juegas.</span></div></li>
@@ -1291,7 +1286,7 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
         <div style="--c1:#6fdcc0;--c2:#1f4a44"></div>
         <div style="--c1:#c79bff;--c2:#3a2b5c"></div>
       </div>
-      <div class="lbl"><span>Game Launcher · 4 juegos listos</span><span class="pill" style="font-size:12px">Mando conectado</span></div>
+      <div class="lbl"><span>Game Hub · 4 juegos listos</span><span class="pill" style="font-size:12px">Mando conectado</span></div>
     </div>
   </div>
 </section>
@@ -1310,9 +1305,11 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
       <div class="card"><div class="badge g"><svg class="i"><use href="#play"/></svg></div><div><h3>YouTube Kids</h3><p>Se abre en su propia ventana, sin barra de direcciones. Los enlaces al exterior siguen bloqueados.</p></div></div>
       <div class="card"><div class="badge"><svg class="i"><use href="#cube"/></svg></div><div><h3>Programar robots con mBlock</h3><p>Programar robots como el mBot con bloques, directamente en el navegador. El controlador de Linux para robots conectados por USB ya viene incluido.</p></div></div>
       <div class="card"><div class="badge f"><svg class="i"><use href="#store"/></svg></div><div><h3>Tienda de apps para niños</h3><p>Solo apps aptas para niños de hasta 12 años, para jugar, aprender y dibujar. Se instalan solo para la cuenta infantil.</p></div></div>
+      <div class="card"><div class="badge"><svg class="i"><use href="#clock"/></svg></div><div><h3>Tiempo de pantalla</h3><p>Los padres fijan un límite diario y un anillo muestra el tiempo restante. Cuando se agota, se acabó: más tiempo solo con la contraseña de los padres.</p></div></div>
       <div class="card"><div class="badge g"><svg class="i"><use href="#lock"/></svg></div><div><h3>Para adultos</h3><p>Con la contraseña de un administrador se pasa al escritorio normal hasta cerrar sesión. Las cuentas infantiles se configuran en el Panel de control, en Cuentas de usuario.</p></div></div>
     </div>
   </div>
+  <div class="wrap" style="margin-top:28px"><figure class="shot"><img src="../bilder/aurora-kinder.jpg" alt="Lanzador infantil con estilo Aurora, anillo de tiempo de pantalla y secciones" loading="lazy"></figure></div>
 </section>
 
 <!-- ============ MONITORE ============ -->
@@ -1566,7 +1563,7 @@ document.querySelectorAll('.tab').forEach(function(t){
   document.querySelectorAll(".design-switch button").forEach(function(b){
     b.addEventListener("click",function(){apply(b.getAttribute("data-design"),true);});
   });
-  apply(root.getAttribute("data-design")||"graphit",false);
+  apply("porzellan",false);   /* Aurora: immer hell */
 })();
 </script>
 
