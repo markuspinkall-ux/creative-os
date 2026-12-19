@@ -4,7 +4,8 @@
   python3 tools/installer-aurora.py
 
 Schreibt image/netinstall/installer/pixmaps/{creative-wallpaper,sidebar-bg,topbar-bg,sidebar-logo}.png
-und färbt die Hinweis-Karten (rnotes/*.svg) hell mit G-Logo. Braucht rsvg-convert.
+und färbt die Hinweis-Karten (rnotes/*.svg) hell mit G-Logo. Dazu die GRUB-Startauswahl (ISO und installiertes
+System): Hintergrund, G-Logo, Auswahl-Balken in Indigo und helle Farben in theme.txt. Braucht rsvg-convert.
 """
 import re
 import subprocess
@@ -61,5 +62,34 @@ def main():
         f.write_text(t, encoding="utf-8")
 
 
+def grub():
+    g = ROOT / "image/netinstall/grub-theme"
+    bild = BILD.read_text(encoding="utf-8")
+    svg_png(bild, g / "background.png", 1920, 1080)
+    logo = ('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">'
+            '<defs><linearGradient id="glas" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/>'
+            '<stop offset="1" stop-color="#eceefb"/></linearGradient></defs>'
+            '<circle cx="48" cy="48" r="46" fill="url(#glas)" stroke="#dfe2f3" stroke-width="1.5"/>' + g_innen(18, 18, 60) + '</svg>')
+    svg_png(logo, g / "logo.png", 96, 96)
+    # Auswahl-Balken (9 Teile): Indigo, Ecken rund
+    def teil(name, w, h, x, y):
+        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}">'
+               f'<rect x="{-x}" y="{-y}" width="40" height="40" rx="10" fill="#4f5be3"/></svg>')
+        svg_png(svg, g / f"select_{name}.png", w, h)
+    for name, w, h, x, y in (("nw", 10, 10, 0, 0), ("n", 20, 10, 10, 0), ("ne", 10, 10, 30, 0),
+                             ("w", 10, 20, 0, 10), ("c", 20, 20, 10, 10), ("e", 10, 20, 30, 10),
+                             ("sw", 10, 10, 0, 30), ("s", 20, 10, 10, 30), ("se", 10, 10, 30, 30)):
+        teil(name, w, h, x, y)
+    for t in (ROOT / "image/grub-theme/theme.txt", g / "theme.txt"):
+        text = t.read_text(encoding="utf-8")
+        for a, b in (('desktop-color: "#12151b"', 'desktop-color: "#eef0f8"'), ('color = "#dce6ff"', 'color = "#1b1f3a"'),
+                     ('item_color = "#dce6ff"', 'item_color = "#1b1f3a"'), ('selected_item_color = "#12151b"', 'selected_item_color = "#ffffff"'),
+                     ('color = "#8fa0c4"', 'color = "#5c6283"'), ('color = "#5d6884"', 'color = "#8b90ab"'),
+                     ("im Graphit-Look", "im Aurora-Look")):
+            text = text.replace(a, b)
+        t.write_text(text, encoding="utf-8")
+
+
 if __name__ == "__main__":
+    grub()
     main()

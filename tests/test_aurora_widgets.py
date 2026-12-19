@@ -127,3 +127,13 @@ def test_installer_aurora():
         assert "M56 38c8 6" not in t and "gband" in t, f.name          # Rakete raus, G rein
     qml = (ROOT / "installer/creative_installer/qml/Main.qml").read_text(encoding="utf-8")
     assert '"rocket"' not in qml and "logoUrl" in qml
+
+
+def test_gamehub_sperre_grub_aurora():
+    hub = (ROOT / "gamelauncher/creative_gamelauncher/qml/Main.qml").read_text(encoding="utf-8")
+    assert 'text: "Game Hub"' in hub and "launcher.wallpaper" in hub
+    sperre = (ROOT / "shell/lockscreen/style-lockscreen.py").read_text(encoding="utf-8")
+    assert 'Kirigami.Theme.highlightColor: "#4f5be3"' in sperre and "porzellan" not in sperre
+    for t in ("image/grub-theme/theme.txt", "image/netinstall/grub-theme/theme.txt"):
+        text = (ROOT / t).read_text(encoding="utf-8")
+        assert 'desktop-color: "#eef0f8"' in text and "#dce6ff" not in text, t

@@ -1,8 +1,8 @@
-# Gibeon OS – Startmenü der Installations-ISO im Graphit-Look (GRUB 2)
+# Gibeon OS – Startmenü der Installations-ISO im Aurora-Look (GRUB 2)
 title-text: ""
 desktop-image: "background.png"
 desktop-image-scale-method: "stretch"
-desktop-color: "#12151b"
+desktop-color: "#eef0f8"
 terminal-font: "Liberation Sans Regular 18"
 terminal-left: "8%"
 terminal-top: "30%"
@@ -24,7 +24,7 @@ terminal-border: "0"
     height = 48
     text = "Gibeon OS"
     font = "Liberation Sans Bold 36"
-    color = "#dce6ff"
+    color = "#1b1f3a"
 }
 + label {
     left = 8%+122
@@ -33,7 +33,7 @@ terminal-border: "0"
     height = 30
     text = "Installation – wähle aus / choose how to start"
     font = "Liberation Sans Regular 18"
-    color = "#8fa0c4"
+    color = "#5c6283"
 }
 
 + boot_menu {
@@ -43,8 +43,8 @@ terminal-border: "0"
     height = 38%
     item_font = "Liberation Sans Regular 20"
     selected_item_font = "Liberation Sans Bold 20"
-    item_color = "#dce6ff"
-    selected_item_color = "#12151b"
+    item_color = "#1b1f3a"
+    selected_item_color = "#ffffff"
     selected_item_pixmap_style = "select_*.png"
     item_height = 46
     item_padding = 18
@@ -63,7 +63,7 @@ terminal-border: "0"
     height = 26
     text = "Automatischer Start / Starting in %d s"
     font = "Liberation Sans Regular 18"
-    color = "#8fa0c4"
+    color = "#5c6283"
 }
 + label {
     left = 8%
@@ -72,5 +72,5 @@ terminal-border: "0"
     height = 26
     text = "↑ ↓ auswählen / select  ·  Enter starten / start  ·  E bearbeiten / edit"
     font = "Liberation Sans Regular 18"
-    color = "#5d6884"
+    color = "#8b90ab"
 }
