@@ -65,7 +65,8 @@
    "The mini player is now a widget card: dragging it to the edge shows where it lands on the other monitor, like all widgets",
    "Files: drives are called what you named them in Settings › Drives – the drive type is shown small next to it",
    "Browser: copying and pasting addresses works again – with Ctrl+C/V and via right-click in the address bar",
-   "Fortnite: IOMMU without passthrough (iommu.passthrough=0) instead of iommu=pt, as Easy Anti-Cheat requires"
+   "Fortnite: IOMMU without passthrough (iommu.passthrough=0) instead of iommu=pt, as Easy Anti-Cheat requires",
+   "The Epic Games Launcher is no longer included"
   ]
  },
  {

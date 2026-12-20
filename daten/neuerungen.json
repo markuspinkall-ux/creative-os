@@ -65,7 +65,8 @@
    "Mini-Player ist jetzt eine Widget-Karte: an den Rand ziehen zeigt wie bei allen Widgets, wo er auf dem anderen Monitor landet",
    "Dateien: Laufwerke heißen so, wie du sie in der Systemsteuerung › Laufwerke benannt hast – die Bauart steht klein daneben",
    "Browser: Adresse kopieren und einfügen geht wieder – mit Strg+C/V und per Rechtsklick in die Adressleiste",
-   "Fortnite: IOMMU ohne Durchreichen (iommu.passthrough=0) statt iommu=pt, wie Easy Anti-Cheat es verlangt"
+   "Fortnite: IOMMU ohne Durchreichen (iommu.passthrough=0) statt iommu=pt, wie Easy Anti-Cheat es verlangt",
+   "Epic Games Launcher ist nicht mehr dabei"
   ]
  },
  {
