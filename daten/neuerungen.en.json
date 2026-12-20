@@ -55,7 +55,15 @@
    "Browser: descriptions when hovering over links are readable again (dark text)",
    "New “Cinema” widget: films now showing with ratings and a film search (free TMDB key)",
    "The mini player stays on the desktop below the windows, like the other widgets",
-   "Screen corners no longer trigger anything – no workspace switcher"
+   "Screen corners no longer trigger anything – no workspace switcher",
+   "Twitch favourites: live channels at the top – names slightly bolder instead of blue and underlined",
+   "RSS widget: headlines in black instead of blue",
+   "Lock screen: password field like at sign-in – large, round, unlock button inside the field",
+   "Fortnite: kexec is now locked right at boot (kernel parameter), as Easy Anti-Cheat requires – takes effect after a restart",
+   "Mini player rebuilt: plays YouTube and Twitch (using the browser's Chromium), fixed size, sits on the desktop like the widgets",
+   "Files: rename hard drives and USB sticks for yourself via right-click – the drive itself stays unchanged",
+   "The mini player is now a widget card: dragging it to the edge shows where it lands on the other monitor, like all widgets",
+   "Files: drives are called what you named them in Settings › Drives – the drive type is shown small next to it"
   ]
  },
  {
