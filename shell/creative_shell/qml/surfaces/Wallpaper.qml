@@ -860,10 +860,14 @@ Item {
                     width: content.width
                     text: modelData.title
                     textFormat: Text.PlainText
-                    color: modelData.url ? Theme.accent : Theme.text
+                    // schwarz wie normaler Text; beim Überfahren unterstrichen
+                    color: Theme.text
+                    font.underline: rssMaus.containsMouse
                     elide: Text.ElideRight
                     MouseArea {
+                        id: rssMaus
                         anchors.fill: parent
+                        hoverEnabled: true
                         enabled: !!parent.modelData.url
                         cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                         onClicked: Qt.openUrlExternally(parent.modelData.url)
