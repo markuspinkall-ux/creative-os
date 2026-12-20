@@ -198,7 +198,7 @@ Window {
                 anchors.centerIn: parent
                 spacing: 8
                 width: parent.width - 40
-                SvgIcon { anchors.horizontalCenter: parent.horizontalCenter; name: "player"; size: 34; opacity: 0.55 }
+                Text { anchors.horizontalCenter: parent.horizontalCenter; text: "▶"; color: Theme.accent; opacity: 0.7; font.pixelSize: 30 }
                 Text {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
