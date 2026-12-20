@@ -20,3 +20,17 @@ if os.environ.get("GIBEON_WIDGET_DEMO"):
         }
     except Exception as exc:  # noqa: BLE001
         print("Widget-Vorschau: Beispielzahlen nicht gesetzt:", exc)
+
+
+# Kino-Widget: Beispielfilme statt TMDB (immer, die Vorschau hat keinen Schlüssel)
+try:
+    from creative_shell import desktopwidgets as _dw
+
+    _dw.kino = lambda key: ({"kino": [
+        {"titel": "Die Rückkehr der Polarlichter", "jahr": "2026", "original": "Return of the Aurora", "wertung": 8.1, "stimmen": 412, "bild": "", "link": ""},
+        {"titel": "Hafenlichter", "jahr": "2026", "original": "", "wertung": 6.7, "stimmen": 88, "bild": "", "link": ""},
+        {"titel": "Der letzte Zug nach Würzburg", "jahr": "2026", "original": "", "wertung": 5.4, "stimmen": 31, "bild": "", "link": ""},
+        {"titel": "Neu im Kino", "jahr": "2026", "original": "", "wertung": 0, "stimmen": 0, "bild": "", "link": ""},
+    ]}, [], "")
+except Exception as exc:  # noqa: BLE001
+    print("Widget-Vorschau: Beispielfilme nicht gesetzt:", exc)
