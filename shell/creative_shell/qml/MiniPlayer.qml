@@ -141,12 +141,6 @@ Window {
                 Accessible.name: I18n.tr("YouTube-Link oder Twitch-Kanal")
             }
             IconButton {
-                icon: "pin"; iconSize: 16; width: 28; height: 28
-                opacity: player.angeheftet ? 1 : 0.45
-                label: player.angeheftet ? I18n.tr("Nicht mehr über anderen Fenstern halten") : I18n.tr("Über anderen Fenstern halten")
-                onClicked: player.anheften(!player.angeheftet)
-            }
-            IconButton {
                 icon: "close"; iconSize: 16; width: 28; height: 28
                 label: I18n.tr("Mini-Player schließen")
                 onClicked: player.schliessen()

@@ -897,6 +897,7 @@ Item {
             if (key === "weather") weatherWidget.setPos(x, y)
             else if (key === "kalender") calendarWidget.setPos(x, y)
             else if (key === "boerse") stocksWidget.setPos(x, y)
+            else if (key === "kino") kinoWidget.setPos(x, y)
             else if (key === "ki") kiHelper.setPos(x, y)
             else if (key === "uebersetzer") uebersetzer.setPos(x, y)
             else if (key === "entwickler") devStats.setPos(x, y)
@@ -1747,6 +1748,226 @@ Item {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    // Kino: aktuell in deutschen Kinos mit Bewertung (TMDB); die Lupe öffnet die Filmsuche
+    component FilmZeile: Rectangle {
+        id: zeile
+        property var film: ({})
+        signal geklickt()
+        height: 58
+        radius: 12
+        color: zeileMaus.containsMouse ? Qt.rgba(1, 1, 1, 0.85) : Qt.rgba(1, 1, 1, 0.5)
+        border.color: Qt.rgba(1, 1, 1, 0.9)
+        Rectangle {               // Plakat (eckig), sonst ein Film-Symbol
+            id: plakat
+            x: 6
+            anchors.verticalCenter: parent.verticalCenter
+            width: 31; height: 46
+            color: "#e8eaf3"
+            Image {
+                anchors.fill: parent
+                source: zeile.film.bild || ""
+                sourceSize.width: 62; sourceSize.height: 92
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                visible: status === Image.Ready
+            }
+            SvgIcon { anchors.centerIn: parent; name: "video"; size: 14; visible: !zeile.film.bild; opacity: 0.5 }
+        }
+        Column {
+            anchors.left: plakat.right
+            anchors.leftMargin: 10
+            anchors.right: note.left
+            anchors.rightMargin: 8
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 2
+            Text { width: parent.width; text: zeile.film.titel || ""; textFormat: Text.PlainText; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true; elide: Text.ElideRight }
+            Text {
+                width: parent.width
+                text: [zeile.film.jahr, zeile.film.original].filter(x => !!x).join("  ·  ")
+                textFormat: Text.PlainText
+                color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11; elide: Text.ElideRight
+            }
+        }
+        Rectangle {               // Bewertung 0–10 (TMDB-Nutzer), Farbe wie bei Metacritic
+            id: note
+            readonly property real w: zeile.film.wertung || 0
+            readonly property bool da: (zeile.film.stimmen || 0) > 0
+            anchors.right: parent.right
+            anchors.rightMargin: 10
+            anchors.verticalCenter: parent.verticalCenter
+            width: 40; height: 30
+            radius: 8
+            color: !da ? "#c9ccd8" : w >= 7.5 ? "#21a366" : w >= 6 ? "#e0a400" : "#d64545"
+            Text {
+                anchors.centerIn: parent
+                text: note.da ? root.zahl(note.w, 1) : "–"
+                color: "#ffffff"
+                font.family: Theme.fontFamily
+                font.pixelSize: 14
+                font.bold: true
+            }
+        }
+        MouseArea {
+            id: zeileMaus
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: zeile.geklickt()
+        }
+    }
+
+    ExtraWidget {
+        id: extraKino
+        key: "kino"
+        readonly property var filme: (kinoWidget.data || ({})).kino || []
+        visible: root.widgetOnScreen("kino") && kinoWidget.enabled
+        posX: kinoWidget.posX
+        posY: kinoWidget.posY
+        defaultX: Math.max(8, root.width - 1460)
+        defaultY: 140
+        width: 340
+        height: Math.max(120, bodyHeight + 22)
+        Timer { interval: 6 * 60 * 60 * 1000; running: extraKino.visible; repeat: true; onTriggered: kinoWidget.refresh() }
+        body: Column {
+            id: kBody
+            spacing: 8
+            RowLayout {
+                width: parent.width
+                WidgetHead {
+                    Layout.fillWidth: true
+                    icon: "video"
+                    title: I18n.tr("Kino")
+                    subtitle: kinoWidget.busy ? I18n.tr("Wird geladen …") : I18n.tr("Jetzt im Kino · TMDB")
+                    c1: "#ffdfe6"
+                    c2: "#e7dcff"
+                }
+                IconButton {
+                    icon: "search"; iconSize: 15; width: 28; height: 28
+                    label: I18n.tr("Film suchen")
+                    enabled: kinoWidget.value.length > 0
+                    onClicked: kinoSuche.oeffnen()
+                }
+                IconButton {
+                    icon: "settings"; iconSize: 15; width: 28; height: 28
+                    label: I18n.tr("Kino einstellen")
+                    onClicked: widgetEditor.edit(kinoWidget, I18n.tr("Kino"), I18n.tr("TMDB-API-Schlüssel – kostenlos auf themoviedb.org › Einstellungen › API"), true)
+                }
+            }
+            Text {
+                visible: extraKino.filme.length === 0
+                width: parent.width
+                text: !kinoWidget.value ? I18n.tr("Für Kinofilme und Bewertungen einmal einen kostenlosen TMDB-API-Schlüssel eintragen (Zahnrad).")
+                                        : (kinoWidget.message || I18n.tr("Wird geladen …"))
+                color: Theme.textMuted
+                font.family: Theme.fontFamily
+                font.pixelSize: 12
+                wrapMode: Text.Wrap
+            }
+            Repeater {
+                model: extraKino.filme.slice(0, 6)
+                delegate: FilmZeile {
+                    required property var modelData
+                    width: kBody.width
+                    film: modelData
+                    onGeklickt: kinoWidget.oeffnen(modelData.link)
+                }
+            }
+        }
+    }
+
+    // Filmsuche: ein normales Fenster (der Schreibtisch bekommt unter Wayland keine Tastatur)
+    Window {
+        id: kinoSuche
+        transientParent: null
+        visible: false
+        flags: Qt.Dialog
+        title: I18n.tr("Film suchen")
+        width: 460
+        height: 560
+        minimumWidth: 360
+        minimumHeight: 320
+        color: Theme.ground
+
+        function oeffnen() {
+            show()
+            raise()
+            requestActivate()
+            Qt.callLater(() => { suchFeld.forceActiveFocus(); suchFeld.selectAll() })
+        }
+        Shortcut { sequence: "Escape"; onActivated: kinoSuche.close() }
+
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: 16
+            spacing: 12
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 10
+                Rectangle {
+                    Layout.preferredWidth: 32; Layout.preferredHeight: 32
+                    radius: 10
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: "#ffdfe6" }
+                        GradientStop { position: 1; color: "#e7dcff" }
+                    }
+                    SvgIcon { anchors.centerIn: parent; name: "video"; size: 17 }
+                }
+                Text { text: I18n.tr("Film suchen"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 18; font.bold: true }
+            }
+            TextField {
+                GibeonT.ContextMenu.menu: CTextMenu {}
+                id: suchFeld
+                Layout.fillWidth: true
+                placeholderText: I18n.tr("Filmtitel eingeben und Enter drücken")
+                color: Theme.text
+                placeholderTextColor: Theme.textMuted
+                selectByMouse: true
+                font.family: Theme.fontFamily
+                font.pixelSize: 14
+                leftPadding: 12
+                onAccepted: kinoWidget.suchen(text)
+                background: Rectangle {
+                    implicitHeight: 40
+                    radius: 10
+                    color: "#ffffff"
+                    border.color: suchFeld.activeFocus ? Theme.accent : Theme.hairline
+                    border.width: suchFeld.activeFocus ? 2 : 1
+                }
+            }
+            Text {
+                Layout.fillWidth: true
+                visible: text.length > 0
+                text: kinoWidget.sucheLaeuft ? I18n.tr("Wird gesucht …") : kinoWidget.sucheMeldung
+                color: Theme.textMuted
+                font.family: Theme.fontFamily
+                font.pixelSize: 12
+                wrapMode: Text.Wrap
+            }
+            ListView {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                spacing: 6
+                model: kinoWidget.suche
+                delegate: FilmZeile {
+                    required property var modelData
+                    width: ListView.view.width
+                    film: modelData
+                    onGeklickt: kinoWidget.oeffnen(modelData.link)
+                }
+                ScrollBar.vertical: ScrollBar {}
+            }
+            Text {
+                Layout.fillWidth: true
+                text: I18n.tr("Bewertung der TMDB-Nutzer (0–10). Klick öffnet den Film auf themoviedb.org.")
+                color: Theme.textMuted
+                font.family: Theme.fontFamily
+                font.pixelSize: 11
+                wrapMode: Text.Wrap
             }
         }
     }

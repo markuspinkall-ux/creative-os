@@ -29,11 +29,20 @@ fi
 if command -v kwriteconfig6 >/dev/null 2>&1; then
     kwriteconfig6 --file kwinrc --group Desktops --key Number 1
     kwriteconfig6 --file kwinrc --group Desktops --key Rows 1
-    kwriteconfig6 --file kwinrc --group Plugins --key overviewEnabled --delete
-    kwriteconfig6 --file kwinrc --group Plugins --key desktopchangeosdEnabled --delete
-    kwriteconfig6 --file kwinrc --group Plugins --key slideEnabled --delete
-    kwriteconfig6 --file kwinrc --group ElectricBorders --key TopLeft --delete
-    kwriteconfig6 --file kwinrc --group Effect-overview --key BorderActivate --delete
+    kwriteconfig6 --file kwinrc --group Plugins --key overviewEnabled false
+    kwriteconfig6 --file kwinrc --group Plugins --key desktopchangeosdEnabled false
+    kwriteconfig6 --file kwinrc --group Plugins --key slideEnabled false
+    # Bildschirmecken lösen nichts aus – weder eine eingebaute Aktion noch Übersicht/Fensterübersicht
+    # (9 = keine Ecke; ausdrücklich gesetzt, KDE-Voreinstellungen hätten sonst Vorrang)
+    for ecke in Top TopRight Right BottomRight Bottom BottomLeft Left TopLeft; do
+        kwriteconfig6 --file kwinrc --group ElectricBorders --key "$ecke" None
+    done
+    for k in BorderActivate BorderActivateAll BorderActivateClass BorderActivateGrid; do
+        kwriteconfig6 --file kwinrc --group Effect-overview --key "$k" 9
+        kwriteconfig6 --file kwinrc --group Effect-windowview --key "$k" 9
+    done
+    kwriteconfig6 --file kwinrc --group TabBox --key BorderActivate 9
+    kwriteconfig6 --file kwinrc --group TabBox --key BorderAlternativeActivate 9
 fi
 # Kinderkonto: KWin ohne Bildschirmecken, Fensterübersicht und Windows-Taste (hat Vorrang)
 if grep -qx "$(id -un)" /var/lib/creative-os/kinderkonten 2>/dev/null; then
