@@ -51,7 +51,8 @@ jobs:
            "desktopWidgetCalendar": {"enabled": true, "value": "http://127.0.0.1:8765/test.ics", "x": 0.66, "y": 0.0},
            "desktopWidgetStocks": {"enabled": true, "x": 0.37, "y": 0.0},
            "desktopWidgetMovies": {"enabled": true, "value": "0123456789abcdef0123456789abcdef", "x": 0.08, "y": 0.0},
-           "desktopExtras": {"twitchEnabled": false}}
+           "desktopExtras": {"twitchEnabled": true, "channels": ["annitheduck", "arnidegger", "jayriddle77"],
+                             "twitchPos": [0.37, 0.6]}}
           JSON
           cd "$GITHUB_WORKSPACE/shell" && CREATIVE_TEST_BACKGROUND=1 PYTHONUSERBASE="$HOME/.local" HOME="$H" XDG_CONFIG_HOME="$H/.config" \
             XDG_CACHE_HOME="$H/.cache" CREATIVE_SCREENSHOT_DELAY=45000 CREATIVE_SCREENSHOT_ALL=1 \

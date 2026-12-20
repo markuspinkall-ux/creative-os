@@ -1009,7 +1009,13 @@ Item {
         defaultX: Math.max(8, root.width - 665)
         defaultY: 230
         width: 295
-        height: 78 + 27 * widgetExtras.twitchRows.length
+        height: 78 + 31 * widgetExtras.twitchRows.length
+        // Wer live ist, steht oben (sonst Reihenfolge wie eingetragen)
+        readonly property var sortiert: {
+            const rows = (widgetExtras.twitchRows || []).slice()
+            const live = rows.filter(r => r.status === "live")
+            return live.concat(rows.filter(r => r.status !== "live"))
+        }
         body: Column {
             spacing: 4
             RowLayout {
@@ -1030,43 +1036,61 @@ Item {
                 elide: Text.ElideRight
             }
             Repeater {
-                model: widgetExtras.twitchRows
-                delegate: Item {
+                model: extraTwitch.sortiert
+                delegate: Rectangle {
                     id: streamRow
                     required property var modelData
                     width: parent.width
-                    height: 23
+                    height: 27
+                    radius: 8
+                    color: live && rowMaus.containsMouse ? Qt.rgba(79 / 255, 91 / 255, 227 / 255, 0.08) : "transparent"
                     readonly property bool live: modelData.status === "live"
                     function openChannel() {
                         if (live) Qt.openUrlExternally("https://www.twitch.tv/" + modelData.name)
                     }
                     Text {
                         anchors.left: parent.left
+                        anchors.leftMargin: 6
                         anchors.right: badge.left
                         anchors.rightMargin: 8
                         anchors.verticalCenter: parent.verticalCenter
                         text: streamRow.modelData.name
                         textFormat: Text.PlainText
-                        color: streamRow.live ? Theme.accent : Theme.text
-                        font.underline: streamRow.live
+                        color: streamRow.live ? Theme.text : Theme.textMuted
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 13
+                        font.weight: streamRow.live ? Font.DemiBold : Font.Normal
                         elide: Text.ElideRight
                     }
-                    Text {
+                    Rectangle {               // Live: kleines Kennzeichen, sonst grauer Text
                         id: badge
                         anchors.right: parent.right
+                        anchors.rightMargin: 4
                         anchors.verticalCenter: parent.verticalCenter
-                        text: streamRow.live ? "● LIVE" : streamRow.modelData.status === "offline" ? I18n.tr("Offline") : I18n.tr("Unbekannt")
-                        color: streamRow.live ? Theme.ok : Theme.textMuted
-                        font.pixelSize: 11
+                        width: badgeText.implicitWidth + (streamRow.live ? 16 : 0)
+                        height: 19
+                        radius: 10
+                        color: streamRow.live ? Qt.rgba(31 / 255, 158 / 255, 127 / 255, 0.14) : "transparent"
+                        Text {
+                            id: badgeText
+                            anchors.centerIn: parent
+                            text: streamRow.live ? "● LIVE" : streamRow.modelData.status === "offline" ? I18n.tr("Offline") : I18n.tr("Unbekannt")
+                            color: streamRow.live ? "#1f9e7f" : Theme.textMuted
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 11
+                            font.bold: streamRow.live
+                        }
                     }
                     MouseArea {
+                        id: rowMaus
+                        hoverEnabled: true
                         anchors.fill: parent
                         enabled: streamRow.live
                         cursorShape: Qt.PointingHandCursor
                         onClicked: streamRow.openChannel()
                     }
                     Accessible.role: Accessible.Link
-                    Accessible.name: modelData.name + " – " + badge.text
+                    Accessible.name: modelData.name + " – " + badgeText.text
                     Accessible.onPressAction: streamRow.openChannel()
                 }
             }
