@@ -57,7 +57,11 @@
       "Mini-Player bleibt wie die anderen Widgets auf dem Schreibtisch unter den Fenstern",
       "Bildschirmecken lösen nichts mehr aus – kein Arbeitsflächen-Umschalter",
       "Twitch-Favoriten: wer live ist, steht oben – Namen etwas kräftiger statt blau unterstrichen",
-      "RSS-Widget: Schlagzeilen in Schwarz statt Blau"
+      "RSS-Widget: Schlagzeilen in Schwarz statt Blau",
+      "Sperrbildschirm: Passwortfeld wie bei der Anmeldung – groß, rund, Entsperr-Knopf im Feld",
+      "Fortnite: kexec wird schon beim Start gesperrt (Startparameter), wie Easy Anti-Cheat es verlangt – wirkt nach einem Neustart",
+      "Mini-Player neu gebaut: spielt YouTube und Twitch (mit dem Chromium des Browsers), feste Größe, liegt wie die Widgets auf dem Schreibtisch",
+      "Dateien: Festplatten und USB-Sticks per Rechtsklick für dich umbenennen – das Laufwerk selbst bleibt unverändert"
     ]
   },
   {

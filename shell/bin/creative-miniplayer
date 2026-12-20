@@ -1,3 +1,4 @@
 #!/bin/sh
-export PYTHONPATH="/usr/lib/creative-shell${PYTHONPATH:+:$PYTHONPATH}"
-exec python3 -m creative_shell.miniplayer "$@"
+# Mini-Player-Widget: läuft mit der Electron-Laufzeit des Browsers (H.264 für Twitch)
+export CHROME_DESKTOP=creative-miniplayer.desktop
+exec /usr/lib/creative-browser/electron/electron --class=creative-miniplayer --miniplayer "$@"

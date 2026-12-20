@@ -30,3 +30,13 @@ def test_unbekannt_und_sicher():
         assert m.quelle(link) is None, link
     html = m.seite(m.quelle("https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PL1'><b"))
     assert "<b" not in html.split("<iframe", 1)[1].split(">", 1)[0]
+
+
+def test_laeuft_mit_electron():
+    """Mini-Player startet mit der Electron-Laufzeit des Browsers (H.264 für Twitch), feste Größe."""
+    root = Path(__file__).resolve().parents[1]
+    start = (root / "shell/bin/creative-miniplayer").read_text(encoding="utf-8")
+    assert "--miniplayer" in start and "electron" in start
+    main = (root / "webbrowser/app/miniplayer/main.js").read_text(encoding="utf-8")
+    assert "resizable: false" in main and "w.keepBelow = true" in main and "baseURLForDataURL: HERKUNFT" in main
+    assert "require('./miniplayer/main.js')" in (root / "webbrowser/app/main.js").read_text(encoding="utf-8")

@@ -6009,5 +6009,10 @@
  "Mini-Player bleibt wie die anderen Widgets auf dem Schreibtisch unter den Fenstern": "The mini player stays on the desktop below the windows, like the other widgets",
  "Bildschirmecken lösen nichts mehr aus – kein Arbeitsflächen-Umschalter": "Screen corners no longer trigger anything – no workspace switcher",
  "Twitch-Favoriten: wer live ist, steht oben – Namen etwas kräftiger statt blau unterstrichen": "Twitch favourites: live channels at the top – names slightly bolder instead of blue and underlined",
- "RSS-Widget: Schlagzeilen in Schwarz statt Blau": "RSS widget: headlines in black instead of blue"
+ "RSS-Widget: Schlagzeilen in Schwarz statt Blau": "RSS widget: headlines in black instead of blue",
+ "Sperrbildschirm: Passwortfeld wie bei der Anmeldung – groß, rund, Entsperr-Knopf im Feld": "Lock screen: password field like at sign-in – large, round, unlock button inside the field",
+ "Fortnite: kexec wird schon beim Start gesperrt (Startparameter), wie Easy Anti-Cheat es verlangt – wirkt nach einem Neustart": "Fortnite: kexec is now locked right at boot (kernel parameter), as Easy Anti-Cheat requires – takes effect after a restart",
+ "Mini-Player neu gebaut: spielt YouTube und Twitch (mit dem Chromium des Browsers), feste Größe, liegt wie die Widgets auf dem Schreibtisch": "Mini player rebuilt: plays YouTube and Twitch (using the browser's Chromium), fixed size, sits on the desktop like the widgets",
+ "Laufwerk umbenennen (nur für dich)": "Rename drive (just for you)",
+ "Dateien: Festplatten und USB-Sticks per Rechtsklick für dich umbenennen – das Laufwerk selbst bleibt unverändert": "Files: rename hard drives and USB sticks for yourself via right-click – the drive itself stays unchanged"
 }
