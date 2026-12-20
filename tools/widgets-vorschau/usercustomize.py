@@ -34,3 +34,13 @@ try:
     ]}, [], "")
 except Exception as exc:  # noqa: BLE001
     print("Widget-Vorschau: Beispielfilme nicht gesetzt:", exc)
+
+
+# Twitch-Favoriten: feste Beispiel-Zustände (einer live, mitten in der Liste)
+try:
+    from creative_shell import widget_extras as _we
+
+    _live = {"arnidegger"}
+    _we.twitch_status = lambda name: {"name": name, "status": "live" if name in _live else "offline"}
+except Exception as exc:  # noqa: BLE001
+    print("Widget-Vorschau: Twitch-Beispiel nicht gesetzt:", exc)
