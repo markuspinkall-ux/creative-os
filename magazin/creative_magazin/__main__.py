@@ -341,7 +341,8 @@ def main():
     QQuickStyle.setStyle("Basic")
     app = QGuiApplication(sys.argv)
     app.setOrganizationName("Creative OS")
-    app.setApplicationName("Creative Magazin")
+    app.setApplicationName("Creative Magazin")        # bleibt: Ablageort der Daten
+    app.setApplicationDisplayName("Magazin")
     app.setDesktopFileName("creative-magazin")
     app.setWindowIcon(QIcon.fromTheme("creative-magazin"))
 
@@ -352,8 +353,12 @@ def main():
     if not lock.tryLock(0):
         return 1
     selftest = "--selftest" in sys.argv
+    foto = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--foto=")), "")   # Vorschau-Bild
     problems = []
-    if selftest:
+    if foto:
+        store = Store(data / "selftest.sqlite")
+        demo(store)
+    elif selftest:
         # Jede QML-Warnung lässt den Selbsttest scheitern.
         def handler(kind, context, message):
             print(message, file=sys.stderr)
@@ -364,7 +369,7 @@ def main():
         demo(store)
     else:
         store = Store(data / "magazin.sqlite")
-    magazine = Magazine(store, offline=selftest)
+    magazine = Magazine(store, offline=selftest or bool(foto))
     engine = QQmlApplicationEngine()
     for location in (
         HERE.parents[1] / "shell/creative_shell/qml",
@@ -377,6 +382,12 @@ def main():
     engine.load(QUrl.fromLocalFile(str(HERE / "qml/Main.qml")))
     if not engine.rootObjects():
         return 1
+    if foto:
+        def knipsen():
+            engine.rootObjects()[0].grabWindow().save(foto)
+            print("gespeichert:", foto)
+            app.quit()
+        QTimer.singleShot(4000, knipsen)
     if selftest:
         def timeout():
             problems.append(tr("Zeitüberschreitung: Der QML-Selbsttest wurde nicht beendet."))
@@ -384,7 +395,7 @@ def main():
         QTimer.singleShot(30000, timeout)
     result = app.exec()
     del engine
-    if selftest:
+    if selftest or foto:
         for suffix in ("", "-wal", "-shm"):
             (data / f"selftest.sqlite{suffix}").unlink(missing_ok=True)
         if problems:

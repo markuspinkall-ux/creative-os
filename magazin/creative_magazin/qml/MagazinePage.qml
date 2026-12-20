@@ -60,7 +60,7 @@ Rectangle {
     }
 
     component Kicker: Label {
-        color: Theme.flame
+        color: Theme.accent
         font.pixelSize: 12
         font.bold: true
         font.letterSpacing: 1.5
@@ -110,24 +110,28 @@ Rectangle {
         ColumnLayout {
             spacing: 14
 
+            // Kopf: „Magazin“ im Aurora-Stil, rechts Ausgabe und Zahl der Artikel
             RowLayout {
                 Layout.fillWidth: true
+                spacing: 14
+                Rectangle {
+                    implicitWidth: 44; implicitHeight: 44; radius: 12
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0.0; color: "#5b67f0" }
+                        GradientStop { position: 1.0; color: "#9b5cf0" }
+                    }
+                    Label { anchors.centerIn: parent; text: "M"; color: "white"; font.pixelSize: 22; font.bold: true }
+                }
                 ColumnLayout {
                     spacing: 0
                     Label {
-                        text: I18n.tr("CREATIVE")
-                        color: Theme.accent
-                        font.pixelSize: 15
-                        font.bold: true
-                        font.letterSpacing: 7
-                    }
-                    Label {
-                        text: I18n.tr("MAGAZIN")
+                        text: I18n.tr("Magazin")
                         color: Theme.text
-                        font.pixelSize: 48
+                        font.pixelSize: 34
                         font.bold: true
-                        font.letterSpacing: 3
                     }
+                    Hint { text: I18n.tr("Deine Ausgabe des Tages") }
                 }
                 Item { Layout.fillWidth: true }
                 ColumnLayout {
@@ -139,49 +143,65 @@ Rectangle {
                         font.pixelSize: 14
                         font.bold: true
                     }
-                    Hint {
+                    Rectangle {
                         Layout.alignment: Qt.AlignRight
-                        text: root.articles.length + I18n.tr(" Artikel")
+                        implicitWidth: countLabel.implicitWidth + 20
+                        implicitHeight: 24
+                        radius: 12
+                        color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.12)
+                        Label {
+                            id: countLabel
+                            anchors.centerIn: parent
+                            text: root.articles.length + I18n.tr(" Artikel")
+                            color: Theme.accent
+                            font.pixelSize: 12
+                            font.bold: true
+                        }
                     }
                 }
             }
 
-            Rectangle {
-                Layout.fillWidth: true
-                implicitHeight: 3
-                color: Theme.flame
-            }
-
+            // Aufmacher als Karte: Bild oben, Text darunter auf hellem Grund (immer gut lesbar)
             Rectangle {
                 id: leadBox
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Layout.minimumHeight: 180
+                Layout.minimumHeight: 220
+                radius: 18
                 color: Theme.raised
+                border.color: leadMouse.containsMouse ? Theme.accent : Theme.hairline
                 clip: true
 
-                Image {
-                    anchors.fill: parent
-                    source: root.leadItem.image || ""
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    sourceSize.width: 1400
-                }
-                Rectangle {
+                Item {
+                    id: leadPic
                     anchors.left: parent.left
                     anchors.right: parent.right
-                    anchors.bottom: parent.bottom
-                    height: parent.height * 0.65
-                    gradient: Gradient {
-                        GradientStop { position: 0.0; color: "transparent" }
-                        GradientStop { position: 1.0; color: "#f012151b" }
+                    anchors.top: parent.top
+                    height: Math.max(0, parent.height - leadText.implicitHeight - 36)
+                    visible: !!root.leadItem.image && height > 60
+                    Image {
+                        anchors.fill: parent
+                        source: root.leadItem.image || ""
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        sourceSize.width: 1400
                     }
                 }
+                // Ecken oben abrunden (ohne Maske – läuft auch mit Software-Grafik)
+                Rectangle {
+                    anchors.fill: parent
+                    radius: 18
+                    color: "transparent"
+                    border.width: 6
+                    border.color: Theme.surface
+                    anchors.margins: -5
+                }
                 ColumnLayout {
+                    id: leadText
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
-                    anchors.margins: 22
+                    anchors.margins: 20
                     spacing: 6
                     Kicker {
                         Layout.fillWidth: true
@@ -190,8 +210,8 @@ Rectangle {
                     Label {
                         Layout.fillWidth: true
                         text: root.leadItem.title || ""
-                        color: Theme.text
-                        font.pixelSize: 30
+                        color: leadMouse.containsMouse ? Theme.accent : Theme.text
+                        font.pixelSize: 26
                         font.bold: true
                         wrapMode: Text.WordWrap
                         maximumLineCount: 3
@@ -201,13 +221,14 @@ Rectangle {
                     Hint {
                         Layout.fillWidth: true
                         text: root.leadItem.summary || ""
-                        color: Theme.text
                         wrapMode: Text.WordWrap
                         maximumLineCount: 2
                     }
                 }
                 MouseArea {
+                    id: leadMouse
                     anchors.fill: parent
+                    hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: if (root.lead) root.openArticle(root.lead.id)
                 }
@@ -216,6 +237,7 @@ Rectangle {
             Kicker {
                 text: I18n.tr("AUSSERDEM IN DIESER AUSGABE")
                 color: Theme.textMuted
+                font.letterSpacing: 1
             }
 
             GridLayout {
@@ -282,9 +304,14 @@ Rectangle {
                 font.bold: true
             }
             Rectangle {
-                implicitWidth: 80
-                implicitHeight: 3
-                color: Theme.flame
+                implicitWidth: 64
+                implicitHeight: 4
+                radius: 2
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0.0; color: "#5b67f0" }
+                    GradientStop { position: 1.0; color: "#9b5cf0" }
+                }
             }
             ListView {
                 Layout.fillWidth: true

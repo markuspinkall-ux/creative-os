@@ -106,7 +106,7 @@ Rectangle {
             Label {
                 Layout.fillWidth: true
                 text: ((reader.article.rubric || "") + "  ·  " + (reader.article.site || "")).toUpperCase()
-                color: Theme.flame
+                color: Theme.accent
                 font.pixelSize: 12
                 font.bold: true
                 font.letterSpacing: 1.5
@@ -127,9 +127,14 @@ Rectangle {
                       .filter(part => part.length > 0).join("  ·  ")
             }
             Rectangle {
-                implicitWidth: 70
-                implicitHeight: 3
-                color: Theme.flame
+                implicitWidth: 64
+                implicitHeight: 4
+                radius: 2
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0.0; color: "#5b67f0" }
+                    GradientStop { position: 1.0; color: "#9b5cf0" }
+                }
             }
 
             Image {
@@ -242,7 +247,7 @@ Rectangle {
                     spacing: 6
                     Label {
                         text: I18n.tr("QUELLE")
-                        color: Theme.flame
+                        color: Theme.accent
                         font.pixelSize: 12
                         font.bold: true
                         font.letterSpacing: 2

@@ -404,7 +404,9 @@ Window {
                     width: parent.width
                     height: tile.on ? win.px(506) : win.px(440)
                     Behavior on height { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-                    radius: win.px(22)
+                    // eckig und ohne Rahmen: das Titelbild füllt die Kachel ganz aus (abgerundete Ecken
+                    // ließen das Bild an den Ecken überstehen)
+                    radius: 0
                     color: Qt.rgba(1, 1, 1, 0.7)
                     clip: true
                     opacity: tile.on ? 1 : 0.92
@@ -468,15 +470,6 @@ Window {
                         Rectangle { width: parent.width * tile.modelData.progress; height: parent.height; color: Theme.accent }
                     }
                 }
-                Rectangle {
-                    anchors.fill: card
-                    anchors.margins: -win.px(4)
-                    radius: card.radius + win.px(4)
-                    color: "transparent"
-                    border.color: "#6a5cf0"
-                    border.width: win.px(4)
-                    visible: tile.on
-                }
                 MouseArea {
                     anchors.fill: card
                     cursorShape: Qt.PointingHandCursor
@@ -534,7 +527,7 @@ Window {
                     x: win.px(12)
                     anchors.verticalCenter: parent.verticalCenter
                     width: win.px(56); height: win.px(84)
-                    radius: win.px(8)
+                    radius: 0
                     color: Theme.track
                     clip: true
                     Image {

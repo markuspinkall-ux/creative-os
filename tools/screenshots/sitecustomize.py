@@ -99,6 +99,18 @@ def _install():
         print(f"Tippen getestet: {text!r}", file=sys.stderr)
 
     def shoot():
+        # CREATIVE_SCREENSHOT_SIZE="900x700": Fenster vorher verkleinern (nicht maximiert)
+        if os.environ.get("CREATIVE_SCREENSHOT_SIZE") and not state.get("sized"):
+            state["sized"] = True
+            try:
+                w, h = (int(v) for v in os.environ["CREATIVE_SCREENSHOT_SIZE"].lower().split("x"))
+                wins = [x for x in QtGui.QGuiApplication.topLevelWindows() if x.isVisible()]
+                if wins:
+                    max(wins, key=lambda x: x.width() * x.height()).resize(w, h)
+            except Exception as error:  # noqa: BLE001
+                print(f"Größe nicht änderbar: {error}", file=sys.stderr)
+            QTimer.singleShot(1200, shoot)
+            return
         if os.environ.get("CREATIVE_TEST_TYPE") and not state.get("typed"):
             state["typed"] = True
             try:
