@@ -1,4 +1,4 @@
-"""Daten der Schreibtisch-Widgets: RSS, Wetter (mit Vorhersage und Regenradar), Kalender (iCal), Börse."""
+"""Daten der Schreibtisch-Widgets: RSS, Wetter (mit Vorhersage und Regenradar), Kalender (iCal), Börse, Kino."""
 try:
     from gibeon_i18n import tr
 except ImportError:  # außerhalb von Gibeon OS
@@ -7,6 +7,7 @@ except ImportError:  # außerhalb von Gibeon OS
 
 import json
 import threading
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -17,8 +18,8 @@ from . import config
 from .mainthread import post
 
 
-def read(url):
-    request = urllib.request.Request(url, headers={"User-Agent": "CreativeOS Desktop Widgets"})
+def read(url, headers=None):
+    request = urllib.request.Request(url, headers={"User-Agent": "CreativeOS Desktop Widgets", **(headers or {})})
     with urllib.request.urlopen(request, timeout=8) as response:
         data = response.read(2_000_001)
     if len(data) > 2_000_000:
@@ -229,10 +230,65 @@ def stocks(symbols):
     return {"quotes": rows}, [], tr("Einige Kurse konnten nicht geladen werden.") if failed else ""
 
 
+# ---- Kino: Filme und Bewertungen aus TMDB (themoviedb.org, kostenloser eigener API-Schlüssel) ----
+TMDB = "https://api.themoviedb.org/3/"
+TMDB_BILD = "https://image.tmdb.org/t/p/w92"
+TMDB_KEY = __import__("re").compile(r"[0-9a-fA-F]{32}|eyJ[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+")
+
+
+def tmdb(pfad, schluessel, **params):
+    """Ein TMDB-Aufruf; der Schlüssel ist entweder der kurze API-Schlüssel oder das lange Lese-Token."""
+    headers = {"Accept": "application/json"}
+    if schluessel.startswith("eyJ"):
+        headers["Authorization"] = "Bearer " + schluessel
+    else:
+        params["api_key"] = schluessel
+    params.setdefault("language", "de-DE")
+    try:
+        return json.loads(read(TMDB + pfad + "?" + urllib.parse.urlencode(params), headers))
+    except urllib.error.HTTPError as exc:
+        if exc.code in (401, 403):
+            raise ValueError(tr("Der TMDB-Schlüssel wird nicht angenommen.")) from exc
+        raise
+
+
+def filme(liste, anzahl=8):
+    rows = []
+    for f in liste:
+        if not f.get("title") or f.get("adult"):
+            continue
+        datum = f.get("release_date") or ""
+        rows.append({"id": int(f.get("id") or 0), "titel": f["title"][:80],
+                     "original": (f.get("original_title") or "")[:80] if f.get("original_title") != f["title"] else "",
+                     "jahr": datum[:4], "datum": datum,
+                     "wertung": round(float(f.get("vote_average") or 0), 1),
+                     "stimmen": int(f.get("vote_count") or 0),
+                     "bild": TMDB_BILD + f["poster_path"] if f.get("poster_path") else "",
+                     "link": "https://www.themoviedb.org/movie/%d" % int(f.get("id") or 0)})
+        if len(rows) >= anzahl:
+            break
+    return rows
+
+
+def kino(schluessel):
+    """Aktuell in deutschen Kinos, beliebteste zuerst."""
+    res = tmdb("movie/now_playing", schluessel, region="DE", page=1)
+    liste = sorted(res.get("results") or [], key=lambda f: -(f.get("popularity") or 0))
+    return {"kino": filme(liste)}, [], ""
+
+
+def filmsuche(schluessel, frage):
+    res = tmdb("search/movie", schluessel, query=frage, include_adult="false", page=1)
+    liste = sorted(res.get("results") or [], key=lambda f: -(f.get("popularity") or 0))
+    return filme(liste, 12)
+
+
 class DesktopWidget(QObject):
     changed = Signal()
     _ready = Signal(object)
     placeFound = Signal(float, float)      # Wetter: Ort gefunden → Regenradar dorthin
+    sucheChanged = Signal()                # Kino: Filmsuche
+    _sucheFertig = Signal(object)
 
     def __init__(self, kind):
         super().__init__()
@@ -242,6 +298,8 @@ class DesktopWidget(QObject):
         self._settings = config.load()[self._key]
         self._rows, self._message, self._data = [], "", {}
         self._busy = False
+        self._suche, self._frage, self._sucheLaeuft, self._sucheMeldung = [], "", False, ""
+        self._sucheFertig.connect(self._suche_fertig)
         self._ready.connect(self._apply)
         self._timer = QTimer(self)
         self._timer.setInterval(900_000)
@@ -276,6 +334,9 @@ class DesktopWidget(QObject):
             if not syms or len(syms) > 6 or any(not SYMBOL.fullmatch(x) for x in syms):
                 return tr("Bis zu sechs Börsenkürzel eingeben, z. B. ^GDAXI AAPL BTC-EUR.")
             value = " ".join(syms)
+        elif self._kind == "Movies":
+            if not TMDB_KEY.fullmatch(value):
+                return tr("Bitte den TMDB-API-Schlüssel (32 Zeichen) oder das Lese-Token einfügen.")
         elif self._kind == "Calendar":
             urls = list(dict.fromkeys(value.split()))
             if len(urls) > 5 or any(not u.startswith(("https://", "http://", "webcal://")) for u in urls):
@@ -310,6 +371,8 @@ class DesktopWidget(QObject):
                     data, rows, message = calendar(value.split())
                 elif self._kind == "Stocks":
                     data, rows, message = stocks(value.split())
+                elif self._kind == "Movies":
+                    data, rows, message = kino(value)
                 else:
                     rows, message = rss(value.splitlines())
             except (OSError, ValueError, KeyError, IndexError) as exc:
@@ -334,6 +397,50 @@ class DesktopWidget(QObject):
         self.changed.emit()
         if self._weather and data.get("lat") is not None:
             self.placeFound.emit(float(data["lat"]), float(data["lon"]))
+
+    # ---- Kino: Filmsuche (läuft im Hintergrund, Ergebnis in suche/frage) ----
+    suche = Property("QVariantList", lambda self: self._suche, notify=sucheChanged)
+    frage = Property(str, lambda self: self._frage, notify=sucheChanged)
+    sucheLaeuft = Property(bool, lambda self: self._sucheLaeuft, notify=sucheChanged)
+    sucheMeldung = Property(str, lambda self: self._sucheMeldung, notify=sucheChanged)
+
+    @Slot(str)
+    def suchen(self, frage):
+        frage = " ".join(frage.split())[:100]
+        self._frage, self._suche = frage, []
+        self._sucheMeldung = ""
+        if not frage or not self.value:
+            self._sucheLaeuft = False
+            self.sucheChanged.emit()
+            return
+        self._sucheLaeuft = True
+        self.sucheChanged.emit()
+        schluessel = self.value
+
+        def run():
+            try:
+                rows, meldung = filmsuche(schluessel, frage), ""
+                if not rows:
+                    meldung = tr("Kein Film gefunden.")
+            except (OSError, ValueError, KeyError, TypeError) as exc:
+                rows, meldung = [], str(exc) or tr("Die Suche hat nicht geklappt.")
+            post(self._sucheFertig.emit, (frage, rows, meldung))
+
+        threading.Thread(target=run, daemon=True).start()
+
+    def _suche_fertig(self, result):
+        frage, rows, meldung = result
+        if frage != self._frage:
+            return
+        self._suche, self._sucheMeldung, self._sucheLaeuft = rows, meldung, False
+        self.sucheChanged.emit()
+
+    @Slot(str)
+    def oeffnen(self, link):
+        if link.startswith("https://www.themoviedb.org/"):
+            from PySide6.QtCore import QUrl
+            from PySide6.QtGui import QDesktopServices
+            QDesktopServices.openUrl(QUrl(link))
 
     enabled = Property(bool, lambda self: bool(self._settings.get("enabled")), notify=changed)
     value = Property(str, lambda self: self._settings.get("value", "") or (STOCK_DEFAULT if self._kind == "Stocks" else ""),

@@ -167,13 +167,17 @@ def einzige_instanz():
         return False
 
 
-def kwin_oben(an):
-    """KWin bitten, das Fenster über allen anderen zu halten (unter Wayland darf ein Programm das
-    nicht selbst) und es aus Taskleiste/Fensterwechsel herauszuhalten, solange es angeheftet ist."""
+def kwin_widget():
+    """Wie die übrigen Widgets: KWin hält das Fenster auf dem Schreibtisch – unter allen anderen
+    Fenstern, nicht in Taskleiste und Fensterwechsel (unter Wayland darf ein Programm das nicht selbst)."""
     code = (
         "for (const w of workspace.windowList()) {\n"
         f"    if (w.pid !== {os.getpid()} || !w.normalWindow) continue;\n"
-        f"    w.keepAbove = {'true' if an else 'false'};\n"
+        "    w.keepAbove = false;\n"
+        "    w.keepBelow = true;\n"
+        "    w.skipTaskbar = true;\n"
+        "    w.skipSwitcher = true;\n"
+        "    w.skipPager = true;\n"
         "}\n"
     )
     try:
@@ -253,7 +257,6 @@ def main():
         html = Property(str, lambda self: self._html, notify=changed)
         titel = Property(str, lambda self: self._titel, notify=changed)
         herkunft = Property(str, lambda self: HERKUNFT, constant=True)
-        angeheftet = Property(bool, lambda self: self._cfg.get("angeheftet", True), notify=changed)
         breite = Property(int, lambda self: int(self._cfg.get("w", 540)), constant=True)
         hoehe = Property(int, lambda self: int(self._cfg.get("h", 360)), constant=True)
 
@@ -270,16 +273,10 @@ def main():
             self.changed.emit()
             return True
 
-        @Slot(bool)
-        def anheften(self, an):
-            self._cfg["angeheftet"] = bool(an)
-            speichere_einstellungen(self._cfg)
-            kwin_oben(an)
-            self.changed.emit()
-
         @Slot()
         def fensterBereit(self):
-            QTimer.singleShot(300, lambda: kwin_oben(self._cfg.get("angeheftet", True)))
+            QTimer.singleShot(300, kwin_widget)
+            QTimer.singleShot(1500, kwin_widget)     # falls KWin das Fenster erst später kennt
 
         @Slot()
         def schliessen(self):

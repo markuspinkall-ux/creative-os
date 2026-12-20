@@ -103,7 +103,7 @@ class ShellBus(QObject):
     def widgetState(self):
         extras = self._widgets["extras"]
         return json.dumps({
-            **{name: self._widgets[name].enabled for name in ("shelf", "stats", "rss", "weather", "kalender", "boerse")
+            **{name: self._widgets[name].enabled for name in ("shelf", "stats", "rss", "weather", "kalender", "boerse", "kino")
                if name in self._widgets},
             "clock": extras.clockEnabled, "clockInstalled": extras.clockInstalled,
             "twitch": extras.twitchEnabled, "channels": extras.channel_names(),
@@ -119,7 +119,7 @@ class ShellBus(QObject):
     @Slot(str, bool, result=str)
     def setWidgetEnabled(self, name, enabled):
         try:
-            if name in ("shelf", "stats", "rss", "weather", "kalender", "boerse", "ki", "uebersetzer", "viz"):
+            if name in ("shelf", "stats", "rss", "weather", "kalender", "boerse", "kino", "ki", "uebersetzer", "viz"):
                 self._widgets[name].setEnabled(enabled)
             else:
                 self._widgets["extras"].setEnabled(name, enabled)

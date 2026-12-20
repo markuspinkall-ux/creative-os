@@ -31,11 +31,25 @@ Number=1
 Rows=1
 
 [ElectricBorders]
-# Ecke oben links öffnet nichts (KDE: Übersicht mit Arbeitsflächen)
+# Keine Bildschirmecke löst etwas aus (KDE: oben links Übersicht mit Arbeitsflächen)
+Top=None
+TopRight=None
+Right=None
+BottomRight=None
+Bottom=None
+BottomLeft=None
+Left=None
 TopLeft=None
 
 [Effect-overview]
 BorderActivate=9
+BorderActivateAll=9
+BorderActivateGrid=9
+
+[Effect-windowview]
+BorderActivate=9
+BorderActivateAll=9
+BorderActivateClass=9
 
 [Effect-blur]
 BlurStrength=10

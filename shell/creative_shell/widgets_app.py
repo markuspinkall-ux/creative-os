@@ -44,6 +44,7 @@ WIDGETS = (
     ("weather", tr("Wetter mit Regenradar"), tr("Vorhersage für deinen Ort und Regenradar"), "cloud", "#d6ecfb"),
     ("kalender", tr("Kalender"), tr("Monatsübersicht mit Terminen"), "calendar", "#e7dcff"),
     ("boerse", tr("Börse"), tr("Kurse deiner Aktien und Indizes"), "chart", "#dff3d8"),
+    ("kino", tr("Kino"), tr("Aktuelle Kinofilme und Filmsuche mit Bewertungen (TMDB)"), "video", "#ffdfe6"),
     ("clock", tr("Analoge Uhr"), tr("Uhr mit Stunden-, Minuten- und Sekundenzeiger"), "clock", "#fde8c8"),
     ("notes", tr("Notizen"), tr("Notizzettel zum Reintippen – wird automatisch gespeichert"), "notes", "#fff1b8"),
     ("akku", tr("Akku"), tr("Für Laptops: Ladestand auf dem Schreibtisch und in der Taskleiste"), "battery", "#d8f0ea"),

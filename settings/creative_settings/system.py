@@ -845,8 +845,9 @@ class LookModel(QObject):
 
     # ---- Widgets (wie in Widgets): Stand und Schalter über die laufende Shell (D-Bus) ----
     GADGETS = {"weather": "desktopWidgetWeather", "rss": "desktopWidgetRSS",
-               "kalender": "desktopWidgetCalendar", "boerse": "desktopWidgetStocks"}
-    WIDGETS = ("shelf", "stats", "rss", "weather", "kalender", "boerse", "clock", "notes", "twitch", "ki", "uebersetzer", "viz")
+               "kalender": "desktopWidgetCalendar", "boerse": "desktopWidgetStocks",
+               "kino": "desktopWidgetMovies"}
+    WIDGETS = ("shelf", "stats", "rss", "weather", "kalender", "boerse", "kino", "clock", "notes", "twitch", "ki", "uebersetzer", "viz")
 
     def _bus(self):
         from PySide6.QtDBus import QDBusConnection, QDBusInterface

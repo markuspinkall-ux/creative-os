@@ -70,7 +70,7 @@ PANEL_WIDTH = 360 + 24
 TRASH_WIDTH = 270 + 8
 POPUPS = ("start", "panel", "trash", "appmenu", "bluetooth", "taskmenu", "messenger", "broadcast", "deck")
 SURFACES = POPUPS + ("tasktip",)   # „tasktip“: Name über dem Taskleisten-Symbol (nimmt keine Eingaben)
-DESKTOP_WIDGETS = ("rss", "weather", "kalender", "boerse", "stats", "shelf", "clock", "twitch", "notes", "akku", "ki",
+DESKTOP_WIDGETS = ("rss", "weather", "kalender", "boerse", "kino", "stats", "shelf", "clock", "twitch", "notes", "akku", "ki",
                    "entwickler", "uebersetzer")
 
 
@@ -742,6 +742,7 @@ def main():
         # Aurora-Widgets: Kalender (iCal) und Börse
         "calendarWidget": DesktopWidget("Calendar"),
         "stocksWidget": DesktopWidget("Stocks"),
+        "kinoWidget": DesktopWidget("Movies"),
         "visualizer": Visualizer(),
         "nowplaying": NowPlaying(),
         "broadcast": BroadcastTray(),
@@ -843,6 +844,7 @@ def main():
         "shelf": models["shelf"], "stats": models["desktopStats"],
         "rss": models["rssWidget"], "weather": models["weatherWidget"],
         "kalender": models["calendarWidget"], "boerse": models["stocksWidget"],
+        "kino": models["kinoWidget"],
         "extras": models["widgetExtras"], "ki": models["kiHelper"], "uebersetzer": models["uebersetzer"], "viz": models["visualizer"],
     })
     bus.register()

@@ -22,6 +22,8 @@ DEFAULTS = {
     # Aurora-Widgets: Kalender (eigene iCal-Adressen) und Börse (Kürzel wie ^GDAXI, AAPL, BTC-EUR)
     "desktopWidgetCalendar": {},
     "desktopWidgetStocks": {},
+    # Kino-Widget: eigener TMDB-API-Schlüssel (value), aktuelle Kinofilme und Filmsuche
+    "desktopWidgetMovies": {},
     "desktopStatsPosition": [],
     "desktopExtras": {},
     "desktopWidgetScreens": {},

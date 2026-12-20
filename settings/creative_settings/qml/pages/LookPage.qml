@@ -257,6 +257,7 @@ SettingsPage {
                 { k: "weather", t: I18n.tr("Wetter"), h: I18n.tr("Wetter, Regenradar und Vorhersage für deinen Ort") },
                 { k: "kalender", t: I18n.tr("Kalender"), h: I18n.tr("Monatsansicht und deine Termine (iCal)") },
                 { k: "boerse", t: I18n.tr("Börse"), h: I18n.tr("Kurse mit Tagesverlauf") },
+                { k: "kino", t: I18n.tr("Kino"), h: I18n.tr("Aktuelle Kinofilme und Filmsuche mit Bewertungen") },
                 { k: "rss", t: "RSS-Nachrichten", h: I18n.tr("Schlagzeilen aus bis zu fünf Feeds") },
                 { k: "ki", t: "Qwen 4", h: I18n.tr("Lokale KI zum Fragen und Formulieren (Open Source)") },
                 { k: "uebersetzer", t: I18n.tr("Übersetzer"), h: I18n.tr("Deutsch ↔ Englisch offline, weitere Sprachen ladbar") },

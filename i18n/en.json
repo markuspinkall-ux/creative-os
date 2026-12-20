@@ -5991,5 +5991,21 @@
  "Bilder zeigen auf dem Schreibtisch und in Dateien eine Miniatur statt des farbigen Symbols": "Pictures show a thumbnail instead of the coloured icon on the desktop and in Files",
  "Mini-Player im Aurora-Design wie die übrigen Widgets": "Mini player in the Aurora design like the other widgets",
  "Browser: Klick in der Taskleiste eines anderen Monitors öffnet dort ein neues Fenster, statt das bestehende zu verschieben": "Browser: clicking it in the taskbar of another monitor opens a new window there instead of moving the existing one",
- "Browser: Beschreibungen beim Überfahren von Links sind wieder lesbar (dunkle Schrift)": "Browser: descriptions when hovering over links are readable again (dark text)"
+ "Browser: Beschreibungen beim Überfahren von Links sind wieder lesbar (dunkle Schrift)": "Browser: descriptions when hovering over links are readable again (dark text)",
+ "Aktuelle Kinofilme und Filmsuche mit Bewertungen": "Films now showing and film search with ratings",
+ "Aktuelle Kinofilme und Filmsuche mit Bewertungen (TMDB)": "Films now showing and film search with ratings (TMDB)",
+ "Bewertung der TMDB-Nutzer (0–10). Klick öffnet den Film auf themoviedb.org.": "Rating by TMDB users (0–10). Click opens the film on themoviedb.org.",
+ "Bitte den TMDB-API-Schlüssel (32 Zeichen) oder das Lese-Token einfügen.": "Please paste the TMDB API key (32 characters) or the read access token.",
+ "Der TMDB-Schlüssel wird nicht angenommen.": "The TMDB key is not accepted.",
+ "Die Suche hat nicht geklappt.": "The search did not work.",
+ "Film suchen": "Search films",
+ "Filmtitel eingeben und Enter drücken": "Enter a film title and press Enter",
+ "Für Kinofilme und Bewertungen einmal einen kostenlosen TMDB-API-Schlüssel eintragen (Zahnrad).": "For films and ratings, enter a free TMDB API key once (gear icon).",
+ "Jetzt im Kino · TMDB": "Now in cinemas · TMDB",
+ "Kein Film gefunden.": "No film found.",
+ "Kino einstellen": "Set up Cinema",
+ "TMDB-API-Schlüssel – kostenlos auf themoviedb.org › Einstellungen › API": "TMDB API key – free at themoviedb.org › Settings › API",
+ "Neues Widget „Kino“: aktuelle Kinofilme mit Bewertung und Filmsuche (kostenloser TMDB-Schlüssel)": "New “Cinema” widget: films now showing with ratings and a film search (free TMDB key)",
+ "Mini-Player bleibt wie die anderen Widgets auf dem Schreibtisch unter den Fenstern": "The mini player stays on the desktop below the windows, like the other widgets",
+ "Bildschirmecken lösen nichts mehr aus – kein Arbeitsflächen-Umschalter": "Screen corners no longer trigger anything – no workspace switcher"
 }
