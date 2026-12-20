@@ -86,6 +86,8 @@ Window {
         RowLayout {
             visible: !win.voll
             Layout.fillWidth: true
+            Layout.preferredHeight: 36
+            Layout.maximumHeight: 36
             spacing: 6
             Rectangle {
                 Layout.preferredWidth: 32; Layout.preferredHeight: 32
@@ -95,7 +97,7 @@ Window {
                     GradientStop { position: 0.0; color: Qt.rgba(91 / 255, 103 / 255, 240 / 255, 0.16) }
                     GradientStop { position: 1.0; color: Qt.rgba(155 / 255, 92 / 255, 240 / 255, 0.16) }
                 }
-                SvgIcon { anchors.centerIn: parent; name: "player"; size: 18 }
+                Text { anchors.centerIn: parent; anchors.horizontalCenterOffset: 1; text: "▶"; color: Theme.accent; font.pixelSize: 14 }
                 MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
             }
             Item {
