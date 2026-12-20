@@ -63,7 +63,9 @@
    "Mini player rebuilt: plays YouTube and Twitch (using the browser's Chromium), fixed size, sits on the desktop like the widgets",
    "Files: rename hard drives and USB sticks for yourself via right-click – the drive itself stays unchanged",
    "The mini player is now a widget card: dragging it to the edge shows where it lands on the other monitor, like all widgets",
-   "Files: drives are called what you named them in Settings › Drives – the drive type is shown small next to it"
+   "Files: drives are called what you named them in Settings › Drives – the drive type is shown small next to it",
+   "Browser: copying and pasting addresses works again – with Ctrl+C/V and via right-click in the address bar",
+   "Fortnite: IOMMU without passthrough (iommu.passthrough=0) instead of iommu=pt, as Easy Anti-Cheat requires"
   ]
  },
  {
