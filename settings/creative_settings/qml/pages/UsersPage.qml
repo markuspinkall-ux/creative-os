@@ -133,77 +133,85 @@ SettingsPage {
         subtitle: I18n.tr("Änderungen brauchen das Passwort eines Administrators")
         Repeater {
             model: users.accounts
+            // Zwei Zeilen: oben Bild, Name, Kennzeichen und Ordner; darunter die Knöpfe. Kennzeichen und
+            // Knöpfe brechen bei schmalem Fenster um, statt übereinander zu liegen.
             delegate: Item {
+                id: konto
                 required property var modelData
                 required property int index
                 width: parent ? parent.width : 600
-                height: 74
+                height: inhalt.implicitHeight + 28
                 Rectangle {
-                    visible: index > 0
+                    visible: konto.index > 0
                     width: parent.width; height: 1
                     color: Theme.hairline
                 }
                 Avatar {
                     id: face
+                    y: 16
                     size: 46
-                    anchors.verticalCenter: parent.verticalCenter
-                    source: modelData.picture
-                    initials: modelData.initials
+                    source: konto.modelData.picture
+                    initials: konto.modelData.initials
                 }
                 Column {
+                    id: inhalt
                     x: 62
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - 62 - actions.width - 16
-                    spacing: 5
-                    Row {
+                    y: 14
+                    width: parent.width - 62
+                    spacing: 6
+                    Flow {
+                        width: parent.width
                         spacing: 8
                         Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: modelData.name
+                            height: 24
+                            verticalAlignment: Text.AlignVCenter
+                            text: konto.modelData.name
                             color: Theme.text
                             font.family: Theme.fontFamily
                             font.pixelSize: 15
                             font.bold: true
                         }
-                        Badge { visible: modelData.me; text: I18n.tr("Du"); anchors.verticalCenter: parent.verticalCenter }
-                        Badge { visible: modelData.admin; text: I18n.tr("Administrator"); tint: "#ffb07a"; anchors.verticalCenter: parent.verticalCenter }
-                        Badge { visible: modelData.active && !modelData.me; text: "angemeldet"; tint: "#6fdcc0"; anchors.verticalCenter: parent.verticalCenter }
-                        Badge { visible: modelData.nopassword; text: I18n.tr("ohne Passwort"); tint: "#c3a6ff"; anchors.verticalCenter: parent.verticalCenter }
-                        Badge { visible: modelData.gesicht; text: I18n.tr("Gesichtsschlüssel"); tint: "#8fb3ff"; anchors.verticalCenter: parent.verticalCenter }
-                        Badge { visible: !!modelData.kind; text: I18n.tr("Kinderkonto"); tint: "#ffd166"; anchors.verticalCenter: parent.verticalCenter }
+                        Badge { visible: konto.modelData.me; text: I18n.tr("Du"); y: 2 }
+                        Badge { visible: konto.modelData.admin; text: I18n.tr("Administrator"); tint: "#ffb07a"; y: 2 }
+                        Badge { visible: konto.modelData.active && !konto.modelData.me; text: I18n.tr("angemeldet"); tint: "#6fdcc0"; y: 2 }
+                        Badge { visible: konto.modelData.nopassword; text: I18n.tr("ohne Passwort"); tint: "#c3a6ff"; y: 2 }
+                        Badge { visible: konto.modelData.gesicht; text: I18n.tr("Gesichtsschlüssel"); tint: "#8fb3ff"; y: 2 }
+                        Badge { visible: !!konto.modelData.kind; text: I18n.tr("Kinderkonto"); tint: "#ffd166"; y: 2 }
                     }
                     Text {
-                        text: modelData.login + "  ·  " + modelData.home
+                        width: parent.width
+                        elide: Text.ElideMiddle
+                        text: konto.modelData.login + "  ·  " + konto.modelData.home
                         color: Theme.textMuted
                         font.family: Theme.fontFamily
                         font.pixelSize: 12
                     }
-                }
-                Row {
-                    id: actions
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 8
-                    CButton {
-                        text: modelData.nopassword ? I18n.tr("Passwort vergeben") : I18n.tr("Passwort ändern")
-                        enabled: !users.busy
-                        onClicked: passwordPopup.openFor(modelData)
-                    }
-                    CButton {
-                        text: I18n.tr("Gesichtsschlüssel")
-                        enabled: !users.busy && !modelData.nopassword
-                        onClicked: facePopup.openFor(modelData.login)
-                    }
-                    CButton {
-                        text: modelData.admin ? I18n.tr("Zum Standardkonto") : I18n.tr("Zum Administrator")
-                        enabled: !users.busy && !(modelData.admin && (modelData.me || users.adminCount <= 1)) && !(modelData.nopassword && !modelData.admin) && !modelData.kind
-                        onClicked: users.setAdmin(modelData.login, !modelData.admin)
-                    }
-                    CButton {
-                        text: I18n.tr("Löschen")
-                        danger: true
-                        enabled: !users.busy && !modelData.me
-                        onClicked: deletePopup.openFor(modelData)
+                    Item { width: 1; height: 2 }
+                    Flow {
+                        id: actions
+                        width: parent.width
+                        spacing: 8
+                        CButton {
+                            text: konto.modelData.nopassword ? I18n.tr("Passwort vergeben") : I18n.tr("Passwort ändern")
+                            enabled: !users.busy
+                            onClicked: passwordPopup.openFor(konto.modelData)
+                        }
+                        CButton {
+                            text: I18n.tr("Gesichtsschlüssel")
+                            enabled: !users.busy && !konto.modelData.nopassword
+                            onClicked: facePopup.openFor(konto.modelData.login)
+                        }
+                        CButton {
+                            text: konto.modelData.admin ? I18n.tr("Zum Standardkonto") : I18n.tr("Zum Administrator")
+                            enabled: !users.busy && !(konto.modelData.admin && (konto.modelData.me || users.adminCount <= 1)) && !(konto.modelData.nopassword && !konto.modelData.admin) && !konto.modelData.kind
+                            onClicked: users.setAdmin(konto.modelData.login, !konto.modelData.admin)
+                        }
+                        CButton {
+                            text: I18n.tr("Löschen")
+                            danger: true
+                            enabled: !users.busy && !konto.modelData.me
+                            onClicked: deletePopup.openFor(konto.modelData)
+                        }
                     }
                 }
             }
@@ -217,6 +225,7 @@ SettingsPage {
         title: I18n.tr("Kinderkonten")
         subtitle: I18n.tr("Nach der Anmeldung öffnet sich nur der Kinder-Launcher – Desktop, Startmenü und Einstellungen bleiben gesperrt")
         Row {
+            id: kidRow
             width: parent.width
             spacing: 14
             bottomPadding: 14
@@ -228,7 +237,7 @@ SettingsPage {
                 ]
                 delegate: Rectangle {
                     required property var modelData
-                    width: (kidCard.width - 48 - 28) / 3
+                    width: (kidRow.width - 28) / 3
                     height: 52
                     radius: 12
                     color: Theme.tint(0.05)

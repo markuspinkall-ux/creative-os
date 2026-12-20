@@ -348,19 +348,12 @@ Window {
             Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
             z: on ? 2 : 1
 
-            Rectangle {
-                anchors.fill: parent
-                anchors.margins: -win.px(8)
-                radius: win.px(40)
-                color: "transparent"
-                border.color: Theme.accent
-                border.width: win.px(6)
-                visible: tile.on
-            }
+            // Kachel eckig und ohne Rahmen – das Titelbild füllt sie ganz aus; die gewählte Kachel
+            // erkennt man an der Vergrößerung
             Rectangle {
                 id: card
                 anchors.fill: parent
-                radius: win.px(32)
+                radius: 0
                 clip: true
                 color: tile.it.kind === "youtube" ? "#ff3d3d" : tile.it.kind === "mblock" ? "#1c9bd6" : (tile.it.kind === "shop" ? "#4263eb" : (tile.it.kind === "app" || tile.it.kind === "kidapp" ? appColor : Theme.raised))
                 readonly property color appColor: ["#7c5cff", "#16a085", "#f08c00", "#1c7ed6", "#d6336c"][tile.index % 5]
