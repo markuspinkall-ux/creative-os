@@ -96,9 +96,63 @@ def twitch_status(name):
     )}
 
 
+# ---- Mini-Player als Schreibtisch-Widget -------------------------------------------------------
+# Die Karte (Kopf, Knöpfe) zeichnet die Shell wie jedes Widget – mit Ziehen auf andere Monitore.
+# Das Video läuft in einem eigenen kleinen Electron-Fenster (H.264 für Twitch), das KWin genau über die
+# Videofläche der Karte legt: unter allen Fenstern, nicht in Taskleiste/Fensterwechsel.
+MINI_W, MINI_H = 498, 280
+
+
+def kwin_miniplayer_js(x, y, w, h, zeigen):
+    return (
+        "for (const w of workspace.windowList()) {\n"
+        "    const k = String(w.resourceClass || '') + ' ' + String(w.resourceName || '');\n"
+        "    if (k.indexOf('miniplayer') < 0) continue;\n"
+        "    w.keepAbove = false; w.keepBelow = true; w.noBorder = true;\n"
+        "    w.skipTaskbar = true; w.skipSwitcher = true; w.skipPager = true; w.onAllDesktops = true;\n"
+        + (f"    w.frameGeometry = {{x: {int(x)}, y: {int(y)}, width: {int(w)}, height: {int(h)}}};\n"
+           "    w.minimized = false; w.opacity = 1;\n" if zeigen else "    w.opacity = 0;\n")
+        + "}\n")
+
+
+class MiniPlayerLink(QObject):
+    """Link-Feld des Mini-Players (Fenster „Mini-Player einstellen“): value/saveInput wie die
+    anderen Widgets. Der Link landet in miniplayer.json, der Player lädt ihn sofort."""
+    changed = Signal()
+
+    def __init__(self):
+        super().__init__()
+        from . import miniplayer
+        self._mp = miniplayer
+        self._cfg = miniplayer.lade_einstellungen()
+
+    @Slot(str, result=str)
+    def saveInput(self, text):
+        text = (text or "").strip()
+        q = self._mp.quelle(text)
+        if not q:
+            return tr("Das ist kein YouTube-Link und kein Twitch-Kanal.")
+        self._cfg = {**self._mp.lade_einstellungen(), "zuletzt": text[:300]}
+        self._mp.speichere_einstellungen(self._cfg)
+        self.changed.emit()
+        return ""
+
+    def _titel(self):
+        q = self._mp.quelle(self._cfg.get("zuletzt", ""))
+        if not q:
+            return ""
+        return "YouTube" if q["art"] == "youtube" else "Twitch · " + q.get("kanal", tr("Video"))
+
+    value = Property(str, lambda self: self._cfg.get("zuletzt", ""), notify=changed)
+    titel = Property(str, _titel, notify=changed)
+    breite = Property(int, lambda self: MINI_W, constant=True)
+    hoehe = Property(int, lambda self: MINI_H, constant=True)
+
+
 class WidgetExtras(QObject):
     changed = Signal()
     _ready = Signal(object)
+    miniPlayerBereit = Signal()         # Player-Fenster ist (neu) da → Karte legt es an seinen Platz
 
     def __init__(self):
         super().__init__()
@@ -179,6 +233,20 @@ class WidgetExtras(QObject):
         if name == "miniplayer" and enabled:
             self.startMiniPlayer()
 
+    kwin = None                          # KWinBridge (setzt __main__)
+
+    @Slot(float, float, float, float, bool)
+    def placeMiniPlayer(self, x, y, w, h, zeigen):
+        if self.kwin is not None:
+            self.kwin.run_script(kwin_miniplayer_js(x, y, w, h, zeigen))
+
+    @Slot(str)
+    def disable(self, name):
+        try:
+            self.setEnabled(name, False)
+        except ValueError:
+            pass
+
     def startMiniPlayer(self):
         """Mini-Player als eigenes, schwebendes Fenster starten – läuft er schon, beendet sich der
         neue sofort wieder. Ausgeschaltet beendet er sich selbst (er beobachtet shell.json)."""
@@ -199,7 +267,7 @@ class WidgetExtras(QObject):
 
     @Slot(str, float, float)
     def setPosition(self, name, x, y):
-        if name in ("clock", "twitch", "notes", "akku"):
+        if name in ("clock", "twitch", "notes", "akku", "miniplayer"):
             self._save(**{name + "Pos": [max(0, min(1, x)), max(0, min(1, y))]})
 
     def _position(self, name, axis):
@@ -250,6 +318,8 @@ class WidgetExtras(QObject):
     busy = Property(bool, lambda self: self._busy, notify=changed)
     clockX = Property(float, lambda self: self._position("clock", 0), notify=changed)
     clockY = Property(float, lambda self: self._position("clock", 1), notify=changed)
+    miniplayerX = Property(float, lambda self: self._position("miniplayer", 0), notify=changed)
+    miniplayerY = Property(float, lambda self: self._position("miniplayer", 1), notify=changed)
     twitchX = Property(float, lambda self: self._position("twitch", 0), notify=changed)
     twitchY = Property(float, lambda self: self._position("twitch", 1), notify=changed)
     notesInstalled = Property(bool, lambda self: bool(self._settings.get("notesInstalled", False)), notify=changed)

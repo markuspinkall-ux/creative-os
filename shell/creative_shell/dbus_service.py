@@ -116,6 +116,11 @@ class ShellBus(QObject):
             "screens": self._shell.screenNames, "targets": self._shell.widgetScreens,
         })
 
+    @Slot()
+    def miniPlayerReady(self):
+        """Das Video-Fenster des Mini-Players ist da – die Karte legt es an seinen Platz."""
+        self._widgets["extras"].miniPlayerBereit.emit()
+
     @Slot(str, bool, result=str)
     def setWidgetEnabled(self, name, enabled):
         try:

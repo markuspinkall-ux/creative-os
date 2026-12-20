@@ -6014,5 +6014,8 @@
  "Fortnite: kexec wird schon beim Start gesperrt (Startparameter), wie Easy Anti-Cheat es verlangt – wirkt nach einem Neustart": "Fortnite: kexec is now locked right at boot (kernel parameter), as Easy Anti-Cheat requires – takes effect after a restart",
  "Mini-Player neu gebaut: spielt YouTube und Twitch (mit dem Chromium des Browsers), feste Größe, liegt wie die Widgets auf dem Schreibtisch": "Mini player rebuilt: plays YouTube and Twitch (using the browser's Chromium), fixed size, sits on the desktop like the widgets",
  "Laufwerk umbenennen (nur für dich)": "Rename drive (just for you)",
- "Dateien: Festplatten und USB-Sticks per Rechtsklick für dich umbenennen – das Laufwerk selbst bleibt unverändert": "Files: rename hard drives and USB sticks for yourself via right-click – the drive itself stays unchanged"
+ "Dateien: Festplatten und USB-Sticks per Rechtsklick für dich umbenennen – das Laufwerk selbst bleibt unverändert": "Files: rename hard drives and USB sticks for yourself via right-click – the drive itself stays unchanged",
+ "Mini-Player ist jetzt eine Widget-Karte: an den Rand ziehen zeigt wie bei allen Widgets, wo er auf dem anderen Monitor landet": "The mini player is now a widget card: dragging it to the edge shows where it lands on the other monitor, like all widgets",
+ "Video wird geladen …": "Loading video …",
+ "YouTube und Twitch": "YouTube and Twitch"
 }

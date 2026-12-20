@@ -38,5 +38,22 @@ def test_laeuft_mit_electron():
     start = (root / "shell/bin/creative-miniplayer").read_text(encoding="utf-8")
     assert "--miniplayer" in start and "electron" in start
     main = (root / "webbrowser/app/miniplayer/main.js").read_text(encoding="utf-8")
-    assert "resizable: false" in main and "w.keepBelow = true" in main and "baseURLForDataURL: HERKUNFT" in main
+    assert "resizable: false" in main and "baseURLForDataURL: HERKUNFT" in main and "miniPlayerReady" in main
+    # Karte in der Shell (Ziehen auf andere Monitore wie alle Widgets), KWin legt das Video darüber
+    wall = (root / "shell/creative_shell/qml/surfaces/Wallpaper.qml").read_text(encoding="utf-8")
+    assert 'key: "miniplayer"' in wall and "widgetExtras.placeMiniPlayer" in wall
+    import importlib
+    we = importlib.import_module("creative_shell.widget_extras") if _pyside() else None
+    if we:
+        js = we.kwin_miniplayer_js(10, 20, 498, 280, True)
+        assert "w.keepBelow = true" in js and "width: 498" in js and "w.skipTaskbar = true" in js
+        assert "w.opacity = 0" in we.kwin_miniplayer_js(0, 0, 1, 1, False)
+
+
+def _pyside():
+    try:
+        import PySide6  # noqa: F401
+        return True
+    except ImportError:
+        return False
     assert "require('./miniplayer/main.js')" in (root / "webbrowser/app/main.js").read_text(encoding="utf-8")
