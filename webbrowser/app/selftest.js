@@ -3,7 +3,7 @@
 //   electron app --creative-selftest=<ordner> --creative-video=<file:///…/h264.html> [--creative-online]
 const fs = require('fs');
 const path = require('path');
-const { app } = require('electron');
+const { app, clipboard } = require('electron');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Nichts darf die Prüfung aufhalten: jede Abfrage hat eine Frist
@@ -76,6 +76,34 @@ async function run({ Win, windows, store, START_URL, arg, setLook, lookFor, getE
     await sleep(600);
     result.layout = await shot(win, dir, '2-startseite');
     check('Leiste hat Höhe', win.chromeH > 60 && win.chromeH < 160);
+
+    // Adressleiste: Einfügen und Kopieren per Tastatur (ohne Programm-Menü musste das ausdrücklich rein)
+    {
+      const ui = win.ui.webContents;
+      const taste = (key, extra = {}) => {
+        ui.sendInputEvent({ type: 'keyDown', keyCode: key, modifiers: ['control'], ...extra });
+        ui.sendInputEvent({ type: 'keyUp', keyCode: key, modifiers: ['control'], ...extra });
+      };
+      clipboard.writeText('https://example.org/eingefuegt');
+      await within(ui.executeJavaScript("(() => { const a = document.getElementById('address'); a.focus(); a.value = ''; return true; })()"), 3000);
+      ui.focus();
+      taste('V');
+      await sleep(300);
+      const wert = await within(ui.executeJavaScript("document.getElementById('address').value"), 3000, '');
+      check('Adressleiste: Einfügen (Strg+V)', wert === 'https://example.org/eingefuegt');
+      clipboard.writeText('vorher');
+      await within(ui.executeJavaScript("(() => { const a = document.getElementById('address'); a.focus(); return true; })()"), 3000);
+      await sleep(200);
+      await within(ui.executeJavaScript("(() => { const a = document.getElementById('address'); a.value = 'kopiert-aus-der-leiste'; a.select(); return a.selectionEnd; })()"), 3000);
+      const markiert = await within(ui.executeJavaScript("(() => { const a = document.getElementById('address'); return [document.activeElement === a, a.selectionStart, a.selectionEnd, a.value]; })()"), 3000, []);
+      ui.focus();
+      taste('C');
+      let kopiert = '';
+      for (let i = 0; i < 10 && kopiert !== 'kopiert-aus-der-leiste'; i++) { await sleep(150); kopiert = String(await clipboard.readText()); }
+      console.log('Adressleiste kopiert:', JSON.stringify(kopiert), 'Markierung:', JSON.stringify(markiert));
+      check('Adressleiste: Kopieren (Strg+C)', kopiert === 'kopiert-aus-der-leiste');
+      await within(ui.executeJavaScript("(() => { const a = document.getElementById('address'); a.blur(); return true; })()"), 3000);
+    }
 
     // Menü öffnen (Schicht wird fensterhoch)
     await within(win.ui.webContents.executeJavaScript("document.getElementById('menu-btn').click()"), 5000);
