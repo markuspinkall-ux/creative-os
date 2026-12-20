@@ -53,6 +53,36 @@ if [ "$design" != graphit ] || [ -n "$current" ] || [ "$scheme" != CreativeGraph
         plasma-apply-colorscheme "$scheme" >/dev/null 2>&1 || true
     fi
 fi
+# Fensterrahmen: Hat eine ältere Fassung die Rahmenfarben ([WM]) aus der eigenen kdeglobals
+# entfernt oder dunkel gelassen, greift plasma-apply-colorscheme nicht (gleicher Name). Dann die
+# Rahmen- und Kopfzeilen-Farben direkt aus dem Schema übernehmen und KWin neu laden.
+schema_datei=""
+for d in "${XDG_DATA_HOME:-$HOME/.local/share}/color-schemes" /usr/share/color-schemes; do
+    [ -f "$d/$scheme.colors" ] && { schema_datei="$d/$scheme.colors"; break; }
+done
+if [ -n "$schema_datei" ] && command -v kwriteconfig6 >/dev/null 2>&1; then
+    soll=$(sed -n '/^\[WM\]/,/^\[/s/^activeBackground=//p' "$schema_datei" | head -1)
+    ist=$(kreadconfig6 --file kdeglobals --group WM --key activeBackground 2>/dev/null)
+    if [ -n "$soll" ] && [ "$soll" != "$ist" ]; then
+        python3 - "$schema_datei" <<'PY'
+import re, subprocess, sys
+gruppe = None
+for zeile in open(sys.argv[1], encoding="utf-8"):
+    zeile = zeile.rstrip("\n")
+    m = re.match(r"^\[(.+)\]$", zeile)
+    if m:
+        gruppe = m.group(1).split("][")
+        continue
+    if gruppe and gruppe[0] in ("WM", "Colors:Header", "Colors:Window") and "=" in zeile:
+        key, wert = zeile.split("=", 1)
+        args = ["kwriteconfig6", "--file", "kdeglobals"]
+        for g in gruppe:
+            args += ["--group", g]
+        subprocess.run(args + ["--key", key, wert], check=False)
+PY
+        command -v dbus-send >/dev/null 2>&1 && dbus-send --session --type=signal /KWin org.kde.KWin.reloadConfig 2>/dev/null
+    fi
+fi
 # Bildschirmsperre: derselbe Aurora-Hintergrund wie der Schreibtisch
 if command -v kwriteconfig6 >/dev/null 2>&1; then
     bg=/usr/share/creative-os/lockscreen/background.svg

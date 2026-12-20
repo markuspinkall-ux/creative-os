@@ -5959,5 +5959,6 @@
  "Eigener Anmelde-Ton „Aurora-Schimmer“: ein sanfter, aufsteigender Glasklang, wenn der Schreibtisch erscheint (abschaltbar unter Ton)": "Own login sound “Aurora Shimmer”: a soft, rising glass chime when the desktop appears (can be turned off under Sound)",
  "Anmeldebildschirm und Oberflächen zeigen nach einem Update sofort das neue Design – keine alten Farben mehr aus dem Zwischenspeicher": "Login screen and interfaces show the new design right after an update – no more old colors from the cache",
  "KDE-Sperrbildschirm: {datei} hat eine unbekannte Struktur – bleibt unverändert.": "KDE lock screen: {datei} has an unknown structure – left unchanged.",
- "Sperrbildschirm im Aurora-Look: helles Passwortfeld und Entsperr-Knopf in Indigo statt dunkler Kästen": "Lock screen in the Aurora look: a light password field and an indigo unlock button instead of dark boxes"
+ "Sperrbildschirm im Aurora-Look: helles Passwortfeld und Entsperr-Knopf in Indigo statt dunkler Kästen": "Lock screen in the Aurora look: a light password field and an indigo unlock button instead of dark boxes",
+ "Fensterrahmen jetzt wirklich seicht Weiß-Grau: alte dunkle Rahmenfarben aus früheren Einstellungen werden beim Anmelden ersetzt": "Window frames now really light white-grey: old dark frame colors from earlier settings are replaced at login"
 }
