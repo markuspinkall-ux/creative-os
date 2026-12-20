@@ -1,5 +1,12 @@
 [
  {
+  "datum": "2026-12-20",
+  "titel": "Storage needed with all AI tools",
+  "neu": [
+   "The installer and the website now show how much space Gibeon OS needs with all AI tools: about 125 GB, with TRELLIS.2 about 155 GB – at least 250 GB is recommended (games come on top)"
+  ]
+ },
+ {
   "datum": "2026-12-19",
   "titel": "New design: Aurora",
   "neu": [
