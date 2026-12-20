@@ -88,6 +88,18 @@ SettingsPage {
                     Text { text: modelData; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 14 }
                 }
             }
+            // Im Dateibrowser: an/aus; die Systemfreigabe „gibeonosserver“ erscheint dort nie
+            SettingRow {
+                width: parent.width
+                label: I18n.tr("Im Dateibrowser anzeigen")
+                hint: I18n.tr("Links unter den Laufwerken – ohne die Systemfreigabe „gibeonosserver“. Per Rechtsklick kannst du eine Verknüpfung für dich umbenennen.")
+                last: true
+                CSwitch {
+                    label: I18n.tr("Im Dateibrowser anzeigen")
+                    checked: gibeonServer.showInFiles
+                    onToggled: (v) => gibeonServer.setShowInFiles(v)
+                }
+            }
             Hint {
                 visible: gibeonServer.shares.length === 0
                 width: parent.width

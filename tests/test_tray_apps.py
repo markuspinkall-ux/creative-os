@@ -131,3 +131,20 @@ def test_deck_helligkeit(tmp_path):
     write_brightness(85, p)
     data = json.loads(p.read_text(encoding="utf-8"))
     assert data["helligkeit"] == 85 and data["seiten"] == [1]        # Rest bleibt
+
+
+def test_gibeon_server_freigaben_ansicht(tmp_path, monkeypatch):
+    """Dateibrowser: Systemfreigabe „gibeonosserver“ nie, Anzeige abschaltbar, eigene Namen nur lokal."""
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("gs", ROOT / "shell/creative_shell/gibeon_server.py")
+    gs = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gs)
+    v = {"host": "gibeon-server.local", "benutzer": "markus", "freigaben": ["gibeonosserver", "www"]}
+    assert gs.sichtbare_freigaben(v) == [("www", "www")]
+    gs.umbenennen("www", "Meine Webseiten")
+    assert gs.sichtbare_freigaben(v) == [("www", "Meine Webseiten")]
+    gs.umbenennen("www", "")
+    assert gs.sichtbare_freigaben(v) == [("www", "www")]
+    gs.setze_anzeigen(False)
+    assert gs.sichtbare_freigaben(v) == []

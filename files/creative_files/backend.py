@@ -855,13 +855,38 @@ class FileManager(QObject):
             return []
         v = gibeon_server.verbindung()
         out = []
-        for name in v.get("freigaben", []):
-            mount = gibeon_server.pfad(name, v["host"]) or ""
-            out.append({"name": name, "tag": "Gibeon Server", "system": False, "removable": False,
+        # ausgeblendet in der Systemsteuerung › Gibeon Server; Systemfreigabe „gibeonosserver“ nie;
+        # eigene Namen (Rechtsklick › Umbenennen) gelten nur hier und nur für dieses Konto
+        for share, name in gibeon_server.sichtbare_freigaben(v):
+            mount = gibeon_server.pfad(share, v["host"]) or ""
+            out.append({"name": name, "share": share, "tag": "Gibeon Server", "system": False, "removable": False,
                         "mounted": bool(mount), "mountPath": mount, "device": "", "server": True,
-                        "usedFraction": 0,
-                        "info": tr("Freigabe auf {host}", host=v["host"]) if mount else tr("Zum Öffnen anklicken")})
+                        "gibeon": True, "usedFraction": 0,
+                        "info": tr("Freigabe „{share}“ auf {host}", share=share, host=v["host"]) if mount
+                        else tr("Zum Öffnen anklicken")})
         return out
+
+    @Slot(str, str)
+    def renameServerShare(self, share, name):
+        """Rechtsklick › Umbenennen: nur der eigene Anzeigename der Verknüpfung (der Server bleibt, wie er ist)."""
+        try:
+            from creative_shell import gibeon_server
+            gibeon_server.umbenennen(share, name)
+        except (ImportError, OSError) as e:
+            self._show_toast(str(e))
+            return
+        self._load_drives()
+
+    @Slot(str)
+    def hideServerShares(self, _share=""):
+        """Rechtsklick › Ausblenden: Gibeon-Server-Freigaben nicht mehr im Dateibrowser zeigen."""
+        try:
+            from creative_shell import gibeon_server
+            gibeon_server.setze_anzeigen(False)
+        except (ImportError, OSError):
+            return
+        self._show_toast(tr("Ausgeblendet – wieder einschalten unter Systemsteuerung › Gibeon Server."))
+        self._load_drives()
 
     @staticmethod
     def _remote_drives():
@@ -975,7 +1000,7 @@ class FileManager(QObject):
                 self._open_remote(v)
             return
         if d.get("server"):
-            self._open_server_share(d["name"])
+            self._open_server_share(d.get("share", d["name"]))
             return
         if d.get("unformatted"):
             subprocess.Popen(["creative-settings", "--page", "drives"], start_new_session=True,
@@ -1036,7 +1061,7 @@ class FileManager(QObject):
             if self._page == "folder" and d["mountPath"] and self._path.startswith(d["mountPath"]):
                 self.openPage("pc")
             from creative_shell import gibeon_server
-            ok = gibeon_server.aushaengen(d["name"])
+            ok = gibeon_server.aushaengen(d.get("share", d["name"]))
             self._show_toast(tr("„{v0}“ ist getrennt.", v0=d['name']) if ok
                              else tr("„{v0}“ wird noch benutzt – bitte offene Dateien schließen.", v0=d['name']))
             self._load_drives()

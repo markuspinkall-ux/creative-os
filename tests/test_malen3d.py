@@ -15,10 +15,14 @@ class Malen3D(unittest.TestCase):
                      "applyBoneTransform", "animations:"):
             self.assertIn(teil, html)
 
-    def test_startmenue(self):
-        text = (ORDNER / "gibeon-3dmalen.desktop").read_text()
-        self.assertIn("Exec=gibeon-3dmalen %f", text)
-        self.assertIn("Icon=gibeon-3dmalen", text)
+    def test_im_3d_studio(self):
+        """Seit Dez. 2026 kein eigenes Programm mehr: Bereich „Bemalen“ im 3D Studio."""
+        self.assertFalse((ORDNER / "gibeon-3dmalen.desktop").exists())
+        studio = (ORDNER.parent / "creative3d/creative-3d").read_text(encoding="utf-8")
+        self.assertIn("def malen_modul", studio)
+        self.assertIn('tr("Bemalen")', studio)
+        desktop = (ORDNER.parent / "creative3d/creative-3d.desktop").read_text(encoding="utf-8")
+        self.assertIn("MimeType=model/gltf-binary;", desktop)
 
     def test_speichername(self):
         try:

@@ -1,0 +1,39 @@
+name: 3D Studio Vorschau
+# 3D Studio mit den Bereichen „Figur erstellen“ und „Bemalen“ (früher 3D Painter) – Fotos auf 3dstudio-fotos.
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [creative3d/creative-3d, malen3d/**, tools/3dstudio-vorschau.py, .github/workflows/3dstudio-vorschau.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  vorschau:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Qt und three.js
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libxkbcommon0 libegl1 libgl1 fonts-liberation libnss3 libxcomposite1 libxdamage1 libxrandr2 libxtst6 libasound2t64 libxkbfile1
+          pip install -q PySide6
+          d=malen3d/three; base=https://raw.githubusercontent.com/mrdoob/three.js/r187
+          for f in build/three.module.js build/three.core.js examples/jsm/loaders/GLTFLoader.js examples/jsm/exporters/GLTFExporter.js \
+                   examples/jsm/controls/OrbitControls.js examples/jsm/utils/BufferGeometryUtils.js examples/jsm/utils/SkeletonUtils.js; do
+            mkdir -p "$d/$(dirname $f)"; curl -fsSL "$base/$f" -o "$d/$f"
+          done
+      - name: Fotos
+        env:
+          QT_QPA_PLATFORM: offscreen
+          QTWEBENGINE_CHROMIUM_FLAGS: --no-sandbox --enable-unsafe-swiftshader --use-angle=swiftshader
+          QTWEBENGINE_DISABLE_SANDBOX: "1"
+          GIBEON_3DMALEN: ${{ github.workspace }}/malen3d
+        run: timeout 120 python3 tools/3dstudio-vorschau.py fotos
+      - name: Ablegen
+        if: always()
+        run: |
+          [ -d fotos ] || exit 0
+          cd fotos && git init -q -b 3dstudio-fotos && git add . \
+            && git -c user.name=bot -c user.email=bot@localhost commit -qm "Fotos ${GITHUB_SHA}" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" 3dstudio-fotos

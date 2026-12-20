@@ -99,6 +99,9 @@ STYLE = """
     QSlider::handle:horizontal { background:#dce6ff; width:14px; margin:-6px 0; border-radius:7px; }
     QCheckBox::indicator { width:18px; height:18px; border-radius:5px; background:#232836; border:1px solid rgba(255,255,255,0.15); }
     QCheckBox::indicator:checked { background:#8fb3ff; }
+    QPushButton#mode { background:transparent; border-radius:16px; padding:7px 16px; color:rgba(220,230,255,0.75); }
+    QPushButton#mode:hover { background:rgba(255,255,255,0.06); }
+    QPushButton#mode:checked { background:#8fb3ff; color:#12151b; }
 """
 
 
@@ -164,9 +167,39 @@ except ImportError:                                            # ohne WebEngine:
     WEB = False
 
 
+MALEN_DATEI = next((p for p in (Path(os.environ.get("GIBEON_PREFIX") or "/usr") / "lib/gibeon-3dmalen/gibeon-3dmalen",
+                                  Path(__file__).resolve().parent.parent / "malen3d" / "gibeon-3dmalen") if p.is_file()), None)
+_MALEN = []
+
+
+def malen_modul():
+    """Der frühere 3D Painter (malen3d/gibeon-3dmalen) – seit Dez. 2026 der Bereich „Bemalen“ im 3D Studio.
+    Fehlt er (z. B. im AppImage), gibt es den Bereich einfach nicht."""
+    if not _MALEN:
+        mod = None
+        if MALEN_DATEI is not None:
+            try:
+                import importlib.machinery
+                import importlib.util
+                loader = importlib.machinery.SourceFileLoader("gibeon_3dmalen", str(MALEN_DATEI))
+                spec = importlib.util.spec_from_loader("gibeon_3dmalen", loader)
+                mod = importlib.util.module_from_spec(spec)
+                loader.exec_module(mod)
+                if not getattr(mod, "WEB", False):
+                    mod = None
+            except Exception as exc:  # noqa: BLE001
+                print("3D Studio: Bemalen nicht geladen:", exc, file=sys.stderr)
+                mod = None
+        _MALEN.append(mod)
+    return _MALEN[0]
+
+
 def register_scheme():
     if not WEB:
         return
+    m = malen_modul()
+    if m is not None:
+        m.register_scheme()                        # m3d:// für den Bereich „Bemalen“
     scheme = QWebEngineUrlScheme(b"c3d")
     # Host-Syntax (c3d://app/…): Seite, model-viewer und GLB haben dieselbe Herkunft –
     # bei Path-Syntax ist die Herkunft „opaque“ und Module/fetch werden per CORS blockiert.
@@ -357,18 +390,43 @@ class Creative3D(QMainWindow):
         self.rigged = None                                     # GLB mit Skelett
         self.probe = True
 
-        root = QWidget()
-        self.setCentralWidget(root)
-        box = QVBoxLayout(root)
-        box.setContentsMargins(18, 14, 18, 14)
-        box.setSpacing(12)
+        # Oben: „Figur erstellen“ | „Bemalen“ (früher eigenes Programm 3D Painter), darunter die Bereiche
+        outer = QWidget()
+        self.setCentralWidget(outer)
+        ov = QVBoxLayout(outer)
+        ov.setContentsMargins(18, 14, 18, 0)
+        ov.setSpacing(8)
         top = QHBoxLayout()
         top.addWidget(QLabel("3D Studio", objectName="title"))
-        top.addWidget(QLabel(tr("Foto → 3D-Figur"), objectName="muted"))
+        top.addSpacing(14)
+        self.mode_buttons = []
+        for i, text in enumerate((tr("Figur erstellen"), tr("Bemalen"))):
+            b = QPushButton(text, objectName="mode")
+            b.setCheckable(True)
+            b.setCursor(Qt.CursorShape.PointingHandCursor)
+            b.clicked.connect(lambda _=False, n=i: self.show_area(n))
+            top.addWidget(b)
+            self.mode_buttons.append(b)
         top.addStretch()
         self.chip = QLabel(objectName="chip")
         top.addWidget(self.chip)
-        box.addLayout(top)
+        ov.addLayout(top)
+        self.areas = QStackedWidget()
+        ov.addWidget(self.areas, 1)
+        self.painter = None                 # Bereich „Bemalen“ – wird erst beim ersten Öffnen gebaut
+        self.painter_area = QWidget()
+        QVBoxLayout(self.painter_area).setContentsMargins(0, 0, 0, 14)
+
+        root = QWidget()
+        self.areas.addWidget(root)
+        self.areas.addWidget(self.painter_area)
+        box = QVBoxLayout(root)
+        box.setContentsMargins(0, 4, 0, 14)
+        box.setSpacing(12)
+        sub = QHBoxLayout()
+        sub.addWidget(QLabel(tr("Foto → 3D-Figur"), objectName="muted"))
+        sub.addStretch()
+        box.addLayout(sub)
 
         body = QHBoxLayout()
         body.setSpacing(12)
@@ -544,10 +602,48 @@ class Creative3D(QMainWindow):
         self.folder_button = QPushButton(tr("Ordner öffnen"))
         self.folder_button.clicked.connect(self.open_folder)
         export.addWidget(self.folder_button)
+        self.paint_button = QPushButton(tr("Bemalen"))
+        self.paint_button.setToolTip(tr("Die fertige Figur im Bereich „Bemalen“ mit Pinsel und Pipette nachkolorieren"))
+        self.paint_button.clicked.connect(self.paint_result)
+        self.paint_button.setVisible(malen_modul() is not None)
+        export.addWidget(self.paint_button)
         rv.addLayout(export)
         body.addWidget(right, 1)
         box.addLayout(body, 1)
         self.refresh()
+
+    # ---- Bereiche: Figur erstellen | Bemalen --------------------------------------------
+    def show_area(self, n):
+        if n == 1 and not self.ensure_painter():
+            n = 0
+        self.areas.setCurrentIndex(n)
+        for i, b in enumerate(self.mode_buttons):
+            b.setChecked(i == n)
+        self.chip.setVisible(n == 0)
+
+    def ensure_painter(self):
+        """Den Bemalen-Bereich beim ersten Mal bauen (Browser-Engine erst dann starten)."""
+        if self.painter is not None:
+            return True
+        m = malen_modul()
+        if m is None:
+            return False
+        fenster = m.Fenster()
+        fenster.setWindowFlags(Qt.WindowType.Widget)          # eingebettet statt eigenes Fenster
+        fenster.setWindowTitle = lambda *_: None              # Titel bleibt „3D Studio“
+        self.painter_area.layout().addWidget(fenster)
+        self.painter = fenster
+        return True
+
+    def open_in_painter(self, path):
+        self.show_area(1)
+        if self.painter is not None:
+            self.painter.laden(path)
+
+    def paint_result(self):
+        glb = (self.rigged or (self.result or {}).get("files", {}).get("glb"))
+        if glb:
+            self.open_in_painter(str(glb))
 
     # ---- Zustand ------------------------------------------------------------------
     def refresh(self):
@@ -564,7 +660,7 @@ class Creative3D(QMainWindow):
             else tr("Zuerst links ein Foto wählen oder hineinziehen") if not self.image
             else "")
         self.setup_button.setEnabled(not busy)
-        for b in self.export_buttons + [self.folder_button]:
+        for b in self.export_buttons + [self.folder_button, self.paint_button]:
             b.setEnabled(bool(self.result) and not busy)
         raum = self.current_model() == "raum"
         self.detail.setEnabled(not raum)
@@ -1006,6 +1102,9 @@ def main():
     if selftest:
         assert not window.generate.isEnabled() and not window.result
         assert all(not b.isEnabled() for b in window.export_buttons)
+        assert [b.text() for b in window.mode_buttons] == [tr("Figur erstellen"), tr("Bemalen")]
+        if MALEN_DATEI is not None:
+            assert malen_modul() is None or hasattr(malen_modul(), "Fenster"), "Bemalen fehlt im 3D Studio"
         assert SETUP.is_file() and (LIB / "creative3d_softview.py").is_file()
         import creative3d_softview as sv
         vertices, faces = sv.uv_sphere()
@@ -1015,9 +1114,13 @@ def main():
         return 0
     # Bild als Argument (z. B. aus dem KI-Bildgenerator: „In 3D Studio öffnen“)
     window.show()
+    window.show_area(1 if "--bemalen" in sys.argv else 0)
     for arg in sys.argv[1:]:
         if not arg.startswith("-") and Path(arg).is_file():
-            QTimer.singleShot(0, lambda path=arg: window.set_image(path))   # erst nach dem Anzeigen: richtige Größe
+            if arg.lower().endswith(".glb") and malen_modul() is not None:      # 3D-Modell: gleich bemalen
+                QTimer.singleShot(0, lambda path=arg: window.open_in_painter(path))
+            else:
+                QTimer.singleShot(0, lambda path=arg: window.set_image(path))   # erst nach dem Anzeigen: richtige Größe
             break
     return app.exec()
 

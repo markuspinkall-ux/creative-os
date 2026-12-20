@@ -139,6 +139,13 @@ QToolButton::menu-indicator { image:none; }
 QMenu { background:#1c2029; border:1px solid #2a303d; padding:6px; }
 QMenu::item { padding:8px 18px; border-radius:6px; }
 QMenu::item:selected { background:#243451; }
+QScrollBar:vertical { background:transparent; width:10px; margin:2px 2px 2px 0; border:none; }
+QScrollBar:horizontal { background:transparent; height:10px; margin:0 2px 2px 2px; border:none; }
+QScrollBar::handle:vertical { background:rgba(255,255,255,0.28); border-radius:3px; min-height:36px; margin:0 2px; }
+QScrollBar::handle:horizontal { background:rgba(255,255,255,0.28); border-radius:3px; min-width:36px; margin:2px 0; }
+QScrollBar::handle:hover, QScrollBar::handle:pressed { background:#8fb3ff; }
+QScrollBar::add-line, QScrollBar::sub-line { width:0; height:0; border:none; background:transparent; }
+QScrollBar::add-page, QScrollBar::sub-page { background:transparent; }
 """
 
 

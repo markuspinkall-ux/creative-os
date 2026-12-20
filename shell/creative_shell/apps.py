@@ -165,7 +165,6 @@ CATEGORY_OVERRIDE = {      # eigene Apps, wo die Freedesktop-Kategorie nicht pas
     "creative-gamelauncher.desktop": "Gamelauncher",
     # KI-Werkzeuge in einer eigenen Gruppe
     "creative-3d.desktop": "KI Tools",
-    "gibeon-3dmalen.desktop": "KI Tools",
     "gibeon-bildgenerator.desktop": "KI Tools",
     "gibeon-musik.desktop": "KI Tools",
     "gibeon-lieder.desktop": "KI Tools",

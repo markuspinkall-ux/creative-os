@@ -56,6 +56,67 @@ def _speichere(data):
     tmp.replace(p)
 
 
+# ---- Ansicht im Dateibrowser (nur für dieses Konto) ------------------------------------------------
+# Die Systemfreigabe „gibeonosserver“ bringt im Dateibrowser nichts – nur z. B. „www“ ist nützlich.
+SYSTEMFREIGABEN = ("gibeonosserver",)
+
+
+def _ansicht_path():
+    return _config_path().with_name("ansicht.json")
+
+
+def ansicht():
+    """{"anzeigen": bool, "namen": {freigabe: eigener Name}} – eigene Namen gelten nur für dich und nur für
+    die Verknüpfung im Dateibrowser; auf dem Server heißt die Freigabe weiter wie bisher."""
+    try:
+        data = json.loads(_ansicht_path().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        data = {}
+    if not isinstance(data, dict):
+        data = {}
+    namen = data.get("namen") if isinstance(data.get("namen"), dict) else {}
+    return {"anzeigen": data.get("anzeigen", True) is not False,
+            "namen": {str(k): str(v)[:60] for k, v in namen.items() if isinstance(v, str) and v.strip()}}
+
+
+def _ansicht_speichern(data):
+    p = _ansicht_path()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_name(p.name + ".neu")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.replace(p)
+
+
+def setze_anzeigen(an):
+    data = ansicht()
+    data["anzeigen"] = bool(an)
+    _ansicht_speichern(data)
+
+
+def umbenennen(freigabe, name):
+    """Eigenen Anzeigenamen setzen (leer = wieder der Name der Freigabe)."""
+    data = ansicht()
+    name = " ".join((name or "").split())[:60]
+    if name and name != freigabe:
+        data["namen"][freigabe] = name
+    else:
+        data["namen"].pop(freigabe, None)
+    _ansicht_speichern(data)
+
+
+def ist_systemfreigabe(freigabe):
+    return re.sub(r"[^a-z]", "", freigabe.lower()) in SYSTEMFREIGABEN
+
+
+def sichtbare_freigaben(v=None):
+    """[(Freigabe, Anzeigename)] für den Dateibrowser – leer, wenn die Anzeige ausgeschaltet ist."""
+    v = verbindung() if v is None else v
+    a = ansicht()
+    if not v or not a["anzeigen"]:
+        return []
+    return [(f, a["namen"].get(f, f)) for f in v.get("freigaben", []) if not ist_systemfreigabe(f)]
+
+
 # ---- Schlüsselbund ----------------------------------------------------------------------------
 
 def _keyring_attrs(host, benutzer):

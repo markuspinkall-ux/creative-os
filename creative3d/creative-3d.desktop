@@ -1,14 +1,21 @@
 [Desktop Entry]
 Type=Application
 Name=3D Studio
-GenericName=Foto zu 3D-Figur
-GenericName[en]=Photo to 3D figure
-Comment=Aus einem Foto eine 3D-Figur machen – GLB, OBJ, STL, PLY
-Comment[en]=Turn a photo into a 3D figure – GLB, OBJ, STL, PLY
+GenericName=3D-Figuren erstellen und bemalen
+GenericName[en]=Create and paint 3D figures
+Comment=Aus einem Foto eine 3D-Figur machen und GLB-Modelle mit Pinsel und Pipette bemalen
+Comment[en]=Turn a photo into a 3D figure and paint GLB models with brush and eyedropper
 Exec=creative-3d %f
 Icon=creative-3d
 Terminal=false
 Categories=Graphics;3DGraphics;
-Keywords=3D;Figur;Modell;GLB;OBJ;STL;PLY;3D-Druck;TRELLIS;KI;Textur;
-Keywords[en]=3D;Figure;Model;GLB;OBJ;STL;PLY;3D printing;TRELLIS;AI;Texture;
+Keywords=3D;Figur;Modell;GLB;OBJ;STL;PLY;3D-Druck;TRELLIS;KI;Textur;Malen;Bemalen;Painter;Pinsel;Pipette;glTF;
+Keywords[en]=3D;Figure;Model;GLB;OBJ;STL;PLY;3D printing;TRELLIS;AI;Texture;Paint;Painter;Brush;Eyedropper;glTF;
 StartupWMClass=creative-3d
+MimeType=model/gltf-binary;
+Actions=bemalen;
+
+[Desktop Action bemalen]
+Name=3D-Modell bemalen
+Name[en]=Paint a 3D model
+Exec=creative-3d --bemalen

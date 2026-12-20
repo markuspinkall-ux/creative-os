@@ -37,3 +37,47 @@ def test_seite_eingebunden():
     assert 'key: "software-entfernen"' in main and 'file: "RemovePage.qml"' in main
     page = (ROOT / "settings/creative_settings/qml/pages/RemovePage.qml").read_text(encoding="utf-8")
     assert "softwareRemoval.remove(" in page and "ConfirmDialog" in page
+
+
+def _desktop(ordner, name, exec_line, extra=""):
+    p = ordner / f"{name}.desktop"
+    p.write_text(f"[Desktop Entry]\nType=Application\nName={name}\nExec={exec_line}\n{extra}", encoding="utf-8")
+    return p
+
+
+def test_eigene_programme(tmp_path):
+    ns = _modul()
+    home = tmp_path / "home"
+    apps = home / ".local/share/applications"
+    apps.mkdir(parents=True)
+    (home / "Apps").mkdir()
+    (home / "Apps/RecompLauncher.AppImage").write_text("x")
+    conv = home / ".local/share/creative-converter"
+    conv.mkdir(parents=True)
+    (conv / "creative-converter").write_text("x")
+    _desktop(apps, "recomp-launcher", f"{home}/Apps/RecompLauncher.AppImage %U")
+    _desktop(apps, "creative-converter", f"{conv}/creative-converter")
+    _desktop(apps, "celtic-gods", "creative-browser --app=https://example.org/celtic")
+    _desktop(apps, "versteckt", "true", "NoDisplay=true\n")
+    systemdir = tmp_path / "system"
+    systemdir.mkdir()
+    _desktop(systemdir, "org.kde.dolphin", "dolphin")
+    _desktop(apps, "org.kde.dolphin", "dolphin")                    # Anpassung eines Systemprogramms
+    rows = ns["eigene_rows"](apps, [systemdir], home)
+    namen = {r["name"]: r for r in rows}
+    assert set(namen) == {"recomp-launcher", "creative-converter", "celtic-gods"}
+    assert namen["recomp-launcher"]["files"].endswith("Apps/RecompLauncher.AppImage")
+    assert namen["creative-converter"]["files"] == str(conv)        # ganzer eigener Ordner
+    assert namen["celtic-gods"]["files"] == "" and "Verknüpfung" in namen["celtic-gods"]["source"]
+
+
+def test_nichts_ausserhalb_oder_geschuetzt(tmp_path):
+    ns = _modul()
+    home = tmp_path / "home"
+    (home / ".local/bin").mkdir(parents=True)
+    pd = ns["programm_dateien"]
+    assert pd("/usr/bin/flatpak run org.x", home) is None              # System bleibt
+    assert pd(f"{home}/.local/bin/meinskript", home) == home / ".local/bin/meinskript"   # nur die Datei
+    assert pd(f"env A=1 {home}/spiel.sh", home) is None               # direkt im persönlichen Ordner: nur Eintrag
+    assert pd(f"{home}/Spiele/Mein Spiel/bin/start", home) is None      # fremder Ordner: nicht anfassen
+    assert pd(f"{home}/Apps/Spiel/bin/start", home) == home / "Apps/Spiel"
