@@ -385,8 +385,8 @@ def drive_kind(tran, rota, name=""):
 
 def parse_lsblk(data, user=None):
     """Wandelt `lsblk -J -b -o …` in eine Liste von Laufwerken für „Dieser PC“.
-    Das System heißt immer „Gibeon OS“, weitere Laufwerke nach Bauart:
-    „Festplatte“, „SSD“ oder „M2“ (bei mehreren gleicher Art durchnummeriert)."""
+    Das System heißt immer „Gibeon OS“, weitere Laufwerke nach ihrer Bezeichnung, ohne Bezeichnung nach
+    Bauart: „Festplatte“, „SSD“ oder „M2“ (bei mehreren gleicher Art durchnummeriert)."""
     drives = []
 
     def walk(nodes, removable_parent=False, tran="", rota=None, disk=""):
@@ -407,8 +407,13 @@ def parse_lsblk(data, user=None):
                     elif removable:
                         name, tag = label or "USB-Stick", "Auswerfen" if mps else tr("Wechseldatenträger")
                     else:
-                        name = drive_kind(tran, n.get("rota", rota), disk)
-                        tag = label if label and label.lower() not in (name.lower(), "creative os") else ""
+                        # Bezeichnung des Laufwerks (Systemsteuerung › Laufwerke › Umbenennen) ist der Name,
+                        # die Bauart („SSD“, „M2“, „Festplatte“) steht klein daneben
+                        kind = drive_kind(tran, n.get("rota", rota), disk)
+                        if label and label.lower() not in (kind.lower(), "creative os", "gibeon os"):
+                            name, tag = label, kind
+                        else:
+                            name, tag = kind, ""
                     mount = ("/sysroot" if "/sysroot" in mps else "/") if system else (mps[0] if mps else "")
                     drives.append({
                         "device": n.get("path") or "/dev/" + n.get("name", ""),
@@ -451,7 +456,7 @@ def parse_lsblk(data, user=None):
     # Gleich benannte durchnummerieren: „SSD“, „SSD 2“, …
     count = {}
     for d in drives:
-        if d["system"] or d["removable"]:
+        if d["system"] or d["removable"] or d.get("tag"):
             continue
         count[d["name"]] = count.get(d["name"], 0) + 1
         if count[d["name"]] > 1:

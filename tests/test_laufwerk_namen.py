@@ -28,3 +28,16 @@ def test_menue_fuer_alle_laufwerke():
     main = (ROOT / "files/creative_files/qml/Main.qml").read_text(encoding="utf-8")
     assert "fm.renameDrive(d.key, n)" in main and "drive.server !== true" in main
     assert "if (modelData.server === true) side.serverMenuRequested" not in (ROOT / "files/creative_files/qml/Sidebar.qml").read_text(encoding="utf-8")
+
+
+def test_bezeichnung_ist_name():
+    """In der Systemsteuerung umbenannt (Bezeichnung) → so heißt das Laufwerk auch im Dateibrowser."""
+    from creative_files import fsops
+    data = {"blockdevices": [{"name": "sdb", "type": "disk", "rota": False, "tran": "sata", "children": [
+        {"name": "sdb1", "path": "/dev/sdb1", "type": "part", "fstype": "ext4", "label": "Spiele",
+         "mountpoints": ["/mnt/spiele"], "fssize": 100, "fsused": 10},
+        {"name": "sdb2", "path": "/dev/sdb2", "type": "part", "fstype": "ext4",
+         "mountpoints": ["/mnt/x"], "fssize": 100, "fsused": 10}]}]}
+    d = {x["device"]: x for x in fsops.parse_lsblk(data)}
+    assert d["/dev/sdb1"]["name"] == "Spiele" and d["/dev/sdb1"]["tag"] == "SSD"
+    assert d["/dev/sdb2"]["name"] == "SSD" and d["/dev/sdb2"]["tag"] == ""
