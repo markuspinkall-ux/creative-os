@@ -46,7 +46,7 @@ class QuietBootTest(unittest.TestCase):
     def test_alles_da_nichts_vormerken(self):
         voll = ("rhgb quiet splash plymouth.use-simpledrm loglevel=3 rd.udev.log_level=3 "
                 "rd.systemd.show_status=false systemd.show_status=false "
-                "intel_iommu=on iommu=pt sysctl.kernel.kexec_load_disabled=1")
+                "intel_iommu=on iommu.passthrough=0 sysctl.kernel.kexec_load_disabled=1")
         self.assertEqual(self.run_script(voll), [])
 
 

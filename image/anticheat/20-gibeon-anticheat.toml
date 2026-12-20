@@ -1,6 +1,5 @@
-# Easy Anti-Cheat Linux v2 (Fortnite u. a.) verlangt eine eingeschaltete IOMMU.
-# intel_iommu=on schaltet sie auf Intel ein (AMD hat sie ohnehin an), iommu=pt hält
-# Grafikkarte und Platten dabei ohne Umweg schnell.
-# Außerdem muss kexec schon ab dem Start gesperrt sein – als Startparameter, die Einstellung
-# in sysctl.d (60-gibeon-anticheat.conf) kommt Fortnite zu spät („…set to 1 at boot“).
-kargs = ["intel_iommu=on", "iommu=pt", "sysctl.kernel.kexec_load_disabled=1"]
+# Easy Anti-Cheat Linux v2 (Fortnite u. a.) verlangt eine eingeschaltete IOMMU ohne Durchreichen:
+# intel_iommu=on (AMD hat sie ohnehin an) und iommu.passthrough=0 – NICHT iommu=pt, das meldet
+# Fortnite als Fehler. Außerdem muss kexec schon ab dem Start gesperrt sein (Startparameter; die
+# Einstellung in sysctl.d kommt zu spät). VT-d/IOMMU muss zusätzlich im BIOS eingeschaltet sein.
+kargs = ["intel_iommu=on", "iommu.passthrough=0", "sysctl.kernel.kexec_load_disabled=1"]
