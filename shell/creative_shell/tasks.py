@@ -200,6 +200,13 @@ class TaskModel(QObject):
                 if self._window_key(w) == key and (w.get("output") == screen or not w.get("output"))]
         if not wins:
             elsewhere = [w for w in self._windows if self._window_key(w) == key]
+            if elsewhere and key == app_key("creative-browser.desktop"):
+                # Browser: auf diesem Monitor ein neues Fenster öffnen, das bestehende bleibt, wo es ist
+                from .runner import spawn_detached
+                spawn_detached(["creative-browser", "--neues-fenster"])
+                if desktop_id:
+                    self._apps.noteUse(desktop_id)
+                return
             if elsewhere:
                 # Läuft auf einem anderen Monitor (auch minimiert): Fenster hierher holen
                 target = next((w for w in elsewhere if w.get("active")), None) \

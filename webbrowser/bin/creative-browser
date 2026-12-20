@@ -1,6 +1,9 @@
 #!/bin/sh
 # Browser: Electron (Chromium mit H.264); die App liegt in electron/resources/app
 export CHROME_DESKTOP=creative-browser.desktop
+# Aurora ist hell: GTK ebenfalls hell, sonst nimmt Chromium die Tooltip-Schrift aus dem dunklen
+# GTK-Design (weiß) und malt sie auf hellen Grund – Linkbeschreibungen waren unlesbar
+export GTK_THEME=Adwaita:light
 # Web-Apps bringen ihre eigene Fensterklasse mit (--class=creative-whatsapp …)
 case " $* " in
     *" --class="*) exec /usr/lib/creative-browser/electron/electron "$@" ;;

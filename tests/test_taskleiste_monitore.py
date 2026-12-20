@@ -55,10 +55,20 @@ def _model(windows):
 
 
 def test_minimiert_auf_anderem_monitor_wird_hergeholt():
-    m, apps, kwin = _model([{"id": "w1", "app": "creative-browser", "output": "DP-1", "minimized": True, "z": 3}])
-    m.activate("HDMI-A-1", "creative-browser", "creative-browser.desktop")
+    m, apps, kwin = _model([{"id": "w1", "app": "creative-files", "output": "DP-1", "minimized": True, "z": 3}])
+    m.activate("HDMI-A-1", "creative-files", "creative-files.desktop")
     assert kwin.calls == [("hierher", "w1", "HDMI-A-1")]
     assert apps.launched == []
+
+
+def test_browser_auf_anderem_monitor_oeffnet_neues_fenster(monkeypatch):
+    gestartet = []
+    import creative_shell.runner as runner
+    monkeypatch.setattr(runner, "spawn_detached", lambda args: gestartet.append(args) or True)
+    m, apps, kwin = _model([{"id": "w1", "app": "creative-browser", "output": "DP-1", "z": 3}])
+    m.activate("HDMI-A-1", "creative-browser", "creative-browser.desktop")
+    assert gestartet == [["creative-browser", "--neues-fenster"]]
+    assert kwin.calls == []
 
 
 def test_nicht_gestartet_startet():
