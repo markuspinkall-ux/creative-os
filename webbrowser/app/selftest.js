@@ -92,7 +92,9 @@ async function run({ Win, windows, store, START_URL, arg, setLook, lookFor, getE
       const wert = await within(ui.executeJavaScript("document.getElementById('address').value"), 3000, '');
       check('Adressleiste: Einfügen (Strg+V)', wert === 'https://example.org/eingefuegt');
       clipboard.writeText('');
-      await within(ui.executeJavaScript("(() => { const a = document.getElementById('address'); a.value = 'kopiert-aus-der-leiste'; a.focus(); a.select(); return true; })()"), 3000);
+      await within(ui.executeJavaScript("(() => { const a = document.getElementById('address'); a.focus(); return true; })()"), 3000);
+      await sleep(200);
+      await within(ui.executeJavaScript("(() => { const a = document.getElementById('address'); a.value = 'kopiert-aus-der-leiste'; a.select(); return a.selectionEnd; })()"), 3000);
       taste('C');
       await sleep(300);
       check('Adressleiste: Kopieren (Strg+C)', clipboard.readText() === 'kopiert-aus-der-leiste');
