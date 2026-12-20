@@ -169,7 +169,6 @@ CATEGORY_OVERRIDE = {      # eigene Apps, wo die Freedesktop-Kategorie nicht pas
     "gibeon-musik.desktop": "KI Tools",
     "gibeon-lieder.desktop": "KI Tools",
     # Spiele-Plattformen bekommen eine eigene Gruppe
-    "gibeon-epic.desktop": "Gamelauncher",
     "steam.desktop": "Gamelauncher",
     "com.valvesoftware.Steam.desktop": "Gamelauncher",
 }
@@ -178,7 +177,7 @@ STYLES = ("kategorien", "alphabet", "kacheln")
 
 # Programme von Gibeon OS selbst – alles andere bekommt im Startmenü einen dezenten Stern (★, 10 % Deckkraft).
 # Eigen ist, was mit dem System ausgeliefert wird: die eigenen Apps (Präfix) und fest mitgelieferte
-# Programme wie Steam, Epic Games Launcher, Terminal und Discord.
+# Programme wie Steam, Terminal und Discord.
 OWN_PREFIXES = ("creative-", "gibeon-", "orbit-", "m3u8-grabber")
 OWN_IDS = {"discord.desktop", "creative.desktop",
            "steam.desktop", "com.valvesoftware.Steam.desktop",          # Steam kommt mit Gibeon OS

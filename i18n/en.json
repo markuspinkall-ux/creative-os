@@ -6020,5 +6020,6 @@
  "YouTube und Twitch": "YouTube and Twitch",
  "Dateien: Laufwerke heißen so, wie du sie in der Systemsteuerung › Laufwerke benannt hast – die Bauart steht klein daneben": "Files: drives are called what you named them in Settings › Drives – the drive type is shown small next to it",
  "Browser: Adresse kopieren und einfügen geht wieder – mit Strg+C/V und per Rechtsklick in die Adressleiste": "Browser: copying and pasting addresses works again – with Ctrl+C/V and via right-click in the address bar",
- "Fortnite: IOMMU ohne Durchreichen (iommu.passthrough=0) statt iommu=pt, wie Easy Anti-Cheat es verlangt": "Fortnite: IOMMU without passthrough (iommu.passthrough=0) instead of iommu=pt, as Easy Anti-Cheat requires"
+ "Fortnite: IOMMU ohne Durchreichen (iommu.passthrough=0) statt iommu=pt, wie Easy Anti-Cheat es verlangt": "Fortnite: IOMMU without passthrough (iommu.passthrough=0) instead of iommu=pt, as Easy Anti-Cheat requires",
+ "Epic Games Launcher ist nicht mehr dabei": "The Epic Games Launcher is no longer included"
 }
