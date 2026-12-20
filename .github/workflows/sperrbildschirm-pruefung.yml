@@ -18,6 +18,8 @@ jobs:
           dnf install -y -q cpio python3 qt6-qtdeclarative-devel >/dev/null
           cd /tmp && dnf download -q plasma-desktop && rpm2cpio plasma-desktop-*.rpm | (cd / && cpio -idm --quiet './usr/share/plasma/shells/org.kde.plasma.desktop/*')
           ls /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/
+          echo "=== MainBlock.qml (original) ==="; cat -n /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/MainBlock.qml
+          echo "=== SessionManagementScreen.qml ==="; cat -n /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/../../../../../plasma/look-and-feel/org.kde.breeze.desktop/contents/components/SessionManagementScreen.qml 2>/dev/null || find / -name SessionManagementScreen.qml 2>/dev/null
       - name: Styling anwenden
         run: |
           sh shell/lockscreen/install-lockscreen.sh
