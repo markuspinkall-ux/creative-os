@@ -1,5 +1,5 @@
 name: Sperrbildschirm prüfen
-# Wendet das Aurora-Styling auf den echten KDE-Sperrbildschirm des Kinoite-Abbilds an und prüft die
+# Wendet das Aurora-Styling auf den echten KDE-Sperrbildschirm (Paket plasma-desktop aus Fedora) an und prüft die
 # QML-Dateien (Syntax, keine doppelten Eigenschaften) – ein Fehler hier würde das Entsperren stören.
 on:
   push:
@@ -10,9 +10,14 @@ jobs:
   pruefen:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    container: quay.io/fedora-ostree-desktops/kinoite:44
+    container: registry.fedoraproject.org/fedora:44
     steps:
       - uses: actions/checkout@v4
+      - name: KDE-Sperrbildschirm holen
+        run: |
+          dnf install -y -q cpio python3 qt6-qtdeclarative-devel >/dev/null
+          cd /tmp && dnf download -q plasma-desktop && rpm2cpio plasma-desktop-*.rpm | (cd / && cpio -idm --quiet './usr/share/plasma/shells/org.kde.plasma.desktop/*')
+          ls /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/
       - name: Styling anwenden
         run: |
           sh shell/lockscreen/install-lockscreen.sh
@@ -22,7 +27,6 @@ jobs:
           grep -c "BEGIN CREATIVE LOCKSCREEN STYLE" $D/LockScreenUi.qml
       - name: QML prüfen
         run: |
-          dnf install -y -q qt6-qtdeclarative-devel >/dev/null 2>&1 || true
           D=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen
           L=$(ls /usr/lib64/qt6/bin/qmllint /usr/bin/qmllint6 /usr/bin/qmllint 2>/dev/null | head -1)
           echo "qmllint: $L"
