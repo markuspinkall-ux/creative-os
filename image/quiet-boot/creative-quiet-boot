@@ -6,15 +6,16 @@ set -eu
 args="rhgb quiet splash plymouth.use-simpledrm loglevel=3 rd.udev.log_level=3 rd.systemd.show_status=false systemd.show_status=false"
 # Anti-Cheat (Fortnite u. a.): IOMMU an, kexec ab dem Start gesperrt – auch auf Installationen,
 # die ihre Startparameter nicht aus /usr/lib/bootc/kargs.d übernehmen
-args="$args intel_iommu=on iommu=pt sysctl.kernel.kexec_load_disabled=1"
+args="$args intel_iommu=on iommu.passthrough=0 sysctl.kernel.kexec_load_disabled=1"
 missing=""
 for a in $args; do
     grep -qw -- "$a" /proc/cmdline || missing="$missing --append-if-missing=$a"
 done
-# Alte Farb- und Cursorparameter entfernen, auch wenn sie andere Werte haben.
+# Alte Farb- und Cursorparameter entfernen, auch wenn sie andere Werte haben – und iommu=pt
+# (stand kurz für Fortnite drin, Easy Anti-Cheat verlangt aber iommu.passthrough=0).
 for a in $(cat /proc/cmdline); do
     case "$a" in
-        vt.default_red=*|vt.default_grn=*|vt.default_blu=*|vt.global_cursor_default=*)
+        vt.default_red=*|vt.default_grn=*|vt.default_blu=*|vt.global_cursor_default=*|iommu=pt)
             missing="$missing --delete-if-present=$a" ;;
     esac
 done
