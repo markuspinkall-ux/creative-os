@@ -165,6 +165,8 @@ Item {
                         size: 20
                         isDir: model.isDir
                         tint: model.tint
+                        ext: model.ext
+                        path: model.path
                         anchors.verticalCenter: parent.verticalCenter
                     }
                     Row {
@@ -249,6 +251,7 @@ Item {
                     isDir: model.isDir
                     tint: model.tint
                     ext: model.ext
+                    path: model.path
                 }
                 Text {
                     y: 76

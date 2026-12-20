@@ -4,7 +4,7 @@ name: Schreibtisch prüfen
 on:
   push:
     branches: ["claude/**"]
-    paths: [shell/creative_shell/desktop.py, shell/creative_shell/tasks.py, tools/screenshots/**, shell/creative_shell/__main__.py, shell/creative_shell/qml/surfaces/Wallpaper.qml, tools/schreibtisch-test.py, .github/workflows/schreibtisch-pruefung.yml]
+    paths: [shell/creative_shell/qml/Creative/FileIcon.qml, shell/creative_shell/desktop.py, shell/creative_shell/tasks.py, tools/screenshots/**, shell/creative_shell/__main__.py, shell/creative_shell/qml/surfaces/Wallpaper.qml, tools/schreibtisch-test.py, .github/workflows/schreibtisch-pruefung.yml]
   workflow_dispatch:
 permissions:
   contents: write
@@ -36,6 +36,15 @@ jobs:
           H=$(mktemp -d); mkdir -p "$H/Schreibtisch" "$H/.config/creative-os"; ln -s Schreibtisch "$H/Desktop"
           for n in Urlaub.jpg Rechnung.pdf Notizen.txt Lied.mp3 Video.mp4 Tabelle.ods Foto2.png Foto3.png Bericht.odt Archiv.zip Skript.sh; do echo x > "$H/Schreibtisch/$n"; done
           mkdir "$H/Schreibtisch/Projekte"
+          # echte Bilder für die Miniaturen (Foto3.png bleibt kaputt: farbiges Blatt als Rückfall)
+          python3 -c "
+          from PySide6.QtGui import QGuiApplication, QImage, QPainter, QColor, QLinearGradient
+          import sys; app = QGuiApplication(sys.argv[:1] + ['-platform', 'offscreen'])
+          for name, w, h, a, b in (('Urlaub.jpg', 640, 420, '#ffb347', '#3a7bd5'), ('Foto2.png', 300, 400, '#6fdcc0', '#4f5be3')):
+              img = QImage(w, h, QImage.Format.Format_RGB32); p = QPainter(img); g = QLinearGradient(0, 0, w, h)
+              g.setColorAt(0, QColor(a)); g.setColorAt(1, QColor(b)); p.fillRect(img.rect(), g)
+              p.setBrush(QColor('#fff6d5')); p.drawEllipse(w // 2, h // 6, w // 5, w // 5); p.end(); img.save(sys.argv[1] + '/' + name)
+          " "$H/Schreibtisch"
           cat > "$H/.config/creative-os/shell.json" <<'JSON'
           {"desktopWidgetWeather": {"enabled": true, "x": 0.0, "y": 0.0, "value": ""},
            "desktopWidgetRSS": {"enabled": true, "x": 0.0, "y": 0.55, "value": ""},

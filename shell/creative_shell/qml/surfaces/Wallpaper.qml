@@ -2264,6 +2264,7 @@ Item {
                 isDir: model.isDir
                 tint: model.tint
                 ext: model.ext
+                path: model.path
                 // Bild, das beim Ziehen am Mauszeiger hängt (das Betriebssystem zeichnet es)
                 function prepareDragImage() {
                     if (cell.dragImage.toString() === "" && visible && width > 0)
@@ -2681,6 +2682,7 @@ Item {
                             isDir: slot.modelData.kind === "dir"
                             tint: slot.modelData.tint
                             ext: slot.modelData.ext
+                            path: slot.modelData.kind === "file" ? slot.modelData.key : ""
                         }
                     }
                     // Entfernen-Knopf beim Darüberfahren (alternativ: herausziehen oder Rechtsklick)

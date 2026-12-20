@@ -8,9 +8,38 @@ Item {
     property color tint: Theme.accent
     property string ext: ""
     property int size: 20
+    // Pfad der Datei: bei Bildern zeigt das Symbol eine Miniatur des Bildes
+    property string path: ""
+    readonly property bool bildDatei: !isDir && path.length > 0
+        && ["JPG", "JPEG", "PNG", "GIF", "WEBP", "BMP", "SVG", "TIF", "TIFF", "AVIF", "HEIC", "ICO", "JXL"].indexOf(ext.toUpperCase()) >= 0
+    readonly property bool zeigtBild: bildDatei && vorschau.status === Image.Ready
 
     width: size
     height: size
+
+    // Miniatur: eckig, mit feinem Rahmen; scheitert das Laden, bleibt das farbige Blatt
+    Image {
+        id: vorschau
+        anchors.centerIn: parent
+        width: g.size; height: g.size
+        source: g.bildDatei ? "file://" + g.path.split("/").map(encodeURIComponent).join("/") : ""
+        sourceSize.width: Math.max(32, g.size * 2)
+        sourceSize.height: Math.max(32, g.size * 2)
+        fillMode: Image.PreserveAspectFit
+        asynchronous: true
+        cache: true
+        smooth: true
+        visible: g.zeigtBild
+    }
+    Rectangle {
+        visible: g.zeigtBild && g.size >= 32
+        x: vorschau.x + (vorschau.width - vorschau.paintedWidth) / 2 - 1
+        y: vorschau.y + (vorschau.height - vorschau.paintedHeight) / 2 - 1
+        width: vorschau.paintedWidth + 2
+        height: vorschau.paintedHeight + 2
+        color: "transparent"
+        border.color: Qt.rgba(0, 0, 0, 0.14)
+    }
 
     // Ordner: Reiter + Mappe
     Rectangle {
@@ -30,7 +59,7 @@ Item {
 
     // Datei: Blatt mit Endung
     Rectangle {
-        visible: !g.isDir
+        visible: !g.isDir && !g.zeigtBild
         anchors.horizontalCenter: parent.horizontalCenter
         y: g.size >= 32 ? 0 : g.size * 0.1
         width: g.size >= 32 ? g.size * 0.78 : g.size
