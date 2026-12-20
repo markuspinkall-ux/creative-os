@@ -18,7 +18,7 @@ module.exports = (out, win) => {
       const origin = await win.webContents.executeJavaScript('location.origin');
       if (origin !== 'https://markuspinkall-ux.github.io') return fail('Herkunft ' + origin);
       const [w, h] = win.getSize();
-      if (win.isResizable() || w !== 540 || h !== 360) return fail('Größe');
+      if (win.isResizable() || w !== 498 || h !== 280) return fail('Größe');
       const img = await win.webContents.capturePage();
       fs.mkdirSync(out, { recursive: true });
       fs.writeFileSync(path.join(out, 'miniplayer.png'), img.toPNG());

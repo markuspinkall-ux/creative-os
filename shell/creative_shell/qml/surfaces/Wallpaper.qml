@@ -1780,6 +1780,92 @@ Item {
         }
     }
 
+    // Mini-Player: Karte wie jedes Widget (auch auf andere Monitore ziehbar). Das Video läuft in einem
+    // eigenen kleinen Fenster (Chromium mit H.264), das KWin genau über die schwarze Fläche legt.
+    ExtraWidget {
+        id: extraMini
+        key: "miniplayer"
+        visible: root.widgetOnScreen("miniplayer") && widgetExtras.miniplayerEnabled
+        posX: widgetExtras.miniplayerX
+        posY: widgetExtras.miniplayerY
+        defaultX: Math.max(8, root.width - 1100)
+        defaultY: 140
+        width: miniPlayerLink.breite + 42
+        height: miniPlayerLink.hoehe + 64
+        property bool versteckt: false
+        function legen(zeigen) {
+            if (!visible) return
+            const g = shell.screenGeometry(root.screenName)
+            if (g.width === undefined || !miniFlaeche) return
+            const p = miniFlaeche.mapToItem(root, 0, 0)
+            widgetExtras.placeMiniPlayer(g.x + p.x, g.y + p.y, miniPlayerLink.breite, miniPlayerLink.hoehe, zeigen)
+        }
+        property Item miniFlaeche: null
+        // Beim Ziehen das Video kurz ausblenden, danach an die neue Stelle legen
+        function bewegt() {
+            if (!visible) return
+            if (!versteckt) { versteckt = true; legen(false) }
+            miniLegen.restart()
+        }
+        onXChanged: bewegt()
+        onYChanged: bewegt()
+        onVisibleChanged: if (visible) miniLegen.restart()
+        Timer { id: miniLegen; interval: 300; onTriggered: { extraMini.versteckt = false; extraMini.legen(true) } }
+        // Player-Fenster neu gestartet → hierher legen (mehrfach: KWin kennt es evtl. erst später)
+        Connections {
+            target: widgetExtras
+            function onMiniPlayerBereit() { miniLegen.restart(); miniNochmal.restart() }
+        }
+        Timer { id: miniNochmal; interval: 1500; onTriggered: extraMini.legen(true) }
+        Connections {
+            target: shell
+            function onScreensChanged() { miniLegen.restart() }
+        }
+        body: Column {
+            spacing: 8
+            RowLayout {
+                width: parent.width
+                height: 36
+                WidgetHead {
+                    Layout.fillWidth: true
+                    icon: "player"
+                    title: miniPlayerLink.titel || I18n.tr("Mini-Player")
+                    subtitle: I18n.tr("YouTube und Twitch")
+                    c1: "#ffd9e0"
+                    c2: "#e7dcff"
+                }
+                IconButton {
+                    icon: "settings"; iconSize: 15; width: 28; height: 28
+                    label: I18n.tr("Link einfügen")
+                    onClicked: widgetEditor.edit(miniPlayerLink, I18n.tr("Mini-Player"), I18n.tr("YouTube-Link oder Twitch-Kanal"), true)
+                }
+                IconButton {
+                    icon: "close"; iconSize: 15; width: 28; height: 28
+                    label: I18n.tr("Mini-Player schließen")
+                    onClicked: widgetExtras.disable("miniplayer")
+                }
+            }
+            Rectangle {               // hier liegt das Video-Fenster
+                id: flaeche
+                width: miniPlayerLink.breite
+                height: miniPlayerLink.hoehe
+                radius: 12
+                color: "#0d0f1a"
+                Component.onCompleted: extraMini.miniFlaeche = flaeche
+                Text {
+                    anchors.centerIn: parent
+                    width: parent.width - 40
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                    text: I18n.tr("Video wird geladen …")
+                    color: Qt.rgba(1, 1, 1, 0.5)
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 12
+                }
+            }
+        }
+    }
+
     // Kino: aktuell in deutschen Kinos mit Bewertung (TMDB); die Lupe öffnet die Filmsuche
     component FilmZeile: Rectangle {
         id: zeile

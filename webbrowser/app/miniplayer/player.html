@@ -5,88 +5,43 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Mini-Player</title>
 <style>
-  /* Aurora wie die Schreibtisch-Widgets: helle Karte, feiner Rand, Indigo */
-  * { box-sizing: border-box; }
+  /* Nur die Videofläche – Kopf und Knöpfe zeichnet die Widget-Karte der Shell darum herum */
   html, body { margin: 0; height: 100%; background: transparent; overflow: hidden;
-    font-family: Arial, "Liberation Sans", sans-serif; color: #1b1f3a; user-select: none; }
-  .karte { position: absolute; inset: 0; border-radius: 20px; background: rgba(255, 255, 255, 0.93);
-    border: 1px solid rgba(27, 31, 58, 0.10); display: flex; flex-direction: column; padding: 12px; gap: 8px; }
-  .kopf { display: flex; align-items: center; gap: 8px; height: 36px; flex: none; -webkit-app-region: drag; }
-  .kachel { width: 32px; height: 32px; border-radius: 10px; flex: none; display: grid; place-items: center;
-    background: linear-gradient(90deg, rgba(91, 103, 240, 0.16), rgba(155, 92, 240, 0.16)); color: #4f5be3; font-size: 14px; }
-  .titel { font-weight: bold; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 35%; }
-  input { -webkit-app-region: no-drag; flex: 1; min-width: 0; height: 32px; border-radius: 10px; border: 1px solid rgba(27, 31, 58, 0.14);
-    background: #fff; padding: 0 10px; font: 13px Arial, sans-serif; color: #1b1f3a; outline: none; user-select: text; }
-  input:focus { border: 2px solid #4f5be3; padding: 0 9px; }
-  input::placeholder { color: rgba(27, 31, 58, 0.5); }
-  button { -webkit-app-region: no-drag; width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent;
-    color: #1b1f3a; font-size: 16px; cursor: pointer; flex: none; }
-  button:hover { background: rgba(27, 31, 58, 0.07); }
-  .fehler { color: #d64545; font-size: 12px; display: none; flex: none; }
-  .video { flex: 1; border-radius: 12px; overflow: hidden; background: #eef0f8; position: relative; }
-  .video.laeuft { background: #000; }
+    font-family: Arial, "Liberation Sans", sans-serif; user-select: none; }
+  .video { position: absolute; inset: 0; border-radius: 12px; overflow: hidden; background: #0d0f1a; }
   iframe { border: 0; width: 100%; height: 100%; display: block; }
   .leer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 8px; padding: 20px; text-align: center; color: rgba(27, 31, 58, 0.62); font-size: 13px; }
-  .leer b { color: #4f5be3; opacity: 0.7; font-size: 30px; }
-  body.voll .karte { padding: 0; border-radius: 0; border: 0; background: #000; }
-  body.voll .kopf, body.voll .fehler { display: none; }
+    gap: 8px; padding: 24px; text-align: center; color: rgba(255, 255, 255, 0.72); font-size: 13px; line-height: 1.4; }
+  .leer b { color: #8f98ff; font-size: 30px; }
   body.voll .video { border-radius: 0; }
 </style>
 </head>
 <body>
-<div class="karte">
-  <div class="kopf">
-    <div class="kachel">▶</div>
-    <div class="titel" id="titel">Mini-Player</div>
-    <input id="link" spellcheck="false" autocomplete="off">
-    <button id="zu">✕</button>
-  </div>
-  <div class="fehler" id="fehler"></div>
-  <div class="video" id="video">
-    <div class="leer" id="leer"><b>▶</b><span id="anleitung"></span></div>
-  </div>
+<div class="video" id="video">
+  <div class="leer"><b>▶</b><span id="anleitung"></span></div>
 </div>
 <script>
   const en = !/^de\b/i.test(navigator.language || 'de');
-  const T = (de, eng) => (en ? eng : de);
-  document.getElementById('link').placeholder = T('YouTube-Link oder Twitch-Kanal', 'YouTube link or Twitch channel');
-  document.getElementById('anleitung').textContent = T('YouTube-Link oder Twitch-Kanal oben einfügen und Enter drücken.',
-    'Paste a YouTube link or Twitch channel above and press Enter.');
-  document.getElementById('zu').title = T('Mini-Player schließen', 'Close mini player');
-  const fehler = document.getElementById('fehler');
+  document.getElementById('anleitung').textContent = en
+    ? 'Click the gear above to paste a YouTube link or a Twitch channel.'
+    : 'Über das Zahnrad oben einen YouTube-Link oder Twitch-Kanal einfügen.';
   const video = document.getElementById('video');
-  const feld = document.getElementById('link');
-
-  async function abspielen(text) {
-    const r = await window.mp.pruefen(text);
-    if (!r) {
-      fehler.textContent = T('Das ist kein YouTube-Link und kein Twitch-Kanal.', 'That is not a YouTube link or Twitch channel.');
-      fehler.style.display = 'block';
-      return false;
-    }
-    fehler.style.display = 'none';
-    document.getElementById('titel').textContent = r.titel;
+  function laden(r) {
+    if (!r || !r.url) return;
     const f = document.createElement('iframe');
     f.src = r.url;
     f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     f.allowFullscreen = true;
     f.referrerPolicy = 'strict-origin-when-cross-origin';
     video.replaceChildren(f);
-    video.classList.add('laeuft');
-    return true;
   }
-  feld.addEventListener('keydown', async (e) => {
-    if (e.key === 'Enter' && await abspielen(feld.value)) feld.value = '';
-  });
-  feld.addEventListener('input', () => { fehler.style.display = 'none'; });
-  document.getElementById('zu').addEventListener('click', () => window.mp.schliessen());
   document.addEventListener('fullscreenchange', () => {
     const an = !!document.fullscreenElement;
     document.body.classList.toggle('voll', an);
     window.mp.vollbild(an);
   });
-  window.mp.start().then(({ zuletzt, start }) => { if (start || zuletzt) abspielen(start || zuletzt); });
+  window.mp.beiNeu(laden);
+  window.mp.start().then(laden);
 </script>
 </body>
 </html>

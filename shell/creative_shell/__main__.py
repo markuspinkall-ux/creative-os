@@ -47,7 +47,7 @@ from .akku import Akku
 from .desktopstats import DesktopStats
 from .desktopwidgets import DesktopWidget
 from .radar import Radar
-from .widget_extras import WidgetExtras
+from .widget_extras import MiniPlayerLink, WidgetExtras
 from .ki import KiHelfer
 from .uebersetzer import Uebersetzer
 from .visualizer import Visualizer
@@ -70,7 +70,7 @@ PANEL_WIDTH = 360 + 24
 TRASH_WIDTH = 270 + 8
 POPUPS = ("start", "panel", "trash", "appmenu", "bluetooth", "taskmenu", "messenger", "broadcast", "deck")
 SURFACES = POPUPS + ("tasktip",)   # „tasktip“: Name über dem Taskleisten-Symbol (nimmt keine Eingaben)
-DESKTOP_WIDGETS = ("rss", "weather", "kalender", "boerse", "kino", "stats", "shelf", "clock", "twitch", "notes", "akku", "ki",
+DESKTOP_WIDGETS = ("rss", "weather", "kalender", "boerse", "kino", "miniplayer", "stats", "shelf", "clock", "twitch", "notes", "akku", "ki",
                    "entwickler", "uebersetzer")
 
 
@@ -736,6 +736,7 @@ def main():
         "akku": Akku(),
         "rssWidget": DesktopWidget("RSS"),
         "widgetExtras": WidgetExtras(),
+        "miniPlayerLink": MiniPlayerLink(),
         "kiHelper": KiHelfer(),
         "uebersetzer": Uebersetzer(),
         "weatherWidget": DesktopWidget("Weather"),
@@ -756,6 +757,7 @@ def main():
         # Land anonym mitteilen (nur mit Zustimmung) – Schalter in Willkommen/Einstellungen
         "regionConsent": RegionConsent(),
     }
+    models["widgetExtras"].kwin = tasks._kwin       # Mini-Player-Fenster über seine Karte legen
     # Regenradar im Wetter-Widget folgt dem Ort des Wetters
     models["radar"] = Radar(models["weatherWidget"])
     use_layer = not args.dev and app.platformName() == "wayland" and layer_shell_available(engine)
