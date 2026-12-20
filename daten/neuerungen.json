@@ -38,7 +38,21 @@
    "Kein Arbeitsflächen-Umschalter mehr: nur noch eine Arbeitsfläche, keine Übersicht über die Ecke oben links",
    "Software & Updates zeigt die Version des Linux-Kernels – er kommt mit jedem Gibeon-OS-Update",
    "Eigener Anmelde-Ton „Aurora-Schimmer“: ein sanfter, aufsteigender Glasklang, wenn der Schreibtisch erscheint (abschaltbar unter Ton)",
-   "Anmeldebildschirm und Oberflächen zeigen nach einem Update sofort das neue Design – keine alten Farben mehr aus dem Zwischenspeicher"
+   "Anmeldebildschirm und Oberflächen zeigen nach einem Update sofort das neue Design – keine alten Farben mehr aus dem Zwischenspeicher",
+   "Sperrbildschirm im Aurora-Look: helles Passwortfeld und Entsperr-Knopf in Indigo statt dunkler Kästen",
+   "Fensterrahmen jetzt wirklich seicht Weiß-Grau: alte dunkle Rahmenfarben aus früheren Einstellungen werden beim Anmelden ersetzt",
+   "Software entfernen zeigt auch eigene Programme mit Startmenü-Eintrag (AppImages, selbst eingerichtete Programme, Web-Apps) – Deinstallieren löscht Eintrag und Programm",
+   "3D Studio und 3D Painter sind jetzt ein Programm: 3D Studio mit den Bereichen „Figur erstellen“ und „Bemalen“ – fertige Figuren mit einem Klick bemalen",
+   "Schmale Scrollbalken wie im Startmenü in „Software“ und den anderen Gibeon-Programmen",
+   "Dateien: Gibeon-Server-Freigaben lassen sich ausblenden (Systemsteuerung › Gibeon Server), die Systemfreigabe „gibeonosserver“ erscheint nicht mehr, und per Rechtsklick benennst du eine Verknüpfung nur für dich um",
+   "Magazin im Aurora-Design: neuer Kopf ohne „Creative“, Aufmacher als helle Karte mit gut lesbarem Text, Indigo statt Orange",
+   "Game Hub und Kinder-Modus: Spielbilder eckig und ohne Rand – nichts steht mehr über",
+   "Benutzerkonten: Kennzeichen und Knöpfe brechen im schmalen Fenster sauber um",
+   "Browser: die Menüleiste oben (File, Edit, View, Window) ist weg",
+   "Bilder zeigen auf dem Schreibtisch und in Dateien eine Miniatur statt des farbigen Symbols",
+   "Mini-Player im Aurora-Design wie die übrigen Widgets",
+   "Browser: Klick in der Taskleiste eines anderen Monitors öffnet dort ein neues Fenster, statt das bestehende zu verschieben",
+   "Browser: Beschreibungen beim Überfahren von Links sind wieder lesbar (dunkle Schrift)"
   ]
  },
  {

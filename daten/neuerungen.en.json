@@ -38,7 +38,21 @@
    "No more workspace switcher: just one workspace, no overview via the top-left corner",
    "Software & Updates shows the Linux kernel version – it comes with every Gibeon OS update",
    "Own login sound “Aurora Shimmer”: a soft, rising glass chime when the desktop appears (can be turned off under Sound)",
-   "Login screen and interfaces show the new design right after an update – no more old colors from the cache"
+   "Login screen and interfaces show the new design right after an update – no more old colors from the cache",
+   "Lock screen in the Aurora look: a light password field and an indigo unlock button instead of dark boxes",
+   "Window frames now really light white-grey: old dark frame colors from earlier settings are replaced at login",
+   "Remove software also shows your own programs with a start menu entry (AppImages, self-installed programs, web apps) – uninstalling deletes the entry and the program",
+   "3D Studio and 3D Painter are now one program: 3D Studio with the sections “Create figure” and “Paint” – paint finished figures with one click",
+   "Slim scrollbars like in the start menu in “Software” and the other Gibeon programs",
+   "Files: Gibeon Server shares can be hidden (Control Center › Gibeon Server), the system share “gibeonosserver” no longer appears, and you can rename a shortcut just for you with a right-click",
+   "Magazine in the Aurora design: new header without “Creative”, the lead story as a light card with readable text, indigo instead of orange",
+   "Game Hub and kids mode: game covers square and without a frame – nothing sticks out anymore",
+   "User accounts: badges and buttons wrap cleanly in a narrow window",
+   "Browser: the menu bar at the top (File, Edit, View, Window) is gone",
+   "Pictures show a thumbnail instead of the coloured icon on the desktop and in Files",
+   "Mini player in the Aurora design like the other widgets",
+   "Browser: clicking it in the taskbar of another monitor opens a new window there instead of moving the existing one",
+   "Browser: descriptions when hovering over links are readable again (dark text)"
   ]
  },
  {
