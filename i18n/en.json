@@ -6021,5 +6021,8 @@
  "Dateien: Laufwerke heißen so, wie du sie in der Systemsteuerung › Laufwerke benannt hast – die Bauart steht klein daneben": "Files: drives are called what you named them in Settings › Drives – the drive type is shown small next to it",
  "Browser: Adresse kopieren und einfügen geht wieder – mit Strg+C/V und per Rechtsklick in die Adressleiste": "Browser: copying and pasting addresses works again – with Ctrl+C/V and via right-click in the address bar",
  "Fortnite: IOMMU ohne Durchreichen (iommu.passthrough=0) statt iommu=pt, wie Easy Anti-Cheat es verlangt": "Fortnite: IOMMU without passthrough (iommu.passthrough=0) instead of iommu=pt, as Easy Anti-Cheat requires",
- "Epic Games Launcher ist nicht mehr dabei": "The Epic Games Launcher is no longer included"
+ "Epic Games Launcher ist nicht mehr dabei": "The Epic Games Launcher is no longer included",
+ "Platzbedarf: Gibeon OS selbst braucht mindestens 40 GB. Mit allen KI-Werkzeugen (Qwen 4, 3D Studio, KI-Bildgenerator, Musikstudio, Stimmen) belegt es ca. 125 GB, mit TRELLIS.2 ca. 155 GB – dafür mindestens 250 GB einplanen. Spiele kommen noch dazu.": "Space needed: Gibeon OS itself needs at least 40 GB. With all AI tools (Qwen 4, 3D Studio, AI Image Generator, Music Studio, Voices) it takes about 125 GB, with TRELLIS.2 about 155 GB – plan for at least 250 GB. Games come on top of that.",
+ "Speicherbedarf mit allen KI-Werkzeugen": "Storage needed with all AI tools",
+ "Installer und Webseite zeigen jetzt, wie viel Platz Gibeon OS mit allen KI-Werkzeugen braucht: ca. 125 GB, mit TRELLIS.2 ca. 155 GB – empfohlen sind mindestens 250 GB (Spiele kommen dazu)": "The installer and the website now show how much space Gibeon OS needs with all AI tools: about 125 GB, with TRELLIS.2 about 155 GB – at least 250 GB is recommended (games come on top)"
 }

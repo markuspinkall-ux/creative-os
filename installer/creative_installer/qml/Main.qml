@@ -341,6 +341,11 @@ ApplicationWindow {
                     text: I18n.tr("Die gewählte Festplatte wird komplett für Gibeon OS genutzt – alles, was bisher darauf ist, wird gelöscht.")
                     color: Theme.textMuted; font.pixelSize: 13
                 }
+                Text {
+                    width: parent.width; wrapMode: Text.WordWrap
+                    text: I18n.tr("Platzbedarf: Gibeon OS selbst braucht mindestens 40 GB. Mit allen KI-Werkzeugen (Qwen 4, 3D Studio, KI-Bildgenerator, Musikstudio, Stimmen) belegt es ca. 125 GB, mit TRELLIS.2 ca. 155 GB – dafür mindestens 250 GB einplanen. Spiele kommen noch dazu.")
+                    color: Theme.textMuted; font.pixelSize: 12
+                }
                 Item { width: 1; height: 8 }
                 Repeater {
                     model: installer.disks
