@@ -5989,5 +5989,6 @@
  "Benutzerkonten: Kennzeichen und Knöpfe brechen im schmalen Fenster sauber um": "User accounts: badges and buttons wrap cleanly in a narrow window",
  "Browser: die Menüleiste oben (File, Edit, View, Window) ist weg": "Browser: the menu bar at the top (File, Edit, View, Window) is gone",
  "Bilder zeigen auf dem Schreibtisch und in Dateien eine Miniatur statt des farbigen Symbols": "Pictures show a thumbnail instead of the coloured icon on the desktop and in Files",
- "Mini-Player im Aurora-Design wie die übrigen Widgets": "Mini player in the Aurora design like the other widgets"
+ "Mini-Player im Aurora-Design wie die übrigen Widgets": "Mini player in the Aurora design like the other widgets",
+ "Browser: Klick in der Taskleiste eines anderen Monitors öffnet dort ein neues Fenster, statt das bestehende zu verschieben": "Browser: clicking it in the taskbar of another monitor opens a new window there instead of moving the existing one"
 }
