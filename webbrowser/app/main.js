@@ -1193,7 +1193,7 @@ class Win {
       } break;
       case 'pw-answer': this.answerPassword(arg1, arg2); break;
       case 'pw-remove': passwords.remove(arg1, arg2); broadcast(); break;
-      case 'pw-copy': { const v = passwords.reveal(arg1, arg2); if (v != null) { clipboard.writeText(v); setTimeout(() => { if (clipboard.readText() === v) clipboard.clear(); }, 30000); } break; }
+      case 'pw-copy': { const v = passwords.reveal(arg1, arg2); if (v != null) { clipboard.writeText(v); setTimeout(() => Promise.resolve(clipboard.readText()).then((t) => { if (t === v) clipboard.clear(); }), 30000); } break; }
       case 'pw-never-remove': passwords.removeNever(arg1); broadcast(); break;
       case 'bm-folder': store.setBookmarkFolder(arg1, arg2); broadcast(); break;
       case 'folder-rename': store.renameFolder(arg1, arg2); broadcast(); break;
