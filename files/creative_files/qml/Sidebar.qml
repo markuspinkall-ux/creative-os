@@ -5,6 +5,7 @@ import Creative
 Rectangle {
     id: side
     signal addServerRequested()
+    signal serverMenuRequested(var drive, int index, Item src, real mx, real my)
     color: Theme.footer
 
     Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.tint(0.05) }
@@ -53,6 +54,7 @@ Rectangle {
             Repeater {
                 model: fm.drives
                 delegate: NavRow {
+                    id: driveRow
                     indent: 10
                     text: modelData.name
                     icon: modelData.server ? "server" : (modelData.removable ? "usb" : "drive")
@@ -62,6 +64,7 @@ Rectangle {
                              && fm.currentPath.indexOf(modelData.mountPath) === 0
                     onClicked: fm.openDrive(index)
                     onEjectClicked: fm.ejectDrive(index)
+                    onMenuRequested: (mx, my) => { if (modelData.server === true) side.serverMenuRequested(modelData, index, driveRow, mx, my) }
                 }
             }
             NavRow {

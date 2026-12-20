@@ -84,7 +84,17 @@ class GibeonServerModel(QObject):
         host = self._v.get("host") or (self._found[0]["host"] if self._found else gs.STANDARD_HOST)
         QDesktopServices.openUrl(QUrl(f"http://{host}:{gs.CENTER_PORT}"))
 
+    @Slot(bool)
+    def setShowInFiles(self, an):
+        """Freigaben im Dateibrowser zeigen (an) oder ausblenden (aus) – nur für dieses Konto."""
+        gs.setze_anzeigen(an)
+        self.changed.emit()
+
     busy = Property(bool, lambda self: self._busy, notify=changed)
+    showInFiles = Property(bool, lambda self: gs.ansicht()["anzeigen"], notify=changed)
+    visibleShares = Property("QVariantList",
+                             lambda self: [{"share": f, "name": n} for f, n in gs.sichtbare_freigaben(self._v)] if self._v else [],
+                             notify=changed)
     message = Property(str, lambda self: self._message, notify=changed)
     error = Property(bool, lambda self: self._error, notify=changed)
     connected = Property(bool, lambda self: bool(self._v), notify=changed)

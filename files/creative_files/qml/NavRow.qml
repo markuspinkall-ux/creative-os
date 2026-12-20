@@ -13,6 +13,7 @@ Rectangle {
     property string dropTarget: ""     // Ordner (oder "trash"), in den man hier ablegen kann
     signal clicked()
     signal ejectClicked()
+    signal menuRequested(real mx, real my)          // Rechtsklick
 
     width: parent ? parent.width : 210
     height: 34
@@ -56,7 +57,14 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
         }
     }
-    MouseArea { id: mouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: r.clicked() }
+    MouseArea {
+        id: mouse
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: (m) => { if (m.button === Qt.RightButton) r.menuRequested(m.x, m.y); else r.clicked() }
+    }
 
     Rectangle {
         visible: r.ejectable

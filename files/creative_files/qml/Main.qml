@@ -260,6 +260,7 @@ ApplicationWindow {
         anchors.bottom: status.top
         anchors.left: parent.left
         onAddServerRequested: serverDialog.ask({})
+        onServerMenuRequested: (drive, index, src, mx, my) => win.openServerMenu(drive, index, src, mx, my)
     }
 
     Item {
@@ -404,6 +405,19 @@ ApplicationWindow {
     property var menuDrive: ({})
     function openServerMenu(drive, index, src, mx, my) {
         menuDrive = drive
+        if (drive.gibeon === true) {
+            // Freigabe vom Gibeon Server: Umbenennen gilt nur für dich und nur für diese Verknüpfung
+            serverMenu.items = [
+                { label: I18n.tr("Öffnen"), icon: "open", act: "fm.openDrive(" + index + ")" },
+                { label: I18n.tr("Umbenennen (nur für dich) …"), icon: "rename", act: "win.renameShare()" },
+                { label: I18n.tr("Ursprünglichen Namen zeigen"), icon: "undo", enabled: drive.name !== drive.share, act: "win.resetShareName()" },
+                { sep: true },
+                { label: I18n.tr("Trennen"), icon: "eject", enabled: drive.mounted, act: "fm.ejectDrive(" + index + ")" },
+                { label: I18n.tr("Im Dateibrowser ausblenden"), icon: "close", act: "win.hideShares()" }
+            ]
+            serverMenu.openAt(src, mx, my)
+            return
+        }
         serverMenu.items = [
             { label: drive.mounted ? I18n.tr("Öffnen") : I18n.tr("Verbinden"), icon: "open", act: "fm.openDrive(" + index + ")" },
             { label: I18n.tr("Trennen"), icon: "eject", enabled: drive.mounted, act: "fm.ejectDrive(" + index + ")" },
@@ -413,6 +427,12 @@ ApplicationWindow {
         serverMenu.openAt(src, mx, my)
     }
     function askRemoveServer() { removeServerDialog.open() }
+    function renameShare() {
+        const d = menuDrive
+        nameDialog.ask(I18n.tr("Verknüpfung umbenennen"), I18n.tr("Umbenennen"), d.name, (n) => fm.renameServerShare(d.share, n))
+    }
+    function resetShareName() { fm.renameServerShare(menuDrive.share, "") }
+    function hideShares() { fm.hideServerShares(menuDrive.share) }
     function trashItemMenu() {
         return [
             { label: I18n.tr("Wiederherstellen"), icon: "restore", key: "Enter", act: "fm.restoreSelection()" },

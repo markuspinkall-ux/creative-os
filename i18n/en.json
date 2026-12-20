@@ -5972,5 +5972,14 @@
  "Figur erstellen": "Create figure",
  "Die fertige Figur im Bereich „Bemalen“ mit Pinsel und Pipette nachkolorieren": "Repaint the finished figure with brush and eyedropper in the “Paint” section",
  "3D Studio und 3D Painter sind jetzt ein Programm: 3D Studio mit den Bereichen „Figur erstellen“ und „Bemalen“ – fertige Figuren mit einem Klick bemalen": "3D Studio and 3D Painter are now one program: 3D Studio with the sections “Create figure” and “Paint” – paint finished figures with one click",
- "Schmale Scrollbalken wie im Startmenü in „Software“ und den anderen Gibeon-Programmen": "Slim scrollbars like in the start menu in “Software” and the other Gibeon programs"
+ "Schmale Scrollbalken wie im Startmenü in „Software“ und den anderen Gibeon-Programmen": "Slim scrollbars like in the start menu in “Software” and the other Gibeon programs",
+ "Ausgeblendet – wieder einschalten unter Systemsteuerung › Gibeon Server.": "Hidden – turn it back on under Control Center › Gibeon Server.",
+ "Freigabe „{share}“ auf {host}": "Share “{share}” on {host}",
+ "Im Dateibrowser anzeigen": "Show in the file browser",
+ "Im Dateibrowser ausblenden": "Hide in the file browser",
+ "Links unter den Laufwerken – ohne die Systemfreigabe „gibeonosserver“. Per Rechtsklick kannst du eine Verknüpfung für dich umbenennen.": "On the left below the drives – without the system share “gibeonosserver”. Right-click to rename a shortcut just for you.",
+ "Umbenennen (nur für dich) …": "Rename (just for you) …",
+ "Ursprünglichen Namen zeigen": "Show original name",
+ "Verknüpfung umbenennen": "Rename shortcut",
+ "Dateien: Gibeon-Server-Freigaben lassen sich ausblenden (Systemsteuerung › Gibeon Server), die Systemfreigabe „gibeonosserver“ erscheint nicht mehr, und per Rechtsklick benennst du eine Verknüpfung nur für dich um": "Files: Gibeon Server shares can be hidden (Control Center › Gibeon Server), the system share “gibeonosserver” no longer appears, and you can rename a shortcut just for you with a right-click"
 }
