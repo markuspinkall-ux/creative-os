@@ -6,7 +6,9 @@ LS=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/LockScree
 [ -f "$LS" ] || { echo "KDE-Sperrbildschirm nicht gefunden."; exit 1; }
 if [ "${1:-}" = "--restore" ]; then
     [ ! -f "$LS.creative-original" ] || cp "$LS.creative-original" "$LS"
+    MB="$(dirname "$LS")/MainBlock.qml"
+    [ ! -f "$MB.creative-original" ] || cp "$MB.creative-original" "$MB"
     exit 0
 fi
 python3 style-lockscreen.py "$LS"
-echo "Gibeon-Graphit-Stil ergänzt; KDE-Entsperrmechanik beibehalten."
+echo "Gibeon-Aurora-Stil ergänzt; KDE-Entsperrmechanik beibehalten."

@@ -1,0 +1,51 @@
+name: Sperrbildschirm prüfen
+# Wendet das Aurora-Styling auf den echten KDE-Sperrbildschirm des Kinoite-Abbilds an und prüft die
+# QML-Dateien (Syntax, keine doppelten Eigenschaften) – ein Fehler hier würde das Entsperren stören.
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [shell/lockscreen/**, .github/workflows/sperrbildschirm-pruefung.yml]
+  workflow_dispatch:
+jobs:
+  pruefen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    container: quay.io/fedora-ostree-desktops/kinoite:44
+    steps:
+      - uses: actions/checkout@v4
+      - name: Styling anwenden
+        run: |
+          sh shell/lockscreen/install-lockscreen.sh
+          D=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen
+          grep -n "CREATIVE AURORA FIELD" -A 16 $D/MainBlock.qml
+          grep -n "CREATIVE AURORA BUTTON" -A 8 $D/MainBlock.qml
+          grep -c "BEGIN CREATIVE LOCKSCREEN STYLE" $D/LockScreenUi.qml
+      - name: QML prüfen
+        run: |
+          dnf install -y -q qt6-qtdeclarative-devel >/dev/null 2>&1 || true
+          D=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen
+          L=$(ls /usr/lib64/qt6/bin/qmllint /usr/bin/qmllint6 /usr/bin/qmllint 2>/dev/null | head -1)
+          echo "qmllint: $L"
+          for f in MainBlock.qml LockScreenUi.qml; do
+            "$L" "$D/$f" > /tmp/lint-$f.txt 2>&1 || true
+            if grep -iE "syntax error|expected token|unexpected token|duplicate|multiple times" /tmp/lint-$f.txt; then
+              cat /tmp/lint-$f.txt; exit 1
+            fi
+          done
+          python3 - <<'PY'
+          import re
+          src = open("/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/MainBlock.qml").read()
+          for ident in ("id: passwordBox", "id: loginButton"):
+              start = src.index(ident)
+              depth, names, i = 1, [], src.rfind("{", 0, start) + 1
+              for line in src[i:].splitlines():
+                  if depth == 1:
+                      m = re.match(r"\s*([A-Za-z_][\w.]*)\s*[:{]", line)
+                      if m: names.append(m.group(1))
+                  depth += line.count("{") - line.count("}")
+                  if depth <= 0: break
+              dup = {n for n in names if names.count(n) > 1 and not n.startswith("on") and n not in ("Keys", "Accessible")}
+              print(ident, "Eigenschaften:", names)
+              assert not dup, f"doppelt: {dup}"
+          print("keine doppelten Eigenschaften")
+          PY
