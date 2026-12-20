@@ -814,7 +814,11 @@ class FileManager(QObject):
 
     def _set_drives(self, drives):
         out = []
+        namen = fsops.laufwerknamen()
         for d in drives:
+            d = {**d, "original": d["name"]}
+            if d.get("key") in namen:
+                d["name"] = namen[d["key"]]
             size, used = d.get("size"), d.get("used")
             if d["mounted"] and size and (d.get("free") is not None or used is not None):
                 free = d.get("free", max(0, size - used)) if used is not None else d["free"]
@@ -874,6 +878,17 @@ class FileManager(QObject):
             gibeon_server.umbenennen(share, name)
         except (ImportError, OSError) as e:
             self._show_toast(str(e))
+            return
+        self._load_drives()
+
+    @Slot(str, str)
+    def renameDrive(self, key, name):
+        """Rechtsklick › Umbenennen: eigener Name nur im Dateibrowser und nur für dieses Konto –
+        die Bezeichnung auf der Festplatte und das System bleiben unverändert."""
+        try:
+            fsops.laufwerk_umbenennen(key, name)
+        except OSError as e:
+            self._show_toast(self._friendly(e))
             return
         self._load_drives()
 

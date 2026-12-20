@@ -78,7 +78,7 @@ Flickable {
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
                         onClicked: (mouse) => {
                             if (mouse.button === Qt.RightButton) {
-                                if (modelData.server === true) pc.serverMenuRequested(modelData, index, dm, mouse.x, mouse.y)
+                                pc.serverMenuRequested(modelData, index, dm, mouse.x, mouse.y)
                             } else fm.openDrive(index)
                         }
                     }
