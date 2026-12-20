@@ -119,6 +119,8 @@ jobs:
           cat > /tmp/software.json <<'JSON'
           [{"id": "com.discordapp.Discord", "name": "Discord", "version": "0.0.80", "size": "312 MB", "kind": "flatpak", "scope": "user", "icon": "", "source": "App – nur für dich"},
            {"id": "org.gimp.GIMP", "name": "GIMP", "version": "3.0.6", "size": "421 MB", "kind": "flatpak", "scope": "system", "icon": "", "source": "App – für alle Konten"},
+           {"id": "/home/x/.local/share/applications/recomp.desktop", "name": "Recomp Launcher", "version": "", "size": "", "kind": "eigen", "scope": "user", "icon": "", "iconName": "applications-games", "files": "/home/x/Apps/RecompLauncher.AppImage", "source": "Eigenes Programm – nur für dich"},
+           {"id": "/home/x/.local/share/applications/celtic.desktop", "name": "Celtic Gods", "version": "", "size": "", "kind": "eigen", "scope": "user", "icon": "", "iconName": "", "files": "", "source": "Verknüpfung – nur für dich"},
            {"id": "htop", "name": "htop", "version": "", "size": "", "kind": "paket", "scope": "system", "icon": "", "source": "Systempaket – weg nach dem nächsten Neustart"},
            {"id": "com.spotify.Client", "name": "Spotify", "version": "1.2.74", "size": "268 MB", "kind": "flatpak", "scope": "user", "icon": "", "source": "App – nur für dich"}]
           JSON

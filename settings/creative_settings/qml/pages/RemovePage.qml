@@ -42,7 +42,7 @@ SettingsPage {
                 Text {
                     width: root.width - 160
                     wrapMode: Text.WordWrap
-                    text: softwareRemoval.message || I18n.tr("Apps verschwinden sofort. Systempakete sind nach dem nächsten Neustart weg.")
+                    text: softwareRemoval.message || I18n.tr("Apps und eigene Programme verschwinden sofort. Systempakete sind nach dem nächsten Neustart weg.")
                     color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12
                 }
             }
@@ -105,16 +105,23 @@ SettingsPage {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 40; height: 40; radius: 11
                     color: Theme.tint(0.05)
+                    // eigene Programme: Symbolname aus dem Startmenü-Eintrag
+                    readonly property string bild: zeile.modelData.icon !== "" ? zeile.modelData.icon
+                        : (zeile.modelData.iconName ? iconFiles.app(zeile.modelData.iconName) : "")
                     Image {
+                        id: bildIcon
                         anchors.centerIn: parent
-                        visible: zeile.modelData.icon !== ""
+                        visible: symbol.bild !== "" && status !== Image.Error
                         width: 30; height: 30
                         sourceSize: Qt.size(60, 60)
-                        source: zeile.modelData.icon
+                        source: symbol.bild
                         fillMode: Image.PreserveAspectFit
                         asynchronous: true
                     }
-                    SvgIcon { anchors.centerIn: parent; visible: zeile.modelData.icon === ""; name: zeile.modelData.kind === "paket" ? "archive" : "store"; size: 20 }
+                    SvgIcon {
+                        anchors.centerIn: parent; visible: !bildIcon.visible; size: 20
+                        name: zeile.modelData.kind === "paket" ? "archive" : zeile.modelData.kind === "eigen" ? "grid" : "store"
+                    }
                 }
                 Column {
                     anchors.left: symbol.right
@@ -159,7 +166,10 @@ SettingsPage {
         property var app
         danger: true
         title: app ? I18n.tr("„%1“ deinstallieren?").arg(app.name) : ""
-        text: !app ? "" : app.kind === "paket"
+        text: !app ? "" : app.kind === "eigen"
+              ? (app.files ? I18n.tr("Der Startmenü-Eintrag und das Programm werden gelöscht:") + "\n" + app.files
+                           : I18n.tr("Der Startmenü-Eintrag wird gelöscht."))
+              : app.kind === "paket"
               ? I18n.tr("Das Systempaket wird beim nächsten Neustart entfernt. Programme, die es brauchen, laufen danach nicht mehr. Zum Bestätigen fragt das System nach deinem Passwort.")
               : app.scope === "system"
               ? I18n.tr("Die App wird für alle Konten entfernt. Zum Bestätigen fragt das System nach deinem Passwort. Deine Dateien bleiben erhalten.")
