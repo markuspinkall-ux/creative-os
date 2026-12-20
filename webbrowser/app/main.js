@@ -19,7 +19,7 @@ const fs = require('fs');
 const { pathToFileURL } = require('url');
 const {
   app, BaseWindow, BrowserWindow, WebContentsView, ipcMain, session, protocol, net, clipboard, shell, nativeTheme,
-  safeStorage, Notification,
+  safeStorage, Notification, Menu,
 } = require('electron');
 const { Store, ENGINES } = require('./store');
 const { Extensions, flattenItems, STORE_URL } = require('./extensions');
@@ -431,7 +431,9 @@ class Win {
       backgroundColor: look.ground,
       icon: fs.existsSync(path.join(APP_DIR, 'icon.png')) ? path.join(APP_DIR, 'icon.png') : undefined,
       show: true,
+      autoHideMenuBar: true,
     });
+    this.win.setMenuBarVisibility(false);
     if (b.maximized && !SELFTEST) this.win.maximize();
     this.ui = new WebContentsView({
       // Ohne Sandbox, damit preload-ui.js die Erweiterungsknöpfe (electron-chrome-extensions) laden kann.
@@ -1253,6 +1255,8 @@ if (!single) {
   });
 
   app.whenReady().then(() => {
+    // keine Menüleiste (File/Edit/View/Window) – alle Tastenkürzel erledigt der Browser selbst
+    Menu.setApplicationMenu(null);
     store = new Store(app.getPath('userData'));
     passwords = new Passwords(app.getPath('userData'), safeStorage);
     setLook(readLook());
