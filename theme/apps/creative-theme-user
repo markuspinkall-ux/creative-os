@@ -6,8 +6,9 @@
 conf="${XDG_CONFIG_HOME:-$HOME/.config}"
 
 # Design (graphit = dunkel, porzellan = hell) – gewählt unter Einstellungen → Darstellung
-design=$(sed -n 's/^design=//p' "$conf/creative-os/look.conf" 2>/dev/null | head -1)
-case "$design" in porzellan) ;; *) design=graphit ;; esac
+# Seit Dez. 2026 gibt es nur noch das helle Aurora-Design (intern „porzellan“) – auch für Konten,
+# in deren look.conf noch das alte Graphit steht
+design=porzellan
 src=/usr/share/creative-os/gtk/gtk.css
 [ "$design" = porzellan ] && [ -f /usr/share/creative-os/gtk/gtk-light.css ] && src=/usr/share/creative-os/gtk/gtk-light.css
 if [ -f "$src" ]; then
@@ -76,8 +77,8 @@ RULES = {
                            {"ksmserver": {"Log Out", "Log Out Without Confirmation"}}),
 }
 
-if light:  # die helle Palette steht bewusst in der eigenen kdeglobals – nicht entfernen
-    RULES["kdeglobals"] = (re.compile(r"^(WM)$"), {"KDE": {"widgetStyle", "LookAndFeelPackage"}, "Icons": {"Theme"}})
+if light:  # die helle Palette (Farben und Fensterrahmen [WM]) steht bewusst in der eigenen kdeglobals
+    RULES["kdeglobals"] = (re.compile(r"^$"), {"KDE": {"widgetStyle", "LookAndFeelPackage"}, "Icons": {"Theme"}})
 for name, (drop_groups, drop_keys) in RULES.items():
     path = conf / name
     if not path.is_file():
