@@ -405,6 +405,17 @@ ApplicationWindow {
     property var menuDrive: ({})
     function openServerMenu(drive, index, src, mx, my) {
         menuDrive = drive
+        if (drive.server !== true && drive.cloud !== true) {
+            // Festplatte, SSD, USB-Stick: eigener Name nur für dich, das Laufwerk bleibt unverändert
+            serverMenu.items = [
+                { label: drive.mounted || drive.system ? I18n.tr("Öffnen") : I18n.tr("Verbinden"), icon: "open", act: "fm.openDrive(" + index + ")" },
+                { label: I18n.tr("Umbenennen (nur für dich) …"), icon: "rename", enabled: !!drive.key, act: "win.renameDriveName()" },
+                { label: I18n.tr("Ursprünglichen Namen zeigen"), icon: "undo", enabled: !!drive.original && drive.name !== drive.original, act: "win.resetDriveName()" }
+            ].concat(drive.removable && drive.mounted ? [{ sep: true }, { label: I18n.tr("Auswerfen"), icon: "eject", act: "fm.ejectDrive(" + index + ")" }] : [])
+            serverMenu.openAt(src, mx, my)
+            return
+        }
+        if (drive.cloud === true) return
         if (drive.gibeon === true) {
             // Freigabe vom Gibeon Server: Umbenennen gilt nur für dich und nur für diese Verknüpfung
             serverMenu.items = [
@@ -432,6 +443,11 @@ ApplicationWindow {
         nameDialog.ask(I18n.tr("Verknüpfung umbenennen"), I18n.tr("Umbenennen"), d.name, (n) => fm.renameServerShare(d.share, n))
     }
     function resetShareName() { fm.renameServerShare(menuDrive.share, "") }
+    function renameDriveName() {
+        const d = menuDrive
+        nameDialog.ask(I18n.tr("Laufwerk umbenennen (nur für dich)"), I18n.tr("Umbenennen"), d.name, (n) => fm.renameDrive(d.key, n))
+    }
+    function resetDriveName() { fm.renameDrive(menuDrive.key, "") }
     function hideShares() { fm.hideServerShares(menuDrive.share) }
     function trashItemMenu() {
         return [

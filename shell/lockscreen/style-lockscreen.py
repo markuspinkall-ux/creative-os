@@ -53,27 +53,40 @@ def style(text):
 # Passwortfeld und Entsperr-Knopf (MainBlock.qml): Plasma zeichnet sie sonst mit dem dunklen
 # „Complementary“-Look des Plasma-Themes – im Aurora-Design weiß mit Indigo wie bei der Anmeldung.
 FIELD = '''
-        // CREATIVE AURORA FIELD
+        // CREATIVE AURORA FIELD – wie das Passwortfeld der Anmeldung: 50 px hoch, rund, 16 px Schrift,
+        // der Entsperr-Knopf sitzt rechts im Feld
         color: "#1b1f3a"
-        placeholderTextColor: Qt.rgba(27 / 255, 31 / 255, 58 / 255, 0.5)
+        placeholderTextColor: Qt.rgba(27 / 255, 31 / 255, 58 / 255, 0.62)
         selectionColor: "#4f5be3"
         selectedTextColor: "#ffffff"
-        leftPadding: 16
+        font.family: "Arial"
+        font.pixelSize: 16
+        leftPadding: 22
+        rightPadding: 56
+        rightActions: []        // kein Auge-Symbol rechts – dort sitzt der Entsperr-Knopf (wie bei der Anmeldung)
+        Layout.preferredHeight: 50
         background: Rectangle {
-            radius: height / 2
-            color: "#ffffff"
+            radius: 25
+            color: Qt.rgba(1, 1, 1, 0.8)
             border.width: passwordBox.activeFocus ? 2 : 1
-            border.color: passwordBox.activeFocus ? "#4f5be3" : Qt.rgba(27 / 255, 31 / 255, 58 / 255, 0.16)
+            border.color: passwordBox.activeFocus ? "#4f5be3" : Qt.rgba(27 / 255, 31 / 255, 58 / 255, 0.12)
         }
 '''
 BUTTON = '''
-        // CREATIVE AURORA BUTTON
+        // CREATIVE AURORA BUTTON – runder Indigo-Knopf (38 px) rechts im Passwortfeld
+        Layout.preferredWidth: 38
+        Layout.preferredHeight: 38
+        Layout.alignment: Qt.AlignVCenter
+        Layout.leftMargin: -(44 + passwordLayout.spacing)
         icon.color: "#ffffff"
         background: Rectangle {
-            radius: height / 2
+            radius: 19
             color: loginButton.pressed ? "#3b47c4" : (loginButton.hovered ? "#4250d6" : "#4f5be3")
         }
 '''
+# Diese KDE-Zeilen weichen unseren Maßen (sonst stünden Größe/Schrift doppelt da)
+WEG = {"id: passwordBox": ("font.pointSize:",),
+       "id: loginButton": ("Layout.preferredHeight:", "Layout.preferredWidth:")}
 
 
 def _vorhandene(lines, start):
@@ -113,6 +126,17 @@ def style_mainblock(text):
         hits = [i for i, line in enumerate(lines) if line.strip() == ident]
         if len(hits) != 1:
             return None
+        # KDE-Zeilen entfernen, die wir ersetzen (nur auf oberster Ebene des Elements)
+        depth, i = 1, hits[0]
+        while i < len(lines):
+            stripped = lines[i].strip()
+            if depth == 1 and any(stripped.startswith(w) for w in WEG.get(ident, ())):
+                del lines[i]
+                continue
+            depth += lines[i].count("{") - lines[i].count("}")
+            if depth <= 0:
+                break
+            i += 1
         da = _vorhandene(lines, hits[0])
         keep = []
         for eintrag in _bloecke(block):

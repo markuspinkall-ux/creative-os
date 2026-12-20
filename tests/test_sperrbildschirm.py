@@ -35,3 +35,17 @@ def test_feld_und_knopf():
 
 def test_unbekannte_struktur_bleibt():
     assert sperre.style_mainblock("Item { }") is None
+
+
+def test_feld_wie_anmeldung():
+    beispiel = (
+        "RowLayout {\n    id: passwordLayout\n    PlasmaExtras.PasswordField {\n        id: passwordBox\n"
+        "        font.pointSize: Kirigami.Theme.defaultFont.pointSize + 1\n        Layout.fillWidth: true\n    }\n"
+        "    PlasmaComponents3.Button {\n        id: loginButton\n"
+        "        Layout.preferredHeight: passwordBox.implicitHeight\n"
+        "        Layout.preferredWidth: loginButton.Layout.preferredHeight\n    }\n}\n")
+    out = sperre.style_mainblock(beispiel)
+    assert "font.pointSize" not in out and "font.pixelSize: 16" in out and "Layout.preferredHeight: 50" in out
+    assert "passwordBox.implicitHeight" not in out and "Layout.preferredWidth: 38" in out
+    assert "Layout.leftMargin: -(44" in out and "rightActions: []" in out
+    assert sperre.style_mainblock(out) == out

@@ -4,6 +4,9 @@
 # Die Textkonsole bleibt für Anmeldung und Fehlerdiagnose lesbar.
 set -eu
 args="rhgb quiet splash plymouth.use-simpledrm loglevel=3 rd.udev.log_level=3 rd.systemd.show_status=false systemd.show_status=false"
+# Anti-Cheat (Fortnite u. a.): IOMMU an, kexec ab dem Start gesperrt – auch auf Installationen,
+# die ihre Startparameter nicht aus /usr/lib/bootc/kargs.d übernehmen
+args="$args intel_iommu=on iommu=pt sysctl.kernel.kexec_load_disabled=1"
 missing=""
 for a in $args; do
     grep -qw -- "$a" /proc/cmdline || missing="$missing --append-if-missing=$a"

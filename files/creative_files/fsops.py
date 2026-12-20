@@ -412,6 +412,8 @@ def parse_lsblk(data, user=None):
                     mount = ("/sysroot" if "/sysroot" in mps else "/") if system else (mps[0] if mps else "")
                     drives.append({
                         "device": n.get("path") or "/dev/" + n.get("name", ""),
+                        # Schlüssel für eigene Namen: UUID des Dateisystems (bleibt beim Umstecken gleich)
+                        "key": "uuid:" + n["uuid"] if n.get("uuid") else "dev:" + (n.get("path") or n.get("name", "")),
                         "name": name, "tag": tag, "system": system, "removable": removable,
                         "mounted": bool(mps), "mountPath": mount,
                         "size": int(size) if size else None, "used": int(used) if used else None,
@@ -461,7 +463,7 @@ def list_drives():
     if not shutil.which("lsblk"):
         return []
     r = subprocess.run(
-        ["lsblk", "-J", "-b", "-o", "NAME,PATH,LABEL,SIZE,FSTYPE,MOUNTPOINTS,RM,HOTPLUG,TYPE,FSSIZE,FSUSED,ROTA,TRAN"],
+        ["lsblk", "-J", "-b", "-o", "NAME,PATH,LABEL,UUID,SIZE,FSTYPE,MOUNTPOINTS,RM,HOTPLUG,TYPE,FSSIZE,FSUSED,ROTA,TRAN"],
         capture_output=True, text=True, timeout=5,
     )
     if r.returncode != 0:
@@ -480,3 +482,36 @@ def list_drives():
             except OSError:
                 pass
     return drives
+
+
+# ---- Eigene Namen für Laufwerke (nur für dich, nur im Dateibrowser) ------------------------------
+def _laufwerknamen_datei():
+    return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "creative-os" / "dateien-laufwerke.json"
+
+
+def laufwerknamen():
+    """{Schlüssel: eigener Name} – das Laufwerk selbst (Bezeichnung auf der Platte) bleibt unverändert."""
+    try:
+        data = json.loads(_laufwerknamen_datei().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    return {str(k): str(v)[:60] for k, v in data.items() if isinstance(v, str) and v.strip()}
+
+
+def laufwerk_umbenennen(key, name):
+    """Eigenen Namen setzen; leer = wieder der Name, den Gibeon OS sonst zeigt."""
+    if not key:
+        return
+    data = laufwerknamen()
+    name = " ".join(str(name or "").split())[:60]
+    if name:
+        data[key] = name
+    else:
+        data.pop(key, None)
+    p = _laufwerknamen_datei()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_suffix(".neu")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp.replace(p)

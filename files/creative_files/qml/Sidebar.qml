@@ -64,7 +64,7 @@ Rectangle {
                              && fm.currentPath.indexOf(modelData.mountPath) === 0
                     onClicked: fm.openDrive(index)
                     onEjectClicked: fm.ejectDrive(index)
-                    onMenuRequested: (mx, my) => { if (modelData.server === true) side.serverMenuRequested(modelData, index, driveRow, mx, my) }
+                    onMenuRequested: (mx, my) => side.serverMenuRequested(modelData, index, driveRow, mx, my)
                 }
             }
             NavRow {
