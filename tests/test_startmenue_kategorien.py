@@ -52,7 +52,7 @@ def test_eigene_gruppen_ki_und_gamelauncher():
     for app in ("creative-3d.desktop", "gibeon-bildgenerator.desktop",
                 "gibeon-musik.desktop", "gibeon-lieder.desktop"):
         assert apps.category_of(_e(app, ["Graphics"])) == "KI Tools", app
-    for app in ("gibeon-epic.desktop", "steam.desktop"):
+    for app in ("steam.desktop", "com.valvesoftware.Steam.desktop"):
         assert apps.category_of(_e(app, ["Game"])) == "Gamelauncher", app
     assert set(apps.CATEGORY_OVERRIDE.values()) | {g for _, g in apps.FREEDESKTOP} <= set(apps.CATEGORY_ORDER)
 
@@ -65,10 +65,9 @@ def test_gruppen_kommunikation_support_und_stern():
         assert apps.category_of(_e(app, ["Network"])) == "Support", app
         # stehen als runde Knöpfe oben rechts auf dem Schreibtisch, nicht im Startmenü
         assert app in apps.ALWAYS_HIDDEN, app
-    # Steam, Epic Games Launcher und Terminal werden mit Gibeon OS ausgeliefert – kein Stern
+    # Steam und Terminal werden mit Gibeon OS ausgeliefert – kein Stern
     assert not apps.is_foreign(_e("steam.desktop", ["Game"]))
     assert not apps.is_foreign(_e("com.valvesoftware.Steam.desktop", ["Game"]))
-    assert not apps.is_foreign(_e("gibeon-epic.desktop", ["Game"]))
     assert not apps.is_foreign(_e("org.kde.konsole.desktop", ["System"]))
     assert apps.is_foreign(_e("org.gimp.GIMP.desktop", ["Graphics"]))
     assert not apps.is_foreign(_e("creative-writer.desktop", ["Office"]))
