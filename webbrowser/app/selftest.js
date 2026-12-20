@@ -99,7 +99,7 @@ async function run({ Win, windows, store, START_URL, arg, setLook, lookFor, getE
       ui.focus();
       taste('C');
       let kopiert = '';
-      for (let i = 0; i < 10 && kopiert !== 'kopiert-aus-der-leiste'; i++) { await sleep(150); kopiert = clipboard.readText(); }
+      for (let i = 0; i < 10 && kopiert !== 'kopiert-aus-der-leiste'; i++) { await sleep(150); kopiert = String(await clipboard.readText()); }
       console.log('Adressleiste kopiert:', JSON.stringify(kopiert), 'Markierung:', JSON.stringify(markiert));
       check('Adressleiste: Kopieren (Strg+C)', kopiert === 'kopiert-aus-der-leiste');
       await within(ui.executeJavaScript("(() => { const a = document.getElementById('address'); a.blur(); return true; })()"), 3000);
