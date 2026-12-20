@@ -5,6 +5,7 @@ try:
 except ImportError:  # außerhalb von Gibeon OS
     def tr(text, **values):
         return text.format(**values) if values else text
+import re
 import sys
 from pathlib import Path
 
@@ -49,11 +50,96 @@ def style(text):
     return text
 
 
-if __name__ == '__main__':
-    path = Path(sys.argv[1])
+# Passwortfeld und Entsperr-Knopf (MainBlock.qml): Plasma zeichnet sie sonst mit dem dunklen
+# „Complementary“-Look des Plasma-Themes – im Aurora-Design weiß mit Indigo wie bei der Anmeldung.
+FIELD = '''
+        // CREATIVE AURORA FIELD
+        color: "#1b1f3a"
+        placeholderTextColor: Qt.rgba(27 / 255, 31 / 255, 58 / 255, 0.5)
+        selectionColor: "#4f5be3"
+        selectedTextColor: "#ffffff"
+        leftPadding: 16
+        background: Rectangle {
+            radius: height / 2
+            color: "#ffffff"
+            border.width: passwordBox.activeFocus ? 2 : 1
+            border.color: passwordBox.activeFocus ? "#4f5be3" : Qt.rgba(27 / 255, 31 / 255, 58 / 255, 0.16)
+        }
+'''
+BUTTON = '''
+        // CREATIVE AURORA BUTTON
+        icon.color: "#ffffff"
+        background: Rectangle {
+            radius: height / 2
+            color: loginButton.pressed ? "#3b47c4" : (loginButton.hovered ? "#4250d6" : "#4f5be3")
+        }
+'''
+
+
+def _vorhandene(lines, start):
+    """Eigenschaften, die das Element (ab Zeile start, Tiefe 1) schon selbst setzt."""
+    depth, names = 1, set()
+    for line in lines[start:]:
+        stripped = line.strip()
+        if depth == 1:
+            m = re.match(r"([A-Za-z_][\w.]*)\s*[:{]", stripped)
+            if m:
+                names.add(m.group(1))
+        depth += line.count("{") - line.count("}")
+        if depth <= 0:
+            break
+    return names
+
+
+def _bloecke(block):
+    """Unseren Zusatz in Einträge zerlegen (mehrzeilige wie background: Rectangle { … } am Stück)."""
+    out, cur, depth = [], [], 0
+    for line in block.strip("\n").splitlines(keepends=True):
+        cur.append(line)
+        depth += line.count("{") - line.count("}")
+        if depth == 0:
+            out.append("".join(cur))
+            cur = []
+    return out
+
+
+def style_mainblock(text):
+    """Idempotent: Feld und Knopf nach ihrer id ergänzen. Was KDE dort schon selbst setzt, bleibt
+    (doppelte Eigenschaften wären ein QML-Fehler). Unbekannte Struktur → unverändert lassen."""
+    if "CREATIVE AURORA FIELD" in text:
+        return text
+    for ident, block in (("id: passwordBox", FIELD), ("id: loginButton", BUTTON)):
+        lines = text.splitlines(keepends=True)
+        hits = [i for i, line in enumerate(lines) if line.strip() == ident]
+        if len(hits) != 1:
+            return None
+        da = _vorhandene(lines, hits[0])
+        keep = []
+        for eintrag in _bloecke(block):
+            m = re.match(r"\s*([A-Za-z_][\w.]*)\s*:", eintrag)
+            if eintrag.strip().startswith("//") or not m or m.group(1) not in da:
+                keep.append(eintrag)
+        zusatz = "".join(keep)
+        lines.insert(hits[0] + 1, "\n" + zusatz + ("" if zusatz.endswith("\n") else "\n"))
+        text = "".join(lines)
+    return text
+
+
+def apply(path, fn):
     original = path.read_text()
-    updated = style(original)
+    updated = fn(original)
+    if updated is None:
+        print(tr("KDE-Sperrbildschirm: {datei} hat eine unbekannte Struktur – bleibt unverändert.", datei=path.name))
+        return
     backup = path.with_name(path.name + '.creative-original')
     if not backup.exists():
         backup.write_text(original)
     path.write_text(updated)
+
+
+if __name__ == '__main__':
+    path = Path(sys.argv[1])
+    apply(path, style)
+    block = path.with_name("MainBlock.qml")
+    if block.exists():
+        apply(block, style_mainblock)
