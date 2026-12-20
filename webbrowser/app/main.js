@@ -450,6 +450,19 @@ class Win {
     attachI18n(this.ui.webContents);      // Leiste und Menüs in der Sprache der Sitzung
     this.ui.webContents.loadFile(path.join(APP_DIR, 'ui', 'index.html'), { query: { privat: isPrivate ? '1' : '0', app: appMode ? '1' : '0' } });
     this.ui.webContents.on('before-input-event', (e, input) => { if (this.shortcut(input, null)) e.preventDefault(); });
+    // Rechtsklick in die Adressleiste (oder ein anderes Feld der Leiste): Ausschneiden/Kopieren/Einfügen
+    this.ui.webContents.on('context-menu', (_e, p) => {
+      if (!p.isEditable) return;
+      const f = p.editFlags || {};
+      const wcu = this.ui.webContents;
+      Menu.buildFromTemplate([
+        { label: T('Ausschneiden'), accelerator: 'Ctrl+X', enabled: !!f.canCut, click: () => wcu.cut() },
+        { label: T('Kopieren'), accelerator: 'Ctrl+C', enabled: !!f.canCopy, click: () => wcu.copy() },
+        { label: T('Einfügen'), accelerator: 'Ctrl+V', enabled: !!f.canPaste, click: () => wcu.paste() },
+        { type: 'separator' },
+        { label: T('Alles auswählen'), accelerator: 'Ctrl+A', click: () => wcu.selectAll() },
+      ]).popup({ window: this.win });
+    });
     // Sobald die Leiste geladen ist, den vollen Stand schicken. Wichtig für herausgezogene Tabs:
     // deren Seite ist schon fertig geladen, ohne diesen Anstoß kam der erste Stand (mit
     // Lesezeichenleiste und Einstellungen) zu früh an und ging verloren.
@@ -999,6 +1012,25 @@ class Win {
   // ---- Tastenkürzel (in Seite und Oberfläche) ----
   shortcut(input, tab) {
     if (input.type !== 'keyDown') return false;
+    // Bearbeiten (Kopieren/Einfügen …) ausdrücklich ausführen – ohne Programm-Menü (Menüleiste ist aus)
+    // kamen Strg+C/V/X/A in der Adressleiste nicht an. Gilt für Leiste und Webseite.
+    {
+      const kb = input.key.length === 1 ? input.key.toLowerCase() : input.key;
+      if ((input.control || input.meta) && !input.alt) {
+        const wcb = tab ? tab.wc : this.ui.webContents;
+        const tun = (fn) => { fn(); return true; };
+        if (kb === 'c' && !input.shift) return tun(() => wcb.copy());
+        if (kb === 'x' && !input.shift) return tun(() => wcb.cut());
+        if (kb === 'v') return tun(() => (input.shift ? wcb.pasteAndMatchStyle() : wcb.paste()));
+        if (kb === 'a' && !input.shift) return tun(() => wcb.selectAll());
+        if (kb === 'z') return tun(() => (input.shift ? wcb.redo() : wcb.undo()));
+        if (kb === 'y' && !input.shift) return tun(() => wcb.redo());
+      }
+      if (input.shift && !input.control && !input.alt && kb === 'Insert') {
+        (tab ? tab.wc : this.ui.webContents).paste();
+        return true;
+      }
+    }
     if (this.appMode) {
       const k1 = input.key.length === 1 ? input.key.toLowerCase() : input.key;
       const c1 = input.control || input.meta;
