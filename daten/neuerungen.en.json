@@ -52,7 +52,10 @@
    "Pictures show a thumbnail instead of the coloured icon on the desktop and in Files",
    "Mini player in the Aurora design like the other widgets",
    "Browser: clicking it in the taskbar of another monitor opens a new window there instead of moving the existing one",
-   "Browser: descriptions when hovering over links are readable again (dark text)"
+   "Browser: descriptions when hovering over links are readable again (dark text)",
+   "New “Cinema” widget: films now showing with ratings and a film search (free TMDB key)",
+   "The mini player stays on the desktop below the windows, like the other widgets",
+   "Screen corners no longer trigger anything – no workspace switcher"
   ]
  },
  {

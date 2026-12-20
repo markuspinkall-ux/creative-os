@@ -52,7 +52,10 @@
    "Bilder zeigen auf dem Schreibtisch und in Dateien eine Miniatur statt des farbigen Symbols",
    "Mini-Player im Aurora-Design wie die übrigen Widgets",
    "Browser: Klick in der Taskleiste eines anderen Monitors öffnet dort ein neues Fenster, statt das bestehende zu verschieben",
-   "Browser: Beschreibungen beim Überfahren von Links sind wieder lesbar (dunkle Schrift)"
+   "Browser: Beschreibungen beim Überfahren von Links sind wieder lesbar (dunkle Schrift)",
+   "Neues Widget „Kino“: aktuelle Kinofilme mit Bewertung und Filmsuche (kostenloser TMDB-Schlüssel)",
+   "Mini-Player bleibt wie die anderen Widgets auf dem Schreibtisch unter den Fenstern",
+   "Bildschirmecken lösen nichts mehr aus – kein Arbeitsflächen-Umschalter"
   ]
  },
  {
