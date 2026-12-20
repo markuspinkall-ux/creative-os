@@ -346,6 +346,19 @@ def themed(value):
     return out
 
 
+# Scrollbalken wie im Startmenü: schmal, rund, ohne Pfeile; beim Drüberfahren in Akzentfarbe
+# (in Graphit-Farben geschrieben – themed() macht daraus die Aurora-Farben)
+SCROLLBAR = """
+QScrollBar:vertical { background:transparent; width:10px; margin:2px 2px 2px 0; border:none; }
+QScrollBar:horizontal { background:transparent; height:10px; margin:0 2px 2px 2px; border:none; }
+QScrollBar::handle:vertical { background:rgba(255,255,255,0.28); border-radius:3px; min-height:36px; margin:0 2px; }
+QScrollBar::handle:horizontal { background:rgba(255,255,255,0.28); border-radius:3px; min-width:36px; margin:2px 0; }
+QScrollBar::handle:hover, QScrollBar::handle:pressed { background:#8fb3ff; }
+QScrollBar::add-line, QScrollBar::sub-line { width:0; height:0; border:none; background:transparent; }
+QScrollBar::add-page, QScrollBar::sub-page { background:transparent; }
+"""
+
+
 def install():
     """In einer Qt-Widgets-App aufrufen (nach dem Import von PySide6): alle Stylesheets laufen dann
     durch themed(). Für Farben im Programmcode: QColor(themed("#12151b"))."""
@@ -359,9 +372,14 @@ def install():
     app_set = QApplication.setStyleSheet
 
     def set_widget(self, css):
+        # Fenster ohne eigene Scrollbalken-Regeln bekommen den schmalen Gibeon-Scrollbalken
+        if css and self.isWindow() and "QScrollBar" not in css:
+            css = css + SCROLLBAR
         widget_set(self, themed(css))
 
     def set_app(self, css):
+        if "QScrollBar" not in (css or ""):
+            css = (css or "") + SCROLLBAR
         app_set(self, themed(css))
 
     QWidget.setStyleSheet = set_widget
