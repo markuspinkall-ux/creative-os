@@ -33,43 +33,19 @@ Window {
     }
     Connections { target: player; function onLookChanged() { win.lookUebernehmen() } }
 
-    // Die Widgets auf dem Schreibtisch zeigen den weichgezeichneten Hintergrund in der Akzentfarbe.
-    // Ein eigenes Fenster kann das nicht – darum wird sein Glas im Farbton der Akzentfarbe getönt
-    // (Blau = Glas des Designs) und bekommt oben einen Schimmer in der Akzentfarbe.
-    readonly property var akzentTon: ({ "gruen": 164, "orange": 24, "lila": 260, "grau": "grau" })[Theme.accentName]
-    readonly property color glas: Theme.hueTint(Theme.glassSolid, akzentTon)
     onWidthChanged: sichern.restart()
     onHeightChanged: sichern.restart()
     Timer { id: sichern; interval: 600; onTriggered: if (!win.voll) player.groesse(win.width, win.height) }
 
-    // ---- Glas-Karte wie bei den Widgets (Wallpaper.qml › GlassBackdrop) -------------------------
+    // ---- Karte wie die Aurora-Widgets auf dem Schreibtisch: helles Glas, feiner Rand ---------------
     Rectangle {
         id: karte
         anchors.fill: parent
-        radius: win.voll ? 0 : 22
-        // ein eigenes Fenster kann den Desktop nicht weichzeichnen – dafür etwas dichteres Glas
-        color: win.glas
-        border.color: Theme.glassEdge
+        radius: win.voll ? 0 : 20
+        // ein eigenes Fenster kann den Desktop nicht weichzeichnen – darum etwas dichter
+        color: win.voll ? "#000000" : (Theme.light ? Qt.rgba(1, 1, 1, 0.93) : Qt.rgba(28 / 255, 33 / 255, 46 / 255, 0.94))
+        border.color: Theme.light ? Qt.rgba(27 / 255, 31 / 255, 58 / 255, 0.10) : Qt.rgba(1, 1, 1, 0.13)
         border.width: win.voll ? 0 : 1
-        Behavior on color { ColorAnimation { duration: 250 } }
-        Rectangle {
-            anchors.fill: parent
-            radius: karte.radius
-            visible: !win.voll
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, Theme.light ? 0.16 : 0.14) }
-                GradientStop { position: 0.55; color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.0) }
-            }
-        }
-        Rectangle {
-            x: karte.radius
-            y: 1
-            width: Math.max(0, parent.width - 2 * karte.radius)
-            height: 1
-            color: Theme.glassShine
-            visible: !win.voll
-        }
-        GlassSheen { radius: karte.radius; visible: !win.voll }
     }
 
     // Griff-Punkte links: verschieben (wie bei jedem Widget)
@@ -111,15 +87,29 @@ Window {
             visible: !win.voll
             Layout.fillWidth: true
             spacing: 6
+            Rectangle {
+                Layout.preferredWidth: 32; Layout.preferredHeight: 32
+                radius: 10
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0.0; color: Qt.rgba(91 / 255, 103 / 255, 240 / 255, 0.16) }
+                    GradientStop { position: 1.0; color: Qt.rgba(155 / 255, 92 / 255, 240 / 255, 0.16) }
+                }
+                SvgIcon { anchors.centerIn: parent; name: "player"; size: 18 }
+                MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
+            }
             Item {
                 Layout.fillHeight: true
+                Layout.maximumWidth: Math.max(80, win.width * 0.35)
                 implicitWidth: titelText.implicitWidth
                 Text {
                     id: titelText
                     anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width
                     text: player.titel || I18n.tr("Mini-Player")
                     color: Theme.text
                     font.family: Theme.fontFamily
+                    font.pixelSize: 15
                     font.bold: true
                     elide: Text.ElideRight
                 }
@@ -137,8 +127,9 @@ Window {
                 leftPadding: 10
                 background: Rectangle {
                     radius: 10
-                    color: Theme.light ? Qt.rgba(0, 0, 0, 0.05) : Qt.rgba(1, 1, 1, 0.07)
+                    color: Theme.light ? "#ffffff" : Qt.rgba(1, 1, 1, 0.07)
                     border.color: linkFeld.activeFocus ? Theme.accent : Theme.hairline
+                    border.width: linkFeld.activeFocus ? 2 : 1
                 }
                 onAccepted: {
                     if (player.oeffnen(text)) { text = ""; web.forceActiveFocus() }
@@ -164,7 +155,7 @@ Window {
             visible: false
             Layout.fillWidth: true
             text: I18n.tr("Das ist kein YouTube-Link und kein Twitch-Kanal.")
-            color: Theme.flame
+            color: "#d64545"
             font.family: Theme.fontFamily
             font.pixelSize: 12
             wrapMode: Text.WordWrap
@@ -174,9 +165,9 @@ Window {
         Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            radius: win.voll ? 0 : 14
-            color: win.leer ? (Theme.light ? Qt.rgba(0, 0, 0, 0.04) : Qt.rgba(1, 1, 1, 0.04)) : "#000000"
-            border.color: win.leer ? Theme.hairline : "transparent"
+            radius: win.voll ? 0 : 12
+            color: win.leer ? (Theme.light ? "#eef0f8" : Qt.rgba(1, 1, 1, 0.04)) : "#000000"
+            border.color: "transparent"
             clip: true
 
             WebEngineView {
@@ -205,7 +196,7 @@ Window {
                 anchors.centerIn: parent
                 spacing: 8
                 width: parent.width - 40
-                SvgIcon { anchors.horizontalCenter: parent.horizontalCenter; name: "player"; size: 34; opacity: 0.6 }
+                SvgIcon { anchors.horizontalCenter: parent.horizontalCenter; name: "player"; size: 34; opacity: 0.55 }
                 Text {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
