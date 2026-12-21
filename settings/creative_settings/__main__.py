@@ -30,6 +30,7 @@ from .backup import BackupModel  # noqa: E402
 from .cleanup import CleanupModel  # noqa: E402
 from .gpu import GpuModel  # noqa: E402
 from .luefter import LuefterModel  # noqa: E402
+from .nachtlicht import NachtlichtModel  # noqa: E402
 from .google_drive import GoogleDriveModel
 from .gibeon_server import GibeonServerModel
 from .drives import DrivesModel  # noqa: E402
@@ -102,6 +103,7 @@ def main():
         "cleanup": CleanupModel(),
         "gpu": GpuModel(),
         "luefter": LuefterModel(),
+        "nachtlicht": NachtlichtModel(),
         "users": UsersModel(),
         "apps": AppsModel(),
         "softwareRemoval": SoftwareRemovalModel(),
