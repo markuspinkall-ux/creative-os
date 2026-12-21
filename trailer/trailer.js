@@ -1,11 +1,11 @@
 /* Trailer für Gibeon OS: zeichnet echte Bildschirmfotos aus bilder/ auf eine Leinwand (1920×1080).
-   Die Texte stehen als <li> in .trailer-texte im HTML, damit sprachen/bauen.py sie mit übersetzt.
-   render(t) ist rein zeitabhängig – so lässt sich der Trailer auch Bild für Bild als Video aufnehmen. */
+   Wird NICHT von der Seite geladen – trailer/film.py lädt es in die fertige (übersetzte) Startseite
+   und nimmt daraus die Videos trailer-<sprache>.mp4 auf. Die Texte stehen als <li> in .trailer-texte
+   im HTML, damit sprachen/bauen.py sie mit übersetzt. render(t) ist rein zeitabhängig. */
 (function () {
   "use strict";
-  var box = document.getElementById("trailer-player");
-  if (!box) return;
-  var cv = box.querySelector("canvas"), g = cv.getContext("2d");
+  var cv = document.createElement("canvas"); cv.width = 1920; cv.height = 1080;
+  var g = cv.getContext("2d");
   var W = 1920, H = 1080;
   var T = [].map.call(document.querySelectorAll(".trailer-texte li"), function (li) { return li.textContent.trim(); });
   var basis = new URL(".", document.querySelector(".brandlogo").src).href; // …/bilder/
@@ -208,52 +208,5 @@
     });
   }
 
-  // ---------- Bedienung ----------
-  var knopf = box.querySelector(".tr-play"), pp = box.querySelector(".tr-pp"), voll_ = box.querySelector(".tr-full");
-  var balken = box.querySelector(".tr-bar"), fuell = box.querySelector(".tr-fill"), zeit = box.querySelector(".tr-zeit");
-  var laeuft = false, pos = 0, letzte = 0;
-  function mmss(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
-  function zeige() {
-    render(pos);
-    fuell.style.width = (pos / DAUER * 100).toFixed(2) + "%";
-    zeit.textContent = mmss(pos) + " / " + mmss(DAUER);
-  }
-  function schritt(jetzt) {
-    if (!laeuft) return;
-    pos += Math.min(0.1, (jetzt - letzte) / 1000); letzte = jetzt;
-    if (pos >= DAUER) { pos = DAUER; laeuft = false; box.classList.remove("laeuft"); box.classList.add("fertig"); }
-    zeige();
-    if (laeuft) requestAnimationFrame(schritt);
-  }
-  function start() {
-    lade().then(function () {
-      if (pos >= DAUER) pos = 0;
-      laeuft = true; box.classList.add("laeuft", "gestartet"); box.classList.remove("fertig");
-      letzte = performance.now(); requestAnimationFrame(schritt);
-    });
-  }
-  function halt() { laeuft = false; box.classList.remove("laeuft"); }
-  knopf.addEventListener("click", start);
-  pp.addEventListener("click", function () { laeuft ? halt() : start(); });
-  cv.addEventListener("click", function () { if (box.classList.contains("gestartet")) (laeuft ? halt : start)(); });
-  balken.addEventListener("click", function (e) {
-    var r = balken.getBoundingClientRect(); pos = clamp((e.clientX - r.left) / r.width) * DAUER;
-    box.classList.remove("fertig"); lade().then(zeige);
-  });
-  voll_.addEventListener("click", function () {
-    if (document.fullscreenElement) document.exitFullscreen();
-    else if (box.requestFullscreen) box.requestFullscreen();
-  });
-  document.addEventListener("visibilitychange", function () { if (document.hidden) halt(); });
-
-  // Standbild erst laden, wenn der Trailer in die Nähe kommt (Seite bleibt schnell)
-  var standbild = 2.4;
-  function vorschau() { lade().then(function () { if (!box.classList.contains("gestartet")) { pos = 0; render(standbild); zeit.textContent = "0:00 / " + mmss(DAUER); } }); }
-  if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); vorschau(); } }, { rootMargin: "400px" });
-    io.observe(box);
-  } else vorschau();
-  zeit.textContent = "0:00 / " + mmss(DAUER);
-
-  window.gibeonTrailer = { render: render, dauer: DAUER, lade: lade };
+  window.gibeonTrailer = { render: render, dauer: DAUER, lade: lade, leinwand: cv };
 })();

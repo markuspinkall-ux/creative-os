@@ -69,7 +69,7 @@ def translate(html, table, code):
     def fix_paths(part):
         # Seiten liegen eine Ebene tiefer: relative Adressen nach oben zeigen lassen
         # übersetzte Seiten (und die Startseite „./“) gibt es auch im Sprachordner – die bleiben dort
-        part = re.sub(r'\b(src|href|data-hell|data-dunkel)="(?!#|https?:|mailto:|data:|/|\.\./)([^"]+)"',
+        part = re.sub(r'\b(src|href|data-hell|data-dunkel|poster)="(?!#|https?:|mailto:|data:|/|\.\./)([^"]+)"',
                       lambda m: m.group(0) if m.group(2).split("#")[0] in PAGES + ["./"]
                       else f'{m.group(1)}="../{m.group(2)}"', part)
         return re.sub(r'url\("(?!https?:|data:|/|\.\./)([^"]+)"\)', r'url("../\1")', part)

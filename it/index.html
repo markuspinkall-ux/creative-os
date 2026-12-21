@@ -512,23 +512,12 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
 /* ---------- Trailer ---------- */
 #trailer{padding:80px 0 20px;scroll-margin-top:40px}
 .trailer{position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#eef0f8 url("../bilder/wall-aurora.jpg") center/cover;box-shadow:0 0 0 1px var(--line),0 30px 80px rgba(28,36,51,.22)}
-.trailer canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+.trailer video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;background:transparent}
 .trailer .tr-play{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:16px 28px 16px 18px;border:0;border-radius:999px;background:linear-gradient(90deg,#5b67f0,#8b5cf6);color:#fff;font:700 18px Arial,"Liberation Sans",Helvetica,sans-serif;cursor:pointer;box-shadow:0 14px 40px rgba(79,91,227,.4);transition:transform .2s}
 .trailer .tr-play:hover{transform:translateX(-50%) scale(1.05)}
 .trailer .tr-play span{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center}
 .trailer .tr-play svg{width:20px;height:20px;fill:#fff;stroke:none;margin-left:3px}
 .trailer.gestartet .tr-play{display:none}
-.trailer.fertig .tr-play{display:flex}
-.trailer .tr-ctl{position:absolute;left:14px;right:14px;bottom:14px;display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#1b1f3a;font-size:13px;opacity:0;transition:opacity .25s}
-.trailer.gestartet:hover .tr-ctl,.trailer.gestartet:not(.laeuft) .tr-ctl,.trailer:focus-within .tr-ctl{opacity:1}
-.trailer .tr-ctl button{border:0;background:none;color:inherit;cursor:pointer;padding:4px;display:grid;place-items:center}
-.trailer .tr-ctl svg.i{width:20px;height:20px}
-.trailer .tr-pp .pause{display:none}.trailer.laeuft .tr-pp .pause{display:block}.trailer.laeuft .tr-pp .play{display:none}
-.trailer .tr-bar{flex:1;height:6px;border-radius:3px;background:rgba(27,31,58,.14);cursor:pointer;position:relative}
-.trailer .tr-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;background:linear-gradient(90deg,#5b67f0,#8b5cf6)}
-.trailer .tr-zeit{font-variant-numeric:tabular-nums;white-space:nowrap}
-.trailer:fullscreen{border-radius:0;aspect-ratio:auto;background:#000}
-.trailer:fullscreen canvas{object-fit:contain}
 .trailer-texte{display:none}
 @media (max-width:640px){.trailer .tr-play{font-size:15px;padding:10px 18px 10px 10px}.trailer .tr-play span{width:36px;height:36px}}
 </style>
@@ -790,14 +779,8 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
       <p class="sub">Tutte le immagini del trailer sono vere schermate della versione 4 «Mellow Mars». Niente è ricostruito.</p>
     </div>
     <div class="trailer" id="trailer-player">
-      <canvas width="1920" height="1080" role="img" aria-label="Trailer di Gibeon OS con schermate del sistema"></canvas>
+      <video src="../trailer/trailer-de.mp4" poster="../trailer/poster.jpg" preload="none" playsinline controls aria-label="Trailer di Gibeon OS con schermate del sistema"></video>
       <button class="tr-play" type="button" aria-label="Riproduci il trailer"><span><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></span>Guarda il trailer</button>
-      <div class="tr-ctl">
-        <button class="tr-pp" type="button" aria-label="Riproduci o metti in pausa"><svg class="i play" viewBox="0 0 24 24"><path d="M7 5v14l11-7z"/></svg><svg class="i pause"><use href="#pause"/></svg></button>
-        <div class="tr-bar"><div class="tr-fill"></div></div>
-        <span class="tr-zeit">0:00</span>
-        <button class="tr-full" type="button" aria-label="Schermo intero"><svg class="i"><use href="#full"/></svg></button>
-      </div>
       <ul class="trailer-texte" aria-hidden="true">
         <li>Novità della versione 4</li>
         <li>Il design Aurora</li>
@@ -834,7 +817,18 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
     </div>
   </div>
 </section>
-<script src="../trailer.js" defer></script>
+<script>
+/* Trailer: Video in der Sprache der Seite, großer Knopf startet mit Ton */
+(function(){
+  var box=document.getElementById("trailer-player"); if(!box) return;
+  var v=box.querySelector("video"), k=box.querySelector(".tr-play");
+  var lang=(document.documentElement.lang||"de").slice(0,2);
+  if(["en","fr","es","it"].indexOf(lang)>=0) v.src=v.getAttribute("src").replace("-de.mp4","-"+lang+".mp4");
+  k.addEventListener("click",function(){ v.muted=false; v.volume=1; var p=v.play(); if(p&&p.catch)p.catch(function(){}); });
+  v.addEventListener("play",function(){ box.classList.add("gestartet"); });
+  v.addEventListener("ended",function(){ box.classList.remove("gestartet"); });
+})();
+</script>
 
 <!-- ============ FUNKTIONEN ============ -->
 <section id="funktionen">
