@@ -9,6 +9,10 @@ einmalig aus dem offiziellen Paketverzeichnis von Argos Translate geladen und li
 ~/.local/share/gibeon/uebersetzer.
 
 Gibt es kein direktes Paket (z. B. Deutsch → Französisch), geht der Text über Englisch.
+
+Zwei Arten von Paketen: ältere zerlegen Wörter mit SentencePiece (sentencepiece.model), die meisten
+neueren mit BPE (bpe.model, dazu Moses-Tokenisierung). Für BPE liegen sacremoses (MIT) und
+subword-nmt (MIT) mit im Vendor-Ordner.
 """
 
 import os
@@ -52,7 +56,10 @@ NAMEN = {
     "bn": N_("Bengalisch"), "ur": N_("Urdu"), "zh": N_("Chinesisch"), "zt": N_("Chinesisch (traditionell)"),
     "ja": N_("Japanisch"), "ko": N_("Koreanisch"), "id": N_("Indonesisch"), "ms": N_("Malaiisch"), "th": N_("Thailändisch"),
     "vi": N_("Vietnamesisch"), "tl": N_("Tagalog"), "eo": N_("Esperanto"), "az": N_("Aserbaidschanisch"), "ky": N_("Kirgisisch"),
+    "pb": N_("Portugiesisch (Brasilien)"), "sw": N_("Suaheli"),
 }
+# Moses kennt nicht jeden Argos-Code – dann die nächstverwandte Sprache (sonst Englisch als neutrale Regeln)
+MOSES = {"pb": "pt", "zt": "zh", "nb": "no"}
 CODE = re.compile(r"^[a-z]{2,3}$")
 SATZ = re.compile(r"(?<=[.!?…])\s+(?=[\"„“«(]?[A-ZÄÖÜ0-9¿¡А-ЯЁ])")
 
@@ -77,6 +84,24 @@ def engine_available():
     return True
 
 
+def bpe_available():
+    library_path()
+    try:
+        import sacremoses  # noqa: F401
+        import subword_nmt.apply_bpe  # noqa: F401
+    except ImportError:
+        return False
+    return True
+
+
+def tokenizer_file(d):
+    """sentencepiece.model oder bpe.model des Pakets – sonst None."""
+    for name in ("sentencepiece.model", "bpe.model"):
+        if (d / name).is_file():
+            return d / name
+    return None
+
+
 def pair_dir(src, dst):
     return DATA / "pakete" / f"{src}_{dst}"
 
@@ -89,7 +114,7 @@ def installed_pairs():
         for d in root.iterdir():
             parts = d.name.split("_")
             if len(parts) == 2 and all(CODE.match(p) for p in parts) and (d / "model").is_dir() \
-                    and (d / "sentencepiece.model").is_file():
+                    and tokenizer_file(d):
                 pairs.add((parts[0], parts[1]))
     except OSError:
         pass
@@ -131,11 +156,16 @@ def parse_index(data):
             continue
         version = str(p.get("package_version", ""))
         old = out.get((src, dst))
-        if old and old["version"] >= version:
+        if old and version_key(old["version"]) >= version_key(version):
             continue
         out[(src, dst)] = {"url": url, "version": version,
                            "von_name": str(p.get("from_name", "")), "nach_name": str(p.get("to_name", ""))}
     return out
+
+
+def version_key(version):
+    """„1.11“ ist neuer als „1.9“ – Versionen als Zahlenfolge vergleichen."""
+    return tuple(int(n) if n.isdigit() else 0 for n in str(version).split("."))
 
 
 def safe_extract(archive, target):
@@ -161,7 +191,7 @@ def safe_extract(archive, target):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 with z.open(info) as src, open(path, "wb") as dst:
                     shutil.copyfileobj(src, dst)
-            if not (tmp / "model").is_dir() or not (tmp / "sentencepiece.model").is_file():
+            if not (tmp / "model").is_dir() or not tokenizer_file(tmp):
                 raise ValueError(tr("Dieses Sprachpaket wird nicht unterstützt."))
             if target.exists():
                 shutil.rmtree(target)
@@ -169,6 +199,53 @@ def safe_extract(archive, target):
         finally:
             if tmp.exists():
                 shutil.rmtree(tmp, ignore_errors=True)
+
+
+class SentencePieceTokenizer:
+    def __init__(self, path):
+        library_path()
+        import sentencepiece
+        self._sp = sentencepiece.SentencePieceProcessor(model_file=str(path))
+
+    def encode(self, text):
+        return self._sp.encode(text, out_type=str)
+
+    def decode(self, tokens):
+        # wie Argos Translate: manche Pakete (z. B. Französisch) haben Teile mit „▁“ mittendrin
+        return "".join(tokens).replace("▁", " ").strip()
+
+
+class BPETokenizer:
+    """Wie in Argos Translate: Moses normalisieren und zerlegen, dann BPE; zurück ohne „@@ “."""
+
+    def __init__(self, path, src, dst):
+        library_path()
+        from sacremoses import MosesDetokenizer, MosesPunctNormalizer, MosesTokenizer
+        from subword_nmt.apply_bpe import BPE
+        src, dst = MOSES.get(src, src), MOSES.get(dst, dst)
+        self._norm = MosesPunctNormalizer(src)
+        self._tok = MosesTokenizer(src)
+        self._detok = MosesDetokenizer(dst)
+        with open(path, encoding="utf-8") as f:
+            self._bpe = BPE(f)
+
+    def encode(self, text):
+        words = self._tok.tokenize(self._norm.normalize(text))
+        return self._bpe.segment_tokens(words)
+
+    def decode(self, tokens):
+        return self._detok.detokenize(" ".join(tokens).replace("@@ ", "").split())
+
+
+def make_tokenizer(d, src, dst):
+    path = tokenizer_file(d)
+    if path is None:
+        raise ValueError(tr("Dieses Sprachpaket wird nicht unterstützt."))
+    if path.name == "bpe.model":
+        if not bpe_available():
+            raise ValueError(tr("Für dieses Sprachpaket fehlt ein Baustein (sacremoses). Bitte Gibeon OS aktualisieren."))
+        return BPETokenizer(path, src, dst)
+    return SentencePieceTokenizer(path)
 
 
 class Engine:
@@ -183,13 +260,11 @@ class Engine:
         if key not in self._models:
             library_path()
             import ctranslate2
-            import sentencepiece
             d = pair_dir(src, dst)
             threads = max(1, min(8, (os.cpu_count() or 2) // 2))
             translator = ctranslate2.Translator(str(d / "model"), device="cpu", compute_type="int8",
                                                 inter_threads=1, intra_threads=threads)
-            sp = sentencepiece.SentencePieceProcessor(model_file=str(d / "sentencepiece.model"))
-            self._models[key] = (translator, sp)
+            self._models[key] = (translator, make_tokenizer(d, src, dst))
         return self._models[key]
 
     def unload(self):
@@ -210,8 +285,12 @@ class Engine:
                 out_lines.append(line)
                 continue
             sentences = [s for s in SATZ.split(line.strip()) if s.strip()]
-            batch = [sp.encode(s, out_type=str)[:400] for s in sentences]
-            results = translator.translate_batch(batch, beam_size=2, max_decoding_length=512)
+            batch = [sp.encode(s)[:400] for s in sentences]
+            # Einstellungen wie in Argos Translate; die Längenbremse verhindert endlose Wiederholungen
+            longest = max((len(t) for t in batch), default=1)
+            results = translator.translate_batch(batch, beam_size=4, length_penalty=0.2, replace_unknowns=True,
+                                                 max_batch_size=32,
+                                                 max_decoding_length=min(512, 2 * longest + 20))
             out_lines.append(" ".join(sp.decode(r.hypotheses[0]) for r in results))
         return "\n".join(out_lines)
 

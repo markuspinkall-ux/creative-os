@@ -82,13 +82,13 @@ def quelle(text):
 
 
 def einbettung(q):
-    """Adresse des offiziellen eingebetteten Players."""
+    """Adresse des offiziellen eingebetteten Players – startet erst, wenn man auf Play drückt."""
     if q["art"] == "youtube":
         if q.get("video"):
             extra = f"&list={q['liste']}" if q.get("liste") else ""
-            return f"https://www.youtube-nocookie.com/embed/{q['video']}?autoplay=1&rel=0&playsinline=1{extra}"
-        return f"https://www.youtube-nocookie.com/embed/videoseries?list={q['liste']}&autoplay=1&rel=0"
-    base = f"https://player.twitch.tv/?parent={PARENT}&autoplay=true&muted=false"
+            return f"https://www.youtube-nocookie.com/embed/{q['video']}?autoplay=0&rel=0&playsinline=1{extra}"
+        return f"https://www.youtube-nocookie.com/embed/videoseries?list={q['liste']}&autoplay=0&rel=0"
+    base = f"https://player.twitch.tv/?parent={PARENT}&autoplay=false&muted=false"
     return base + (f"&video=v{q['vod']}" if q.get("vod") else f"&channel={q['kanal']}")
 
 

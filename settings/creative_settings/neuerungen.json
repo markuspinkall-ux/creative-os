@@ -1,5 +1,19 @@
 [
   {
+    "datum": "2026-12-21",
+    "titel": "Solitaire und Übersetzer für alle Sprachen",
+    "neu": [
+      "Neues Spiel „Solitaire“ (Startmenü › Spiele): Klondike wie bei Windows – Karten ziehen oder anklicken, 1 oder 3 Karten vom Talon, Rückgängig, Tipp, Punkte und Zeit wie bei Windows, automatisches Beenden und am Ende die springenden Karten. Auf der Kartenrückseite das Gibeon-G, drei Tische: Grün, Aurora und Nacht"
+    ],
+    "verbessert": [
+      "Startmenü: Game Launcher und Steam stehen jetzt in der Gruppe „Spiele“ (zusammen mit Solitaire) – die eigene Gruppe „Gamelauncher“ gibt es nicht mehr",
+      "Mini-Player: Ein eingefügtes Video oder ein Stream startet nicht mehr von selbst, sondern erst, wenn du auf Play drückst – auch nicht beim Anmelden"
+    ],
+    "behoben": [
+      "Übersetzer: Alle angebotenen Sprachen lassen sich jetzt laden – vorher brachen die meisten (z. B. Spanisch) mit „Dieses Sprachpaket wird nicht unterstützt“ ab, weil die neueren Sprachpakete Wörter anders zerlegen (BPE). Dazu neu: Portugiesisch (Brasilien) und Suaheli"
+    ]
+  },
+  {
     "datum": "2026-12-20",
     "titel": "Speicherbedarf mit allen KI-Werkzeugen",
     "neu": [

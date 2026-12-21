@@ -642,6 +642,12 @@ COPY calculator/bin/creative-calculator /usr/bin/creative-calculator
 COPY calculator/creative-calculator.desktop /usr/share/applications/creative-calculator.desktop
 RUN chmod 755 /usr/bin/creative-calculator
 
+# Solitaire – Klondike wie bei Windows, mit dem Gibeon-„G“ auf der Kartenrückseite
+COPY solitaire/gibeon_solitaire /usr/lib/gibeon-solitaire/gibeon_solitaire
+COPY --chmod=755 solitaire/bin/gibeon-solitaire /usr/bin/gibeon-solitaire
+COPY solitaire/gibeon-solitaire.desktop /usr/share/applications/gibeon-solitaire.desktop
+COPY solitaire/gibeon-solitaire.svg /usr/share/icons/hicolor/scalable/apps/gibeon-solitaire.svg
+
 # ---------------------------------------------------------------------------
 # 8b) Dateien – eigener Dateimanager, Standard für Ordner
 # ---------------------------------------------------------------------------
@@ -781,8 +787,10 @@ RUN chmod 755 /usr/libexec/creative-ki-setup \
 RUN dnf install -y --skip-unavailable python3-pip python3-numpy python3-pyyaml && dnf clean all \
  && python3 -m pip install --no-cache-dir --no-deps --only-binary=:all: \
       --target /usr/lib/gibeon-uebersetzer/vendor 'ctranslate2>=4.6,<5' 'sentencepiece>=0.2,<0.3' \
+ && python3 -m pip install --no-cache-dir --only-binary=:all: --upgrade \
+      --target /usr/lib/gibeon-uebersetzer/vendor 'sacremoses>=0.1,<1' 'subword-nmt>=0.3.8,<0.4' \
  && PYTHONPATH=/usr/lib/gibeon-uebersetzer/vendor python3 -c \
-      "import ctranslate2, sentencepiece; print('Übersetzer: CTranslate2', ctranslate2.__version__)" \
+      "import ctranslate2, sentencepiece, sacremoses, subword_nmt.apply_bpe; print('Übersetzer: CTranslate2', ctranslate2.__version__, '+ BPE')" \
  || echo "ÜBERSETZER: CTRANSLATE2 FEHLT"
 
 # ---------------------------------------------------------------------------
@@ -987,6 +995,7 @@ RUN python3 -c "import ctypes; ctypes.CDLL('libKF6WindowSystem.so.6')._ZN14KWind
 COPY image/qml-check.py /tmp/qml-check.py
 RUN python3 /tmp/qml-check.py \
         /usr/lib/creative-calculator/creative_calculator/qml/Main.qml \
+        /usr/lib/gibeon-solitaire/gibeon_solitaire/qml/Main.qml \
         /usr/lib/creative-media/creative_media/qml/Main.qml \
         /usr/lib/creative-media/creative_media/qml/YtMusicView.qml \
         /usr/lib/creative-media/creative_media/qml/YtWeb.qml \

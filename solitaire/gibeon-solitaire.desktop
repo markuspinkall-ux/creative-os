@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Solitaire
+Name[en]=Solitaire
+GenericName=Kartenspiel
+GenericName[en]=Card game
+Comment=Klondike-Solitaire wie bei Windows – mit dem Gibeon-G auf den Karten
+Comment[en]=Klondike solitaire like on Windows – with the Gibeon G on the cards
+Keywords=Solitaire;Solitär;Patience;Klondike;Karten;Kartenspiel;
+Keywords[en]=Solitaire;Patience;Klondike;Cards;Card game;
+Exec=gibeon-solitaire
+Icon=gibeon-solitaire
+Terminal=false
+Categories=Game;CardGame;
+StartupWMClass=gibeon-solitaire

@@ -1,0 +1,1 @@
+"""Solitaire für Gibeon OS."""

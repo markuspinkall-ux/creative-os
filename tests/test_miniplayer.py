@@ -57,3 +57,17 @@ def _pyside():
     except ImportError:
         return False
     assert "require('./miniplayer/main.js')" in (root / "webbrowser/app/main.js").read_text(encoding="utf-8")
+
+
+def test_startet_erst_auf_play():
+    """Ein eingefügtes Video oder ein Stream läuft nicht von selbst los."""
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location(
+        "miniplayer_np", Path(__file__).resolve().parents[1] / "shell/creative_shell/miniplayer.py")
+    mp = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mp)
+    for text in ("https://www.youtube.com/watch?v=dQw4w9WgXcQ", "https://www.youtube.com/playlist?list=PL0123456789",
+                 "https://www.twitch.tv/kanalname"):
+        url = mp.einbettung(mp.quelle(text))
+        assert "autoplay=1" not in url and "autoplay=true" not in url, url

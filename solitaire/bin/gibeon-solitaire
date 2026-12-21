@@ -1,0 +1,4 @@
+#!/bin/sh
+# Startet Solitaire aus /usr/lib/gibeon-solitaire.
+export PYTHONPATH="/usr/lib/gibeon-solitaire${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -m gibeon_solitaire "$@"
