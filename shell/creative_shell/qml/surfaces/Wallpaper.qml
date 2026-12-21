@@ -1176,6 +1176,66 @@ Item {
                     }
                 }
             }
+            // Jetzt online: PCs, die in den letzten 15 Minuten „PC läuft“ gemeldet haben (mit Zustimmung)
+            Rectangle {
+                visible: devStats.regionsSetup && devStats.onlineNow >= 0
+                width: parent.width
+                height: 84
+                radius: 12
+                color: Qt.rgba(1, 1, 1, 0.55)
+                border.color: Qt.rgba(1, 1, 1, 0.9)
+                Row {
+                    x: 12; y: 10
+                    spacing: 8
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 10; height: 10; radius: 5
+                        color: devStats.onlineNow > 0 ? Theme.ok : Theme.track
+                        SequentialAnimation on opacity {
+                            running: devStats.onlineNow > 0 && devStats.visible !== false
+                            loops: Animation.Infinite
+                            NumberAnimation { to: 0.35; duration: 1200; easing.type: Easing.InOutSine }
+                            NumberAnimation { to: 1; duration: 1200; easing.type: Easing.InOutSine }
+                        }
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: devStats.onlineNow
+                        color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 24; font.bold: true
+                    }
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        Text { text: I18n.tr("Jetzt online"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true }
+                        Text { text: devStats.onlineLands || I18n.tr("gerade kein Gibeon-PC an"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
+                    }
+                }
+                // Verlauf der letzten 24 Stunden (je 15 Minuten ein Balken)
+                Row {
+                    id: onlineBars
+                    anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+                    anchors.leftMargin: 12; anchors.rightMargin: 12; anchors.bottomMargin: 8
+                    height: 22
+                    spacing: 1
+                    readonly property real maxN: Math.max(1, ...devStats.onlineHistory)
+                    readonly property real barW: Math.max(1, (width - (devStats.onlineHistory.length - 1)) / Math.max(1, devStats.onlineHistory.length))
+                    Repeater {
+                        model: devStats.onlineHistory
+                        delegate: Rectangle {
+                            required property var modelData
+                            anchors.bottom: parent.bottom
+                            width: onlineBars.barW
+                            height: Math.max(1, onlineBars.height * modelData / onlineBars.maxN)
+                            radius: 1
+                            color: modelData > 0 ? Qt.rgba(0.36, 0.40, 0.94, 0.55) : Qt.rgba(0.36, 0.40, 0.94, 0.12)
+                        }
+                    }
+                }
+                Text {
+                    anchors.right: parent.right; anchors.rightMargin: 12; y: 12
+                    text: I18n.tr("24 Std.")
+                    color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 10
+                }
+            }
             // Regionen: woher die Nutzer kommen (nur gemeldet mit Zustimmung, nur das Land)
             Column {
                 visible: devStats.regionsSetup
@@ -1184,7 +1244,7 @@ Item {
                 RowLayout {
                     width: parent.width
                     Text { Layout.fillWidth: true; text: I18n.tr("Regionen"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true }
-                    Text { text: I18n.tr("Installiert · aktiv ") + devStats.regionsMonth; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
+                    Text { text: I18n.tr("Installiert · aktiv ") + devStats.regionsMonth + I18n.tr(" · online"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
                 }
                 Text {
                     visible: devStats.regions.length === 0
@@ -1225,7 +1285,7 @@ Item {
                             anchors.right: parent.right
                             anchors.rightMargin: 4
                             anchors.verticalCenter: parent.verticalCenter
-                            text: modelData.inst + " · " + modelData.aktiv
+                            text: modelData.inst + " · " + modelData.aktiv + " · " + (modelData.online || 0)
                             color: Theme.text
                             font.family: Theme.fontFamily
                             font.pixelSize: 12

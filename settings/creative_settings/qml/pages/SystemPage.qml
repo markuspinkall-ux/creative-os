@@ -312,7 +312,7 @@ SettingsPage {
         SettingRow {
             label: I18n.tr("Land anonym mitteilen")
             hint: I18n.tr("Freiwillig: Einmal im Monat wird nur dein Land") + (regionConsent.land ? " (" + regionConsent.land + I18n.tr(", aus der Zeitzone)") : "")
-                  + I18n.tr(" an den Entwickler gemeldet, damit er sieht, wo Gibeon OS genutzt wird. Keine IP, kein Name, keine Kennung. Empfänger: Cloudflare (USA) im Auftrag des Entwicklers.")
+                  + I18n.tr(" an den Entwickler gemeldet – und alle 15 Minuten „PC läuft“ –, damit er sieht, wo Gibeon OS genutzt wird und wie viele PCs gerade an sind. Keine IP, kein Name, keine Kennung. Empfänger: Cloudflare (USA) im Auftrag des Entwicklers.")
             CSwitch {
                 checked: regionConsent.enabled
                 label: I18n.tr("Land anonym mitteilen")
@@ -322,7 +322,7 @@ SettingsPage {
         Repeater {
             id: dsRows
             model: [
-                { t: I18n.tr("Keine Datensammlung"), d: I18n.tr("Keine Telemetrie, keine Nutzungsstatistik, keine Absturzberichte, kein Konto. Der Entwickler von Gibeon OS erhält keine Daten von deinem Rechner – außer du schaltest oben „Land anonym mitteilen“ ein (dann nur das Land) oder meldest selbst einen Fehler.") },
+                { t: I18n.tr("Keine Datensammlung"), d: I18n.tr("Keine Telemetrie, keine Nutzungsstatistik, keine Absturzberichte, kein Konto. Der Entwickler von Gibeon OS erhält keine Daten von deinem Rechner – außer du schaltest oben „Land anonym mitteilen“ ein (dann nur das Land und ob der PC gerade läuft) oder meldest selbst einen Fehler.") },
                 { t: I18n.tr("Updates und Software"), d: I18n.tr("Updates kommen aus der GitHub Container Registry (GitHub Inc., USA), Apps von Flathub und den Fedora- und RPM-Fusion-Spiegeln. Diese Dienste sehen dabei deine IP-Adresse und was geladen wird.") },
                 { t: I18n.tr("Nur auf deinem Rechner"), d: I18n.tr("KI-Sprachmodell und Stimme, Broadcast (Rauschfilter, Freistellung), Sicherungen, Notizen, Fotos und Dokumente bleiben lokal.") },
                 { t: "Qwen 4", d: I18n.tr("Für Wissensfragen schickt er deine Suchbegriffe an die deutsche Wikipedia (Wikimedia Foundation, USA). Die Modelle lädt er einmalig von Hugging Face.") },
