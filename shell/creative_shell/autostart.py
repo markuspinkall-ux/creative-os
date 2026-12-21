@@ -37,6 +37,7 @@ TRAY_FLAGS = {
     "element-desktop": ["--hidden"], "im.riot.riot": ["--hidden"],
     "nextcloud": ["--background"], "com.nextcloud.desktopclient.nextcloud": ["--background"],
     "keepassxc": ["--minimized"], "org.keepassxc.keepassxc": ["--minimized"],
+    "creative-whatsapp": ["--hidden"],
 }
 
 
