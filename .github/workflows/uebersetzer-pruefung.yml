@@ -21,7 +21,9 @@ jobs:
         run: |
           python3 -m pip install -q --no-cache-dir --no-deps --only-binary=:all: \
             --target /usr/lib/gibeon-uebersetzer/vendor 'ctranslate2>=4.6,<5' 'sentencepiece>=0.2,<0.3'
-          PYTHONPATH=/usr/lib/gibeon-uebersetzer/vendor python3 -c "import ctranslate2, sentencepiece; print('CTranslate2', ctranslate2.__version__)"
+          python3 -m pip install -q --no-cache-dir --only-binary=:all: --upgrade \
+            --target /usr/lib/gibeon-uebersetzer/vendor 'sacremoses>=0.1,<1' 'subword-nmt>=0.3.8,<0.4'
+          PYTHONPATH=/usr/lib/gibeon-uebersetzer/vendor python3 -c "import ctranslate2, sentencepiece, sacremoses, subword_nmt.apply_bpe; print('CTranslate2', ctranslate2.__version__, '+ BPE')"
       - name: Einrichten und übersetzen (Graphit)
         env:
           QT_QPA_PLATFORM: offscreen

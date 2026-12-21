@@ -77,6 +77,21 @@ def main():
             if not ok or tl.error or not all(w.lower() in tl.output.lower() for w in erwartet):
                 print("FEHLER: Übersetzung unerwartet")
                 fehler += 1
+        # Weitere Sprachen: Französisch (neues BPE-Paket) und Italienisch (älteres SentencePiece-Paket)
+        for code, text, erwartet in (("fr", "Das Haus ist alt, aber der Garten ist schön.", ("maison", "jardin")),
+                                     ("it", "Das Haus ist alt, aber der Garten ist schön.", ("casa", "giardino"))):
+            tl.installLanguage(code)
+            warten(app, lambda: tl.job, 30)
+            warten(app, lambda: not tl.job, 900)
+            print(f"Sprache {code}:", tl.status or "geladen", "· Sprachen:", [l["code"] for l in tl.languageList])
+            tl.setLanguages("de", code)
+            tl.setInput(text)
+            tl.translateNow()
+            ok = warten(app, lambda: not tl.busy and (tl.output or tl.error), 300)
+            print(f"de → {code}: {text}\n  = {tl.output or tl.error}")
+            if not ok or tl.error or not any(w in tl.output.lower() for w in erwartet):
+                print(f"FEHLER: Deutsch → {code} geht nicht")
+                fehler += 1
         tl.setLanguages("de", "en")
         tl.setInput("Guten Morgen! Wie geht es dir heute?")
         tl.translateNow()

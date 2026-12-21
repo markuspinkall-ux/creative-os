@@ -64,7 +64,7 @@ def test_sicheres_entpacken(tmp_path):
     assert not (tmp_path.parent / "ausbruch.txt").exists()
 
     other = tmp_path / "anders.zip"
-    _paket(other, {"p/model/model.bin": b"x", "p/bpe.model": b"b"})
+    _paket(other, {"p/model/model.bin": b"x", "p/vocab.txt": b"b"})     # weder SentencePiece noch BPE
     with pytest.raises(ValueError):
         kern.safe_extract(other, tmp_path / "anders")
     assert not (tmp_path / "anders").exists()
@@ -98,3 +98,35 @@ def test_widget_ist_ueberall_eingebunden():
         assert (ROOT / "shell/creative_shell/qml/Creative" / d / "translate.svg").exists()
     cf = (ROOT / "image/Containerfile").read_text(encoding="utf-8")
     assert "/usr/lib/gibeon-uebersetzer/vendor" in cf and "ctranslate2" in cf
+
+
+def test_bpe_pakete_werden_angenommen(tmp_path):
+    """Die meisten neueren Argos-Pakete nutzen BPE (bpe.model) statt SentencePiece."""
+    archive = tmp_path / "en_fr.argosmodel"
+    with zipfile.ZipFile(archive, "w") as z:
+        z.writestr("translate-en_fr-1_9/model/model.bin", "x")
+        z.writestr("translate-en_fr-1_9/bpe.model", "#version: 0.2\nT h\nTh e</w>\n")
+    target = tmp_path / "pakete" / "en_fr"
+    target.parent.mkdir()
+    kern.safe_extract(archive, target)
+    assert kern.tokenizer_file(target).name == "bpe.model"
+
+
+def test_bpe_zerlegen_und_zusammensetzen(tmp_path):
+    pytest.importorskip("sacremoses")
+    pytest.importorskip("subword_nmt.apply_bpe")
+    codes = tmp_path / "bpe.model"
+    codes.write_text("#version: 0.2\nT h\nTh e</w>\n", encoding="utf-8")
+    tok = kern.BPETokenizer(codes, "en", "es")
+    assert tok.encode("The house!")[0] == "The"
+    assert tok.decode(["La", "ca@@", "sa", "!"]) == "La casa!"
+
+
+def test_versionen_als_zahlen():
+    assert kern.version_key("1.11") > kern.version_key("1.9")
+    assert kern.version_key("1.9.6") > kern.version_key("1.9")
+
+
+def test_alle_argos_sprachen_haben_namen():
+    for code in ("pb", "sw", "zt", "ky"):
+        assert code in kern.NAMEN
