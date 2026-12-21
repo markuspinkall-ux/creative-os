@@ -7,7 +7,8 @@
     ],
     "verbessert": [
       "Startmenü: Game Launcher und Steam stehen jetzt in der Gruppe „Spiele“ (zusammen mit Solitaire) – die eigene Gruppe „Gamelauncher“ gibt es nicht mehr",
-      "Mini-Player: Ein eingefügtes Video oder ein Stream startet nicht mehr von selbst, sondern erst, wenn du auf Play drückst – auch nicht beim Anmelden"
+      "Mini-Player: Ein eingefügtes Video oder ein Stream startet nicht mehr von selbst, sondern erst, wenn du auf Play drückst – auch nicht beim Anmelden",
+      "Einheitlicher Name: Der Game Launcher heißt jetzt überall „Game Hub“ – im Startmenü, in der Systemsteuerung und auf den grau abgedeckten Monitoren (vorher teils „Gamemode“)"
     ],
     "behoben": [
       "Übersetzer: Alle angebotenen Sprachen lassen sich jetzt laden – vorher brachen die meisten (z. B. Spanisch) mit „Dieses Sprachpaket wird nicht unterstützt“ ab, weil die neueren Sprachpakete Wörter anders zerlegen (BPE). Dazu neu: Portugiesisch (Brasilien) und Suaheli"
