@@ -508,6 +508,29 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
 .hw li{display:grid;gap:2px}
 .hw li b{font-size:14px}
 .hw li span{color:var(--muted);font-size:14px;line-height:1.45}
+
+/* ---------- Trailer ---------- */
+#trailer{padding:80px 0 20px;scroll-margin-top:40px}
+.trailer{position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#eef0f8 url("../bilder/wall-aurora.jpg") center/cover;box-shadow:0 0 0 1px var(--line),0 30px 80px rgba(28,36,51,.22)}
+.trailer canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+.trailer .tr-play{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:16px 28px 16px 18px;border:0;border-radius:999px;background:linear-gradient(90deg,#5b67f0,#8b5cf6);color:#fff;font:700 18px Arial,"Liberation Sans",Helvetica,sans-serif;cursor:pointer;box-shadow:0 14px 40px rgba(79,91,227,.4);transition:transform .2s}
+.trailer .tr-play:hover{transform:translateX(-50%) scale(1.05)}
+.trailer .tr-play span{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center}
+.trailer .tr-play svg{width:20px;height:20px;fill:#fff;stroke:none;margin-left:3px}
+.trailer.gestartet .tr-play{display:none}
+.trailer.fertig .tr-play{display:flex}
+.trailer .tr-ctl{position:absolute;left:14px;right:14px;bottom:14px;display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#1b1f3a;font-size:13px;opacity:0;transition:opacity .25s}
+.trailer.gestartet:hover .tr-ctl,.trailer.gestartet:not(.laeuft) .tr-ctl,.trailer:focus-within .tr-ctl{opacity:1}
+.trailer .tr-ctl button{border:0;background:none;color:inherit;cursor:pointer;padding:4px;display:grid;place-items:center}
+.trailer .tr-ctl svg.i{width:20px;height:20px}
+.trailer .tr-pp .pause{display:none}.trailer.laeuft .tr-pp .pause{display:block}.trailer.laeuft .tr-pp .play{display:none}
+.trailer .tr-bar{flex:1;height:6px;border-radius:3px;background:rgba(27,31,58,.14);cursor:pointer;position:relative}
+.trailer .tr-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;background:linear-gradient(90deg,#5b67f0,#8b5cf6)}
+.trailer .tr-zeit{font-variant-numeric:tabular-nums;white-space:nowrap}
+.trailer:fullscreen{border-radius:0;aspect-ratio:auto;background:#000}
+.trailer:fullscreen canvas{object-fit:contain}
+.trailer-texte{display:none}
+@media (max-width:640px){.trailer .tr-play{font-size:15px;padding:10px 18px 10px 10px}.trailer .tr-play span{width:36px;height:36px}}
 </style>
 
 
@@ -669,6 +692,7 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
     <div class="cta">
       <a class="btn primary" href="#download"><svg class="i"><use href="#down"/></svg>Get Gibeon OS</a>
       <a class="btn ghost" href="#apps">See the programs<svg class="i"><use href="#chev"/></svg></a>
+      <a class="btn ghost" href="#trailer"><svg class="i"><use href="#play"/></svg>Watch the trailer</a>
     </div>
     <div class="hero-meta">
       <span><svg class="i"><use href="#check"/></svg>Free</span>
@@ -756,6 +780,61 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
     <div class="stat"><b>28 own programs</b><span>in German and English</span></div>
   </div>
 </div>
+
+<!-- ============ TRAILER ============ -->
+<section id="trailer">
+  <div class="wrap">
+    <div class="head">
+      <div class="kicker">Trailer</div>
+      <h2>Gibeon OS at a glance.</h2>
+      <p class="sub">Every image in the trailer is a real screenshot from version 4 “Mellow Mars”. Nothing is mocked up.</p>
+    </div>
+    <div class="trailer" id="trailer-player">
+      <canvas width="1920" height="1080" role="img" aria-label="Gibeon OS trailer with screenshots from the system"></canvas>
+      <button class="tr-play" type="button" aria-label="Play trailer"><span><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></span>Watch the trailer</button>
+      <div class="tr-ctl">
+        <button class="tr-pp" type="button" aria-label="Play or pause"><svg class="i play" viewBox="0 0 24 24"><path d="M7 5v14l11-7z"/></svg><svg class="i pause"><use href="#pause"/></svg></button>
+        <div class="tr-bar"><div class="tr-fill"></div></div>
+        <span class="tr-zeit">0:00</span>
+        <button class="tr-full" type="button" aria-label="Full screen"><svg class="i"><use href="#full"/></svg></button>
+      </div>
+      <ul class="trailer-texte" aria-hidden="true">
+        <li>New in version 4</li>
+        <li>The Aurora design</li>
+        <li>Gently moving waves – from boot to desktop.</li>
+        <li>Widgets</li>
+        <li>Weather with rain radar, calendar and stocks</li>
+        <li>Right on your desktop, on every monitor.</li>
+        <li>Gaming</li>
+        <li>Steam and Proton out of the box</li>
+        <li>Sign in, install, play.</li>
+        <li>Record and stream</li>
+        <li>Studio instead of OBS</li>
+        <li>Built for Gibeon OS and much simpler.</li>
+        <li>Office</li>
+        <li>Writer, Mail and Notes</li>
+        <li>Everything included, no subscription.</li>
+        <li>AI</li>
+        <li>The AI runs on your PC</li>
+        <li>Not in the cloud. Your questions stay with you.</li>
+        <li>Software</li>
+        <li>New apps in one click</li>
+        <li>Sorted by what you want to do.</li>
+        <li>Kids mode</li>
+        <li>Big tiles and screen time</li>
+        <li>Parents set the daily limit.</li>
+        <li>Safety</li>
+        <li>Updates you can undo</li>
+        <li>If something breaks, just boot the previous version.</li>
+        <li>Works like Windows.</li>
+        <li>Runs without Windows.</li>
+        <li>Free · Version 4 “Mellow Mars”</li>
+        <li>Download now</li>
+      </ul>
+    </div>
+  </div>
+</section>
+<script src="../trailer.js" defer></script>
 
 <!-- ============ FUNKTIONEN ============ -->
 <section id="funktionen">
