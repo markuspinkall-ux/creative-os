@@ -1,5 +1,19 @@
 [
  {
+  "datum": "2026-12-21",
+  "titel": "Solitaire and translator for all languages",
+  "neu": [
+   "New game “Solitaire” (Start menu › Games): Klondike like on Windows – drag or click cards, draw 1 or 3 cards from the stock, undo, hint, score and time like on Windows, auto-finish and the bouncing cards at the end. The Gibeon G on the card backs, three tables: Green, Aurora and Night"
+  ],
+  "verbessert": [
+   "Start menu: Game Launcher and Steam are now in the “Games” group (together with Solitaire) – the separate “Game launchers” group is gone",
+   "Mini-Player: A pasted video or stream no longer starts by itself, only when you press Play – not at sign-in either"
+  ],
+  "behoben": [
+   "Translator: All offered languages can now be downloaded – before, most of them (e.g. Spanish) stopped with “This language pack is not supported” because the newer language packs split words differently (BPE). Also new: Portuguese (Brazil) and Swahili"
+  ]
+ },
+ {
   "datum": "2026-12-20",
   "titel": "Storage needed with all AI tools",
   "neu": [
