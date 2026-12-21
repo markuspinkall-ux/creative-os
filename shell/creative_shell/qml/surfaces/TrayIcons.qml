@@ -1,7 +1,7 @@
 import QtQuick
 import Creative
 
-// Die Tray-Symbole (WLAN, Ton, Bluetooth, Drucker, Tastatur, Programme, Messenger, Broadcast,
+// Die Tray-Symbole (WLAN, Ton, Bluetooth, Drucker, Tastatur, Programme, Benachrichtigungen, Messenger, Broadcast,
 // Deck). Sitzt je nach Einstellung oben links in der oberen Leiste oder in der Taskleiste vor
 // der Uhr (Systemsteuerung › Darstellung › Systemtray).
 Row {
@@ -83,7 +83,7 @@ Row {
     }
     Rectangle {
         anchors.verticalCenter: parent.verticalCenter
-        visible: trayApps.items.length > 0 || messenger.available || broadcast.available || deckTray.available
+        // Trennstrich: dahinter immer mindestens die Glocke (Benachrichtigungen)
         width: 1
         height: 18
         color: Theme.tint(0.14)
@@ -130,6 +130,46 @@ Row {
             Accessible.role: Accessible.Button
             Accessible.name: modelData.title
         }
+    }
+
+    // Benachrichtigungscenter: Glocke mit Zähler (E-Mail, Discord, WhatsApp und alle anderen Meldungen)
+    Rectangle {
+        id: noticeBtn
+        anchors.verticalCenter: parent.verticalCenter
+        width: 30
+        height: 30
+        radius: 8
+        readonly property int count: notices.unread
+        color: (noticeMouse.containsMouse || shell.noticesOpenOn === tray.screenName) ? Theme.hover : "transparent"
+        SvgIcon {
+            anchors.centerIn: parent
+            name: notices.dnd ? "bell-off" : "bell"
+            size: 17
+        }
+        Rectangle {
+            visible: noticeBtn.count > 0
+            anchors.right: parent.right; anchors.top: parent.top
+            anchors.rightMargin: -3; anchors.topMargin: -3
+            width: Math.max(16, noticeBadge.implicitWidth + 8); height: 16; radius: 8
+            color: notices.dnd ? Theme.track : Theme.flame
+            Text {
+                id: noticeBadge
+                anchors.centerIn: parent
+                text: noticeBtn.count > 99 ? "99+" : noticeBtn.count
+                color: Theme.accentText
+                font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true
+            }
+        }
+        MouseArea {
+            id: noticeMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: shell.toggleNotices(tray.screenName)
+        }
+        Accessible.role: Accessible.Button
+        Accessible.name: I18n.tr("Benachrichtigungen") + (noticeBtn.count > 0 ? ", " + noticeBtn.count + I18n.tr(" neu") : "")
+        Accessible.onPressAction: shell.toggleNotices(tray.screenName)
     }
 
     // Messenger: Sprechblase mit Zähler ungelesener Nachrichten und Anfragen

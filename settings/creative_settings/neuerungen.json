@@ -4,7 +4,8 @@
     "titel": "Solitaire und Übersetzer für alle Sprachen",
     "neu": [
       "Neues Spiel „Solitaire“ (Startmenü › Spiele): Klondike wie bei Windows – Karten ziehen oder anklicken, 1 oder 3 Karten vom Talon, Rückgängig, Tipp, Punkte und Zeit wie bei Windows, automatisches Beenden und am Ende die springenden Karten. Auf der Kartenrückseite das Gibeon-G, drei Tische: Grün, Aurora und Nacht",
-      "Systemsteuerung › Darstellung › Augen schonen: Abends wird das Bild wärmer und weniger blau, morgens wieder normal – nach festen Uhrzeiten (z. B. 20:00 bis 7:00 Uhr) oder nach Sonnenuntergang und -aufgang, mit wählbarer Stärke. Gilt für den ganzen Bildschirm, auch in Spielen"
+      "Systemsteuerung › Darstellung › Augen schonen: Abends wird das Bild wärmer und weniger blau, morgens wieder normal – nach festen Uhrzeiten (z. B. 20:00 bis 7:00 Uhr) oder nach Sonnenuntergang und -aufgang, mit wählbarer Stärke. Gilt für den ganzen Bildschirm, auch in Spielen",
+      "Benachrichtigungscenter: Glocke mit Zähler in der Taskleiste – alle Meldungen nach E-Mail, Discord, WhatsApp und Andere sortiert, anklicken öffnet die App. Mit „Nicht stören“ (Meldungen landen nur im Center) und Schaltern pro Quelle. Neue E-Mails werden jetzt auch gemeldet, wenn Mail geschlossen ist (Postfach alle 2 Minuten); Discord und WhatsApp lassen sich dort mit dem PC im Hintergrund starten, damit Nachrichten immer ankommen"
     ],
     "verbessert": [
       "Startmenü: Game Launcher und Steam stehen jetzt in der Gruppe „Spiele“ (zusammen mit Solitaire) – die eigene Gruppe „Gamelauncher“ gibt es nicht mehr",

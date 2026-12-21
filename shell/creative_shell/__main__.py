@@ -57,6 +57,7 @@ from .broadcasttray import BroadcastTray
 from .decktray import DeckTray
 from .shelf import ShelfModel
 from .messenger import MessengerModel
+from .benachrichtigungen import NoticeCenter
 
 QML_DIR = Path(__file__).resolve().parent / "qml"
 BAR_HEIGHT = 52       # Leiste über die ganze Breite, bündig am unteren Rand (Fluid-Design)
@@ -64,11 +65,11 @@ POPUP_GAP = 10        # Abstand zwischen Leiste und Menü
 TOP_HEIGHT = 50       # obere Leiste: Tray links, Uhrzeit rechts (Fluid-Design)
 # Menüs des Trays öffnen sich oben unter der Leiste: Schnellzugriff/Bluetooth/Messenger links,
 # der Kalender (Klick auf die Uhr) rechts.
-TRAY_POPUPS = ("panel", "bluetooth", "messenger", "appmenu", "broadcast", "deck")
+TRAY_POPUPS = ("panel", "bluetooth", "messenger", "appmenu", "broadcast", "deck", "notices")
 START_WIDTH = 24 + 540
 PANEL_WIDTH = 360 + 24
 TRASH_WIDTH = 270 + 8
-POPUPS = ("start", "panel", "trash", "appmenu", "bluetooth", "taskmenu", "messenger", "broadcast", "deck")
+POPUPS = ("start", "panel", "trash", "appmenu", "bluetooth", "taskmenu", "messenger", "broadcast", "deck", "notices")
 SURFACES = POPUPS + ("tasktip",)   # „tasktip“: Name über dem Taskleisten-Symbol (nimmt keine Eingaben)
 DESKTOP_WIDGETS = ("rss", "weather", "kalender", "boerse", "kino", "miniplayer", "stats", "shelf", "clock", "twitch", "notes", "akku", "ki",
                    "entwickler", "uebersetzer")
@@ -429,6 +430,9 @@ class ShellController(QObject):
             elif key == "messenger":
                 entry[key] = self._create(screen, side, "MessengerMenu.qml", PANEL_WIDTH + 20,
                                           self._popup_height(screen, 640), True, key)
+            elif key == "notices":
+                entry[key] = self._create(screen, side, "NoticeMenu.qml", PANEL_WIDTH + 40,
+                                          self._popup_height(screen, 760), True, key)
             elif key == "trash":
                 entry[key] = self._create(screen, "right", "TrashMenu.qml", TRASH_WIDTH,
                                           200 + POPUP_GAP, True, key)
@@ -535,6 +539,11 @@ class ShellController(QObject):
         self._toggle(name, "messenger")
 
     @Slot(str)
+    def toggleNotices(self, name):
+        """Glocke in der Taskleiste: Benachrichtigungscenter."""
+        self._toggle(name, "notices")
+
+    @Slot(str)
     def toggleTrashMenu(self, name):
         self._toggle(name, "trash")
 
@@ -632,6 +641,7 @@ class ShellController(QObject):
     trayMenuOpenOn = Property(str, lambda self: next((self._open[k] for k in TRAY_POPUPS
                                                       if self._open.get(k)), ""), notify=openChanged)
     messengerOpenOn = Property(str, lambda self: self._open["messenger"], notify=openChanged)
+    noticesOpenOn = Property(str, lambda self: self._open["notices"], notify=openChanged)
     panelFocus = Property(str, lambda self: self._panel_focus, notify=openChanged)
     trayMenuKey = Property(str, lambda self: self._tray_menu_key, notify=openChanged)
     taskMenu = Property("QVariantMap", lambda self: dict(self._task_menu), notify=openChanged)
@@ -750,6 +760,8 @@ def main():
         "deckTray": DeckTray(),
         "shelf": ShelfModel(apps),
         "messenger": MessengerModel(),
+        # Benachrichtigungscenter (Glocke): E-Mail, Discord, WhatsApp und alle anderen Meldungen
+        "notices": NoticeCenter(),
         # Fenster wachsen aus dem angeklickten Symbol (KWin-Effekt „gibeon-fenster“)
         "windowAnim": WindowAnimation(tasks),
         # Entwickler-Widget (Besuche, Downloads, Fehlermeldungen) – nur mit „gibeon-entwickler an“
