@@ -286,7 +286,11 @@ class Engine:
                 continue
             sentences = [s for s in SATZ.split(line.strip()) if s.strip()]
             batch = [sp.encode(s)[:400] for s in sentences]
-            results = translator.translate_batch(batch, beam_size=2, max_decoding_length=512)
+            # Einstellungen wie in Argos Translate; die Längenbremse verhindert endlose Wiederholungen
+            longest = max((len(t) for t in batch), default=1)
+            results = translator.translate_batch(batch, beam_size=4, length_penalty=0.2, replace_unknowns=True,
+                                                 max_batch_size=32,
+                                                 max_decoding_length=min(512, 2 * longest + 20))
             out_lines.append(" ".join(sp.decode(r.hypotheses[0]) for r in results))
         return "\n".join(out_lines)
 
