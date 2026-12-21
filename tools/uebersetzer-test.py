@@ -93,6 +93,15 @@ def main():
             if not ok or tl.error or "▁" in tl.output or not any(w in tl.output.lower() for w in erwartet):
                 print(f"FEHLER: Deutsch → {code} geht nicht")
                 fehler += 1
+        # Diagnose: Inhalt des Pakets Spanisch → Englisch
+        from creative_shell import uebersetzer_kern as K
+        d = K.pair_dir("es", "en")
+        print("DIAG Dateien:", sorted(str(p.relative_to(d)) for p in d.rglob("*") if p.is_file())[:40])
+        for name in ("metadata.json", "model/config.json"):
+            if (d / name).exists():
+                print("DIAG", name, (d / name).read_text()[:1500])
+        tok = K.make_tokenizer(d, "es", "en")
+        print("DIAG Tokens:", tok.encode("La casa es vieja, pero el jardín es bonito."))
         # Rückweg – Spanisch → Englisch ist ein BPE-Paket
         for code, text, erwartet in (("es", "La casa es vieja, pero el jardín es bonito.", ("Haus", "Garten")),
                                      ("fr", "La maison est ancienne, mais le jardin est magnifique.", ("Haus", "Garten"))):
