@@ -70,4 +70,8 @@ jobs:
           sleep 5
           curl -s -o /dev/null -w "ohne Schlüssel: %{http_code}\n" "$URL/zahlen"
           curl -sf -H "Authorization: Bearer $REGIONEN_SCHLUESSEL" "$URL/zahlen" && echo
+          # „jetzt online“ (Durable Object) braucht beim ersten Mal ein paar Sekunden
+          sleep 10
+          curl -sf -H "Authorization: Bearer $REGIONEN_SCHLUESSEL" "$URL/zahlen" \
+            | python3 -c 'import json,sys; d=json.load(sys.stdin); o=d.get("online") or {}; print("online:", {k: v for k, v in o.items() if k != "verlauf"}, "Verlauf:", len(o.get("verlauf") or []), "Fenster")'
           echo "### Regionen-Sammelstelle: $URL" >> "$GITHUB_STEP_SUMMARY"

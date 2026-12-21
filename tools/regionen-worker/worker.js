@@ -118,7 +118,8 @@ export default {
       if (!MONAT.test(monat)) return json({ fehler: "ungültig" }, 400);
       let stand = null;
       if (env.ONLINE) {
-        try { stand = await (await online(env).fetch(new Request("https://online/stand"))).json(); } catch { stand = null; }
+        try { stand = await (await online(env).fetch(new Request("https://online/stand"))).json(); }
+        catch (e) { stand = { fehler: String(e && e.message || e).slice(0, 200) }; }
       }
       return json({
         installationen: await liste(env, "inst:"),

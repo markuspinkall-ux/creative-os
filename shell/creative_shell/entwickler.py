@@ -216,7 +216,7 @@ def regionen_rows(data, limit=8):
 def online_stand(data):
     """(jetzt online gesamt oder -1, „DE 2 · AT 1“, Verlauf der letzten 24 Stunden als Zahlen)."""
     on = (data or {}).get("online")
-    if not isinstance(on, dict):
+    if not isinstance(on, dict) or "jetzt" not in on:      # alte Sammelstelle oder Fehler dort
         return -1, "", []
     jetzt = {k: int(v) for k, v in (on.get("jetzt") or {}).items()}
     laender = " · ".join(f"{k} {v}" for k, v in sorted(jetzt.items(), key=lambda kv: (-kv[1], kv[0])))
