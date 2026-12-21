@@ -211,7 +211,8 @@ class SentencePieceTokenizer:
         return self._sp.encode(text, out_type=str)
 
     def decode(self, tokens):
-        return self._sp.decode(tokens)
+        # wie Argos Translate: manche Pakete (z. B. Französisch) haben Teile mit „▁“ mittendrin
+        return "".join(tokens).replace("▁", " ").strip()
 
 
 class BPETokenizer:

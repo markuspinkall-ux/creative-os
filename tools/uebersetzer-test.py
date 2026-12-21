@@ -79,7 +79,8 @@ def main():
                 fehler += 1
         # Weitere Sprachen: Französisch (neues BPE-Paket) und Italienisch (älteres SentencePiece-Paket)
         for code, text, erwartet in (("fr", "Das Haus ist alt, aber der Garten ist schön.", ("maison", "jardin")),
-                                     ("it", "Das Haus ist alt, aber der Garten ist schön.", ("casa", "giardino"))):
+                                     ("it", "Das Haus ist alt, aber der Garten ist schön.", ("casa", "giardino")),
+                                     ("es", "Das Haus ist alt, aber der Garten ist schön.", ("casa", "jardín"))):
             tl.installLanguage(code)
             warten(app, lambda: tl.job, 30)
             warten(app, lambda: not tl.job, 900)
@@ -89,8 +90,19 @@ def main():
             tl.translateNow()
             ok = warten(app, lambda: not tl.busy and (tl.output or tl.error), 300)
             print(f"de → {code}: {text}\n  = {tl.output or tl.error}")
-            if not ok or tl.error or not any(w in tl.output.lower() for w in erwartet):
+            if not ok or tl.error or "▁" in tl.output or not any(w in tl.output.lower() for w in erwartet):
                 print(f"FEHLER: Deutsch → {code} geht nicht")
+                fehler += 1
+        # Rückweg – Spanisch → Englisch ist ein BPE-Paket
+        for code, text, erwartet in (("es", "La casa es vieja, pero el jardín es bonito.", ("Haus", "Garten")),
+                                     ("fr", "La maison est ancienne, mais le jardin est magnifique.", ("Haus", "Garten"))):
+            tl.setLanguages(code, "de")
+            tl.setInput(text)
+            tl.translateNow()
+            ok = warten(app, lambda: not tl.busy and (tl.output or tl.error), 300)
+            print(f"{code} → de: {text}\n  = {tl.output or tl.error}")
+            if not ok or tl.error or "▁" in tl.output or not any(w in tl.output for w in erwartet):
+                print(f"FEHLER: {code} → Deutsch geht nicht")
                 fehler += 1
         tl.setLanguages("de", "en")
         tl.setInput("Guten Morgen! Wie geht es dir heute?")
