@@ -199,11 +199,24 @@ SettingsPage {
                          : I18n.tr("Nur bei den mitgelieferten bewegten Hintergründen")
             enabled: moving
             opacity: enabled ? 1 : 0.45
-            last: true
             CSwitch {
                 checked: look.wallpaperAnimated
                 label: I18n.tr("Hintergrund bewegt")
                 onToggled: (v) => look.setWallpaperAnimated(v)
+            }
+        }
+        SettingRow {
+            label: I18n.tr("Lebendiger Hintergrund")
+            readonly property bool moving: look.current === "" || look.current.indexOf("szene:") === 0
+            hint: moving ? I18n.tr("Farben folgen Tageszeit und Wetter: morgens zart, abends warm, nachts tiefblau, bei Regen kühler")
+                         : I18n.tr("Nur bei den mitgelieferten bewegten Hintergründen")
+            enabled: moving
+            opacity: enabled ? 1 : 0.45
+            last: true
+            CSwitch {
+                checked: look.livingWallpaper
+                label: I18n.tr("Lebendiger Hintergrund")
+                onToggled: (v) => look.setLivingWallpaper(v)
             }
         }
     }

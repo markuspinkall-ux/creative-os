@@ -57,6 +57,8 @@ from .broadcasttray import BroadcastTray
 from .decktray import DeckTray
 from .shelf import ShelfModel
 from .messenger import MessengerModel
+from .jahreszeit import Jahreszeit
+from .turbo import GameTurbo
 from .benachrichtigungen import NoticeCenter
 
 QML_DIR = Path(__file__).resolve().parent / "qml"
@@ -772,6 +774,11 @@ def main():
     models["widgetExtras"].kwin = tasks._kwin       # Mini-Player-Fenster über seine Karte legen
     # Regenradar im Wetter-Widget folgt dem Ort des Wetters
     models["radar"] = Radar(models["weatherWidget"])
+    # Lebendiger Hintergrund (Tageszeit, Wetter) und „Let it snow“ im Dezember/Januar
+    models["jahreszeit"] = Jahreszeit(models["weatherWidget"])
+    # Game-Hub-Turbo: beim Spielen Nicht stören, KI-Speicher frei, Lüfter auf Leistung
+    models["turbo"] = GameTurbo(models["kiHelper"])
+    app.aboutToQuit.connect(models["turbo"]._aus)
     use_layer = not args.dev and app.platformName() == "wayland" and layer_shell_available(engine)
     if not use_layer and not args.dev:
         print("creative-shell: Layer-Shell nicht verfügbar – starte im einfachen Fenstermodus")

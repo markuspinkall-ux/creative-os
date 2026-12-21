@@ -32,6 +32,7 @@ DEFAULTS = {
     "desktopIconCells": {},
     # Musik-Visualizer hinter der Taskleiste
     "taskbarVisualizer": True,
+    "livingWallpaper": True,
     "visualizerOpacity": 0.1,
     # Interpret und Titel des laufenden Liedes mittig in der Taskleiste
     "taskbarNowPlaying": True,

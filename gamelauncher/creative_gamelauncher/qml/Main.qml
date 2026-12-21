@@ -239,6 +239,45 @@ Window {
                     color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: win.px(16)
                 }
             }
+            // Turbo und FPS-Anzeige
+            Row {
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: win.px(6)
+                Repeater {
+                    model: [{ k: "turbo", t: "⚡ Turbo" }, { k: "fps", t: "FPS" }]
+                    delegate: Rectangle {
+                        required property var modelData
+                        readonly property bool on: modelData.k === "turbo" ? launcher.turbo : launcher.fps
+                        width: chipText.implicitWidth + win.px(28)
+                        height: win.px(40)
+                        radius: height / 2
+                        color: on ? "transparent" : (chipMouse.containsMouse ? Theme.pressed : (Theme.light ? "#ffffff" : Theme.raised))
+                        gradient: on ? chipVerlauf : null
+                        Gradient {
+                            id: chipVerlauf
+                            orientation: Gradient.Horizontal
+                            GradientStop { position: 0; color: "#5b67f0" }
+                            GradientStop { position: 1; color: "#8b5cf6" }
+                        }
+                        border.color: on ? "transparent" : Theme.hairline
+                        Text {
+                            id: chipText
+                            anchors.centerIn: parent
+                            text: parent.modelData.t
+                            color: parent.on ? "#ffffff" : Theme.text
+                            font.family: Theme.fontFamily; font.pixelSize: win.px(15); font.bold: true
+                        }
+                        MouseArea {
+                            id: chipMouse
+                            anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                            onClicked: parent.modelData.k === "turbo" ? launcher.setTurbo(!parent.on) : launcher.setFps(!parent.on)
+                        }
+                        Accessible.role: Accessible.CheckBox
+                        Accessible.checked: on
+                        Accessible.name: modelData.k === "turbo" ? I18n.tr("Turbo beim Spielen") : I18n.tr("FPS-Anzeige im Spiel")
+                    }
+                }
+            }
             // Ansicht: Kacheln | Liste
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
