@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="tisch" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d7a4c"/>
+      <stop offset="1" stop-color="#0c4f2e"/>
+    </linearGradient>
+    <linearGradient id="rueck" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2335c9"/>
+      <stop offset="0.55" stop-color="#5a3fe0"/>
+      <stop offset="1" stop-color="#9b5cf0"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#tisch)"/>
+  <!-- Rückseite mit G -->
+  <g transform="rotate(-14 26 34)">
+    <rect x="12" y="15" width="24" height="34" rx="3.5" fill="#ffffff"/>
+    <rect x="14" y="17" width="20" height="30" rx="2.5" fill="url(#rueck)"/>
+    <circle cx="24" cy="32" r="6.5" fill="#ffffff" opacity="0.92"/>
+    <path d="M 27.4 28.9 A 4.4 4.4 0 1 0 28.4 32" fill="none" stroke="#4b3ad8" stroke-width="2.2"/>
+    <rect x="24.6" y="31" width="4.4" height="2" rx="0.5" fill="#7a4ce8"/>
+  </g>
+  <!-- Pik-Ass -->
+  <g transform="rotate(10 40 34)">
+    <rect x="28" y="16" width="24" height="34" rx="3.5" fill="#ffffff" stroke="#1b1f3a" stroke-opacity="0.15"/>
+    <text x="31" y="24" font-family="Arial" font-weight="bold" font-size="7" fill="#1b1f3a">A</text>
+    <path d="M40 27c-3 4-7 6-7 9.5 0 2.4 2 3.8 4 3.8 1 0 2-.4 2.4-1.2L38.6 43h2.8l-.8-3.9c.4.8 1.4 1.2 2.4 1.2 2 0 4-1.4 4-3.8C47 33 43 31 40 27z" fill="#1b1f3a"/>
+  </g>
+</svg>

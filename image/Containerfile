@@ -642,6 +642,12 @@ COPY calculator/bin/creative-calculator /usr/bin/creative-calculator
 COPY calculator/creative-calculator.desktop /usr/share/applications/creative-calculator.desktop
 RUN chmod 755 /usr/bin/creative-calculator
 
+# Solitaire – Klondike wie bei Windows, mit dem Gibeon-„G“ auf der Kartenrückseite
+COPY solitaire/gibeon_solitaire /usr/lib/gibeon-solitaire/gibeon_solitaire
+COPY --chmod=755 solitaire/bin/gibeon-solitaire /usr/bin/gibeon-solitaire
+COPY solitaire/gibeon-solitaire.desktop /usr/share/applications/gibeon-solitaire.desktop
+COPY solitaire/gibeon-solitaire.svg /usr/share/icons/hicolor/scalable/apps/gibeon-solitaire.svg
+
 # ---------------------------------------------------------------------------
 # 8b) Dateien – eigener Dateimanager, Standard für Ordner
 # ---------------------------------------------------------------------------
@@ -989,6 +995,7 @@ RUN python3 -c "import ctypes; ctypes.CDLL('libKF6WindowSystem.so.6')._ZN14KWind
 COPY image/qml-check.py /tmp/qml-check.py
 RUN python3 /tmp/qml-check.py \
         /usr/lib/creative-calculator/creative_calculator/qml/Main.qml \
+        /usr/lib/gibeon-solitaire/gibeon_solitaire/qml/Main.qml \
         /usr/lib/creative-media/creative_media/qml/Main.qml \
         /usr/lib/creative-media/creative_media/qml/YtMusicView.qml \
         /usr/lib/creative-media/creative_media/qml/YtWeb.qml \
