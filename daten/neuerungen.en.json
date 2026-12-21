@@ -4,7 +4,12 @@
   "titel": "Solitaire and translator for all languages",
   "neu": [
    "New game “Solitaire” (Start menu › Games): Klondike like on Windows – drag or click cards, draw 1 or 3 cards from the stock, undo, hint, score and time like on Windows, auto-finish and the bouncing cards at the end. The Gibeon G on the card backs, three tables: Green, Aurora and Night",
-   "Control Panel › Appearance › Eye comfort: in the evening the screen gets warmer and less blue, back to normal in the morning – at fixed times (e.g. 8 pm to 7 am) or by sunset and sunrise, with adjustable strength. Applies to the whole screen, in games too"
+   "Control Panel › Appearance › Eye comfort: in the evening the screen gets warmer and less blue, back to normal in the morning – at fixed times (e.g. 8 pm to 7 am) or by sunset and sunrise, with adjustable strength. Applies to the whole screen, in games too",
+   "Developer widget: “Online now” – how many Gibeon PCs are running right now, per country and as a 24-hour history. For this, PCs with consent report “PC is on” anonymously every 15 minutes (only the country). Anyone who previously agreed only to the monthly report is asked once",
+   "“Let it snow” (only in December and January): a button in the taskbar – one click makes it snow on the desktop for three minutes, with slowly turning ice crystals. A blanket of snow stays on the taskbar and melts over ten minutes afterwards. Runs on the graphics card and pauses when windows cover the desktop",
+   "Living wallpaper (Control Panel › Appearance, on): the Aurora colours follow the time of day and the weather – soft peach in the morning, clear during the day, warm in the evening, deep blue at night; cooler in rain, brighter in snow, milky in fog (weather from the weather widget)",
+   "Game Hub Turbo (“⚡ Turbo” switch in the Game Hub, on): while a game runs – whether started from the Game Hub or from Steam – Do not disturb is switched on automatically, the local AI frees its graphics memory, file search pauses and the fans run on “Performance”. After the game everything is back as before. Plus the “FPS” switch for a small FPS display in games (MangoHud, Right Shift + F12)",
+   "Notification center: a bell with a counter in the taskbar – all notifications sorted by Email, Discord, WhatsApp and Other, clicking opens the app. With “Do not disturb” (notifications only land in the center) and switches per source. New emails are now reported even when Mail is closed (inbox every 2 minutes); Discord and WhatsApp can be started there with the PC in the background so messages always arrive"
   ],
   "verbessert": [
    "Start menu: Game Launcher and Steam are now in the “Games” group (together with Solitaire) – the separate “Game launchers” group is gone",
