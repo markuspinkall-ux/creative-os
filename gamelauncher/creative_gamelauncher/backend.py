@@ -477,7 +477,7 @@ class Launcher(QObject):
     @Slot(int, str)
     def install(self, appid, name):
         self._steam(f"steam://install/{appid}",
-                    tr("Gleich fragt Steam in einem kleinen Fenster, wohin „{name}“ installiert werden soll. Den Fortschritt siehst du hier im Game Launcher.", name=name), quiet=True)
+                    tr("Gleich fragt Steam in einem kleinen Fenster, wohin „{name}“ installiert werden soll. Den Fortschritt siehst du hier im Game Hub.", name=name), quiet=True)
 
     @Slot(int)
     def details(self, appid):

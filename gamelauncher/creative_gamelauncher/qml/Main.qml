@@ -11,7 +11,7 @@ Window {
     width: 1920
     height: 1080
     visible: false
-    title: I18n.tr("Game Launcher")
+    title: I18n.tr("Game Hub")
     color: Theme.ground
 
     // Maßstab: alles ist für 1920 × 1080 entworfen

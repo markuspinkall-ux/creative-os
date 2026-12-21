@@ -6,7 +6,7 @@ SettingsPage {
     id: root
     PageHeader {
         title: I18n.tr("Darstellung")
-        subtitle: I18n.tr("Design, Hintergrundbild, Musik-Visualizer, Leistungsanzeige, Widgets")
+        subtitle: I18n.tr("Design, Augen schonen, Hintergrundbild, Musik-Visualizer, Leistungsanzeige, Widgets")
         CButton { text: I18n.tr("Aktualisieren"); onClicked: look.refresh() }
     }
 
@@ -41,6 +41,107 @@ SettingsPage {
                 text: I18n.tr("Gibeon OS hat ein einheitliches Design. Farben und Akzent sind fest, damit Taskleiste, Startmenü und alle Gibeon-Programme zusammenpassen.")
                 color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13
             }
+        }
+    }
+
+    // Uhrzeit um 30 Minuten verstellen (wie ein Wecker)
+    component ZeitWahl: Row {
+        id: zw
+        property string zeit: "20:00"
+        signal gewaehlt(string zeit)
+        spacing: 6
+        function schieben(min) {
+            var t = zeit.split(":"), m = (parseInt(t[0]) * 60 + parseInt(t[1]) + min + 1440) % 1440
+            var h = Math.floor(m / 60), r = m % 60
+            gewaehlt((h < 10 ? "0" : "") + h + ":" + (r < 10 ? "0" : "") + r)
+        }
+        CButton { text: "−"; width: 36; onClicked: zw.schieben(-30); Accessible.name: I18n.tr("Früher") }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            width: 84; horizontalAlignment: Text.AlignHCenter
+            text: I18n.tr("%1 Uhr").replace("%1", zw.zeit)
+            color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 14; font.bold: true
+        }
+        CButton { text: "+"; width: 36; onClicked: zw.schieben(30); Accessible.name: I18n.tr("Später") }
+    }
+
+    Card {
+        title: I18n.tr("Augen schonen")
+        subtitle: I18n.tr("Abends wird das Bild wärmer und weniger blau – morgens wieder normal. Gilt für den ganzen Bildschirm, auch in Spielen und Videos.")
+        SettingRow {
+            label: I18n.tr("Augen schonen am Abend")
+            hint: nachtlicht.an ? (nachtlicht.modus === "sonne"
+                                   ? I18n.tr("Ab Sonnenuntergang wärmer, ab Sonnenaufgang wieder normal")
+                                   : I18n.tr("Ab %1 Uhr wärmer, ab %2 Uhr wieder normal").replace("%1", nachtlicht.abends).replace("%2", nachtlicht.morgens))
+                                : I18n.tr("Aus – das Bild bleibt den ganzen Tag gleich")
+            CSwitch {
+                checked: nachtlicht.an
+                label: I18n.tr("Augen schonen am Abend")
+                onToggled: (v) => nachtlicht.setAn(v)
+            }
+        }
+        SettingRow {
+            label: I18n.tr("Wann")
+            hint: nachtlicht.modus === "sonne" ? I18n.tr("Richtet sich nach Sonnenuntergang und -aufgang an deinem Ort")
+                                               : I18n.tr("Zu festen Uhrzeiten, die du selbst wählst")
+            enabled: nachtlicht.an
+            opacity: enabled ? 1 : 0.45
+            Row {
+                spacing: 8
+                CButton { text: I18n.tr("Nach Uhrzeit"); primary: nachtlicht.modus === "uhrzeit"; onClicked: nachtlicht.setModus("uhrzeit") }
+                CButton { text: I18n.tr("Nach der Sonne"); primary: nachtlicht.modus === "sonne"; onClicked: nachtlicht.setModus("sonne") }
+            }
+        }
+        SettingRow {
+            visible: nachtlicht.modus === "uhrzeit"
+            label: I18n.tr("Abends ab")
+            hint: I18n.tr("Ab hier wird das Bild langsam wärmer")
+            enabled: nachtlicht.an
+            opacity: enabled ? 1 : 0.45
+            ZeitWahl { zeit: nachtlicht.abends; onGewaehlt: (z) => nachtlicht.setAbends(z) }
+        }
+        SettingRow {
+            visible: nachtlicht.modus === "uhrzeit"
+            label: I18n.tr("Morgens ab")
+            hint: I18n.tr("Ab hier ist das Bild wieder normal")
+            enabled: nachtlicht.an
+            opacity: enabled ? 1 : 0.45
+            ZeitWahl { zeit: nachtlicht.morgens; onGewaehlt: (z) => nachtlicht.setMorgens(z) }
+        }
+        SettingRow {
+            label: I18n.tr("Stärke")
+            hint: I18n.tr("Beim Verschieben siehst du kurz, wie es abends aussieht")
+            last: true
+            enabled: nachtlicht.an
+            opacity: enabled ? 1 : 0.45
+            Row {
+                spacing: 12
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: I18n.tr("Leicht"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12
+                }
+                CSlider {
+                    id: waermeRegler
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 220
+                    // links leicht, rechts stark (= niedrigere Farbtemperatur)
+                    from: 0; to: nachtlicht.waermeMax - nachtlicht.waermeMin; stepSize: 250
+                    value: nachtlicht.waermeMax - nachtlicht.waerme
+                    onMoved: nachtlicht.setWaerme(nachtlicht.waermeMax - value)
+                    Accessible.name: I18n.tr("Stärke der Augenschonung")
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: I18n.tr("Stark"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12
+                }
+            }
+        }
+        Text {
+            visible: nachtlicht.fehler !== ""
+            width: parent.width
+            wrapMode: Text.WordWrap
+            text: nachtlicht.fehler
+            color: Theme.flame; font.family: Theme.fontFamily; font.pixelSize: 12
         }
     }
 

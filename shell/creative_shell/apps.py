@@ -106,7 +106,7 @@ def is_creative(entry):
 
 
 def is_steam_game(entry):
-    """Von Steam angelegte Spiel-Verknüpfung – Spiele gibt es im Game Launcher, nicht im Startmenü."""
+    """Von Steam angelegte Spiel-Verknüpfung – Spiele gibt es im Game Hub, nicht im Startmenü."""
     return "steam://rungameid/" in (entry.exec or "")
 
 

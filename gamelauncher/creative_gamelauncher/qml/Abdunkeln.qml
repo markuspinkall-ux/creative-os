@@ -25,7 +25,7 @@ Window {
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: I18n.tr("Gamemode läuft auf dem Hauptbildschirm")
+            text: I18n.tr("Game Hub läuft auf dem Hauptbildschirm")
             color: "#ffffff"
             font.family: Theme.fontFamily
             font.pixelSize: Math.round(Math.min(w.width, w.height) * 0.025)

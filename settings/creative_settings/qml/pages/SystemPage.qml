@@ -157,22 +157,22 @@ SettingsPage {
     }
 
     Card {
-        title: I18n.tr("Game Launcher")
+        title: I18n.tr("Game Hub")
         subtitle: I18n.tr("Steam-Spiele im Vollbild mit dem Controller starten und installieren – wie Big Picture. Zurück zum Desktop mit der ☰-Taste.")
         visible: system.gameLauncherInstalled
         SettingRow {
             label: I18n.tr("Beim Start öffnen")
-            hint: I18n.tr("Nach der Anmeldung öffnet sich der Game Launcher auf dem Hauptbildschirm.")
+            hint: I18n.tr("Nach der Anmeldung öffnet sich der Game Hub auf dem Hauptbildschirm.")
             CSwitch {
                 checked: system.gameLauncherAutostart
-                label: I18n.tr("Game Launcher beim Start öffnen")
+                label: I18n.tr("Game Hub beim Start öffnen")
                 onToggled: (v) => system.setGameLauncherAutostart(v)
             }
         }
         SettingRow {
             label: I18n.tr("Jetzt öffnen")
             last: true
-            CButton { text: I18n.tr("Game Launcher öffnen"); onClicked: system.openGameLauncher() }
+            CButton { text: I18n.tr("Game Hub öffnen"); onClicked: system.openGameLauncher() }
         }
     }
 
@@ -328,7 +328,7 @@ SettingsPage {
                 { t: "Qwen 4", d: I18n.tr("Für Wissensfragen schickt er deine Suchbegriffe an die deutsche Wikipedia (Wikimedia Foundation, USA). Die Modelle lädt er einmalig von Hugging Face.") },
                 { t: I18n.tr("Übersetzer"), d: I18n.tr("Übersetzt wird offline auf deinem Rechner. Nur beim Laden eines Sprachpakets verbindet er sich mit dem Paketverzeichnis von Argos Translate (GitHub) und dessen Download-Server.") },
                 { t: I18n.tr("Browser"), d: "Was du aufrufst, sehen nur die jeweiligen Webseiten und deine gewählte Suchmaschine. Erweiterungen kommen aus dem Chrome Web Store (Google, USA); der Browser fragt dort regelmäßig nach Updates der installierten Erweiterungen. Erweiterungen selbst haben eigene Datenschutzerklärungen." },
-                { t: I18n.tr("Widgets und Apps, nur bei Nutzung"), d: I18n.tr("Wetter: Open-Meteo (der eingegebene Ort). Twitch-Status: decapi.me. Player › Podcasts-Suche: Apple (iTunes-Suche). Player › YouTube Music: music.youtube.com. Game Launcher: Steam (Spielbilder). Magazin: die Seiten, deren Feeds du abonnierst. Mein Server: ident.me und icanhazip.com für deine öffentliche IP, DuckDNS falls eingerichtet.") },
+                { t: I18n.tr("Widgets und Apps, nur bei Nutzung"), d: I18n.tr("Wetter: Open-Meteo (der eingegebene Ort). Twitch-Status: decapi.me. Player › Podcasts-Suche: Apple (iTunes-Suche). Player › YouTube Music: music.youtube.com. Game Hub: Steam (Spielbilder). Magazin: die Seiten, deren Feeds du abonnierst. Mein Server: ident.me und icanhazip.com für deine öffentliche IP, DuckDNS falls eingerichtet.") },
                 { t: I18n.tr("Messenger"), d: "Nachrichten gehen direkt und verschlüsselt von Rechner zu Rechner, ohne Server dazwischen, und liegen nur auf euren beiden Rechnern. Um sich zu finden, melden sich die Rechner in einem verteilten Netz (HyperDHT) mit einem Schlüssel an; dabei sehen andere Teilnehmer und eure Kontakte die IP-Adresse." },
                 { t: I18n.tr("Web-Apps und Konten"), d: I18n.tr("WhatsApp, Claude, Mail, YouTube Music, Proton VPN, Steam und Discord: Es gelten die Datenschutzerklärungen der jeweiligen Anbieter.") },
                 { t: I18n.tr("Verantwortlich und Beschwerden"), d: I18n.tr("Für Gibeon OS selbst: siehe Impressum. Für die genannten Dienste sind deren Anbieter verantwortlich. Beschwerden: Bayerisches Landesamt für Datenschutzaufsicht (BayLDA), Ansbach.") }
