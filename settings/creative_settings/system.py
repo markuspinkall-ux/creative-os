@@ -723,6 +723,7 @@ class LookModel(QObject):
         cfg = shell_config.load()
         self._current = cfg.get("wallpaper") or ""
         self._viz_on = bool(cfg.get("taskbarVisualizer", True))
+        self._living = bool(cfg.get("livingWallpaper", True))
         self._viz_opacity = float(cfg.get("visualizerOpacity", 0.1))
         self._stats_on = bool(cfg.get("desktopStats", True))
         self._np_on = bool(cfg.get("taskbarNowPlaying", True))
@@ -786,6 +787,13 @@ class LookModel(QObject):
             for _, f in files[:100]:
                 images.append({"path": str(f), "url": QUrl.fromLocalFile(str(f)).toString(), "label": f.stem})
         self._images = images
+        self.changed.emit()
+
+    # ---- Lebendiger Hintergrund (Farben nach Tageszeit und Wetter; Schreibtisch übernimmt sofort) ----
+    @Slot(bool)
+    def setLivingWallpaper(self, on):
+        self._living = bool(on)
+        shell_config.set_value("livingWallpaper", self._living)
         self.changed.emit()
 
     # ---- Musik-Visualizer und Leistungsanzeige (Taskleiste übernimmt sofort) ----
@@ -1030,6 +1038,7 @@ class LookModel(QObject):
     accent = Property(str, lambda self: self._accent, notify=changed)
     images = Property("QVariantList", lambda self: self._images, notify=changed)
     visualizer = Property(bool, lambda self: self._viz_on, notify=changed)
+    livingWallpaper = Property(bool, lambda self: self._living, notify=changed)
     visualizerOpacity = Property(float, lambda self: self._viz_opacity, notify=changed)
     desktopStats = Property(bool, lambda self: self._stats_on, notify=changed)
     nowPlaying = Property(bool, lambda self: self._np_on, notify=changed)

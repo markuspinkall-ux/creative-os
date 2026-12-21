@@ -68,6 +68,18 @@ Item {
             onClicked: shell.closePopups()
         }
 
+        // Schnee auf der Taskleiste („Let it snow“): feiner Frost an der Oberkante, schmilzt mit der Decke
+        Rectangle {
+            anchors { left: parent.left; right: parent.right; top: parent.top }
+            visible: jahreszeit.snowLevel > 0.01
+            height: 7 * jahreszeit.snowLevel
+            enabled: false
+            gradient: Gradient {
+                GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.95) }
+                GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0) }
+            }
+        }
+
         // Musik-Visualizer: dunkelblaue Balken über die ganze Breite, hinter allen Knöpfen.
         // Nimmt keine Klicks an – die Taskleiste bleibt voll bedienbar.
         Item {
@@ -221,6 +233,14 @@ Item {
                 low: akku.low
                 Accessible.role: Accessible.StaticText
                 Accessible.name: I18n.tr("Akku ") + akku.percent + I18n.tr(" Prozent, ") + akku.statusText
+            }
+
+            // „Let it snow“ – nur im Dezember und Januar
+            SchneeKnopf {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: jahreszeit.snowSeason
+                snowing: jahreszeit.snowing
+                onClicked: jahreszeit.letItSnow()
             }
 
             // Tray-Symbole (WLAN, Ton, Bluetooth, Programme) – Standard: hier in der Taskleiste

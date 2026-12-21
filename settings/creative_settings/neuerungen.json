@@ -1,6 +1,15 @@
 [
   {
     "datum": "2026-12-21",
+    "titel": "Let it snow, lebendiger Hintergrund und Game-Hub-Turbo",
+    "neu": [
+      "„Let it snow“ (nur im Dezember und Januar): Knopf in der Taskleiste – ein Klick lässt es drei Minuten auf dem Schreibtisch schneien, mit sich drehenden Eiskristallen. Auf der Taskleiste bleibt eine Schneedecke liegen, die danach in zehn Minuten schmilzt. Läuft auf der Grafikkarte und pausiert, wenn Fenster den Schreibtisch verdecken",
+      "Lebendiger Hintergrund (Systemsteuerung › Darstellung, an): Die Aurora-Farben folgen Tageszeit und Wetter – morgens zart pfirsich, tagsüber klar, abends warm, nachts tiefblau; bei Regen kühler, bei Schnee heller, bei Nebel milchig (Wetter aus dem Wetter-Widget)",
+      "Game-Hub-Turbo (Schalter „⚡ Turbo“ im Game Hub, an): Läuft ein Spiel – egal ob aus dem Game Hub oder aus Steam gestartet –, ist automatisch Nicht stören an, die lokale KI gibt ihren Grafikspeicher frei, die Dateisuche pausiert und die Lüfter laufen auf „Leistung“. Nach dem Spiel ist alles wieder wie vorher. Dazu der Schalter „FPS“ für eine kleine FPS-Anzeige im Spiel (MangoHud, Umschalt rechts + F12)"
+    ]
+  },
+  {
+    "datum": "2026-12-21",
     "titel": "Solitaire und Übersetzer für alle Sprachen",
     "neu": [
       "Neues Spiel „Solitaire“ (Startmenü › Spiele): Klondike wie bei Windows – Karten ziehen oder anklicken, 1 oder 3 Karten vom Talon, Rückgängig, Tipp, Punkte und Zeit wie bei Windows, automatisches Beenden und am Ende die springenden Karten. Auf der Kartenrückseite das Gibeon-G, drei Tische: Grün, Aurora und Nacht",

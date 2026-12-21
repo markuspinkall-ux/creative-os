@@ -601,6 +601,43 @@ Item {
                 }
             }
         }
+
+        // Lebendiger Hintergrund: ganz leichte Farbschicht nach Tageszeit und Wetter (jahreszeit.py).
+        // Nur über dem bewegten Hintergrund, nicht über eigenen Fotos. Übergänge dauern eine Minute.
+        Item {
+            id: livingLayer
+            anchors.fill: parent
+            visible: wallAnim.on && jahreszeit.livingWallpaper
+            readonly property var m: jahreszeit.mood
+            Rectangle {
+                anchors.fill: parent
+                opacity: parent.m.staerke || 0
+                Behavior on opacity { NumberAnimation { duration: 60000; easing.type: Easing.InOutSine } }
+                gradient: Gradient {
+                    GradientStop { position: 0; color: livingLayer.m.oben || "#ffffff"; Behavior on color { ColorAnimation { duration: 60000 } } }
+                    GradientStop { position: 1; color: livingLayer.m.unten || "#ffffff"; Behavior on color { ColorAnimation { duration: 60000 } } }
+                }
+            }
+            Rectangle {
+                anchors.fill: parent
+                color: parent.m.wetter || "#ffffff"
+                opacity: parent.m.wetterStaerke || 0
+                Behavior on color { ColorAnimation { duration: 60000 } }
+                Behavior on opacity { NumberAnimation { duration: 60000; easing.type: Easing.InOutSine } }
+            }
+        }
+    }
+
+    // „Let it snow“ (Dezember/Januar, Knopf in der Taskleiste): Flocken über dem Hintergrund, hinter
+    // Symbolen und Widgets; die Schneedecke liegt direkt auf der Oberkante der Taskleiste.
+    Schneefall {
+        anchors.fill: parent
+        visible: jahreszeit.snowing || jahreszeit.snowLevel > 0
+        snowing: jahreszeit.snowing
+        level: jahreszeit.snowLevel
+        paused: !root.visible || wallAnim.covered
+        groundY: root.height - 52
+        scaleFactor: Math.max(1, Math.min(2, root.height / 1080))
     }
 
     // Klick auf den freien Desktop: Menüs schließen, Auswahl aufheben, Rechtsklick-Menü
