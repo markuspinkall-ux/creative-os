@@ -3,11 +3,13 @@
   "datum": "2026-12-21",
   "titel": "Solitaire and translator for all languages",
   "neu": [
-   "New game “Solitaire” (Start menu › Games): Klondike like on Windows – drag or click cards, draw 1 or 3 cards from the stock, undo, hint, score and time like on Windows, auto-finish and the bouncing cards at the end. The Gibeon G on the card backs, three tables: Green, Aurora and Night"
+   "New game “Solitaire” (Start menu › Games): Klondike like on Windows – drag or click cards, draw 1 or 3 cards from the stock, undo, hint, score and time like on Windows, auto-finish and the bouncing cards at the end. The Gibeon G on the card backs, three tables: Green, Aurora and Night",
+   "Control Panel › Appearance › Eye comfort: in the evening the screen gets warmer and less blue, back to normal in the morning – at fixed times (e.g. 8 pm to 7 am) or by sunset and sunrise, with adjustable strength. Applies to the whole screen, in games too"
   ],
   "verbessert": [
    "Start menu: Game Launcher and Steam are now in the “Games” group (together with Solitaire) – the separate “Game launchers” group is gone",
-   "Mini-Player: A pasted video or stream no longer starts by itself, only when you press Play – not at sign-in either"
+   "Mini-Player: A pasted video or stream no longer starts by itself, only when you press Play – not at sign-in either",
+   "One name everywhere: the Game Launcher is now called “Game Hub” everywhere – in the start menu, the Control Panel and on the greyed-out monitors (previously partly “Game mode”)"
   ],
   "behoben": [
    "Translator: All offered languages can now be downloaded – before, most of them (e.g. Spanish) stopped with “This language pack is not supported” because the newer language packs split words differently (BPE). Also new: Portuguese (Brazil) and Swahili"
