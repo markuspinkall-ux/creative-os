@@ -29,7 +29,7 @@
     { art: "spruch", dauer: 3.6, t: [27, 28] },
     { art: "voll", bild: "aurora-anmeldung.jpg", dauer: 4.0, t: [0, 1, 2] },
     { art: "voll", bild: "aurora-widgets.jpg", dauer: 4.0, t: [3, 4, 5], fokus: [0.62, 0.3] },
-    { art: "fenster", bild: "hell-gamelauncher.jpg", dauer: 3.8, t: [6, 7, 8] },
+    { art: "voll", bild: "aurora-gamehub.jpg", dauer: 4.2, t: [6, 7, 8], fokus: [0.5, 0.25] },
     { art: "fenster", bild: "hell-studio.jpg", dauer: 3.8, t: [9, 10, 11] },
     { art: "fenster", bild: "hell-writer.jpg", dauer: 3.8, t: [12, 13, 14] },
     { art: "fenster", bild: "hell-ki.jpg", dauer: 3.8, t: [15, 16, 17] },
