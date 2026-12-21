@@ -8,3 +8,12 @@ workers_dev = true
 [[kv_namespaces]]
 binding = "ZAHLEN"
 id = "KV_ID"
+
+# Online-Zähler („jetzt online“ im Entwickler-Widget): ein Durable Object mit SQLite (kostenloser Tarif)
+[[durable_objects.bindings]]
+name = "ONLINE"
+class_name = "Online"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Online"]

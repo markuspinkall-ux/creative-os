@@ -335,7 +335,7 @@ ApplicationWindow {
                                 width: parent.width
                                 text: I18n.tr("Hilft dem Entwickler zu sehen, wo Gibeon OS genutzt wird. Gesendet wird einmal im Monat nur das Land")
                                       + (regionConsent && regionConsent.land ? " (" + regionConsent.land + ")" : "")
-                                      + I18n.tr(" – keine IP, kein Name, keine Kennung. Freiwillig, jederzeit abschaltbar in Einstellungen › System.")
+                                      + I18n.tr(" – und alle 15 Minuten „PC läuft“, damit er sieht, wie viele Gibeon-PCs gerade an sind. Keine IP, kein Name, keine Kennung. Freiwillig, jederzeit abschaltbar in Einstellungen › System.")
                                 color: Theme.textMuted; font.pixelSize: 12
                                 wrapMode: Text.WordWrap
                             }

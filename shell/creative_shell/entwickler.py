@@ -15,6 +15,9 @@ Angezeigt wird:
 * Downloads der AppImages (Studio, 3D Studio)
 * Offene Fehlermeldungen (GitHub-Issues mit dem Label „fehlermeldung“) – aus dem OS
   („Fehler melden“ im Startmenü) und von der Webseite
+* Regionen (mit Regionen-Sammelstelle): Installationen und „aktiv diesen Monat“ je Land, dazu
+  „jetzt online“ (PCs, die in den letzten 15 Minuten „PC läuft“ gemeldet haben) mit Verlauf
+  über 24 Stunden – alle 5 Minuten neu
 """
 try:
     from gibeon_i18n import tr
@@ -197,14 +200,28 @@ def regionen(url, key, token_unused=None):
 def regionen_rows(data, limit=8):
     inst = data.get("installationen") or {}
     aktiv = data.get("aktiv") or {}
-    codes = sorted(set(inst) | set(aktiv), key=lambda c: (-int(inst.get(c, 0)), -int(aktiv.get(c, 0)), c))
-    rows = [{"land": land_name(c), "code": c, "inst": int(inst.get(c, 0)), "aktiv": int(aktiv.get(c, 0))}
-            for c in codes[:limit]]
+    online = (data.get("online") or {}).get("jetzt") or {}
+    codes = sorted(set(inst) | set(aktiv) | set(online),
+                   key=lambda c: (-int(inst.get(c, 0)), -int(aktiv.get(c, 0)), c))
+    rows = [{"land": land_name(c), "code": c, "inst": int(inst.get(c, 0)), "aktiv": int(aktiv.get(c, 0)),
+             "online": int(online.get(c, 0))} for c in codes[:limit]]
     rest = codes[limit:]
     if rest:
         rows.append({"land": tr("{v0} weitere Länder", v0=len(rest)), "code": "",
-                     "inst": sum(int(inst.get(c, 0)) for c in rest), "aktiv": sum(int(aktiv.get(c, 0)) for c in rest)})
+                     "inst": sum(int(inst.get(c, 0)) for c in rest), "aktiv": sum(int(aktiv.get(c, 0)) for c in rest),
+                     "online": sum(int(online.get(c, 0)) for c in rest)})
     return rows
+
+
+def online_stand(data):
+    """(jetzt online gesamt oder -1, „DE 2 · AT 1“, Verlauf der letzten 24 Stunden als Zahlen)."""
+    on = (data or {}).get("online")
+    if not isinstance(on, dict) or "jetzt" not in on:      # alte Sammelstelle oder Fehler dort
+        return -1, "", []
+    jetzt = {k: int(v) for k, v in (on.get("jetzt") or {}).items()}
+    laender = " · ".join(f"{k} {v}" for k, v in sorted(jetzt.items(), key=lambda kv: (-kv[1], kv[0])))
+    verlauf = [int(n) for _t, n in (on.get("verlauf") or [])]
+    return sum(jetzt.values()), laender, verlauf
 
 
 def _fmt(n):
@@ -239,6 +256,7 @@ if QObject is not None:
             self._conf = load_conf()
             self._rows, self._reports, self._message = [], [], ""
             self._regions, self._regions_month = [], ""
+            self._online, self._online_laender, self._online_verlauf = -1, "", []
             self._busy = False
             self._timer = QTimer(self)
             self._timer.setInterval(30 * 60 * 1000)
@@ -250,6 +268,30 @@ if QObject is not None:
             self._poll.timeout.connect(self._reload)
             self._poll.start()
             QTimer.singleShot(3000, self.refresh)
+            # „jetzt online“ öfter: nur die Regionen-Sammelstelle, alle 5 Minuten
+            self._online_timer = QTimer(self)
+            self._online_timer.setInterval(5 * 60 * 1000)
+            self._online_timer.timeout.connect(self.refreshOnline)
+            self._online_timer.start()
+
+        @Slot()
+        def refreshOnline(self):
+            rurl, rkey = self._conf.get("regionen_url", ""), self._conf.get("regionen_key", "")
+            if self._busy or not self._enabled() or not rurl or not rkey:
+                return
+
+            def run():
+                try:
+                    post(self._regionen_done, regionen(rurl, rkey))
+                except Exception:  # noqa: BLE001 – beim nächsten Mal wieder
+                    pass
+            threading.Thread(target=run, daemon=True).start()
+
+        def _regionen_done(self, reg):
+            self._regions = regionen_rows(reg)
+            self._regions_month = reg.get("monat", "")
+            self._online, self._online_laender, self._online_verlauf = online_stand(reg)
+            self.changed.emit()
 
         def _reload(self):
             conf = load_conf()
@@ -288,6 +330,7 @@ if QObject is not None:
             reg = data.get("regionen")
             self._regions = regionen_rows(reg) if reg else []
             self._regions_month = (reg or {}).get("monat", "")
+            self._online, self._online_laender, self._online_verlauf = online_stand(reg)
             self._message = "; ".join(data.get("fehler") or [])[:200]
             self.changed.emit()
 
@@ -315,5 +358,8 @@ if QObject is not None:
         regions = Property("QVariantList", lambda self: self._regions, notify=changed)
         regionsMonth = Property(str, lambda self: self._regions_month, notify=changed)
         regionsSetup = Property(bool, lambda self: bool(self._conf.get("regionen_url")), notify=changed)
+        onlineNow = Property(int, lambda self: self._online, notify=changed)
+        onlineLands = Property(str, lambda self: self._online_laender, notify=changed)
+        onlineHistory = Property("QVariantList", lambda self: self._online_verlauf, notify=changed)
         posX = Property(float, lambda self: float(self._conf.get("x", -1.0)), notify=changed)
         posY = Property(float, lambda self: float(self._conf.get("y", -1.0)), notify=changed)

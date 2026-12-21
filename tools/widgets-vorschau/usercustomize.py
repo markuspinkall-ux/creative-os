@@ -16,7 +16,11 @@ if os.environ.get("GIBEON_WIDGET_DEMO"):
                 {"number": 405, "title": "Drucker wird erst nach Neustart erkannt", "quelle": "App", "url": "https://github.com"},
             ],
             "regionen": {"monat": "2026-12", "installationen": {"DE": 812, "AT": 96, "CH": 71, "US": 40},
-                         "aktiv": {"DE": 640, "AT": 70, "CH": 52, "US": 21}},
+                         "aktiv": {"DE": 640, "AT": 70, "CH": 52, "US": 21},
+                         # jetzt online + 24 Stunden Verlauf (abends mehr, nachts wenige)
+                         "online": {"jetzt": {"DE": 37, "AT": 5, "CH": 3, "US": 1},
+                                    "verlauf": [[0, int(6 + 40 * max(0, __import__("math").sin((i - 28) / 96 * 6.283)) ** 1.5
+                                                        + (i * 7) % 5)] for i in range(96)]}},
         }
     except Exception as exc:  # noqa: BLE001
         print("Widget-Vorschau: Beispielzahlen nicht gesetzt:", exc)
