@@ -53,12 +53,13 @@ def test_eigene_gruppen_ki_und_gamelauncher():
                 "gibeon-musik.desktop", "gibeon-lieder.desktop"):
         assert apps.category_of(_e(app, ["Graphics"])) == "KI Tools", app
     for app in ("steam.desktop", "com.valvesoftware.Steam.desktop"):
-        assert apps.category_of(_e(app, ["Game"])) == "Gamelauncher", app
+        assert apps.category_of(_e(app, ["Game"])) == "Spiele", app
+    assert "Gamelauncher" not in apps.CATEGORY_ORDER
     assert set(apps.CATEGORY_OVERRIDE.values()) | {g for _, g in apps.FREEDESKTOP} <= set(apps.CATEGORY_ORDER)
 
 
 def test_gruppen_kommunikation_support_und_stern():
-    assert apps.category_of(_e("creative-gamelauncher.desktop", ["Game"])) == "Gamelauncher"
+    assert apps.category_of(_e("creative-gamelauncher.desktop", ["Game"])) == "Spiele"
     for app in ("creative-whatsapp.desktop", "discord.desktop", "creative-mail.desktop"):
         assert apps.category_of(_e(app, ["Network"])) == "Kommunikation", app
     for app in ("gibeon-forum.desktop", "gibeon-fehler-melden.desktop"):

@@ -5,6 +5,9 @@
     "neu": [
       "Neues Spiel „Solitaire“ (Startmenü › Spiele): Klondike wie bei Windows – Karten ziehen oder anklicken, 1 oder 3 Karten vom Talon, Rückgängig, Tipp, Punkte und Zeit wie bei Windows, automatisches Beenden und am Ende die springenden Karten. Auf der Kartenrückseite das Gibeon-G, drei Tische: Grün, Aurora und Nacht"
     ],
+    "verbessert": [
+      "Startmenü: Game Launcher und Steam stehen jetzt in der Gruppe „Spiele“ (zusammen mit Solitaire) – die eigene Gruppe „Gamelauncher“ gibt es nicht mehr"
+    ],
     "behoben": [
       "Übersetzer: Alle angebotenen Sprachen lassen sich jetzt laden – vorher brachen die meisten (z. B. Spanisch) mit „Dieses Sprachpaket wird nicht unterstützt“ ab, weil die neueren Sprachpakete Wörter anders zerlegen (BPE). Dazu neu: Portugiesisch (Brasilien) und Suaheli"
     ]

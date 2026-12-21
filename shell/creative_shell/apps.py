@@ -136,7 +136,7 @@ def N_(text):
 
 
 CATEGORY_ORDER = [N_("Internet"), N_("Kommunikation"), N_("Kreativ und Medien"), N_("KI Tools"), N_("Büro"), N_("Spiele"),
-                  N_("Gamelauncher"), N_("Werkzeuge"), N_("Entwicklung"), N_("Support"),
+                  N_("Werkzeuge"), N_("Entwicklung"), N_("Support"),
                   N_("Sonstige")]
 FREEDESKTOP = [            # erste passende Hauptkategorie gewinnt (Reihenfolge = Vorrang)
     ("Game", "Spiele"),
@@ -162,15 +162,15 @@ CATEGORY_OVERRIDE = {      # eigene Apps, wo die Freedesktop-Kategorie nicht pas
     "creative-whatsapp.desktop": "Kommunikation",
     "discord.desktop": "Kommunikation",
     "creative-mail.desktop": "Kommunikation",
-    "creative-gamelauncher.desktop": "Gamelauncher",
+    # Game Launcher und Steam stehen bei den Spielen (eigene Gruppe „Gamelauncher“ entfällt)
+    "creative-gamelauncher.desktop": "Spiele",
     # KI-Werkzeuge in einer eigenen Gruppe
     "creative-3d.desktop": "KI Tools",
     "gibeon-bildgenerator.desktop": "KI Tools",
     "gibeon-musik.desktop": "KI Tools",
     "gibeon-lieder.desktop": "KI Tools",
-    # Spiele-Plattformen bekommen eine eigene Gruppe
-    "steam.desktop": "Gamelauncher",
-    "com.valvesoftware.Steam.desktop": "Gamelauncher",
+    "steam.desktop": "Spiele",
+    "com.valvesoftware.Steam.desktop": "Spiele",
 }
 STYLES = ("kategorien", "alphabet", "kacheln")
 
