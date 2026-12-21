@@ -168,10 +168,11 @@ class Dienst:
         amd = amd_gpu_luefter()
         gpu = self.nv.temp() if self.nv.da else kern.amd_gpu_temp()
         notfall = (gpu is not None and gpu >= kern.NOT_GPU) or (cpu is not None and cpu >= kern.NOT_CPU)
+        spiel = kern.spiel_laeuft()           # Game-Hub-Turbo: beim Spielen „Leistung“
 
         # Grafikkarte
         g = self.konf["grafikkarte"]
-        kurve = kern.kurve_fuer("grafikkarte", g["modus"], g["kurve"])
+        kurve = kern.kurve_fuer("grafikkarte", kern.spiel_modus(g["modus"]) if spiel else g["modus"], g["kurve"])
         gpu_info = {"name": self.nv.name, "modus": g["modus"], "min": self.nv.min if self.nv.da else 0,
                     "steuerbar": bool(self.nv.anzahl) or amd is not None}
         if kurve is None:
@@ -191,7 +192,7 @@ class Dienst:
 
         # Gehäuse
         h = self.konf["gehaeuse"]
-        kurve = kern.kurve_fuer("gehaeuse", h["modus"], h["kurve"])
+        kurve = kern.kurve_fuer("gehaeuse", kern.spiel_modus(h["modus"]) if spiel else h["modus"], h["kurve"])
         quelle = {"cpu": cpu, "gpu": gpu, "max": max([t for t in (cpu, gpu) if t is not None], default=None)}[h["quelle"]]
         if quelle is None:
             quelle = cpu if cpu is not None else gpu
@@ -218,7 +219,7 @@ class Dienst:
             luefter.append(eintrag)
         self.an.freigeben(behalten)
 
-        status = {"zeit": time.time(), "cpu": cpu, "gpu": gpu, "notfall": notfall, "quelle": quelle,
+        status = {"zeit": time.time(), "cpu": cpu, "gpu": gpu, "notfall": notfall, "quelle": quelle, "spiel": spiel,
                   "grafikkarte": gpu_info, "gehaeuse": {"modus": h["modus"], "quelle": h["quelle"]},
                   "luefter": luefter, "fehler": self.fehler}
         return status

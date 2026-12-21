@@ -661,6 +661,36 @@ class Launcher(QObject):
         proc.start("pkexec", ["/usr/libexec/creative-users-helper", "kind-pause"])
         self._adult_proc = proc
 
+    # ---- Turbo und FPS-Anzeige (Schalter in der Kopfleiste; die Arbeit macht creative_shell.turbo) ----
+    turboChanged = Signal()
+
+    def _turbo(self):
+        from creative_shell import config as shell_config
+        return bool(shell_config.load().get("gameTurbo", True))
+
+    def _fps(self):
+        from creative_shell import turbo
+        return turbo.fps_dateien()[0].exists()
+
+    @Slot(bool)
+    def setTurbo(self, on):
+        from creative_shell import config as shell_config
+        shell_config.set_value("gameTurbo", bool(on))
+        self.turboChanged.emit()
+        self.toast.emit(tr("Turbo an: Beim Spielen ist Nicht stören an, der Grafikspeicher frei und die Lüfter auf Leistung.")
+                        if on else tr("Turbo aus"))
+
+    @Slot(bool)
+    def setFps(self, on):
+        from creative_shell import turbo
+        if turbo.fps_setzen(bool(on)):
+            self.toast.emit(tr("FPS-Anzeige an – ab der nächsten Anmeldung. Umschalt rechts + F12 blendet sie aus und ein.")
+                            if on else tr("FPS-Anzeige aus – ab der nächsten Anmeldung."))
+        self.turboChanged.emit()
+
+    turbo = Property(bool, _turbo, notify=turboChanged)
+    fps = Property(bool, _fps, notify=turboChanged)
+
     # ---- Lautstärke (Kinder-Launcher) ------------------------------------------------------------
     volumeChanged = Signal()
     volume = Property(int, lambda self: getattr(self, "_volume", 0), notify=volumeChanged)

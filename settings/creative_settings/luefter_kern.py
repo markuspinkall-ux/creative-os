@@ -15,6 +15,7 @@ Sicherheit: Wird es zu heiß, laufen alle gesteuerten Lüfter mit voller Kraft �
 import json
 import os
 import re
+import time
 from pathlib import Path
 
 KONFIG = Path(os.environ.get("CREATIVE_LUEFTER_KONFIG", "/etc/gibeon/luefter.json"))
@@ -54,6 +55,27 @@ STANDARD = {
 
 class KonfigFehler(ValueError):
     pass
+
+
+# Game-Hub-Turbo: Läuft ein Spiel, legt die Shell $XDG_RUNTIME_DIR/gibeon-turbo an und hält sie frisch.
+# Dann gilt „Leistung“ statt „Leise“/„Ausgewogen“; „Automatisch“ und eigene Kurven bleiben, wie sie sind.
+TURBO_LAUFZEIT = 20       # Sekunden: ältere Dateien (abgestürzte Sitzung) zählen nicht
+RUN_USER = Path(os.environ.get("CREATIVE_LUEFTER_RUN_USER", "/run/user"))
+
+
+def spiel_laeuft(run_user=None, jetzt=None):
+    jetzt = jetzt or time.time()
+    for f in (run_user or RUN_USER).glob("*/gibeon-turbo"):
+        try:
+            if jetzt - f.stat().st_mtime < TURBO_LAUFZEIT:
+                return True
+        except OSError:
+            continue
+    return False
+
+
+def spiel_modus(modus):
+    return "leistung" if modus in ("leise", "ausgewogen") else modus
 
 
 def kurve_fuer(gruppe, modus, eigene):

@@ -427,6 +427,8 @@ if (!single) {
     createWindow({ hidden: HIDDEN || onlySettings });
     if (onlySettings) openSettings();
     if (settings.background) createTray();
+    // „Mit dem PC starten“ im Benachrichtigungscenter legt den Eintrag selbst an – dann übernehmen
+    if (!settings.autostart && fs.existsSync(autostartFile())) { settings.autostart = true; saveSettings(); }
     applyAutostart();
     // Nicht-stören-Zeiten: jede Minute prüfen
     let lastQuiet = isQuiet();

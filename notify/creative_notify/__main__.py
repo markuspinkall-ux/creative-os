@@ -1,7 +1,9 @@
 """Gibeon OS – Benachrichtigungen (org.freedesktop.Notifications).
 
-Zeigt Meldungen von Programmen (Steam, Discord, Downloads, Updates …) unten rechts
-über der Taskleiste im Gibeon-Look. Startpunkt: `creative-notifyd`.
+Zeigt Meldungen von Programmen (Steam, Discord, WhatsApp, Downloads, Updates …) unten rechts
+über der Taskleiste im Gibeon-Look und merkt sie sich fürs Benachrichtigungscenter (Glocke in der
+Taskleiste, siehe verlauf.py). Prüft außerdem das Postfach aus Mail auf neue E-Mails (mailcheck.py).
+Startpunkt: `creative-notifyd`.
 """
 try:
     from gibeon_i18n import tr
@@ -10,11 +12,13 @@ except ImportError:  # außerhalb von Gibeon OS
         return text.format(**values) if values else text
 
 import os
+import subprocess
 import sys
 import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
 for base in (HERE.parent.parent / "shell", Path("/usr/lib/creative-shell")):
     if (base / "creative_shell").is_dir():
         sys.path.insert(0, str(base))
@@ -25,6 +29,8 @@ from PySide6.QtGui import QGuiApplication  # noqa: E402
 from PySide6.QtQml import QQmlApplicationEngine  # noqa: E402
 from PySide6.QtQuickControls2 import QQuickStyle  # noqa: E402
 
+from creative_notify.verlauf import QUELLEN, Verlauf, quelle  # noqa: E402
+
 MAX_SHOWN = 4
 
 
@@ -32,16 +38,38 @@ class Center(QObject):
     """Hält die sichtbaren Meldungen und spricht mit D-Bus."""
     changed = Signal()
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, verlauf=None):
         super().__init__(parent)
         self._items = []          # [{id, app, icon, summary, body, actions:[{key,label}], timeout}]
         self._next = 1
         self._bus = None          # D-Bus-Objekt (für Signale)
+        self.verlauf = verlauf if verlauf is not None else Verlauf()
+        self._live = {}           # Verlaufs-Id → Meldungs-Id, solange die Meldung noch sichtbar ist
+        self.mailcheck = None
 
     def notify(self, app, replaces, icon, summary, body, actions, hints, timeout):
         nid = int(replaces) if replaces else self._next
         if not replaces:
             self._next += 1
+        hints = hints if hasattr(hints, "get") else {}
+        q = quelle(app, str(hints.get("desktop-entry", "")))
+        if self.verlauf.stumm(q, app):
+            return nid                                   # im Center stummgeschaltet: gar nichts zeigen
+        if str(summary or body or "").strip() and not bool(hints.get("transient", False)):
+            if replaces:                                 # aktualisierte Meldung: alten Eintrag ersetzen
+                for old in [h for h, n in self._live.items() if n == nid]:
+                    self.verlauf.entfernen(old)
+                    del self._live[old]
+            img = str(icon or hints.get("image-path", "") or "")
+            if img.startswith("file://"):
+                img = QUrl(img).toLocalFile()
+            desktop = str(hints.get("desktop-entry", "") or "")
+            if desktop and not desktop.endswith(".desktop"):
+                desktop += ".desktop"
+            hid = self.verlauf.neu(str(app or ""), str(summary or ""), str(body or ""), img, desktop, q)
+            self._live[hid] = nid
+        if self.verlauf.dnd and int(hints.get("urgency", 1)) < 2:
+            return nid                                   # Nicht stören: nur ins Center, keine Einblendung
         acts = []
         for i in range(0, len(actions) - 1, 2):
             acts.append({"key": str(actions[i]), "label": str(actions[i + 1])})
@@ -77,6 +105,13 @@ class Center(QObject):
 
     @Slot(int, str)
     def invoke(self, nid, key):
+        if key == "default":
+            item = next((x for x in self._items if x["id"] == nid), None)
+            hid = next((h for h, n in self._live.items() if n == nid), None)
+            if hid:
+                self.verlauf.entfernen(hid)               # angeklickt = erledigt
+            if item and item.get("app") == "Mail":        # eigene Meldung: Mail öffnen
+                starte_app(QUELLEN["mail"]["desktop"])
         if self._bus is not None:
             try:
                 self._bus.ActionInvoked(nid, key)
@@ -95,6 +130,28 @@ class Center(QObject):
                 except Exception:
                     pass
 
+    # ---- Benachrichtigungscenter (Aufrufe aus der Taskleiste über D-Bus) --------------------
+    def oeffnen(self, hid):
+        """Eintrag angeklickt: läuft die Meldung noch, dem Programm Bescheid geben, sonst die App öffnen."""
+        e = self.verlauf.eintrag(hid)
+        nid = self._live.get(hid)
+        live = next((x for x in self._items if x["id"] == nid), None) if nid else None
+        if live and live.get("hasDefault"):
+            self.invoke(nid, "default")
+        elif e and e.get("desktop"):
+            starte_app(e["desktop"])
+        self.verlauf.entfernen(hid)
+
+    def neue_mail(self, von, betreff):
+        if not von:          # Sammelmeldung: Betreff ist die Anzahl weiterer Mails
+            self.notify("Mail", 0, "creative-mail", tr("Weitere neue E-Mails"),
+                        tr("{n} weitere ungelesene E-Mails", n=betreff), ["default", tr("Öffnen")],
+                        {"desktop-entry": "creative-mail"}, -1)
+        else:
+            self.notify("Mail", 0, "creative-mail", tr("Neue E-Mail von {name}", name=von),
+                        betreff or tr("(Ohne Betreff)"), ["default", tr("Öffnen")],
+                        {"desktop-entry": "creative-mail"}, -1)
+
     @Slot(str, result=bool)
     def iconOk(self, name):
         from PySide6.QtGui import QIcon
@@ -105,6 +162,18 @@ class Center(QObject):
         return QIcon.hasThemeIcon(name)
 
     items = Property("QVariantList", lambda self: self._items, notify=changed)
+
+
+def starte_app(desktop):
+    """App über ihre .desktop-Datei öffnen (läuft sie schon, holt sie sich selbst nach vorn)."""
+    for d in (Path.home() / ".local/share/applications", Path("/usr/share/applications")):
+        if (d / desktop).exists():
+            try:
+                subprocess.Popen(["gio", "launch", str(d / desktop)], stdout=subprocess.DEVNULL,
+                                 stderr=subprocess.DEVNULL, start_new_session=True)
+            except OSError:
+                pass
+            return
 
 
 def start_dbus(center):
@@ -151,6 +220,37 @@ def start_dbus(center):
         def ActionInvoked(self, nid, key):
             pass
 
+        # Benachrichtigungscenter (Glocke in der Taskleiste)
+        @dbus.service.method("org.gibeon.Benachrichtigungen", in_signature="s", out_signature="")
+        def Oeffnen(self, hid):
+            center.oeffnen(str(hid))
+
+        @dbus.service.method("org.gibeon.Benachrichtigungen", in_signature="s", out_signature="")
+        def Entfernen(self, hid):
+            center.verlauf.entfernen(str(hid))
+
+        @dbus.service.method("org.gibeon.Benachrichtigungen", in_signature="s", out_signature="")
+        def AlleEntfernen(self, q):
+            center.verlauf.alle_entfernen(str(q))
+
+        @dbus.service.method("org.gibeon.Benachrichtigungen", in_signature="", out_signature="")
+        def Gelesen(self):
+            center.verlauf.gelesen()
+
+        @dbus.service.method("org.gibeon.Benachrichtigungen", in_signature="b", out_signature="")
+        def NichtStoeren(self, an):
+            center.verlauf.setze_dnd(bool(an))
+
+        @dbus.service.method("org.gibeon.Benachrichtigungen", in_signature="sb", out_signature="")
+        def Stumm(self, key, an):
+            center.verlauf.setze_stumm(str(key), bool(an))
+
+        @dbus.service.method("org.gibeon.Benachrichtigungen", in_signature="b", out_signature="")
+        def MailPruefen(self, an):
+            center.verlauf.setze_mail(bool(an))
+            if an and center.mailcheck is not None:
+                center.mailcheck.jetzt(sofort=True)
+
     server = Server(bus, "/org/freedesktop/Notifications")
     server._name = name
     center._bus = server
@@ -184,6 +284,9 @@ def main():
     keep = start_dbus(center)
     if keep is None:
         return 0
+    from creative_notify.mailcheck import MailCheck
+    center.mailcheck = MailCheck(lambda: center.verlauf.mail_pruefen)
+    center.mailcheck.neueMail.connect(center.neue_mail)
     return app.exec()
 
 
