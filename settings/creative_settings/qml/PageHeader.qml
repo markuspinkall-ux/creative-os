@@ -9,20 +9,20 @@ Item {
 
     width: parent ? parent.width : 800
     // Untertitel bricht um, statt unter die Knöpfe rechts zu laufen
-    height: Math.max(56, kopf.implicitHeight + 8)
+    height: Math.max(60, kopf.implicitHeight + 8)
 
     Column {
         id: kopf
         anchors.verticalCenter: parent.verticalCenter
         width: head.width - (actionRow.width > 0 ? actionRow.width + 24 : 0)
         spacing: 3
-        Text { text: head.title; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 24; font.bold: true }
+        Text { text: head.title; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 28; font.bold: true }
         Text {
             visible: head.subtitle.length > 0
             width: parent.width
             wrapMode: Text.WordWrap
             text: head.subtitle
-            color: Theme.text
+            color: Theme.textMuted
             font.family: Theme.fontFamily
             font.pixelSize: 13
         }

@@ -1,7 +1,7 @@
 import QtQuick
 import Creative
 
-// Abschnitt einer Einstellungsseite mit Überschrift.
+// Abschnitt einer Einstellungsseite: eingelassene Gruppe mit Kapitälchen-Überschrift.
 Rectangle {
     id: card
     property string title
@@ -11,16 +11,30 @@ Rectangle {
     width: parent ? parent.width : 600
     implicitHeight: inner.y + inner.implicitHeight + 18
     radius: 16
-    color: Theme.tint(0.03)
+    color: Theme.tint(0.045)
+    border.color: Theme.tint(0.035)
+
+    // Innenschatten an der Oberkante – die Gruppe wirkt in die Seite eingelassen
+    Rectangle { x: 11; y: 1; width: card.width - 22; height: 1; color: Theme.tint(0.07) }
+    Rectangle { x: 8; y: 2; width: card.width - 16; height: 2; color: Theme.tint(0.025) }
 
     Column {
         id: kopf
         x: 18
         y: 16
         width: card.width - 36
-        spacing: 2
+        spacing: 4
         visible: card.title.length > 0
-        Text { text: card.title; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 14; font.bold: true }
+        Text {
+            width: parent.width
+            wrapMode: Text.WordWrap
+            text: card.title.toUpperCase()
+            color: Theme.textMuted
+            font.family: Theme.fontFamily
+            font.pixelSize: 11
+            font.bold: true
+            font.letterSpacing: 1.1
+        }
         Text {
             visible: card.subtitle.length > 0
             width: parent.width

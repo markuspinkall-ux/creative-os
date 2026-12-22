@@ -12,7 +12,7 @@ ApplicationWindow {
     minimumWidth: 900
     minimumHeight: 560
     visible: true
-    color: Theme.surface
+    color: Theme.ground
     title: current.name + I18n.tr(" – Systemsteuerung")
     font.family: Theme.fontFamily
 
@@ -50,38 +50,48 @@ ApplicationWindow {
     Shortcut { sequences: ["Ctrl+F"]; onActivated: search.forceActiveFocus() }
     Shortcut { sequences: ["Ctrl+W", "Ctrl+Q"]; onActivated: win.close() }
 
-    // ---- Navigation -------------------------------------------------------------------
+    // Hauch der Aurora-Farben hinter Seitenleiste und Blatt (oben pfirsich, unten himmelblau)
     Rectangle {
+        anchors.fill: parent
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: Qt.rgba(1, 0.86, 0.80, 0.55) }
+            GradientStop { position: 0.45; color: "transparent" }
+            GradientStop { position: 1.0; color: Qt.rgba(0.80, 0.88, 1, 0.6) }
+        }
+    }
+
+    // ---- Navigation: Einträge als kleine Karten, der ausgewählte hebt sich weiß ab -----
+    Item {
         id: nav
-        width: 250
+        width: 256
         height: parent.height
-        color: Theme.footer
-        Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.tint(0.05) }
 
         Column {
-            x: 12
-            y: 16
-            width: parent.width - 24
-            spacing: 2
+            x: 14
+            y: 14
+            width: parent.width - 26
+            spacing: 0
 
             Row {
-                leftPadding: 8
+                leftPadding: 6
                 bottomPadding: 14
-                spacing: 10
-                Avatar { size: 34; source: session.avatar; initials: session.initials }
+                spacing: 11
+                GibeonLogo { size: 34; anchors.verticalCenter: parent.verticalCenter }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
-                    Text { text: session.userName; color: Theme.text; font.pixelSize: 14; font.bold: true }
-                    Text { text: I18n.tr("Dein Konto"); color: Theme.textMuted; font.pixelSize: 11 }
+                    Text { text: I18n.tr("Systemsteuerung"); color: Theme.text; font.pixelSize: 15; font.bold: true }
+                    Text { text: "Gibeon OS"; color: Theme.textMuted; font.pixelSize: 11 }
                 }
             }
 
+            // Suchfeld, eingelassen
             Rectangle {
                 width: parent.width
                 height: 36
-                radius: 10
-                color: Theme.ground
-                border.color: search.activeFocus ? Theme.accent : "transparent"
+                radius: 12
+                color: Theme.tint(0.06)
+                border.color: search.activeFocus ? Theme.accent : Theme.tint(0.03)
+                Rectangle { x: 8; y: 1; width: parent.width - 16; height: 1; color: Theme.tint(0.07) }
                 SvgIcon { x: 12; anchors.verticalCenter: parent.verticalCenter; name: "search"; size: 14 }
                 TextField {
                     GibeonT.ContextMenu.menu: CTextMenu {}
@@ -96,20 +106,28 @@ ApplicationWindow {
                     onAccepted: if (win.shown.length) win.current = win.shown[0]
                 }
             }
-            Item { width: 1; height: 10 }
+            Item { width: 1; height: 8 }
 
             Flickable {
                 id: navList
                 width: parent.width
-                height: nav.height - y - 16
-                contentHeight: navCol.implicitHeight
+                height: nav.height - y - 14 - konto.height - 10
+                contentHeight: navCol.implicitHeight + 8
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 ScrollBar.vertical: ScrollBar { policy: navList.contentHeight > navList.height ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff }
+                // Der ausgewählte Eintrag soll sichtbar sein (z. B. beim Start auf „Benutzerkonten“)
+                function zeige(item) {
+                    const p = item.mapToItem(navCol, 0, 0)
+                    const maxY = Math.max(0, contentHeight - height)
+                    if (p.y < contentY) contentY = Math.max(0, p.y - 30)
+                    else if (p.y + item.height > contentY + height) contentY = Math.min(maxY, p.y + item.height - height + 40)
+                }
                 Column {
                     id: navCol
-                    width: navList.width
-                    spacing: 2
+                    y: 2
+                    width: navList.width - (navList.contentHeight > navList.height ? 10 : 0)
+                    spacing: 5
                     Repeater {
                         model: win.shown
                         delegate: Column {
@@ -121,8 +139,8 @@ ApplicationWindow {
                             width: navCol.width
                             Text {
                                 visible: navItem.firstOfGroup
-                                leftPadding: 12
-                                topPadding: navItem.index === 0 ? 2 : 14
+                                leftPadding: 8
+                                topPadding: navItem.index === 0 ? 4 : 12
                                 bottomPadding: 6
                                 text: navItem.modelData.group.toUpperCase()
                                 color: Theme.textMuted
@@ -130,15 +148,19 @@ ApplicationWindow {
                                 font.bold: true
                                 font.letterSpacing: 1.2
                             }
-                            Rectangle {
+                            NavKarte {
+                                id: karte
                                 width: parent.width
-                                height: 36
-                                radius: 10
-                                color: navItem.on ? Theme.tint(0.07) : (nm.containsMouse ? Theme.subtle : "transparent")
-                                Rectangle { x: 0; anchors.verticalCenter: parent.verticalCenter; width: 3; height: 14; radius: 2; color: Theme.accent; visible: navItem.on }
-                                SvgIcon { x: 14; anchors.verticalCenter: parent.verticalCenter; name: navItem.modelData.icon; size: 17 }
+                                height: 38
+                                current: navItem.on
+                                onCurrentChanged: if (current) Qt.callLater(navList.zeige, karte)
+                                Component.onCompleted: if (current) Qt.callLater(navList.zeige, karte)
+                                hovered: nm.containsMouse
+                                SvgIcon { x: 22; anchors.verticalCenter: parent.verticalCenter; name: navItem.modelData.icon; size: 17 }
                                 Text {
-                                    x: 44
+                                    x: 50
+                                    width: parent.width - 58
+                                    elide: Text.ElideRight
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: navItem.modelData.name
                                     color: Theme.text
@@ -153,7 +175,7 @@ ApplicationWindow {
                     }
                     Text {
                         visible: win.shown.length === 0
-                        leftPadding: 12
+                        leftPadding: 8
                         topPadding: 8
                         text: I18n.tr("Nichts gefunden")
                         color: Theme.textMuted
@@ -162,14 +184,81 @@ ApplicationWindow {
                 }
             }
         }
+
+        // Unten: das eigene Konto (öffnet „Benutzerkonten“)
+        Rectangle {
+            id: konto
+            x: 14
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 14
+            width: parent.width - 26
+            height: 50
+            radius: 14
+            color: km.containsMouse ? Qt.rgba(1, 1, 1, 0.6) : "transparent"
+            Row {
+                x: 8
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 10
+                Avatar { size: 30; source: session.avatar; initials: session.initials; anchors.verticalCenter: parent.verticalCenter }
+                Column {
+                    anchors.verticalCenter: parent.verticalCenter
+                    Text { text: session.userName; color: Theme.text; font.pixelSize: 13; font.bold: true }
+                    Text { text: I18n.tr("Dein Konto"); color: Theme.textMuted; font.pixelSize: 11 }
+                }
+            }
+            MouseArea { id: km; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.current = win.pages.find(p => p.key === "users") }
+            Accessible.role: Accessible.Button
+            Accessible.name: I18n.tr("Dein Konto")
+        }
     }
 
-    // ---- Seite ---------------------------------------------------------------------------
-    Loader {
+    // ---- Seite: helles Blatt mit runden Ecken, unten der Hinweis „gilt sofort“ ---------
+    Item {
+        id: blattSchatten
+        anchors.fill: blatt
+        Rectangle { x: 0; y: 3; width: parent.width; height: parent.height; radius: 20; color: Qt.rgba(40 / 255, 45 / 255, 90 / 255, 0.06) }
+    }
+    Rectangle {
+        id: blatt
         anchors.left: nav.right
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        source: Qt.resolvedUrl("pages/" + win.current.file)
+        anchors.margins: 12
+        anchors.leftMargin: 2
+        radius: 20
+        color: Theme.surface
+        border.color: Qt.rgba(1, 1, 1, 0.9)
+
+        Loader {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.bottom: fuss.top
+            anchors.topMargin: 4
+            clip: true
+            source: Qt.resolvedUrl("pages/" + win.current.file)
+        }
+
+        Item {
+            id: fuss
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: 46
+            Rectangle { x: 28; width: parent.width - 56; height: 1; color: Theme.tint(0.06) }
+            Row {
+                x: 30
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 8
+                SvgIcon { name: "check"; size: 15; anchors.verticalCenter: parent.verticalCenter }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: I18n.tr("Änderungen gelten sofort – ohne Übernehmen oder Neustart")
+                    color: Theme.textMuted
+                    font.pixelSize: 12
+                }
+            }
+        }
     }
 }

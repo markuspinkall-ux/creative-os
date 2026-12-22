@@ -1,13 +1,12 @@
 import QtQuick
 import Creative
 
-// Eine Zeile in der Seitenleiste.
-Rectangle {
+// Ein Eintrag in der Seitenleiste – als kleine Karte (NavKarte).
+NavKarte {
     id: r
     property string text
     property string icon
     property color chip: "transparent"
-    property bool current: false
     property int indent: 0
     property bool ejectable: false
     property string dropTarget: ""     // Ordner (oder "trash"), in den man hier ablegen kann
@@ -16,11 +15,9 @@ Rectangle {
     signal menuRequested(real mx, real my)          // Rechtsklick
 
     width: parent ? parent.width : 210
-    height: 34
-    radius: 9
-    color: drop.containsDrag ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22)
-           : current ? Theme.tint(0.07) : (mouse.containsMouse ? Theme.subtle : "transparent")
-    border.color: drop.containsDrag ? Theme.accent : "transparent"
+    height: 36
+    hovered: mouse.containsMouse
+    dropActive: drop.containsDrag
 
     DropArea {
         id: drop
@@ -36,7 +33,7 @@ Rectangle {
     }
 
     Row {
-        x: 12 + r.indent
+        x: 22 + r.indent
         anchors.verticalCenter: parent.verticalCenter
         spacing: 11
         Rectangle {
@@ -47,7 +44,7 @@ Rectangle {
         }
         SvgIcon { visible: r.icon.length > 0; name: r.icon; size: 16; anchors.verticalCenter: parent.verticalCenter }
         Text {
-            width: r.width - 60 - r.indent - (r.ejectable ? 26 : 0)
+            width: r.width - 70 - r.indent - (r.ejectable ? 26 : 0)
             elide: Text.ElideRight
             text: r.text
             color: Theme.text

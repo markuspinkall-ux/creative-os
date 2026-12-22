@@ -2,28 +2,50 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Creative
 
-Rectangle {
+// Seitenleiste: Einträge als kleine Karten (wie in der Systemsteuerung)
+Item {
     id: side
     signal addServerRequested()
     signal serverMenuRequested(var drive, int index, Item src, real mx, real my)
-    color: Theme.footer
 
-    Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.tint(0.05) }
+    // Kopf: App-Symbol und Name
+    Row {
+        id: appKopf
+        x: 20
+        y: 16
+        spacing: 11
+        Rectangle {
+            width: 34; height: 34; radius: 10
+            gradient: Gradient {
+                GradientStop { position: 0; color: "#ffc59c" }
+                GradientStop { position: 1; color: "#f39a5b" }
+            }
+            SvgIcon { anchors.centerIn: parent; name: "files"; size: 20 }
+        }
+        Column {
+            anchors.verticalCenter: parent.verticalCenter
+            Text { text: I18n.tr("Dateien"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 15; font.bold: true }
+            Text { text: fm.homePath.split("/").pop(); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
+        }
+    }
 
     Flickable {
         id: flick
         anchors.fill: parent
-        anchors.margins: 10
-        anchors.bottomMargin: 54
-        contentHeight: col.height
+        anchors.leftMargin: 14
+        anchors.rightMargin: 12
+        anchors.topMargin: appKopf.y + appKopf.height + 10
+        anchors.bottomMargin: 62
+        contentHeight: col.height + 8
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
 
         Column {
             id: col
-            width: flick.width
-            spacing: 1
+            y: 2
+            width: flick.width - (flick.contentHeight > flick.height ? 10 : 0)
+            spacing: 5
 
             SectionLabel { text: I18n.tr("SCHNELLZUGRIFF") }
             NavRow {
@@ -44,7 +66,7 @@ Rectangle {
                 }
             }
 
-            SectionLabel { text: I18n.tr("GERÄTE"); topPadding: 14 }
+            SectionLabel { text: I18n.tr("GERÄTE"); topPadding: 10 }
             NavRow {
                 text: I18n.tr("Dieser PC")
                 icon: "pc"
@@ -80,8 +102,9 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.margins: 10
-        width: parent.width - 20
+        anchors.leftMargin: 14
+        anchors.rightMargin: 12
+        anchors.bottomMargin: 14
         text: I18n.tr("Papierkorb")
         icon: "trash"
         dropTarget: "trash"
@@ -90,12 +113,13 @@ Rectangle {
     }
 
     component SectionLabel: Text {
-        leftPadding: 12
-        topPadding: 6
-        bottomPadding: 6
+        leftPadding: 8
+        topPadding: 4
+        bottomPadding: 2
         color: Theme.textMuted
         font.family: Theme.fontFamily
-        font.pixelSize: 11
+        font.pixelSize: 10
         font.bold: true
+        font.letterSpacing: 1.2
     }
 }

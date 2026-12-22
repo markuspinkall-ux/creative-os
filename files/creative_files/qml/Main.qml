@@ -13,7 +13,7 @@ ApplicationWindow {
     minimumWidth: 820
     minimumHeight: 520
     visible: true
-    color: Theme.surface
+    color: Theme.ground
     title: (fm.page === "pc" ? I18n.tr("Dieser PC") : fm.page === "trash" ? I18n.tr("Papierkorb") : fm.crumbs[fm.crumbs.length - 1].name) + I18n.tr(" – Dateien")
     font.family: Theme.fontFamily
 
@@ -86,72 +86,99 @@ ApplicationWindow {
     Shortcut { sequences: ["Escape"]; enabled: win.free; onActivated: { if (search.text.length) search.text = ""; else fm.clearSelection() } }
     Shortcut { sequences: ["Ctrl+W", "Ctrl+Q"]; enabled: win.free; onActivated: win.close() }
 
-    // ---- Kopfzeile: Navigation, Pfad, Suche ----------------------------------------
-    header: Column {
-        Rectangle {
-            width: win.width
-            height: 50
-            color: Theme.raised
+    // Hauch der Aurora-Farben hinter Seitenleiste und Blatt
+    Rectangle {
+        anchors.fill: parent
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: Qt.rgba(1, 0.86, 0.80, 0.55) }
+            GradientStop { position: 0.45; color: "transparent" }
+            GradientStop { position: 1.0; color: Qt.rgba(0.80, 0.88, 1, 0.6) }
+        }
+    }
+
+    // ---- Seitenleiste ---------------------------------------------------------------
+    Sidebar {
+        id: sidebar
+        width: 244
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        onAddServerRequested: serverDialog.ask({})
+        onServerMenuRequested: (drive, index, src, mx, my) => win.openServerMenu(drive, index, src, mx, my)
+    }
+
+    // ---- Blatt: Kopf, Befehle, Inhalt + Vorschau, Fußzeile -----------------------------
+    Rectangle {
+        x: blatt.x; y: blatt.y + 3
+        width: blatt.width; height: blatt.height
+        radius: 20
+        color: Qt.rgba(40 / 255, 45 / 255, 90 / 255, 0.06)
+    }
+    Rectangle {
+        id: blatt
+        anchors.left: sidebar.right
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.margins: 12
+        anchors.leftMargin: 2
+        radius: 20
+        color: Theme.surface
+        border.color: Qt.rgba(1, 1, 1, 0.9)
+
+        // Kopf: Zurück/Vor/Hoch, darüber der Pfad klein, darunter der Ordner groß
+        Item {
+            id: kopf
+            x: 22
+            y: 16
+            width: parent.width - 44
+            height: 64
 
             Row {
                 id: nav
-                x: 10
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 4
+                spacing: 2
                 CToolButton { icon: "back"; tip: I18n.tr("Zurück (Alt+←)"); enabled: fm.canBack; onClicked: fm.back() }
                 CToolButton { icon: "forward"; tip: "Vor (Alt+→)"; enabled: fm.canForward; onClicked: fm.forward() }
                 CToolButton { icon: "up"; tip: I18n.tr("Übergeordneter Ordner"); enabled: fm.canUp; onClicked: fm.up() }
             }
 
-            // Pfad als anklickbare Stationen
-            Rectangle {
-                id: crumbBox
+            Column {
                 anchors.left: nav.right
-                anchors.leftMargin: 10
-                anchors.right: searchBox.left
-                anchors.rightMargin: 10
+                anchors.leftMargin: 14
+                anchors.right: werkzeugRechts.left
+                anchors.rightMargin: 14
                 anchors.verticalCenter: parent.verticalCenter
-                height: 34
-                radius: 10
-                color: Theme.ground
-                clip: true
+                spacing: 2
 
+                // Pfad als anklickbare Stationen (ohne die letzte – die steht groß darunter)
                 Row {
                     id: crumbRow
-                    x: Math.min(14, crumbBox.width - width - 14)
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 4
-                    SvgIcon {
-                        name: inTrash ? "trash" : (fm.page === "pc" ? "pc" : "files")
-                        size: 15
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-                    Item { width: 4; height: 1 }
+                    height: 20
+                    spacing: 2
+                    visible: fm.crumbs.length > 1
                     Repeater {
-                        model: fm.crumbs
+                        model: fm.crumbs.length > 1 ? fm.crumbs.slice(0, fm.crumbs.length - 1) : []
                         delegate: Row {
-                            spacing: 4
-                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 2
                             Text {
                                 visible: index > 0
                                 text: "›"
                                 color: Theme.textMuted
-                                font.pixelSize: 13
+                                font.pixelSize: 12
                                 anchors.verticalCenter: parent.verticalCenter
                             }
                             Rectangle {
-                                readonly property bool last: index === fm.crumbs.length - 1
-                                width: ct.implicitWidth + 12
-                                height: 26
-                                radius: 7
-                                color: cm.containsMouse && !last ? Theme.hover : "transparent"
+                                width: ct.implicitWidth + 10
+                                height: 20
+                                radius: 6
+                                color: cm.containsMouse ? Theme.hover : "transparent"
                                 Text {
                                     id: ct
                                     anchors.centerIn: parent
                                     text: modelData.name
-                                    color: Theme.text
-                                    font.pixelSize: 13
-                                    font.bold: parent.last
+                                    color: Theme.textMuted
+                                    font.pixelSize: 12
                                 }
                                 MouseArea {
                                     id: cm
@@ -164,52 +191,95 @@ ApplicationWindow {
                         }
                     }
                 }
+                Text {
+                    width: parent.width
+                    elide: Text.ElideMiddle
+                    text: fm.page === "pc" ? I18n.tr("Dieser PC") : inTrash ? I18n.tr("Papierkorb") : fm.crumbs[fm.crumbs.length - 1].name
+                    color: Theme.text
+                    font.pixelSize: 26
+                    font.bold: true
+                }
             }
 
-            Rectangle {
-                id: searchBox
+            Row {
+                id: werkzeugRechts
                 anchors.right: parent.right
-                anchors.rightMargin: 12
                 anchors.verticalCenter: parent.verticalCenter
-                width: Math.min(280, win.width * 0.24)
-                height: 34
-                radius: 10
-                color: Theme.ground
-                border.color: search.activeFocus ? Theme.accent : "transparent"
-                visible: fm.page !== "pc"
+                spacing: 10
 
-                SvgIcon { x: 12; anchors.verticalCenter: parent.verticalCenter; name: "search"; size: 14 }
-                TextField {
-                    GibeonT.ContextMenu.menu: CTextMenu {}
-                    id: search
-                    anchors.fill: parent
-                    leftPadding: 34
-                    rightPadding: 10
-                    color: Theme.text
-                    placeholderText: inTrash ? I18n.tr("Papierkorb durchsuchen") : (fm.crumbs[fm.crumbs.length - 1].name + I18n.tr(" durchsuchen"))
-                    placeholderTextColor: Theme.textMuted
-                    selectionColor: Theme.accent
-                    selectedTextColor: Theme.accentText
-                    font.pixelSize: 13
-                    background: null
-                    onTextChanged: fm.setFilter(text)
-                    Keys.onEscapePressed: { text = ""; focus = false }
+                Rectangle {
+                    id: searchBox
+                    width: Math.min(240, win.width * 0.2)
+                    height: 36
+                    radius: 12
+                    color: Theme.tint(0.06)
+                    border.color: search.activeFocus ? Theme.accent : Theme.tint(0.03)
+                    visible: fm.page !== "pc"
+                    Rectangle { x: 8; y: 1; width: parent.width - 16; height: 1; color: Theme.tint(0.07) }
+                    SvgIcon { x: 12; anchors.verticalCenter: parent.verticalCenter; name: "search"; size: 14 }
+                    TextField {
+                        GibeonT.ContextMenu.menu: CTextMenu {}
+                        id: search
+                        anchors.fill: parent
+                        leftPadding: 34
+                        rightPadding: 10
+                        color: Theme.text
+                        placeholderText: inTrash ? I18n.tr("Papierkorb durchsuchen") : (fm.crumbs[fm.crumbs.length - 1].name + I18n.tr(" durchsuchen"))
+                        placeholderTextColor: Theme.textMuted
+                        selectionColor: Theme.accent
+                        selectedTextColor: Theme.accentText
+                        font.pixelSize: 13
+                        background: null
+                        onTextChanged: fm.setFilter(text)
+                        Keys.onEscapePressed: { text = ""; focus = false }
+                    }
+                }
+
+                // Ansicht: Liste | Kacheln als Umschalter
+                Rectangle {
+                    visible: fm.page !== "pc"
+                    width: ansicht.implicitWidth + 6
+                    height: 36
+                    radius: 12
+                    color: Theme.tint(0.06)
+                    Row {
+                        id: ansicht
+                        anchors.centerIn: parent
+                        spacing: 0
+                        Repeater {
+                            model: [{ key: "list", label: I18n.tr("Liste") }, { key: "tiles", label: I18n.tr("Kacheln") }]
+                            delegate: Rectangle {
+                                readonly property bool an: fm.view === modelData.key
+                                width: al.implicitWidth + 26
+                                height: 30
+                                radius: 9
+                                color: an ? Theme.surface : (am.containsMouse ? Theme.hover : "transparent")
+                                Text { id: al; anchors.centerIn: parent; text: modelData.label; color: Theme.text; font.pixelSize: 13; font.bold: parent.an }
+                                MouseArea { id: am; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: fm.view = modelData.key }
+                                Accessible.role: Accessible.RadioButton
+                                Accessible.name: modelData.label
+                                Accessible.checked: an
+                            }
+                        }
+                    }
                 }
             }
         }
 
-        // ---- Werkzeugleiste --------------------------------------------------------
-        Rectangle {
-            width: win.width
-            height: 48
-            color: Theme.surface
-            Rectangle { anchors.top: parent.top; width: parent.width; height: 1; color: Theme.tint(0.05) }
-            Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.tint(0.05) }
+        // ---- Befehle: eingelassene Leiste ---------------------------------------------
+        Einlass {
+            id: befehle
+            x: 22
+            y: kopf.y + kopf.height + 10
+            width: parent.width - 44
+            height: 46
+            pad: 6
+            visible: fm.page !== "pc"
 
             Row {
-                x: 12
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 4
+                x: -2
+                y: 0
+                spacing: 2
                 visible: !inTrash
 
                 CToolButton {
@@ -220,77 +290,62 @@ ApplicationWindow {
                     enabled: inFolder
                     onClicked: newMenu.openAt(newBtn, 0, newBtn.height + 6)
                 }
-                Rectangle { width: 1; height: 22; color: Theme.tint(0.1); anchors.verticalCenter: parent.verticalCenter }
-                Item { width: 4; height: 1 }
+                Item { width: 6; height: 1 }
                 CToolButton { icon: "cut"; text: I18n.tr("Ausschneiden"); enabled: inFolder && hasSel; onClicked: fm.cutSelection() }
                 CToolButton { icon: "copy"; text: I18n.tr("Kopieren"); enabled: inFolder && hasSel; onClicked: fm.copySelection() }
                 CToolButton { icon: "paste"; text: I18n.tr("Einfügen"); enabled: fm.canPaste && !fm.busy; onClicked: fm.paste() }
                 CToolButton { icon: "rename"; text: I18n.tr("Umbenennen"); enabled: inFolder && fm.selectedCount === 1; onClicked: win.rename() }
                 CToolButton { icon: "trash"; text: I18n.tr("Löschen"); enabled: inFolder && hasSel; onClicked: win.loeschen() }
             }
-
             Row {
-                x: 12
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 4
+                x: -2
+                y: 0
+                spacing: 2
                 visible: inTrash
                 CToolButton { icon: "restore"; text: I18n.tr("Wiederherstellen"); enabled: hasSel; onClicked: fm.restoreSelection() }
                 CToolButton { icon: "trash"; text: I18n.tr("Papierkorb leeren"); onClicked: win.emptyTrash() }
             }
+        }
 
-            CToolButton {
-                id: viewBtn
-                anchors.right: parent.right
-                anchors.rightMargin: 12
-                anchors.verticalCenter: parent.verticalCenter
+        // ---- Inhalt -------------------------------------------------------------------
+        Einlass {
+            id: inhaltFlaeche
+            x: 22
+            anchors.top: fm.page === "pc" ? kopf.bottom : befehle.bottom
+            anchors.topMargin: 12
+            anchors.bottom: fuss.top
+            width: (vorschau.visible ? vorschau.x - 12 : parent.width - 22) - x
+            pad: 6
+        }
+        Item {
+            id: content
+            x: inhaltFlaeche.x + 1
+            y: inhaltFlaeche.y + 4
+            width: inhaltFlaeche.width - 2
+            height: inhaltFlaeche.height - 5
+            clip: true
+
+            PcView {
+                anchors.fill: parent
+                visible: fm.page === "pc"
+                onAddServerRequested: serverDialog.ask({})
+                onServerMenuRequested: (drive, index, src, mx, my) => win.openServerMenu(drive, index, src, mx, my)
+            }
+
+            FolderView {
+                id: folder
+                anchors.fill: parent
                 visible: fm.page !== "pc"
-                icon: fm.view === "list" ? "grid" : "list"
-                text: fm.view === "list" ? I18n.tr("Kacheln") : I18n.tr("Liste")
-                color: Theme.tint(0.06)
-                onClicked: fm.view = (fm.view === "list" ? "tiles" : "list")
+                searchActive: search.text.length > 0
+                onItemMenu: (src, x, y) => {
+                    itemMenu.items = inTrash ? win.trashItemMenu() : win.fileItemMenu()
+                    itemMenu.openAt(src, x, y)
+                }
+                onBackgroundMenu: (src, x, y) => {
+                    if (inTrash) return
+                    bgMenu.openAt(src, x, y)
+                }
             }
-        }
-    }
-
-    // ---- Inhalt -----------------------------------------------------------------
-    Sidebar {
-        id: sidebar
-        width: 230
-        anchors.top: parent.top
-        anchors.bottom: status.top
-        anchors.left: parent.left
-        onAddServerRequested: serverDialog.ask({})
-        onServerMenuRequested: (drive, index, src, mx, my) => win.openServerMenu(drive, index, src, mx, my)
-    }
-
-    Item {
-        id: content
-        anchors.left: sidebar.right
-        anchors.right: parent.right
-        anchors.top: parent.top
-        anchors.bottom: status.top
-
-        PcView {
-            anchors.fill: parent
-            visible: fm.page === "pc"
-            onAddServerRequested: serverDialog.ask({})
-            onServerMenuRequested: (drive, index, src, mx, my) => win.openServerMenu(drive, index, src, mx, my)
-        }
-
-        FolderView {
-            id: folder
-            anchors.fill: parent
-            visible: fm.page !== "pc"
-            searchActive: search.text.length > 0
-            onItemMenu: (src, x, y) => {
-                itemMenu.items = inTrash ? win.trashItemMenu() : win.fileItemMenu()
-                itemMenu.openAt(src, x, y)
-            }
-            onBackgroundMenu: (src, x, y) => {
-                if (inTrash) return
-                bgMenu.openAt(src, x, y)
-            }
-        }
 
         // Rückmeldung „… wurde in den Papierkorb verschoben  [Rückgängig]“
         Rectangle {
@@ -365,23 +420,57 @@ ApplicationWindow {
                 Text { text: fm.busyText; color: Theme.text; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
             }
         }
-    }
+        }
 
-    // ---- Statuszeile ------------------------------------------------------------
-    Rectangle {
-        id: status
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        height: 30
-        color: Theme.surface
-        Rectangle { width: parent.width; height: 1; color: Theme.tint(0.05) }
-        Text {
-            x: 16
-            anchors.verticalCenter: parent.verticalCenter
-            text: fm.page === "pc" ? (fm.drives.length + (fm.drives.length === 1 ? I18n.tr(" Laufwerk") : I18n.tr(" Laufwerke"))) : fm.status
-            color: Theme.text
-            font.pixelSize: 12
+        // ---- Vorschau der Auswahl (rechts, ab mittlerer Fensterbreite) -----------------
+        Vorschau {
+            id: vorschau
+            x: parent.width - width - 22
+            anchors.top: inhaltFlaeche.top
+            anchors.bottom: fuss.top
+            width: 262
+            visible: fm.page !== "pc" && win.width >= 1060
+            onOpenWith: win.openWith()
+        }
+
+        // ---- Fußzeile: Auswahl links, freier Speicher rechts ---------------------------
+        Item {
+            id: fuss
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: 44
+            Text {
+                id: status
+                x: 26
+                anchors.verticalCenter: parent.verticalCenter
+                text: fm.page === "pc" ? (fm.drives.length + (fm.drives.length === 1 ? I18n.tr(" Laufwerk") : I18n.tr(" Laufwerke"))) : fm.status
+                color: Theme.textMuted
+                font.pixelSize: 12
+            }
+            Row {
+                anchors.right: parent.right
+                anchors.rightMargin: 26
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 10
+                visible: fm.speicher.frei !== undefined
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: I18n.tr("%1 von %2 frei").arg(fm.speicher.frei || "").arg(fm.speicher.gesamt || "")
+                    color: Theme.textMuted
+                    font.pixelSize: 12
+                }
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 110; height: 6; radius: 3
+                    color: Theme.track
+                    Rectangle {
+                        width: parent.width * Math.max(0, Math.min(1, fm.speicher.anteil || 0))
+                        height: parent.height; radius: 3
+                        color: (fm.speicher.anteil || 0) > 0.9 ? Theme.flame : Theme.accent
+                    }
+                }
+            }
         }
     }
 
