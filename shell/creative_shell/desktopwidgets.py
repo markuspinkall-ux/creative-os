@@ -191,7 +191,9 @@ def ics_events(text, now=None, days=45):
 
 
 def calendar(urls):
-    events, failed = [], 0
+    # Eigene Termine (z. B. per Sprache: „Gibeon, trag am Samstag um 14 Uhr Zahnarzt ein“) immer dabei
+    from . import termine
+    events, failed = termine.kommende(), 0
     for url in urls:
         if url.startswith("webcal://"):
             url = "https://" + url[len("webcal://"):]
@@ -356,7 +358,8 @@ class DesktopWidget(QObject):
     @Slot()
     def refresh(self):
         value = self.value
-        if self._busy or not self.enabled or not value:
+        # Kalender: auch ohne iCal-Adresse – dann nur die eigenen Termine
+        if self._busy or not self.enabled or (not value and self._kind != "Calendar"):
             return
         self._busy = True
         self._message = tr("Wird geladen …")
@@ -391,9 +394,9 @@ class DesktopWidget(QObject):
             return
         if rows:
             self._rows = rows
-        if data:
+        if data or self._kind == "Calendar":
             self._data = data
-        self._message = message or (tr("Keine Einträge gefunden.") if not rows and not data else "")
+        self._message = message or (tr("Keine Einträge gefunden.") if not rows and not data and self._kind != "Calendar" else "")
         self.changed.emit()
         if self._weather and data.get("lat") is not None:
             self.placeFound.emit(float(data["lat"]), float(data["lon"]))

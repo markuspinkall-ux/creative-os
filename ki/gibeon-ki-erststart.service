@@ -1,0 +1,18 @@
+[Unit]
+Description=Gibeon OS: KI nach der Installation einrichten (Qwen 4, Spracherkennung, Stimme)
+# Nur, wenn man im Installer „KI gleich mit einrichten“ gewählt hat – danach löscht der Dienst die Marke
+ConditionPathExists=/var/lib/creative-ki/beim-start-laden
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/libexec/creative-ki-setup erststart
+# Im Hintergrund, damit man den PC währenddessen normal benutzen kann
+Nice=10
+IOSchedulingClass=idle
+Restart=on-failure
+RestartSec=10min
+
+[Install]
+WantedBy=multi-user.target

@@ -6,6 +6,8 @@ Benutzerkonten dasselbe Modell und es liegt nur einmal auf der Platte.
 
   creative-ki-setup laden <qwen4>
   creative-ki-setup stimme <thorsten|kerstin|…>     (Stimmen fürs Vorlesen, siehe stimmen.json)
+  creative-ki-setup sprache                         (Spracherkennung für den Sprachassistenten Gibeon)
+  creative-ki-setup erststart                       (nach der Installation: alles, was im Installer gewählt wurde)
 
 Ausgabe: Zeilen „FORTSCHRITT <prozent> <text>“, am Ende „FERTIG“ oder „FEHLER <text>“.
 Nur Modelle aus der festen Liste (modelle.json) mit geprüfter SHA-256-Summe.
@@ -20,6 +22,7 @@ import hashlib
 import json
 import os
 import shutil
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -29,6 +32,9 @@ LISTE = Path("/usr/lib/creative-ki/modelle.json")
 ZIEL = Path("/var/lib/creative-ki/modelle")
 STIMMEN_LISTE = Path("/usr/lib/creative-ki/stimmen.json")
 STIMMEN = Path("/var/lib/creative-ki/stimmen")
+SPRACHE_LISTE = Path("/usr/lib/creative-ki/sprache.json")
+SPRACHE = Path("/var/lib/creative-ki/sprache")
+ERSTSTART = Path("/var/lib/creative-ki/beim-start-laden")
 
 
 def melde(text):
@@ -40,9 +46,10 @@ def fehler(text):
     sys.exit(1)
 
 
-def lade_teil(d, vorher, gesamt):
+def lade_teil(d, vorher, gesamt, ordner=None):
     """Eine Datei (Modell oder Teil eines Modells) laden, fortsetzbar, mit SHA-256-Prüfung.
     vorher/gesamt: Bytes aller Teile davor bzw. insgesamt – für eine durchgehende Fortschrittsanzeige."""
+    ZIEL = ordner or globals()["ZIEL"]  # noqa: N806
     ziel = ZIEL / d["datei"]
     if ziel.is_file() and ziel.stat().st_size == d["groesse"]:
         return
@@ -178,7 +185,67 @@ def stimme(info):
     melde("FERTIG")
 
 
+def sprache(info):
+    """Spracherkennung (faster-whisper): das große Modell mit Prüfsumme, die kleinen Textdateien von
+    einem festen Stand (Commit) des Modells – dort ändern sie sich nicht mehr."""
+    ordner = SPRACHE / info["ordner"]
+    ordner.mkdir(parents=True, exist_ok=True)
+    for p in (SPRACHE.parent, SPRACHE, ordner):
+        os.chmod(p, 0o755)
+    gross = [d for d in info["dateien"] if d.get("sha256")]
+    gesamt = sum(d["groesse"] for d in gross) or 1
+    vorher = 0
+    for d in gross:
+        lade_teil({**d, "url": info["quelle"].format(datei=d["datei"])}, vorher, gesamt, ordner)
+        vorher += d["groesse"]
+    for d in info["dateien"]:
+        if d.get("sha256"):
+            continue
+        ziel = ordner / d["datei"]
+        if ziel.is_file() and ziel.stat().st_size > 0:
+            continue
+        for versuch in range(4):
+            try:
+                with urlopen(Request(info["quelle"].format(datei=d["datei"]), headers={"User-Agent": "CreativeOS-KI/1.0"}),
+                             timeout=30) as a:
+                    daten = a.read(32 * 1024 * 1024 + 1)
+                if not daten or len(daten) > 32 * 1024 * 1024:
+                    fehler(tr("Die Spracherkennung ließ sich nicht vollständig laden."))
+                teil = ordner / (d["datei"] + ".teil")
+                teil.write_bytes(daten)
+                os.chmod(teil, 0o644)
+                teil.replace(ziel)
+                break
+            except OSError:
+                time.sleep(2 + versuch * 3)
+        else:
+            fehler(tr("Die Spracherkennung ließ sich nicht vollständig laden. Bitte später noch einmal versuchen."))
+    melde(tr("FORTSCHRITT 100 Fertig"))
+    melde("FERTIG")
+
+
+def erststart():
+    """Nach der Installation (Installer: „KI gleich mit einrichten“): Spracherkennung, Frauenstimme und
+    Qwen 4 nacheinander laden. Klappt etwas nicht, versucht es der Dienst beim nächsten Start wieder."""
+    if not ERSTSTART.exists():
+        melde("FERTIG")
+        return
+    schritte = [["sprache"], ["stimme", "kerstin"], ["laden", "qwen4"]]
+    for s in schritte:
+        r = subprocess.run([sys.executable, "-I", os.path.abspath(__file__), *s])
+        if r.returncode != 0:
+            fehler(tr("Einrichten unterbrochen – neuer Versuch beim nächsten Start."))
+    ERSTSTART.unlink(missing_ok=True)
+    melde("FERTIG")
+
+
 def main():
+    if sys.argv[1:] == ["sprache"]:
+        sprache(json.loads(SPRACHE_LISTE.read_text(encoding="utf-8"))["klein"])
+        return
+    if sys.argv[1:] == ["erststart"]:
+        erststart()
+        return
     if len(sys.argv) == 3 and sys.argv[1] == "stimme":
         stimmen = json.loads(STIMMEN_LISTE.read_text(encoding="utf-8"))
         info = stimmen.get(sys.argv[2])

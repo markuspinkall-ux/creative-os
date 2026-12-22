@@ -124,7 +124,11 @@ Item {
 
             StartButton {
                 open: shell.startMenuOpenOn === root.screenName
+                kiZustand: typeof gibeon !== "undefined" ? gibeon.zustand : "aus"
+                kiPegel: typeof gibeon !== "undefined" ? gibeon.pegel : 0
                 onClicked: shell.toggleStartMenu(root.screenName)
+                // Rechtsklick: Sprachassistent Gibeon an/aus (die Sprechblase erscheint auf diesem Monitor)
+                onRightClicked: if (typeof gibeon !== "undefined") { shell.noteScreen(root.screenName); gibeon.umschalten() }
             }
 
 

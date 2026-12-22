@@ -772,6 +772,8 @@ RUN dnf install -y --skip-unavailable vulkan-loader mesa-vulkan-drivers libgomp 
 COPY ki/modelle.json /usr/lib/creative-ki/modelle.json
 # Stimme des KI-Helfers: Piper (offline) + „Thorsten“; weitere Stimmen lädt man in der App nach
 COPY ki/stimmen.json /usr/lib/creative-ki/stimmen.json
+COPY ki/sprache.json /usr/lib/creative-ki/sprache.json
+COPY ki/gibeon-ki-erststart.service /usr/lib/systemd/system/gibeon-ki-erststart.service
 COPY ki/install-piper.sh /tmp/install-piper.sh
 RUN dnf install -y --skip-unavailable pipewire-utils && dnf clean all \
  && sh /tmp/install-piper.sh /usr/lib/creative-ki && rm -f /tmp/install-piper.sh
@@ -782,7 +784,19 @@ COPY ki/creative-ki.desktop /usr/share/applications/creative-ki.desktop
 COPY ki/creative-ki.svg /usr/share/icons/hicolor/scalable/apps/creative-ki.svg
 COPY ki/org.creativeos.ki.policy /usr/share/polkit-1/actions/org.creativeos.ki.policy
 RUN chmod 755 /usr/libexec/creative-ki-setup /usr/bin/creative-ki-chat \
- && printf 'd /var/lib/creative-ki 0755 root root -\nd /var/lib/creative-ki/modelle 0755 root root -\nd /var/lib/creative-ki/stimmen 0755 root root -\n' > /usr/lib/tmpfiles.d/creative-ki.conf
+ && printf 'd /var/lib/creative-ki 0755 root root -\nd /var/lib/creative-ki/modelle 0755 root root -\nd /var/lib/creative-ki/stimmen 0755 root root -\nd /var/lib/creative-ki/sprache 0755 root root -\n' > /usr/lib/tmpfiles.d/creative-ki.conf \
+ && systemctl enable gibeon-ki-erststart.service
+
+# ---------------------------------------------------------------------------
+# 8b3b2) Gibeon – Sprachassistent (Rechtsklick auf Start): Spracherkennung faster-whisper (MIT) mit
+#        tokenizers (Apache 2.0); CTranslate2 kommt aus dem Übersetzer (unten). Das Modell „small“
+#        lädt creative-ki-setup nach /var/lib/creative-ki/sprache (Installer oder erster Start von Gibeon).
+# ---------------------------------------------------------------------------
+COPY ki/assistent-stubs /usr/lib/gibeon-assistent/stubs
+RUN python3 -m pip install --no-cache-dir --no-deps --only-binary=:all: \
+      --target /usr/lib/gibeon-assistent/vendor 'faster-whisper>=1.1,<2' 'tokenizers>=0.20,<1' 'tqdm>=4.60,<5' \
+ && rm -rf /usr/lib/gibeon-assistent/vendor/bin \
+ && chmod -R a+rX /usr/lib/gibeon-assistent
 
 # ---------------------------------------------------------------------------
 # 8b3c) Übersetzer (Desktop-Widget): CTranslate2 (MIT) und SentencePiece (Apache 2.0) für

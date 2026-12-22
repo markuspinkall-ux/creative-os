@@ -75,10 +75,14 @@ ApplicationWindow {
         return null
     }
 
+    // KI gleich mit einrichten (empfohlen): Qwen 4, Spracherkennung und Stimme für den Sprachassistenten
+    // „Gibeon“ – lädt nach dem ersten Start im Hintergrund
+    property bool kiMitladen: true
+
     function config() {
         return { disk: disk, keyboard: keyboard, fullName: fullName, userName: userName,
                  password: password, password2: password2, hostName: hostName,
-                 lang: lang, timezone: langInfo.zone }
+                 lang: lang, timezone: langInfo.zone, kiMitladen: kiMitladen }
     }
 
     function canGoOn() {
@@ -496,6 +500,37 @@ ApplicationWindow {
                                 Text { anchors.verticalCenter: parent.verticalCenter; text: modelData[0]; color: Theme.textMuted; font.pixelSize: 13 }
                                 Text { x: 130; anchors.verticalCenter: parent.verticalCenter; text: modelData[1]; color: Theme.text; font.pixelSize: 13; font.bold: true; elide: Text.ElideRight; width: parent.width - 130 }
                                 Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.hairline; visible: index < 6 }
+                            }
+                        }
+                    }
+                }
+                // Empfehlung: KI gleich mit einrichten – dann geht „Gibeon“ (Rechtsklick auf Start) sofort
+                Rectangle {
+                    width: parent.width; height: kiRow.implicitHeight + 24; radius: 14
+                    color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.10)
+                    border.color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.45)
+                    Row {
+                        id: kiRow
+                        x: 16; y: 12; width: parent.width - 32; spacing: 14
+                        CSwitch {
+                            anchors.verticalCenter: parent.verticalCenter
+                            checked: win.kiMitladen
+                            label: I18n.tr("KI gleich mit einrichten")
+                            onToggled: function(v) { win.kiMitladen = v }
+                        }
+                        Column {
+                            width: parent.width - 60
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 3
+                            Text {
+                                width: parent.width; wrapMode: Text.WordWrap
+                                text: I18n.tr("KI gleich mit einrichten (empfohlen)")
+                                color: Theme.text; font.pixelSize: 13; font.bold: true
+                            }
+                            Text {
+                                width: parent.width; wrapMode: Text.WordWrap
+                                text: I18n.tr("Qwen 4, Spracherkennung und Frauenstimme für den Sprachassistenten „Gibeon“ – dann kannst du ihn direkt nach dem ersten Start nutzen (Rechtsklick auf Start). Lädt im Hintergrund rund 34 GB aus dem Internet; den PC kannst du dabei normal benutzen.")
+                                color: Theme.textMuted; font.pixelSize: 12
                             }
                         }
                     }
