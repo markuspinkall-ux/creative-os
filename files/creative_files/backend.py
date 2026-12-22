@@ -149,10 +149,10 @@ class FileManager(QObject):
     drivesChanged = Signal()
     busyChanged = Signal()
     workDone = Signal(object)   # aus Hintergrund-Threads
-    propertiesReady = Signal(object)
+    propertiesReady = Signal("QVariantMap")   # als JS-Objekt in QML (object käme dort leer an)
     cloudFolderReady = Signal(object)
     serverResult = Signal(bool, str)   # Ergebnis von „Server hinzufügen“ (ok, Fehlertext)
-    serverLinkRequested = Signal(object)  # ftp://-Link ohne gespeicherte Verknüpfung: Dialog vorbelegen
+    serverLinkRequested = Signal("QVariantMap")  # ftp://-Link ohne gespeicherte Verknüpfung: Dialog vorbelegen
     speicherChanged = Signal()
     _speicherFertig = Signal(object)      # (Pfad, Angaben) aus dem Hintergrund
 
@@ -737,7 +737,21 @@ class FileManager(QObject):
         self.propertiesReady.emit(info)
         paths = [i["path"] for i in sel]
 
+        # Auf dem Gibeon Server zeigt SMB keine echten Rechte – dort beim Server Center nachfragen
+        server = self._gibeon_ort(str(p)) if len(sel) == 1 and mode >= 0 else None
+        if server:
+            info["mode"] = -1          # erst zeigen, wenn die echten Rechte da sind
+
         def work():
+            if server:
+                try:
+                    from creative_shell import gibeon_server
+                    r = gibeon_server.rechte(str(p))
+                    info["mode"] = int(r.get("modus", ""), 8)
+                    info["owner"] = r.get("besitzer", "")
+                except Exception as e:  # noqa: BLE001 – ohne Rechte zeigen, statt gar nichts
+                    info["modeHint"] = str(e)
+                self.propertiesReady.emit(dict(info))
             total, count = 0, 0
             for path in paths:
                 pp = Path(path)
@@ -760,9 +774,28 @@ class FileManager(QObject):
 
         threading.Thread(target=work, daemon=True).start()
 
+    @staticmethod
+    def _gibeon_ort(path):
+        try:
+            from creative_shell import gibeon_server
+            return gibeon_server.ort_in_freigabe(path)
+        except Exception:  # noqa: BLE001
+            return None
+
     @Slot(str, int, result=bool)
     def setPermissions(self, path, mode):
-        """Rechte setzen (Eigenschaften › Rechte) – lokal, auf USB-Sticks und auf SFTP-Servern."""
+        """Rechte setzen (Eigenschaften › Rechte) – lokal, auf USB-Sticks, auf SFTP-Servern und auf dem
+        Gibeon Server (dort über das Server Center, weil SMB keine Linux-Rechte kennt)."""
+        if self._gibeon_ort(path):
+            try:
+                from creative_shell import gibeon_server
+                gibeon_server.rechte(path, f"{mode & 0o777:03o}")
+            except Exception as e:  # noqa: BLE001
+                self._show_toast(str(e))
+                return False
+            self._show_toast(tr("Rechte für „{v0}“ gesetzt ({v1}).", v0=Path(path).name, v1=f"{mode & 0o777:03o}"))
+            self.refresh()
+            return True
         try:
             os.chmod(path, mode & 0o777)
         except PermissionError:
