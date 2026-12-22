@@ -524,3 +524,111 @@ def library(root=None):
         g["minutes"] = minutes
     out = sorted(games.values(), key=lambda g: (-g["lastPlayed"], g["name"].casefold()))
     return root, [g for g in out if g["name"]]
+
+
+# ---- Startoptionen: „gibeon-spiel %command%“ (Breitbild über mehrere Monitore) -------------------
+# Steam startet jedes Spiel dann über /usr/bin/gibeon-spiel. Das Programm entscheidet bei jedem
+# Start selbst, ob Breitbild an ist – ist es aus, startet es das Spiel unverändert.
+SPIEL_WRAPPER = "gibeon-spiel"
+_START = re.compile(r'"launchoptions"[ \t]*"((?:[^"\\]|\\.)*)"', re.IGNORECASE)
+
+
+def _vdf_wert(s):
+    return s.replace("\\\\", "\0").replace('\\"', '"').replace("\0", "\\")
+
+
+def _vdf_text(s):
+    return s.replace("\\", "\\\\").replace('"', '\\"')
+
+
+def mit_wrapper(alt):
+    """Startoption um gibeon-spiel ergänzen – vorhandene Optionen des Nutzers bleiben erhalten."""
+    alt = alt or ""
+    if SPIEL_WRAPPER in alt:
+        return alt
+    if "%command%" in alt:
+        return alt.replace("%command%", SPIEL_WRAPPER + " %command%", 1)
+    return (SPIEL_WRAPPER + " %command% " + alt.strip()).strip()
+
+
+def ohne_wrapper(alt):
+    neu = (alt or "").replace(SPIEL_WRAPPER + " %command%", "%command%")
+    return "" if neu.strip() == "%command%" else neu
+
+
+def localconfigs(root):
+    if root is None:
+        return []
+    return sorted(p for p in (Path(root) / "userdata").glob("*/config/localconfig.vdf") if p.parent.parent.name != "0")
+
+
+def startoptionen_text(text, appids, an):
+    """localconfig.vdf-Text anpassen → (neuer Text, Anzahl geänderter Spiele)."""
+    apps_key = ("userlocalconfigstore", "software", "valve", "steam", "apps")
+    geaendert = 0
+    for appid in appids:
+        blocks = _vdf_blocks(text)
+        blk = blocks.get(apps_key + (str(appid),))
+        if blk:
+            innen = text[blk[0]:blk[1]]
+            m = _START.search(innen)
+            alt = _vdf_wert(m.group(1)) if m else ""
+            neu = mit_wrapper(alt) if an else ohne_wrapper(alt)
+            if neu == alt:
+                continue
+            if m:
+                a, b = blk[0] + m.start(1), blk[0] + m.end(1)
+                text = text[:a] + _vdf_text(neu) + text[b:]
+            else:
+                text = text[:blk[0]] + f'\n\t\t\t\t\t\t"LaunchOptions"\t\t"{_vdf_text(neu)}"' + text[blk[0]:]
+            geaendert += 1
+        elif an and apps_key in blocks:
+            at = blocks[apps_key][0]
+            text = (text[:at] + f'\n\t\t\t\t\t"{appid}"\n\t\t\t\t\t{{\n\t\t\t\t\t\t"LaunchOptions"\t\t'
+                    f'"{_vdf_text(mit_wrapper(""))}"\n\t\t\t\t\t}}' + text[at:])
+            geaendert += 1
+    return text, geaendert
+
+
+def startoptionen_setzen(root, appids, an=True):
+    """Für alle Steam-Konten dieses Nutzers. Nur aufrufen, wenn Steam nicht läuft – sonst
+    überschreibt Steam die Datei beim Beenden. → Anzahl geänderter Spiele."""
+    summe = 0
+    for vdf in localconfigs(root):
+        try:
+            text = vdf.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        neu, n = startoptionen_text(text, appids, an)
+        if not n:
+            continue
+        try:
+            backup = vdf.with_name("localconfig.vdf.gibeon-sicherung")
+            if not backup.exists():
+                backup.write_text(text, encoding="utf-8")
+            tmp = vdf.with_suffix(".gibeon-neu")
+            tmp.write_text(neu, encoding="utf-8")
+            tmp.replace(vdf)
+            summe += n
+        except OSError:
+            continue
+    return summe
+
+
+def startoptionen_stand(root, appids):
+    """Welche dieser Spiele starten schon über gibeon-spiel? → Menge der appids."""
+    apps_key = ("userlocalconfigstore", "software", "valve", "steam", "apps")
+    mit = set()
+    for vdf in localconfigs(root):
+        try:
+            text = vdf.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        blocks = _vdf_blocks(text)
+        for appid in appids:
+            blk = blocks.get(apps_key + (str(appid),))
+            if blk:
+                m = _START.search(text[blk[0]:blk[1]])
+                if m and SPIEL_WRAPPER in m.group(1):
+                    mit.add(appid)
+    return mit

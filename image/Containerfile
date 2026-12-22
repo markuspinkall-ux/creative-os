@@ -38,7 +38,7 @@ RUN (dnf swap -y mesa-va-drivers mesa-va-drivers-freeworld \
 # 3) Spiele: Steam fest im System-Abbild (lässt sich nicht entfernen),
 #    Controller-Unterstützung, GameMode, Vulkan
 # ---------------------------------------------------------------------------
-RUN dnf install -y steam steam-devices gamemode mangohud vulkan-tools \
+RUN dnf install -y steam steam-devices gamemode mangohud gamescope vulkan-tools \
  && dnf clean all
 
 # Beleuchtung der Grafikkarte (Systemsteuerung › Grafikkarte): OpenRGB spricht RGB-Karten über I²C an.
@@ -405,9 +405,10 @@ RUN chmod 755 /usr/bin/creative-taskmanager
 RUN dnf install -y --skip-unavailable python3-evdev && dnf clean all
 COPY gamelauncher/creative_gamelauncher /usr/lib/creative-gamelauncher/creative_gamelauncher
 COPY gamelauncher/bin/creative-gamelauncher /usr/bin/creative-gamelauncher
+COPY gamelauncher/bin/gibeon-spiel /usr/bin/gibeon-spiel
 COPY gamelauncher/creative-gamelauncher.desktop /usr/share/applications/creative-gamelauncher.desktop
 COPY gamelauncher/creative-gamelauncher.svg /usr/share/icons/hicolor/scalable/apps/creative-gamelauncher.svg
-RUN chmod 755 /usr/bin/creative-gamelauncher
+RUN chmod 755 /usr/bin/creative-gamelauncher /usr/bin/gibeon-spiel
 
 # fuse-libs (FUSE 2) brauchen AppImages zum Starten (z. B. Recomp Launcher).
 # Der Epic Games Launcher ist seit Dez. 2026 nicht mehr dabei.

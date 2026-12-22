@@ -67,8 +67,30 @@ Window {
         tiles.positionViewAtIndex(index, ListView.Contain)
         gameList.positionViewAtIndex(index, ListView.Contain)
     }
+    // ---- Breitbild-Feld (über mehrere Monitore) -----------------------------------------------------
+    property bool bbOffen: false
+    property int bbIndex: 0
+    readonly property int bbZeilen: 1 + launcher.breitbildMonitore.length + (launcher.breitbildWartet ? 1 : 0) + 1
+    function bbOeffnen() { launcher.breitbildAktualisieren(); bbIndex = 0; bbOffen = true }
+    function bbWaehlen(i) {
+        const n = launcher.breitbildMonitore.length
+        if (i === 0) launcher.setBreitbild(!launcher.breitbildAn)
+        else if (i <= n) { const m = launcher.breitbildMonitore[i - 1]; launcher.setBreitbildMonitor(m.name, !m.an) }
+        else if (launcher.breitbildWartet && i === n + 1) launcher.steamNeuStarten()
+        else bbOffen = false
+    }
+    function bbHandle(name) {
+        switch (name) {
+        case "up": bbIndex = Math.max(0, bbIndex - 1); break
+        case "down": bbIndex = Math.min(bbZeilen - 1, bbIndex + 1); break
+        case "a": bbWaehlen(bbIndex); break
+        case "b": case "menu": case "view": bbOffen = false; break
+        }
+    }
+
     function handle(name) {
         if (!win.active) return              // Spiel läuft oder anderes Fenster vorne
+        if (bbOffen) { bbHandle(name); return }
         switch (name) {
         case "left": if (!listMode) move(-1); break
         case "right": if (!listMode) move(1); break
@@ -82,6 +104,7 @@ Window {
         case "menu": Qt.quit(); break
         case "view": toggleView(); break
         case "refresh": launcher.refresh(); break
+        case "breitbild": bbOeffnen(); break
         }
     }
 
@@ -104,6 +127,7 @@ Window {
             map[Qt.Key_I] = "x"; map[Qt.Key_D] = "y"
             map[Qt.Key_PageUp] = "lb"; map[Qt.Key_PageDown] = "rb"
             map[Qt.Key_F5] = "refresh"
+            map[Qt.Key_Escape] = "b"; map[Qt.Key_W] = "breitbild"
             if (event.key === Qt.Key_Tab) { win.handle(event.modifiers & Qt.ShiftModifier ? "lb" : "rb"); event.accepted = true; return }
             if (map[event.key] !== undefined) { win.handle(map[event.key]); event.accepted = true }
         }
@@ -277,6 +301,51 @@ Window {
                         Accessible.name: modelData.k === "turbo" ? I18n.tr("Turbo beim Spielen") : I18n.tr("FPS-Anzeige im Spiel")
                     }
                 }
+            }
+            // Breitbild über mehrere Monitore: öffnet das Feld mit Schalter und Monitorwahl
+            Rectangle {
+                id: bbChip
+                anchors.verticalCenter: parent.verticalCenter
+                readonly property bool on: launcher.breitbildAn
+                width: bbChipRow.implicitWidth + win.px(28)
+                height: win.px(40)
+                radius: height / 2
+                color: on ? "transparent" : (bbChipMouse.containsMouse ? Theme.pressed : (Theme.light ? "#ffffff" : Theme.raised))
+                gradient: on ? bbVerlauf : null
+                Gradient {
+                    id: bbVerlauf
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: "#5b67f0" }
+                    GradientStop { position: 1; color: "#8b5cf6" }
+                }
+                border.color: on ? "transparent" : Theme.hairline
+                Row {
+                    id: bbChipRow
+                    anchors.centerIn: parent
+                    spacing: win.px(6)
+                    // drei kleine Monitore nebeneinander
+                    Row {
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: win.px(2)
+                        Repeater {
+                            model: 3
+                            Rectangle {
+                                width: win.px(9); height: win.px(12); radius: win.px(2)
+                                color: "transparent"
+                                border.width: Math.max(1, win.px(2))
+                                border.color: bbChip.on ? "#ffffff" : Theme.text
+                            }
+                        }
+                    }
+                    Text {
+                        text: I18n.tr("Breitbild")
+                        color: bbChip.on ? "#ffffff" : Theme.text
+                        font.family: Theme.fontFamily; font.pixelSize: win.px(15); font.bold: true
+                    }
+                }
+                MouseArea { id: bbChipMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.bbOffen ? (win.bbOffen = false) : win.bbOeffnen() }
+                Accessible.role: Accessible.Button
+                Accessible.name: I18n.tr("Breitbild über mehrere Monitore")
             }
             // Ansicht: Kacheln | Liste
             Rectangle {
@@ -696,6 +765,200 @@ Window {
                 Text { text: modelData.t; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: win.px(16); anchors.verticalCenter: parent.verticalCenter }
             }
         }
+    }
+
+    // ---- Breitbild-Feld ------------------------------------------------------------------------------
+    MouseArea {
+        anchors.fill: parent
+        visible: win.bbOffen
+        onClicked: win.bbOffen = false
+    }
+    Rectangle {
+        id: bbFeld
+        visible: win.bbOffen
+        anchors.right: parent.right
+        anchors.rightMargin: win.px(64)
+        y: win.px(100)
+        width: win.px(600)
+        height: bbSpalte.implicitHeight + win.px(48)
+        radius: win.px(28)
+        color: Theme.light ? Qt.rgba(1, 1, 1, 0.97) : Theme.raised
+        border.color: Qt.rgba(1, 1, 1, 0.95)
+        MouseArea { anchors.fill: parent }          // Klicks nicht durchreichen
+
+        Column {
+            id: bbSpalte
+            x: win.px(28)
+            y: win.px(24)
+            width: parent.width - win.px(56)
+            spacing: win.px(14)
+
+            Text {
+                text: I18n.tr("Breitbild über mehrere Monitore")
+                color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: win.px(24); font.bold: true
+            }
+            Text {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                text: I18n.tr("Das Spiel läuft über alle gewählten Monitore – nicht doppelt, sondern als ein breites Bild. Ideal für Rennspiele.")
+                color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: win.px(16)
+            }
+
+            // Zeile 0: Schalter
+            BbZeile {
+                zeile: 0
+                titel: I18n.tr("Breitbild einschalten")
+                unter: launcher.breitbildAn ? I18n.tr("An – gilt für alle Steam-Spiele") : I18n.tr("Aus – Spiele laufen auf einem Monitor")
+                schalter: true
+                an: launcher.breitbildAn
+            }
+
+            // Monitore
+            Text {
+                visible: launcher.breitbildMonitore.length > 0
+                topPadding: win.px(4)
+                text: I18n.tr("MONITORE, DIE MITSPIELEN")
+                color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: win.px(13); font.bold: true; font.letterSpacing: 1.2
+            }
+            Repeater {
+                model: launcher.breitbildMonitore
+                delegate: BbZeile {
+                    required property var modelData
+                    required property int index
+                    zeile: index + 1
+                    titel: I18n.tr("Monitor %1").arg(modelData.nummer) + "  ·  " + modelData.name
+                    unter: modelData.text
+                    an: modelData.an
+                }
+            }
+            Text {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                text: launcher.breitbildText
+                color: Theme.accent; font.family: Theme.fontFamily; font.pixelSize: win.px(17); font.bold: true
+            }
+            Text {
+                visible: launcher.breitbildHinweis.length > 0
+                width: parent.width
+                wrapMode: Text.WordWrap
+                text: launcher.breitbildHinweis
+                color: Theme.flame; font.family: Theme.fontFamily; font.pixelSize: win.px(15)
+            }
+
+            // Steam muss einmal neu starten, damit die Startoptionen greifen
+            Rectangle {
+                visible: launcher.breitbildWartet
+                width: parent.width
+                height: wartetText.implicitHeight + win.px(80)
+                radius: win.px(18)
+                color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.09)
+                Text {
+                    id: wartetText
+                    x: win.px(18); y: win.px(14)
+                    width: parent.width - win.px(36)
+                    wrapMode: Text.WordWrap
+                    text: I18n.tr("Steam läuft gerade. Damit Breitbild greift, muss Steam einmal neu starten.")
+                    color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: win.px(15)
+                }
+                BbKnopf {
+                    x: win.px(18)
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: win.px(12)
+                    zeile: 1 + launcher.breitbildMonitore.length
+                    text: I18n.tr("Steam neu starten")
+                }
+            }
+
+            Text {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                text: I18n.tr("Im Spiel als Auflösung die volle Breite wählen. Rennspiele wie Assetto Corsa, F1 oder Euro Truck Simulator haben dazu einen eigenen Modus für drei Monitore mit richtigem Blickwinkel.")
+                color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: win.px(14)
+            }
+            Row {
+                spacing: win.px(16)
+                BbKnopf {
+                    zeile: win.bbZeilen - 1
+                    text: I18n.tr("Fertig")
+                    primaer: true
+                }
+                Row {
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: win.px(8)
+                    Hint { glyph: "B"; anchors.verticalCenter: parent.verticalCenter }
+                    Text { text: I18n.tr("Schließen"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: win.px(15); anchors.verticalCenter: parent.verticalCenter }
+                }
+            }
+        }
+    }
+
+    component BbZeile: Rectangle {
+        id: z
+        property int zeile: 0
+        property string titel
+        property string unter
+        property bool an: false
+        property bool schalter: false
+        readonly property bool fokus: win.bbIndex === zeile
+        width: bbSpalte.width
+        height: win.px(64)
+        radius: win.px(16)
+        color: fokus ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.12) : (zm.containsMouse ? Theme.hover : Theme.tint(0.04))
+        border.color: fokus ? Theme.accent : "transparent"
+        border.width: Math.max(1, win.px(2))
+        Column {
+            x: win.px(18)
+            anchors.verticalCenter: parent.verticalCenter
+            Text { text: z.titel; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: win.px(17); font.bold: true }
+            Text { text: z.unter; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: win.px(14) }
+        }
+        // Schalter oder Häkchen
+        Rectangle {
+            visible: z.schalter
+            anchors.right: parent.right; anchors.rightMargin: win.px(18)
+            anchors.verticalCenter: parent.verticalCenter
+            width: win.px(56); height: win.px(32); radius: height / 2
+            color: z.an ? Theme.accent : Theme.track
+            Rectangle {
+                width: parent.height - win.px(8); height: width; radius: width / 2
+                anchors.verticalCenter: parent.verticalCenter
+                x: z.an ? parent.width - width - win.px(4) : win.px(4)
+                color: "#ffffff"
+                Behavior on x { NumberAnimation { duration: 140 } }
+            }
+        }
+        Rectangle {
+            visible: !z.schalter
+            anchors.right: parent.right; anchors.rightMargin: win.px(18)
+            anchors.verticalCenter: parent.verticalCenter
+            width: win.px(30); height: width; radius: win.px(8)
+            color: z.an ? Theme.accent : "transparent"
+            border.color: z.an ? Theme.accent : Theme.textMuted
+            border.width: Math.max(1, win.px(2))
+            Text { anchors.centerIn: parent; visible: z.an; text: "✓"; color: "#ffffff"; font.pixelSize: win.px(18); font.bold: true }
+        }
+        MouseArea { id: zm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { win.bbIndex = z.zeile; win.bbWaehlen(z.zeile) } }
+        Accessible.role: z.schalter ? Accessible.CheckBox : Accessible.CheckBox
+        Accessible.name: z.titel
+        Accessible.checked: z.an
+    }
+
+    component BbKnopf: Rectangle {
+        id: k
+        property int zeile: 0
+        property string text
+        property bool primaer: false
+        readonly property bool fokus: win.bbIndex === zeile
+        width: kt.implicitWidth + win.px(44)
+        height: win.px(48)
+        radius: height / 2
+        color: primaer ? Theme.accent : (km.containsMouse ? Theme.hover : (Theme.light ? "#ffffff" : Theme.raised))
+        border.color: fokus ? Theme.text : (primaer ? Theme.accent : Theme.hairline)
+        border.width: fokus ? Math.max(2, win.px(3)) : 1
+        Text { id: kt; anchors.centerIn: parent; text: k.text; color: k.primaer ? "#ffffff" : Theme.text; font.family: Theme.fontFamily; font.pixelSize: win.px(16); font.bold: true }
+        MouseArea { id: km; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { win.bbIndex = k.zeile; win.bbWaehlen(k.zeile) } }
+        Accessible.role: Accessible.Button
+        Accessible.name: k.text
     }
 
     // ---- Meldung -------------------------------------------------------------------------------------
