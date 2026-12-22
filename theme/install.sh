@@ -40,6 +40,15 @@ if [ -f "$KWINRC" ]; then
     fi
 fi
 
+# Mauszeiger „Gibeon“: lila Pfeil, alle anderen Zeiger erbt das Thema von Breeze
+rm -rf /usr/share/icons/Gibeon
+mkdir -p /usr/share/icons
+cp -a cursor/Gibeon /usr/share/icons/Gibeon
+rm -f /usr/share/icons/Gibeon/vorschau.png
+mkdir -p /usr/share/icons/default
+printf '[Icon Theme]\nInherits=Gibeon\n' > /usr/share/icons/default/index.theme
+printf '[Mouse]\ncursorTheme=Gibeon\ncursorSize=24\n' > "$XDG/kcminputrc"
+
 # Breeze-Rahmen-Einstellungen (runde Ecken, großer weicher Schatten, keine Trennlinie)
 install -Dm644 breezerc "$XDG/breezerc"
 
@@ -143,7 +152,7 @@ if command -v dconf >/dev/null 2>&1; then
 gtk-theme='Adwaita-dark'
 color-scheme='prefer-dark'
 icon-theme='Creative'
-cursor-theme='breeze_cursors'
+cursor-theme='Gibeon'
 font-name='Arial 10'
 accent-color='blue'
 DCONF

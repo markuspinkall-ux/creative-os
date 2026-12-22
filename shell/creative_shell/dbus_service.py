@@ -78,6 +78,13 @@ class ShellBus(QObject):
     def hideFromStartMenu(self, desktop_id):
         self._apps.hideFromStartMenu(desktop_id)
 
+    # ---- Startmenü › Qwen 4: Chat-Fenster des KI-Helfers als eigenes Programm ----
+    @Slot()
+    def openKiChat(self):
+        ki = self._widgets.get("ki") if isinstance(self._widgets, dict) else None
+        if ki is not None:
+            ki.openChat("", "")
+
     # ---- Zähler am Taskleisten-Symbol (z. B. ungelesene WhatsApp-Nachrichten) ----
     @Slot(str, int)
     def setBadge(self, app, count):

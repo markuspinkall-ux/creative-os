@@ -3,10 +3,12 @@
     "datum": "2026-12-22",
     "titel": "Neues Fensterdesign und Breitbild im Game Hub",
     "neu": [
-      "Game Hub: Breitbild über mehrere Monitore – das Spiel läuft nicht doppelt, sondern als ein breites Bild über 2 oder 3 Monitore (wie NVIDIA Surround), ideal für Rennspiele. Einschalten über „Breitbild“ oben im Game Hub (oder Taste W), dort auch wählen, welche Monitore mitspielen. Gibeon OS startet das Spiel dann in Gamescope mit der Gesamtauflösung, z. B. 5760 × 1080"
+      "Game Hub: Breitbild über mehrere Monitore – das Spiel läuft nicht doppelt, sondern als ein breites Bild über 2 oder 3 Monitore (wie NVIDIA Surround), ideal für Rennspiele. Einschalten über „Breitbild“ oben im Game Hub (oder Taste W), dort auch wählen, welche Monitore mitspielen. Gibeon OS startet das Spiel dann in Gamescope mit der Gesamtauflösung, z. B. 5760 × 1080",
+      "Qwen 4 als eigenes Programm: Startmenü › KI Tools › Qwen 4 öffnet das Chat-Fenster des KI-Helfers – mit eigenem Symbol in der Taskleiste. Widget und Programm teilen sich dasselbe Modell"
     ],
     "verbessert": [
-      "Neues Fensterdesign für Systemsteuerung und Dateien: Die Einträge links sind jetzt kleine Karten, der ausgewählte hebt sich weiß ab. Rechts liegt ein helles Blatt mit großer Überschrift, die Einstellungen stehen in eingelassenen Gruppen mit kleinen Überschriften. Dateien zeigt rechts eine Vorschau der ausgewählten Datei (Bild, Typ, Größe, Datum, Öffnen) und unten, wie viel Platz auf dem Laufwerk frei ist"
+      "Neues Fensterdesign für Systemsteuerung und Dateien: Die Einträge links sind jetzt kleine Karten, der ausgewählte hebt sich weiß ab. Rechts liegt ein helles Blatt mit großer Überschrift, die Einstellungen stehen in eingelassenen Gruppen mit kleinen Überschriften. Dateien zeigt rechts eine Vorschau der ausgewählten Datei (Bild, Typ, Größe, Datum, Öffnen) und unten, wie viel Platz auf dem Laufwerk frei ist",
+      "Neuer Mauszeiger: ein lila Pfeil mit weißem Rand – überall in Gibeon OS, auch auf dem Anmeldebildschirm. Hand, Textcursor und die übrigen Zeiger bleiben wie gewohnt"
     ],
     "behoben": []
   },

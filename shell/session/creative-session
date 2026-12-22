@@ -74,6 +74,10 @@ done
 export XDG_DATA_DIRS="/usr/share/creative-os/data:$data"
 # Graphit-Farben für Qt- und GTK-Programme
 export QT_QPA_PLATFORMTHEME=kde
+# Mauszeiger „Gibeon“ (lila Pfeil) – auch für Programme über XWayland, die nur diese Variablen lesen.
+# Wer in ~/.config/kcminputrc ein anderes Thema gewählt hat, behält es.
+zeiger="$(sed -n 's/^cursorTheme=//p' "$HOME/.config/kcminputrc" 2>/dev/null | head -n1)"
+export XCURSOR_THEME="${zeiger:-Gibeon}" XCURSOR_SIZE="${XCURSOR_SIZE:-24}"
 [ -x /usr/libexec/creative-theme-user ] && /usr/libexec/creative-theme-user
 # Anmelden beendet den Server-Modus: pausierte Dienste und Energieprofil zurück
 # (mehrmals versuchen: direkt nach der Anmeldung ist die Sitzung evtl. noch nicht „aktiv“)

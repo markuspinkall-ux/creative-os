@@ -776,8 +776,12 @@ COPY ki/install-piper.sh /tmp/install-piper.sh
 RUN dnf install -y --skip-unavailable pipewire-utils && dnf clean all \
  && sh /tmp/install-piper.sh /usr/lib/creative-ki && rm -f /tmp/install-piper.sh
 COPY ki/creative-ki-setup /usr/libexec/creative-ki-setup
+# Startmenü › Qwen 4: das Chat-Fenster des KI-Helfers als eigenes Programm
+COPY ki/creative-ki-chat /usr/bin/creative-ki-chat
+COPY ki/creative-ki.desktop /usr/share/applications/creative-ki.desktop
+COPY ki/creative-ki.svg /usr/share/icons/hicolor/scalable/apps/creative-ki.svg
 COPY ki/org.creativeos.ki.policy /usr/share/polkit-1/actions/org.creativeos.ki.policy
-RUN chmod 755 /usr/libexec/creative-ki-setup \
+RUN chmod 755 /usr/libexec/creative-ki-setup /usr/bin/creative-ki-chat \
  && printf 'd /var/lib/creative-ki 0755 root root -\nd /var/lib/creative-ki/modelle 0755 root root -\nd /var/lib/creative-ki/stimmen 0755 root root -\n' > /usr/lib/tmpfiles.d/creative-ki.conf
 
 # ---------------------------------------------------------------------------

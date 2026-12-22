@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Qwen 4
+Name[en]=Qwen 4
+GenericName=KI-Helfer
+GenericName[en]=AI Assistant
+Comment=Lokale KI fragen – Wissen, Erklärungen, Texte. Läuft komplett auf deinem PC
+Comment[en]=Ask a local AI – knowledge, explanations, texts. Runs entirely on your PC
+Exec=creative-ki-chat
+Icon=creative-ki
+Terminal=false
+Categories=Utility;
+Keywords=KI;AI;Qwen;Chat;Fragen;Helfer;Assistent;
+Keywords[en]=AI;Qwen;Chat;Questions;Assistant;
+StartupWMClass=creative-ki

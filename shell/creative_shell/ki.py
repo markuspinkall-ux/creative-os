@@ -252,6 +252,20 @@ class KiHelfer(QObject):
     def openChat(self, screen, text):
         self.chatRequested.emit(screen or "", text or "")
 
+    @Slot(bool)
+    def programmKennung(self, an):
+        """Das Chat-Fenster als eigenes Programm „Qwen 4“ (Symbol und Name in der Taskleiste):
+        Wayland liest die App-Kennung beim Öffnen eines Fensters – kurz umstellen, dann zurück."""
+        app = QGuiApplication.instance()
+        if app is None:
+            return
+        if an:
+            self._kennung_vorher = app.desktopFileName()
+            app.setDesktopFileName("creative-ki")
+        elif getattr(self, "_kennung_vorher", None) is not None:
+            app.setDesktopFileName(self._kennung_vorher)
+            self._kennung_vorher = None
+
     @Slot()
     def toggle(self):
         try:

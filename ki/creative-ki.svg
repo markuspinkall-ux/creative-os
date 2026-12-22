@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Qwen 4 / KI-Helfer: Sprechblase mit KI-Funken auf Aurora-Violett -->
+  <defs>
+    <linearGradient id="g" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5b67f0"/>
+      <stop offset="1" stop-color="#9b5cf0"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#g)"/>
+  <path d="M15 22a7 7 0 0 1 7-7h20a7 7 0 0 1 7 7v12a7 7 0 0 1-7 7H28l-8 7v-7.4A7 7 0 0 1 15 34z" fill="#ffffff" opacity="0.95"/>
+  <path d="M32 19.5l2.2 5.3 5.3 2.2-5.3 2.2L32 34.5l-2.2-5.3-5.3-2.2 5.3-2.2z" fill="#6a4de1"/>
+  <path d="M41.5 31l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#ffb199"/>
+</svg>

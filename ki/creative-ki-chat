@@ -1,0 +1,5 @@
+#!/bin/sh
+# Startmenü › Qwen 4: öffnet das Chat-Fenster des KI-Helfers. Das Fenster gehört zur Shell –
+# so teilen sich Programm, Widget und Sprachassistent ein und dasselbe geladene Modell.
+exec gdbus call --session --dest org.creativeos.Shell --object-path /Shell \
+    --method org.creativeos.Shell.openKiChat >/dev/null

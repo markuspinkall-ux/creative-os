@@ -52,7 +52,7 @@ if command -v gsettings >/dev/null 2>&1; then
     else
         gs icon-theme "Creative"
     fi
-    gs cursor-theme "breeze_cursors"
+    gs cursor-theme "Gibeon"
     gs font-name "Arial 10"
     gs accent-color "blue"
 fi

@@ -16,10 +16,15 @@ Window {
     minimumWidth: 380
     minimumHeight: 460
     color: Theme.surface
-    flags: Qt.Dialog
+    // Eigenes Programm „Qwen 4“ (Startmenü) – mit Symbol in der Taskleiste
+    flags: Qt.Window
 
     function openChat(prefill) {
-        show()
+        if (!visible) {
+            ki.programmKennung(true)
+            show()
+            Qt.callLater(() => ki.programmKennung(false))
+        }
         raise()
         requestActivate()
         if (prefill !== undefined && prefill.length) input.text = prefill
