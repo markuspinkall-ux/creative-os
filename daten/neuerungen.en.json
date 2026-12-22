@@ -1,8 +1,10 @@
 [
  {
   "datum": "2026-12-22",
-  "titel": "New window design",
-  "neu": [],
+  "titel": "New window design and widescreen in the Game Hub",
+  "neu": [
+   "Game Hub: widescreen across multiple monitors – the game isn’t mirrored but runs as one wide picture across 2 or 3 monitors (like NVIDIA Surround), ideal for racing games. Turn it on with “Widescreen” at the top of the Game Hub (or the W key), where you also choose which monitors take part. Gibeon OS then starts the game in Gamescope at the combined resolution, e.g. 5760 × 1080"
+  ],
   "verbessert": [
    "New window design for Settings and Files: the entries on the left are now small cards, and the selected one stands out in white. On the right is a light sheet with a large heading, and settings sit in recessed groups with small headings. Files shows a preview of the selected file on the right (picture, type, size, date, Open) and, at the bottom, how much space is free on the drive"
   ],
