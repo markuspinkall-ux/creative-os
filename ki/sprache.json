@@ -1,0 +1,14 @@
+{
+  "klein": {
+    "name": "Whisper Small (Spracherkennung, mehrsprachig)",
+    "beschreibung": "faster-whisper-small (MIT-Lizenz) – rund 490 MB, läuft auf dem Prozessor",
+    "ordner": "faster-whisper-small",
+    "quelle": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/{datei}",
+    "dateien": [
+      {"datei": "model.bin", "groesse": 483546902, "sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671"},
+      {"datei": "config.json"},
+      {"datei": "tokenizer.json"},
+      {"datei": "vocabulary.txt"}
+    ]
+  }
+}

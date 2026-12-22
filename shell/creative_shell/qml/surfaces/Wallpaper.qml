@@ -1726,7 +1726,7 @@ Item {
                 visible: extraKalender.events.length === 0
                 width: parent.width
                 text: calendarWidget.value ? (calendarWidget.message || I18n.tr("Keine Termine in den nächsten Wochen"))
-                                           : I18n.tr("Über das Zahnrad deinen Kalender verbinden (iCal-Adresse).")
+                                           : I18n.tr("Über das Zahnrad deinen Kalender verbinden (iCal-Adresse) – oder sag: „Gibeon, trag am Samstag um 14 Uhr Zahnarzt ein“.")
                 color: Theme.textMuted
                 font.family: Theme.fontFamily
                 font.pixelSize: 12

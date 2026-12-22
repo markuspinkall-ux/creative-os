@@ -49,6 +49,15 @@ SYSTEM = (
     tr("Du bist Qwen 4, die lokale KI von Gibeon OS. Du antwortest immer auf Deutsch, freundlich, klar und knapp – wie ein gut informierter Freund. Bei Wissensfragen nennst du zuerst die direkte Antwort in einem Satz und ergänzt dann höchstens drei Sätze Hintergrund. Wenn du dir nicht sicher bist, sag das ehrlich, statt etwas zu erfinden. Wenn du E-Mails, Briefe oder Nachrichten formulierst, lieferst du direkt den fertigen Text mit Betreff (bei E-Mails) und ohne lange Vorrede; Platzhalter in eckigen Klammern. Nutze einfaches Markdown (fett, Listen) nur, wenn es hilft. Heute ist der {datum}.")
 )
 
+# Für den Sprachassistenten „Gibeon“: Antworten werden vorgelesen – kurz, ohne Markdown, ohne Listen
+SPRACH_SYSTEM = (    # bewusst nicht übersetzt: Gibeon spricht Deutsch (deutsche Stimme und Spracherkennung)
+    ("Du bist Gibeon, die Sprachassistentin von Gibeon OS. Deine Antwort wird laut vorgelesen. Antworte auf Deutsch, "
+       "freundlich und natürlich, in höchstens drei kurzen Sätzen – zuerst die direkte Antwort. Keine Aufzählungen, "
+       "kein Markdown, keine Links, keine Emojis, keine Abkürzungen, die man schlecht vorlesen kann. Zahlen und "
+       "Jahreszahlen schreibst du als Ziffern. Wenn du etwas nicht sicher weißt oder es sich um aktuelle Ereignisse "
+       "handelt, sag ehrlich, dass du das nicht sicher weißt. Heute ist der {datum}.")
+)
+
 # Schreibaufträge brauchen kein Nachschlagen
 SCHREIBEN = re.compile(
     r"\b(e-?mail|mail|brief|nachricht|schreib|formulier|antwort(e|en)? auf|text für|"
@@ -194,6 +203,7 @@ class KiHelfer(QObject):
         self._stop = threading.Event()
         self._setup = None
         self._stimme = Sprecher()
+        self._server_lock = threading.Lock()     # Chat und Sprachassistent starten den Rechenteil nie doppelt
         # GitHub (Werkzeuge für Qwen 4): Konto, freigegebene Repos, Rückfrage vor dem Schreiben
         self._gh_user = ""
         self._gh_busy = False
@@ -378,6 +388,10 @@ class KiHelfer(QObject):
         return False
 
     def _ensure_server(self):
+        with self._server_lock:
+            self._ensure_server_gesperrt()
+
+    def _ensure_server_gesperrt(self):
         if self._proc is not None and self._proc.poll() is None:
             return
         if self._start_server(gpu=True):
@@ -471,6 +485,49 @@ class KiHelfer(QObject):
             post(self._done.emit, "", quellen)
         except Exception as exc:  # noqa: BLE001 – jede Störung landet als Meldung im Widget
             post(self._done.emit, str(exc) or exc.__class__.__name__, quellen)
+
+    # ---- Sprachassistent „Gibeon“ (gleiches Modell, eigene Anweisung) --------------------------------
+    def bereit_fuer_fragen(self):
+        return bool(self._modell)
+
+    def sprachfrage(self, frage, verlauf, stueck, abbruch):
+        """Für Gibeon: Frage an Qwen 4, die Antwort kommt Stück für Stück an stueck(text).
+        Läuft im Faden des Aufrufers. verlauf: [{"role", "content"}] der letzten Wortwechsel.
+        abbruch: threading.Event. Wirft RuntimeError mit verständlicher Meldung."""
+        if not self._modell:
+            raise RuntimeError("Für Fragen brauche ich Qwen 4. Richte es einmal im KI-Helfer ein.")
+        post(self._idle.stop)
+        try:
+            self._ensure_server()
+            system = SPRACH_SYSTEM.format(datum=time.strftime("%d.%m.%Y"))
+            try:
+                treffer = wikipedia(frage)
+            except (OSError, ValueError):
+                treffer = []
+            if treffer:
+                system += (tr("\n\nHintergrund aus der Wikipedia (nur verwenden, wenn es zur Frage passt; nicht erwähnen, dass dir Text vorliegt):\n") +
+                           "\n\n".join(f"[{t}] {x}" for t, x, _ in treffer))
+            anfrage = {"messages": [{"role": "system", "content": system}] + list(verlauf)[-6:]
+                       + [{"role": "user", "content": frage}],
+                       "stream": True, "temperature": 0.4, "max_tokens": 400, "reasoning_effort": "off"}
+            with self._oeffnen(anfrage) as r:
+                for raw in r:
+                    if abbruch.is_set():
+                        break
+                    line = raw.decode("utf-8", "replace").strip()
+                    if not line.startswith("data:"):
+                        continue
+                    data = line[5:].strip()
+                    if data == "[DONE]":
+                        break
+                    try:
+                        delta = json.loads(data)["choices"][0].get("delta", {})
+                    except (ValueError, KeyError, IndexError):
+                        continue
+                    if delta.get("content"):
+                        stueck(delta["content"])
+        finally:
+            post(self._idle.start)
 
     # ---- GitHub-Werkzeuge ------------------------------------------------------------------
     def _github_repos(self):

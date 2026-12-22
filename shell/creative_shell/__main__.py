@@ -72,7 +72,8 @@ START_WIDTH = 24 + 540
 PANEL_WIDTH = 360 + 24
 TRASH_WIDTH = 270 + 8
 POPUPS = ("start", "panel", "trash", "appmenu", "bluetooth", "taskmenu", "messenger", "broadcast", "deck", "notices")
-SURFACES = POPUPS + ("tasktip",)   # „tasktip“: Name über dem Taskleisten-Symbol (nimmt keine Eingaben)
+SURFACES = POPUPS + ("tasktip", "bubble")   # „tasktip“: Name über dem Taskleisten-Symbol (nimmt keine Eingaben)
+# „bubble“: Sprechblase von Gibeon (Sprachassistent) über dem Startknopf
 DESKTOP_WIDGETS = ("rss", "weather", "kalender", "boerse", "kino", "miniplayer", "stats", "shelf", "clock", "twitch", "notes", "akku", "ki",
                    "entwickler", "uebersetzer")
 
@@ -441,6 +442,8 @@ class ShellController(QObject):
             elif key == "appmenu":
                 entry[key] = self._create(screen, side, "TrayAppMenu.qml", TRASH_WIDTH,
                                           self._popup_height(screen, 460), True, key)
+            elif key == "bubble":     # Gibeon: Frage und Antwort über dem Startknopf
+                entry[key] = self._create(screen, "left", "GibeonBlase.qml", 620, 320, False, key)
             elif key == "tasktip":    # ganze Breite, durchlässig für die Maus
                 entry[key] = self._create(screen, "left", "TaskTip.qml", screen.geometry().width(),
                                           64, False, key)
@@ -613,6 +616,29 @@ class ShellController(QObject):
 
     taskTip = Property("QVariantMap", lambda self: dict(self._task_tip), notify=taskTipChanged)
 
+    # ---- Gibeon: Sprechblase zeigen, solange es etwas zu sehen gibt ----------------------
+    def gibeon_blase(self, gibeon):
+        """Bei jeder Änderung des Sprachassistenten: Blase auf dem Monitor des letzten Klicks zeigen/ausblenden."""
+        zeigen = gibeon.aktiv or gibeon.zustand == "aus" and bool(gibeon.hinweis)
+        zeigen = zeigen and bool(gibeon.frage or gibeon.antwort or gibeon.hinweis or gibeon.zustand in ("einrichten", "laedt"))
+        name = self._last_screen if self._last_screen in self._surfaces else next(iter(self._surfaces), "")
+        for screen, entry in self._surfaces.items():
+            win = entry.get("bubble")
+            if screen != name or not zeigen:
+                if win is not None and _win_visible(win):
+                    _win_hide(win)
+        if zeigen and name:
+            win = self._ensure(name, "bubble")
+            if win is not None and not _win_visible(win):
+                _win_show(win)
+
+    @Slot()
+    def hideBubble(self):
+        for entry in self._surfaces.values():
+            win = entry.get("bubble")
+            if win is not None and _win_visible(win):
+                _win_hide(win)
+
     @Slot(str)
     def noteScreen(self, name):
         self._last_screen = name
@@ -778,12 +804,20 @@ def main():
     models["jahreszeit"] = Jahreszeit(models["weatherWidget"])
     # Game-Hub-Turbo: beim Spielen Nicht stören, KI-Speicher frei, Lüfter auf Leistung
     models["turbo"] = GameTurbo(models["kiHelper"])
+    # Gibeon – der Sprachassistent (Rechtsklick auf den Startknopf); nutzt das Qwen 4 des KI-Helfers
+    from .assistent import GibeonAssistent, laufwerke as gibeon_laufwerke
+    models["gibeon"] = GibeonAssistent(
+        models["kiHelper"], models["calendarWidget"],
+        apps=lambda: [(e.name, e.desktop_id, (e.keywords or "").split()) for e in apps._all],
+        laufwerke=gibeon_laufwerke, starte_app=apps.launch)
+    app.aboutToQuit.connect(models["gibeon"].ausschalten)
     app.aboutToQuit.connect(models["turbo"]._aus)
     use_layer = not args.dev and app.platformName() == "wayland" and layer_shell_available(engine)
     if not use_layer and not args.dev:
         print("creative-shell: Layer-Shell nicht verfügbar – starte im einfachen Fenstermodus")
 
     shell = ShellController(app, engine, use_layer)
+    models["gibeon"].changed.connect(lambda: shell.gibeon_blase(models["gibeon"]))
     ctx = engine.rootContext()
     def _scene():
         from creative_shell import look

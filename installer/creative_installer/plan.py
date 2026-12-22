@@ -202,6 +202,10 @@ def kickstart(cfg, password_hash, source_ref=None):
     disk = cfg["disk"].removeprefix("/dev/")
     vc, xl = KEYBOARDS[cfg.get("keyboard", "Deutsch")]
     gecos = cfg["fullName"].strip()
+    # „KI gleich mit einrichten“: Nach dem ersten Start lädt gibeon-ki-erststart.service Qwen 4,
+    # die Spracherkennung und die Frauenstimme im Hintergrund.
+    ki_marke = ("# KI nach dem ersten Start im Hintergrund laden (Installer: „KI gleich mit einrichten“)\n"
+                "mkdir -p /var/lib/creative-ki && touch /var/lib/creative-ki/beim-start-laden\n") if cfg.get("kiMitladen") else ""
     return f"""# Gibeon OS – automatisch erzeugt von der Gibeon-Installation
 lang {LOCALES[cfg.get("lang", "de")]}
 keyboard --vckeymap={vc} --xlayouts='{xl}'
@@ -229,7 +233,7 @@ mount --bind /mnt/sysimage/.creative-tmp /var/tmp
 %post --erroronfail --log=/root/creative-install-post.log
 # … und holt sich Updates danach direkt aus der GitHub-Registry
 bootc switch --mutate-in-place --transport registry {target} || rpm-ostree rebase --experimental ostree-unverified-registry:{target} || true
-%end
+{ki_marke}%end
 
 %post --nochroot --log=/mnt/sysroot/root/creative-install-efi.log
 # Platz für die Installation wieder freigeben (siehe %pre-install)
