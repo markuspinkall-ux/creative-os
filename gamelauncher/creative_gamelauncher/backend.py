@@ -20,7 +20,7 @@ from PySide6.QtCore import Property, QObject, QProcess, QTimer, QUrl, Signal, Sl
 
 from creative_shell.mainthread import post
 
-from . import kindershop, steam
+from . import breitbild, kindershop, steam
 from .pad import Pads
 
 CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "creative-gamelauncher"
@@ -329,6 +329,8 @@ class Launcher(QObject):
                         # Windows-Spiele mit eigenem Proton-Prefix im Kinderkonto (siehe steam.py)
                         steam.set_default_compat_tool(Path.home() / ".local/share/Steam")
                 root, games = steam.library()
+                if not steam_running():           # Breitbild: Startoptionen passend setzen
+                    self._breitbild_abgleichen(root, games)
             except Exception as exc:  # noqa: BLE001 – kaputte Steam-Dateien dürfen nichts abstürzen lassen
                 print("Game Launcher: Bibliothek nicht lesbar:", exc)
                 root, games = steam.steam_root(), []
@@ -431,6 +433,10 @@ class Launcher(QObject):
             self.toast.emit(tr("Steam ist nicht installiert."))
             return False
         if quiet and not steam_running():
+            try:                                  # Breitbild: Startoptionen setzen, bevor Steam startet
+                self._breitbild_abgleichen(self._root, self._games)
+            except Exception as exc:  # noqa: BLE001
+                print("Game Hub: Breitbild-Startoptionen:", exc)
             self._pending.append(url)
             if not self._steam_wait.isActive():
                 QProcess.startDetached(cmd[0], cmd[1:] + ["-silent"])
@@ -690,6 +696,119 @@ class Launcher(QObject):
 
     turbo = Property(bool, _turbo, notify=turboChanged)
     fps = Property(bool, _fps, notify=turboChanged)
+
+    # ---- Breitbild über mehrere Monitore (Schalter im Game Hub; Start über gibeon-spiel) ----------
+    breitbildChanged = Signal()
+
+    def _breitbild_abgleichen(self, root, games):
+        """Startoptionen aller installierten Spiele an den Schalter anpassen. Nur ohne laufendes Steam."""
+        an = breitbild.ist_an()
+        appids = [g["appid"] for g in games if g.get("installed")]
+        if appids and root is not None:
+            steam.startoptionen_setzen(root, appids, an)
+        self._bb_wartet = False
+        post(self.breitbildChanged.emit)
+
+    def _bb_monitore(self):
+        alle = getattr(self, "_bb_alle", [])
+        cfg = breitbild.lesen()
+        auswahl = {m["name"] for m in breitbild.gewaehlt(alle, cfg)}
+        return [{"name": m["name"], "text": f"{m['pw']} × {m['ph']} · {m['hz']} Hz", "an": m["name"] in auswahl,
+                 "nummer": n} for n, m in enumerate(alle, 1)]
+
+    def _bb_text(self):
+        alle = getattr(self, "_bb_alle", [])
+        auswahl = breitbild.gewaehlt(alle)
+        if len(auswahl) < 2:
+            return tr("Dafür braucht es mindestens zwei Monitore nebeneinander.")
+        f = breitbild.flaeche(auswahl)
+        return tr("{n} Monitore · zusammen {w} × {h} · {hz} Hz", n=len(auswahl), w=f["rw"], h=f["rh"], hz=f["hz"])
+
+    def _bb_hinweis(self):
+        alle = getattr(self, "_bb_alle", [])
+        auswahl = breitbild.gewaehlt(alle)
+        if not shutil.which("gamescope"):
+            return tr("Gamescope fehlt – bitte Gibeon OS aktualisieren.")
+        if len(auswahl) < 2:
+            return ""
+        h = breitbild.flaeche(auswahl)["hinweise"]
+        if "ungleich" in h:
+            return tr("Die Monitore sind unterschiedlich hoch oder versetzt – am besten gleiche Monitore auf einer Höhe (Systemsteuerung › Bildschirme).")
+        if "luecke" in h:
+            return tr("Zwischen den Monitoren ist eine Lücke – in Systemsteuerung › Bildschirme direkt nebeneinander stellen.")
+        if "hz" in h:
+            return tr("Die Monitore haben verschiedene Bildwiederholraten – das Spiel läuft mit der niedrigsten.")
+        return ""
+
+    @Slot()
+    def breitbildAktualisieren(self):
+        self._bb_alle = breitbild.monitore()
+        self.breitbildChanged.emit()
+
+    @Slot(bool)
+    def setBreitbild(self, on):
+        breitbild.speichern(an=bool(on))
+        if steam_running():
+            # Ausschalten wirkt sofort (gibeon-spiel startet dann einfach das Spiel). Einschalten braucht
+            # die Startoptionen – die lassen sich nur bei beendetem Steam setzen.
+            installiert = [g["appid"] for g in self._games if g.get("installed")]
+            fehlt = set(installiert) - steam.startoptionen_stand(self._root, installiert) if self._root else set()
+            self._bb_wartet = bool(on and fehlt)
+        else:
+            threading.Thread(target=self._breitbild_abgleichen, args=(self._root, list(self._games)), daemon=True).start()
+        self.breitbildChanged.emit()
+        if on:
+            self.toast.emit(tr("Breitbild an: Spiele laufen über alle gewählten Monitore. Im Spiel die volle Breite als Auflösung wählen."))
+        else:
+            self.toast.emit(tr("Breitbild aus: Spiele laufen wieder auf einem Monitor."))
+
+    @Slot(str, bool)
+    def setBreitbildMonitor(self, name, on):
+        alle = getattr(self, "_bb_alle", [])
+        aktuell = {m["name"] for m in breitbild.gewaehlt(alle)}
+        if on:
+            aktuell.add(name)
+        else:
+            aktuell.discard(name)
+        if len(aktuell) < 2:
+            self.toast.emit(tr("Mindestens zwei Monitore müssen mitmachen."))
+            self.breitbildChanged.emit()
+            return
+        breitbild.speichern(monitore=[m["name"] for m in alle if m["name"] in aktuell])
+        self.breitbildChanged.emit()
+
+    @Slot()
+    def steamNeuStarten(self):
+        """Steam beenden, Startoptionen setzen, Steam wieder leise starten."""
+        cmd = steam_command()
+        if cmd is None:
+            return
+        QProcess.startDetached(cmd[0], cmd[1:] + ["-shutdown"])
+        self.toast.emit(tr("Steam startet neu …"))
+        self._bb_seit = time.monotonic()
+        if not hasattr(self, "_bb_timer"):
+            self._bb_timer = QTimer(self)
+            self._bb_timer.setInterval(1000)
+            self._bb_timer.timeout.connect(self._bb_warte_auf_steam)
+        self._bb_timer.start()
+
+    def _bb_warte_auf_steam(self):
+        if steam_running() and time.monotonic() - self._bb_seit < 40:
+            return
+        self._bb_timer.stop()
+        if steam_running():
+            self.toast.emit(tr("Steam lässt sich gerade nicht beenden – bitte Steam selbst schließen."))
+            return
+        self._breitbild_abgleichen(self._root, self._games)
+        cmd = steam_command()
+        QProcess.startDetached(cmd[0], cmd[1:] + ["-silent"])
+        self.toast.emit(tr("Fertig – Breitbild gilt ab dem nächsten Spielstart."))
+
+    breitbildAn = Property(bool, lambda self: breitbild.ist_an(), notify=breitbildChanged)
+    breitbildWartet = Property(bool, lambda self: getattr(self, "_bb_wartet", False), notify=breitbildChanged)
+    breitbildMonitore = Property("QVariantList", _bb_monitore, notify=breitbildChanged)
+    breitbildText = Property(str, _bb_text, notify=breitbildChanged)
+    breitbildHinweis = Property(str, _bb_hinweis, notify=breitbildChanged)
 
     # ---- Lautstärke (Kinder-Launcher) ------------------------------------------------------------
     volumeChanged = Signal()

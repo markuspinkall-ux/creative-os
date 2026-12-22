@@ -1,0 +1,11 @@
+#!/bin/sh
+# Steam startet Spiele über „gibeon-spiel %command%“ (setzt der Game Hub).
+# Breitbild aus (Normalfall): Spiel sofort unverändert starten.
+# Breitbild an: creative_gamelauncher.breitbild startet das Spiel in Gamescope über mehrere Monitore.
+conf="${XDG_CONFIG_HOME:-$HOME/.config}/creative-os/breitbild.json"
+if [ "$#" -gt 0 ] && [ -f "$conf" ] && grep -q '"an": *true' "$conf" && command -v gamescope >/dev/null 2>&1; then
+    export PYTHONPATH="/usr/lib/creative-gamelauncher:/usr/lib/creative-shell${PYTHONPATH:+:$PYTHONPATH}"
+    python3 -c 'import sys; from creative_gamelauncher import breitbild; breitbild.starte(sys.argv[1:])' "$@"
+    # Nur wenn Python gar nicht starten konnte, landen wir hier – dann das Spiel normal starten.
+fi
+exec "$@"
