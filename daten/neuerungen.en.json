@@ -1,5 +1,14 @@
 [
  {
+  "datum": "2026-12-22",
+  "titel": "New window design",
+  "neu": [],
+  "verbessert": [
+   "New window design for Settings and Files: the entries on the left are now small cards, and the selected one stands out in white. On the right is a light sheet with a large heading, and settings sit in recessed groups with small headings. Files shows a preview of the selected file on the right (picture, type, size, date, Open) and, at the bottom, how much space is free on the drive"
+  ],
+  "behoben": []
+ },
+ {
   "datum": "2026-12-21",
   "titel": "Solitaire and translator for all languages",
   "neu": [
