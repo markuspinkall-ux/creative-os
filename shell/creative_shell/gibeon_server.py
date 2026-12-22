@@ -310,3 +310,72 @@ def aushaengen(name):
         v = verbindung()
         subprocess.run(["gio", "mount", "-u", f"smb://{v.get('host', '')}/{name}"], capture_output=True, timeout=20)
     return pfad(name) is None
+
+
+# ---- Rechte (chmod) für Dateien in Freigaben ----------------------------------------------------
+# Über SMB lassen sich Linux-Rechte nicht setzen. Das Server Center erledigt es: angemeldet mit
+# Benutzer und Passwort der Freigabe – aber ohne das Passwort zu schicken (HMAC mit Einmal-Nummer).
+import hashlib  # noqa: E402
+import hmac  # noqa: E402
+import urllib.error  # noqa: E402
+import urllib.request  # noqa: E402
+
+
+def ort_in_freigabe(datei):
+    """Liegt die Datei in einer eingehängten Freigabe des Gibeon Servers? → (freigabe, relativer Pfad)."""
+    v = verbindung()
+    if not v:
+        return None
+    datei = os.path.normpath(str(datei))
+    for name in v["freigaben"]:
+        basis = pfad(name, v["host"])
+        if not basis:
+            continue
+        basis = os.path.normpath(basis)
+        if datei == basis:
+            return name, ""
+        if datei.startswith(basis + os.sep):
+            return name, os.path.relpath(datei, basis).replace(os.sep, "/")
+    return None
+
+
+def _center(host, weg, daten=None, timeout=8):
+    url = f"http://{host}:{CENTER_PORT}{weg}"
+    roh = None if daten is None else json.dumps(daten).encode("utf-8")
+    anfrage = urllib.request.Request(url, data=roh, method="POST" if roh is not None else "GET",
+                                     headers={"Content-Type": "application/json", "X-Gibeon": "1"})
+    try:
+        with urllib.request.urlopen(anfrage, timeout=timeout) as r:  # noqa: S310 – nur Heimnetz-Server
+            return json.loads(r.read() or b"{}")
+    except urllib.error.HTTPError as e:
+        try:
+            meldung = json.loads(e.read() or b"{}").get("fehler")
+        except ValueError:
+            meldung = None
+        if e.code == 404 and not meldung:
+            meldung = tr("Der Server kennt das noch nicht – bitte Gibeon OS Server aktualisieren.")
+        raise ServerFehler(meldung or tr("Der Server lehnt das ab ({code}).", code=e.code)) from None
+    except (OSError, ValueError):
+        raise ServerFehler(tr("Der Server antwortet nicht.")) from None
+
+
+def signatur(passwort_, nummer, benutzer, freigabe, rel, modus):
+    nachricht = "\n".join([str(nummer), str(benutzer), str(freigabe), str(rel), str(modus)]).encode("utf-8")
+    return hmac.new(passwort_.encode("utf-8"), nachricht, hashlib.sha256).hexdigest()
+
+
+def rechte(datei, modus=""):
+    """Rechte einer Datei in einer Freigabe lesen (modus leer) oder setzen („755“).
+    → {"modus": "755", "besitzer", "gruppe"}; ServerFehler mit verständlicher Meldung."""
+    ort = ort_in_freigabe(datei)
+    if ort is None:
+        raise ServerFehler(tr("Die Datei liegt nicht auf dem Gibeon Server."))
+    freigabe, rel = ort
+    v = verbindung()
+    pw = passwort(v["host"], v["benutzer"])
+    if not pw:
+        raise ServerFehler(tr("Das Passwort fehlt im Schlüsselbund – bitte in der Systemsteuerung neu verbinden."))
+    nummer = _center(v["host"], "/api/dateibrowser/nummer").get("nummer", "")
+    return _center(v["host"], "/api/dateibrowser/rechte", {
+        "benutzer": v["benutzer"], "freigabe": freigabe, "pfad": rel, "modus": modus, "nummer": nummer,
+        "signatur": signatur(pw, nummer, v["benutzer"], freigabe, rel, modus)})
