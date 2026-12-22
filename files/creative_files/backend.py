@@ -153,6 +153,8 @@ class FileManager(QObject):
     cloudFolderReady = Signal(object)
     serverResult = Signal(bool, str)   # Ergebnis von „Server hinzufügen“ (ok, Fehlertext)
     serverLinkRequested = Signal(object)  # ftp://-Link ohne gespeicherte Verknüpfung: Dialog vorbelegen
+    speicherChanged = Signal()
+    _speicherFertig = Signal(object)      # (Pfad, Angaben) aus dem Hintergrund
 
     def __init__(self, start_path=None, parent=None):
         super().__init__(parent)
@@ -194,6 +196,9 @@ class FileManager(QObject):
         self._toast_timer.timeout.connect(self._clear_toast)
         self.workDone.connect(self._on_work_done)
         self.cloudFolderReady.connect(self._show_cloud_folder)
+        self._speicher = {}
+        self._speicherFertig.connect(self._speicher_setzen)
+        self.locationChanged.connect(self._speicher_holen)
 
         self._load_drives()
         if start_path and Path(start_path).is_dir():
@@ -1146,6 +1151,40 @@ class FileManager(QObject):
                 text += f" ({sel[0]['sizeText']})"
         return text
 
+    # ---- Freier Speicher des aktuellen Ordners (Fußzeile) ------------------------
+    # Im Hintergrund: auf Netz-Freigaben kann statvfs hängen, das Fenster darf das nicht.
+    def _speicher_holen(self):
+        path = self._path if self._page == "folder" and not fsops.is_google_drive(self._path) else ""
+        if not path:
+            self._speicher_setzen(("", {}))
+            return
+
+        def lesen():
+            try:
+                du = shutil.disk_usage(path)
+                info = {"frei": fsops.format_size(du.free), "gesamt": fsops.format_size(du.total),
+                        "anteil": (du.total - du.free) / du.total if du.total else 0.0}
+            except OSError:
+                info = {}
+            self._speicherFertig.emit((path, info))
+
+        threading.Thread(target=lesen, daemon=True).start()
+
+    @Slot(object)
+    def _speicher_setzen(self, ergebnis):
+        path, info = ergebnis
+        if path and path != self._path:
+            return  # inzwischen woanders
+        self._speicher = info
+        self.speicherChanged.emit()
+
+    def _auswahl_info(self):
+        sel = self.files.selected()
+        if len(sel) != 1:
+            return {}
+        i = sel[0]
+        return {k: i.get(k, "") for k in ("name", "path", "isDir", "typeName", "sizeText", "dateText", "tint", "ext")}
+
     def _set_view(self, v):
         if v in ("list", "tiles") and v != self._view:
             self._view = v
@@ -1164,6 +1203,8 @@ class FileManager(QObject):
     quickPlaces = Property("QVariantList", lambda self: self._quick, constant=True)
     drives = Property("QVariantList", lambda self: self._drives, notify=drivesChanged)
     status = Property(str, _status, notify=selectionChanged)
+    selectedInfo = Property("QVariantMap", _auswahl_info, notify=selectionChanged)
+    speicher = Property("QVariantMap", lambda self: self._speicher, notify=speicherChanged)
     selectedCount = Property(int, lambda self: len(self.files.selected()), notify=selectionChanged)
     selectionUris = Property(str, _selection_uris, notify=selectionChanged)
     selectedName = Property(str, lambda self: (self.files.selected() or [{"name": ""}])[0]["name"],
