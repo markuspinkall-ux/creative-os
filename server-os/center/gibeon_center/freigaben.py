@@ -310,3 +310,119 @@ def benutzer_loeschen(name):
     _speichere(daten)
     _anwenden(daten)
     return status()
+
+
+# ---- Rechte (chmod) aus dem Dateibrowser von Gibeon OS ------------------------------------------
+# Über SMB lassen sich Linux-Rechte (755, 644 …) nicht setzen. Der Dateibrowser fragt deshalb hier
+# nach – angemeldet mit Benutzer und Passwort der Freigabe, ohne das Passwort zu schicken:
+# Er holt eine Einmal-Nummer und schickt HMAC-SHA256(Passwort, Nummer + Anfrage) zurück.
+import hashlib  # noqa: E402
+import hmac  # noqa: E402
+import secrets  # noqa: E402
+import stat  # noqa: E402
+import threading  # noqa: E402
+import time  # noqa: E402
+
+MODUS_RE = re.compile(r"^[0-7]{3}$")
+_nummern = {}
+_nummern_lock = threading.Lock()
+NUMMER_DAUER = 60
+
+
+def rechte_nummer():
+    nummer = secrets.token_hex(16)
+    jetzt = time.time()
+    with _nummern_lock:
+        for n, t in list(_nummern.items()):
+            if jetzt - t > NUMMER_DAUER:
+                del _nummern[n]
+        if len(_nummern) > 500:
+            raise Fehler(tr("Gerade zu viele Anfragen – bitte kurz warten."), 429)
+        _nummern[nummer] = jetzt
+    return {"nummer": nummer}
+
+
+def _nummer_einloesen(nummer):
+    with _nummern_lock:
+        t = _nummern.pop(str(nummer or ""), None)
+    return t is not None and time.time() - t <= NUMMER_DAUER
+
+
+def rechte_nachricht(nummer, benutzer, freigabe, pfad, modus):
+    return "\n".join([str(nummer), str(benutzer), str(freigabe), str(pfad), str(modus)]).encode("utf-8")
+
+
+def rechte_signatur(passwort, nummer, benutzer, freigabe, pfad, modus):
+    return hmac.new(passwort.encode("utf-8"), rechte_nachricht(nummer, benutzer, freigabe, pfad, modus),
+                    hashlib.sha256).hexdigest()
+
+
+def _freigabe_ordner(daten, freigabe, benutzer):
+    """→ (Wurzel der Freigabe, Recht des Benutzers) oder Fehler."""
+    if freigabe == WWW and _www_aktiv(daten):
+        rechte, wurzel = daten[WWW].get("rechte") or {}, SITES_ROOT
+    else:
+        f = next((f for f in daten["freigaben"] if f.get("name") == freigabe), None)
+        if f is None:
+            raise Fehler(tr("Freigabe nicht gefunden."), 404)
+        rechte, wurzel = f.get("rechte") or {}, os.path.join(WURZEL, freigabe)
+    recht = rechte.get(benutzer)
+    if recht not in RECHTE:
+        raise Fehler(tr("Kein Zugriff auf diese Freigabe."), 403)
+    return wurzel, recht
+
+
+def rechte_dateibrowser(b, ip=""):
+    """Rechte einer Datei in einer Freigabe lesen (modus leer) oder setzen (modus z. B. „755“)."""
+    from . import auth
+    if auth.zu_viele_versuche(ip):
+        raise Fehler(tr("Zu viele Versuche. Bitte 5 Minuten warten."), 429)
+    benutzer, freigabe = str(b.get("benutzer", "")), str(b.get("freigabe", ""))
+    pfad, modus = str(b.get("pfad", "")), str(b.get("modus", "") or "")
+    nummer, mac = str(b.get("nummer", "")), str(b.get("signatur", ""))
+    daten = lade()
+    pw = lese_json(PASSWOERTER, {}).get(benutzer) if benutzer in daten["benutzer"] else None
+    if not _nummer_einloesen(nummer):
+        raise Fehler(tr("Die Anfrage ist abgelaufen – bitte noch einmal versuchen."), 403)
+    if not isinstance(pw, str):
+        auth.fehlversuch(ip)
+        raise Fehler(tr("Für diesen Benutzer kennt das Server Center das Passwort nicht – bitte dort einmal neu setzen."), 403)
+    soll = rechte_signatur(pw, nummer, benutzer, freigabe, pfad, modus)
+    if not hmac.compare_digest(soll, mac):
+        auth.fehlversuch(ip)
+        time.sleep(1)
+        raise Fehler(tr("Benutzer oder Passwort stimmen nicht."), 403)
+
+    wurzel, recht = _freigabe_ordner(daten, freigabe, benutzer)
+    basis = os.path.realpath(wurzel)
+    teile = [t for t in pfad.replace("\\", "/").split("/") if t not in ("", ".")]
+    if ".." in teile:
+        raise Fehler(tr("Ungültiger Pfad."), 400)
+    voll = os.path.join(basis, *teile)
+    if os.path.realpath(voll) != voll or not (voll == basis or voll.startswith(basis + os.sep)):
+        raise Fehler(tr("Ungültiger Pfad."), 400)     # Verknüpfungen werden nicht verfolgt
+    if not os.path.lexists(voll):
+        raise Fehler(tr("Nicht gefunden."), 404)
+    st = os.lstat(voll)
+
+    if modus:
+        if recht != "schreiben":
+            raise Fehler(tr("Für Änderungen in dieser Freigabe fehlt das Schreibrecht."), 403)
+        if not MODUS_RE.match(modus):
+            raise Fehler(tr("Bitte drei Ziffern von 0 bis 7 angeben, z. B. 755."))
+        if voll == basis:
+            raise Fehler(tr("Der Hauptordner behält seine Rechte."))
+        # Ordner behalten setgid, damit neue Dateien weiter zur Gruppe der Freigabe gehören
+        halten = st.st_mode & stat.S_ISGID if stat.S_ISDIR(st.st_mode) else 0
+        os.chmod(voll, int(modus, 8) | halten)
+        st = os.lstat(voll)
+    try:
+        besitzer = pwd.getpwuid(st.st_uid).pw_name
+    except KeyError:
+        besitzer = str(st.st_uid)
+    try:
+        import grp
+        gruppe = grp.getgrgid(st.st_gid).gr_name
+    except KeyError:
+        gruppe = str(st.st_gid)
+    return {"modus": f"{st.st_mode & 0o777:03o}", "besitzer": besitzer, "gruppe": gruppe}
