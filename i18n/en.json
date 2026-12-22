@@ -6157,5 +6157,18 @@
  "Game Hub: Breitbild über mehrere Monitore – das Spiel läuft nicht doppelt, sondern als ein breites Bild über 2 oder 3 Monitore (wie NVIDIA Surround), ideal für Rennspiele. Einschalten über „Breitbild“ oben im Game Hub (oder Taste W), dort auch wählen, welche Monitore mitspielen. Gibeon OS startet das Spiel dann in Gamescope mit der Gesamtauflösung, z. B. 5760 × 1080": "Game Hub: widescreen across multiple monitors – the game isn’t mirrored but runs as one wide picture across 2 or 3 monitors (like NVIDIA Surround), ideal for racing games. Turn it on with “Widescreen” at the top of the Game Hub (or the W key), where you also choose which monitors take part. Gibeon OS then starts the game in Gamescope at the combined resolution, e.g. 5760 × 1080",
  "Neues Fensterdesign und Breitbild im Game Hub": "New window design and widescreen in the Game Hub",
  "Neuer Mauszeiger: ein lila Pfeil mit weißem Rand – überall in Gibeon OS, auch auf dem Anmeldebildschirm. Hand, Textcursor und die übrigen Zeiger bleiben wie gewohnt": "New mouse pointer: a purple arrow with a white outline – everywhere in Gibeon OS, including the sign-in screen. The hand, text cursor and other pointers stay as usual",
- "Qwen 4 als eigenes Programm: Startmenü › KI Tools › Qwen 4 öffnet das Chat-Fenster des KI-Helfers – mit eigenem Symbol in der Taskleiste. Widget und Programm teilen sich dasselbe Modell": "Qwen 4 as its own program: Start menu › AI Tools › Qwen 4 opens the AI assistant’s chat window – with its own icon in the taskbar. The widget and the program share the same model"
+ "Qwen 4 als eigenes Programm: Startmenü › KI Tools › Qwen 4 öffnet das Chat-Fenster des KI-Helfers – mit eigenem Symbol in der Taskleiste. Widget und Programm teilen sich dasselbe Modell": "Qwen 4 as its own program: Start menu › AI Tools › Qwen 4 opens the AI assistant’s chat window – with its own icon in the taskbar. The widget and the program share the same model",
+ "Gerade zu viele Anfragen – bitte kurz warten.": "Too many requests right now – please wait a moment.",
+ "Kein Zugriff auf diese Freigabe.": "No access to this share.",
+ "Die Anfrage ist abgelaufen – bitte noch einmal versuchen.": "The request has expired – please try again.",
+ "Für diesen Benutzer kennt das Server Center das Passwort nicht – bitte dort einmal neu setzen.": "The Server Center doesn’t know this user’s password – please set it again there once.",
+ "Benutzer oder Passwort stimmen nicht.": "User name or password is wrong.",
+ "Ungültiger Pfad.": "Invalid path.",
+ "Für Änderungen in dieser Freigabe fehlt das Schreibrecht.": "You need write access to this share to change it.",
+ "Rechte: ": "Permissions: ",
+ "Der Server kennt das noch nicht – bitte Gibeon OS Server aktualisieren.": "The server doesn’t support this yet – please update Gibeon OS Server.",
+ "Der Server lehnt das ab ({code}).": "The server refused ({code}).",
+ "Die Datei liegt nicht auf dem Gibeon Server.": "The file isn’t on the Gibeon Server.",
+ "Dateien: Der Eigenschaften-Dialog war bei jeder Datei leer – jetzt stehen dort wieder Name, Art, Ort, Größe, Datum und die Rechte": "Files: the Properties dialog was empty for every file – it shows the name, type, location, size, date and permissions again",
+ "Dateien: Rechte (z. B. 755, 666, 777) lassen sich jetzt auch für Dateien auf dem Gibeon Server setzen – Rechtsklick › Eigenschaften. Gibeon OS fragt dafür beim Server Center nach, angemeldet mit dem Benutzer der Freigabe (das Passwort geht dabei nicht über das Netz). Nötig ist Schreibrecht auf die Freigabe und ein aktueller Gibeon OS Server": "Files: permissions (e.g. 755, 666, 777) can now also be set for files on the Gibeon Server – right-click › Properties. Gibeon OS asks the Server Center, signed in as the share user (the password isn’t sent over the network). You need write access to the share and an up-to-date Gibeon OS Server"
 }

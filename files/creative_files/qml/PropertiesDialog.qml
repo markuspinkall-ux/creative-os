@@ -50,7 +50,8 @@ Popup {
             Repeater {
                 model: [
                     [I18n.tr("Art"), dlg.info.type], [I18n.tr("Ort"), dlg.info.location],
-                    [I18n.tr("Größe"), dlg.info.size], [I18n.tr("Geändert"), dlg.info.changed]
+                    [I18n.tr("Größe"), dlg.info.size], [I18n.tr("Geändert"), dlg.info.changed],
+                    [I18n.tr("Besitzer"), dlg.info.owner]
                 ].filter(r => r[1])
                 delegate: Row {
                     spacing: 14
@@ -65,6 +66,16 @@ Popup {
                     }
                 }
             }
+        }
+        // Rechte ließen sich nicht abfragen (z. B. Gibeon Server noch ohne diese Funktion)
+        Text {
+            visible: dlg.mode < 0 && !!dlg.info.modeHint
+            width: parent.width
+            wrapMode: Text.WordWrap
+            text: I18n.tr("Rechte: ") + (dlg.info.modeHint || "")
+            color: Theme.textMuted
+            font.family: Theme.fontFamily
+            font.pixelSize: 12
         }
         // Rechte wie bei „chmod“ – mit Häkchen statt Zahlen
         Column {

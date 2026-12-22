@@ -311,6 +311,18 @@ def dateien_loeschen(h, q, b, wurzel):
 
 # --- Freigaben (Ordner im Heimnetz teilen) ----------------------------------------
 
+# Rechte (chmod) aus dem Dateibrowser von Gibeon OS – angemeldet als Benutzer der Freigabe
+# (HMAC mit Einmal-Nummer, das Passwort geht nicht über das Netz), nicht mit dem Center-Passwort.
+@route("GET", "/api/dateibrowser/nummer", offen=True)
+def freigaben_rechte_nummer(h, q, b):
+    return freigaben.rechte_nummer()
+
+
+@route("POST", "/api/dateibrowser/rechte", offen=True)
+def freigaben_rechte(h, q, b):
+    return freigaben.rechte_dateibrowser(b, h.client_address[0])
+
+
 @route("GET", "/api/freigaben")
 def freigaben_liste(h, q, b):
     return freigaben.status()
