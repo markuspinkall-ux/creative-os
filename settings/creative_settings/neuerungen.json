@@ -4,10 +4,12 @@
     "titel": "Neues Fensterdesign und Breitbild im Game Hub",
     "neu": [
       "Game Hub: Breitbild über mehrere Monitore – das Spiel läuft nicht doppelt, sondern als ein breites Bild über 2 oder 3 Monitore (wie NVIDIA Surround), ideal für Rennspiele. Einschalten über „Breitbild“ oben im Game Hub (oder Taste W), dort auch wählen, welche Monitore mitspielen. Gibeon OS startet das Spiel dann in Gamescope mit der Gesamtauflösung, z. B. 5760 × 1080",
+      "Qwen 4 als eigenes Programm: Startmenü › KI Tools › Qwen 4 öffnet das Chat-Fenster des KI-Helfers – mit eigenem Symbol in der Taskleiste. Widget und Programm teilen sich dasselbe Modell",
       "Dateien: Rechte (z. B. 755, 666, 777) lassen sich jetzt auch für Dateien auf dem Gibeon Server setzen – Rechtsklick › Eigenschaften. Gibeon OS fragt dafür beim Server Center nach, angemeldet mit dem Benutzer der Freigabe (das Passwort geht dabei nicht über das Netz). Nötig ist Schreibrecht auf die Freigabe und ein aktueller Gibeon OS Server"
     ],
     "verbessert": [
-      "Neues Fensterdesign für Systemsteuerung und Dateien: Die Einträge links sind jetzt kleine Karten, der ausgewählte hebt sich weiß ab. Rechts liegt ein helles Blatt mit großer Überschrift, die Einstellungen stehen in eingelassenen Gruppen mit kleinen Überschriften. Dateien zeigt rechts eine Vorschau der ausgewählten Datei (Bild, Typ, Größe, Datum, Öffnen) und unten, wie viel Platz auf dem Laufwerk frei ist"
+      "Neues Fensterdesign für Systemsteuerung und Dateien: Die Einträge links sind jetzt kleine Karten, der ausgewählte hebt sich weiß ab. Rechts liegt ein helles Blatt mit großer Überschrift, die Einstellungen stehen in eingelassenen Gruppen mit kleinen Überschriften. Dateien zeigt rechts eine Vorschau der ausgewählten Datei (Bild, Typ, Größe, Datum, Öffnen) und unten, wie viel Platz auf dem Laufwerk frei ist",
+      "Neuer Mauszeiger: ein lila Pfeil mit weißem Rand – überall in Gibeon OS, auch auf dem Anmeldebildschirm. Hand, Textcursor und die übrigen Zeiger bleiben wie gewohnt"
     ],
     "behoben": [
       "Dateien: Der Eigenschaften-Dialog war bei jeder Datei leer – jetzt stehen dort wieder Name, Art, Ort, Größe, Datum und die Rechte"
