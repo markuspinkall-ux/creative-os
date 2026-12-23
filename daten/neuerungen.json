@@ -6,7 +6,9 @@
    "Mauszeiger: Über Links und Knöpfen erscheint jetzt eine lila Hand im Stil des Gibeon-Pfeils – mit einem kleinen Aurora-Ring, der sanft von der Fingerspitze aus pulsiert",
    "Taskleiste: Der Tray lässt sich jetzt zu einer kleinen Glas-Kapsel zuklappen – mit drei Mini-Symbolen und der Zahl der übrigen. Neue Mitteilungen rücken nach vorn, ein Klick klappt auf. Dahinter sitzt wieder der Papierkorb: Er zeigt, wie viele Dateien drin liegen, und man kann Dateien direkt daraufziehen"
   ],
-  "verbessert": [],
+  "verbessert": [
+   "Startmenü: Die Symbole von Qwen 4 und Solitaire passen jetzt zu allen anderen Gibeon-Apps – als Kachel mit Strichsymbol, hell, rund oder in Graphit wie der Rest"
+  ],
   "behoben": [
    "Gibeon: Die Meldung „Das Mikrofon wurde getrennt“ kam fälschlich, obwohl das Mikrofon angeschlossen war – Gibeon ließ sich dadurch nicht einschalten. Jetzt liest Gibeon den Ton zuverlässig, probiert mehrere Aufnahmewege und sagt bei einem echten Problem, woran es liegt"
   ]
