@@ -15,16 +15,16 @@ def _xcursor(pfad):
     for i in range(anzahl):
         typ, nenn, pos = struct.unpack_from("<III", roh, 16 + 12 * i)
         assert typ == 0xFFFD0002
-        _l, _t, n2, _v, w, h, xh, yh, _d = struct.unpack_from("<IIIIIIIII", roh, pos)
+        _l, _t, n2, _v, w, h, xh, yh, d = struct.unpack_from("<IIIIIIIII", roh, pos)
         assert n2 == nenn and len(roh) >= pos + 36 + w * h * 4
-        bilder.append((nenn, w, h, xh, yh))
+        bilder.append((nenn, w, h, xh, yh, d))
     return bilder
 
 
 def test_zeiger_datei():
     bilder = _xcursor(THEMA / "cursors" / "left_ptr")
     assert {b[0] for b in bilder} >= {24, 32, 48, 64, 96}
-    for nenn, w, h, xh, yh in bilder:
+    for nenn, w, h, xh, yh, _d in bilder:
         assert w == h == nenn
         assert 0 <= xh < w // 3 and 0 <= yh < h // 3        # Spitze oben links
 
@@ -61,3 +61,23 @@ def test_ki_programm_im_startmenue():
     assert '"creative-ki.desktop": (None, None)' in (ROOT / "theme" / "apps" / "creative-apps-sync").read_text()
     dbus = (ROOT / "shell" / "creative_shell" / "dbus_service.py").read_text()
     assert "def openKiChat(self)" in dbus
+
+
+def test_hand_fuer_links_animiert():
+    bilder = _xcursor(THEMA / "cursors" / "pointer")
+    groessen = sorted({b[0] for b in bilder})
+    assert set(groessen) >= {24, 32, 48, 64, 96}
+    for g in groessen:
+        folge = [b for b in bilder if b[0] == g]
+        assert len(folge) >= 6                                   # Animation: mehrere Bilder je Größe
+        assert all(b[5] > 0 for b in folge)                       # jede mit Dauer
+        assert folge[-1][5] >= 800                                # danach eine ruhige Pause
+        assert len({(b[3], b[4]) for b in folge}) == 1            # Hotspot springt nicht
+        nenn, w, h, xh, yh, _d = folge[0]
+        assert w == h == nenn and w * 0.15 < xh < w * 0.45 and 0 < yh < h * 0.35   # Fingerspitze oben
+
+
+def test_hand_aliasse():
+    for a in ("pointing_hand", "hand", "hand1", "hand2", "e29285e634086352946a0e7090d73106"):
+        p = THEMA / "cursors" / a
+        assert p.is_symlink() and p.resolve().name == "pointer"
