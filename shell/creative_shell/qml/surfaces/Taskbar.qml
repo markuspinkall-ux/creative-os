@@ -219,7 +219,7 @@ Item {
             Accessible.name: I18n.tr("Gerade läuft: ") + nowplaying.artist + " – " + nowplaying.title
         }
 
-        // Ganz rechts, von rechts nach links: Profilbild, Datum · Uhrzeit, Tray-Symbole, Akku – ohne Glasfelder
+        // Ganz rechts, von rechts nach links: Profilbild, Datum · Uhrzeit, Papierkorb, Tray-Kapsel, Akku
         Row {
             id: rightRow
             anchors.right: parent.right
@@ -247,12 +247,13 @@ Item {
                 onClicked: jahreszeit.letItSnow()
             }
 
-            // Tray-Symbole (WLAN, Ton, Bluetooth, Programme) – Standard: hier in der Taskleiste
-            TrayIcons {
+            // Tray-Kapsel (WLAN, Ton, Bluetooth, Programme – auf- und zuklappbar) und dahinter der Papierkorb.
+            // Steht der Tray oben, bleibt hier nur der Papierkorb.
+            TrayKapsel {
                 id: trayIcons
-                visible: shell.trayInTaskbar
                 anchors.verticalCenter: parent.verticalCenter
                 screenName: root.screenName
+                trayZeigen: shell.trayInTaskbar
             }
 
             // „Fr, 18. Dez · 14:32“ – Klick öffnet den Kalender

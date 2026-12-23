@@ -275,6 +275,21 @@ class ShellController(QObject):
     trayPosChanged = Signal()
     trayInTaskbar = Property(bool, lambda self: self._tray_pos == "taskleiste", notify=trayPosChanged)
 
+    # Tray-Kapsel in der Taskleiste: zugeklappt (nur drei Mini-Symbole) oder aufgeklappt – wird gemerkt
+    trayOffenChanged = Signal()
+
+    def _tray_offen(self):
+        return bool(config.load().get("trayOffen", False))
+
+    @Slot(bool)
+    def setTrayOffen(self, offen):
+        if bool(offen) == self._tray_offen():
+            return
+        config.set_value("trayOffen", bool(offen))
+        self.trayOffenChanged.emit()
+
+    trayOffen = Property(bool, _tray_offen, notify=trayOffenChanged)
+
     def _update_topbars(self):
         tasks = getattr(self, "_tasks", None)
         if tasks is None:

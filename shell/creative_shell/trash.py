@@ -7,7 +7,7 @@ Es ist derselbe Papierkorb wie im Dateimanager „Dateien“
 import os
 from pathlib import Path
 
-from PySide6.QtCore import Property, QFileSystemWatcher, QObject, QTimer, Signal, Slot
+from PySide6.QtCore import Property, QFileSystemWatcher, QObject, QTimer, QUrl, Signal, Slot
 
 from .runner import Runner, spawn_detached
 
@@ -68,6 +68,26 @@ class TrashModel(QObject):
                 spawn_detached(["notify-send", "Papierkorb konnte nicht vollständig geleert werden", error.strip()])
 
         self._run.run(["creative-files", "--empty-trash"], done, timeout_ms=0)
+
+    @Slot("QVariantList")
+    def wegwerfen(self, urls):
+        """Auf den Papierkorb in der Taskleiste gezogene Dateien hineinlegen (nur lokale Dateien)."""
+        pfade = []
+        for u in urls or []:
+            u = u.toString() if hasattr(u, "toString") else str(u)
+            if u.startswith("file://"):
+                pfad = QUrl(u).toLocalFile()
+                if pfad and os.path.lexists(pfad):
+                    pfade.append(pfad)
+        if not pfade:
+            return
+
+        def done(code, _out, error):
+            self.refresh()
+            if code:
+                spawn_detached(["notify-send", "Nicht alles kam in den Papierkorb", error.strip()])
+
+        self._run.run(["gio", "trash", "--", *pfade], done)
 
     count = Property(int, lambda self: self._count, notify=changed)
     full = Property(bool, lambda self: self._count > 0, notify=changed)

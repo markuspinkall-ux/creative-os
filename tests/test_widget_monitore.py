@@ -106,7 +106,10 @@ def test_tray_position():
     top = (ROOT / "shell/creative_shell/qml/surfaces/Topbar.qml").read_text(encoding="utf-8")
     tray = (ROOT / "shell/creative_shell/qml/surfaces/TrayIcons.qml").read_text(encoding="utf-8")
     main = (ROOT / "shell/creative_shell/__main__.py").read_text(encoding="utf-8")
-    assert "visible: shell.trayInTaskbar" in tb and "TrayIcons {" in tb and "TrayIcons {" in top
+    kapsel = (ROOT / "shell/creative_shell/qml/surfaces/TrayKapsel.qml").read_text(encoding="utf-8")
+    # Taskleiste: Tray steckt in der Kapsel und ist nur sichtbar, wenn er unten stehen soll
+    assert "trayZeigen: shell.trayInTaskbar" in tb and "TrayKapsel {" in tb
+    assert "visible: root.trayZeigen" in kapsel and "TrayIcons {" in kapsel and "TrayIcons {" in top
     assert "root." not in tray                       # eigenständig, Monitor über screenName
     assert 'return "right" if self._tray_pos == "taskleiste" else "topleft"' in main
     look = (ROOT / "settings/creative_settings/qml/pages/LookPage.qml").read_text(encoding="utf-8")
