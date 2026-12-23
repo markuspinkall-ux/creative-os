@@ -1,5 +1,17 @@
 [
  {
+  "datum": "2026-12-23",
+  "titel": "Gibeon is listening again, tray capsule and trash",
+  "neu": [
+   "Mouse pointer: links and buttons now show a purple hand in the style of the Gibeon arrow – with a small aurora ring that gently pulses from the fingertip",
+   "Taskbar: the tray can now be collapsed into a small glass capsule – with three mini icons and the number of the others. New notifications move to the front, one click expands it. Behind it the trash is back: it shows how many files are in it, and you can drag files straight onto it"
+  ],
+  "verbessert": [],
+  "behoben": [
+   "Gibeon: the message “The microphone was disconnected” appeared wrongly although the microphone was connected – so Gibeon couldn’t be turned on. Gibeon now reads the audio reliably, tries several recording methods and, if there really is a problem, says what it is"
+  ]
+ },
+ {
   "datum": "2026-12-22",
   "titel": "New window design and widescreen in the Game Hub",
   "neu": [
