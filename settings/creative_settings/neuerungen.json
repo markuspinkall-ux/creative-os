@@ -1,8 +1,10 @@
 [
   {
     "datum": "2026-12-23",
-    "titel": "Gibeon hört wieder zu",
-    "neu": [],
+    "titel": "Gibeon hört wieder zu, neue Hand für Links",
+    "neu": [
+      "Mauszeiger: Über Links und Knöpfen erscheint jetzt eine lila Hand im Stil des Gibeon-Pfeils – mit einem kleinen Aurora-Ring, der sanft von der Fingerspitze aus pulsiert"
+    ],
     "verbessert": [],
     "behoben": [
       "Gibeon: Die Meldung „Das Mikrofon wurde getrennt“ kam fälschlich, obwohl das Mikrofon angeschlossen war – Gibeon ließ sich dadurch nicht einschalten. Jetzt liest Gibeon den Ton zuverlässig, probiert mehrere Aufnahmewege und sagt bei einem echten Problem, woran es liegt"
