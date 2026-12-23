@@ -1,5 +1,14 @@
 [
   {
+    "datum": "2026-12-23",
+    "titel": "Gibeon hört wieder zu",
+    "neu": [],
+    "verbessert": [],
+    "behoben": [
+      "Gibeon: Die Meldung „Das Mikrofon wurde getrennt“ kam fälschlich, obwohl das Mikrofon angeschlossen war – Gibeon ließ sich dadurch nicht einschalten. Jetzt liest Gibeon den Ton zuverlässig, probiert mehrere Aufnahmewege und sagt bei einem echten Problem, woran es liegt"
+    ]
+  },
+  {
     "datum": "2026-12-22",
     "titel": "Neues Fensterdesign und Breitbild im Game Hub",
     "neu": [
