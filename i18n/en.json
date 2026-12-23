@@ -6192,5 +6192,11 @@
  "Gibeon: Die Meldung „Das Mikrofon wurde getrennt“ kam fälschlich, obwohl das Mikrofon angeschlossen war – Gibeon ließ sich dadurch nicht einschalten. Jetzt liest Gibeon den Ton zuverlässig, probiert mehrere Aufnahmewege und sagt bei einem echten Problem, woran es liegt": "Gibeon: the message “The microphone was disconnected” appeared wrongly although the microphone was connected – so Gibeon couldn’t be turned on. Gibeon now reads the audio reliably, tries several recording methods and, if there really is a problem, says what it is",
  "Gibeon hört wieder zu": "Gibeon is listening again",
  "Mauszeiger: Über Links und Knöpfen erscheint jetzt eine lila Hand im Stil des Gibeon-Pfeils – mit einem kleinen Aurora-Ring, der sanft von der Fingerspitze aus pulsiert": "Mouse pointer: links and buttons now show a purple hand in the style of the Gibeon arrow – with a small aurora ring that gently pulses from the fingertip",
- "Gibeon hört wieder zu, neue Hand für Links": "Gibeon is listening again, new hand for links"
+ "Gibeon hört wieder zu, Tray-Kapsel und Papierkorb": "Gibeon is listening again, tray capsule and trash",
+ "Taskleiste: Der Tray lässt sich jetzt zu einer kleinen Glas-Kapsel zuklappen – mit drei Mini-Symbolen und der Zahl der übrigen. Neue Mitteilungen rücken nach vorn, ein Klick klappt auf. Dahinter sitzt wieder der Papierkorb: Er zeigt, wie viele Dateien drin liegen, und man kann Dateien direkt daraufziehen": "Taskbar: the tray can now be collapsed into a small glass capsule – with three mini icons and the number of the others. New notifications move to the front, one click expands it. Behind it the trash is back: it shows how many files are in it, and you can drag files straight onto it",
+ "Tray zuklappen": "Collapse tray",
+ "Tray aufklappen": "Expand tray",
+ ", es gibt Neues": ", there is something new",
+ "Papierkorb, ": "Trash, ",
+ "Papierkorb, leer": "Trash, empty"
 }

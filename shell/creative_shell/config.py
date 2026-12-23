@@ -36,6 +36,7 @@ DEFAULTS = {
     "visualizerOpacity": 0.1,
     # Interpret und Titel des laufenden Liedes mittig in der Taskleiste
     "taskbarNowPlaying": True,
+    "trayOffen": False,              # Tray-Kapsel in der Taskleiste aufgeklappt?
     "trayPosition": "taskleiste",    # Systemtray: „taskleiste“ (Standard seit Aurora, vor dem Profilbild) oder „oben“
     "startMenuStyle": "kategorien",  # Startmenü: „kategorien“ (Standard), „alphabet“ (A–Z), „kacheln“
     "startMenuQuick": "symbole",     # Schnellstart unter der Suche: „symbole“, „kacheln“ oder „chips“
