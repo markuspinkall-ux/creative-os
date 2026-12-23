@@ -53,12 +53,60 @@ def erkennung_da():
     return all((SPRACHE / n).is_file() for n in ("model.bin", "config.json", "tokenizer.json", "vocabulary.txt"))
 
 
-def aufnahme_befehl():
+def aufnahme_befehle():
+    """Mögliche Wege zum Mikrofon (16 kHz, mono, 16 Bit, roh nach stdout) – in dieser Reihenfolge probieren.
+    pw-record braucht --raw, sonst schreibt es eine Audiodatei statt rohen Daten."""
+    kand = []
     if shutil.which("pw-record"):
-        return ["pw-record", "--rate", str(RATE), "--channels", "1", "--format", "s16", "-"]
+        kand.append(["pw-record", "--raw", "--rate", str(RATE), "--channels", "1", "--format", "s16", "-"])
     if shutil.which("parec"):
-        return ["parec", "--format=s16le", f"--rate={RATE}", "--channels=1", "--raw"]
-    return None
+        kand.append(["parec", "--raw", "--format=s16le", f"--rate={RATE}", "--channels=1"])
+    if shutil.which("arecord"):
+        kand.append(["arecord", "-q", "-t", "raw", "-f", "S16_LE", "-r", str(RATE), "-c", "1"])
+    return kand
+
+
+def aufnahme_befehl():
+    k = aufnahme_befehle()
+    return k[0] if k else None
+
+
+def lies_genau(strom, n):
+    """Genau n Bytes lesen – eine Pipe liefert oft weniger auf einmal. b"" erst am echten Ende."""
+    teile, rest = [], n
+    while rest > 0:
+        stueck = strom.read(rest)
+        if not stueck:
+            return b""
+        teile.append(stueck)
+        rest -= len(stueck)
+    return b"".join(teile)
+
+
+def mikrofon_starten(befehle=None, warten=2.5):
+    """Startet den ersten Aufnahmeweg, der wirklich Daten liefert → (Prozess, erster Block, Fehlertext)."""
+    import select
+    fehler = []
+    for cmd in (befehle if befehle is not None else aufnahme_befehle()):
+        try:
+            proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0)
+        except OSError as exc:
+            fehler.append(f"{cmd[0]}: {exc}")
+            continue
+        bereit, _, _ = select.select([proc.stdout], [], [], warten)
+        erster = lies_genau(proc.stdout, BLOCK * 2) if bereit else b""
+        if erster:
+            # Fehlerausgabe weiter leeren, damit das Programm nie an einer vollen Pipe hängt
+            threading.Thread(target=lambda p=proc: p.stderr.read(), daemon=True).start()
+            return proc, erster, ""
+        try:
+            proc.kill()
+            _, err = proc.communicate(timeout=2)
+        except (OSError, subprocess.SubprocessError):
+            err = b""
+        zeile = (err or b"").decode("utf-8", "replace").strip().splitlines()
+        fehler.append(f"{cmd[0]}: {zeile[-1] if zeile else 'keine Daten'}")
+    return None, b"", "; ".join(fehler) or "kein Aufnahmeprogramm gefunden"
 
 
 class Segmentierer:
@@ -183,7 +231,7 @@ class GibeonAssistent(QObject):
         if not erkennung_da() or not self._sprecher._stimme():
             self._einrichten()
             return
-        if aufnahme_befehl() is None:
+        if not aufnahme_befehle():
             self._setze("aus", hinweis=_de("Kein Mikrofon-Programm gefunden (pw-record)."))
             return
         self._setze("laedt", frage="", antwort="", hinweis=_de("Gibeon wird gestartet …"))
@@ -301,23 +349,38 @@ class GibeonAssistent(QObject):
             self._sag(_de("Hallo, ich bin Gibeon. Sag einfach meinen Namen und dann, was ich tun soll."))
 
     def _mikrofon_an(self):
-        cmd = aufnahme_befehl()
-        try:
-            self._mic = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=0)
-        except OSError as exc:
-            self._setze("aus", hinweis=_de("Mikrofon nicht verfügbar: {fehler}", fehler=exc))
-            return
+        """Im Hintergrund: den ersten Aufnahmeweg suchen, der wirklich Töne liefert."""
         self._hoeren.set()
-        threading.Thread(target=self._mitschneiden, args=(self._mic,), daemon=True).start()
+        self._mic_runde = getattr(self, "_mic_runde", 0) + 1
+        threading.Thread(target=self._mitschneiden, args=(self._mic_runde,), daemon=True).start()
 
-    def _mitschneiden(self, proc):
+    def _mic_fehler(self, runde, text):
+        """Mikrofon geht nicht (mehr): Gibeon ganz ausschalten und sagen, warum."""
+        if runde != self._mic_runde or self._zustand == "aus":
+            return
+        self.ausschalten()
+        self._setze("aus", hinweis=text)
+
+    def _mitschneiden(self, runde):
         import numpy as np
+        proc, erster, fehler = mikrofon_starten()
+        if proc is None:
+            post(self._mic_fehler, runde,
+                 _de("Gibeon bekommt keinen Ton vom Mikrofon ({fehler}). Ist in der Systemsteuerung › Ton ein Mikrofon gewählt?",
+                     fehler=fehler))
+            return
+        if not self._hoeren.is_set() or runde != self._mic_runde:     # inzwischen aus- oder neu eingeschaltet
+            proc.terminate()
+            return
+        self._mic = proc
         seg = Segmentierer()
         zuletzt = 0.0
-        while self._hoeren.is_set() and proc.poll() is None:
-            roh = proc.stdout.read(BLOCK * 2)
-            if not roh or len(roh) < BLOCK * 2:
-                break
+        roh = erster
+        while self._hoeren.is_set() and runde == self._mic_runde:
+            if not roh:
+                roh = lies_genau(proc.stdout, BLOCK * 2)
+                if not roh:
+                    break
             block = np.frombuffer(roh, dtype=np.int16)
             rms = float(np.sqrt(np.mean(block.astype(np.float32) ** 2)))
             jetzt = time.monotonic()
@@ -327,12 +390,16 @@ class GibeonAssistent(QObject):
             # Während Gibeon spricht oder nachdenkt, nicht zuhören (sonst hört sie sich selbst)
             if self._sprecher.speaking or self._denkt:
                 seg = Segmentierer()
+                roh = b""
                 continue
+            roh = b""
             fertig = seg.fuettern(rms, block)
             if fertig is not None:
                 self._warteschlange.put(np.concatenate(fertig).astype(np.float32) / 32768.0)
+        if proc.poll() is None:
+            proc.terminate()
         if self._hoeren.is_set():
-            post(self._setze, "aus", None, None, _de("Das Mikrofon wurde getrennt."))
+            post(self._mic_fehler, runde, _de("Das Mikrofon wurde getrennt."))
 
     def _erkenner(self):
         while True:

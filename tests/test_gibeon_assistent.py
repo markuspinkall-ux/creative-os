@@ -153,3 +153,40 @@ def test_startknopf_rechtsklick():
     assert "Qt.RightButton" in sb and "signal rightClicked()" in sb
     tb = (ROOT / "shell/creative_shell/qml/surfaces/Taskbar.qml").read_text()
     assert "gibeon.umschalten()" in tb and "onClicked: shell.toggleStartMenu(root.screenName)" in tb
+
+
+def test_mikrofon_liefert_haeppchen():
+    """Früher: Kam ein Stück nur halb aus der Pipe, galt das Mikrofon als „getrennt“."""
+    from creative_shell import assistent
+    haeppchen = ("import sys, time\n"
+                 "for _ in range(40):\n"
+                 "    sys.stdout.buffer.write(b'\\x01\\x00' * 37); sys.stdout.buffer.flush(); time.sleep(0.002)\n")
+    proc, erster, fehler = assistent.mikrofon_starten([[sys.executable, "-c", haeppchen]], warten=5)
+    assert proc is not None and fehler == "" and len(erster) == assistent.BLOCK * 2
+    zweiter = assistent.lies_genau(proc.stdout, assistent.BLOCK * 2)
+    assert len(zweiter) == assistent.BLOCK * 2
+    proc.kill()
+
+
+def test_mikrofon_probiert_weiter():
+    from creative_shell import assistent
+    stumm = [sys.executable, "-c", "import sys; sys.stderr.write('kein Gerät\\n')"]
+    geht = [sys.executable, "-c", "import sys; sys.stdout.buffer.write(b'\\0' * 4000); sys.stdout.flush()"]
+    proc, erster, fehler = assistent.mikrofon_starten([stumm, geht], warten=5)
+    assert proc is not None and len(erster) == assistent.BLOCK * 2
+    proc.kill()
+    proc, _, fehler = assistent.mikrofon_starten([stumm], warten=5)
+    assert proc is None and "kein Gerät" in fehler
+
+
+def test_pw_record_roh():
+    from creative_shell import assistent
+    import shutil as sh
+    alt = sh.which
+    try:
+        assistent.shutil.which = lambda n: "/usr/bin/" + n
+        befehle = assistent.aufnahme_befehle()
+    finally:
+        assistent.shutil.which = alt
+    assert befehle[0][:2] == ["pw-record", "--raw"] and befehle[0][-1] == "-"
+    assert [b[0] for b in befehle] == ["pw-record", "parec", "arecord"]
