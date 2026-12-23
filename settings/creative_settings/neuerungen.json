@@ -6,7 +6,9 @@
       "Mauszeiger: Über Links und Knöpfen erscheint jetzt eine lila Hand im Stil des Gibeon-Pfeils – mit einem kleinen Aurora-Ring, der sanft von der Fingerspitze aus pulsiert",
       "Taskleiste: Der Tray lässt sich jetzt zu einer kleinen Glas-Kapsel zuklappen – mit drei Mini-Symbolen und der Zahl der übrigen. Neue Mitteilungen rücken nach vorn, ein Klick klappt auf. Dahinter sitzt wieder der Papierkorb: Er zeigt, wie viele Dateien drin liegen, und man kann Dateien direkt daraufziehen"
     ],
-    "verbessert": [],
+    "verbessert": [
+      "Weniger Arbeitsspeicher: Geschlossene Menüs der Taskleiste werden nach zwei Minuten freigegeben, Gibeons Spracherkennung schläft nach einer Minute Stille (rund 1 GB) und wacht beim nächsten Satz von selbst auf, und Broadcast gibt die Hintergrund-KI frei, solange keine App die Gibeon Kamera benutzt"
+    ],
     "behoben": [
       "Gibeon: Die Meldung „Das Mikrofon wurde getrennt“ kam fälschlich, obwohl das Mikrofon angeschlossen war – Gibeon ließ sich dadurch nicht einschalten. Jetzt liest Gibeon den Ton zuverlässig, probiert mehrere Aufnahmewege und sagt bei einem echten Problem, woran es liegt"
     ]

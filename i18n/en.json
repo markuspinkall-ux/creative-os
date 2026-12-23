@@ -6198,5 +6198,6 @@
  "Tray aufklappen": "Expand tray",
  ", es gibt Neues": ", there is something new",
  "Papierkorb, ": "Trash, ",
- "Papierkorb, leer": "Trash, empty"
+ "Papierkorb, leer": "Trash, empty",
+ "Weniger Arbeitsspeicher: Geschlossene Menüs der Taskleiste werden nach zwei Minuten freigegeben, Gibeons Spracherkennung schläft nach einer Minute Stille (rund 1 GB) und wacht beim nächsten Satz von selbst auf, und Broadcast gibt die Hintergrund-KI frei, solange keine App die Gibeon Kamera benutzt": "Less memory: closed taskbar menus are released after two minutes, Gibeon's speech recognition sleeps after a minute of silence (around 1 GB) and wakes up by itself with the next sentence, and Broadcast releases the background AI while no app is using the Gibeon camera"
 }
