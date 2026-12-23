@@ -107,3 +107,10 @@ def test_wrapper_ohne_breitbild_startet_direkt(tmp_path):
 def test_image():
     cf = (ROOT / "image/Containerfile").read_text()
     assert "gamescope" in cf and "/usr/bin/gibeon-spiel" in cf
+
+
+def test_breitbild_knopf_ohne_kaestchen():
+    from pathlib import Path
+    qml = (Path(__file__).resolve().parents[1] / "gamelauncher" / "creative_gamelauncher" / "qml" / "Main.qml").read_text()
+    knopf = qml[qml.index("id: bbChipRow"):qml.index("id: bbChipMouse")]
+    assert "Repeater" not in knopf and 'I18n.tr("Breitbild")' in knopf

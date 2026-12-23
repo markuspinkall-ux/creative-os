@@ -76,3 +76,16 @@ def test_startmenue_gruppe_spiele():
     e.categories = ["Game", "CardGame"]
     assert apps.category_of(e) == "Spiele"
     assert not apps.is_foreign(e)          # eigene App: kein Stern im Startmenü
+
+
+def test_bemalen_im_hellen_design():
+    root = Path(__file__).resolve().parents[1]
+    prog = (root / "malen3d" / "gibeon-3dmalen").read_text(encoding="utf-8")
+    assert 'if f.name == "malen.html":' in prog and "_themed(" in prog
+    html = (root / "malen3d" / "malen.html").read_text(encoding="utf-8")
+    import sys
+    sys.path.insert(0, str(root / "shell"))
+    from creative_shell.look import themed
+    hell = themed(html)
+    assert "--bg:#eef0f8" in hell and "--text:#1b1f3a" in hell     # Graphit-Farben werden hell
+    assert "rgba(0,0,0,0.45)" not in html and "#0d1220" not in html

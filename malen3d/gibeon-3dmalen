@@ -32,6 +32,11 @@ try:  # Graphit oder Porzellan, wie in den Einstellungen gewählt
     _look_install()
 except ImportError:
     pass
+try:  # Farben der Malseite ans Design anpassen (wie die Ansicht in „Figur erstellen“)
+    from creative_look import themed as _themed
+except ImportError:
+    def _themed(text):
+        return text
 
 try:
     from PySide6.QtWebChannel import QWebChannel
@@ -87,6 +92,8 @@ if WEB:
                     f = (ORDNER / pfad.lstrip("/")).resolve()
                     if f.is_file() and f.is_relative_to(ORDNER.resolve()):
                         daten = f.read_bytes()
+                        if f.name == "malen.html":
+                            daten = _themed(daten.decode("utf-8")).encode("utf-8")
                     endung = f.suffix
             except OSError:
                 daten = None

@@ -323,20 +323,6 @@ Window {
                     id: bbChipRow
                     anchors.centerIn: parent
                     spacing: win.px(6)
-                    // drei kleine Monitore nebeneinander
-                    Row {
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: win.px(2)
-                        Repeater {
-                            model: 3
-                            Rectangle {
-                                width: win.px(9); height: win.px(12); radius: win.px(2)
-                                color: "transparent"
-                                border.width: Math.max(1, win.px(2))
-                                border.color: bbChip.on ? "#ffffff" : Theme.text
-                            }
-                        }
-                    }
                     Text {
                         text: I18n.tr("Breitbild")
                         color: bbChip.on ? "#ffffff" : Theme.text
