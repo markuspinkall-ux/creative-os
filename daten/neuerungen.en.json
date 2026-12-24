@@ -1,5 +1,21 @@
 [
  {
+  "datum": "2026-12-24",
+  "titel": "New Properties dialog",
+  "neu": [
+   "Files: the Properties dialog has a new design – a large preview with “Open folder” and “Copy path” on the left, all details on the right. Permissions for owner, group and everyone else are now set with a simple choice (“Read and write”, “Read only”, “No access”), plus a tick for “Can be run as a program”",
+   "Stock widget: instead of typing tickers, you now pick entries in a window – with a catalogue (indices, DAX and US stocks, crypto, commodities and currencies) and a search by company name or ticker. Chosen entries are shown at the top and can be removed with one click",
+   "Taskbar: icons can be rearranged by dragging – just move the browser, Discord and co. to where you want them with the mouse. Pinned programs keep their new order permanently, running programs until you sign out",
+   "Calendar widget: days can be tapped – that day's appointments then appear below; a second click shows the upcoming appointments again",
+   "Calendar in quick access (click on the clock): now shows your appointments too – dots on days with appointments, and below them the appointments for today or the chosen day (Gibeon appointments and connected iCal calendars)",
+   "Gibeon: “Delete all appointments on 26.12.” deletes all appointments on that day; “Delete all appointments” asks first to be safe"
+  ],
+  "verbessert": [
+   "Mail: the scrollbars in the reading pane are now light and slim in the Gibeon design instead of the old dark bars; the defaults for GTK programs are set to light as well"
+  ],
+  "behoben": []
+ },
+ {
   "datum": "2026-12-23",
   "titel": "Gibeon is listening again, tray capsule and trash",
   "neu": [
@@ -7,6 +23,8 @@
    "Taskbar: the tray can now be collapsed into a small glass capsule – with three mini icons and the number of the others. New notifications move to the front, one click expands it. Behind it the trash is back: it shows how many files are in it, and you can drag files straight onto it"
   ],
   "verbessert": [
+   "3D Studio: the “Paint” section now has the same light design as the rest of Gibeon OS. Game Hub: the “Widescreen” button now just shows its name, without the three little boxes in front",
+   "Less memory: closed taskbar menus are released after two minutes, Gibeon's speech recognition sleeps after a minute of silence (around 1 GB) and wakes up by itself with the next sentence, and Broadcast releases the background AI while no app is using the Gibeon camera",
    "Start menu: the icons of Qwen 4 and Solitaire now match all other Gibeon apps – as a tile with a line symbol, light, round or in Graphite like the rest"
   ],
   "behoben": [
