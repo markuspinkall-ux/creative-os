@@ -1952,6 +1952,11 @@ Item {
             target: widgetExtras
             function onMiniPlayerBereit() { miniLegen.restart(); miniNochmal.restart() }
         }
+        // Chat ein/aus oder anderer Kanal: Karte wird höher/niedriger, Fenster neu legen
+        Connections {
+            target: miniPlayerLink
+            function onChanged() { miniLegen.restart(); miniNochmal.restart() }
+        }
         Timer { id: miniNochmal; interval: 1500; onTriggered: extraMini.legen(true) }
         Connections {
             target: shell
@@ -1971,6 +1976,13 @@ Item {
                     c2: "#e7dcff"
                 }
                 IconButton {
+                    visible: miniPlayerLink.chatMoeglich
+                    icon: "chat"; iconSize: 15; width: 28; height: 28
+                    active: miniPlayerLink.chatAn
+                    label: miniPlayerLink.chatAn ? I18n.tr("Chat ausblenden") : I18n.tr("Chat einblenden")
+                    onClicked: miniPlayerLink.chatUmschalten()
+                }
+                IconButton {
                     icon: "settings"; iconSize: 15; width: 28; height: 28
                     label: I18n.tr("Link einfügen")
                     onClicked: widgetEditor.edit(miniPlayerLink, I18n.tr("Mini-Player"), I18n.tr("YouTube-Link oder Twitch-Kanal"), true)
@@ -1981,22 +1993,42 @@ Item {
                     onClicked: widgetExtras.disable("miniplayer")
                 }
             }
-            Rectangle {               // hier liegt das Video-Fenster
+            Item {                    // hier liegt das Video-Fenster (mit Chat darunter)
                 id: flaeche
                 width: miniPlayerLink.breite
                 height: miniPlayerLink.hoehe
-                radius: 12
-                color: "#0d0f1a"
                 Component.onCompleted: extraMini.miniFlaeche = flaeche
-                Text {
-                    anchors.centerIn: parent
-                    width: parent.width - 40
-                    horizontalAlignment: Text.AlignHCenter
-                    wrapMode: Text.WordWrap
-                    text: I18n.tr("Video wird geladen …")
-                    color: Qt.rgba(1, 1, 1, 0.5)
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 12
+                Rectangle {
+                    width: parent.width
+                    height: miniPlayerLink.videoHoehe
+                    radius: 12
+                    color: "#0d0f1a"
+                    Text {
+                        anchors.centerIn: parent
+                        width: parent.width - 40
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.WordWrap
+                        text: I18n.tr("Video wird geladen …")
+                        color: Qt.rgba(1, 1, 1, 0.5)
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 12
+                    }
+                }
+                Rectangle {
+                    visible: miniPlayerLink.chatAn
+                    y: miniPlayerLink.videoHoehe + 8
+                    width: parent.width
+                    height: parent.height - y
+                    radius: 12
+                    color: Theme.light ? "#ffffff" : "#18181b"
+                    border.color: Theme.hairline
+                    Text {
+                        anchors.centerIn: parent
+                        text: I18n.tr("Chat wird geladen …")
+                        color: Theme.textMuted
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 12
+                    }
                 }
             }
         }

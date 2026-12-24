@@ -21,7 +21,9 @@
       "Christmas Songs: Der Schneefall braucht jetzt immer gleich wenig Arbeitsspeicher (vorher konnte er auf viele GB anwachsen), und ein zweiter Start beendet eine alte, womöglich unsichtbare Instanz",
       "Mail: Die Bildlaufleiste der Mailliste war schwarz statt hell"
     ],
-    "behoben": []
+    "behoben": [
+      "Mini-Player-Widget: Der Chat erscheint jetzt wirklich unter dem Twitch-Stream bzw. YouTube-Livestream in der Widget-Karte – mit Anmelden und Mitschreiben, ein- und ausblendbar über die Sprechblase oben in der Karte"
+    ]
   },
   {
     "datum": "2026-12-23",
