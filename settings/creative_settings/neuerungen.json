@@ -4,7 +4,10 @@
     "titel": "Neuer Eigenschaften-Dialog",
     "neu": [
       "Dateibrowser: Der Eigenschaften-Dialog ist neu gestaltet – links eine große Vorschau mit „Ordner öffnen“ und „Pfad kopieren“, rechts alle Details. Die Rechte stellt man jetzt für Besitzer, Gruppe und alle anderen einfach per Auswahl ein („Lesen und schreiben“, „Nur lesen“, „Kein Zugriff“), dazu ein Häkchen für „Darf als Programm gestartet werden“",
-      "Taskleiste: Symbole lassen sich per Ziehen umsortieren – einfach Browser, Discord & Co. mit der Maus an die gewünschte Stelle schieben. Angeheftete Programme behalten ihre neue Reihenfolge dauerhaft, laufende Programme bis zum Abmelden"
+      "Taskleiste: Symbole lassen sich per Ziehen umsortieren – einfach Browser, Discord & Co. mit der Maus an die gewünschte Stelle schieben. Angeheftete Programme behalten ihre neue Reihenfolge dauerhaft, laufende Programme bis zum Abmelden",
+      "Kalender-Widget: Tage lassen sich antippen – darunter erscheinen dann die Termine genau dieses Tages; ein zweiter Klick zeigt wieder die nächsten Termine",
+      "Kalender im Schnellzugriff (Klick auf die Uhr): zeigt jetzt auch deine Termine – Punkte an Tagen mit Terminen, darunter die Termine von heute oder vom gewählten Tag (Gibeon-Termine und verbundene iCal-Kalender)",
+      "Gibeon: „Lösche alle Termine am 26.12.“ löscht alle Termine an diesem Tag; „Lösche alle Termine“ fragt vorher sicherheitshalber nach"
     ],
     "verbessert": [],
     "behoben": []

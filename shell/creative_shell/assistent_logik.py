@@ -282,9 +282,12 @@ def verstehen(text, kontext=None):
                 and not LOESCHEN.search(t):
             return {"art": "termine_sagen", "datum": datum}
         if LOESCHEN.search(t):
+            alle = bool(re.search(r"\b(alle|sämtliche|saemtliche)\b", t))
             rest2 = LOESCHEN.sub(" ", rest)
+            if alle:
+                rest2 = re.sub(r"\b(alle|sämtliche|saemtliche|meine|die)\b", " ", rest2)
             titel = termin_titel(rest2)
-            return {"art": "termin_loeschen", "datum": datum, "zeit": zeit,
+            return {"art": "termin_loeschen", "datum": datum, "zeit": zeit, "alle": alle,
                     "titel": "" if titel == _de("Termin") else titel}
         if EINTRAGEN.search(t) or datum or zeit:
             if not datum:
