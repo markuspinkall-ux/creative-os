@@ -71,3 +71,18 @@ def test_startet_erst_auf_play():
                  "https://www.twitch.tv/kanalname"):
         url = mp.einbettung(mp.quelle(text))
         assert "autoplay=1" not in url and "autoplay=true" not in url, url
+
+
+def test_chat_unter_dem_video():
+    from creative_shell import miniplayer as m
+    assert m.chat_adresse(m.quelle("twitch.tv/papaplatte")) == "https://www.twitch.tv/popout/papaplatte/chat?popout="
+    assert m.chat_adresse(m.quelle("https://www.youtube.com/watch?v=dQw4w9WgXcQ")) == \
+        "https://www.youtube.com/live_chat?is_popout=1&v=dQw4w9WgXcQ"
+    assert m.chat_adresse(m.quelle("https://www.twitch.tv/videos/123456")) == ""            # Twitch-Video: kein Live-Chat
+    assert m.chat_adresse(m.quelle("https://www.youtube.com/playlist?list=PL1234567890")) == ""
+    assert m.chat_adresse(None) == ""
+    assert "Chrome/" in m.BROWSER_KENNUNG                                                     # Anmeldeseiten akzeptieren den Browser
+    qml = (Path(__file__).resolve().parents[1] / "shell" / "creative_shell" / "qml" / "MiniPlayer.qml").read_text(encoding="utf-8")
+    assert 'storageName: "gibeon-miniplayer-chat"' in qml and "ForcePersistentCookies" in qml   # Anmeldung bleibt
+    assert "onNewWindowRequested: (req) => { chatWeb.url = req.requestedUrl }" in qml
+    assert "player.chatUmschalten()" in qml and 'I18n.tr("Zurück zum Chat")' in qml

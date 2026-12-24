@@ -33,6 +33,11 @@ HERKUNFT = "https://markuspinkall-ux.github.io/"
 PARENT = urlparse(HERKUNFT).hostname
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "creative-os" / "miniplayer.json"
 
+# Chat läuft als normale Webseite (twitch.tv / youtube.com) – mit einer üblichen Browser-Kennung,
+# sonst lehnen die Anmeldeseiten den eingebauten Browser ab.
+BROWSER_KENNUNG = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
+                   "Chrome/130.0.0.0 Safari/537.36")
+
 _YT_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
 _KANAL = re.compile(r"^[A-Za-z0-9_]{2,25}$")
 
@@ -90,6 +95,17 @@ def einbettung(q):
         return f"https://www.youtube-nocookie.com/embed/videoseries?list={q['liste']}&autoplay=0&rel=0"
     base = f"https://player.twitch.tv/?parent={PARENT}&autoplay=false&muted=false"
     return base + (f"&video=v{q['vod']}" if q.get("vod") else f"&channel={q['kanal']}")
+
+
+def chat_adresse(q):
+    """Chat zum Video/Stream unter dem Player – oder "" (Twitch-Videos und Playlists haben keinen Live-Chat).
+    Twitch: der Pop-out-Chat des Kanals (mit „Anmelden“). YouTube: der Live-Chat; bei Videos ohne
+    Livestream zeigt YouTube dort selbst, dass es keinen Chat gibt."""
+    if not q:
+        return ""
+    if q["art"] == "twitch":
+        return f"https://www.twitch.tv/popout/{q['kanal']}/chat?popout=" if q.get("kanal") else ""
+    return f"https://www.youtube.com/live_chat?is_popout=1&v={q['video']}" if q.get("video") else ""
 
 
 def seite(q):
@@ -227,6 +243,7 @@ def main():
             self._cfg = lade_einstellungen()
             self._html = ""
             self._titel = ""
+            self._chat = ""
             self._look = _look.read()
             self._an = widget_an()
             # Akzentfarbe/Design geändert oder Widget ausgeschaltet? (Systemsteuerung, Widgets)
@@ -259,6 +276,15 @@ def main():
         herkunft = Property(str, lambda self: HERKUNFT, constant=True)
         breite = Property(int, lambda self: int(self._cfg.get("w", 540)), constant=True)
         hoehe = Property(int, lambda self: int(self._cfg.get("h", 360)), constant=True)
+        chatUrl = Property(str, lambda self: self._chat, notify=changed)
+        chatAn = Property(bool, lambda self: bool(self._cfg.get("chat", True)), notify=changed)
+        browserKennung = Property(str, lambda self: BROWSER_KENNUNG, constant=True)
+
+        @Slot()
+        def chatUmschalten(self):
+            self._cfg["chat"] = not bool(self._cfg.get("chat", True))
+            speichere_einstellungen(self._cfg)
+            self.changed.emit()
 
         @Slot(str, result=bool)
         def oeffnen(self, text):
@@ -266,6 +292,7 @@ def main():
             if not q:
                 return False
             self._html = seite(q)
+            self._chat = chat_adresse(q)
             self._titel = ("YouTube" if q["art"] == "youtube"
                            else "Twitch · " + q.get("kanal", tr("Video")))
             self._cfg["zuletzt"] = text.strip()

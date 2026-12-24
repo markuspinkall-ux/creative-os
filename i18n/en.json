@@ -6270,5 +6270,9 @@
  "Discord stumm": "Mute Discord",
  "Kein Ton – auch kein Sprachchat": "No sound – no voice chat either",
  "Taskleiste auf schmalen Monitoren (z. B. hochkant): Start und Programme stehen mittig, was nicht mehr passt, liegt hinter „⋯“ – zusammen mit dem Papierkorb. Rechts bleiben nur die zugeklappte Tray-Kapsel, die Uhrzeit und das Profilbild, „Let it snow“ ist eine kleine Flocke links. Breite Monitore bleiben, wie sie sind": "Taskbar on narrow monitors (e.g. portrait): Start and programs sit in the middle, whatever doesn't fit is behind “⋯” – together with the trash. On the right only the collapsed tray capsule, the time and the profile picture remain, “Let it snow” is a small snowflake on the left. Wide monitors stay as they are",
- "Weitere Programme": "More programs"
+ "Weitere Programme": "More programs",
+ "Mini-Player: Unter dem Twitch-Stream bzw. YouTube-Livestream steht jetzt der Chat – mitlesen, anmelden und mitschreiben. Die Anmeldung bleibt gespeichert, der Chat-Knopf oben blendet ihn ein und aus": "Mini player: the chat now appears below the Twitch stream or YouTube livestream – read along, sign in and chat. Your sign-in is kept, and the chat button at the top shows and hides it",
+ "Chat ausblenden": "Hide chat",
+ "Chat einblenden": "Show chat",
+ "Zurück zum Chat": "Back to chat"
 }
