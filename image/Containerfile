@@ -200,11 +200,16 @@ RUN site="$(python3 -c 'import sys; print(f"/usr/lib/python{sys.version_info[0]}
  && rm -rf /tmp/dlg-home
 COPY --chmod=755 software/creative-software /usr/bin/creative-software
 COPY software/creative-software.desktop /usr/share/applications/creative-software.desktop
-COPY --chmod=755 cut/creative-cut /usr/lib/creative-cut/creative-cut
-COPY cut/cut_project.py cut/cut_timeline.py /usr/lib/creative-cut/
+# Cut – Videoschnitt auf MLT, der Engine von Kdenlive und Shotcut (Mehrspur, Keyframes, Effekte,
+# Übergänge, Titel, Proxy-Clips). melt rendert den Export.
+RUN dnf install -y --skip-unavailable mlt python3-mlt frei0r-plugins && dnf clean all
+COPY cut/creative_cut /usr/lib/creative-cut/creative_cut
+COPY --chmod=755 cut/creative-cut /usr/bin/creative-cut
 COPY cut/creative-cut.desktop /usr/share/applications/creative-cut.desktop
 COPY cut/creative-cut.svg /usr/share/icons/hicolor/scalable/apps/creative-cut.svg
-RUN ln -s /usr/lib/creative-cut/creative-cut /usr/bin/creative-cut
+RUN python3 -m compileall -q /usr/lib/creative-cut/creative_cut \
+ && (QT_QPA_PLATFORM=offscreen XDG_RUNTIME_DIR=/tmp HOME=/tmp/cut-home timeout 240 /usr/bin/creative-cut --selftest \
+     || echo "CUT-SELBSTTEST FEHLGESCHLAGEN"); rm -rf /tmp/cut-home
 # 3D Studio: Foto → 3D-Figur mit TRELLIS (Microsoft, MIT). TRELLIS läuft in einem eigenen,
 # fertig kompilierten Container (ghcr.io/…/creative-trellis), den die App beim ersten Start lädt –
 # hier nur Oberfläche, Einrichtung, Skelett und Vorschau.
