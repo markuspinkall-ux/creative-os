@@ -11,15 +11,22 @@
    "Gibeon: “Delete all appointments on 26.12.” deletes all appointments on that day; “Delete all appointments” asks first to be safe",
    "New program “Christmas Songs”: classic Christmas carols in full screen across all monitors in front of a snowy Christmas village with falling snow – the song list on the left, the player in the middle, the lyrics on the right. The recordings are free (public domain or Creative Commons) and come from Wikimedia Commons; they are downloaded once and then play without ads and without an account. To add it to your own start menu: run “gibeon-christmas --installieren” in the terminal",
    "Discord can be muted completely – no more jingles: right-click the Discord icon in the tray (“Mute”) or use the switch for Discord in the notification center. The switch stays on even after a restart. Note: muted also means no sound in voice chat",
-   "Mini player: the chat now appears below the Twitch stream or YouTube livestream – read along, sign in and chat. Your sign-in is kept, and the chat button at the top shows and hides it"
+   "Mini player: the chat now appears below the Twitch stream or YouTube livestream – read along, sign in and chat. Your sign-in is kept, and the chat button at the top shows and hides it",
+   "Art in the classic layout: two-column toolbox with foreground and background color (X swaps, D sets black/white), an options bar per tool, document tab with rulers, and on the right the Navigator, Color, Swatches, Brushes, Layers (with thumbnails) and History panels – one click in History jumps to any earlier state. New: Hand and Zoom, Image, Layer, Select and Window menus"
   ],
   "verbessert": [
    "Mail: the scrollbars in the reading pane are now light and slim in the Gibeon design instead of the old dark bars; the defaults for GTK programs are set to light as well",
    "Taskbar on narrow monitors (e.g. portrait): Start and programs sit in the middle, whatever doesn't fit is behind “⋯” – together with the trash. On the right only the collapsed tray capsule, the time and the profile picture remain, “Let it snow” is a small snowflake on the left. Wide monitors stay as they are",
    "Desktop: right-click › Properties now shows exactly the same dialog as the file browser – with preview, open folder, copy path and permissions",
-   "Tray: the right-click menu no longer hangs forever on “Loading …”. For Discord, “Mute (no voice chat either)” now sits right at the top of the menu, and the name reads “Discord” instead of “Discord_status_icon_1”"
+   "Tray: the right-click menu no longer hangs forever on “Loading …”. For Discord, “Mute (no voice chat either)” now sits right at the top of the menu, and the name reads “Discord” instead of “Discord_status_icon_1”",
+   "Christmas Songs: the snowfall now always needs the same small amount of memory (before, it could grow to many GB), and starting it again ends an old, possibly invisible instance",
+   "Mail: the scroll bar of the mail list was black instead of light",
+   "Studio is now called “Studio Broadcaster” – in the start menu, the window bar and the Control Panel",
+   "Capture is now a section in the Player – like Podcasts: choose “Capture” on the left for the capture card's picture and sound with photo, recording and full screen. The separate Capture app is gone; old shortcuts open the Player there. The card is only on while the section is open (or a recording is running)"
   ],
-  "behoben": []
+  "behoben": [
+   "Mini-player widget: the chat now really appears under the Twitch stream or YouTube livestream in the widget card – with sign-in and chatting, shown or hidden with the speech bubble at the top of the card"
+  ]
  },
  {
   "datum": "2026-12-23",
