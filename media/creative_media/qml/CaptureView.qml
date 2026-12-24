@@ -4,23 +4,25 @@ import QtQuick.Controls.Basic
 import QtMultimedia
 import Creative
 
-// Capture – zeigt Bild und Ton einer Capture-Karte (Konsole, Kamera, zweiter PC)
+// Capture im Player – zeigt Bild und Ton einer Capture-Karte (Konsole, Kamera, zweiter PC)
 // möglichst verzögerungsarm an. Dazu: Vollbild, Bildschirmfoto und Aufnahme.
-Window {
+// Die Karte ist nur an, solange der Bereich zu sehen ist (oder eine Aufnahme läuft).
+Rectangle {
     id: win
-    width: 1280
-    height: 760
-    minimumWidth: 720
-    minimumHeight: 440
-    visible: true
-    title: cam.cameraDevice && hasVideo ? I18n.tr("Capture – ") + cam.cameraDevice.description : I18n.tr("Capture")
+    // Im Vollbild deckt Capture das ganze Player-Fenster ab, sonst nur den Inhaltsbereich
+    property Item normalParent: null
+    property bool fullscreen: false
+    parent: fullscreen && Window.window ? Window.window.contentItem : normalParent
+    anchors.fill: parent
+    z: fullscreen ? 1000 : 0
+    clip: true
     color: hasVideo && cam.active && cam.error === Camera.NoError ? "black" : Theme.surface
+    readonly property bool recording: rec.recorderState === MediaRecorder.RecordingState
 
     // Nur echte Capture-Karten (z. B. Elgato, AVerMedia Live Gamer Mini) – keine Webcams und
     // keine virtuellen Kameras (Gibeon Kamera)
     readonly property var cards: devices.videoInputs.filter(d => capture.isCaptureCard(d.id))
     readonly property bool hasVideo: cards.length > 0
-    readonly property bool fullscreen: visibility === Window.FullScreen
     property bool barVisible: true
     property string lastFile: ""
     property string toastText: ""
@@ -136,7 +138,7 @@ Window {
     }
 
     function syncMonitor() {
-        if (!selftest && audioOn && monitorSource && !audioOut.muted)
+        if (!selftest && win.visible && audioOn && monitorSource && !audioOut.muted)
             capture.playChannel(monitorSource, channelCount, monitorChannel, audioOut.volume)
         else
             capture.stopMonitor()
@@ -148,11 +150,23 @@ Window {
         function onToast(message) { win.toast(message) }
     }
 
-    Component.onCompleted: { if (!selftest) applyDevice(pickVideo()) }
+    // Bereich geöffnet: Karte an, kein Standby. Verlassen: Karte und Mithören aus (außer bei Aufnahme)
+    onVisibleChanged: {
+        if (selftest) return
+        if (visible) {
+            capture.wach(true)
+            if (!cam.active) applyDevice(pickVideo())
+            else syncMonitor()
+        } else {
+            capture.wach(false)
+            if (!win.recording) { cam.active = false; capture.stopMonitor() }
+        }
+    }
     Connections {
         target: devices
-        function onAudioInputsChanged() { win.refreshAudioSources(); win.applyAudio(win.hasVideo ? cam.cameraDevice : null) }
+        function onAudioInputsChanged() { if (!win.visible) return; win.refreshAudioSources(); win.applyAudio(win.hasVideo ? cam.cameraDevice : null) }
         function onVideoInputsChanged() {
+            if (!win.visible) return
             // neu eingesteckt oder abgezogen
             if (win.indexOfDev(win.cards, cam.cameraDevice) < 0) {
                 cam.active = false
@@ -215,7 +229,10 @@ Window {
 
     function toast(t) { toastText = t; toastTimer.restart() }
     function showBar() { barVisible = true; hideTimer.restart() }
-    function toggleFullscreen() { win.visibility = fullscreen ? Window.Windowed : Window.FullScreen }
+    function toggleFullscreen() {
+        fullscreen = !fullscreen
+        if (Window.window) Window.window.visibility = fullscreen ? Window.FullScreen : Window.Windowed
+    }
 
     // ---- Bild ------------------------------------------------------------------------------
     VideoOutput {
@@ -260,10 +277,10 @@ Window {
     Timer { id: hideTimer; interval: 2800; running: true; onTriggered: if (win.hasVideo && !barMouse.containsMouse && !formatBox.popup.visible && !videoBox.popup.visible && !audioBox.popup.visible && !channelBox.popup.visible) win.barVisible = false }
     Timer { id: toastTimer; interval: 2600; onTriggered: win.toastText = "" }
 
-    Shortcut { sequences: ["F11", "F"]; onActivated: win.toggleFullscreen() }
-    Shortcut { sequence: "Escape"; enabled: win.fullscreen; onActivated: win.visibility = Window.Windowed }
-    Shortcut { sequence: "M"; onActivated: { audioOut.muted = !audioOut.muted; capture.set("muted", audioOut.muted); win.syncMonitor() } }
-    Shortcut { sequence: I18n.tr("Print"); onActivated: shot.captureToFile(capture.newFile("photo")) }
+    Shortcut { sequences: ["F11", "F"]; enabled: win.visible; onActivated: win.toggleFullscreen() }
+    Shortcut { sequence: "Escape"; enabled: win.visible && win.fullscreen; onActivated: win.toggleFullscreen() }
+    Shortcut { sequence: "M"; enabled: win.visible; onActivated: { audioOut.muted = !audioOut.muted; capture.set("muted", audioOut.muted); win.syncMonitor() } }
+    Shortcut { sequence: I18n.tr("Print"); enabled: win.visible; onActivated: shot.captureToFile(capture.newFile("photo")) }
 
     // Aufnahme läuft: roter Punkt oben links
     Rectangle {

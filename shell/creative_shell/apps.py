@@ -73,7 +73,7 @@ FOLDER_ID = "creative-apps-ordner"
 FOLDER_NAME = "Gibeon OS Suite"
 NOT_IN_FOLDER = {"creative-installer.desktop", "creative-browser.desktop"}   # Browser gehört direkt ins Startmenü
 SUITE = {
-    "creative-art.desktop", "creative-capture.desktop", "creative-3d.desktop",
+    "creative-art.desktop", "creative-3d.desktop",
     "creative-cut.desktop",
     "creative-magazin.desktop", "creative-player.desktop",
     "creative-writer.desktop", "gibeon-studio.desktop", "gibeon-bildgenerator.desktop",

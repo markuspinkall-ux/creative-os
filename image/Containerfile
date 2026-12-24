@@ -596,11 +596,10 @@ COPY notify/creative_notify /usr/lib/creative-notify/creative_notify
 COPY notify/bin/creative-notifyd /usr/bin/creative-notifyd
 RUN chmod 755 /usr/bin/creative-notifyd
 
-# Capture – Capture-Karte anzeigen (Bild + Ton, Vollbild, Foto, Aufnahme)
-COPY capture/creative_capture /usr/lib/creative-capture/creative_capture
-COPY capture/bin/creative-capture /usr/bin/creative-capture
-COPY capture/creative-capture.desktop /usr/share/applications/creative-capture.desktop
-RUN chmod 755 /usr/bin/creative-capture
+# Capture ist jetzt ein Bereich im Player (wie Podcasts). „creative-capture“ öffnet für alte
+# Verknüpfungen den Player dort.
+RUN printf '#!/bin/sh\nexec /usr/bin/creative-player --capture "$@"\n' > /usr/bin/creative-capture \
+ && chmod 755 /usr/bin/creative-capture && rm -rf /usr/lib/creative-capture /usr/share/applications/creative-capture.desktop
 
 # Installations-ISO und bootfähiger USB-Stick – in der Systemsteuerung (Wartung › Installations-ISO);
 # die frühere App „Iso“ ist darin aufgegangen. Die Arbeit macht weiter der Helfer (pkexec).
@@ -625,7 +624,7 @@ RUN systemctl enable gibeon-android-aufraeumen.service \
 RUN dnf install -y --skip-unavailable python3-dbus python3-gobject pipewire-gstreamer gstreamer1-plugins-good \
         gstreamer1-plugins-bad-free gstreamer1-plugins-ugly gstreamer1-plugin-openh264 && dnf clean all
 COPY studio/gibeon_studio /usr/lib/gibeon-studio/gibeon_studio
-COPY capture/creative_capture/audio_routing.py /usr/lib/gibeon-studio/gibeon_studio/audio_routing.py
+COPY media/creative_media/audio_routing.py /usr/lib/gibeon-studio/gibeon_studio/audio_routing.py
 COPY studio/dienste.json /usr/lib/gibeon-studio/dienste.json
 COPY studio/bin/gibeon-studio /usr/bin/gibeon-studio
 COPY studio/gibeon-studio.desktop /usr/share/applications/gibeon-studio.desktop
@@ -1027,6 +1026,7 @@ RUN python3 /tmp/qml-check.py \
         /usr/lib/creative-media/creative_media/qml/YtWeb.qml \
         /usr/lib/creative-media/creative_media/qml/YtData.qml \
         /usr/lib/creative-media/creative_media/qml/PodcastView.qml \
+        /usr/lib/creative-media/creative_media/qml/CaptureView.qml \
         /usr/lib/creative-media/creative_media/qml/PlayerBar.qml \
         /usr/lib/creative-taskmanager/creative_taskmanager/qml/Main.qml \
         /usr/lib/creative-gamelauncher/creative_gamelauncher/qml/Main.qml \
@@ -1049,7 +1049,6 @@ RUN python3 /tmp/qml-check.py \
         /usr/lib/creative-settings/creative_settings/qml/pages/BackupPage.qml \
         /usr/lib/creative-settings/creative_settings/qml/pages/FansPage.qml \
         /usr/lib/creative-settings/creative_settings/qml/pages/IsoPage.qml \
-        /usr/lib/creative-capture/creative_capture/qml/Main.qml \
         /usr/lib/creative-notify/creative_notify/qml/Main.qml \
         /usr/lib/creative-welcome/creative_welcome/qml/Main.qml \
         /usr/lib/creative-shell/creative_shell/qml/surfaces/StartMenu.qml \
@@ -1098,9 +1097,6 @@ RUN QT_QPA_PLATFORM=offscreen XDG_RUNTIME_DIR=/tmp HOME=/tmp/nt-home timeout 60 
 # Studio: Mischpult nimmt 2 Sekunden mit Testbild auf, Oberfläche lädt?
 RUN QT_QPA_PLATFORM=offscreen XDG_RUNTIME_DIR=/tmp HOME=/tmp/studio-home QTWEBENGINE_CHROMIUM_FLAGS="--no-sandbox" \
         QTWEBENGINE_DISABLE_SANDBOX=1 timeout 90 /usr/bin/gibeon-studio --selftest && rm -rf /tmp/studio-home
-# Capture: Oberfläche lädt?
-RUN QT_QPA_PLATFORM=offscreen XDG_RUNTIME_DIR=/tmp HOME=/tmp/cap-home timeout 60 /usr/bin/creative-capture --selftest \
-    || echo "CAPTURE-SELBSTTEST FEHLGESCHLAGEN"; rm -rf /tmp/cap-home
 # Iso: Oberfläche lädt?
 # Notes kurz ohne Bildschirm durchtesten
 RUN QT_QPA_PLATFORM=offscreen HOME=/tmp/notes-home python3 -c "import sys; sys.path.insert(0, '/usr/lib/creative-notes'); sys.argv=['creative-notes','--selftest']; from creative_notes.__main__ import main; sys.exit(main())" \
