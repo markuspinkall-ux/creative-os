@@ -1,4 +1,5 @@
-"""Art desktop application."""
+"""Art desktop application – klassischer Aufbau: Werkzeugleiste links, Optionsleiste oben,
+Paletten rechts (Navigator, Farbe/Farbfelder/Pinsel, Ebenen, Protokoll)."""
 try:
     from gibeon_i18n import tr
 except ImportError:  # außerhalb von Gibeon OS
@@ -9,12 +10,12 @@ import math
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import QSignalBlocker, QSize, Qt, QTimer
+from PySide6.QtCore import QEvent, QPoint, QPointF, QRectF, QSignalBlocker, QSize, Qt, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QColor, QIcon, QImageReader, QKeySequence, QPainter, QPainterPath, QPalette, QPixmap
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QColorDialog, QComboBox, QDialog, QDialogButtonBox, QDockWidget, QFileDialog,
-    QFormLayout, QHBoxLayout, QInputDialog, QLabel, QListWidget, QListWidgetItem, QMainWindow,
-    QMessageBox, QScrollArea, QSlider, QSpinBox, QToolBar, QToolButton, QVBoxLayout, QWidget,
+    QFormLayout, QGridLayout, QHBoxLayout, QInputDialog, QLabel, QListWidget, QListWidgetItem, QMainWindow,
+    QMessageBox, QScrollArea, QSlider, QSpinBox, QTabBar, QTabWidget, QToolBar, QToolButton, QVBoxLayout, QWidget,
 )
 try:  # Graphit-Dialoge von Gibeon OS statt der Qt-Standarddialoge
     from creative_dialogs import QColorDialog, QFileDialog, QInputDialog, QMessageBox
@@ -24,6 +25,10 @@ except ImportError:
 from .brushpanel import BRUSH_FILTER, BrushPanel
 from .canvas import Canvas
 from .document import Document, MAX_SIDE, apply_alpha, check_size, read_image, transparent
+from .panels import (
+    ColorPanel, Header, HistoryList, NavigatorView, Ruler, SwatchPanel, ToolBox, indicator_files,
+    layer_thumbnail, svg_icon,
+)
 from .transform import TransformDialog
 
 try:  # Design (Graphit/Porzellan) und Akzentfarbe von Gibeon OS
@@ -38,32 +43,142 @@ PROJECT = tr("Art (*.cart)")
 IMAGES = tr("Bilder (*.png *.jpg *.jpeg *.webp *.bmp *.tif *.tiff *.gif)")
 HANDLED_ERRORS = (OSError, ValueError, RuntimeError)
 
+# (Schlüssel, Name, Kürzel, Symbol) – Reihenfolge wie in klassischen Bildprogrammen, zwei Spalten
+TOOLS = (
+    ("move", tr("Ebene verschieben"), "V", '<path d="M12 3v18M3 12h18m-12-6 3-3 3 3m-9 3-3 3 3 3m3 3 3 3 3-3m3-9 3 3-3 3"/>'),
+    ("rectangle", tr("Rechteckauswahl"), "M", '<rect x="4" y="5" width="16" height="14" stroke-dasharray="2 3"/>'),
+    ("ellipse", tr("Ellipsenauswahl"), "O", '<ellipse cx="12" cy="12" rx="8" ry="7" stroke-dasharray="2 3"/>'),
+    ("lasso", "Lasso", "L", '<path d="M8 17c-8 0-6-12 4-12 11 0 12 13 2 13-4 0-7-3-8-1s1 4 5 3"/>'),
+    ("crop", tr("Zuschneiden"), "C", '<path d="M7 3v14h14M3 7h14v14m-7-7 9-9"/>'),
+    ("picker", tr("Pipette"), "I", '<path d="m9 9 6 6m-4-5 6-6a2 2 0 0 1 3 3l-6 6m-4-3-6 7v3h3l7-6"/>'),
+    ("clone", tr("Kopierstempel"), "S", '<path d="M5 18h14v3H5zm1-3c0-3 4-2 4-5L9 6a3 3 0 0 1 6 0l-1 4c0 3 4 2 4 5z"/>'),
+    ("brush", tr("Pinsel"), "B", '<path d="m10 14 8-10q3-2 2 2l-6 11m-4-3c-4 0-2 5-6 6 4 2 9 0 10-3z"/>'),
+    ("eraser", tr("Radierer"), "E", '<path d="m4 14 9-10 7 6-8 10H9zm3-4 8 7m-4 3h10"/>'),
+    ("smudge", tr("Wischfinger"), "W", '<path d="M9 21v-7l-3-3a2 2 0 0 1 3-3l2 2V4a2 2 0 0 1 4 0v6l3 1c2 1 2 3 1 5l-2 5"/>'),
+    ("bucket", tr("Füllwerkzeug"), "G", '<path d="m5 11 7-7 7 7-7 7zm0 0h14m1 4s-2 2.5-2 3.5a2 2 0 0 0 4 0c0-1-2-3.5-2-3.5"/>'),
+    ("gradient", tr("Verlauf"), "Shift+G", '<rect x="4" y="5" width="16" height="14"/><path d="M8 5v14m4-14v14m4-14v14" stroke-opacity=".5"/>'),
+    ("mask_hide", tr("Maske: ausblenden"), None, '<rect x="4" y="5" width="16" height="14"/><path d="M8 12h8"/>'),
+    ("mask_show", tr("Maske: einblenden"), None, '<rect x="4" y="5" width="16" height="14"/><path d="M8 12h8m-4-4v8"/>'),
+    ("line", tr("Linie"), "U", '<path d="m5 19 14-14"/>'),
+    ("box", tr("Rechteck zeichnen"), "R", '<rect x="4" y="5" width="16" height="14"/>'),
+    ("oval", tr("Ellipse zeichnen"), "P", '<ellipse cx="12" cy="12" rx="8" ry="7"/>'),
+    ("hand", tr("Hand"), "H", '<path d="M8 12V6a1.5 1.5 0 0 1 3 0v5m0 0V4a1.5 1.5 0 0 1 3 0v7m0 0V6a1.5 1.5 0 0 1 3 0v8c0 4-3 7-6 7-3 0-5-2-7-6a1.5 1.5 0 0 1 3-1l1 2"/>'),
+    ("zoom", tr("Zoom"), "Z", '<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6M7.5 10h5M10 7.5v5"/>'),
+)
+VIEW_TOOLS = {"hand", "zoom"}
+
+# Porzellan/Graphit über themed(): hier stehen Graphit-Werte, creative_look übersetzt sie
+STYLE = """
+QMainWindow, QMainWindow > QWidget { background: #12151b; }
+QMenuBar { background: #171a22; border-bottom: 1px solid #2a303d; padding: 2px 6px; }
+QMenuBar::item { padding: 5px 10px; border-radius: 4px; background: transparent; }
+QMenuBar::item:selected { background: #2a3a5c; }
+QMenu { background: #1c2029; border: 1px solid #2a303d; padding: 4px; }
+QMenu::item { padding: 6px 26px 6px 18px; border-radius: 4px; }
+QMenu::item:selected { background: #8fb3ff; color: #12151b; }
+QMenu::separator { height: 1px; background: #2a303d; margin: 4px 8px; }
+QToolBar#options { background: #171a22; border: none; border-bottom: 1px solid #2a303d; spacing: 6px; padding: 4px 10px; }
+QToolBar#options QLabel { padding: 0 2px; }
+QToolBar#options QSpinBox, QToolBar#options QComboBox { background: #1c2029; border: 1px solid #3a4252; border-radius: 5px; padding: 2px 6px; min-height: 20px; }
+QToolBar#tools { background: #1c2029; border: none; border-right: 1px solid #2a303d; padding: 0; }
+QWidget#toolbox QToolButton { border: 1px solid transparent; border-radius: 4px; }
+QWidget#toolbox QToolButton:hover { background: #232836; }
+QWidget#toolbox QToolButton:checked { background: #2a3a5c; border-color: #8fb3ff; }
+QFrame#grip { border-top: 1px dotted #6f7a92; border-bottom: 1px dotted #6f7a92; margin: 0 12px; }
+QTabBar#docTabs { background: #171a22; }
+QTabBar#docTabs::tab { background: #1c2029; border: 1px solid #2a303d; border-bottom: none; padding: 5px 14px; margin: 4px 2px 0 6px; border-top-left-radius: 5px; border-top-right-radius: 5px; }
+QScrollArea#docArea { background: #101218; border: 0; }
+QDockWidget { titlebar-close-icon: none; }
+QDockWidget::title { background: #232836; padding: 5px 10px; border-bottom: 1px solid #2a303d; text-align: left; }
+QDockWidget > QWidget { background: #1c2029; }
+QMainWindow::separator { background: #2a303d; width: 1px; height: 1px; }
+QTabBar::tab:!selected { color: #9aa6c4; }
+QMainWindow QTabBar::tab { background: #232836; border: 1px solid #2a303d; padding: 5px 12px; }
+QMainWindow QTabBar::tab:selected { background: #1c2029; font-weight: bold; border-bottom-color: #1c2029; }
+QListWidget#layers, QListWidget#history { background: #1c2029; border: none; outline: none; }
+QListWidget#layers::item { height: 40px; border-bottom: 1px solid #2a303d; padding-left: 4px; }
+QListWidget#layers::item:selected { background: #8fb3ff; color: #12151b; }
+QListWidget#history::item { padding: 3px 6px; }
+QListWidget#history::item:selected { background: #2a3a5c; color: #dce6ff; font-weight: bold; }
+QWidget#layerBar { border-top: 1px solid #2a303d; }
+QWidget#layerBar QToolButton, QWidget#layerTop QToolButton { border: none; border-radius: 4px; padding: 3px; }
+QWidget#layerBar QToolButton:hover { background: #232836; }
+QWidget#layerTop { border-bottom: 1px solid #2a303d; }
+QSpinBox, QLineEdit { background: #1c2029; border: 1px solid #3a4252; border-radius: 4px; padding: 2px 4px; }
+QStatusBar { background: #171a22; border-top: 1px solid #2a303d; color: #9aa6c4; }
+QStatusBar QLabel { color: #9aa6c4; padding: 0 8px; }
+QStatusBar QLabel#zoomStatus { background: #1c2029; border: 1px solid #2a303d; border-radius: 3px; padding: 0 6px; }
+"""
+
+
+def megabytes(count):
+    return f"{count / 1048576:.1f} MB".replace(".", ",")
+
 
 class Window(QMainWindow):
     def __init__(self):
         super().__init__()
         self.path = None
         self.source_name = ""
+        self.tool_label = tr("Pinsel")
+        self.bg_color = QColor("#ffffff")
+        self._pan = None
+        self._thumbs = {}
         self.canvas = Canvas(Document(transparent(QSize(1000, 700))))
-        self.resize(1320, 870)
-        self.scroll = QScrollArea()
-        self.scroll.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.scroll.setWidget(self.canvas)
-        self.scroll.setStyleSheet("QScrollArea { background: #101218; border: 0; }")
-        self.setCentralWidget(self.scroll)
+        self.resize(1440, 900)
+        self.setDockOptions(QMainWindow.DockOption.AnimatedDocks | QMainWindow.DockOption.AllowTabbedDocks)
+        self.setTabPosition(Qt.DockWidgetArea.RightDockWidgetArea, QTabWidget.TabPosition.North)
+        self.make_document_area()
         self.setAcceptDrops(True)
         self.make_actions()
         self.make_brushes()
-        self.make_layers()
+        self.make_panels()
+        self.make_status()
         self.canvas.changed.connect(self.refresh)
         self.canvas.zoomChanged.connect(self.sync_zoom)
         self.canvas.colorChanged.connect(self.update_color)
         self.canvas.hint.connect(lambda text: self.statusBar().showMessage(text, 5000))
+        self.canvas.installEventFilter(self)
+        self.preview_timer = QTimer(self, singleShot=True, interval=220)
+        self.preview_timer.timeout.connect(self.update_previews)
+        self.update_color()
         self.refresh()
 
     @property
     def doc(self):
         return self.canvas.document
+
+    # ---- Aufbau ----------------------------------------------------------------------------
+
+    def make_document_area(self):
+        self.scroll = QScrollArea()
+        self.scroll.setObjectName("docArea")
+        self.scroll.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.scroll.setWidget(self.canvas)
+        self.doc_tabs = QTabBar()
+        self.doc_tabs.setObjectName("docTabs")
+        self.doc_tabs.setDocumentMode(True)
+        self.doc_tabs.setExpanding(False)
+        self.doc_tabs.addTab("")
+        self.hruler = Ruler(Qt.Orientation.Horizontal, self.canvas)
+        self.vruler = Ruler(Qt.Orientation.Vertical, self.canvas)
+        corner = QWidget()
+        corner.setFixedSize(Ruler.THICK, Ruler.THICK)
+        corner.setStyleSheet("QWidget { background: #171a22; }")
+        area = QWidget()
+        grid = QGridLayout(area)
+        grid.setContentsMargins(0, 0, 0, 0)
+        grid.setSpacing(0)
+        grid.addWidget(self.doc_tabs, 0, 0, 1, 2)
+        grid.addWidget(corner, 1, 0)
+        grid.addWidget(self.hruler, 1, 1)
+        grid.addWidget(self.vruler, 2, 0)
+        grid.addWidget(self.scroll, 2, 1)
+        self.rulers = [corner, self.hruler, self.vruler]
+        for bar in (self.scroll.horizontalScrollBar(), self.scroll.verticalScrollBar()):
+            bar.valueChanged.connect(self.view_moved)
+            bar.rangeChanged.connect(self.view_moved)
+        self.setCentralWidget(area)
 
     def action(self, label, callback, shortcut=None, menu=None, toolbar=None):
         action = QAction(label, self)
@@ -80,104 +195,126 @@ class Window(QMainWindow):
 
     def make_actions(self):
         standard = QKeySequence.StandardKey
-        file = self.menuBar().addMenu(tr("&Datei"))
-        edit = self.menuBar().addMenu(tr("&Bearbeiten"))
-        view = self.menuBar().addMenu(tr("&Ansicht"))
+        bar = self.menuBar()
+        file = bar.addMenu(tr("&Datei"))
+        edit = bar.addMenu(tr("&Bearbeiten"))
+        image = bar.addMenu(tr("B&ild"))
+        layer = bar.addMenu(tr("&Ebene"))
+        select = bar.addMenu(tr("&Auswahl"))
+        view = bar.addMenu(tr("&Ansicht"))
+        self.window_menu = bar.addMenu(tr("&Fenster"))
+        helpmenu = bar.addMenu(tr("&Hilfe"))
+
         self.action(tr("Neu …"), self.new, standard.New, file)
         self.action(tr("Öffnen …"), self.open, standard.Open, file)
+        file.addSeparator()
         self.action(tr("Projekt speichern"), self.save, standard.Save, file)
         self.action(tr("Projekt speichern unter …"), self.save_as, standard.SaveAs, file)
         self.action(tr("PNG exportieren …"), self.export, "Ctrl+Shift+E", file)
         file.addSeparator()
         self.action(tr("Pinsel laden (.abr, .gbr, Bild) …"), lambda: self.brush_panel.import_brushes(), menu=file)
+        file.addSeparator()
+        self.action(tr("Beenden"), self.close, standard.Quit, file)
+
         self.undo_action = self.action(tr("Rückgängig"), lambda: self.history(True), standard.Undo, edit)
         self.redo_action = self.action(tr("Wiederholen"), lambda: self.history(False), standard.Redo, edit)
         edit.addSeparator()
-        self.copy_action = self.action(tr("Auswahl kopieren"), self.copy, standard.Copy, edit)
         self.cut_action = self.action(tr("Auswahl ausschneiden"), self.cut, standard.Cut, edit)
+        self.copy_action = self.action(tr("Auswahl kopieren"), self.copy, standard.Copy, edit)
         self.action(tr("Bild als Ebene einfügen"), self.paste, standard.Paste, edit)
         self.delete_action = self.action(tr("Auswahl löschen"), self.delete_selection, "Delete", edit)
-        self.action(tr("Alles auswählen"), self.select_all, standard.SelectAll, edit)
-        self.action(tr("Auswahl aufheben"), self.deselect, "Ctrl+D", edit)
-        self.action(tr("Auswahl aufheben"), self.deselect, "Escape")
-        self.crop_action = self.action(tr("Auf Auswahl zuschneiden"), self.crop, "Return", edit)
+        edit.addSeparator()
         self.action(tr("Mit Vordergrundfarbe füllen"), self.fill, "Alt+Backspace", edit)
         self.transform_action = self.action(tr("Ebene frei transformieren …"), self.transform_layer, "Ctrl+T", edit)
-        edit.addSeparator()
-        self.add_mask_action = self.action(tr("Ebenenmaske hinzufügen"), self.add_mask, menu=edit)
-        self.remove_mask_action = self.action(tr("Ebenenmaske entfernen"), self.remove_mask, menu=edit)
-        self.action(tr("Einpassen"), self.fit, "Ctrl+0", view)
-        self.action("100 %", lambda: self.canvas.set_zoom(1), "Ctrl+1", view)
+
+        self.crop_action = self.action(tr("Auf Auswahl zuschneiden"), self.crop, "Return", image)
+        image.addAction(self.transform_action)
+
+        self.action(tr("Neue Ebene"), lambda: self.add_layer(), "Ctrl+Shift+N", layer)
+        self.action(tr("Bild als Ebene öffnen …"), self.import_layer, menu=layer)
+        self.action(tr("Ebene umbenennen …"), lambda: self.rename_layer(self.layers.currentItem()), menu=layer)
+        layer.addSeparator()
+        self.action(tr("Ebene nach oben"), lambda: self.move_layer(1), "Ctrl+]", layer)
+        self.action(tr("Ebene nach unten"), lambda: self.move_layer(-1), "Ctrl+[", layer)
+        layer.addSeparator()
+        self.add_mask_action = self.action(tr("Ebenenmaske hinzufügen"), self.add_mask, menu=layer)
+        self.remove_mask_action = self.action(tr("Ebenenmaske entfernen"), self.remove_mask, menu=layer)
+        layer.addSeparator()
+        self.action(tr("Aktive Ebene entfernen"), self.remove_layer, menu=layer)
+
+        self.action(tr("Alles auswählen"), self.select_all, standard.SelectAll, select)
+        self.action(tr("Auswahl aufheben"), self.deselect, "Ctrl+D", select)
+        self.action(tr("Auswahl aufheben"), self.deselect, "Escape")
+        select.addSeparator()
+        self.action(tr("Weiche Auswahlkante …"), self.ask_feather, "Alt+Ctrl+D", select)
+
         self.action(tr("Vergrößern"), lambda: self.canvas.set_zoom(self.canvas.zoom * 1.25), "Ctrl++", view)
         self.action(tr("Verkleinern"), lambda: self.canvas.set_zoom(self.canvas.zoom * .8), "Ctrl+-", view)
+        self.action(tr("Einpassen"), self.fit, "Ctrl+0", view)
+        self.action("100 %", lambda: self.canvas.set_zoom(1), "Ctrl+1", view)
+        view.addSeparator()
+        self.rulers_action = self.action(tr("Lineale"), self.toggle_rulers, "Ctrl+R", view)
+        self.rulers_action.setCheckable(True)
+        self.rulers_action.setChecked(True)
 
-        tools = QToolBar(tr("Werkzeuge"))
-        tools.setMovable(False)
-        self.addToolBar(Qt.ToolBarArea.LeftToolBarArea, tools)
+        self.action(tr("Tastenkürzel"), self.show_shortcuts, "F1", helpmenu)
+
+        self.action(tr("Farben tauschen"), self.swap_colors, "X")
+        self.action(tr("Standardfarben"), self.reset_colors, "D")
+
+        # Werkzeugleiste links (zwei Spalten)
         group = QActionGroup(self)
-        for key, label, shortcut, shape in (
-            ("move", tr("Ebene verschieben"), "V", '<path d="M12 3v18M3 12h18m-12-6 3-3 3 3m-9 3-3 3 3 3m3 3 3 3 3-3m3-9 3 3-3 3"/>'),
-            ("brush", tr("Pinsel"), "B", '<path d="m10 14 8-10q3-2 2 2l-6 11m-4-3c-4 0-2 5-6 6 4 2 9 0 10-3z"/>'),
-            ("mask_hide", tr("Maske: ausblenden"), None, '<rect x="4" y="5" width="16" height="14"/><path d="M8 12h8"/>'),
-            ("mask_show", tr("Maske: einblenden"), None, '<rect x="4" y="5" width="16" height="14"/><path d="M8 12h8m-4-4v8"/>'),
-            ("eraser", tr("Radierer"), "E", '<path d="m4 14 9-10 7 6-8 10H9zm3-4 8 7m-4 3h10"/>'),
-            ("smudge", tr("Wischfinger"), "W", '<path d="M9 21v-7l-3-3a2 2 0 0 1 3-3l2 2V4a2 2 0 0 1 4 0v6l3 1c2 1 2 3 1 5l-2 5"/>'),
-            ("bucket", tr("Füllwerkzeug"), "G", '<path d="m5 11 7-7 7 7-7 7zm0 0h14m1 4s-2 2.5-2 3.5a2 2 0 0 0 4 0c0-1-2-3.5-2-3.5"/>'),
-            ("gradient", tr("Verlauf"), "Shift+G", '<rect x="4" y="5" width="16" height="14"/><path d="M8 5v14m4-14v14m4-14v14" stroke-opacity=".5"/>'),
-            ("clone", tr("Kopierstempel"), "S", '<path d="M5 18h14v3H5zm1-3c0-3 4-2 4-5L9 6a3 3 0 0 1 6 0l-1 4c0 3 4 2 4 5z"/>'),
-            ("rectangle", tr("Rechteckauswahl"), "M", '<rect x="4" y="5" width="16" height="14" stroke-dasharray="2 3"/>'),
-            ("ellipse", tr("Ellipsenauswahl"), "O", '<ellipse cx="12" cy="12" rx="8" ry="7" stroke-dasharray="2 3"/>'),
-            ("lasso", "Lasso", "L", '<path d="M8 17c-8 0-6-12 4-12 11 0 12 13 2 13-4 0-7-3-8-1s1 4 5 3"/>'),
-            ("crop", tr("Zuschneiden"), "C", '<path d="M7 3v14h14M3 7h14v14m-7-7 9-9"/>'),
-            ("picker", tr("Pipette"), "I", '<path d="m9 9 6 6m-4-5 6-6a2 2 0 0 1 3 3l-6 6m-4-3-6 7v3h3l7-6"/>'),
-            ("line", tr("Linie"), "U", '<path d="m5 19 14-14"/>'),
-            ("box", tr("Rechteck zeichnen"), "R", '<rect x="4" y="5" width="16" height="14"/>'),
-            ("oval", tr("Ellipse zeichnen"), "P", '<ellipse cx="12" cy="12" rx="8" ry="7"/>'),
-        ):
-            action = self.action(label, lambda checked, tool=key, name=label: self.select_tool(tool, name),
-                                 shortcut, toolbar=tools)
-            svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">'
-                   '<g fill="none" stroke="#dce6ff" stroke-width="1.7" stroke-linejoin="round" '
-                   f'stroke-linecap="round">{shape}</g></svg>')
-            icon = QPixmap()
-            icon.loadFromData(T(svg).encode(), "SVG")
-            action.setIcon(QIcon(icon))
+        self.tool_actions = {}
+        for key, label, shortcut, shape in TOOLS:
+            action = self.action(label, lambda checked, tool=key, name=label: self.select_tool(tool, name), shortcut)
+            action.setIcon(svg_icon(shape))
             action.setToolTip(f"{label} ({shortcut})" if shortcut else label)
             action.setCheckable(True)
             group.addAction(action)
             action.setChecked(key == self.canvas.tool)
-            tools.widgetForAction(action).setAccessibleName(label)
+            self.tool_actions[key] = action
+        tools = QToolBar(tr("Werkzeuge"))
+        tools.setObjectName("tools")
+        tools.setMovable(False)
+        self.toolbox = ToolBox(list(self.tool_actions.values()))
+        self.toolbox.colors.foregroundClicked.connect(self.choose_color)
+        self.toolbox.colors.backgroundClicked.connect(self.choose_background)
+        self.toolbox.colors.swapRequested.connect(self.swap_colors)
+        self.toolbox.colors.resetRequested.connect(self.reset_colors)
+        tools.addWidget(self.toolbox)
+        self.addToolBar(Qt.ToolBarArea.LeftToolBarArea, tools)
 
-        options = self.addToolBar(tr("Werkzeugoptionen"))
+        # Optionsleiste oben – zeigt, was das gewählte Werkzeug kann
+        options = QToolBar(tr("Werkzeugoptionen"))
+        options.setObjectName("options")
         options.setMovable(False)
+        self.addToolBar(Qt.ToolBarArea.TopToolBarArea, options)
+        self.tool_icon = QLabel()
+        options.addWidget(self.tool_icon)
         self.tool_name = QLabel(tr("Pinsel"))
-        self.tool_name.setMinimumWidth(108)
+        self.tool_name.setMinimumWidth(118)
+        self.tool_name.setStyleSheet("QLabel { font-weight: bold; }")
         options.addWidget(self.tool_name)
-        self.color_button = QToolButton()
-        self.color_button.setText(tr("Farbe …"))
-        self.color_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
-        self.color_button.clicked.connect(self.choose_color)
-        options.addWidget(self.color_button)
-        self.update_color()
+        options.addSeparator()
         self.brush_button = QToolButton()
         self.brush_button.setToolTip(tr("Pinsel wählen und einstellen"))
         self.brush_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
         self.brush_button.clicked.connect(lambda: (self.brush_dock.show(), self.brush_dock.raise_()))
-        self.brush_widgets = [options.addWidget(self.brush_button)]
-        options.addWidget(QLabel(tr("  Größe ")))
+        self.brush_widgets = [options.addWidget(QLabel(tr("Pinsel:"))), options.addWidget(self.brush_button)]
+        self.size_label = QLabel(tr("  Größe "))
         self.size_spin = QSpinBox()
         self.size_spin.setRange(1, 2500)
         self.size_spin.setSuffix(" px")
         self.size_spin.setValue(self.canvas.diameter)
         self.size_spin.valueChanged.connect(lambda value: setattr(self.canvas, "diameter", value))
-        options.addWidget(self.size_spin)
-        options.addWidget(QLabel(tr("  Deckkraft ")))
+        self.opacity_label = QLabel(tr("  Deckkraft "))
         self.opacity_spin = QSpinBox()
         self.opacity_spin.setRange(1, 100)
         self.opacity_spin.setSuffix(" %")
         self.opacity_spin.setValue(self.canvas.opacity)
         self.opacity_spin.valueChanged.connect(lambda value: setattr(self.canvas, "opacity", value))
-        options.addWidget(self.opacity_spin)
+        self.paint_widgets = [options.addWidget(self.size_label), options.addWidget(self.size_spin),
+                              options.addWidget(self.opacity_label), options.addWidget(self.opacity_spin)]
         self.flow_label = QLabel(tr("  Fluss "))
         self.flow_spin = QSpinBox()
         self.flow_spin.setRange(1, 100)
@@ -185,7 +322,6 @@ class Window(QMainWindow):
         self.flow_spin.valueChanged.connect(self.set_flow)
         self.brush_widgets += [options.addWidget(self.flow_label), options.addWidget(self.flow_spin)]
         # Füllwerkzeug
-        tolerance_label = QLabel(tr("  Toleranz "))
         tolerance = QSpinBox()
         tolerance.setRange(0, 255)
         tolerance.setValue(self.canvas.tolerance)
@@ -193,7 +329,7 @@ class Window(QMainWindow):
         contiguous = QCheckBox(tr("Benachbart"))
         contiguous.setChecked(self.canvas.contiguous)
         contiguous.toggled.connect(lambda value: setattr(self.canvas, "contiguous", value))
-        self.bucket_widgets = [options.addWidget(tolerance_label), options.addWidget(tolerance),
+        self.bucket_widgets = [options.addWidget(QLabel(tr("  Toleranz "))), options.addWidget(tolerance),
                                options.addWidget(contiguous)]
         # Verlauf
         kind = QComboBox()
@@ -202,74 +338,169 @@ class Window(QMainWindow):
         kind.currentIndexChanged.connect(lambda _i: setattr(self.canvas, "gradient_kind", kind.currentData()))
         self.gradient_widgets = [options.addWidget(QLabel(tr("  Verlauf: Vordergrund → transparent "))),
                                  options.addWidget(kind)]
+        # Auswahlwerkzeuge
+        self.feather_spin = QSpinBox()
+        self.feather_spin.setRange(0, 100)
+        self.feather_spin.setSuffix(" px")
+        self.feather_spin.valueChanged.connect(self.set_feather)
+        self.select_widgets = [options.addWidget(QLabel(tr("  Weiche Kante "))), options.addWidget(self.feather_spin),
+                               options.addAction(tr("Auswahl zuschneiden"), self.crop)]
+        # Hand und Zoom
+        self.view_widgets = [options.addAction("100 %", lambda: self.canvas.set_zoom(1)),
+                             options.addAction(tr("Einpassen"), self.fit),
+                             options.addAction(tr("Vergrößern"), lambda: self.canvas.set_zoom(self.canvas.zoom * 1.25)),
+                             options.addAction(tr("Verkleinern"), lambda: self.canvas.set_zoom(self.canvas.zoom * .8))]
+        for spin in (self.size_spin, self.opacity_spin, self.flow_spin, tolerance, self.feather_spin):
+            spin.setButtonSymbols(QSpinBox.ButtonSymbols.NoButtons)
+            spin.setMinimumWidth(64)
+            spin.setAlignment(Qt.AlignmentFlag.AlignRight)
         self.canvas.presetChanged.connect(self.sync_preset)
-        options.addSeparator()
-        self.action(tr("Auswahl zuschneiden"), self.crop, toolbar=options)
-        self.action(tr("Einpassen"), self.fit, toolbar=options)
+        self.set_tool_icon("brush")
 
-    def make_layers(self):
-        dock = QDockWidget(tr("Ebenen"), self)
-        dock.setMinimumWidth(240)
-        panel = QWidget()
-        layout = QVBoxLayout(panel)
-        self.layers = QListWidget()
-        self.layers.currentRowChanged.connect(self.activate_layer)
-        self.layers.itemChanged.connect(self.toggle_visibility)
-        self.layers.itemDoubleClicked.connect(self.rename_layer)
-        layout.addWidget(self.layers)
-        self.zoom_slider, self.zoom_label = self.slider_row(
-            layout, "Zoom", round(100 * math.log2(self.canvas.zoom)),
-            -400, 300, lambda value: f"{2 ** (value / 100):.0%}"
-        )
-        self.feather_slider, self.feather_label = self.slider_row(
-            layout, tr("Weiche Auswahlkante"), self.doc.feather, 0, 100, lambda value: f"{value} px"
-        )
-        self.feather_slider.valueChanged.connect(self.set_feather)
+    def dock(self, title, widget, name):
+        dock = QDockWidget(title, self)
+        dock.setObjectName(name)
+        dock.setWidget(widget)
+        dock.setFeatures(QDockWidget.DockWidgetFeature.DockWidgetMovable
+                         | QDockWidget.DockWidgetFeature.DockWidgetFloatable
+                         | QDockWidget.DockWidgetFeature.DockWidgetClosable)
+        self.window_menu.addAction(dock.toggleViewAction())
+        return dock
+
+    def make_brushes(self):
+        self.brush_panel = BrushPanel(self.canvas, self)
+        holder = QScrollArea()              # in der Registerkarte scrollbar statt hoch
+        holder.setWidgetResizable(True)
+        holder.setFrameShape(QScrollArea.Shape.NoFrame)
+        holder.setWidget(self.brush_panel)
+        self.brush_dock = self.dock(tr("Pinsel"), holder, "brushes")
+        self.sync_preset()
+
+    def make_panels(self):
+        area = Qt.DockWidgetArea.RightDockWidgetArea
+        # Navigator
+        nav = QWidget()
+        layout = QVBoxLayout(nav)
+        layout.setContentsMargins(8, 8, 8, 8)
+        self.navigator = NavigatorView()
+        self.navigator.moveTo.connect(self.center_on)
+        layout.addWidget(self.navigator, 1)
+        row = QHBoxLayout()
+        self.zoom_label = QLabel("100 %")
+        self.zoom_label.setMinimumWidth(48)
+        self.zoom_slider = QSlider(Qt.Orientation.Horizontal)
+        self.zoom_slider.setAccessibleName("Zoom")
+        self.zoom_slider.setRange(-400, 300)
         self.zoom_slider.setSingleStep(5)
         self.zoom_slider.setPageStep(25)
         self.zoom_slider.valueChanged.connect(lambda value: self.canvas.set_zoom(2 ** (value / 100)))
-
-        self.tool_opacity, _ = self.slider_row(layout, tr("Werkzeugdeckkraft"), self.canvas.opacity)
-        self.tool_opacity.valueChanged.connect(lambda value: setattr(self.canvas, "opacity", value))
-
-        self.layer_opacity, self.layer_opacity_label = self.slider_row(
-            layout, tr("Ebenendeckkraft"), self.doc.layer.opacity
-        )
-        # A drag is one undoable change, committed when the handle is released.
-        self.layer_opacity.setTracking(False)
-        self.layer_opacity.valueChanged.connect(self.set_layer_opacity)
-        toolbar = QToolBar()
-        self.action("+", self.add_layer, toolbar=toolbar).setToolTip(tr("Neue Ebene"))
-        self.action("Bild", self.import_layer, toolbar=toolbar).setToolTip(tr("Bild als Ebene öffnen"))
-        self.action("↑", lambda: self.move_layer(1), toolbar=toolbar).setToolTip(tr("Ebene nach oben"))
-        self.action("↓", lambda: self.move_layer(-1), toolbar=toolbar).setToolTip(tr("Ebene nach unten"))
-        self.action("−", self.remove_layer, toolbar=toolbar).setToolTip(tr("Aktive Ebene entfernen"))
-        layout.addWidget(toolbar)
-        masks = QToolBar()
-        masks.addAction(self.add_mask_action)
-        masks.addAction(self.remove_mask_action)
-        layout.addWidget(masks)
-        dock.setWidget(panel)
-        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
-        self.menuBar().actions()[2].menu().addAction(dock.toggleViewAction())
-
-    def slider_row(self, layout, name, value, minimum=0, maximum=100,
-                   format_value=lambda value: f"{value} %"):
-        layout.addWidget(QLabel(name))
-        row = QHBoxLayout()
-        slider = QSlider(Qt.Orientation.Horizontal)
-        slider.setAccessibleName(name)
-        slider.setRange(minimum, maximum)
-        slider.setValue(value)
-        label = QLabel(format_value(value))
-        label.setMinimumWidth(label.fontMetrics().horizontalAdvance(format_value(maximum)))
-        label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-        slider.valueChanged.connect(lambda value: label.setText(format_value(value)))
-        slider.sliderMoved.connect(lambda value: label.setText(format_value(value)))
-        row.addWidget(slider, 1)
-        row.addWidget(label)
+        row.addWidget(self.zoom_label)
+        row.addWidget(self.zoom_slider, 1)
         layout.addLayout(row)
-        return slider, label
+        self.nav_dock = self.dock(tr("Navigator"), nav, "navigator")
+        self.addDockWidget(area, self.nav_dock)
+
+        # Farbe, Farbfelder und Pinsel als Registerkarten
+        self.color_panel = ColorPanel()
+        self.color_panel.colorPicked.connect(self.set_foreground)
+        self.color_dock = self.dock(tr("Farbe"), self.color_panel, "color")
+        swatches = SwatchPanel()
+        swatches.foregroundPicked.connect(self.set_foreground)
+        swatches.backgroundPicked.connect(self.set_background)
+        self.swatch_dock = self.dock(tr("Farbfelder"), swatches, "swatches")
+        self.addDockWidget(area, self.color_dock)
+        self.tabifyDockWidget(self.color_dock, self.swatch_dock)
+        self.tabifyDockWidget(self.swatch_dock, self.brush_dock)
+        self.color_dock.raise_()
+
+        # Ebenen
+        panel = QWidget()
+        layout = QVBoxLayout(panel)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+        top = QWidget()
+        top.setObjectName("layerTop")
+        row = QHBoxLayout(top)
+        row.setContentsMargins(10, 6, 10, 6)
+        row.addWidget(QLabel(tr("Deckkraft:")))
+        self.layer_opacity = QSlider(Qt.Orientation.Horizontal)
+        self.layer_opacity.setAccessibleName(tr("Ebenendeckkraft"))
+        self.layer_opacity.setRange(0, 100)
+        self.layer_opacity.setTracking(False)   # ein Ziehen ist ein rückgängig machbarer Schritt
+        self.layer_opacity.valueChanged.connect(self.set_layer_opacity)
+        self.layer_opacity_label = QLabel("100 %")
+        self.layer_opacity_label.setMinimumWidth(40)
+        self.layer_opacity.sliderMoved.connect(lambda v: self.layer_opacity_label.setText(f"{v} %"))
+        row.addWidget(self.layer_opacity, 1)
+        row.addWidget(self.layer_opacity_label)
+        layout.addWidget(top)
+        self.layers = QListWidget()
+        self.layers.setObjectName("layers")
+        self.layers.setIconSize(QSize(36, 26))
+        on, off = indicator_files()
+        self.layers.setStyleSheet(f"QListWidget#layers::indicator {{ width: 18px; height: 18px; margin: 0 6px 0 4px; }}"
+                                  f"QListWidget#layers::indicator:checked {{ image: url({on}); }}"
+                                  f"QListWidget#layers::indicator:unchecked {{ image: url({off}); }}")
+        self.layers.currentRowChanged.connect(self.activate_layer)
+        self.layers.itemChanged.connect(self.toggle_visibility)
+        self.layers.itemDoubleClicked.connect(self.rename_layer)
+        layout.addWidget(self.layers, 1)
+        bar = QWidget()
+        bar.setObjectName("layerBar")
+        row = QHBoxLayout(bar)
+        row.setContentsMargins(8, 3, 8, 3)
+        row.addStretch(1)
+        for tip, shape, callback in (
+            (tr("Ebenenmaske hinzufügen"), '<rect x="3" y="5" width="18" height="14"/><circle cx="12" cy="12" r="4"/>', self.add_mask),
+            (tr("Bild als Ebene öffnen"), '<rect x="3" y="5" width="18" height="14"/><path d="m3 16 5-5 4 4 3-3 6 6"/>', self.import_layer),
+            (tr("Ebene nach oben"), '<path d="M12 19V5m-6 6 6-6 6 6"/>', lambda: self.move_layer(1)),
+            (tr("Ebene nach unten"), '<path d="M12 5v14m-6-6 6 6 6-6"/>', lambda: self.move_layer(-1)),
+            (tr("Neue Ebene"), '<path d="M7 3h10l4 4v14H7z M14 10v8m-4-4h8"/>', lambda: self.add_layer()),
+            (tr("Aktive Ebene entfernen"), '<path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"/>', self.remove_layer),
+        ):
+            button = QToolButton()
+            button.setIcon(svg_icon(shape, 18))
+            button.setToolTip(tip)
+            button.setAccessibleName(tip)
+            button.clicked.connect(lambda _c=False, f=callback: f())
+            row.addWidget(button)
+        layout.addWidget(bar)
+        self.layer_dock = self.dock(tr("Ebenen"), panel, "layers")
+        self.addDockWidget(area, self.layer_dock)
+
+        # Protokoll
+        self.history_list = HistoryList()
+        self.history_list.jump.connect(self.go_to_history)
+        self.history_dock = self.dock(tr("Protokoll"), self.history_list, "history")
+        self.addDockWidget(area, self.history_dock)
+
+        # Registerkarten zeigen schon den Namen – keine zweite Titelleiste darunter
+        for dock in (self.color_dock, self.swatch_dock, self.brush_dock):
+            dock.setTitleBarWidget(QWidget())
+        self.layer_dock.setMinimumHeight(220)
+        self.show_options(self.canvas.tool)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        if not getattr(self, "_arranged", False):
+            self._arranged = True
+            QTimer.singleShot(0, self.arrange_docks)
+
+    def arrange_docks(self):
+        self.resizeDocks([self.nav_dock, self.color_dock, self.layer_dock, self.history_dock],
+                         [190, 190, 360, 170], Qt.Orientation.Vertical)
+        self.resizeDocks([self.layer_dock], [300], Qt.Orientation.Horizontal)
+
+    def make_status(self):
+        status = self.statusBar()
+        self.zoom_status = QLabel()
+        self.zoom_status.setObjectName("zoomStatus")
+        self.doc_status = QLabel()
+        self.size_status = QLabel()
+        for label in (self.zoom_status, self.doc_status, self.size_status):
+            status.addPermanentWidget(label)
+
+    # ---- Anzeige ---------------------------------------------------------------------------
 
     def refresh(self):
         self.canvas.update()
@@ -282,13 +513,13 @@ class Window(QMainWindow):
                 item = QListWidgetItem(layer.name + (tr("  ·  Maske") if layer.mask is not None else ""))
                 item.setData(Qt.ItemDataRole.UserRole, index)
                 item.setCheckState(Qt.CheckState.Checked if layer.visible else Qt.CheckState.Unchecked)
+                item.setIcon(self.thumbnail(layer))
                 self.layers.addItem(item)
             self.layers.setCurrentRow(len(self.doc.layers) - 1 - self.doc.active)
         with QSignalBlocker(self.layer_opacity):
             self.layer_opacity.setValue(self.doc.layer.opacity)
-        with QSignalBlocker(self.feather_slider):
-            self.feather_slider.setValue(self.doc.feather)
-        self.feather_label.setText(f"{self.doc.feather} px")
+        with QSignalBlocker(self.feather_spin):
+            self.feather_spin.setValue(self.doc.feather)
         self.add_mask_action.setEnabled(self.doc.layer.mask is None)
         self.remove_mask_action.setEnabled(self.doc.layer.mask is not None)
         self.transform_action.setEnabled(self.doc.layer.visible)
@@ -300,23 +531,80 @@ class Window(QMainWindow):
         self.cut_action.setEnabled(has_selection and self.doc.layer.visible)
         self.delete_action.setEnabled(self.cut_action.isEnabled())
         self.crop_action.setEnabled(has_selection)
-        self.setWindowTitle(f"{self.source_name or 'Unbenannt'}[*] – Art")
+        done, undone = self.doc.history_names()
+        self.history_list.show_history(self.source_name or tr("Neues Bild"), done, undone)
+        self.setWindowTitle(f"{self.source_name or tr('Unbenannt')}[*] – Art")
         self.setWindowModified(self.doc.modified)
         self.update_status()
+        self.preview_timer.start()
+
+    def thumbnail(self, layer):
+        key = (layer.image.cacheKey(), layer.mask.cacheKey() if layer.mask is not None else 0)
+        icon = self._thumbs.get(key)
+        if icon is None:
+            if len(self._thumbs) > 200:
+                self._thumbs.clear()
+            icon = self._thumbs[key] = layer_thumbnail(layer)
+        return icon
+
+    def update_previews(self):
+        self.navigator.set_image(self.doc.render())
+        self.view_moved()
+
+    def view_moved(self, *_args):
+        if not hasattr(self, "navigator"):
+            return
+        viewport = self.scroll.viewport()
+        zoom = self.canvas.zoom
+        top_left = self.canvas.mapFrom(viewport, QPoint(0, 0))
+        self.navigator.set_view(QRectF(top_left.x() / zoom, top_left.y() / zoom,
+                                       viewport.width() / zoom, viewport.height() / zoom))
+        self.hruler.update()
+        self.vruler.update()
+
+    def center_on(self, point):
+        zoom = self.canvas.zoom
+        viewport = self.scroll.viewport()
+        self.scroll.horizontalScrollBar().setValue(round(point.x() * zoom - viewport.width() / 2))
+        self.scroll.verticalScrollBar().setValue(round(point.y() * zoom - viewport.height() / 2))
 
     def sync_zoom(self, zoom):
         with QSignalBlocker(self.zoom_slider):
             self.zoom_slider.setValue(round(100 * math.log2(zoom)))
         self.zoom_label.setText(f"{zoom:.0%}")
         self.update_status()
+        QTimer.singleShot(0, self.view_moved)
 
     def update_status(self):
-        self.statusBar().showMessage(f"{self.doc.size.width()} × {self.doc.size.height()} px  ·  {self.canvas.zoom:.0%}")
+        size = self.doc.size
+        zoom = f"{self.canvas.zoom * 100:.2f}".rstrip("0").rstrip(".").replace(".", ",") + " %"
+        flat = size.width() * size.height() * 4
+        layered = sum(flat * (2 if layer.mask is not None else 1) for layer in self.doc.layers)
+        self.zoom_status.setText(zoom)
+        self.doc_status.setText(tr("Dok: {v0} / {v1}", v0=megabytes(flat), v1=megabytes(layered)))
+        self.size_status.setText(f"{size.width()} × {size.height()} px")
+        self.doc_tabs.setTabText(0, f"{self.source_name or tr('Unbenannt')} @ {zoom} ({self.doc.layer.name}, RGB/8)")
+
+    def toggle_rulers(self, visible):
+        for widget in self.rulers:
+            widget.setVisible(visible)
+
+    def set_tool_icon(self, tool):
+        action = self.tool_actions.get(tool)
+        if action is not None:
+            self.tool_icon.setPixmap(action.icon().pixmap(20, 20))
 
     def select_tool(self, tool, name=""):
         self.canvas.set_tool(tool)
+        if tool == "hand":
+            self.canvas.setCursor(Qt.CursorShape.OpenHandCursor)
+        elif tool == "zoom":
+            self.canvas.setCursor(Qt.CursorShape.PointingHandCursor)
         if name:
             self.tool_name.setText(name)
+            self.tool_label = name
+            self.doc.label_hint = name
+        self.set_tool_icon(tool)
         self.show_options(tool)
         if tool == "bucket":
             self.statusBar().showMessage(tr("Füllwerkzeug: klicken, um zusammenhängende Flächen ähnlicher Farbe zu füllen."), 6000)
@@ -324,19 +612,27 @@ class Window(QMainWindow):
             self.statusBar().showMessage(tr("Verlauf: von Start- zu Endpunkt ziehen."), 6000)
         elif tool == "smudge":
             self.statusBar().showMessage(tr("Wischfinger: Farbe verwischen – „Fluss“ ist die Stärke."), 6000)
+        elif tool == "zoom":
+            self.statusBar().showMessage(tr("Zoom: Klick vergrößert, Alt + Klick verkleinert."), 6000)
+        elif tool == "hand":
+            self.statusBar().showMessage(tr("Hand: ziehen, um den Ausschnitt zu verschieben."), 6000)
         if tool == "clone":
             self.statusBar().showMessage(tr("Kopierstempel: Alt oder Umschalt + Klick setzt die Quelle."), 7000)
         elif tool == "crop":
             self.statusBar().showMessage(tr("Rahmen ziehen und Eingabetaste drücken."), 5000)
 
     def show_options(self, tool):
-        brushy = tool in Canvas.tools_brush
-        for action in self.brush_widgets:
-            action.setVisible(brushy)
-        for action in self.bucket_widgets:
-            action.setVisible(tool == "bucket")
-        for action in self.gradient_widgets:
-            action.setVisible(tool == "gradient")
+        groups = (
+            (self.paint_widgets, tool in Canvas.tools_brush or tool in Canvas.tools_shape or tool in ("clone", "bucket", "gradient")),
+            (self.brush_widgets, tool in Canvas.tools_brush),
+            (self.bucket_widgets, tool == "bucket"),
+            (self.gradient_widgets, tool == "gradient"),
+            (self.select_widgets, tool in Canvas.tools_select),
+            (self.view_widgets, tool in VIEW_TOOLS),
+        )
+        for widgets, visible in groups:
+            for action in widgets:
+                action.setVisible(visible)
 
     def sync_preset(self):
         preset = self.canvas.preset
@@ -346,25 +642,57 @@ class Window(QMainWindow):
             if spin.value() != value:
                 with QSignalBlocker(spin):
                     spin.setValue(value)
-        if hasattr(self, "tool_opacity") and self.tool_opacity.value() != preset.opacity:
-            with QSignalBlocker(self.tool_opacity):
-                self.tool_opacity.setValue(preset.opacity)
 
     def set_flow(self, value):
         if self.canvas.preset.flow != value:
             self.canvas.preset.flow = value
             self.canvas.presetChanged.emit()
 
-    def make_brushes(self):
-        self.brush_dock = QDockWidget(tr("Pinsel"), self)
-        self.brush_dock.setObjectName("brushes")
-        self.brush_panel = BrushPanel(self.canvas, self)
-        self.brush_dock.setWidget(self.brush_panel)
-        self.brush_dock.setMinimumWidth(300)
-        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.brush_dock)
-        self.menuBar().actions()[2].menu().addAction(self.brush_dock.toggleViewAction())
-        self.sync_preset()
-        self.show_options(self.canvas.tool)
+    # ---- Hand, Zoom und Lineale am Bild ----------------------------------------------------
+
+    def eventFilter(self, obj, event):
+        if obj is self.canvas:
+            kind = event.type()
+            if kind in (QEvent.Type.MouseMove, QEvent.Type.Leave):
+                QTimer.singleShot(0, self.hruler.update)
+                QTimer.singleShot(0, self.vruler.update)
+            if self.canvas.tool in VIEW_TOOLS and kind in (
+                    QEvent.Type.MouseButtonPress, QEvent.Type.MouseMove, QEvent.Type.MouseButtonRelease,
+                    QEvent.Type.MouseButtonDblClick):
+                self.view_tool_event(kind, event)
+                return True
+        return super().eventFilter(obj, event)
+
+    def view_tool_event(self, kind, event):
+        hbar, vbar = self.scroll.horizontalScrollBar(), self.scroll.verticalScrollBar()
+        if kind == QEvent.Type.MouseButtonPress and event.button() == Qt.MouseButton.LeftButton:
+            if self.canvas.tool == "hand":
+                self._pan = (event.globalPosition(), hbar.value(), vbar.value())
+                self.canvas.setCursor(Qt.CursorShape.ClosedHandCursor)
+            else:
+                out = bool(event.modifiers() & Qt.KeyboardModifier.AltModifier)
+                self.zoom_at(event.position() / self.canvas.zoom, .8 if out else 1.25)
+        elif kind == QEvent.Type.MouseMove and self._pan is not None:
+            start, x, y = self._pan
+            delta = event.globalPosition() - start
+            hbar.setValue(round(x - delta.x()))
+            vbar.setValue(round(y - delta.y()))
+        elif kind == QEvent.Type.MouseButtonRelease and self._pan is not None:
+            self._pan = None
+            self.canvas.setCursor(Qt.CursorShape.OpenHandCursor)
+
+    def zoom_at(self, point, factor):
+        """Zoomt so, dass der Bildpunkt unter dem Mauszeiger an seiner Stelle bleibt."""
+        viewport = self.scroll.viewport()
+        before = self.canvas.mapTo(viewport, (point * self.canvas.zoom).toPoint())
+        self.canvas.set_zoom(self.canvas.zoom * factor)
+
+        def keep():
+            after = self.canvas.mapTo(viewport, (point * self.canvas.zoom).toPoint())
+            hbar, vbar = self.scroll.horizontalScrollBar(), self.scroll.verticalScrollBar()
+            hbar.setValue(hbar.value() + after.x() - before.x())
+            vbar.setValue(vbar.value() + after.y() - before.y())
+        QTimer.singleShot(0, keep)
 
     def dragEnterEvent(self, event):
         if any(url.toLocalFile().lower().endswith((".abr", ".gbr")) for url in event.mimeData().urls()):
@@ -400,23 +728,74 @@ class Window(QMainWindow):
             self.brush_panel.library.presets.append(added[0])
             self.brush_panel.populate()
             self.brush_panel.library.presets.remove(added[0])
-        for tool in ("smudge", "bucket", "gradient", "brush"):
+        for tool, *_ in TOOLS:
             self.select_tool(tool, tool)
+        self.select_tool("brush", tr("Pinsel"))
+        # Protokoll: zwei Schritte, zurückspringen, wieder vor
+        self.add_layer("A")
+        self.add_layer("B")
+        assert self.history_list.count() == len(self.doc.undo) + 1
+        self.go_to_history(len(self.doc.undo) - 2)
+        assert len(self.doc.redo) == 2 and self.history_list.count() == len(self.doc.undo) + 3
+        self.go_to_history(len(self.doc.undo) + 2)
+        assert not self.doc.redo
+        self.swap_colors()
+        self.reset_colors()
+        self.update_previews()
         print("Art: Pinsel-Selbsttest bestanden")
 
+    # ---- Farben ----------------------------------------------------------------------------
+
     def update_color(self):
-        swatch = QPixmap(18, 18)
-        swatch.fill(QColor(T("#8993a6")))
-        with QPainter(swatch) as painter:
-            painter.fillRect(1, 1, 16, 16, self.canvas.color)
-        self.color_button.setIcon(QIcon(swatch))
-        self.color_button.setToolTip(tr("Vordergrundfarbe wählen ({v0})", v0=self.canvas.color.name()))
+        self.toolbox.colors.set_colors(self.canvas.color, self.bg_color)
+        self.toolbox.colors.setToolTip(tr("Vordergrund {v0}, Hintergrund {v1} – X tauscht, D setzt Schwarz/Weiß",
+                                          v0=self.canvas.color.name(), v1=self.bg_color.name()))
+        if hasattr(self, "color_panel"):
+            self.color_panel.set_color(self.canvas.color)
+
+    def set_foreground(self, color):
+        self.canvas.color = QColor(color)
+        self.update_color()
+
+    def set_background(self, color):
+        self.bg_color = QColor(color)
+        self.update_color()
+
+    def swap_colors(self):
+        self.canvas.color, self.bg_color = QColor(self.bg_color), QColor(self.canvas.color)
+        self.update_color()
+
+    def reset_colors(self):
+        self.canvas.color, self.bg_color = QColor("#000000"), QColor("#ffffff")
+        self.update_color()
+
+    def choose_background(self):
+        color = QColorDialog.getColor(self.bg_color, self, tr("Hintergrundfarbe"))
+        if color.isValid():
+            self.set_background(color)
+
+    def go_to_history(self, done):
+        self.doc.go_to(done)
+        self.canvas.clone_source = None
+        self.refresh()
+
+    def ask_feather(self):
+        value, ok = QInputDialog.getInt(self, tr("Weiche Auswahlkante"), tr("Radius in Pixeln"),
+                                        self.doc.feather, 0, 100)
+        if ok:
+            self.set_feather(value)
+            self.refresh()
+
+    def show_shortcuts(self):
+        lines = [f"{label}: {shortcut}" for _key, label, shortcut, _s in TOOLS if shortcut]
+        lines += [tr("Farben tauschen: X"), tr("Standardfarben: D"), tr("Lineale: Strg+R"),
+                  tr("Einpassen: Strg+0"), tr("Frei transformieren: Strg+T")]
+        QMessageBox.information(self, tr("Tastenkürzel"), "\n".join(lines))
 
     def choose_color(self):
         color = QColorDialog.getColor(self.canvas.color, self, tr("Vordergrundfarbe"))
         if color.isValid():
-            self.canvas.color = color
-            self.update_color()
+            self.set_foreground(color)
 
     def activate_layer(self, row):
         if row >= 0:
@@ -428,7 +807,7 @@ class Window(QMainWindow):
         layer = self.doc.layers[item.data(Qt.ItemDataRole.UserRole)]
         visible = item.checkState() == Qt.CheckState.Checked
         if layer.visible != visible:
-            self.doc.checkpoint()
+            self.doc.checkpoint(tr("Ebene einblenden") if visible else tr("Ebene ausblenden"))
             layer.visible = visible
             self.refresh()
 
@@ -436,13 +815,13 @@ class Window(QMainWindow):
         layer = self.doc.layers[item.data(Qt.ItemDataRole.UserRole)]
         name, ok = QInputDialog.getText(self, tr("Ebene umbenennen"), tr("Name"), text=layer.name)
         if ok and name.strip() and name.strip() != layer.name:
-            self.doc.checkpoint()
+            self.doc.checkpoint(tr("Ebene umbenennen"))
             layer.name = name.strip()[:120]
             self.refresh()
 
     def set_layer_opacity(self, value):
         if self.doc.layer.opacity != value:
-            self.doc.checkpoint()
+            self.doc.checkpoint(tr("Ebenendeckkraft"))
             self.doc.layer.opacity = value
             self.refresh()
 
@@ -472,7 +851,7 @@ class Window(QMainWindow):
         except HANDLED_ERRORS as error:
             self.error(error)
             return
-        self.doc.checkpoint()
+        self.doc.checkpoint(tr("Frei transformieren"))
         self.doc.layers[self.doc.active] = transformed
         self.canvas.clone_source = None
         self.refresh()
@@ -490,14 +869,14 @@ class Window(QMainWindow):
         current = self.doc.active
         target = current + step
         if 0 <= target < len(self.doc.layers):
-            self.doc.checkpoint()
+            self.doc.checkpoint(tr("Ebene verschieben"))
             self.doc.layers[current], self.doc.layers[target] = self.doc.layers[target], self.doc.layers[current]
             self.doc.active = target
             self.refresh()
 
     def remove_layer(self):
         if len(self.doc.layers) > 1:
-            self.doc.checkpoint()
+            self.doc.checkpoint(tr("Ebene löschen"))
             self.doc.layers.pop(self.doc.active)
             self.doc.active = min(self.doc.active, len(self.doc.layers) - 1)
             self.canvas.clone_source = None
@@ -533,7 +912,7 @@ class Window(QMainWindow):
             return
         layer = self.doc.layer.image
         if self.doc.selection.isEmpty():
-            self.doc.checkpoint()
+            self.doc.checkpoint(tr("Fläche füllen"))
             with QPainter(layer) as painter:
                 painter.fillRect(layer.rect(), self.canvas.color)
         else:
@@ -543,7 +922,7 @@ class Window(QMainWindow):
             color = transparent(bounds.size())
             color.fill(self.canvas.color)
             apply_alpha(color, self.doc.selection_mask(bounds))
-            self.doc.checkpoint()
+            self.doc.checkpoint(tr("Fläche füllen"))
             with QPainter(layer) as painter:
                 painter.drawImage(bounds.topLeft(), color)
         self.refresh()
@@ -568,8 +947,8 @@ class Window(QMainWindow):
     def fit(self):
         area = self.scroll.viewport().size()
         size = self.doc.size
-        self.canvas.set_zoom(min(1, (area.width() - 28) / size.width(),
-                                 (area.height() - 28) / size.height()))
+        self.canvas.set_zoom(min(1, (area.width() - 40) / size.width(),
+                                 (area.height() - 40) / size.height()))
 
     def error(self, exc):
         QMessageBox.warning(self, "Art", str(exc))
@@ -586,6 +965,7 @@ class Window(QMainWindow):
         self.path = path
         self.source_name = source_name
         self.canvas.set_document(document)
+        document.label_hint = self.tool_label
         self.fit()
         self.refresh()
 
@@ -690,6 +1070,7 @@ def main():
     app.setDesktopFileName("creative-art")
     app.setWindowIcon(QIcon.fromTheme("creative-art"))
     app.setStyle("Fusion")
+    app.setStyleSheet(STYLE)
     palette = app.palette()
     for role, color in {
         QPalette.ColorRole.Window: T("#1c2029"),
