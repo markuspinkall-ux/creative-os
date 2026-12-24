@@ -16,7 +16,7 @@ Window {
     title: nowTitle.length > 0 ? nowTitle + I18n.tr(" – Player") : I18n.tr("Player")
     color: Theme.surface
 
-    property string section: "music"          // music | ytmusic | podcast | videos | iptv
+    property string section: "music"          // music | ytmusic | podcast | videos | iptv | capture
     property string nowKey: ""                 // laufende Podcast-Folge
     property var queueModel: null              // music, videos oder iptv
     property int queueIndex: -1
@@ -217,7 +217,8 @@ Window {
                         { key: "ytmusic", label: I18n.tr("YouTube Music"), icon: "ytmusic" },
                         { key: "podcast", label: I18n.tr("Podcasts"), icon: "speaker" },
                         { key: "videos", label: I18n.tr("Videos"), icon: "video" },
-                        { key: "iptv", label: "IPTV", icon: "tv" }
+                        { key: "iptv", label: "IPTV", icon: "tv" },
+                        { key: "capture", label: I18n.tr("Capture"), icon: "capture" }
                     ]
                     delegate: Rectangle {
                         id: navItem
@@ -324,6 +325,12 @@ Window {
                 onFullscreenRequested: win.setFullscreen(true)
             }
 
+            // Capture-Karte (früher eine eigene App): Bild und Ton, Foto, Aufnahme, Vollbild
+            CaptureView {
+                normalParent: content
+                visible: win.section === "capture"
+            }
+
             IptvView {
                 objectName: "iptvView"
                 id: iptvPage
@@ -339,7 +346,7 @@ Window {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            visible: win.section !== "iptv" && win.section !== "ytmusic"
+            visible: win.section !== "iptv" && win.section !== "ytmusic" && win.section !== "capture"
             host: win
             mediaPlayer: player
         }
@@ -417,7 +424,7 @@ Window {
 
     // ---- Tastatur -------------------------------------------------------------------------
     Shortcut { sequence: "Esc"; enabled: win.fullscreen; onActivated: win.setFullscreen(false) }
-    Shortcut { sequence: "F11"; onActivated: win.setFullscreen(!win.fullscreen) }
+    Shortcut { sequence: "F11"; enabled: win.section !== "capture"; onActivated: win.setFullscreen(!win.fullscreen) }
     Shortcut { sequence: "Space"; onActivated: win.togglePlay() }
     Shortcut { sequences: ["MediaStop"]; onActivated: win.stopPlayback() }
     Shortcut { sequences: [StandardKey.MoveToPreviousPage]; onActivated: win.step(-1) }   // Bild auf

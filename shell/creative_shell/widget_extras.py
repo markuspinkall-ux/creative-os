@@ -101,6 +101,7 @@ def twitch_status(name):
 # Das Video läuft in einem eigenen kleinen Electron-Fenster (H.264 für Twitch), das KWin genau über die
 # Videofläche der Karte legt: unter allen Fenstern, nicht in Taskleiste/Fensterwechsel.
 MINI_W, MINI_H = 498, 280
+CHAT_GAP, CHAT_H = 8, 300            # Chat unter dem Video (wie in webbrowser/app/miniplayer/main.js)
 
 
 def kwin_miniplayer_js(x, y, w, h, zeigen):
@@ -108,6 +109,8 @@ def kwin_miniplayer_js(x, y, w, h, zeigen):
         "for (const w of workspace.windowList()) {\n"
         "    const k = String(w.resourceClass || '') + ' ' + String(w.resourceName || '');\n"
         "    if (k.indexOf('miniplayer') < 0) continue;\n"
+        # nur das Video-Fenster – nicht das Anmeldefenster des Chats (eigener Titel)
+        "    if (String(w.caption || '').indexOf('Mini-Player') < 0) continue;\n"
         "    w.keepAbove = false; w.keepBelow = true; w.noBorder = true;\n"
         "    w.skipTaskbar = true; w.skipSwitcher = true; w.skipPager = true; w.onAllDesktops = true;\n"
         + (f"    w.frameGeometry = {{x: {int(x)}, y: {int(y)}, width: {int(w)}, height: {int(h)}}};\n"
@@ -143,10 +146,26 @@ class MiniPlayerLink(QObject):
             return ""
         return "YouTube" if q["art"] == "youtube" else "Twitch · " + q.get("kanal", tr("Video"))
 
+    def _chat_moeglich(self):
+        return bool(self._mp.chat_adresse(self._mp.quelle(self._cfg.get("zuletzt", ""))))
+
+    def _chat_zeigen(self):
+        return self._chat_moeglich() and self._cfg.get("chat", True) is not False
+
+    @Slot()
+    def chatUmschalten(self):
+        """Chat unter dem Video ein/aus – der Player liest miniplayer.json und ordnet sich neu an."""
+        self._cfg = {**self._mp.lade_einstellungen(), "chat": not self._chat_zeigen()}
+        self._mp.speichere_einstellungen(self._cfg)
+        self.changed.emit()
+
     value = Property(str, lambda self: self._cfg.get("zuletzt", ""), notify=changed)
     titel = Property(str, _titel, notify=changed)
     breite = Property(int, lambda self: MINI_W, constant=True)
-    hoehe = Property(int, lambda self: MINI_H, constant=True)
+    videoHoehe = Property(int, lambda self: MINI_H, constant=True)
+    chatMoeglich = Property(bool, _chat_moeglich, notify=changed)
+    chatAn = Property(bool, _chat_zeigen, notify=changed)
+    hoehe = Property(int, lambda self: MINI_H + (CHAT_GAP + CHAT_H if self._chat_zeigen() else 0), notify=changed)
 
 
 class WidgetExtras(QObject):

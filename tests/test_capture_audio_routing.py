@@ -6,7 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'creative_capture'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'media' / 'creative_media'))
 import audio_routing as routing
 
 class AudioRoutingTests(unittest.TestCase):

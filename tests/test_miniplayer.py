@@ -86,3 +86,27 @@ def test_chat_unter_dem_video():
     assert 'storageName: "gibeon-miniplayer-chat"' in qml and "ForcePersistentCookies" in qml   # Anmeldung bleibt
     assert "onNewWindowRequested: (req) => { chatWeb.url = req.requestedUrl }" in qml
     assert "player.chatUmschalten()" in qml and 'I18n.tr("Zurück zum Chat")' in qml
+
+
+def test_chat_in_der_widget_karte(tmp_path, monkeypatch):
+    """Die Widget-Karte (Electron-Player) zeigt den Chat – nicht nur das alte Qt-Fenster."""
+    root = Path(__file__).resolve().parents[1]
+    js = (root / "webbrowser" / "app" / "miniplayer" / "main.js").read_text(encoding="utf-8")
+    assert "new WebContentsView(" in js and "persist:miniplayer-chat" in js
+    assert "setWindowOpenHandler" in js and "browserKennung" in js
+    quelle = (root / "webbrowser" / "app" / "miniplayer" / "quelle.js").read_text(encoding="utf-8")
+    assert "twitch.tv/popout/${q.kanal}/chat?popout=" in quelle
+    wall = (root / "shell" / "creative_shell" / "qml" / "surfaces" / "Wallpaper.qml").read_text(encoding="utf-8")
+    assert "miniPlayerLink.chatUmschalten()" in wall and 'icon: "chat"' in wall
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    import importlib
+    from creative_shell import miniplayer as m
+    importlib.reload(m)
+    from creative_shell import widget_extras as we
+    m.speichere_einstellungen({"zuletzt": "twitch.tv/papaplatte"})
+    link = we.MiniPlayerLink()
+    assert link.chatMoeglich and link.chatAn and link.hoehe == we.MINI_H + we.CHAT_GAP + we.CHAT_H
+    link.chatUmschalten()
+    assert not link.chatAn and link.hoehe == we.MINI_H
+    assert m.lade_einstellungen()["chat"] is False
+    assert "w.caption" in we.kwin_miniplayer_js(0, 0, 1, 1, True)     # Anmeldefenster nicht festnageln

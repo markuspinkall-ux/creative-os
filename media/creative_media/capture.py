@@ -1,6 +1,7 @@
-"""Capture – Bild und Ton einer Capture-Karte (HDMI-Grabber, Cam Link …) anzeigen.
+"""Capture im Player – Bild und Ton einer Capture-Karte (HDMI-Grabber, Cam Link …) anzeigen.
 
-Startpunkt: `creative-capture`. Die Anzeige läuft über Qt Multimedia (V4L2 + PipeWire).
+Der Bereich „Capture“ im Player (`creative-player --capture`). Die Anzeige läuft über
+Qt Multimedia (V4L2 + PipeWire). Früher eine eigene App, jetzt wie Podcasts ein Teil des Players.
 """
 try:
     from gibeon_i18n import tr
@@ -11,21 +12,16 @@ except ImportError:  # außerhalb von Gibeon OS
 import json
 import shutil
 import os
-import signal
 import subprocess
-import sys
 import time
 from pathlib import Path
 
-from .audio_routing import matching_audio
+from PySide6.QtCore import QObject, QProcess, QUrl, Signal, Slot
 
-from PySide6.QtCore import Property, QObject, QProcess, QTimer, QUrl, Signal, Slot
-from PySide6.QtGui import QGuiApplication, QIcon
-from PySide6.QtQml import QQmlApplicationEngine
-from PySide6.QtQuickControls2 import QQuickStyle
+from .audio_routing import matching_audio
+from PySide6.QtGui import QGuiApplication
 
 HERE = Path(__file__).resolve().parent
-SERVER = f"creative-capture-{os.getuid()}"
 CFG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "creative-os" / "capture.json"
 
 
@@ -66,6 +62,7 @@ class Capture(QObject):
         self._monitor.finished.connect(self._monitor_finished)
         QGuiApplication.instance().aboutToQuit.connect(self.stopMonitor)
         QGuiApplication.instance().aboutToQuit.connect(self.stopAudioRec)
+        QGuiApplication.instance().aboutToQuit.connect(lambda: self.wach(False))
         self._kill_stale_monitors()
         try:
             data = json.loads(CFG.read_text(encoding="utf-8"))
@@ -327,61 +324,14 @@ class Capture(QObject):
         return capture_audio_ids(video_id)
 
 
-def _raise_running():
-    from PySide6.QtNetwork import QLocalSocket
-    sock = QLocalSocket()
-    sock.connectToServer(SERVER)
-    if not sock.waitForConnected(400):
-        return False
-    sock.write(b"raise")
-    sock.waitForBytesWritten(400)
-    return True
+    # ---- Solange der Capture-Bereich zu sehen ist: kein Standby -----------------------------
+    _wach = None
 
-
-def main():
-    QQuickStyle.setStyle("Basic")
-    app = QGuiApplication(sys.argv)
-    app.setApplicationName("Creative Capture")
-    app.setOrganizationName("Creative OS")
-    app.setDesktopFileName("creative-capture")
-    app.setWindowIcon(QIcon.fromTheme("creative-capture"))
-    if "--selftest" not in sys.argv and _raise_running():
-        return 0
-    engine = QQmlApplicationEngine()
-    for d in (HERE.parent.parent / "shell" / "creative_shell" / "qml", Path("/usr/lib/creative-shell/creative_shell/qml")):
-        if (d / "Creative" / "qmldir").exists():
-            engine.addImportPath(str(d))
-            break
-    cap = Capture()
-    engine.rootContext().setContextProperty("capture", cap)
-    engine.rootContext().setContextProperty("selftest", "--selftest" in sys.argv)
-    engine.load(QUrl.fromLocalFile(str(HERE / "qml" / "Main.qml")))
-    if not engine.rootObjects():
-        return 1
-    if "--selftest" in sys.argv:
-        print("Capture: Selbsttest bestanden")
-        return 0
-    win = engine.rootObjects()[0]
-    from .wach import WachHalten
-    wach = WachHalten().start()                 # solange Capture offen ist: kein Standby
-    app.aboutToQuit.connect(wach.stop)
-    from PySide6.QtNetwork import QLocalServer
-    server = QLocalServer()
-    QLocalServer.removeServer(SERVER)
-    server.listen(SERVER)
-
-    def on_conn():
-        c = server.nextPendingConnection()
-        if c is not None:
-            c.readyRead.connect(lambda: (c.readAll(), win.show(), win.raise_(), win.requestActivate()))
-
-    server.newConnection.connect(on_conn)
-    signal.signal(signal.SIGINT, lambda *_: app.quit())
-    t = QTimer()
-    t.start(300)
-    t.timeout.connect(lambda: None)
-    return app.exec()
-
-
-if __name__ == "__main__":
-    sys.exit(main())
+    @Slot(bool)
+    def wach(self, an):
+        from .wach import WachHalten
+        if an and self._wach is None:
+            self._wach = WachHalten().start()
+        elif not an and self._wach is not None:
+            self._wach.stop()
+            self._wach = None
