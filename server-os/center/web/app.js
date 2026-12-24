@@ -128,10 +128,11 @@ const ICONS = {
   skripte: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4"/>',
   freigaben: '<path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="16" cy="14" r="1.6"/><path d="M13.2 17.5a2.8 2.8 0 0 1 5.6 0"/>',
   datenbanken: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>',
+  abmelden: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
   system: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
 };
 const SEITEN = [["uebersicht", "Übersicht"], ["shop", "Shop"], ["webseiten", "Webseiten"], ["skripte", "Skripte"], ["freigaben", "Freigaben"], ["datenbanken", "Datenbanken"], ["system", "System"]];
-const icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${ICONS[n]}</svg>`;
+const icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
 
 // ---------------------------------------------------------------- Anmeldung
 
@@ -194,10 +195,10 @@ function zeigeAnmeldung() {
 function zeigeGeruest() {
   app.innerHTML = `<div class="geruest">
     <nav class="leiste" aria-label="Hauptmenü">
-      <div class="marke"><img src="logo.svg" width="34" height="34" alt="Gibeon-Logo"><div><b>Gibeon OS Server</b><span id="codename"></span></div></div>
+      <div class="marke"><img src="logo.svg" width="38" height="38" alt="Gibeon OS Server"><div><b>Gibeon OS Server</b><span id="codename"></span></div></div>
       <div class="menue">${SEITEN.map(([id, name]) => `<a href="#${id}" data-seite="${id}">${icon(id)}${name}</a>`).join("")}</div>
-      <div class="geraetebox"><span class="leise klein" id="geraet-name">Server</span><span class="mono klein" id="geraet-ip"></span>
-        <a href="#" data-a="abmelden" class="klein" style="margin-top:6px">Abmelden</a></div>
+      <div class="geraetebox"><span class="leise klein" id="geraet-name">Server</span><span class="mono klein" id="geraet-ip"></span></div>
+      <div class="leiste-unten"><a href="#" data-a="abmelden">${icon("abmelden")}Abmelden</a></div>
     </nav>
     <main class="inhalt" id="inhalt"></main></div>`;
   binde(app, {
@@ -266,28 +267,36 @@ async function uebersicht(el, nr) {
     document.getElementById("geraet-ip").textContent = ip;
     const alleLaufen = d.dienste.every((x) => x.aktiv || x.name === "sshd");
     const prozent = (x, y) => (y ? Math.round((100 * x) / y) : 0);
+    const anzahl = d.dienste.filter((x) => x.aktiv).length;
+    const ring = (name, zahl, unter, p) => `<div class="ring"><div class="scheibe" style="--p:${Math.max(0, Math.min(100, p))}%" role="img" aria-label="${name}: ${zahl}">
+        <div class="innen"><b>${zahl}</b><span>${unter}</span></div></div>${name}</div>`;
     el.innerHTML = `
-      <div class="kopf"><div><h1>Übersicht</h1>
-        <div class="unter reihe"><span class="punkt ${alleLaufen ? "gut" : "warn"}"></span>${alleLaufen ? "Alle Dienste laufen" : "Nicht alle Dienste laufen"}</div></div>
-        <div class="reihe"><a class="knopf gross" href="#system">Updates prüfen</a><button class="gross" data-a="www">www-Ordner</button><a class="knopf haupt gross" href="#webseiten">Neue Webseite</a></div></div>
-      <div class="raster" style="--min:200px">
-        <div class="karte"><span class="leise klein">Prozessor</span><div class="zahl">${Math.round(a.cpu)} %</div><div class="balken"><i style="width:${Math.min(100, a.cpu)}%"></i></div></div>
-        <div class="karte"><span class="leise klein">Arbeitsspeicher</span><div class="zahl">${groesse(a.ram_belegt)} <small>/ ${groesse(a.ram_gesamt)}</small></div><div class="balken"><i style="width:${prozent(a.ram_belegt, a.ram_gesamt)}%"></i></div></div>
-        <div class="karte"><span class="leise klein">Speicherplatz</span><div class="zahl">${groesse(a.platz_belegt)} <small>/ ${groesse(a.platz_gesamt)}</small></div><div class="balken"><i style="width:${prozent(a.platz_belegt, a.platz_gesamt)}%"></i></div></div>
-        <div class="karte"><span class="leise klein">Läuft seit</span><div class="zahl">${dauer(a.laufzeit)}</div><span class="leise klein">Last: ${a.last.toLocaleString("de-DE")}</span></div>
-      </div>
-      <div class="raster" style="--min:420px">
-        <section class="karte"><div class="titel"><h2>Webseiten</h2><a href="#webseiten" class="klein">Alle ansehen</a></div><div>
-          ${d.webseiten.length ? d.webseiten.map((s) => `<div class="zeile"><span class="punkt ${s.laeuft ? "gut" : "warn"}"></span>
+      <section class="status">
+        <div class="text">
+          <span class="status-chip ${alleLaufen ? "" : "warn"}"><span class="punkt ${alleLaufen ? "gut" : "warn"}"></span>${alleLaufen ? (anzahl === 1 ? "Der Dienst läuft" : `Alle ${anzahl} Dienste laufen`) : "Nicht alle Dienste laufen"}</span>
+          <h1>${alleLaufen ? "Alles läuft rund" : "Bitte einmal nachsehen"}</h1>
+          <div class="leise">${esc(d.geraet.hostname)}.local${ip ? ` · <span class="mono">${esc(ip)}</span>` : ""} · läuft seit ${dauer(a.laufzeit)}</div>
+          <div class="reihe" style="margin-top:6px"><a class="knopf haupt gross" href="#webseiten">Neue Webseite</a><button class="gross" data-a="www">www-Ordner</button><a class="knopf gross" href="#system">Updates prüfen</a></div>
+        </div>
+        <div class="ringe">
+          ${ring("Prozessor", Math.round(a.cpu) + " %", "Last " + a.last.toLocaleString("de-DE"), a.cpu)}
+          ${ring("Arbeitsspeicher", groesse(a.ram_belegt), "von " + groesse(a.ram_gesamt), prozent(a.ram_belegt, a.ram_gesamt))}
+          ${ring("Speicherplatz", groesse(a.platz_belegt), "von " + groesse(a.platz_gesamt), prozent(a.platz_belegt, a.platz_gesamt))}
+        </div>
+      </section>
+      <div class="raster" style="--min:340px">
+        <section class="abschnitt"><div class="titel"><h2>Webseiten</h2><a href="#webseiten" class="klein">Alle ansehen</a></div>
+          ${d.webseiten.length ? d.webseiten.map((s) => `<div class="seiten-karte"><span class="symbol" aria-hidden="true">${icon("webseiten")}</span>
             <div class="mitte"><span class="mono">${esc(s.adresse)}</span><span class="leise klein">${esc(artText(s))}</span></div>
-            <span class="marke-klein">${s.art === "weiterleitung" ? "Extern" : "Auf dem Server"}</span></div>`).join("")
-          : `<div class="leer">Noch keine Webseite. <a href="#webseiten">Jetzt anlegen</a></div>`}</div></section>
-        <section class="karte"><div class="titel"><h2>Dienste</h2><a href="#shop" class="klein">Zum Shop</a></div>
-          <div class="raster" style="--min:180px;gap:10px">${d.dienste.map((x) => `<div class="reihe" style="padding:12px 14px;border-radius:12px;background:rgba(255,255,255,0.03);flex-wrap:nowrap">
-            <span class="punkt ${x.aktiv ? "gut" : ""}"></span><span style="flex:1">${esc(x.name)}</span><span class="leise klein">${esc(x.art)}</span></div>`).join("")}</div></section>
-        <section class="karte"><div class="titel"><h2>Geplante Skripte</h2><a href="#skripte" class="klein">Verwalten</a></div><div>
-          ${d.skripte.length ? d.skripte.map((s) => `<div class="zeile"><div class="mitte"><span class="mono">${esc(s.datei)}</span><span class="leise klein">${esc(planText(s))}</span></div>
-            ${ergebnisMarke(s.ergebnis)}</div>`).join("") : `<div class="leer">Noch keine Skripte.</div>`}</div></section>
+            <span class="marke-klein ${s.laeuft ? "gut" : "warn"}">${s.art === "weiterleitung" ? "Extern" : s.laeuft ? "Online" : "Gestoppt"}</span></div>`).join("")
+          : `<div class="karte leer">Noch keine Webseite. <a href="#webseiten">Jetzt anlegen</a></div>`}</section>
+        <section class="abschnitt"><div class="titel"><h2>Dienste und Skripte</h2><a href="#shop" class="klein">Zum Shop</a></div>
+          <div class="karte">
+            <div class="reihe" style="gap:8px">${d.dienste.map((x) => `<span class="dienst" title="${esc(x.art)}"><span class="punkt ${x.aktiv ? "gut" : ""}"></span>${esc(x.name)}</span>`).join("")}</div>
+            <div class="trenner"></div>
+            ${d.skripte.length ? d.skripte.map((s) => `<div class="zeile"><div class="mitte"><span class="mono">${esc(s.datei)}</span><span class="leise klein">${esc(planText(s))}</span></div>
+              ${ergebnisMarke(s.ergebnis)}</div>`).join("") : `<div class="leise klein">Noch keine geplanten Skripte. <a href="#skripte">Skript anlegen</a></div>`}
+          </div></section>
         ${d.ftp ? ftpKarte(d.ftp, ip, d.geraet.hostname + ".local") : ""}
       </div>`;
     binde(el, {
@@ -464,7 +473,7 @@ async function webseitenAnsicht(el, nr) {
         <label class="feld">Adresse<input type="text" name="adresse" placeholder="meine-seite.duckdns.org" required autocomplete="off"></label>
         ${lokal ? `<div class="feld"><span class="leise klein">Backend</span><div class="raster" style="--min:120px;gap:8px">
             ${[["statisch", "Statisch"], ["php", "PHP"], ["python", "Python"], ["node", "Node.js"]].map(([id, n]) =>
-              `<button type="button" data-a="backend" data-wert="${id}" aria-pressed="${neueSeite.backend === id}" style="${neueSeite.backend === id ? "border-color:var(--akzent);background:rgba(156,195,255,0.14)" : ""}">${n}</button>`).join("")}</div></div>
+              `<button type="button" data-a="backend" data-wert="${id}" aria-pressed="${neueSeite.backend === id}" style="${neueSeite.backend === id ? "background:var(--akzent-zart);color:var(--akzent-tief)" : ""}">${n}</button>`).join("")}</div></div>
           ${neueSeite.backend === "python" || neueSeite.backend === "node" ? `<label class="feld">Startbefehl (die App lauscht auf $PORT)
             <input type="text" name="start" value="${neueSeite.backend === "python" ? "python3 app.py" : "node server.js"}" class="mono"></label>` : ""}
           <label class="haken"><input type="checkbox" name="datenbank"> Eigene MariaDB-Datenbank anlegen</label>`
@@ -822,7 +831,7 @@ async function freigabenAnsicht(el, nr) {
         <div class="ueberschrift-klein">Benutzer der Freigaben</div>
         ${d.benutzer.length ? `<div class="leise klein" style="padding:0 8px 6px">Mit diesem Namen und Passwort meldest du dich in Gibeon OS an:
           Systemsteuerung › Gibeon Server, Adresse <span class="mono">${esc(location.hostname || "gibeon-server.local")}</span>.</div>` : ""}
-        ${d.benutzer.map((b) => `<div style="padding:8px;border-top:1px solid var(--linie, rgba(127,127,127,.2))">
+        ${d.benutzer.map((b) => `<div style="padding:8px;border-top:1px solid var(--linie)">
           <div class="reihe klein" style="justify-content:space-between"><span><span class="leise">Benutzername</span><br><span class="mono">${esc(b)}</span></span>
             <button class="gefahr" data-a="benutzerweg" data-name="${esc(b)}">Löschen</button></div>
           <div class="reihe klein" style="justify-content:space-between;margin-top:6px"><span><span class="leise">Passwort</span><br>
@@ -929,7 +938,7 @@ async function datenbankenAnsicht(el, nr) {
             <span class="mitte"><span class="mono">${esc(x.name)}</span></span><span class="leise klein">${groesse(x.groesse)}</span></span></button>
           ${x.name === dbZustand.db && tabellen.length ? `<div class="baum">${tabellen.map((t) => `<button data-a="tabelle" data-name="${t.name}" aria-current="${t.name === dbZustand.tabelle}">${esc(t.name)}</button>`).join("")}</div>` : ""}
           </div>`).join("") || `<div class="leer">Noch keine Datenbank.</div>`}
-        <div style="height:1px;background:rgba(255,255,255,0.07);margin:6px 0"></div>
+        <div style="height:1px;background:var(--linie);margin:6px 0"></div>
         <div class="ueberschrift-klein">Benutzer</div>
         ${d.benutzer.map((u) => `<div class="reihe klein" style="padding:6px 8px;justify-content:space-between"><span class="mono">${esc(u.name)}</span>
           <span class="leise">${esc(rechteText(u.rechte))}</span></div>`).join("") || `<div class="leise klein" style="padding:6px 8px">Keine eigenen Benutzer.</div>`}
