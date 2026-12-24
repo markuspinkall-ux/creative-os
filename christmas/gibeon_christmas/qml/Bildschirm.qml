@@ -9,20 +9,23 @@ Window {
     id: win
     property int nr: 0
     property int anzahl: 1
-    property real bildschirmHoehe: height
+    property real referenzHoehe: height
     property real versatz: 0
     property real panoramaBreite: width
 
     readonly property var rolle: songs.rollen(anzahl, nr)
     readonly property bool alles: rolle.liste && rolle.player && rolle.text
     // Maß aus dem Entwurf (dort halbe Größe): auf Full HD ist u = 2
-    readonly property real u: alles ? Math.min(height / 540, width / 1500) : height / 540
+    readonly property bool hochkant: height > width
+    // Monitor hochkant: Karten so breit, wie der Monitor es zulässt
+    readonly property real u: alles ? Math.min(height / 540, width / 1500)
+                                    : Math.min(height / 540, width / (hochkant ? 560 : 960))
     readonly property color gold: "#ffd27a"
     readonly property string serif: "Noto Serif, DejaVu Serif, serif"
 
     // Monitor, Größe und Vollbild setzt das Programm (fenster_oeffnen in __main__.py)
     visible: false
-    color: "#0b1233"
+    color: "#050a22"          // gleiche Farbe wie der Himmel oben im Bild: hochkant geht er nahtlos weiter
     title: "Christmas Songs"
 
     function zeit(ms) {
@@ -75,11 +78,14 @@ Window {
 
     // ---- Dorf und Schnee ---------------------------------------------------------------------
     Image {
+        id: dorf
         source: dorfBild
-        height: win.height
-        width: win.panoramaBreite * (win.height / Math.max(1, win.bildschirmHoehe))
-        x: -win.versatz * (win.height / Math.max(1, win.bildschirmHoehe))
-        fillMode: Image.PreserveAspectCrop
+        // gleiche Höhe auf allen Monitoren, unten bündig; mittig über die Gesamtbreite gelegt
+        height: win.referenzHoehe
+        width: implicitHeight > 0 ? height * implicitWidth / implicitHeight : height * 16 / 3
+        x: -win.versatz - (width - win.panoramaBreite) / 2
+        y: win.height - height
+        fillMode: Image.Stretch
         asynchronous: true
         smooth: true
     }

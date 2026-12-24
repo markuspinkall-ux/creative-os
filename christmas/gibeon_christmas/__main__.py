@@ -393,6 +393,9 @@ def fenster_oeffnen(engine, app, zeigen=True):
         return []
     links = bildschirme[0].geometry().x()
     gesamt = sum(b.geometry().width() for b in bildschirme)
+    # Das Dorf liegt auf allen Monitoren gleich hoch und gleich groß (Maß: der niedrigste Monitor);
+    # ein höherer Monitor (z. B. hochkant) zeigt darüber einfach mehr Sternenhimmel.
+    referenz = min(b.geometry().height() for b in bildschirme)
     komp = QQmlComponent(engine, QUrl.fromLocalFile(str(HERE / "qml" / "Bildschirm.qml")))
     if komp.isError():
         for f in komp.errors():
@@ -402,7 +405,7 @@ def fenster_oeffnen(engine, app, zeigen=True):
     for i, b in enumerate(bildschirme):
         g = b.geometry()
         w = komp.createWithInitialProperties({"nr": i, "anzahl": len(bildschirme), "versatz": g.x() - links,
-                                              "panoramaBreite": gesamt, "bildschirmHoehe": g.height()})
+                                              "panoramaBreite": gesamt, "referenzHoehe": referenz})
         if w is None:
             for f in komp.errors():
                 print("Christmas Songs:", f.toString(), file=sys.stderr)
