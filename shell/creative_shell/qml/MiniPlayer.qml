@@ -22,6 +22,17 @@ Window {
 
     readonly property bool leer: player.html === ""
     readonly property bool voll: win.visibility === Window.FullScreen
+    // Chat unter dem Video (Twitch-Kanal oder YouTube-Livestream) – an- und abschaltbar
+    readonly property bool chatZeigen: player.chatAn && player.chatUrl !== "" && !voll
+
+    // Eigenes, bleibendes Profil für den Chat: Anmeldung bei Twitch/YouTube bleibt erhalten
+    WebEngineProfile {
+        id: chatProfil
+        storageName: "gibeon-miniplayer-chat"
+        offTheRecord: false
+        persistentCookiesPolicy: WebEngineProfile.ForcePersistentCookies
+        httpUserAgent: player.browserKennung
+    }
 
     Component.onCompleted: { win.lookUebernehmen(); player.fensterBereit() }
 
@@ -141,6 +152,16 @@ Window {
                 Accessible.name: I18n.tr("YouTube-Link oder Twitch-Kanal")
             }
             IconButton {
+                visible: player.chatUrl !== ""
+                icon: "chat"; iconSize: 16; width: 28; height: 28
+                active: player.chatAn
+                label: player.chatAn ? I18n.tr("Chat ausblenden") : I18n.tr("Chat einblenden")
+                onClicked: {
+                    player.chatUmschalten()
+                    if (player.chatAn && win.height < 560) win.height = Math.min(Screen.desktopAvailableHeight - 40, win.height + 300)
+                }
+            }
+            IconButton {
                 icon: "close"; iconSize: 16; width: 28; height: 28
                 label: I18n.tr("Mini-Player schließen")
                 onClicked: player.schliessen()
@@ -202,6 +223,42 @@ Window {
                     font.family: Theme.fontFamily
                     font.pixelSize: 13
                 }
+            }
+        }
+
+        // Chat: Twitch-Pop-out-Chat bzw. YouTube-Live-Chat, mit Anmelden und Mitschreiben
+        Rectangle {
+            visible: win.chatZeigen
+            Layout.fillWidth: true
+            Layout.preferredHeight: Math.max(170, win.height * 0.46)
+            Layout.maximumHeight: Math.max(170, win.height * 0.46)
+            radius: 12
+            color: Theme.light ? "#ffffff" : "#18181b"
+            border.color: Theme.hairline
+            clip: true
+
+            WebEngineView {
+                id: chatWeb
+                anchors.fill: parent
+                anchors.margins: 1
+                profile: chatProfil
+                readonly property string ziel: win.chatZeigen ? player.chatUrl : ""
+                onZielChanged: if (ziel) url = ziel
+                Component.onCompleted: if (ziel) url = ziel
+                // „Anmelden“ öffnet bei Twitch/YouTube ein neues Fenster: hier im Chat-Bereich zeigen
+                onNewWindowRequested: (req) => { chatWeb.url = req.requestedUrl }
+                settings.focusOnNavigationEnabled: true
+            }
+            // Nach dem Anmelden (oder wenn man sich verklickt hat): zurück zum Chat
+            Rectangle {
+                visible: win.chatZeigen && chatWeb.url.toString().indexOf("/chat") < 0 && chatWeb.url.toString().indexOf("live_chat") < 0
+                anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 8
+                height: 30; width: zurueckText.implicitWidth + 24; radius: 15
+                color: Theme.accent
+                Text { id: zurueckText; anchors.centerIn: parent; text: I18n.tr("Zurück zum Chat"); color: "white"; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true }
+                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: chatWeb.url = player.chatUrl }
+                Accessible.role: Accessible.Button
+                Accessible.name: I18n.tr("Zurück zum Chat")
             }
         }
     }
