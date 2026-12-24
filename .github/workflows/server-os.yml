@@ -65,6 +65,18 @@ jobs:
             --label org.opencontainers.image.revision=${{ github.sha }} \
             -f server-os/Containerfile -t localhost/gibeon-server:build .
 
+      - name: Abbild in wiederverwendbare Schichten aufteilen
+        # Ohne Aufteilen landet alles Eigene in einer einzigen großen Schicht – jeder Server lädt
+        # dann bei jedem Update fast das ganze System neu. Nach dem Aufteilen liegen Pakete in
+        # eigenen, gleichbleibenden Schichten; ein Update lädt nur, was sich wirklich geändert hat.
+        run: |
+          sudo podman run --rm --privileged \
+            -v /var/lib/containers:/var/lib/containers \
+            quay.io/fedora/fedora-bootc:44 \
+            /usr/libexec/bootc-base-imagectl rechunk \
+            localhost/gibeon-server:build localhost/gibeon-server:fertig
+          sudo podman rmi localhost/gibeon-server:build
+
       - name: Größe
         run: sudo podman image ls localhost/gibeon-server
 
@@ -76,7 +88,7 @@ jobs:
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
           for tag in testing "$TAG_DATE"; do
-            sudo podman push localhost/gibeon-server:build "docker://$IMAGE:$tag"
+            sudo podman push localhost/gibeon-server:fertig "docker://$IMAGE:$tag"
           done
           echo "### Testkanal: \`$IMAGE:testing\` (Build $TAG_DATE)" >> "$GITHUB_STEP_SUMMARY"
 
@@ -87,5 +99,5 @@ jobs:
         env:
           IMAGE: ${{ steps.names.outputs.image }}
         run: |
-          sudo podman push localhost/gibeon-server:build "docker://$IMAGE:stable"
+          sudo podman push localhost/gibeon-server:fertig "docker://$IMAGE:stable"
           echo "### Stabil: \`$IMAGE:stable\`" >> "$GITHUB_STEP_SUMMARY"
