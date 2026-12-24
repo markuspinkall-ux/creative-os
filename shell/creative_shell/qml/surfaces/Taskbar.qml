@@ -10,6 +10,21 @@ Item {
 
     property string screenName
 
+    // Schmaler Monitor (z. B. hochkant, 1080 px): Vorschlag „C · Mittig“ – Start und Programme
+    // mittig, was nicht passt, kommt hinter „⋯“ (mit dem Papierkorb); rechts nur Tray-Kapsel und Uhrzeit.
+    readonly property bool schmal: width > 0 && width < 1300
+    readonly property var alleItems: { tasks.revision; return tasks.taskbarItems(root.screenName) }
+    readonly property real abstand: schmal ? 8 : 14
+    readonly property real seitenBreite: Math.max(schneeLinks.visible ? schneeLinks.width + 24 : 12, rightRow.width + 28)
+    readonly property int sichtbarAnzahl: {
+        if (!schmal) return alleItems.length
+        const platz = width - 2 * seitenBreite - 40          // Platz für die Mitte ohne Startknopf
+        const alle = Math.floor((platz + abstand) / (40 + abstand)) - 1
+        if (alle >= alleItems.length) return alleItems.length
+        return Math.max(0, alle - 1)                          // einen Platz für „⋯“
+    }
+    readonly property var restItems: alleItems.slice(sichtbarAnzahl)
+
     // Fluid-Glas: KWin zeichnet den Hintergrund hinter der Leiste weich
     function updateBlur() {
         shell.setBlur(Window.window, [{ x: bar.x, y: bar.y, w: bar.width, h: bar.height, r: 0 }])
@@ -20,7 +35,7 @@ Item {
     // Symbole per Ziehen umsortieren: welches gerade gezogen wird und wohin es fallen würde
     property int ziehVon: -1
     property int ziehZiel: -1
-    readonly property real ziehSchritt: 40 + 14          // Knopfbreite + Abstand in der Zeile
+    readonly property real ziehSchritt: 40 + abstand     // Knopfbreite + Abstand in der Zeile
     function zielBei(x, vonIndex) {
         // Einfügestelle nach dem Herausnehmen: wie viele andere Symbole liegen links von x?
         let n = 0, fest = 0
@@ -134,12 +149,23 @@ Item {
             }
         }
 
-        Row {
-            id: appsRow
+        // schmal: „Let it snow“ nur als Flocke, links außen
+        SchneeKnopf {
+            id: schneeLinks
+            visible: root.schmal && jahreszeit.snowSeason
+            kompakt: true
             anchors.left: parent.left
             anchors.leftMargin: 12
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 14            // luftig wie im Entwurf
+            snowing: jahreszeit.snowing
+            onClicked: jahreszeit.letItSnow()
+        }
+
+        Row {
+            id: appsRow
+            x: root.schmal ? Math.round((parent.width - width) / 2) : 12
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: root.abstand  // luftig wie im Entwurf, schmal etwas enger
 
             StartButton {
                 open: shell.startMenuOpenOn === root.screenName
@@ -156,14 +182,12 @@ Item {
                 // Angeheftete Apps + laufende Programme auf diesem Monitor
                 onItemAdded: pointTimer.restart()
                 onItemRemoved: pointTimer.restart()
-                model: {
-                    tasks.revision
-                    return tasks.taskbarItems(root.screenName)
-                }
+                model: root.alleItems
                 delegate: TaskButton {
                     id: knopf
                     required property var modelData
                     required property int index
+                    visible: index < root.sichtbarAnzahl
                     // Beim Ziehen: das gezogene Symbol folgt der Maus, die anderen machen Platz
                     readonly property real versatz: {
                         const a = root.ziehVon, t = root.ziehZiel
@@ -228,6 +252,37 @@ Item {
                     }, mapToItem(null, width / 2, 0).x)
                 }
             }
+
+            // „⋯“: die Programme, die nicht mehr passen (und der Papierkorb) als Raster darüber
+            Rectangle {
+                id: mehrKnopf
+                visible: root.schmal
+                anchors.verticalCenter: parent.verticalCenter
+                width: 40; height: 40; radius: 11
+                color: mehrMaus.containsMouse || shell.ueberlaufOpenOn === root.screenName
+                       ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22) : Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.12)
+                Row {
+                    anchors.centerIn: parent
+                    spacing: 4
+                    Repeater { model: 3; delegate: Rectangle { width: 4; height: 4; radius: 2; color: Theme.accent } }
+                }
+                Rectangle {   // Punkt: im Überlauf läuft ein Programm
+                    visible: root.restItems.some(i => i.running)
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.bottom: parent.bottom; anchors.bottomMargin: 1
+                    width: 6; height: 3; radius: 1.5; color: Theme.accent
+                }
+                MouseArea {
+                    id: mehrMaus
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: shell.toggleUeberlauf(root.screenName, root.restItems, mehrKnopf.mapToItem(null, mehrKnopf.width / 2, 0).x)
+                }
+                Accessible.role: Accessible.Button
+                Accessible.name: I18n.tr("Weitere Programme")
+                Accessible.onPressAction: shell.toggleUeberlauf(root.screenName, root.restItems, mehrKnopf.mapToItem(null, mehrKnopf.width / 2, 0).x)
+            }
         }
 
         // Gerade läuft: Interpret – Titel, mittig im freien Platz der Taskleiste
@@ -240,7 +295,7 @@ Item {
             x: Math.max(freeL, Math.min(bar.width / 2 - width / 2, freeR - width))
             height: 40
             anchors.verticalCenter: parent.verticalCenter
-            opacity: nowplaying.active && width > 90 ? 1 : 0
+            opacity: nowplaying.active && width > 90 && !root.schmal ? 1 : 0
             visible: opacity > 0
             Behavior on opacity { NumberAnimation { duration: 250 } }
 
@@ -283,7 +338,7 @@ Item {
             anchors.right: parent.right
             anchors.rightMargin: 14
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 18
+            spacing: root.schmal ? 10 : 18
 
             // Akku (nur bei Laptops)
             BatteryGlyph {
@@ -300,7 +355,7 @@ Item {
             // „Let it snow“ – nur im Dezember und Januar
             SchneeKnopf {
                 anchors.verticalCenter: parent.verticalCenter
-                visible: jahreszeit.snowSeason
+                visible: jahreszeit.snowSeason && !root.schmal
                 snowing: jahreszeit.snowing
                 onClicked: jahreszeit.letItSnow()
             }
@@ -312,6 +367,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 screenName: root.screenName
                 trayZeigen: shell.trayInTaskbar
+                schmal: root.schmal      // eigener Auf/Zu-Zustand, Papierkorb steckt im „⋯“
             }
 
             // „Fr, 18. Dez · 14:32“ – Klick öffnet den Kalender
@@ -347,8 +403,9 @@ Item {
                     onTriggered: {
                         const now = new Date()
                         // z. B. „Fr, 18. Dez · 14:32“
-                        clockText.text = now.toLocaleDateString(I18n.locale, "ddd, d. MMM").replace(".,", ",").replace(/\.$/, "")
-                                         + "  •  " + Qt.formatTime(now, "HH:mm")
+                        clockText.text = root.schmal ? Qt.formatTime(now, "HH:mm")
+                                         : now.toLocaleDateString(I18n.locale, "ddd, d. MMM").replace(".,", ",").replace(/\.$/, "")
+                                           + "  •  " + Qt.formatTime(now, "HH:mm")
                     }
                 }
                 Accessible.role: Accessible.Button

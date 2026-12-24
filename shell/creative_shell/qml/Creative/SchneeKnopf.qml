@@ -5,9 +5,10 @@ import QtQuick
 Item {
     id: knopf
     property bool snowing: false
+    property bool kompakt: false     // schmale Taskleiste: nur die Flocke
     signal clicked()
 
-    width: row.implicitWidth + 22
+    width: kompakt ? 32 : row.implicitWidth + 22
     height: 30
 
     Rectangle {
@@ -35,6 +36,7 @@ Item {
             }
         }
         Text {
+            visible: !knopf.kompakt
             anchors.verticalCenter: parent.verticalCenter
             text: "Let it snow"
             color: Theme.text

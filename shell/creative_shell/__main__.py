@@ -72,7 +72,8 @@ TRAY_POPUPS = ("panel", "bluetooth", "messenger", "appmenu", "broadcast", "deck"
 START_WIDTH = 24 + 540
 PANEL_WIDTH = 360 + 24
 TRASH_WIDTH = 270 + 8
-POPUPS = ("start", "panel", "trash", "appmenu", "bluetooth", "taskmenu", "messenger", "broadcast", "deck", "notices")
+POPUPS = ("start", "panel", "trash", "appmenu", "bluetooth", "taskmenu", "messenger", "broadcast", "deck", "notices",
+          "ueberlauf")
 # Geschlossene Menüs nach dieser Zeit ganz freigeben (beim nächsten Öffnen neu anlegen) – spart pro Menü
 # und Monitor einige zehn MB. Der Messenger bleibt, damit ein angefangener Text nicht verloren geht.
 MENUE_FREIGEBEN_S = 120
@@ -149,6 +150,7 @@ class ShellController(QObject):
         self._panel_focus = ""                      # "calendar": Schnellzugriff zeigt den Kalender
         self._tray_menu_key = ""
         self._task_menu = {}
+        self._ueberlauf = {}         # schmale Taskleiste: Programme hinter „⋯“
         self._task_tip = {}
         self._tip_shown_on = ""
         self._tip_timer = QTimer(self)
@@ -498,6 +500,9 @@ class ShellController(QObject):
             elif key == "tasktip":    # ganze Breite, durchlässig für die Maus
                 entry[key] = self._create(screen, "left", "TaskTip.qml", screen.geometry().width(),
                                           64, False, key)
+            elif key == "ueberlauf":  # ganze Breite: das Raster sitzt über dem „⋯“
+                entry[key] = self._create(screen, "left", "Ueberlauf.qml", screen.geometry().width(),
+                                          300 + POPUP_GAP, True, key)
             elif key == "taskmenu":   # ganze Breite: die Karte sitzt über dem angeklickten Symbol
                 entry[key] = self._create(screen, "left", "TaskMenu.qml", screen.geometry().width(),
                                           190 + POPUP_GAP, True, key)
@@ -625,6 +630,13 @@ class ShellController(QObject):
         self._task_menu = dict(item, x=float(x))
         self._toggle(name, "taskmenu")
 
+    @Slot(str, "QVariantList", float)
+    def toggleUeberlauf(self, name, items, x):
+        """Schmale Taskleiste: „⋯“ zeigt die Programme, die nicht mehr passen, und den Papierkorb."""
+        self._ueberlauf = {"items": list(items or []), "x": float(x)}
+        self.openChanged.emit()
+        self._toggle(name, "ueberlauf")
+
     # ---- Name beim Drüberfahren ---------------------------------------------------
     @Slot(str, str, float, int)
     def showTaskTip(self, name, text, x, count):
@@ -716,6 +728,8 @@ class ShellController(QObject):
     startMenuOpenOn = Property(str, lambda self: self._open["start"], notify=openChanged)
     quickPanelOpenOn = Property(str, lambda self: self._open["panel"], notify=openChanged)
     trashMenuOpenOn = Property(str, lambda self: self._open["trash"], notify=openChanged)
+    ueberlaufOpenOn = Property(str, lambda self: self._open["ueberlauf"], notify=openChanged)
+    ueberlauf = Property("QVariantMap", lambda self: dict(self._ueberlauf), notify=openChanged)
     # Monitor, auf dem gerade ein Menü aus der oberen Leiste offen ist (dann bleibt sie draußen)
     trayMenuOpenOn = Property(str, lambda self: next((self._open[k] for k in TRAY_POPUPS
                                                       if self._open.get(k)), ""), notify=openChanged)

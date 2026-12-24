@@ -13,7 +13,8 @@
       "Discord lässt sich komplett stumm schalten – kein Gedudel mehr: per Rechtsklick auf das Discord-Symbol im Tray („Stumm“) oder im Benachrichtigungscenter bei Discord. Der Schalter bleibt auch nach einem Neustart. Achtung: stumm heißt auch kein Ton im Sprachchat"
     ],
     "verbessert": [
-      "Mail: Die Bildlaufleisten im Lesebereich sind jetzt hell und schmal im Gibeon-Design statt der alten dunklen Leisten; die Grundeinstellungen für GTK-Programme stehen ebenfalls auf hell"
+      "Mail: Die Bildlaufleisten im Lesebereich sind jetzt hell und schmal im Gibeon-Design statt der alten dunklen Leisten; die Grundeinstellungen für GTK-Programme stehen ebenfalls auf hell",
+      "Taskleiste auf schmalen Monitoren (z. B. hochkant): Start und Programme stehen mittig, was nicht mehr passt, liegt hinter „⋯“ – zusammen mit dem Papierkorb. Rechts bleiben nur die zugeklappte Tray-Kapsel, die Uhrzeit und das Profilbild, „Let it snow“ ist eine kleine Flocke links. Breite Monitore bleiben, wie sie sind"
     ],
     "behoben": []
   },
