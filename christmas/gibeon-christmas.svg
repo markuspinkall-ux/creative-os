@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="#232836" stroke="#8fb3ff" stroke-width="2"/>
+  <!-- Tannenbaum mit Stern und Note -->
+  <path d="M28 14l2.2 4.4 4.8.7-3.5 3.4.8 4.8L28 25l-4.3 2.3.8-4.8L21 19.1l4.8-.7z" fill="#ffd27a"/>
+  <path d="M28 25l7 10h-3.5l6 8h-4l6 7H16.5l6-7h-4l6-8H21z" fill="#6fdcc0"/>
+  <rect x="26" y="50" width="4" height="5" rx="1" fill="#dce6ff"/>
+  <circle cx="25" cy="38" r="1.6" fill="#ff8a8e"/><circle cx="31" cy="44" r="1.6" fill="#ffd27a"/><circle cx="24" cy="47" r="1.6" fill="#8fb3ff"/>
+  <path d="M45 20v15.5a3.5 3.5 0 1 1-2-3.2V24l8-2v10.5a3.5 3.5 0 1 1-2-3.2V18z" fill="#dce6ff"/>
+</svg>

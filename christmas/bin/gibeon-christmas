@@ -1,0 +1,4 @@
+#!/bin/sh
+# Startet Christmas Songs aus /usr/lib/gibeon-christmas.
+export PYTHONPATH="/usr/lib/gibeon-christmas${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -m gibeon_christmas "$@"
