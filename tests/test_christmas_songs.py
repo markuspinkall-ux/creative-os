@@ -113,3 +113,12 @@ def test_oberflaeche_laedt(tmp_path):
     r = subprocess.run([sys.executable, "-m", "gibeon_christmas", "--selftest"], env=env, capture_output=True, text=True, timeout=120)
     assert r.returncode == 0 and "Oberfläche ok" in r.stdout, r.stderr[-2000:]
     assert (ROOT / "christmas" / "gibeon_christmas" / "weihnachtsdorf.jpg").stat().st_size > 300_000
+
+
+def test_schnell_installieren_holt_alle_dateien():
+    sh = (ROOT / "christmas" / "schnell-installieren.sh").read_text(encoding="utf-8")
+    pkg = ROOT / "christmas" / "gibeon_christmas"
+    noetig = sorted(str(p.relative_to(pkg)) for p in pkg.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
+    zeile = next(z for z in sh.splitlines() if z.startswith("for f in "))
+    assert sorted(zeile.removeprefix("for f in ").removesuffix("; do").split()) == noetig
+    assert "raw.githubusercontent.com/markuspinkall-ux/creative-os/main/christmas" in sh
