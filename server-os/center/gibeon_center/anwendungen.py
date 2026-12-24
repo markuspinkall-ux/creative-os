@@ -65,8 +65,20 @@ def liste():
 
 
 def _pruefe_angaben(daten):
-    adresse = sites._adresse_ok(str(daten.get("adresse", "")).strip())
-    if any(s["adresse"] == adresse for s in sites.lade()):
+    seiten = sites.lade()
+    eltern = str(daten.get("eltern", "")).strip()
+    pfad = str(daten.get("pfad", "")).strip().strip("/").lower()
+    if eltern:
+        # Unterordner einer vorhandenen Webseite, z. B. creaos.duckdns.org/forum – keine eigene Adresse nötig
+        e = next((x for x in seiten if x["name"] == eltern), None)
+        if not e or not sites.unterordner_moeglich(e):
+            raise Fehler(tr("Diese Webseite kann keine Anwendung in einem Unterordner aufnehmen."))
+        if not sites.PFAD_RE.match(pfad):
+            raise Fehler(tr("Der Unterordner darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten (z. B. forum)."))
+        adresse = f"{e['adresse']}/{pfad}"
+    else:
+        adresse = sites._adresse_ok(str(daten.get("adresse", "")).strip())
+    if any(s["adresse"] == adresse for s in seiten):
         raise Fehler(tr("Für diese Adresse gibt es schon eine Webseite."))
     admin = str(daten.get("admin", "")).strip()
     email = str(daten.get("email", "")).strip()
@@ -79,7 +91,7 @@ def _pruefe_angaben(daten):
     if len(passwort) < 8:
         raise Fehler(tr("Das Admin-Passwort braucht mindestens 8 Zeichen."))
     return {"adresse": adresse, "admin": admin, "email": email, "passwort": passwort, "forum": forum,
-            "https": bool(daten.get("https", True))}
+            "https": bool(daten.get("https", True)), "eltern": eltern, "pfad": pfad}
 
 
 def installiere(aid, daten, php_schritte):
@@ -103,8 +115,9 @@ def installiere(aid, daten, php_schritte):
             raise Fehler(tr("Download fehlgeschlagen: ") + (p.stdout + p.stderr).strip()[-400:])
 
     def einrichten(log):
-        s = sites.anlegen({"art": "php", "adresse": angaben["adresse"], "https": angaben["https"], "datenbank": True,
-                           "anwendung": a["id"], "gesperrt": a["gesperrt"]})
+        wo = ({"eltern": angaben["eltern"], "pfad": angaben["pfad"]} if angaben["eltern"]
+              else {"adresse": angaben["adresse"], "https": angaben["https"]})
+        s = sites.anlegen({"art": "php", **wo, "datenbank": True, "anwendung": a["id"], "gesperrt": a["gesperrt"]})
         ordner = sites._ordner(s["name"])
         log(tr("Webseite {v0} angelegt.", v0=s["adresse"]) + "\n")
         try:

@@ -50,8 +50,21 @@ def _speichere(seiten):
     schreibe_json(DATEI, seiten)
 
 
-def _ordner(name):
+PFAD_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,30}$")
+
+
+def _ordner(name, seiten=None):
+    """Ordner einer Webseite. Eine Anwendung im Unterordner (z. B. creaos.duckdns.org/forum) liegt im
+    Ordner ihrer Eltern-Webseite – so stimmen die Adressen, die PHP sieht, ohne jede Umschreibung."""
+    for s in (lade() if seiten is None else seiten):
+        if s.get("name") == name and s.get("eltern"):
+            return os.path.join(SITES_ROOT, s["eltern"], s["pfad"])
     return os.path.join(SITES_ROOT, name)
+
+
+def unterordner_moeglich(s):
+    """Nur Webseiten mit eigenen Dateien (statisch oder PHP) können Anwendungen in Unterordnern tragen."""
+    return s.get("art") in ("statisch", "php") and not s.get("eltern")
 
 
 def _adresse_ok(adr):
@@ -71,8 +84,8 @@ def _ziel_ok(ziel):
     return ziel.rstrip("/")
 
 
-def caddy_block(s):
-    """Ein Abschnitt der Caddy-Einstellungen für eine Webseite."""
+def caddy_block(s, kinder=()):
+    """Ein Abschnitt der Caddy-Einstellungen für eine Webseite (mit ihren Anwendungen in Unterordnern)."""
     adr = s["adresse"] if s.get("https") else f"http://{s['adresse']}"
     zeilen = [f"{adr} {{", "\tencode zstd gzip"]
     art = s["art"]
@@ -86,6 +99,15 @@ def caddy_block(s):
             # Anwendungen aus dem Shop: interne Ordner sperren (Caddy liest keine .htaccess)
             zeilen.append("\t@gesperrt path " + " ".join(s["gesperrt"]))
             zeilen.append("\trespond @gesperrt 404")
+        for k in kinder:
+            pfad = "/" + k["pfad"]
+            marke = "unter_" + k["pfad"].replace("-", "_")
+            zeilen.append(f"\tredir {pfad} {pfad}/ 308")
+            if k.get("gesperrt"):
+                zeilen.append(f"\t@{marke} path " + " ".join(pfad + g for g in k["gesperrt"]))
+                zeilen.append(f"\trespond @{marke} 404")
+            if k.get("art") == "php" and art != "php":
+                zeilen.append(f"\tphp_fastcgi {pfad}/* unix//run/php-fpm/www.sock")
         if art == "php":
             zeilen.append("\tphp_fastcgi unix//run/php-fpm/www.sock")
         zeilen.append("\tfile_server")
@@ -96,7 +118,12 @@ def caddy_block(s):
 
 def caddyfile(seiten):
     kopf = "# Von Gibeon Server Center erzeugt – Änderungen bitte über „Webseiten“.\n\n"
-    return kopf + "\n".join(caddy_block(s) for s in seiten if s.get("aktiv", True))
+    kinder = {}
+    for k in seiten:
+        if k.get("eltern"):
+            kinder.setdefault(k["eltern"], []).append(k)
+    return kopf + "\n".join(caddy_block(s, kinder.get(s["name"], ())) for s in seiten
+                             if s.get("aktiv", True) and not s.get("eltern"))
 
 
 def app_unit(s):
@@ -216,8 +243,54 @@ def www_einrichten():
                 pass
 
 
+def _unterordner_anlegen(daten, seiten):
+    """Anwendung in einem Unterordner einer vorhandenen Webseite (z. B. creaos.duckdns.org/forum)."""
+    eltern = next((x for x in seiten if x["name"] == daten.get("eltern")), None)
+    if not eltern or not unterordner_moeglich(eltern):
+        raise Fehler(tr("Diese Webseite kann keine Anwendung in einem Unterordner aufnehmen."))
+    pfad = str(daten.get("pfad", "")).strip().strip("/").lower()
+    if not PFAD_RE.match(pfad):
+        raise Fehler(tr("Der Unterordner darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten (z. B. forum)."))
+    adresse = f"{eltern['adresse']}/{pfad}"
+    ordner = os.path.join(_ordner(eltern["name"], seiten), pfad)
+    if any(x["adresse"] == adresse for x in seiten):
+        raise Fehler(tr("Für diese Adresse gibt es schon eine Webseite."))
+    if os.path.exists(ordner) and os.listdir(ordner):
+        raise Fehler(tr("Im Ordner „{v0}“ der Webseite liegen schon Dateien.", v0=pfad))
+    art = daten.get("art")
+    if art not in ("statisch", "php"):
+        raise Fehler(tr("In einem Unterordner gehen nur statische Seiten und PHP."))
+    if art == "php":
+        rc, _ = run(["rpm", "-q", "php-fpm"], timeout=15)
+        if rc != 0:
+            raise Fehler(tr("Für PHP-Seiten bitte zuerst PHP im Shop installieren."))
+    name = pruefe_name(f"{eltern['name']}-{pfad}"[:40].strip("-"), "Kurzname")
+    if any(x["name"] == name for x in seiten):
+        name = f"{name}-{len(seiten) + 1}"
+    s = {"name": name, "adresse": adresse, "art": art, "https": eltern.get("https", True), "aktiv": True,
+         "angelegt": int(time.time()), "eltern": eltern["name"], "pfad": pfad}
+    if daten.get("anwendung"):
+        s["anwendung"] = str(daten["anwendung"])
+        s["gesperrt"] = [str(x) for x in daten.get("gesperrt", []) if re.match(r"^/[A-Za-z0-9._*/-]+$", str(x))]
+    os.makedirs(ordner, exist_ok=True)
+    datei, inhalt = BEISPIEL[art]
+    schreibe_datei(os.path.join(ordner, datei), inhalt.format(adr=adresse), 0o644)
+    os.chmod(ordner, 0o755)
+    _besitzer(ordner)
+    _gruppe_beschreibbar(ordner)
+    web_kennzeichnen(ordner)
+    if daten.get("datenbank"):
+        s["datenbank"] = dbmod.fuer_webseite(name.replace("-", "_"))
+    seiten.append(s)
+    _uebernehme_caddy(seiten)
+    _speichere(seiten)
+    return s
+
+
 def anlegen(daten):
     seiten = lade()
+    if daten.get("eltern"):
+        return _unterordner_anlegen(daten, seiten)
     art = daten.get("art")
     if art not in ARTEN:
         raise Fehler(tr("Unbekannte Art der Webseite."))
@@ -301,6 +374,11 @@ def loeschen(name, dateien_loeschen=False):
     s = next((x for x in seiten if x["name"] == name), None)
     if not s:
         raise Fehler(tr("Webseite nicht gefunden."), 404)
+    kinder = [k["adresse"] for k in seiten if k.get("eltern") == name]
+    if kinder:
+        raise Fehler(tr("Auf dieser Webseite liegen noch Anwendungen in Unterordnern ({v0}) – bitte zuerst diese im Shop entfernen.",
+                        v0=", ".join(kinder)))
+    ordner = _ordner(name, seiten)
     seiten.remove(s)
     if s["art"] in ("python", "node"):
         run(["systemctl", "disable", "--now", _unit_name(s)])
@@ -312,7 +390,7 @@ def loeschen(name, dateien_loeschen=False):
     _uebernehme_caddy(seiten)
     _speichere(seiten)
     if dateien_loeschen and s["art"] != "weiterleitung":
-        shutil.rmtree(_ordner(name), ignore_errors=True)
+        shutil.rmtree(ordner, ignore_errors=True)
 
 
 def status():
