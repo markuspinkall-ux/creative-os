@@ -332,6 +332,20 @@ class Matting:
         return pha
 
 
+KI_RUHE_S = 60      # so lange schaut niemand zu → Hintergrund-KI und Upscaler aus dem Speicher
+
+
+def speicher_freigeben():
+    """Müll einsammeln und freien Speicher an das System zurückgeben (glibc behält ihn sonst)."""
+    import ctypes
+    import gc
+    gc.collect()
+    try:
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except (OSError, AttributeError):
+        pass
+
+
 class Camera:
     # Ersatzwerte, falls die Kamera nichts über sich verrät
     W, H, FPS = 1280, 720, 30
@@ -431,6 +445,7 @@ class Camera:
         idle = self._idle_frame(np, cv2)
         bg_cache = {}
         last_check, consumers = 0.0, 0
+        niemand_seit = time.monotonic()
         t_frames, n_frames = time.monotonic(), 0
         prev_alpha = None
         read_fail_since = 0.0
@@ -450,11 +465,26 @@ class Camera:
                         cap.release()
                         cap = None
                         prev_alpha = None
+                        niemand_seit = now
+                    # Nach einer Minute auch die KI-Modelle freigeben (zusammen einige hundert MB) –
+                    # sie laden in einer Sekunde wieder, sobald eine App die Kamera öffnet
+                    if (matting is not None or upscaler is not None) and now - niemand_seit > KI_RUHE_S:
+                        matting, upscaler = None, None
+                        speicher_freigeben()
                     STATUS.set(camera="bereit (wird gerade nicht benutzt)", fps=0)
                     ff.stdin.write(idle.tobytes())
                     ff.stdin.flush()
                     time.sleep(0.5)
                     continue
+                if matting is None:
+                    try:
+                        matting = Matting(cfg["quality"])
+                    except Exception as exc:
+                        STATUS.set(camera=f"fehlt: KI ({exc.__class__.__name__})", fps=0)
+                        time.sleep(1)
+                        continue
+                    if up_state == "aktiv":
+                        upscaler, up_state = self._make_upscaler(cfg.get("upscale", "aus"))
                 if cap is None:
                     cap = self._open(cv2, cfg["cameraDevice"])
                     if cap is None:

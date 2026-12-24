@@ -1,5 +1,14 @@
 [
   {
+    "datum": "2026-12-24",
+    "titel": "Neuer Eigenschaften-Dialog",
+    "neu": [
+      "Dateibrowser: Der Eigenschaften-Dialog ist neu gestaltet – links eine große Vorschau mit „Ordner öffnen“ und „Pfad kopieren“, rechts alle Details. Die Rechte stellt man jetzt für Besitzer, Gruppe und alle anderen einfach per Auswahl ein („Lesen und schreiben“, „Nur lesen“, „Kein Zugriff“), dazu ein Häkchen für „Darf als Programm gestartet werden“"
+    ],
+    "verbessert": [],
+    "behoben": []
+  },
+  {
     "datum": "2026-12-23",
     "titel": "Gibeon hört wieder zu, Tray-Kapsel und Papierkorb",
     "neu": [
@@ -7,6 +16,8 @@
       "Taskleiste: Der Tray lässt sich jetzt zu einer kleinen Glas-Kapsel zuklappen – mit drei Mini-Symbolen und der Zahl der übrigen. Neue Mitteilungen rücken nach vorn, ein Klick klappt auf. Dahinter sitzt wieder der Papierkorb: Er zeigt, wie viele Dateien drin liegen, und man kann Dateien direkt daraufziehen"
     ],
     "verbessert": [
+      "3D Studio: Der Bereich „Bemalen“ hat jetzt dasselbe helle Design wie der Rest von Gibeon OS. Game Hub: Der Knopf „Breitbild“ zeigt nur noch seinen Namen, ohne die drei kleinen Kästchen davor",
+      "Weniger Arbeitsspeicher: Geschlossene Menüs der Taskleiste werden nach zwei Minuten freigegeben, Gibeons Spracherkennung schläft nach einer Minute Stille (rund 1 GB) und wacht beim nächsten Satz von selbst auf, und Broadcast gibt die Hintergrund-KI frei, solange keine App die Gibeon Kamera benutzt",
       "Startmenü: Die Symbole von Qwen 4 und Solitaire passen jetzt zu allen anderen Gibeon-Apps – als Kachel mit Strichsymbol, hell, rund oder in Graphit wie der Rest"
     ],
     "behoben": [

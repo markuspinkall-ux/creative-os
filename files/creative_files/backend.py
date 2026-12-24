@@ -729,9 +729,20 @@ class FileManager(QObject):
                 mode = st.st_mode & 0o777
         except OSError:
             changed = ""
+        owner, group = "", ""
+        if len(sel) == 1:
+            try:
+                import grp
+                import pwd
+                st2 = p.lstat()
+                owner = pwd.getpwuid(st2.st_uid).pw_name
+                group = grp.getgrgid(st2.st_gid).gr_name
+            except (OSError, KeyError, ImportError):
+                pass
         info = {"name": item["name"] if len(sel) == 1 else f"{len(sel)} Elemente",
+                "owner": owner, "group": group, "single": len(sel) == 1,
                 "type": item["typeName"] if len(sel) == 1 else tr("Mehrere"),
-                "location": str(p.parent), "changed": changed if len(sel) == 1 else "",
+                "location": self._kurzer_ort(p.parent), "changed": changed if len(sel) == 1 else "",
                 "size": tr("wird berechnet …"), "tint": item["tint"], "ext": item["ext"], "isDir": item["isDir"],
                 "path": str(p), "mode": mode}
         self.propertiesReady.emit(info)
@@ -768,11 +779,40 @@ class FileManager(QObject):
             text = fsops.format_size(total)
             if count > 1 or any(Path(x).is_dir() for x in paths):
                 text += f" · {count} {'Datei' if count == 1 else 'Dateien'}"
+            elif total >= 1024:                 # eine Datei: genaue Größe dazu, z. B. „4,2 MB (4 381 902 Byte)“
+                text += " (" + f"{total:,}".replace(",", "\u202f") + " Byte)"
             info2 = dict(info)
             info2["size"] = text
             self.propertiesReady.emit(info2)
 
         threading.Thread(target=work, daemon=True).start()
+
+    @staticmethod
+    def _kurzer_ort(ordner):
+        """Ort zum Anzeigen: der persönliche Ordner als „~“ (z. B. ~/Bilder/Urlaub)."""
+        text, heim = str(ordner), str(Path.home())
+        if text == heim:
+            return "~"
+        return "~" + text[len(heim):] if text.startswith(heim + "/") else text
+
+    @Slot(str)
+    def copyPath(self, path):
+        """Pfad als Text in die Zwischenablage (Eigenschaften › Pfad kopieren)."""
+        if path:
+            self._clipboard.setText(path)
+            self._show_toast(tr("Pfad kopiert"))
+
+    @Slot(str)
+    def showInFolder(self, path):
+        """Zum Ordner der Datei springen und sie dort auswählen (Eigenschaften › Ordner öffnen)."""
+        p = Path(path)
+        if not p.parent.is_dir():
+            return
+        self.navigate(str(p.parent))
+        for row, eintrag in enumerate(self.files.rows()):
+            if eintrag.get("path") == str(p):
+                self.select(row, "single")
+                break
 
     @staticmethod
     def _gibeon_ort(path):

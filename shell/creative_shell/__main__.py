@@ -25,6 +25,7 @@ from PySide6.QtQuickControls2 import QQuickStyle
 
 from . import config
 from . import glas
+from . import speicher
 from .apps import AppModel
 from .brightness import BrightnessModel
 from .volume import VolumeModel
@@ -72,6 +73,10 @@ START_WIDTH = 24 + 540
 PANEL_WIDTH = 360 + 24
 TRASH_WIDTH = 270 + 8
 POPUPS = ("start", "panel", "trash", "appmenu", "bluetooth", "taskmenu", "messenger", "broadcast", "deck", "notices")
+# Geschlossene Menüs nach dieser Zeit ganz freigeben (beim nächsten Öffnen neu anlegen) – spart pro Menü
+# und Monitor einige zehn MB. Der Messenger bleibt, damit ein angefangener Text nicht verloren geht.
+MENUE_FREIGEBEN_S = 120
+MENUES_FREIGEBBAR = tuple(k for k in POPUPS if k != "messenger")
 SURFACES = POPUPS + ("tasktip", "bubble")   # „tasktip“: Name über dem Taskleisten-Symbol (nimmt keine Eingaben)
 # „bubble“: Sprechblase von Gibeon (Sprachassistent) über dem Startknopf
 DESKTOP_WIDGETS = ("rss", "weather", "kalender", "boerse", "kino", "miniplayer", "stats", "shelf", "clock", "twitch", "notes", "akku", "ki",
@@ -154,6 +159,11 @@ class ShellController(QObject):
         self._tip_hide_timer.setSingleShot(True)
         self._tip_hide_timer.setInterval(150)
         self._tip_hide_timer.timeout.connect(lambda: self._hide_task_tip())
+        self._versteckt_seit = {}    # (Monitor, Menü) → seit wann geschlossen
+        self._aufraeumen = QTimer(self)
+        self._aufraeumen.setInterval(30_000)
+        self._aufraeumen.timeout.connect(self.menues_freigeben)
+        self._aufraeumen.start()
         self._last_screen = ""
         self._primary_name = ""      # Hauptbildschirm laut KWin
         self._primary_proc = None
@@ -417,6 +427,32 @@ class ShellController(QObject):
             else:
                 _win_move(win, geo.x() + geo.width() - width, bottom - BAR_HEIGHT - height)
         return win
+
+    def menues_freigeben(self, jetzt=None):
+        """Seit MENUE_FREIGEBEN_S geschlossene Menüs löschen; _ensure legt sie beim nächsten Öffnen neu an.
+        → Anzahl freigegebener Menüs."""
+        jetzt = time.monotonic() if jetzt is None else jetzt
+        weg = 0
+        for name, entry in self._surfaces.items():
+            for key in set(MENUES_FREIGEBBAR):
+                win = entry.get(key)
+                if win is None or _win_visible(win) or self._open.get(key) == name:
+                    self._versteckt_seit.pop((name, key), None)
+                    continue
+                seit = self._versteckt_seit.setdefault((name, key), jetzt)
+                if jetzt - seit >= MENUE_FREIGEBEN_S:
+                    entry[key] = None
+                    self._versteckt_seit.pop((name, key), None)
+                    win.deleteLater()
+                    weg += 1
+        if weg:
+            QTimer.singleShot(1000, self._speicher_zurueck)
+        return weg
+
+    def _speicher_zurueck(self):
+        self._engine.collectGarbage()
+        self._engine.trimComponentCache()
+        speicher.freigeben()
 
     def _ensure(self, name, key):
         entry = self._surfaces.get(name)
