@@ -530,6 +530,15 @@ class DesktopModel(QAbstractListModel):
             spawn_detached(["creative-files", "--open-with", *files])
 
     # ---- Eigenschaften ----------------------------------------------------------
+    @Slot(result=bool)
+    def propertiesInFiles(self):
+        """Eigenschaften im Fenster des Dateibrowsers zeigen – derselbe Dialog wie dort.
+        False, wenn der Dateibrowser nicht startet (dann zeigt der Schreibtisch seinen eigenen)."""
+        sel = self._selected()
+        if not sel:
+            return True
+        return bool(spawn_detached(["creative-files", "--properties", *[r["path"] for r in sel]]))
+
     @Slot()
     def requestProperties(self):
         """Allgemeine Infos zur Auswahl; die Größe von Ordnern wird im Hintergrund nachgereicht."""

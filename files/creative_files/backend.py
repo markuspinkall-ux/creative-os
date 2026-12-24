@@ -716,7 +716,23 @@ class FileManager(QObject):
     # ---- Eigenschaften --------------------------------------------------------
     @Slot()
     def requestProperties(self):
-        sel = self.files.selected()
+        self._eigenschaften(self.files.selected())
+
+    @Slot("QStringList")
+    def propertiesFor(self, paths):
+        """Eigenschaften für bestimmte Pfade (z. B. vom Schreibtisch: creative-files --properties …)."""
+        items = []
+        for p in paths:
+            pp = Path(p)
+            try:
+                st = pp.lstat()
+            except OSError:
+                continue
+            items.append(self._decorate({"name": pp.name, "path": str(pp), "isDir": pp.is_dir() and not pp.is_symlink(),
+                                         "size": st.st_size, "mtime": st.st_mtime}))
+        self._eigenschaften(items)
+
+    def _eigenschaften(self, sel):
         if not sel:
             return
         item = sel[0]

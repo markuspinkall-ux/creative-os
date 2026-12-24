@@ -6280,5 +6280,6 @@
  "Der Unterordner darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten (z. B. forum).": "The subfolder may only contain lowercase letters, digits and hyphens (e.g. forum).",
  "Im Ordner „{v0}“ der Webseite liegen schon Dateien.": "There are already files in the website's “{v0}” folder.",
  "In einem Unterordner gehen nur statische Seiten und PHP.": "Only static pages and PHP work in a subfolder.",
- "Auf dieser Webseite liegen noch Anwendungen in Unterordnern ({v0}) – bitte zuerst diese im Shop entfernen.": "This website still holds apps in subfolders ({v0}) – please remove them in the shop first."
+ "Auf dieser Webseite liegen noch Anwendungen in Unterordnern ({v0}) – bitte zuerst diese im Shop entfernen.": "This website still holds apps in subfolders ({v0}) – please remove them in the shop first.",
+ "Schreibtisch: Rechtsklick › Eigenschaften zeigt jetzt genau denselben Dialog wie der Dateibrowser – mit Vorschau, Ordner öffnen, Pfad kopieren und Rechten": "Desktop: right-click › Properties now shows exactly the same dialog as the file browser – with preview, open folder, copy path and permissions"
 }
