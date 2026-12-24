@@ -9,7 +9,7 @@ Window {
     id: win
     property int nr: 0
     property int anzahl: 1
-    property var bildschirm
+    property real bildschirmHoehe: height
     property real versatz: 0
     property real panoramaBreite: width
 
@@ -20,9 +20,8 @@ Window {
     readonly property color gold: "#ffd27a"
     readonly property string serif: "Noto Serif, DejaVu Serif, serif"
 
-    screen: bildschirm
-    visibility: Window.FullScreen
-    visible: true
+    // Monitor, Größe und Vollbild setzt das Programm (fenster_oeffnen in __main__.py)
+    visible: false
     color: "#0b1233"
     title: "Christmas Songs"
 
@@ -78,8 +77,8 @@ Window {
     Image {
         source: dorfBild
         height: win.height
-        width: win.panoramaBreite * (win.height / Math.max(1, win.bildschirm ? win.bildschirm.height : win.height))
-        x: -win.versatz * (win.height / Math.max(1, win.bildschirm ? win.bildschirm.height : win.height))
+        width: win.panoramaBreite * (win.height / Math.max(1, win.bildschirmHoehe))
+        x: -win.versatz * (win.height / Math.max(1, win.bildschirmHoehe))
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         smooth: true

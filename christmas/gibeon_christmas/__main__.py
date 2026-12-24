@@ -383,6 +383,40 @@ class Songs(QObject):
     dauer = Property(int, lambda self: self._dauer, notify=positionChanged)
 
 
+def fenster_oeffnen(engine, app, zeigen=True):
+    """Ein Vollbild-Fenster je Monitor, von links nach rechts – direkt auf seinen Monitor gesetzt
+    (unter Wayland muss der Monitor feststehen, bevor das Fenster zum ersten Mal gezeigt wird)."""
+    from PySide6.QtQml import QQmlComponent
+    bildschirme = sorted(app.screens(), key=lambda b: (b.geometry().x(), b.geometry().y()))
+    if not bildschirme:
+        print("Christmas Songs: kein Bildschirm gefunden", file=sys.stderr)
+        return []
+    links = bildschirme[0].geometry().x()
+    gesamt = sum(b.geometry().width() for b in bildschirme)
+    komp = QQmlComponent(engine, QUrl.fromLocalFile(str(HERE / "qml" / "Bildschirm.qml")))
+    if komp.isError():
+        for f in komp.errors():
+            print("Christmas Songs:", f.toString(), file=sys.stderr)
+        return []
+    fenster = []
+    for i, b in enumerate(bildschirme):
+        g = b.geometry()
+        w = komp.createWithInitialProperties({"nr": i, "anzahl": len(bildschirme), "versatz": g.x() - links,
+                                              "panoramaBreite": gesamt, "bildschirmHoehe": g.height()})
+        if w is None:
+            for f in komp.errors():
+                print("Christmas Songs:", f.toString(), file=sys.stderr)
+            return []
+        w.setScreen(b)
+        w.setGeometry(g)
+        if zeigen:
+            w.showFullScreen()
+        fenster.append(w)
+    print(f"Christmas Songs: {len(fenster)} Fenster geöffnet "
+          f"({', '.join(f'{b.name()} {b.geometry().width()}×{b.geometry().height()}' for b in bildschirme)})")
+    return fenster
+
+
 def main():
     args = sys.argv[1:]
     if "--installieren" in args:
@@ -410,8 +444,8 @@ def main():
     songs = Songs(selftest)
     engine.rootContext().setContextProperty("songs", songs)
     engine.rootContext().setContextProperty("dorfBild", QUrl.fromLocalFile(str(HERE / "weihnachtsdorf.jpg")))
-    engine.load(QUrl.fromLocalFile(str(HERE / "qml" / "Main.qml")))
-    if not engine.rootObjects():
+    fenster = fenster_oeffnen(engine, app, zeigen=not selftest)
+    if not fenster:
         return 1
     if selftest:
         print("Christmas Songs: Oberfläche ok")

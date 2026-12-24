@@ -1020,7 +1020,6 @@ COPY image/qml-check.py /tmp/qml-check.py
 RUN python3 /tmp/qml-check.py \
         /usr/lib/creative-calculator/creative_calculator/qml/Main.qml \
         /usr/lib/gibeon-solitaire/gibeon_solitaire/qml/Main.qml \
-        /usr/lib/gibeon-christmas/gibeon_christmas/qml/Main.qml \
         /usr/lib/gibeon-christmas/gibeon_christmas/qml/Bildschirm.qml \
         /usr/lib/creative-media/creative_media/qml/Main.qml \
         /usr/lib/creative-media/creative_media/qml/YtMusicView.qml \
