@@ -210,6 +210,60 @@ STOCK_DEFAULT = "^GDAXI AAPL BTC-EUR"
 SYMBOL = __import__("re").compile(r"[A-Za-z0-9^.=\-]{1,20}")
 
 
+BOERSE_MAX = 6
+
+# Katalog im Einstellungsfenster: zum Antippen, ohne Kürzel kennen zu müssen
+AKTIEN_KATALOG = [
+    ("Indizes", [("^GDAXI", "DAX"), ("^MDAXI", "MDAX"), ("^TECDAX", "TecDAX"), ("^STOXX50E", "Euro Stoxx 50"),
+                 ("^GSPC", "S&P 500"), ("^DJI", "Dow Jones"), ("^NDX", "Nasdaq 100"), ("^N225", "Nikkei 225")]),
+    ("DAX-Aktien", [("SAP.DE", "SAP"), ("SIE.DE", "Siemens"), ("ALV.DE", "Allianz"), ("DTE.DE", "Deutsche Telekom"),
+                    ("MBG.DE", "Mercedes-Benz"), ("BMW.DE", "BMW"), ("VOW3.DE", "Volkswagen Vz."), ("BAS.DE", "BASF"),
+                    ("BAYN.DE", "Bayer"), ("ADS.DE", "Adidas"), ("DBK.DE", "Deutsche Bank"), ("IFX.DE", "Infineon"),
+                    ("MUV2.DE", "Münchener Rück"), ("RHM.DE", "Rheinmetall"), ("AIR.DE", "Airbus"), ("DHL.DE", "DHL Group"),
+                    ("EOAN.DE", "E.ON"), ("RWE.DE", "RWE")]),
+    ("US-Aktien", [("AAPL", "Apple"), ("MSFT", "Microsoft"), ("NVDA", "Nvidia"), ("AMZN", "Amazon"),
+                   ("GOOGL", "Alphabet (Google)"), ("META", "Meta"), ("TSLA", "Tesla"), ("NFLX", "Netflix"), ("AMD", "AMD")]),
+    ("Krypto", [("BTC-EUR", "Bitcoin"), ("ETH-EUR", "Ethereum"), ("SOL-EUR", "Solana"), ("XRP-EUR", "XRP"),
+                ("DOGE-EUR", "Dogecoin")]),
+    ("Rohstoffe & Devisen", [("GC=F", "Gold"), ("SI=F", "Silber"), ("CL=F", "Öl (WTI)"), ("BZ=F", "Öl (Brent)"),
+                             ("EURUSD=X", "Euro in Dollar"), ("EURGBP=X", "Euro in Pfund")]),
+]
+_ART = {"EQUITY": "Aktie", "ETF": "ETF", "INDEX": "Index", "CRYPTOCURRENCY": "Krypto", "MUTUALFUND": "Fonds",
+        "CURRENCY": "Devisen", "FUTURE": "Rohstoff"}
+
+
+def aktiensuche(frage):
+    """Börsenwerte nach Name oder Kürzel suchen: erst im Katalog, dann bei Yahoo Finance
+    (Aktien, ETFs, Indizes, Krypto, Fonds, Devisen, Rohstoffe). → Liste {symbol, name, art, boerse}"""
+    import unicodedata
+
+    def einfach(t):
+        return "".join(c for c in unicodedata.normalize("NFD", t.lower()) if unicodedata.category(c) != "Mn")
+
+    f = einfach(frage)
+    treffer, gesehen = [], set()
+    for gruppe, eintraege in AKTIEN_KATALOG:
+        for sym, name in eintraege:
+            if f in einfach(name) or f in sym.lower():
+                treffer.append({"symbol": sym, "name": name, "art": gruppe, "boerse": ""})
+                gesehen.add(sym)
+    url = ("https://query2.finance.yahoo.com/v1/finance/search?" + urllib.parse.urlencode(
+        {"q": frage, "quotesCount": 15, "newsCount": 0, "listsCount": 0, "lang": "de-DE", "region": "DE"}))
+    try:
+        for q in json.loads(read(url)).get("quotes") or []:
+            sym = q.get("symbol") or ""
+            art = _ART.get(q.get("quoteType") or "")
+            if not art or sym in gesehen or not SYMBOL.fullmatch(sym):
+                continue
+            gesehen.add(sym)
+            treffer.append({"symbol": sym, "name": (q.get("shortname") or q.get("longname") or sym)[:60],
+                            "art": art, "boerse": (q.get("exchDisp") or "")[:20]})
+    except (OSError, ValueError, AttributeError):
+        if not treffer:
+            raise
+    return treffer[:25]
+
+
 def stocks(symbols):
     rows, failed = [], 0
     for sym in symbols[:6]:
@@ -333,7 +387,7 @@ class DesktopWidget(QObject):
         value = value.strip()
         if self._kind == "Stocks":
             syms = list(dict.fromkeys(value.replace(",", " ").upper().split()))
-            if not syms or len(syms) > 6 or any(not SYMBOL.fullmatch(x) for x in syms):
+            if not syms or len(syms) > BOERSE_MAX or any(not SYMBOL.fullmatch(x) for x in syms):
                 return tr("Bis zu sechs Börsenkürzel eingeben, z. B. ^GDAXI AAPL BTC-EUR.")
             value = " ".join(syms)
         elif self._kind == "Movies":
@@ -407,11 +461,47 @@ class DesktopWidget(QObject):
     sucheLaeuft = Property(bool, lambda self: self._sucheLaeuft, notify=sucheChanged)
     sucheMeldung = Property(str, lambda self: self._sucheMeldung, notify=sucheChanged)
 
+    # ---- Börse: Katalog, Suche, hinzufügen und entfernen (Einstellungsfenster) ----
+    katalog = Property("QVariantList", lambda self: [
+        {"gruppe": tr(g), "eintraege": [{"symbol": s, "name": n} for s, n in e]} for g, e in AKTIEN_KATALOG],
+        constant=True)
+    boerseMax = Property(int, lambda self: BOERSE_MAX, constant=True)
+
+    @Slot(str, result=str)
+    def aktieHinzu(self, symbol):
+        """→ Fehlermeldung oder ""."""
+        syms = self.value.split()
+        symbol = symbol.strip().upper() if not symbol.strip().startswith("^") else symbol.strip()
+        if symbol in syms:
+            return ""
+        if len(syms) >= BOERSE_MAX:
+            return tr("Es passen höchstens sechs Werte ins Widget – nimm erst einen heraus.")
+        return self.saveInput(" ".join(syms + [symbol]))
+
+    @Slot(str)
+    def aktieWeg(self, symbol):
+        syms = [x for x in self.value.split() if x != symbol]
+        if syms:
+            self.saveInput(" ".join(syms))
+
     @Slot(str)
     def suchen(self, frage):
         frage = " ".join(frage.split())[:100]
         self._frage, self._suche = frage, []
         self._sucheMeldung = ""
+        if self._kind == "Stocks":
+            self._sucheLaeuft = bool(frage)
+            self.sucheChanged.emit()
+            if frage:
+                def suche_boerse():
+                    try:
+                        rows = aktiensuche(frage)
+                        meldung = "" if rows else tr("Nichts gefunden – versuch den Firmennamen oder das Kürzel.")
+                    except (OSError, ValueError, KeyError, TypeError):
+                        rows, meldung = [], tr("Die Suche ist gerade nicht erreichbar.")
+                    post(self._sucheFertig.emit, (frage, rows, meldung))
+                threading.Thread(target=suche_boerse, daemon=True).start()
+            return
         if not frage or not self.value:
             self._sucheLaeuft = False
             self.sucheChanged.emit()

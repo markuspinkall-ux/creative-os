@@ -1822,7 +1822,7 @@ Item {
                 IconButton {
                     icon: "settings"; iconSize: 15; width: 28; height: 28
                     label: I18n.tr("Börse einstellen")
-                    onClicked: widgetEditor.edit(stocksWidget, I18n.tr("Börse"), I18n.tr("Börsenkürzel, z. B. ^GDAXI AAPL BTC-EUR (höchstens sechs)"), true)
+                    onClicked: boerseFenster.oeffnen()
                 }
                 IconButton {
                     icon: "refresh"; iconSize: 15; width: 28; height: 28
@@ -2406,6 +2406,9 @@ Item {
         height: 178
         body: KiCard { onOpen: kiChat.openChat() }
     }
+
+    // Börse einstellen: Katalog und Suche statt Kürzel tippen
+    BoerseFenster { id: boerseFenster; w: stocksWidget }
 
     // Übersetzer: offline (CTranslate2 + Argos-Sprachpakete) – eingetippt wird im eigenen Fenster
     UebersetzerFenster { id: uebersetzerFenster; tl: uebersetzer }
