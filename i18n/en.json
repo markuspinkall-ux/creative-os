@@ -6261,5 +6261,6 @@
  "Keine Termine.": "No appointments.",
  "mit Terminen": "with appointments",
  "Uhr": "o'clock",
- "Updates gehen deutlich schneller: das System ist jetzt in viele kleine Schichten aufgeteilt, ein Update lädt nur noch, was sich wirklich geändert hat – statt jedes Mal fast das ganze System. (Das erste Update danach lädt noch einmal alles.)": "Updates are much faster: the system is now split into many small layers, so an update only downloads what really changed – instead of almost the whole system every time. (The first update afterwards downloads everything once more.)"
+ "Updates gehen deutlich schneller: das System ist jetzt in viele kleine Schichten aufgeteilt, ein Update lädt nur noch, was sich wirklich geändert hat – statt jedes Mal fast das ganze System. (Das erste Update danach lädt noch einmal alles.)": "Updates are much faster: the system is now split into many small layers, so an update only downloads what really changed – instead of almost the whole system every time. (The first update afterwards downloads everything once more.)",
+ "Mail: Die Bildlaufleisten im Lesebereich sind jetzt hell und schmal im Gibeon-Design statt der alten dunklen Leisten; die Grundeinstellungen für GTK-Programme stehen ebenfalls auf hell": "Mail: the scrollbars in the reading pane are now light and slim in the Gibeon design instead of the old dark bars; the defaults for GTK programs are set to light as well"
 }

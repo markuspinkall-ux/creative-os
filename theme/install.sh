@@ -149,8 +149,8 @@ if command -v dconf >/dev/null 2>&1; then
     [ -f /etc/dconf/profile/user ] || printf 'user-db:user\nsystem-db:local\n' > /etc/dconf/profile/user
     cat > /etc/dconf/db/local.d/00-creative-os <<'DCONF'
 [org/gnome/desktop/interface]
-gtk-theme='Adwaita-dark'
-color-scheme='prefer-dark'
+gtk-theme='Adwaita'
+color-scheme='prefer-light'
 icon-theme='Creative'
 cursor-theme='Gibeon'
 font-name='Arial 10'
