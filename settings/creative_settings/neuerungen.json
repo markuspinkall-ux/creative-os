@@ -3,7 +3,8 @@
     "datum": "2026-12-24",
     "titel": "Neuer Eigenschaften-Dialog",
     "neu": [
-      "Dateibrowser: Der Eigenschaften-Dialog ist neu gestaltet – links eine große Vorschau mit „Ordner öffnen“ und „Pfad kopieren“, rechts alle Details. Die Rechte stellt man jetzt für Besitzer, Gruppe und alle anderen einfach per Auswahl ein („Lesen und schreiben“, „Nur lesen“, „Kein Zugriff“), dazu ein Häkchen für „Darf als Programm gestartet werden“"
+      "Dateibrowser: Der Eigenschaften-Dialog ist neu gestaltet – links eine große Vorschau mit „Ordner öffnen“ und „Pfad kopieren“, rechts alle Details. Die Rechte stellt man jetzt für Besitzer, Gruppe und alle anderen einfach per Auswahl ein („Lesen und schreiben“, „Nur lesen“, „Kein Zugriff“), dazu ein Häkchen für „Darf als Programm gestartet werden“",
+      "Börsen-Widget: Statt Kürzel einzutippen, wählt man die Werte jetzt in einem Fenster aus – mit Katalog (Indizes, DAX- und US-Aktien, Krypto, Rohstoffe und Devisen) und einer Suche nach Firmenname oder Kürzel. Gewählte Werte stehen oben und lassen sich mit einem Klick wieder herausnehmen"
     ],
     "verbessert": [],
     "behoben": []
