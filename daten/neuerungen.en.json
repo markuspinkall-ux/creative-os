@@ -8,10 +8,14 @@
    "Taskbar: icons can be rearranged by dragging – just move the browser, Discord and co. to where you want them with the mouse. Pinned programs keep their new order permanently, running programs until you sign out",
    "Calendar widget: days can be tapped – that day's appointments then appear below; a second click shows the upcoming appointments again",
    "Calendar in quick access (click on the clock): now shows your appointments too – dots on days with appointments, and below them the appointments for today or the chosen day (Gibeon appointments and connected iCal calendars)",
-   "Gibeon: “Delete all appointments on 26.12.” deletes all appointments on that day; “Delete all appointments” asks first to be safe"
+   "Gibeon: “Delete all appointments on 26.12.” deletes all appointments on that day; “Delete all appointments” asks first to be safe",
+   "New program “Christmas Songs”: classic Christmas carols in full screen across all monitors in front of a snowy Christmas village with falling snow – the song list on the left, the player in the middle, the lyrics on the right. The recordings are free (public domain or Creative Commons) and come from Wikimedia Commons; they are downloaded once and then play without ads and without an account. To add it to your own start menu: run “gibeon-christmas --installieren” in the terminal",
+   "Discord can be muted completely – no more jingles: right-click the Discord icon in the tray (“Mute”) or use the switch for Discord in the notification center. The switch stays on even after a restart. Note: muted also means no sound in voice chat",
+   "Mini player: the chat now appears below the Twitch stream or YouTube livestream – read along, sign in and chat. Your sign-in is kept, and the chat button at the top shows and hides it"
   ],
   "verbessert": [
-   "Mail: the scrollbars in the reading pane are now light and slim in the Gibeon design instead of the old dark bars; the defaults for GTK programs are set to light as well"
+   "Mail: the scrollbars in the reading pane are now light and slim in the Gibeon design instead of the old dark bars; the defaults for GTK programs are set to light as well",
+   "Taskbar on narrow monitors (e.g. portrait): Start and programs sit in the middle, whatever doesn't fit is behind “⋯” – together with the trash. On the right only the collapsed tray capsule, the time and the profile picture remain, “Let it snow” is a small snowflake on the left. Wide monitors stay as they are"
   ],
   "behoben": []
  },
