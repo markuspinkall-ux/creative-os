@@ -11,9 +11,13 @@ Row {
     property string screenName
     // Tray steht oben (Systemsteuerung › Darstellung › Systemtray): dann hier nur der Papierkorb
     property bool trayZeigen: true
+    // Schmaler Monitor: eigener Auf/Zu-Zustand (startet zugeklappt), der Papierkorb steckt im „⋯“
+    property bool schmal: false
+    property bool lokalOffen: false
+    function setOffen(an) { if (root.schmal) root.lokalOffen = an; else shell.setTrayOffen(an) }
     spacing: 8
 
-    readonly property bool offen: shell.trayOffen
+    readonly property bool offen: schmal ? lokalOffen : shell.trayOffen
     readonly property int nachrichten: messenger.available ? messenger.unread + messenger.requests.length : 0
     readonly property bool neues: notices.unread > 0 || nachrichten > 0
 
@@ -99,7 +103,7 @@ Row {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: { shell.noteScreen(root.screenName); shell.setTrayOffen(true) }
+            onClicked: { shell.noteScreen(root.screenName); root.setOffen(true) }
         }
 
         // aufgeklappt
@@ -124,24 +128,25 @@ Row {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: shell.setTrayOffen(false)
+                    onClicked: root.setOffen(false)
                 }
                 Accessible.role: Accessible.Button
                 Accessible.name: I18n.tr("Tray zuklappen")
-                Accessible.onPressAction: shell.setTrayOffen(false)
+                Accessible.onPressAction: root.setOffen(false)
             }
         }
 
         Accessible.role: root.offen ? Accessible.Grouping : Accessible.Button
         Accessible.name: root.offen ? I18n.tr("Systemtray")
                                     : I18n.tr("Tray aufklappen") + (root.neues ? I18n.tr(", es gibt Neues") : "")
-        Accessible.onPressAction: if (!root.offen) shell.setTrayOffen(true)
+        Accessible.onPressAction: if (!root.offen) root.setOffen(true)
     }
 
     // ---- Papierkorb ----
     Item {
         id: korb
         objectName: "papierkorb"
+        visible: !root.schmal
         anchors.verticalCenter: parent.verticalCenter
         height: 36
         width: trash.full ? korbRow.implicitWidth + 22 : 36
