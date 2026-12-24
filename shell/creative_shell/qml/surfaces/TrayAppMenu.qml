@@ -56,8 +56,44 @@ Item {
                     font.pixelSize: 11
                     font.bold: true
                 }
+                // Discord (Gibeon-App): „Stumm“ kommt direkt von Gibeon – klappt auch, wenn Discord kein Menü schickt
+                Rectangle {
+                    id: discordStumm
+                    visible: trayApps.menuIstDiscord
+                    readonly property bool an: {
+                        const q = notices.sources.find(x => x.key === "discord")
+                        return !!(q && q.tonAus)
+                    }
+                    width: col.width
+                    height: 36
+                    radius: 9
+                    color: dsMaus.containsMouse ? Theme.hover : "transparent"
+                    SvgIcon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: discordStumm.an ? "volume-off" : "volume"; size: 15 }
+                    Text {
+                        x: 34
+                        width: parent.width - 70
+                        anchors.verticalCenter: parent.verticalCenter
+                        elide: Text.ElideRight
+                        text: I18n.tr("Stumm (auch kein Sprachchat)")
+                        color: Theme.text
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 13
+                    }
+                    SvgIcon { visible: discordStumm.an; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; name: "check"; size: 14 }
+                    MouseArea {
+                        id: dsMaus
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: { notices.setTonAus("discord", !discordStumm.an); shell.closePopups() }
+                    }
+                    Accessible.role: Accessible.CheckBox
+                    Accessible.checked: discordStumm.an
+                    Accessible.name: I18n.tr("Stumm (auch kein Sprachchat)")
+                    Accessible.onPressAction: notices.setTonAus("discord", !discordStumm.an)
+                }
                 Text {
-                    visible: trayApps.menu.length === 0 && trayApps.menuHasItems
+                    visible: trayApps.menu.length === 0 && trayApps.menuHasItems && trayApps.menuLaedt
                     leftPadding: 10
                     bottomPadding: 8
                     text: I18n.tr("Wird geladen …")

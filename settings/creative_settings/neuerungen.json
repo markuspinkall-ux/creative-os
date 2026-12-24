@@ -16,7 +16,8 @@
     "verbessert": [
       "Mail: Die Bildlaufleisten im Lesebereich sind jetzt hell und schmal im Gibeon-Design statt der alten dunklen Leisten; die Grundeinstellungen für GTK-Programme stehen ebenfalls auf hell",
       "Taskleiste auf schmalen Monitoren (z. B. hochkant): Start und Programme stehen mittig, was nicht mehr passt, liegt hinter „⋯“ – zusammen mit dem Papierkorb. Rechts bleiben nur die zugeklappte Tray-Kapsel, die Uhrzeit und das Profilbild, „Let it snow“ ist eine kleine Flocke links. Breite Monitore bleiben, wie sie sind",
-      "Schreibtisch: Rechtsklick › Eigenschaften zeigt jetzt genau denselben Dialog wie der Dateibrowser – mit Vorschau, Ordner öffnen, Pfad kopieren und Rechten"
+      "Schreibtisch: Rechtsklick › Eigenschaften zeigt jetzt genau denselben Dialog wie der Dateibrowser – mit Vorschau, Ordner öffnen, Pfad kopieren und Rechten",
+      "Tray: Das Rechtsklick-Menü bleibt nicht mehr ewig bei „Wird geladen …“ hängen. Bei Discord steht „Stumm (auch kein Sprachchat)“ jetzt direkt oben im Menü, und der Name heißt „Discord“ statt „Discord_status_icon_1“"
     ],
     "behoben": []
   },

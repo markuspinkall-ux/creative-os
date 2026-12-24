@@ -6281,5 +6281,7 @@
  "Im Ordner „{v0}“ der Webseite liegen schon Dateien.": "There are already files in the website's “{v0}” folder.",
  "In einem Unterordner gehen nur statische Seiten und PHP.": "Only static pages and PHP work in a subfolder.",
  "Auf dieser Webseite liegen noch Anwendungen in Unterordnern ({v0}) – bitte zuerst diese im Shop entfernen.": "This website still holds apps in subfolders ({v0}) – please remove them in the shop first.",
- "Schreibtisch: Rechtsklick › Eigenschaften zeigt jetzt genau denselben Dialog wie der Dateibrowser – mit Vorschau, Ordner öffnen, Pfad kopieren und Rechten": "Desktop: right-click › Properties now shows exactly the same dialog as the file browser – with preview, open folder, copy path and permissions"
+ "Schreibtisch: Rechtsklick › Eigenschaften zeigt jetzt genau denselben Dialog wie der Dateibrowser – mit Vorschau, Ordner öffnen, Pfad kopieren und Rechten": "Desktop: right-click › Properties now shows exactly the same dialog as the file browser – with preview, open folder, copy path and permissions",
+ "Tray: Das Rechtsklick-Menü bleibt nicht mehr ewig bei „Wird geladen …“ hängen. Bei Discord steht „Stumm (auch kein Sprachchat)“ jetzt direkt oben im Menü, und der Name heißt „Discord“ statt „Discord_status_icon_1“": "Tray: the right-click menu no longer hangs forever on “Loading …”. For Discord, “Mute (no voice chat either)” now sits right at the top of the menu, and the name reads “Discord” instead of “Discord_status_icon_1”",
+ "Stumm (auch kein Sprachchat)": "Mute (no voice chat either)"
 }

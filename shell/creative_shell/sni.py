@@ -152,6 +152,13 @@ def split_item(entry):
     return entry, "/StatusNotifierItem"
 
 
+def schoener_titel(titel, kennung=""):
+    """Chromium/Electron melden ihr Tray-Symbol als „Discord_status_icon_1“ – gezeigt wird „Discord“."""
+    t = (titel or kennung or "").strip()
+    m = re.match(r"^(.+?)_status_icon_\d+$", t)
+    return (m.group(1) if m else t).replace("_", " ").strip() or t
+
+
 def flatten_menu(node, depth=0):
     """dbusmenu-Layout → flache Liste {id, label, enabled, separator, checked}"""
     out = []
@@ -185,6 +192,7 @@ class TrayItems(QObject):
         self._items = {}            # eintrag → {key, service, path, id, title, icon, creative, menu}
         self._menu = []
         self._menu_key = ""
+        self._menu_fertig = True    # Laden beendet (auch wenn das Programm keine Einträge geschickt hat)
         self._host_registered = False
         self._timer = QTimer(self)
         self._timer.setInterval(2000)
@@ -303,7 +311,7 @@ class TrayItems(QObject):
         name = (r["Id"] + " " + r["Title"] + " " + r["IconName"]).lower()
         creative = next((c for k, c in CREATIVE_ICONS.items() if k in name), "")
         icon = APP_ICONS.get(r["Id"].lower()) or APP_ICONS.get(r["IconName"].lower()) or r.get("Icon", r["IconName"])
-        new = {**it, "id": r["Id"], "title": r["Title"] or r["Id"], "icon": icon, "menu": r["Menu"],
+        new = {**it, "id": r["Id"], "title": schoener_titel(r["Title"], r["Id"]), "icon": icon, "menu": r["Menu"],
                "status": r["Status"] or "Active", "creative": creative}
         if new != it:
             self._items[entry] = new
@@ -334,24 +342,45 @@ class TrayItems(QObject):
     @Slot(str)
     def loadMenu(self, key):
         it = self._items.get(key)
-        self._menu, self._menu_key = [], key
+        self._menu, self._menu_key, self._menu_fertig = [], key, False
         self.menuChanged.emit()
         if not it or not it["menu"]:
+            self._menu_fertig = True
+            self.menuChanged.emit()
             return
-        self._run.run(["busctl", "--user", "call", it["service"], it["menu"], MENU_IF, "AboutToShow", "i", "0"])
+        self._layout_holen(key, it, versuch=0)
 
-        def done(code, out, _err):
-            if code != 0 or self._menu_key != key:
+    def _layout_holen(self, key, it, versuch):
+        """Erst AboutToShow, dann das Menü holen. Manche Programme (Electron/Chromium, z. B. Discord)
+        bauen ihr Menü erst danach – daher bis zu zweimal kurz warten und neu fragen, und danach
+        nie mehr endlos „Wird geladen …“ zeigen."""
+        def fertig(eintraege):
+            if self._menu_key != key:
+                return
+            if not eintraege and versuch < 2:
+                QTimer.singleShot(700, lambda: self._menu_key == key and self._layout_holen(key, it, versuch + 1))
+                return
+            if "discord" in (it.get("id", "") + " " + it.get("title", "")).lower():
+                # „Stumm“ zeigt Gibeon selbst (oben im Menü) – den Eintrag der App nicht doppelt
+                eintraege = [e for e in eintraege if not e["label"].strip().startswith("Stumm")]
+            self._menu, self._menu_fertig = eintraege, True
+            self.menuChanged.emit()
+
+        def layout_da(code, out, _err):
+            if code != 0:
+                fertig([])
                 return
             try:
                 data = _data(json.loads(out))
                 layout = _data(data[1]) if isinstance(data, list) and len(data) > 1 else None
-                self._menu = flatten_menu(layout) if layout else []
+                fertig(flatten_menu(layout) if layout else [])
             except (ValueError, TypeError, IndexError):
-                self._menu = []
-            self.menuChanged.emit()
+                fertig([])
 
-        self._busctl(["call", it["service"], it["menu"], MENU_IF, "GetLayout", "iias", "0", "-1", "0"], done)
+        def gezeigt(_code, _out, _err):
+            self._busctl(["call", it["service"], it["menu"], MENU_IF, "GetLayout", "iias", "0", "-1", "0"], layout_da)
+
+        self._busctl(["call", it["service"], it["menu"], MENU_IF, "AboutToShow", "i", "0"], gezeigt)
 
     @Slot(int)
     def menuClick(self, item_id):
@@ -411,5 +440,9 @@ class TrayItems(QObject):
     menuTitle = Property(str, lambda self: self._items.get(self._menu_key, {}).get("title", ""), notify=menuChanged)
     menuKey = Property(str, lambda self: self._menu_key, notify=menuChanged)
     menuHasItems = Property(bool, lambda self: bool(self._items.get(self._menu_key, {}).get("menu")), notify=menuChanged)
+    menuLaedt = Property(bool, lambda self: not self._menu_fertig, notify=menuChanged)
+    menuIstDiscord = Property(bool, lambda self: "discord" in (self._items.get(self._menu_key, {}).get("id", "") + " "
+                                                               + self._items.get(self._menu_key, {}).get("title", "")).lower(),
+                              notify=menuChanged)
     menuCanQuit = Property(bool, lambda self: (lambda i: bool(i.get("pid")) and not i.get("system", True))(
         self._items.get(self._menu_key, {})), notify=menuChanged)
