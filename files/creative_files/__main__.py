@@ -2,6 +2,7 @@
 
 `creative-files --open-with Datei …` zeigt nur das Fenster „Öffnen mit“
 (für den Rechtsklick auf dem Schreibtisch).
+`creative-files --properties Datei …` zeigt nur das Fenster „Eigenschaften“ (ebenso).
 """
 
 import os
@@ -83,7 +84,7 @@ def main():
     QQuickStyle.setStyle("Basic")
     app = QGuiApplication(sys.argv)
     open_with_mode = "--open-with" in sys.argv
-    app.setApplicationName("Öffnen mit" if open_with_mode else "Dateien")
+    app.setApplicationName("Öffnen mit" if open_with_mode else "Eigenschaften" if "--properties" in sys.argv else "Dateien")
     app.setOrganizationName("Creative OS")
     app.setDesktopFileName("creative-files")
     app.setWindowIcon(QIcon.fromTheme("creative-files", QIcon.fromTheme("system-file-manager")))
@@ -106,6 +107,19 @@ def main():
     if open_with_mode:
         ctx.setContextProperty("openWithPaths", open_with_paths(sys.argv[1:]))
         engine.load(QUrl.fromLocalFile(str(HERE / "qml" / "OpenWithWindow.qml")))
+        if not engine.rootObjects():
+            return 1
+        signal.signal(signal.SIGINT, lambda *_: app.quit())
+        return app.exec()
+
+    if "--properties" in sys.argv:
+        # Nur das Fenster „Eigenschaften“ – so sieht es auf dem Schreibtisch genauso aus wie hier
+        pfade = [a for a in sys.argv[1:] if not a.startswith("--")]
+        pfade = [QUrl(a).toLocalFile() if a.startswith("file:") else str(Path(a).expanduser()) for a in pfade]
+        fm = FileManager(str(Path(pfade[0]).parent) if pfade else None)
+        ctx.setContextProperty("fm", fm)
+        ctx.setContextProperty("propsPaths", pfade)
+        engine.load(QUrl.fromLocalFile(str(HERE / "qml" / "PropertiesWindow.qml")))
         if not engine.rootObjects():
             return 1
         signal.signal(signal.SIGINT, lambda *_: app.quit())

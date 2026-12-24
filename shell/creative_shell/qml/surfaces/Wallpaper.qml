@@ -3359,7 +3359,8 @@ Item {
             else if (act === "copy") desktop.copySelected()
             else if (act === "rename") root.startRename()
             else if (act === "paste") desktop.paste()
-            else if (act === "properties") { propsPopup.info = ({}); desktop.requestProperties(); propsPopup.open() }
+            // derselbe Dialog wie im Dateibrowser; nur wenn der nicht startet, der eingebaute
+            else if (act === "properties") { if (!desktop.propertiesInFiles()) { propsPopup.info = ({}); desktop.requestProperties(); propsPopup.open() } }
         }
     }
 
