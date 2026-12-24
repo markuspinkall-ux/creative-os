@@ -15,7 +15,9 @@
   ],
   "verbessert": [
    "Mail: the scrollbars in the reading pane are now light and slim in the Gibeon design instead of the old dark bars; the defaults for GTK programs are set to light as well",
-   "Taskbar on narrow monitors (e.g. portrait): Start and programs sit in the middle, whatever doesn't fit is behind “⋯” – together with the trash. On the right only the collapsed tray capsule, the time and the profile picture remain, “Let it snow” is a small snowflake on the left. Wide monitors stay as they are"
+   "Taskbar on narrow monitors (e.g. portrait): Start and programs sit in the middle, whatever doesn't fit is behind “⋯” – together with the trash. On the right only the collapsed tray capsule, the time and the profile picture remain, “Let it snow” is a small snowflake on the left. Wide monitors stay as they are",
+   "Desktop: right-click › Properties now shows exactly the same dialog as the file browser – with preview, open folder, copy path and permissions",
+   "Tray: the right-click menu no longer hangs forever on “Loading …”. For Discord, “Mute (no voice chat either)” now sits right at the top of the menu, and the name reads “Discord” instead of “Discord_status_icon_1”"
   ],
   "behoben": []
  },
