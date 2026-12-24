@@ -18,7 +18,7 @@ echo "Christmas Songs wird geladen …"
 NEU="$ZIEL.neu"
 rm -rf "$NEU"
 mkdir -p "$NEU/gibeon_christmas/qml" "$BIN" "$APPS" "$ICONS"
-for f in __init__.py __main__.py lieder.py qml/Bildschirm.qml weihnachtsdorf.jpg; do
+for f in __init__.py __main__.py lieder.py qml/Bildschirm.qml qml/Schnee.qml weihnachtsdorf.jpg; do
     curl -fsSL "$QUELLE/gibeon_christmas/$f" -o "$NEU/gibeon_christmas/$f"
 done
 curl -fsSL "$QUELLE/gibeon-christmas.svg" -o "$ICONS/gibeon-christmas.svg"

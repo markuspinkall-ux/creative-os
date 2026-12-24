@@ -89,15 +89,11 @@ Window {
         asynchronous: true
         smooth: true
     }
-    Loader {                      // Schneefall nur, solange er an ist (spart Grafikspeicher)
+    // Schneefall: eigene, sparsame Flocken (fester Speicher) statt des Partikelsystems
+    Schnee {
         anchors.fill: parent
-        active: songs.schnee
-        sourceComponent: Schneefall {
-            snowing: true
-            level: 0
-            groundY: height
-            scaleFactor: win.height / 1080
-        }
+        visible: songs.schnee
+        massstab: win.height / 1080
     }
 
     // ---- Liederliste --------------------------------------------------------------------------
