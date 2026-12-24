@@ -556,6 +556,17 @@ class GibeonAssistent(QObject):
         kand = termine.passend(a.get("datum"), a.get("titel", ""), a.get("zeit"))
         if not kand:
             self._sag(_de("Dazu habe ich keinen Termin gefunden."))
+        elif a.get("alle") and a.get("datum"):
+            # „Lösche alle Termine am 26.12.“ – ausdrücklich alle an diesem Tag
+            termine.loeschen([x["id"] for x in kand])
+            self._kalender_auffrischen()
+            tag = logik.datum_text(a["datum"], dt.date.today())
+            self._sag(_de("Erledigt – {n} Termine {tag} gelöscht.", n=len(kand), tag=tag if tag.startswith((_de("heute"), _de("morgen"))) else _de("am") + " " + tag)
+                      if len(kand) > 1 else _de("Gelöscht: {termin}.", termin=self._termin_kurz(kand[0])))
+        elif a.get("alle"):
+            # Alle kommenden Termine: das lässt sich nicht rückgängig machen – erst nachfragen
+            self._rueckfrage = {"art": "alle", "kand": kand}
+            self._sag(_de("Soll ich wirklich alle {n} kommenden Termine löschen? Sag ja oder nein.", n=len(kand)))
         elif len(kand) == 1:
             termine.loeschen([kand[0]["id"]])
             self._kalender_auffrischen()
@@ -568,6 +579,14 @@ class GibeonAssistent(QObject):
     def _rueckfrage_beantworten(self, text):
         r, self._rueckfrage = self._rueckfrage, None
         t = logik.norm(text)
+        if r["art"] == "alle":
+            if t.split()[:1] and t.split()[0] in ("ja", "jawohl", "genau", "klar", "okay", "ok", "mach", "lösch", "lösche"):
+                termine.loeschen([x["id"] for x in r["kand"]])
+                self._kalender_auffrischen()
+                self._sag(_de("Erledigt – {n} Termine gelöscht.", n=len(r["kand"])))
+            else:
+                self._sag(_de("Gut, ich lösche nichts."))
+            return True
         if r["art"] != "loeschen":
             return False
         if t in ("keinen", "nein", "keins", "abbrechen", "doch nicht"):

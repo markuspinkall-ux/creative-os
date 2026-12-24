@@ -75,7 +75,7 @@ def test_termin_eintragen():
 
 def test_termin_loeschen_und_fragen():
     a = satz("Gibeon lösch den Termin am nächsten Samstag")
-    assert a == {"art": "termin_loeschen", "datum": dt.date(2026, 12, 26), "zeit": None, "titel": ""}
+    assert a == {"art": "termin_loeschen", "datum": dt.date(2026, 12, 26), "zeit": None, "titel": "", "alle": False}
     assert satz("Gibeon lösch den Zahnarzttermin am Samstag")["titel"] == "Zahnarzt"
     assert satz("Gibeon, welche Termine habe ich morgen") == {"art": "termine_sagen", "datum": dt.date(2026, 12, 23)}
 
@@ -190,3 +190,38 @@ def test_pw_record_roh():
         assistent.shutil.which = alt
     assert befehle[0][:2] == ["pw-record", "--raw"] and befehle[0][-1] == "-"
     assert [b[0] for b in befehle] == ["pw-record", "parec", "arecord"]
+
+
+def test_alle_termine_loeschen_verstehen():
+    import datetime as dt
+    from creative_shell.assistent_logik import verstehen
+    heute = dt.date(2026, 12, 24)
+    k = {"heute": heute, "apps": [], "laufwerke": []}
+    a = verstehen("lösche alle Termine am 26.12.", k)
+    assert a["art"] == "termin_loeschen" and a["alle"] is True and a["datum"] == dt.date(2026, 12, 26) and a["titel"] == ""
+    a = verstehen("lösche alle termine", k)
+    assert a["art"] == "termin_loeschen" and a["alle"] is True and a["datum"] is None and a["titel"] == ""
+    a = verstehen("lösche den Termin am 26.12", k)
+    assert a["art"] == "termin_loeschen" and a["alle"] is False and a["datum"] == dt.date(2026, 12, 26)
+
+
+def test_alle_termine_loeschen_ablauf(tmp_path, monkeypatch):
+    import datetime as dt
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
+    from creative_shell import assistent, termine
+    tag = dt.date.today() + dt.timedelta(days=2)
+    for titel, h in (("Zahnarzt", 9), ("Friseur", 11)):
+        termine.neu(titel, tag, (h, 0))
+    termine.neu("Kino", tag + dt.timedelta(days=1), (20, 0))
+    g = assistent.GibeonAssistent.__new__(assistent.GibeonAssistent)
+    gesagt = []
+    g._sag = lambda text: gesagt.append(text)
+    g._kalender = None
+    g._rueckfrage = None
+    g._termin_loeschen({"datum": tag, "titel": "", "zeit": None, "alle": True})
+    assert [t["titel"] for t in termine.alle()] == ["Kino"] and "2 Termine" in gesagt[-1]
+    g._termin_loeschen({"datum": None, "titel": "", "zeit": None, "alle": True})
+    assert "wirklich alle 1" in gesagt[-1] and len(termine.alle()) == 1     # erst fragen
+    assert g._rueckfrage_beantworten("nein") and len(termine.alle()) == 1
+    g._termin_loeschen({"datum": None, "titel": "", "zeit": None, "alle": True})
+    assert g._rueckfrage_beantworten("ja bitte") and termine.alle() == []

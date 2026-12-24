@@ -6230,5 +6230,14 @@
  "Konten in der Gruppe": "Accounts in the group",
  "Alle anderen": "Everyone else",
  "Jedes Konto auf diesem PC": "Every account on this PC",
- "Darf als Programm gestartet werden": "Can be run as a program"
+ "Darf als Programm gestartet werden": "Can be run as a program",
+ "Kalender-Widget: Tage lassen sich antippen – darunter erscheinen dann die Termine genau dieses Tages; ein zweiter Klick zeigt wieder die nächsten Termine": "Calendar widget: days can be tapped – that day's appointments then appear below; a second click shows the upcoming appointments again",
+ "Kalender im Schnellzugriff (Klick auf die Uhr): zeigt jetzt auch deine Termine – Punkte an Tagen mit Terminen, darunter die Termine von heute oder vom gewählten Tag (Gibeon-Termine und verbundene iCal-Kalender)": "Calendar in quick access (click on the clock): now shows your appointments too – dots on days with appointments, and below them the appointments for today or the chosen day (Gibeon appointments and connected iCal calendars)",
+ "Gibeon: „Lösche alle Termine am 26.12.“ löscht alle Termine an diesem Tag; „Lösche alle Termine“ fragt vorher sicherheitshalber nach": "Gibeon: “Delete all appointments on 26.12.” deletes all appointments on that day; “Delete all appointments” asks first to be safe",
+ "Termine am {tag}": "Appointments on {tag}",
+ "Keine Termine an diesem Tag.": "No appointments on this day.",
+ "Ganztägig": "All day",
+ "Keine Termine.": "No appointments.",
+ "mit Terminen": "with appointments",
+ "Uhr": "o'clock"
 }

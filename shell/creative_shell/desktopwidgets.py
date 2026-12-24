@@ -12,7 +12,7 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
-from PySide6.QtCore import Property, QObject, QTimer, Signal, Slot
+from PySide6.QtCore import Property, QFileSystemWatcher, QObject, QTimer, Signal, Slot
 
 from . import config
 from .mainthread import post
@@ -454,3 +454,45 @@ class DesktopWidget(QObject):
     posY = Property(float, lambda self: self._settings.get("y", -1.0), notify=changed)
     rows = Property("QVariantList", lambda self: self._rows, notify=changed)
     message = Property(str, lambda self: self._message, notify=changed)
+
+
+class TerminListe(QObject):
+    """Alle Termine für die Kalender (Widget und Kalender im Schnellzugriff): Gibeons eigene Termine
+    (auch vergangene, damit man zurückblättern kann) und die aus verbundenen iCal-Kalendern.
+    Aktualisiert sich von selbst, sobald Gibeon etwas einträgt oder löscht."""
+    changed = Signal()
+
+    def __init__(self, kalender_widget=None, parent=None):
+        super().__init__(parent)
+        from . import termine
+        self._termine = termine
+        self._kalender = kalender_widget
+        self._liste = []
+        ordner = termine.datei().parent
+        try:
+            ordner.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass
+        self._waechter = QFileSystemWatcher([str(ordner)], self)
+        self._waechter.directoryChanged.connect(lambda _p: self._spaeter.start())
+        self._spaeter = QTimer(self)
+        self._spaeter.setSingleShot(True)
+        self._spaeter.setInterval(200)
+        self._spaeter.timeout.connect(self.neuLaden)
+        if kalender_widget is not None:
+            kalender_widget.changed.connect(self.neuLaden)
+        self.neuLaden()
+
+    @Slot()
+    def neuLaden(self):
+        eigene = [{"title": t["titel"], "start": t["start"], "allDay": bool(t.get("ganztag")), "lokal": True}
+                  for t in self._termine.alle()]
+        fremde = []
+        if self._kalender is not None:
+            fremde = [e for e in (self._kalender.data or {}).get("events") or [] if not e.get("lokal")]
+        liste = sorted(eigene + fremde, key=lambda e: e["start"])
+        if liste != self._liste:
+            self._liste = liste
+            self.changed.emit()
+
+    eintraege = Property("QVariantList", lambda self: self._liste, notify=changed)
