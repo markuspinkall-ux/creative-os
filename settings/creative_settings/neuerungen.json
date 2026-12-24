@@ -10,7 +10,9 @@
       "Kalender im Schnellzugriff (Klick auf die Uhr): zeigt jetzt auch deine Termine – Punkte an Tagen mit Terminen, darunter die Termine von heute oder vom gewählten Tag (Gibeon-Termine und verbundene iCal-Kalender)",
       "Gibeon: „Lösche alle Termine am 26.12.“ löscht alle Termine an diesem Tag; „Lösche alle Termine“ fragt vorher sicherheitshalber nach"
     ],
-    "verbessert": [],
+    "verbessert": [
+      "Mail: Die Bildlaufleisten im Lesebereich sind jetzt hell und schmal im Gibeon-Design statt der alten dunklen Leisten; die Grundeinstellungen für GTK-Programme stehen ebenfalls auf hell"
+    ],
     "behoben": []
   },
   {

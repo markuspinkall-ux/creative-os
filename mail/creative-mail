@@ -85,7 +85,10 @@ QListWidget#folders::item {{ border-radius: 10px; padding: 0; margin: 1px 8px; }
 QTextEdit#composer {{ background: {C['ground']}; border: none; padding: 10px; font-size: 14px; }}
 QScrollBar:vertical {{ background: transparent; width: 10px; margin: 2px; }}
 QScrollBar::handle:vertical {{ background: {C['track']}; border-radius: 4px; min-height: 30px; }}
-QScrollBar::add-line, QScrollBar::sub-line {{ height: 0; }}
+QScrollBar:horizontal {{ background: transparent; height: 10px; margin: 2px; }}
+QScrollBar::handle:horizontal {{ background: {C['track']}; border-radius: 4px; min-width: 30px; }}
+QScrollBar::handle:hover {{ background: {C['dim']}; }}
+QScrollBar::add-line, QScrollBar::sub-line {{ height: 0; width: 0; }}
 QScrollBar::add-page, QScrollBar::sub-page {{ background: transparent; }}
 QMenu {{ background: {C['raised']}; border: 1px solid {C['line']}; border-radius: 10px; padding: 6px; }}
 QMenu::item {{ padding: 7px 18px; border-radius: 6px; }}
@@ -446,7 +449,12 @@ def make_web_view():
                 body = re.sub(rf"""cid:{re.escape(cid)}(?=["'\s>])""", uri, body)
             head = ('<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="script-src \'none\'">'
                     '<style>html{background:#fff}body{margin:20px;font-family:Arial,sans-serif;color:#1c2029;'
-                    'word-wrap:break-word}img{max-width:100%;height:auto}</style>')
+                    'word-wrap:break-word}img{max-width:100%;height:auto}'
+                    # Bildlaufleisten im Gibeon-Design statt der dunklen Chromium-Standardleisten
+                    f':root{{color-scheme:light}}::-webkit-scrollbar{{width:10px;height:10px;background:transparent}}'
+                    f'::-webkit-scrollbar-track{{background:transparent}}::-webkit-scrollbar-corner{{background:transparent}}'
+                    f'::-webkit-scrollbar-thumb{{background:{C["track"]};border-radius:5px;border:2px solid #fff}}'
+                    f'::-webkit-scrollbar-thumb:hover{{background:{C["dim"]}}}</style>')
             path = Path(self.tmp.name) / "mail.html"
             path.write_text(head + body, encoding="utf-8")
             self.load(QUrl.fromLocalFile(str(path)))
