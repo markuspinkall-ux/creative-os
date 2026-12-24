@@ -23,7 +23,9 @@
       "Mail: Die Bildlaufleiste der Mailliste war schwarz statt hell",
       "Capture ist jetzt ein Bereich im Player – wie Podcasts: links „Capture“ wählen, dann Bild und Ton der Capture-Karte mit Foto, Aufnahme und Vollbild. Die eigene App Capture entfällt; alte Verknüpfungen öffnen den Player dort. Die Karte ist nur an, solange der Bereich offen ist (oder eine Aufnahme läuft)"
     ],
-    "behoben": []
+    "behoben": [
+      "Mini-Player-Widget: Der Chat erscheint jetzt wirklich unter dem Twitch-Stream bzw. YouTube-Livestream in der Widget-Karte – mit Anmelden und Mitschreiben, ein- und ausblendbar über die Sprechblase oben in der Karte"
+    ]
   },
   {
     "datum": "2026-12-23",
