@@ -257,6 +257,50 @@ class Anwendungen(unittest.TestCase):
         self.assertFalse(any(x.get("anwendung") for x in sites.lade()))
         self.assertFalse(os.path.exists(ordner))
 
+    def test_im_unterordner_einer_webseite(self):
+        """Forum unter creaos.duckdns.org/forum – ohne eigene DuckDNS-Adresse."""
+        haupt = sites.anlegen({"art": "statisch", "adresse": "creaos.duckdns.org", "https": True})
+        try:
+            jid = shop.installiere("klassik-neo-forum", {"eltern": haupt["name"], "pfad": "forum", "forum": "Gibeon",
+                                                         "admin": "markus", "email": "m@example.org", "passwort": "geheim123"})
+            job = self._warte(jid)
+            self.assertEqual(job["status"], "fertig", job["log"])
+            self.assertIn("creaos.duckdns.org/forum", job["log"])
+            s = next(x for x in sites.lade() if x.get("anwendung"))
+            self.assertEqual((s["adresse"], s["eltern"], s["pfad"]), ("creaos.duckdns.org/forum", haupt["name"], "forum"))
+            ordner = os.path.join(TMP, "sites", haupt["name"], "forum")
+            self.assertTrue(os.path.isfile(os.path.join(ordner, "index.php")))
+            self.assertTrue(os.path.isfile(os.path.join(TMP, "sites", haupt["name"], "index.html")))   # Hauptseite bleibt
+            caddy = open(sites.CADDY_DATEI, encoding="utf-8").read()
+            self.assertEqual(caddy.count("creaos.duckdns.org"), 1)                       # kein eigener Block
+            self.assertIn("redir /forum /forum/ 308", caddy)
+            self.assertIn("@unter_forum path /forum/app/* /forum/install/*", caddy)
+            self.assertIn("php_fastcgi /forum/* unix//run/php-fpm/www.sock", caddy)      # PHP nur im Forum
+            with self.assertRaises(Fehler):          # Hauptseite lässt sich nicht löschen, solange das Forum drin liegt
+                sites.loeschen(haupt["name"])
+            with self.assertRaises(Fehler):          # gleicher Unterordner ist belegt
+                shop.installiere("klassik-neo-forum", {"eltern": haupt["name"], "pfad": "forum", "admin": "markus",
+                                                       "email": "m@example.org", "passwort": "geheim123"})
+            for falsch in ("Forum!", "../x", "", "a/b"):
+                with self.assertRaises(Fehler, msg=falsch):
+                    shop.installiere("klassik-neo-forum", {"eltern": haupt["name"], "pfad": falsch, "admin": "markus",
+                                                           "email": "m@example.org", "passwort": "geheim123"})
+            job = self._warte(shop.entferne("klassik-neo-forum"))
+            self.assertEqual(job["status"], "fertig", job["log"])
+            self.assertFalse(os.path.exists(ordner))
+            self.assertTrue(os.path.isfile(os.path.join(TMP, "sites", haupt["name"], "index.html")))
+        finally:
+            sites.loeschen(haupt["name"], dateien_loeschen=True)
+
+    def test_unterordner_nur_bei_seiten_mit_dateien(self):
+        w = sites.anlegen({"art": "weiterleitung", "adresse": "weiter.duckdns.org", "ziel": "192.168.4.35:80"})
+        try:
+            with self.assertRaises(Fehler):
+                shop.installiere("klassik-neo-forum", {"eltern": w["name"], "pfad": "forum", "admin": "markus",
+                                                       "email": "m@example.org", "passwort": "geheim123"})
+        finally:
+            sites.loeschen(w["name"])
+
 
 class Freigaben(unittest.TestCase):
     def test_freigabe_mit_rechten(self):

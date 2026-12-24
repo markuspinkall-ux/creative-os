@@ -6274,5 +6274,11 @@
  "Mini-Player: Unter dem Twitch-Stream bzw. YouTube-Livestream steht jetzt der Chat – mitlesen, anmelden und mitschreiben. Die Anmeldung bleibt gespeichert, der Chat-Knopf oben blendet ihn ein und aus": "Mini player: the chat now appears below the Twitch stream or YouTube livestream – read along, sign in and chat. Your sign-in is kept, and the chat button at the top shows and hides it",
  "Chat ausblenden": "Hide chat",
  "Chat einblenden": "Show chat",
- "Zurück zum Chat": "Back to chat"
+ "Zurück zum Chat": "Back to chat",
+ "Anwendungen aus dem Shop (z. B. das Klassik Neo Forum) lassen sich jetzt auch in einem Unterordner einer vorhandenen Webseite installieren, etwa unter creaos.duckdns.org/forum – dafür braucht es keine eigene DuckDNS-Adresse mehr": "Apps from the shop (e.g. the Klassik Neo Forum) can now also be installed in a subfolder of an existing website, such as creaos.duckdns.org/forum – no separate DuckDNS address needed any more",
+ "Diese Webseite kann keine Anwendung in einem Unterordner aufnehmen.": "This website can't hold an app in a subfolder.",
+ "Der Unterordner darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten (z. B. forum).": "The subfolder may only contain lowercase letters, digits and hyphens (e.g. forum).",
+ "Im Ordner „{v0}“ der Webseite liegen schon Dateien.": "There are already files in the website's “{v0}” folder.",
+ "In einem Unterordner gehen nur statische Seiten und PHP.": "Only static pages and PHP work in a subfolder.",
+ "Auf dieser Webseite liegen noch Anwendungen in Unterordnern ({v0}) – bitte zuerst diese im Shop entfernen.": "This website still holds apps in subfolders ({v0}) – please remove them in the shop first."
 }

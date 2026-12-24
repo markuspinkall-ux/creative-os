@@ -3,7 +3,8 @@
     "datum": "2026-12-24",
     "titel": "Neues Design",
     "neu": [
-      "Server Center im neuen hellen Gibeon-Design: schmale Symbol-Leiste links, die Übersicht zeigt oben groß, ob alles läuft, dazu Prozessor, Arbeitsspeicher und Speicherplatz als Ringe. Webseiten, Dienste und Skripte stehen übersichtlich darunter, die Anmeldung und alle anderen Seiten sind ebenfalls hell. Neue Webseiten starten mit einer hellen Platzhalter-Seite."
+      "Server Center im neuen hellen Gibeon-Design: schmale Symbol-Leiste links, die Übersicht zeigt oben groß, ob alles läuft, dazu Prozessor, Arbeitsspeicher und Speicherplatz als Ringe. Webseiten, Dienste und Skripte stehen übersichtlich darunter, die Anmeldung und alle anderen Seiten sind ebenfalls hell. Neue Webseiten starten mit einer hellen Platzhalter-Seite.",
+      "Anwendungen aus dem Shop (z. B. das Klassik Neo Forum) lassen sich jetzt auch in einem Unterordner einer vorhandenen Webseite installieren, etwa unter creaos.duckdns.org/forum – dafür braucht es keine eigene DuckDNS-Adresse mehr"
     ],
     "verbessert": [
       "Updates gehen deutlich schneller: das System ist jetzt in viele kleine Schichten aufgeteilt, ein Update lädt nur noch, was sich wirklich geändert hat – statt jedes Mal fast das ganze System. (Das erste Update danach lädt noch einmal alles.)"

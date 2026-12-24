@@ -376,7 +376,7 @@ async function shopAnsicht(el, nr) {
                ${x.grund ? "" : `<button data-a="entfernen" data-id="${x.id}">Entfernen</button>`}`
             : x.nach_neustart
             ? `<span class="klein" style="flex:1;color:var(--text-2)">Installiert – aktiv nach dem nächsten Neustart (System)</span>`
-            : `<span class="klein leise" style="flex:1">${x.anwendung ? "Als eigene Webseite" : x.braucht ? "braucht " + esc(x.braucht) : "Nicht installiert"}</span>
+            : `<span class="klein leise" style="flex:1">${x.anwendung ? "Als Webseite oder im Unterordner" : x.braucht ? "braucht " + esc(x.braucht) : "Nicht installiert"}</span>
                <button class="haupt" data-a="installieren" data-id="${x.id}">Installieren</button>`}
         </div></article>`).join("") || `<div class="leer">Nichts gefunden.</div>`}</div>`;
     binde(el, {
@@ -412,24 +412,56 @@ async function shopAnsicht(el, nr) {
   zeichne();
 }
 
-function anwendungDialog(x, fertig) {
+async function anwendungDialog(x, fertig) {
+  // Wohin? Eigene Adresse (z. B. forum.duckdns.org) oder ein Unterordner einer vorhandenen Webseite
+  // (z. B. creaos.duckdns.org/forum) – dann braucht es keine weitere DuckDNS-Adresse.
+  let seiten = [];
+  try { seiten = (await api("GET", "/api/webseiten")).filter((s) => (s.art === "statisch" || s.art === "php") && !s.eltern); } catch (e) { seiten = []; }
+  const wahl = seiten.length ? "unter" : "eigen";
   oeffneDialog(`<form class="karte" style="padding:0" data-a="los"><h2>${esc(x.name)} installieren</h2>
-    <p class="leise klein" style="margin:0">Das Forum bekommt eine eigene Webseite mit eigener Datenbank. Fehlt PHP noch, wird es gleich mit installiert.</p>
-    <label class="feld">Adresse<input type="text" name="adresse" placeholder="forum.duckdns.org" required autocomplete="off"></label>
+    <p class="leise klein" style="margin:0">Das Forum bekommt eine eigene Datenbank. Fehlt PHP noch, wird es gleich mit installiert.</p>
+    <div class="feld"><span class="leise klein">Wo soll es erreichbar sein?</span><div class="segment">
+      <button type="button" data-a="wo" data-wert="unter" aria-pressed="${wahl === "unter"}" ${seiten.length ? "" : "disabled"}>In einem Unterordner</button>
+      <button type="button" data-a="wo" data-wert="eigen" aria-pressed="${wahl === "eigen"}">Eigene Adresse</button></div></div>
+    <div data-teil="unter" ${wahl === "unter" ? "" : "hidden"}>
+      <label class="feld">Webseite<select name="eltern">${seiten.map((s) => `<option value="${esc(s.name)}">${esc(s.adresse)}</option>`).join("")}</select></label>
+      <label class="feld">Unterordner<input type="text" name="pfad" value="forum" pattern="[a-z0-9][a-z0-9-]{0,30}" autocomplete="off"></label>
+      <p class="leise klein" data-vorschau style="margin:0"></p>
+    </div>
+    <div data-teil="eigen" ${wahl === "eigen" ? "" : "hidden"}>
+      <label class="feld">Adresse<input type="text" name="adresse" placeholder="forum.duckdns.org" autocomplete="off" ${wahl === "eigen" ? "required" : ""}></label>
+      <label class="haken"><input type="checkbox" name="https" checked> HTTPS automatisch einrichten</label>
+    </div>
     <label class="feld">Name des Forums<input type="text" name="forum" value="Community" maxlength="100"></label>
     <label class="feld">Admin-Benutzername<input type="text" name="admin" required minlength="3" maxlength="40" autocomplete="off"></label>
     <label class="feld">Admin-E-Mail<input type="email" name="email" required autocomplete="off"></label>
     <label class="feld">Admin-Passwort (mind. 8 Zeichen)<input type="password" name="passwort" required minlength="8" autocomplete="new-password"></label>
-    <label class="haken"><input type="checkbox" name="https" checked> HTTPS automatisch einrichten</label>
     <div class="reihe" style="justify-content:flex-end"><button type="button" data-a="schliessen">Abbrechen</button><button class="haupt" type="submit">Installieren</button></div></form>`, {
+    wo: (b) => {
+      const form = b.closest("form");
+      form.querySelectorAll("[data-a=wo]").forEach((k) => k.setAttribute("aria-pressed", String(k === b)));
+      form.querySelectorAll("[data-teil]").forEach((t) => { t.hidden = t.dataset.teil !== b.dataset.wert; });
+      form.adresse.required = b.dataset.wert === "eigen";
+    },
     los: async (form) => {
       const f = new FormData(form);
-      const daten = { adresse: f.get("adresse").trim(), forum: f.get("forum"), admin: f.get("admin").trim(),
-        email: f.get("email").trim(), passwort: f.get("passwort"), https: !!f.get("https") };
+      const unter = form.querySelector("[data-a=wo][aria-pressed=true]")?.dataset.wert === "unter";
+      const daten = { forum: f.get("forum"), admin: f.get("admin").trim(), email: f.get("email").trim(), passwort: f.get("passwort") };
+      if (unter) Object.assign(daten, { eltern: f.get("eltern"), pfad: (f.get("pfad") || "").trim() });
+      else Object.assign(daten, { adresse: f.get("adresse").trim(), https: !!f.get("https") });
       const r = await versuche(() => api("POST", `/api/shop/${x.id}/installieren`, daten));
       if (r) { dialog.close(); auftrag(r.auftrag, "Installation", fertig); }
     },
   });
+  // Vorschau der fertigen Adresse
+  const form = document.querySelector("dialog form[data-a=los]");
+  const vorschau = () => {
+    const s = seiten.find((y) => y.name === form.eltern?.value);
+    const el = form.querySelector("[data-vorschau]");
+    if (el && s) el.textContent = `Erreichbar unter ${s.https ? "https" : "http"}://${s.adresse}/${(form.pfad.value || "").trim()}`;
+  };
+  form?.addEventListener("input", vorschau);
+  vorschau();
 }
 
 // ---------------------------------------------------------------- Webseiten
