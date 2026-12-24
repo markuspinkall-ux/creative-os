@@ -17,3 +17,10 @@ def test_gtk_voreinstellungen_hell():
         assert "gtk-application-prefer-dark-theme=false" in ini and "Adwaita-dark" not in ini
     inst = (ROOT / "theme" / "install.sh").read_text(encoding="utf-8")
     assert "color-scheme='prefer-light'" in inst and "gtk-theme='Adwaita'" in inst
+
+
+def test_liste_bildlaufleiste_nicht_schwarz():
+    """Eine durchsichtige QScrollBar über einer durchsichtigen Liste erscheint schwarz."""
+    src = (ROOT / "mail" / "creative-mail").read_text(encoding="utf-8")
+    assert "QScrollBar:vertical {{ background: {C['ground']};" in src
+    assert "QScrollBar:vertical {{ background: transparent" not in src
