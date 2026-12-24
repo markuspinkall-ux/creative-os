@@ -28,7 +28,7 @@ STANDARD_START = {"python": "python3 app.py", "node": "node server.js"}
 
 BEISPIEL = {
     "statisch": ("index.html", "<!doctype html>\n<html lang=\"de\"><meta charset=\"utf-8\"><title>{adr}</title>\n"
-                 "<body style=\"font-family:sans-serif;background:#101217;color:#e8eaef;display:grid;place-items:center;height:100vh;margin:0\">\n"
+                 "<body style=\"font-family:sans-serif;background:#eef0f8;color:#1b1f3a;display:grid;place-items:center;height:100vh;margin:0\">\n"
                  "<h1>{adr} läuft auf Gibeon OS Server</h1></body></html>\n"),
     "php": ("index.php", "<?php\necho '<h1>{adr} läuft auf Gibeon OS Server</h1>';\necho '<p>PHP ' . PHP_VERSION . '</p>';\n"),
     "python": ("app.py", "import os\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\n\n\n"

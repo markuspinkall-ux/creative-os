@@ -1,5 +1,12 @@
 [
   {
+    "datum": "2026-12-24",
+    "titel": "Neues Design",
+    "neu": [
+      "Server Center im neuen hellen Gibeon-Design: schmale Symbol-Leiste links, die Übersicht zeigt oben groß, ob alles läuft, dazu Prozessor, Arbeitsspeicher und Speicherplatz als Ringe. Webseiten, Dienste und Skripte stehen übersichtlich darunter, die Anmeldung und alle anderen Seiten sind ebenfalls hell. Neue Webseiten starten mit einer hellen Platzhalter-Seite."
+    ]
+  },
+  {
     "datum": "2026-12-13",
     "titel": "Java 25 im Shop",
     "behoben": [
