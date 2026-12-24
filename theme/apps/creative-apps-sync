@@ -60,7 +60,7 @@ VISIBLE = {
     "org.kde.kcalc.desktop": ("Rechner", "creative-calculator"),
     "creative-shots.desktop": ("Shots", "creative-shots"),
     "creative-broadcast.desktop": ("Broadcast", "creative-broadcast"),
-    "gibeon-studio.desktop": ("Studio", "gibeon-studio"),
+    "gibeon-studio.desktop": ("Studio Broadcaster", "gibeon-studio"),
     "gibeon-fehler-melden.desktop": ("Fehler melden", "gibeon-fehler-melden"),
     "com.obsproject.Studio.desktop": (None, "creative-obs"),
     "creative-pictures.desktop": ("Pictures", "creative-pictures"),

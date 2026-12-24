@@ -36,7 +36,7 @@ def main():
 
     QQuickStyle.setStyle("Basic")
     app = QGuiApplication(sys.argv)
-    app.setApplicationName("Studio")
+    app.setApplicationName("Studio Broadcaster")
     app.setOrganizationName("Gibeon OS")
     app.setDesktopFileName("gibeon-studio")
     app.setWindowIcon(QIcon.fromTheme("gibeon-studio"))

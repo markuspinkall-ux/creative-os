@@ -235,7 +235,7 @@ SettingsPage {
                 { app: I18n.tr("Terminal"), base: I18n.tr("Konsole (KDE)") },
                 { app: I18n.tr("Entpacken"), base: "Ark (KDE)" },
                 { app: I18n.tr("Laufwerke"), base: "UDisks, exfatprogs, ntfsprogs" },
-                { app: I18n.tr("Studio"), base: I18n.tr("GStreamer (Aufnehmen, Mischen und Streamen)") },
+                { app: I18n.tr("Studio Broadcaster"), base: I18n.tr("GStreamer (Aufnehmen, Mischen und Streamen)") },
                 { app: I18n.tr("Broadcast"), base: I18n.tr("DeepFilterNet (Rauschfilter), Robust Video Matting (Freistellung), v4l2loopback") },
                 { app: "Iso", base: "bootc-image-builder, Lorax/mkksiso, Anaconda (Fedora-Installer)" },
                 { app: I18n.tr("Automatisches Zurückrollen"), base: "greenboot" },
