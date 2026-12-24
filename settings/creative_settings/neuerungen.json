@@ -1,5 +1,14 @@
 [
   {
+    "datum": "2026-12-24",
+    "titel": "Neuer Eigenschaften-Dialog",
+    "neu": [
+      "Dateibrowser: Der Eigenschaften-Dialog ist neu gestaltet – links eine große Vorschau mit „Ordner öffnen“ und „Pfad kopieren“, rechts alle Details. Die Rechte stellt man jetzt für Besitzer, Gruppe und alle anderen einfach per Auswahl ein („Lesen und schreiben“, „Nur lesen“, „Kein Zugriff“), dazu ein Häkchen für „Darf als Programm gestartet werden“"
+    ],
+    "verbessert": [],
+    "behoben": []
+  },
+  {
     "datum": "2026-12-23",
     "titel": "Gibeon hört wieder zu, Tray-Kapsel und Papierkorb",
     "neu": [
