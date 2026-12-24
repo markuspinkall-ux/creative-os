@@ -11,7 +11,8 @@
       "Gibeon: „Lösche alle Termine am 26.12.“ löscht alle Termine an diesem Tag; „Lösche alle Termine“ fragt vorher sicherheitshalber nach",
       "Neues Programm „Christmas Songs“: klassische Weihnachtslieder im Vollbild über alle Monitore vor einem verschneiten Weihnachtsdorf mit Schneefall – links die Liederliste, in der Mitte der Player, rechts der Liedtext. Die Aufnahmen sind frei (gemeinfrei oder Creative Commons) und kommen von Wikimedia Commons; sie werden einmal geladen und laufen dann ohne Werbung und ohne Konto. Ins eigene Startmenü holen: im Terminal „gibeon-christmas --installieren“",
       "Discord lässt sich komplett stumm schalten – kein Gedudel mehr: per Rechtsklick auf das Discord-Symbol im Tray („Stumm“) oder im Benachrichtigungscenter bei Discord. Der Schalter bleibt auch nach einem Neustart. Achtung: stumm heißt auch kein Ton im Sprachchat",
-      "Mini-Player: Unter dem Twitch-Stream bzw. YouTube-Livestream steht jetzt der Chat – mitlesen, anmelden und mitschreiben. Die Anmeldung bleibt gespeichert, der Chat-Knopf oben blendet ihn ein und aus"
+      "Mini-Player: Unter dem Twitch-Stream bzw. YouTube-Livestream steht jetzt der Chat – mitlesen, anmelden und mitschreiben. Die Anmeldung bleibt gespeichert, der Chat-Knopf oben blendet ihn ein und aus",
+      "Art im klassischen Aufbau: Werkzeugleiste in zwei Spalten mit Vorder- und Hintergrundfarbe (X tauscht, D setzt Schwarz/Weiß), Optionsleiste je Werkzeug, Dokument-Reiter mit Linealen, rechts die Paletten Navigator, Farbe, Farbfelder, Pinsel, Ebenen (mit Vorschaubildern) und Protokoll – ein Klick im Protokoll springt zu jedem früheren Stand. Neu: Hand und Zoom, Menüs Bild, Ebene, Auswahl und Fenster"
     ],
     "verbessert": [
       "Mail: Die Bildlaufleisten im Lesebereich sind jetzt hell und schmal im Gibeon-Design statt der alten dunklen Leisten; die Grundeinstellungen für GTK-Programme stehen ebenfalls auf hell",
