@@ -89,3 +89,11 @@ def test_bemalen_im_hellen_design():
     hell = themed(html)
     assert "--bg:#eef0f8" in hell and "--text:#1b1f3a" in hell     # Graphit-Farben werden hell
     assert "rgba(0,0,0,0.45)" not in html and "#0d1220" not in html
+def test_symbole_im_kachel_stil():
+    """Qwen 4 und Solitaire sehen im Startmenü aus wie die übrigen Gibeon-Apps: Graphit-Kachel mit
+    blauem Rand und Strichsymbol, ohne eigene Farbverläufe – hell, rund und Graphit macht das System daraus."""
+    root = Path(__file__).resolve().parents[1]
+    for datei in (root / "solitaire" / "gibeon-solitaire.svg", root / "ki" / "creative-ki.svg"):
+        svg = datei.read_text(encoding="utf-8")
+        assert '<rect x="4" y="4" width="56" height="56" rx="16" fill="#232836" stroke="#8fb3ff" stroke-width="2"/>' in svg
+        assert "Gradient" not in svg and "<text" not in svg

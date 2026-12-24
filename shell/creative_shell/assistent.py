@@ -29,7 +29,7 @@ from PySide6.QtCore import Property, QObject, QStandardPaths, QTimer, QUrl, Sign
 from PySide6.QtGui import QDesktopServices
 
 from . import assistent_logik as logik
-from . import config, termine
+from . import config, speicher, termine
 from .mainthread import post
 from .stimme import SETUP, Sprecher, Zerleger, saetze, stimme_datei, vorlesbar
 
@@ -39,6 +39,7 @@ VENDOR = [Path("/usr/lib/gibeon-assistent/vendor"), Path("/usr/lib/gibeon-uebers
 FRAUEN = ("kerstin", "ramona", "eva")
 RATE = 16000
 BLOCK = 480                      # 30 ms
+RUHE_S = 60.0                    # so lange still → Spracherkennung (rund 1 GB) schläft, bis wieder jemand spricht
 NACHFRAGE_S = 8.0                # so lange darf man nach einer Antwort ohne „Gibeon“ weiterreden
 HINWEIS = _de("Gibeon, öffne YouTube. Gibeon, wer ist Bruce Willis? Gibeon, trag am Samstag um 14 Uhr Zahnarzt ein.")
 
@@ -200,6 +201,7 @@ class GibeonAssistent(QObject):
         self._warteschlange = queue.Queue()
         self._modell = None
         self._modell_lock = threading.Lock()
+        self._zuletzt_gehoert = time.monotonic()
         self._setup = None
         self._sprecher = GibeonSprecher()
         self._sprecher.changed.connect(self._sprecher_geaendert)
@@ -248,6 +250,7 @@ class GibeonAssistent(QObject):
         self._rueckfrage = None
         self._nachfrage_bis = 0.0
         self._modell = None                        # Speicher (rund 1 GB) wieder freigeben (ohne auf die Sperre zu warten)
+        threading.Thread(target=speicher.freigeben, daemon=True).start()
         if self._setup is not None and self._setup.poll() is None:
             self._setup.terminate()
         self._setze("aus", frage="", antwort="", hinweis="")
@@ -401,13 +404,40 @@ class GibeonAssistent(QObject):
         if self._hoeren.is_set():
             post(self._mic_fehler, runde, _de("Das Mikrofon wurde getrennt."))
 
+    def _modell_bereithalten(self):
+        """Im Erkenner-Faden, unter der Sperre: Spracherkennung laden, falls sie gerade schläft."""
+        if self._modell is None and erkennung_da():
+            try:
+                _vendor_pfade()
+                from faster_whisper import WhisperModel
+                self._modell = WhisperModel(str(SPRACHE), device="cpu", compute_type="int8",
+                                            cpu_threads=max(2, min(8, (os.cpu_count() or 4) // 2)))
+            except Exception:  # noqa: BLE001 – beim nächsten Satz noch einmal versuchen
+                self._modell = None
+        return self._modell
+
+    def _darf_schlafen(self):
+        """Lange nichts gesprochen und Gibeon gerade nicht beschäftigt → Spracherkennung freigeben."""
+        return (self._modell is not None and not self._denkt and not self._sprecher.speaking
+                and time.monotonic() - self._zuletzt_gehoert > RUHE_S
+                and time.monotonic() > self._nachfrage_bis)
+
     def _erkenner(self):
         while True:
-            audio = self._warteschlange.get()
+            try:
+                audio = self._warteschlange.get(timeout=10)
+            except queue.Empty:
+                if self._darf_schlafen():
+                    with self._modell_lock:
+                        if self._darf_schlafen():
+                            self._modell = None        # rund 1 GB – lädt beim nächsten Satz von selbst wieder
+                    speicher.freigeben()
+                continue
             if not self._hoeren.is_set():
                 continue
+            self._zuletzt_gehoert = time.monotonic()
             with self._modell_lock:
-                modell = self._modell
+                modell = self._modell_bereithalten()
                 if modell is None:
                     continue
                 try:

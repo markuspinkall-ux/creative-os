@@ -6199,5 +6199,18 @@
  ", es gibt Neues": ", there is something new",
  "Papierkorb, ": "Trash, ",
  "Papierkorb, leer": "Trash, empty",
- "3D Studio: Der Bereich „Bemalen“ hat jetzt dasselbe helle Design wie der Rest von Gibeon OS. Game Hub: Der Knopf „Breitbild“ zeigt nur noch seinen Namen, ohne die drei kleinen Kästchen davor": "3D Studio: the “Paint” section now has the same light design as the rest of Gibeon OS. Game Hub: the “Widescreen” button now just shows its name, without the three little boxes in front"
+ "3D Studio: Der Bereich „Bemalen“ hat jetzt dasselbe helle Design wie der Rest von Gibeon OS. Game Hub: Der Knopf „Breitbild“ zeigt nur noch seinen Namen, ohne die drei kleinen Kästchen davor": "3D Studio: the “Paint” section now has the same light design as the rest of Gibeon OS. Game Hub: the “Widescreen” button now just shows its name, without the three little boxes in front",
+ "Weniger Arbeitsspeicher: Geschlossene Menüs der Taskleiste werden nach zwei Minuten freigegeben, Gibeons Spracherkennung schläft nach einer Minute Stille (rund 1 GB) und wacht beim nächsten Satz von selbst auf, und Broadcast gibt die Hintergrund-KI frei, solange keine App die Gibeon Kamera benutzt": "Less memory: closed taskbar menus are released after two minutes, Gibeon's speech recognition sleeps after a minute of silence (around 1 GB) and wakes up by itself with the next sentence, and Broadcast releases the background AI while no app is using the Gibeon camera",
+ "Startmenü: Die Symbole von Qwen 4 und Solitaire passen jetzt zu allen anderen Gibeon-Apps – als Kachel mit Strichsymbol, hell, rund oder in Graphit wie der Rest": "Start menu: the icons of Qwen 4 and Solitaire now match all other Gibeon apps – as a tile with a line symbol, light, round or in Graphite like the rest",
+ "Dateibrowser: Der Eigenschaften-Dialog ist neu gestaltet – links eine große Vorschau mit „Ordner öffnen“ und „Pfad kopieren“, rechts alle Details. Die Rechte stellt man jetzt für Besitzer, Gruppe und alle anderen einfach per Auswahl ein („Lesen und schreiben“, „Nur lesen“, „Kein Zugriff“), dazu ein Häkchen für „Darf als Programm gestartet werden“": "Files: the Properties dialog has a new design – a large preview with “Open folder” and “Copy path” on the left, all details on the right. Permissions for owner, group and everyone else are now set with a simple choice (“Read and write”, “Read only”, “No access”), plus a tick for “Can be run as a program”",
+ "Neuer Eigenschaften-Dialog": "New Properties dialog",
+ "Nur schreiben": "Write only",
+ "DETAILS": "DETAILS",
+ "RECHTE": "PERMISSIONS",
+ "Ich ({name})": "Me ({name})",
+ "Gruppe {name}": "Group {name}",
+ "Konten in der Gruppe": "Accounts in the group",
+ "Alle anderen": "Everyone else",
+ "Jedes Konto auf diesem PC": "Every account on this PC",
+ "Darf als Programm gestartet werden": "Can be run as a program"
 }
