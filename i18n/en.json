@@ -6262,5 +6262,10 @@
  "mit Terminen": "with appointments",
  "Uhr": "o'clock",
  "Updates gehen deutlich schneller: das System ist jetzt in viele kleine Schichten aufgeteilt, ein Update lädt nur noch, was sich wirklich geändert hat – statt jedes Mal fast das ganze System. (Das erste Update danach lädt noch einmal alles.)": "Updates are much faster: the system is now split into many small layers, so an update only downloads what really changed – instead of almost the whole system every time. (The first update afterwards downloads everything once more.)",
- "Mail: Die Bildlaufleisten im Lesebereich sind jetzt hell und schmal im Gibeon-Design statt der alten dunklen Leisten; die Grundeinstellungen für GTK-Programme stehen ebenfalls auf hell": "Mail: the scrollbars in the reading pane are now light and slim in the Gibeon design instead of the old dark bars; the defaults for GTK programs are set to light as well"
+ "Mail: Die Bildlaufleisten im Lesebereich sind jetzt hell und schmal im Gibeon-Design statt der alten dunklen Leisten; die Grundeinstellungen für GTK-Programme stehen ebenfalls auf hell": "Mail: the scrollbars in the reading pane are now light and slim in the Gibeon design instead of the old dark bars; the defaults for GTK programs are set to light as well",
+ "Discord lässt sich komplett stumm schalten – kein Gedudel mehr: per Rechtsklick auf das Discord-Symbol im Tray („Stumm“) oder im Benachrichtigungscenter bei Discord. Der Schalter bleibt auch nach einem Neustart. Achtung: stumm heißt auch kein Ton im Sprachchat": "Discord can be muted completely – no more jingles: right-click the Discord icon in the tray (“Mute”) or use the switch for Discord in the notification center. The switch stays on even after a restart. Note: muted also means no sound in voice chat",
+ "Stumm (kein Ton, auch kein Sprachchat)": "Mute (no sound, no voice chat either)",
+ "stumm": "muted",
+ "Discord stumm": "Mute Discord",
+ "Kein Ton – auch kein Sprachchat": "No sound – no voice chat either"
 }
