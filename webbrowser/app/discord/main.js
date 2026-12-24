@@ -50,6 +50,27 @@ function saveSettings() {
   } catch (e) { console.error('Discord: Einstellungen nicht gespeichert:', e.message); }
 }
 
+// ---- Stumm (Gibeon OS: Tray-Menü und Benachrichtigungscenter) -----------------------------------
+// Eine kleine Datei, die auch die Gibeon-Shell schreibt: ~/.config/creative-os/discord.conf mit
+// „stumm=1“. Stumm heißt: Discord spielt gar nichts ab – kein Gedudel, aber auch kein Sprachchat.
+const stummFile = () => path.join(process.env.XDG_CONFIG_HOME || path.join(app.getPath('home'), '.config'), 'creative-os', 'discord.conf');
+function readStumm() {
+  try { return /^\s*stumm\s*=\s*(1|true|an|ja)\s*$/mi.test(fs.readFileSync(stummFile(), 'utf8')); } catch (_) { return false; }
+}
+let stumm = readStumm();
+function applyStumm() {
+  if (win && !win.isDestroyed()) win.webContents.setAudioMuted(stumm);
+}
+function setStumm(on) {
+  stumm = !!on;
+  try {
+    fs.mkdirSync(path.dirname(stummFile()), { recursive: true });
+    fs.writeFileSync(stummFile(), `stumm=${stumm ? 1 : 0}\n`);
+  } catch (e) { console.error('Discord: Stumm nicht gespeichert:', e.message); }
+  applyStumm();
+  updateTray();
+}
+
 // ---- Design von Gibeon OS ------------------------------------------------------------------------
 const lookFile = () => path.join(process.env.XDG_CONFIG_HOME || path.join(app.getPath('home'), '.config'), 'creative-os', 'look.conf');
 const ACCENTS = { blau: ['#8fb3ff', '#4f5be3'], gruen: ['#6fdcc0', '#1f9e7f'], orange: ['#ffb07a', '#d9773a'], lila: ['#c3a6ff', '#7c4ddb'], grau: ['#444448', '#505055'] };
@@ -203,6 +224,7 @@ function setTheme(on) {
 function trayMenu() {
   return Menu.buildFromTemplate([
     { label: T('Discord öffnen'), click: showWindow },
+    { label: T('Stumm (kein Ton, auch kein Sprachchat)'), type: 'checkbox', checked: stumm, click: (m) => setStumm(m.checked) },
     { label: 'Gibeon-Design', type: 'checkbox', checked: settings.theme, click: (m) => setTheme(m.checked) },
     { label: T('Im Hintergrund weiterlaufen'), type: 'checkbox', checked: settings.background,
       click: (m) => { settings.background = m.checked; saveSettings(); } },
@@ -212,7 +234,7 @@ function trayMenu() {
 }
 function updateTray() {
   if (!tray) return;
-  tray.setToolTip(unread ? `Discord – ${unread} neu` : 'Discord');
+  tray.setToolTip((unread ? `Discord – ${unread} neu` : 'Discord') + (stumm ? ` – ${T('stumm')}` : ''));
   tray.setContextMenu(trayMenu());
 }
 function createTray() {
@@ -285,6 +307,7 @@ function createWindow({ hidden }) {
       win.hide();
     }
   });
+  wc.setAudioMuted(stumm);
   win.on('closed', () => { win = null; });
   win.once('ready-to-show', () => { if (!hidden) showWindow(); });
   if (!hidden) setTimeout(() => { if (win && !win.isDestroyed() && !win.isVisible()) showWindow(); }, 3000);
@@ -304,6 +327,11 @@ if (!single) {
       look = readLook();
       nativeTheme.themeSource = look.light ? 'light' : 'dark';
       if (win) { win.setBackgroundColor(look.ground); applyTheme(); }
+    });
+    // Stumm-Schalter aus der Gibeon-Shell (Benachrichtigungscenter) sofort übernehmen
+    fs.watchFile(stummFile(), { interval: 1000 }, () => {
+      const neu = readStumm();
+      if (neu !== stumm) { stumm = neu; applyStumm(); updateTray(); }
     });
     if (SELFTEST) {
       require('./selftest').run({ app, createWindow, getWin: () => win, setTheme, themeCss, unreadFromTitle, isDiscord, DC_URL });
