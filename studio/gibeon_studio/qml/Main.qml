@@ -17,7 +17,7 @@ ApplicationWindow {
     minimumWidth: 1100
     minimumHeight: 700
     visible: true
-    title: I18n.tr("Studio")
+    title: I18n.tr("Studio Broadcaster")
     color: Theme.ground
 
     readonly property var st: studio.state
@@ -105,7 +105,7 @@ ApplicationWindow {
         height: target ? target.height : 720
         flags: Qt.Window | Qt.FramelessWindowHint
         color: "black"
-        title: I18n.tr("Studio – ") + (p.label || I18n.tr("Capture-Karte"))
+        title: I18n.tr("Studio Broadcaster – ") + (p.label || I18n.tr("Capture-Karte"))
         onVisibleChanged: if (visible) showFullScreen()
         onClosing: studio.stopProjector()
         ProjectorView { anchors.fill: parent }

@@ -6285,5 +6285,8 @@
  "Tray: Das Rechtsklick-Menü bleibt nicht mehr ewig bei „Wird geladen …“ hängen. Bei Discord steht „Stumm (auch kein Sprachchat)“ jetzt direkt oben im Menü, und der Name heißt „Discord“ statt „Discord_status_icon_1“": "Tray: the right-click menu no longer hangs forever on “Loading …”. For Discord, “Mute (no voice chat either)” now sits right at the top of the menu, and the name reads “Discord” instead of “Discord_status_icon_1”",
  "Stumm (auch kein Sprachchat)": "Mute (no voice chat either)",
  "Christmas Songs: Der Schneefall braucht jetzt immer gleich wenig Arbeitsspeicher (vorher konnte er auf viele GB anwachsen), und ein zweiter Start beendet eine alte, womöglich unsichtbare Instanz": "Christmas Songs: the snowfall now always needs the same small amount of memory (before, it could grow to many GB), and starting it again ends an old, possibly invisible instance",
- "Mail: Die Bildlaufleiste der Mailliste war schwarz statt hell": "Mail: the scroll bar of the mail list was black instead of light"
+ "Mail: Die Bildlaufleiste der Mailliste war schwarz statt hell": "Mail: the scroll bar of the mail list was black instead of light",
+ "Studio heißt jetzt „Studio Broadcaster“ – im Startmenü, in der Fensterleiste und in der Systemsteuerung": "Studio is now called “Studio Broadcaster” – in the start menu, the window bar and the Control Panel",
+ "Studio Broadcaster": "Studio Broadcaster",
+ "Studio Broadcaster – ": "Studio Broadcaster – "
 }

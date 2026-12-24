@@ -121,7 +121,7 @@ def release_downloads(releases):
             if name.endswith(".iso"):
                 iso += n
             elif name.endswith(".AppImage"):
-                label = "Studio" if name.startswith("Gibeon-Studio") else (
+                label = "Studio Broadcaster" if name.startswith("Gibeon-Studio") else (
                     "3D Studio" if name.startswith("Gibeon-3D-Studio") else name.removesuffix(".AppImage"))
                 apps[label] = apps.get(label, 0) + n
     return iso, apps

@@ -19,7 +19,7 @@ def test_releases():
                         {"name": "Gibeon-3D-Studio-x86_64.AppImage", "download_count": 2}, {"name": "studio.json", "download_count": 9}]},
             {"assets": [{"name": "b.iso", "download_count": 4}]}]
     iso, apps = e.release_downloads(rels)
-    assert iso == 7 and apps == {"Studio": 5, "3D Studio": 2}
+    assert iso == 7 and apps == {"Studio Broadcaster": 5, "3D Studio": 2}
     rows = e.rows_from({"views": 1200, "uniques": 80, "image": 1854, "iso": iso, "apps": apps})
     assert rows[0]["value"] == "1.200 Besuche · 80 Personen"
     assert any(r["label"] == "AppImage Studio" and r["value"] == "5" for r in rows)
