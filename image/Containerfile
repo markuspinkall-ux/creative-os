@@ -1021,6 +1021,7 @@ RUN python3 /tmp/qml-check.py \
         /usr/lib/creative-calculator/creative_calculator/qml/Main.qml \
         /usr/lib/gibeon-solitaire/gibeon_solitaire/qml/Main.qml \
         /usr/lib/gibeon-christmas/gibeon_christmas/qml/Bildschirm.qml \
+        /usr/lib/gibeon-christmas/gibeon_christmas/qml/Schnee.qml \
         /usr/lib/creative-media/creative_media/qml/Main.qml \
         /usr/lib/creative-media/creative_media/qml/YtMusicView.qml \
         /usr/lib/creative-media/creative_media/qml/YtWeb.qml \

@@ -420,6 +420,33 @@ def fenster_oeffnen(engine, app, zeigen=True):
     return fenster
 
 
+def alte_instanz_beenden():
+    """Läuft Christmas Songs schon (womöglich unsichtbar), wird es beendet – es gibt immer nur eins."""
+    laufzeit = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp")
+    pid_datei = laufzeit / "gibeon-christmas.pid"
+    try:
+        alt = int(pid_datei.read_text().strip())
+    except (OSError, ValueError):
+        alt = 0
+    if alt and alt != os.getpid():
+        try:
+            if "gibeon_christmas" in Path(f"/proc/{alt}/cmdline").read_bytes().decode(errors="ignore"):
+                os.kill(alt, signal.SIGTERM)
+                for _ in range(30):                     # bis zu 3 s warten
+                    if not Path(f"/proc/{alt}").exists():
+                        break
+                    import time
+                    time.sleep(0.1)
+                else:
+                    os.kill(alt, signal.SIGKILL)
+        except (OSError, ProcessLookupError):
+            pass
+    try:
+        pid_datei.write_text(str(os.getpid()))
+    except OSError:
+        pass
+
+
 def main():
     args = sys.argv[1:]
     if "--installieren" in args:
@@ -429,6 +456,8 @@ def main():
         entfernen()
         return 0
     selftest = "--selftest" in args
+    if not selftest:
+        alte_instanz_beenden()
     QQuickStyle.setStyle("Basic")
     app = QGuiApplication([sys.argv[0]] + [a for a in args if not a.startswith("--")])
     app.setApplicationName("Christmas Songs")
@@ -454,6 +483,7 @@ def main():
         print("Christmas Songs: Oberfläche ok")
         return 0
     signal.signal(signal.SIGINT, lambda *_: app.quit())
+    signal.signal(signal.SIGTERM, lambda *_: app.quit())
     ticker = QTimer()
     ticker.start(300)
     ticker.timeout.connect(lambda: None)

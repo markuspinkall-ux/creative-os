@@ -122,3 +122,21 @@ def test_schnell_installieren_holt_alle_dateien():
     zeile = next(z for z in sh.splitlines() if z.startswith("for f in "))
     assert sorted(zeile.removeprefix("for f in ").removesuffix("; do").split()) == noetig
     assert "raw.githubusercontent.com/markuspinkall-ux/creative-os/main/christmas" in sh
+
+
+def test_schnee_ohne_partikelsystem():
+    q = (ROOT / "christmas" / "gibeon_christmas" / "qml" / "Bildschirm.qml").read_text(encoding="utf-8")
+    assert "Schneefall" not in q.replace("// Schneefall", "").replace("der Schneefall von", "") and "Schnee {" in q
+    s = (ROOT / "christmas" / "gibeon_christmas" / "qml" / "Schnee.qml").read_text(encoding="utf-8")
+    assert "ParticleSystem" not in s and "YAnimator on y" in s and "Math.min(260" in s
+
+
+def test_alte_instanz_wird_beendet(tmp_path, monkeypatch):
+    import subprocess, time
+    from gibeon_christmas import __main__ as m
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(tmp_path))
+    alt = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)", "gibeon_christmas"])
+    (tmp_path / "gibeon-christmas.pid").write_text(str(alt.pid))
+    m.alte_instanz_beenden()
+    assert alt.wait(timeout=5) is not None
+    assert (tmp_path / "gibeon-christmas.pid").read_text() == str(os.getpid())
