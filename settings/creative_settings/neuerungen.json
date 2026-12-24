@@ -19,7 +19,8 @@
       "Schreibtisch: Rechtsklick › Eigenschaften zeigt jetzt genau denselben Dialog wie der Dateibrowser – mit Vorschau, Ordner öffnen, Pfad kopieren und Rechten",
       "Tray: Das Rechtsklick-Menü bleibt nicht mehr ewig bei „Wird geladen …“ hängen. Bei Discord steht „Stumm (auch kein Sprachchat)“ jetzt direkt oben im Menü, und der Name heißt „Discord“ statt „Discord_status_icon_1“",
       "Christmas Songs: Der Schneefall braucht jetzt immer gleich wenig Arbeitsspeicher (vorher konnte er auf viele GB anwachsen), und ein zweiter Start beendet eine alte, womöglich unsichtbare Instanz",
-      "Mail: Die Bildlaufleiste der Mailliste war schwarz statt hell"
+      "Mail: Die Bildlaufleiste der Mailliste war schwarz statt hell",
+      "Capture ist jetzt ein Bereich im Player – wie Podcasts: links „Capture“ wählen, dann Bild und Ton der Capture-Karte mit Foto, Aufnahme und Vollbild. Die eigene App Capture entfällt; alte Verknüpfungen öffnen den Player dort. Die Karte ist nur an, solange der Bereich offen ist (oder eine Aufnahme läuft)"
     ],
     "behoben": []
   },

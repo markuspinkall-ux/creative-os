@@ -21,6 +21,7 @@ from .library import LibraryModel
 from .settings import Settings
 from .ytmusic import YtMusicModel
 from .podcasts import Podcasts, episodes_dir
+from .capture import Capture
 from .nowplaying import NowPlayingWriter
 
 HERE = Path(__file__).resolve().parent
@@ -62,6 +63,8 @@ def _cli_message(argv):
         return {"cmd": "iptvimport", "paths": lists}
     if "--podcast" in argv:
         return {"cmd": "section", "s": "podcast"}
+    if "--capture" in argv:
+        return {"cmd": "section", "s": "capture"}
     if "--ytmusic-cmd" in argv:
         i = argv.index("--ytmusic-cmd")
         return {"cmd": argv[i + 1] if i + 1 < len(argv) else ""}
@@ -109,6 +112,7 @@ def main():
     iptv = IptvModel(settings)
     ytmusic = YtMusicModel()
     podcasts = Podcasts(episodes_dir())
+    capture = Capture()
     nowplaying = NowPlayingWriter()
     app.aboutToQuit.connect(nowplaying.clear)
 
@@ -121,6 +125,8 @@ def main():
     ctx.setContextProperty("iptv", iptv)
     ctx.setContextProperty("ytmusic", ytmusic)
     ctx.setContextProperty("podcasts", podcasts)
+    ctx.setContextProperty("capture", capture)
+    ctx.setContextProperty("selftest", "--selftest" in sys.argv)
     ctx.setContextProperty("nowplaying", nowplaying)
     ctx.setContextProperty("startFiles", files)
     ctx.setContextProperty("webEngineAvailable", web_ok)
