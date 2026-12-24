@@ -55,6 +55,29 @@ def zeit_text(stamp, now=None):
     return f"{tage[t.tm_wday]}, {t.tm_mday}.{t.tm_mon:02d}."
 
 
+def discord_ton_datei():
+    """Gemeinsame Datei mit der Discord-App: „stumm=1“ = Discord spielt gar keinen Ton ab."""
+    base = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
+    return Path(base) / "creative-os" / "discord.conf"
+
+
+def discord_stumm():
+    try:
+        text = discord_ton_datei().read_text(encoding="utf-8")
+    except OSError:
+        return False
+    return any(z.split("=", 1)[1].strip().lower() in ("1", "true", "an", "ja")
+               for z in text.splitlines() if z.strip().lower().startswith("stumm") and "=" in z)
+
+
+def discord_stumm_setzen(an):
+    datei = discord_ton_datei()
+    datei.parent.mkdir(parents=True, exist_ok=True)
+    tmp = datei.with_suffix(".tmp")
+    tmp.write_text(f"stumm={1 if an else 0}\n", encoding="utf-8")
+    tmp.replace(datei)
+
+
 def mail_angemeldet():
     return bool(QSettings("Creative OS", "Creative Mail").value("account", "", type=str))
 
@@ -89,6 +112,14 @@ class NoticeCenter(QObject):
             return
         if str(self._datei.parent) not in self._watch.directories():
             self._watch.addPath(str(self._datei.parent))
+        # Discord-Ton (auch über das Tray-Menü von Discord umschaltbar)
+        ton = discord_ton_datei().parent
+        try:
+            ton.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass
+        if ton.is_dir() and str(ton) not in self._watch.directories():
+            self._watch.addPath(str(ton))
         if self._datei.exists() and str(self._datei) not in self._watch.files():
             self._watch.addPath(str(self._datei))
 
@@ -140,6 +171,17 @@ class NoticeCenter(QObject):
     @Slot(str, bool)
     def setMuted(self, key, muted):
         self._call("Stumm", "string:" + key, "boolean:" + ("true" if muted else "false"))
+
+    @Slot(str, bool)
+    def setTonAus(self, key, aus):
+        """Discord komplett stumm (kein Gedudel, aber auch kein Sprachchat) – wirkt sofort und bleibt."""
+        if key != "discord":
+            return
+        try:
+            discord_stumm_setzen(aus)
+        except OSError:
+            return
+        self.changed.emit()
 
     @Slot(bool)
     def setMailCheck(self, on):
@@ -197,6 +239,7 @@ class NoticeCenter(QObject):
             else:
                 entry["ready"] = True
                 entry["background"] = autostart.is_enabled(q["desktop"])
+            entry["tonAus"] = q["key"] == "discord" and discord_stumm()
             out.append(entry)
         return out
 

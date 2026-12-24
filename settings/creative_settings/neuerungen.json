@@ -9,7 +9,8 @@
       "Kalender-Widget: Tage lassen sich antippen – darunter erscheinen dann die Termine genau dieses Tages; ein zweiter Klick zeigt wieder die nächsten Termine",
       "Kalender im Schnellzugriff (Klick auf die Uhr): zeigt jetzt auch deine Termine – Punkte an Tagen mit Terminen, darunter die Termine von heute oder vom gewählten Tag (Gibeon-Termine und verbundene iCal-Kalender)",
       "Gibeon: „Lösche alle Termine am 26.12.“ löscht alle Termine an diesem Tag; „Lösche alle Termine“ fragt vorher sicherheitshalber nach",
-      "Neues Programm „Christmas Songs“: klassische Weihnachtslieder im Vollbild über alle Monitore vor einem verschneiten Weihnachtsdorf mit Schneefall – links die Liederliste, in der Mitte der Player, rechts der Liedtext. Die Aufnahmen sind frei (gemeinfrei oder Creative Commons) und kommen von Wikimedia Commons; sie werden einmal geladen und laufen dann ohne Werbung und ohne Konto. Ins eigene Startmenü holen: im Terminal „gibeon-christmas --installieren“"
+      "Neues Programm „Christmas Songs“: klassische Weihnachtslieder im Vollbild über alle Monitore vor einem verschneiten Weihnachtsdorf mit Schneefall – links die Liederliste, in der Mitte der Player, rechts der Liedtext. Die Aufnahmen sind frei (gemeinfrei oder Creative Commons) und kommen von Wikimedia Commons; sie werden einmal geladen und laufen dann ohne Werbung und ohne Konto. Ins eigene Startmenü holen: im Terminal „gibeon-christmas --installieren“",
+      "Discord lässt sich komplett stumm schalten – kein Gedudel mehr: per Rechtsklick auf das Discord-Symbol im Tray („Stumm“) oder im Benachrichtigungscenter bei Discord. Der Schalter bleibt auch nach einem Neustart. Achtung: stumm heißt auch kein Ton im Sprachchat"
     ],
     "verbessert": [
       "Mail: Die Bildlaufleisten im Lesebereich sind jetzt hell und schmal im Gibeon-Design statt der alten dunklen Leisten; die Grundeinstellungen für GTK-Programme stehen ebenfalls auf hell"

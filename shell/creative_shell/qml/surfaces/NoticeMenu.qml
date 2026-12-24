@@ -189,6 +189,33 @@ Item {
                                         onToggled: (v) => notices.setAutostart(modelData.key, v)
                                     }
                                 }
+                                // Discord: komplett stumm (auch Sprachchat) – gegen das Gedudel
+                                Item {
+                                    visible: modelData.key === "discord" && modelData.installed
+                                    width: parent.width; height: tonHinweis.visible ? 40 : 24
+                                    Column {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: parent.width - 60; spacing: 1
+                                        Text {
+                                            width: parent.width; elide: Text.ElideRight
+                                            text: I18n.tr("Discord stumm"); color: Theme.text
+                                            font.family: Theme.fontFamily; font.pixelSize: 12
+                                        }
+                                        Text {
+                                            id: tonHinweis
+                                            visible: modelData.tonAus
+                                            width: parent.width; elide: Text.ElideRight
+                                            text: I18n.tr("Kein Ton – auch kein Sprachchat"); color: Theme.textMuted
+                                            font.family: Theme.fontFamily; font.pixelSize: 11
+                                        }
+                                    }
+                                    CSwitch {
+                                        anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                                        checked: modelData.tonAus
+                                        label: I18n.tr("Discord stumm")
+                                        onToggled: (v) => notices.setTonAus("discord", v)
+                                    }
+                                }
                                 Text {
                                     visible: modelData.key !== "mail" && !modelData.installed
                                     text: I18n.tr("Nicht installiert"); color: Theme.textMuted
