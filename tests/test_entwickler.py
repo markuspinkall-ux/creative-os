@@ -22,7 +22,7 @@ def test_releases():
     assert iso == 7 and apps == {"Studio Broadcaster": 5, "3D Studio": 2}
     rows = e.rows_from({"views": 1200, "uniques": 80, "image": 1854, "iso": iso, "apps": apps})
     assert rows[0]["value"] == "1.200 Besuche · 80 Personen"
-    assert any(r["label"] == "AppImage Studio" and r["value"] == "5" for r in rows)
+    assert any(r["label"] == "AppImage Studio Broadcaster" and r["value"] == "5" for r in rows)
 
 
 def test_meldungen():
