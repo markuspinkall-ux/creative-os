@@ -56,6 +56,7 @@ class TaskModel(QObject):
         self._active_output = ""
         self._revision = 0
         self._badges = {}       # App → Zahl ungelesener Nachrichten (z. B. WhatsApp)
+        self._reihenfolge = []  # per Ziehen gewählte Reihenfolge laufender, nicht angehefteter Apps (bis zum Abmelden)
         apps.pinnedChanged.connect(self._bump)
 
     # ---- Daten von KWin -------------------------------------------------------
@@ -161,6 +162,12 @@ class TaskModel(QObject):
                     "windows": [],
                 })
             items[index[key]]["windows"].append(w)
+        # Nicht angeheftete in der per Ziehen gewählten Reihenfolge (unbekannte hinten, wie sie kamen)
+        fest = [i for i in items if i.get("pinned")]
+        frei = [i for i in items if not i.get("pinned")]
+        rang = {k: n for n, k in enumerate(self._reihenfolge)}
+        frei = [i for _n, i in sorted(enumerate(frei), key=lambda ni: rang.get(ni[1]["key"], len(rang) + ni[0]))]
+        items = fest + frei
         for item in items:
             wins = item["windows"]
             item["running"] = bool(wins)
@@ -192,6 +199,33 @@ class TaskModel(QObject):
     @Slot(str, result="QVariantList")
     def taskbarItems(self, screen):
         return self._items(screen)
+
+    @Slot(str, str, int)
+    def verschieben(self, screen, key, ziel):
+        """Symbol in der Taskleiste per Ziehen an Stelle `ziel` (Index in der ganzen Leiste) setzen.
+        Angeheftete bleiben unter sich und behalten die Reihenfolge dauerhaft (das Sortieren nach
+        Nutzung schaltet sich dann ab, sonst würfe es die eigene Ordnung wieder um); laufende,
+        nicht angeheftete bleiben unter sich und behalten sie bis zum Abmelden."""
+        items = self._items(screen)
+        alt = next((n for n, i in enumerate(items) if i["key"] == key), -1)
+        if alt < 0:
+            return
+        anzahl_fest = sum(1 for i in items if i.get("pinned"))
+        if items[alt].get("pinned"):
+            neu = max(0, min(ziel, anzahl_fest - 1))
+            if neu != alt:
+                from . import config
+                config.set_value("taskbarSortByUse", False)
+                self._apps.movePin(items[alt]["desktopId"], neu)
+            return
+        frei = [i["key"] for i in items[anzahl_fest:]]
+        neu = max(0, min(ziel - anzahl_fest, len(frei) - 1))
+        if frei.index(key) == neu:
+            return
+        frei.remove(key)
+        frei.insert(neu, key)
+        self._reihenfolge = frei + [k for k in self._reihenfolge if k not in frei]
+        self._bump()
 
     @Slot(str, str, str)
     def activate(self, screen, key, desktop_id):
