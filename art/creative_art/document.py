@@ -112,6 +112,10 @@ class Document:
         self.feather = 0
         self.undo = []
         self.redo = []
+        # Namen der Schritte für die Palette „Protokoll“ (parallel zu undo/redo)
+        self.undo_labels = []
+        self.redo_labels = []
+        self.label_hint = tr("Bearbeitung")
         self.version = self.saved_version = self.next_version = 0
 
     @property
@@ -134,9 +138,11 @@ class Document:
     def restore(self, state):
         self.layers, self.active, self.selection, self.version = state
 
-    def checkpoint(self):
+    def checkpoint(self, label=None):
         self.undo.append(self.snapshot())
+        self.undo_labels.append(label or self.label_hint)
         self.redo.clear()
+        self.redo_labels.clear()
         self.next_version += 1
         self.version = self.next_version
         # Count each shared Qt raster only once across the retained snapshots.
@@ -148,12 +154,27 @@ class Document:
 
         while len(self.undo) > 1 and (len(self.undo) > 24 or retained_bytes() > HISTORY_BYTES):
             self.undo.pop(0)
+            self.undo_labels.pop(0)
 
     def step(self, backwards):
         source, target = (self.undo, self.redo) if backwards else (self.redo, self.undo)
+        labels, target_labels = ((self.undo_labels, self.redo_labels) if backwards
+                                 else (self.redo_labels, self.undo_labels))
         if source:
             target.append(self.snapshot())
+            target_labels.append(labels.pop() if labels else self.label_hint)
             self.restore(source.pop())
+
+    def history_names(self):
+        """Schritte fürs Protokoll: erledigte (älteste zuerst), danach rückgängig gemachte."""
+        return list(self.undo_labels), list(reversed(self.redo_labels))
+
+    def go_to(self, done):
+        """Springt im Protokoll dorthin, wo genau `done` Schritte erledigt sind."""
+        while len(self.undo) > done and self.undo:
+            self.step(True)
+        while len(self.undo) < done and self.redo:
+            self.step(False)
 
     def render(self, bounds=None, selection=False):
         bounds = QRect(bounds) if bounds is not None else QRect(0, 0, self.size.width(), self.size.height())
@@ -200,14 +221,14 @@ class Document:
         check_size(self.size, len(self.layers) + sum(layer.mask is not None for layer in self.layers) + 1,
                    max_layers=MAX_LAYERS * 2)
         mask = self.selection_mask(self.layer.image.rect())
-        self.checkpoint()
+        self.checkpoint(tr("Ebenenmaske hinzufügen"))
         self.layer.mask = mask
         self.selection = QPainterPath()
         return True
 
     def remove_mask(self):
         if self.layer.mask is not None:
-            self.checkpoint()
+            self.checkpoint(tr("Ebenenmaske entfernen"))
             self.layer.mask = None
 
     def clear_selection_pixels(self):
@@ -215,7 +236,7 @@ class Document:
         if bounds.isEmpty() or not self.layer.visible:
             return False
         mask = self.selection_mask(bounds)
-        self.checkpoint()
+        self.checkpoint(tr("Auswahl löschen"))
         apply_alpha(self.layer.image, mask, remove=True, offset=QPointF(bounds.topLeft()))
         return True
 
@@ -223,7 +244,7 @@ class Document:
         bounds = self.selection_bounds()
         if bounds.isEmpty() or bounds == self.layer.image.rect():
             return False
-        self.checkpoint()
+        self.checkpoint(tr("Zuschneiden"))
         self.layers = [replace(layer, image=layer.image.copy(bounds),
                                mask=layer.mask.copy(bounds) if layer.mask is not None else None)
                        for layer in self.layers]
@@ -238,7 +259,7 @@ class Document:
         if image is not None:
             with QPainter(layer_image) as painter:
                 painter.drawImage(0, 0, image)
-        self.checkpoint()
+        self.checkpoint(tr("Neue Ebene"))
         self.active += 1
         self.layers.insert(self.active, Layer(name, layer_image))
 
