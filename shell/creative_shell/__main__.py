@@ -46,7 +46,7 @@ from .sni import TrayItems
 from .trash import TrashModel
 from .akku import Akku
 from .desktopstats import DesktopStats
-from .desktopwidgets import DesktopWidget
+from .desktopwidgets import DesktopWidget, TerminListe
 from .radar import Radar
 from .widget_extras import MiniPlayerLink, WidgetExtras
 from .ki import KiHelfer
@@ -848,6 +848,8 @@ def main():
         # Land anonym mitteilen (nur mit Zustimmung) – Schalter in Willkommen/Einstellungen
         "regionConsent": RegionConsent(),
     }
+    # Termine für beide Kalender (Widget und Schnellzugriff): Gibeons eigene + iCal
+    models["terminListe"] = TerminListe(models["calendarWidget"])
     models["widgetExtras"].kwin = tasks._kwin       # Mini-Player-Fenster über seine Karte legen
     # Regenradar im Wetter-Widget folgt dem Ort des Wetters
     models["radar"] = Radar(models["weatherWidget"])

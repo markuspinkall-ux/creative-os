@@ -1627,9 +1627,17 @@ Item {
         defaultY: 430
         width: 320
         height: Math.max(120, bodyHeight + 22)
+        // Alle Termine (Gibeon + iCal, auch vergangene) – ein Tag lässt sich antippen
+        readonly property var alle: typeof terminListe !== "undefined" ? terminListe.eintraege : events
+        property var gewaehlt: null
+        function tagKey(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2) }
+        readonly property var kommend: alle.filter(e => e.start.slice(0, 10) >= tagKey(heute))
+        readonly property var amTag: gewaehlt ? alle.filter(e => e.start.slice(0, 10) === tagKey(gewaehlt)) : []
         function hatTermin(d) {
-            return events.some(e => { const t = root.isoDay(e.start); return t.getFullYear() === d.getFullYear() && t.getMonth() === d.getMonth() && t.getDate() === d.getDate() })
+            const k = tagKey(d)
+            return alle.some(e => e.start.slice(0, 10) === k)
         }
+        function uhrzeit(e) { return e.allDay ? I18n.tr("Ganztägig") : Qt.formatTime(root.isoDay(e.start), "HH:mm") }
         function wann(e) {
             const t = root.isoDay(e.start)
             const h = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate())
@@ -1683,9 +1691,20 @@ Item {
                         readonly property int tag: index - kBody.versatz + 1
                         readonly property bool gueltig: tag >= 1 && tag <= kBody.tage
                         readonly property bool istHeute: gueltig && tag === extraKalender.heute.getDate()
+                        readonly property date datum: new Date(extraKalender.heute.getFullYear(), extraKalender.heute.getMonth(), Math.max(1, tag))
+                        readonly property bool gewaehlt: gueltig && extraKalender.gewaehlt !== null
+                                                         && extraKalender.tagKey(extraKalender.gewaehlt) === extraKalender.tagKey(datum)
                         visible: index < Math.ceil((kBody.versatz + kBody.tage) / 7) * 7
                         width: kBody.width / 7
                         height: 30
+                        Rectangle {          // gewählter Tag / Maus darüber
+                            anchors.centerIn: parent
+                            width: 28; height: 28; radius: 14
+                            visible: parent.gueltig && (parent.gewaehlt || tagMaus.containsMouse)
+                            color: parent.gewaehlt && !parent.istHeute ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.18) : Theme.hover
+                            border.width: parent.gewaehlt ? 2 : 0
+                            border.color: Theme.accent
+                        }
                         Rectangle {
                             anchors.centerIn: parent
                             width: 26; height: 26; radius: 13
@@ -1709,21 +1728,41 @@ Item {
                             anchors.bottom: parent.bottom
                             width: 4; height: 4; radius: 2
                             color: Theme.accent
-                            visible: parent.gueltig && !parent.istHeute && extraKalender.hatTermin(
-                                         new Date(extraKalender.heute.getFullYear(), extraKalender.heute.getMonth(), parent.tag))
+                            visible: parent.gueltig && !parent.istHeute && extraKalender.hatTermin(parent.datum)
                         }
+                        MouseArea {
+                            id: tagMaus
+                            anchors.fill: parent
+                            enabled: parent.gueltig
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: extraKalender.gewaehlt = parent.gewaehlt ? null : parent.datum
+                        }
+                        Accessible.role: Accessible.Button
+                        Accessible.name: gueltig ? tag + ". " + root.monate[extraKalender.heute.getMonth()] : ""
                     }
                 }
             }
             Text {
-                text: I18n.tr("Nächste Termine")
+                text: extraKalender.gewaehlt
+                      ? I18n.tr("Termine am {tag}").replace("{tag}", root.wochentage[extraKalender.gewaehlt.getDay()] + ", "
+                                + extraKalender.gewaehlt.getDate() + "." + (extraKalender.gewaehlt.getMonth() + 1) + ".")
+                      : I18n.tr("Nächste Termine")
                 color: Theme.text
                 font.family: Theme.fontFamily
                 font.pixelSize: 13
                 font.bold: true
             }
             Text {
-                visible: extraKalender.events.length === 0
+                visible: extraKalender.gewaehlt !== null && extraKalender.amTag.length === 0
+                width: parent.width
+                text: I18n.tr("Keine Termine an diesem Tag.")
+                color: Theme.textMuted
+                font.family: Theme.fontFamily
+                font.pixelSize: 12
+            }
+            Text {
+                visible: extraKalender.gewaehlt === null && extraKalender.kommend.length === 0
                 width: parent.width
                 text: calendarWidget.value ? (calendarWidget.message || I18n.tr("Keine Termine in den nächsten Wochen"))
                                            : I18n.tr("Über das Zahnrad deinen Kalender verbinden (iCal-Adresse) – oder sag: „Gibeon, trag am Samstag um 14 Uhr Zahnarzt ein“.")
@@ -1733,7 +1772,7 @@ Item {
                 wrapMode: Text.Wrap
             }
             Repeater {
-                model: extraKalender.events.slice(0, 4)
+                model: extraKalender.gewaehlt ? extraKalender.amTag.slice(0, 6) : extraKalender.kommend.slice(0, 4)
                 delegate: Row {
                     required property var modelData
                     required property int index
@@ -1747,7 +1786,7 @@ Item {
                         width: parent.width - 14
                         spacing: 1
                         Text { width: parent.width; text: modelData.title; textFormat: Text.PlainText; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true; elide: Text.ElideRight }
-                        Text { text: extraKalender.wann(modelData); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
+                        Text { text: extraKalender.gewaehlt ? extraKalender.uhrzeit(modelData) : extraKalender.wann(modelData); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
                     }
                 }
             }

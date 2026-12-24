@@ -17,6 +17,25 @@ Item {
     Component.onCompleted: Qt.callLater(updateBlur)
     onWidthChanged: { Qt.callLater(updateBlur); pointTimer.restart() }
 
+    // Symbole per Ziehen umsortieren: welches gerade gezogen wird und wohin es fallen würde
+    property int ziehVon: -1
+    property int ziehZiel: -1
+    readonly property real ziehSchritt: 40 + 14          // Knopfbreite + Abstand in der Zeile
+    function zielBei(x, vonIndex) {
+        // Einfügestelle nach dem Herausnehmen: wie viele andere Symbole liegen links von x?
+        let n = 0, fest = 0
+        for (let i = 0; i < taskRepeater.count; i++) {
+            const it = taskRepeater.itemAt(i)
+            if (!it) continue
+            if (it.modelData.pinned) fest++
+            if (i !== vonIndex && it.x + it.width / 2 < x) n++
+        }
+        // nur innerhalb der eigenen Gruppe (angeheftet / nur laufend)
+        const gezogen = taskRepeater.itemAt(vonIndex)
+        if (gezogen && gezogen.modelData.pinned) return Math.min(n, fest - 1)
+        return Math.max(n, fest)
+    }
+
     // Fenster wachsen aus ihrem Symbol: Lage der Symbole an den KWin-Effekt melden
     Timer { id: pointTimer; interval: 300; onTriggered: root.reportPoints() }
     Connections { target: tasks; function onRevisionChanged() { pointTimer.restart() } }
@@ -142,7 +161,46 @@ Item {
                     return tasks.taskbarItems(root.screenName)
                 }
                 delegate: TaskButton {
+                    id: knopf
                     required property var modelData
+                    required property int index
+                    // Beim Ziehen: das gezogene Symbol folgt der Maus, die anderen machen Platz
+                    readonly property real versatz: {
+                        const a = root.ziehVon, t = root.ziehZiel
+                        if (a < 0 || t < 0 || index === a) return 0
+                        if (a < t && index > a && index <= t) return -root.ziehSchritt
+                        if (t < a && index >= t && index < a) return root.ziehSchritt
+                        return 0
+                    }
+                    z: ziehen.active ? 10 : 0
+                    opacity: ziehen.active ? 0.9 : 1
+                    transform: Translate {
+                        x: ziehen.active ? ziehen.activeTranslation.x : knopf.versatz
+                        Behavior on x { enabled: !ziehen.active; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                    }
+                    DragHandler {
+                        id: ziehen
+                        target: null
+                        yAxis.enabled: false
+                        acceptedButtons: Qt.LeftButton
+                        dragThreshold: 10
+                        cursorShape: Qt.ClosedHandCursor
+                        onActiveChanged: {
+                            if (active) {
+                                shell.hideTaskTip(root.screenName)
+                                root.ziehVon = knopf.index
+                                root.ziehZiel = knopf.index
+                            } else {
+                                const ziel = root.ziehZiel
+                                root.ziehVon = -1
+                                root.ziehZiel = -1
+                                if (ziel >= 0 && ziel !== knopf.index)
+                                    tasks.verschieben(root.screenName, knopf.modelData.key, ziel)
+                            }
+                        }
+                        onActiveTranslationChanged: if (active)
+                            root.ziehZiel = root.zielBei(knopf.x + knopf.width / 2 + activeTranslation.x, knopf.index)
+                    }
                     icon: modelData.icon
                     themeIcon: modelData.themeIcon
                     label: modelData.title
@@ -157,7 +215,7 @@ Item {
                     onMiddleClicked: tasks.launchNew(modelData.desktopId)
                     // Programmname beim Drüberfahren (eigene, durchlässige Fläche über der Leiste)
                     onHoveredChanged: {
-                        if (hovered)
+                        if (hovered && root.ziehVon < 0)
                             shell.showTaskTip(root.screenName, modelData.name || modelData.title || "",
                                               mapToItem(null, width / 2, 0).x, modelData.count || 0)
                         else

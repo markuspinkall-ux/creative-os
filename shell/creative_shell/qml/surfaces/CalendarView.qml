@@ -2,7 +2,8 @@ import QtQuick
 import Creative
 
 // Kalender im Schnellzugriff: Monat blättern, heute hervorgehoben,
-// bundesweite Feiertage mit Punkt markiert.
+// bundesweite Feiertage mit Punkt markiert, Tage mit Terminen (Gibeon + iCal) mit Akzent-Punkt;
+// unter dem Monat die Termine des gewählten Tags (ohne Auswahl: heute).
 Item {
     id: cal
 
@@ -31,6 +32,19 @@ Item {
         return a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
     }
     function key(d) { return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate() }
+    function iso(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2) }
+
+    // Termine je Tag (Schlüssel JJJJ-MM-TT)
+    readonly property var termine: typeof terminListe !== "undefined" ? terminListe.eintraege : []
+    readonly property var termintage: {
+        const m = {}
+        for (const t of termine) m[t.start.slice(0, 10)] = true
+        return m
+    }
+    readonly property var tagTermine: {
+        const k = iso(picked || today)
+        return termine.filter(t => t.start.slice(0, 10) === k)
+    }
 
     // Bundesweite Feiertage (Ostern nach Gauß/Anonymous-Algorithmus)
     function holidays(y) {
@@ -164,13 +178,22 @@ Item {
                         font.pixelSize: 13
                         font.bold: isToday || isPicked
                     }
-                    Rectangle {
-                        visible: holiday.length > 0
+                    readonly property bool hatTermin: !!cal.termintage[cal.iso(modelData)]
+                    Row {                  // Punkte: Feiertag (orange), Termin (Akzent)
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.bottom: parent.bottom
                         anchors.bottomMargin: 3
-                        width: 4; height: 4; radius: 2
-                        color: isToday ? Theme.accentText : Theme.flame
+                        spacing: 3
+                        Rectangle {
+                            visible: holiday.length > 0
+                            width: 4; height: 4; radius: 2
+                            color: isToday ? Theme.accentText : Theme.flame
+                        }
+                        Rectangle {
+                            visible: parent.parent.hatTermin
+                            width: 4; height: 4; radius: 2
+                            color: isToday ? Theme.accentText : Theme.accent
+                        }
                     }
                     MouseArea {
                         id: dm
@@ -184,6 +207,7 @@ Item {
                     }
                     Accessible.role: Accessible.Button
                     Accessible.name: modelData.getDate() + ". " + cal.monthNames[modelData.getMonth()] + (holiday ? ", " + holiday : "")
+                                     + (hatTermin ? ", " + I18n.tr("mit Terminen") : "")
                 }
             }
         }
@@ -200,6 +224,41 @@ Item {
             color: h ? Theme.flame : Theme.text
             font.family: Theme.fontFamily
             font.pixelSize: 12
+        }
+
+        // Termine des gewählten Tags (ohne Auswahl: heute)
+        Text {
+            visible: cal.picked === null
+            width: parent.width
+            text: I18n.tr("Heute")
+            color: Theme.text
+            font.family: Theme.fontFamily
+            font.pixelSize: 12
+            font.bold: true
+        }
+        Text {
+            visible: cal.tagTermine.length === 0
+            width: parent.width
+            text: I18n.tr("Keine Termine.")
+            color: Theme.textMuted
+            font.family: Theme.fontFamily
+            font.pixelSize: 12
+        }
+        Repeater {
+            model: cal.tagTermine.slice(0, 6)
+            delegate: Row {
+                required property var modelData
+                required property int index
+                width: parent.width
+                spacing: 10
+                Rectangle { width: 4; height: 30; radius: 2; color: ["#5b67f0", "#ef8bb0", "#43b89c", "#f0a43a"][index % 4] }
+                Column {
+                    width: parent.width - 14
+                    spacing: 1
+                    Text { width: parent.width; text: modelData.title; textFormat: Text.PlainText; elide: Text.ElideRight; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true }
+                    Text { text: modelData.allDay ? I18n.tr("Ganztägig") : modelData.start.slice(11, 16) + " " + I18n.tr("Uhr"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11 }
+                }
+            }
         }
     }
 }
