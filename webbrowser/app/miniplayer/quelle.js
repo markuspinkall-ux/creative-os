@@ -57,4 +57,11 @@ function einbettung(q) {
   return base + (q.vod ? `&video=v${q.vod}` : `&channel=${q.kanal}`);
 }
 
-module.exports = { quelle, einbettung, HERKUNFT, PARENT };
+// Chat zum Stream: Twitch-Pop-out-Chat des Kanals bzw. YouTube-Live-Chat ("" = keiner)
+function chatAdresse(q) {
+  if (!q) return '';
+  if (q.art === 'twitch') return q.kanal ? `https://www.twitch.tv/popout/${q.kanal}/chat?popout=` : '';
+  return q.video ? `https://www.youtube.com/live_chat?is_popout=1&v=${q.video}` : '';
+}
+
+module.exports = { quelle, einbettung, chatAdresse, HERKUNFT, PARENT };

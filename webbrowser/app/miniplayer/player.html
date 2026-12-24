@@ -14,6 +14,8 @@
     gap: 8px; padding: 24px; text-align: center; color: rgba(255, 255, 255, 0.72); font-size: 13px; line-height: 1.4; }
   .leer b { color: #8f98ff; font-size: 30px; }
   body.voll .video { border-radius: 0; }
+  /* Mit Chat: das Video bleibt oben (280 px wie MINI_H), darunter liegt der Chat */
+  body.mitchat .video { bottom: auto; height: 280px; }
 </style>
 </head>
 <body>
@@ -41,6 +43,7 @@
     window.mp.vollbild(an);
   });
   window.mp.beiNeu(laden);
+  window.mp.beiChat((an) => document.body.classList.toggle('mitchat', an));
   window.mp.start().then(laden);
 </script>
 </body>
