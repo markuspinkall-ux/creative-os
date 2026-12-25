@@ -204,11 +204,12 @@ def wallpaper_dir(qml_dir):
     return Path(qml_dir) / "Creative" / ("wallpapers-light" if is_light() else "wallpapers")
 
 
-# Bewegter Hintergrund (tools/aurora-wallpaper.py): seit dem neuen Design (Dez. 2026) nur noch „Aurora“.
-# Früher gewählte Szenen („szene:welle“, „szene:erde“ …) zeigen automatisch Aurora.
-SCENES = (("aurora", tr("Aurora")),)
+# Bewegte Hintergründe: Gibeon OS 5 „Jolly Jupiter“ (tools/jupiter-wallpaper.py) ist Standard,
+# „Aurora“ aus Gibeon OS 4 (tools/aurora-wallpaper.py) bleibt wählbar. Früher gewählte Szenen
+# („szene:welle“, „szene:erde“ …) zeigen automatisch den Standard.
+SCENES = (("jupiter", tr("Jupiter")), ("aurora", tr("Aurora")))
 SCENE_PREFIX = "szene:"
-DEFAULT_SCENE = "aurora"
+DEFAULT_SCENE = "jupiter"
 
 
 def scene_dir(qml_dir, name):

@@ -6777,5 +6777,9 @@
  "„%1“ und seine virtuelle Festplatte werden gelöscht. Das lässt sich nicht rückgängig machen.": "“%1” and its virtual disk will be deleted. This can't be undone.",
  "Neue App Gibeon VM (unter Werkzeuge): virtuelle PCs mit einem Klick – Gibeon OS testen (lädt die neueste ISO selbst), eine ISO-Datei (z. B. Windows oder Linux) oder leer; nachgebildete Hardware: moderner PC, alter PC mit BIOS, Laptop, ohne 3D-Grafik, Windows 11 mit Secure Boot und TPM 2.0. Kerne und Arbeitsspeicher per Schieberegler, der PC läuft in eigenem Fenster": "New app Gibeon VM (under Tools): virtual PCs in one click – test Gibeon OS (downloads the latest ISO itself), an ISO file (e.g. Windows or Linux) or empty; emulated hardware: modern PC, old PC with BIOS, laptop, without 3D graphics, Windows 11 with Secure Boot and TPM 2.0. Cores and memory via sliders, the PC runs in its own window",
  "Gibeon OS 5 „Jolly Jupiter“: großer Versionssprung – nach Merkur, Venus, Erde und Mars fliegt die Rakete jetzt zum Jupiter": "Gibeon OS 5 “Jolly Jupiter”: a big version jump – after Mercury, Venus, Earth and Mars the rocket now flies to Jupiter",
- "Gibeon OS 5 „Jolly Jupiter“": "Gibeon OS 5 “Jolly Jupiter”"
+ "Gibeon OS 5 „Jolly Jupiter“": "Gibeon OS 5 “Jolly Jupiter”",
+ "(bewegt)": "(animated)",
+ "Jupiter": "Jupiter",
+ "Jupiter – Standard (bewegt)": "Jupiter – default (animated)",
+ "Neuer bewegter Hintergrund „Jupiter“: ein großer Pastell-Jupiter dreht sich langsam über den bekannten Aurora-Wellen – mit Licht und Schatten auf der Kugel, schimmerndem Ring und drei Monden, die hinter dem Planeten verschwinden. „Aurora“ bleibt unter Aussehen wählbar": "New animated wallpaper “Jupiter”: a large pastel Jupiter slowly turns above the familiar Aurora waves – with light and shadow on the sphere, a shimmering ring and three moons that disappear behind the planet. “Aurora” can still be chosen under Appearance"
 }

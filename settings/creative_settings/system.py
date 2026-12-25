@@ -757,9 +757,16 @@ class LookModel(QObject):
         default = _look.default_wallpaper(self._builtin.parent.parent)
         if default.exists():
             images.append({"path": "", "url": QUrl.fromLocalFile(str(default)).toString(),
-                           "label": tr("Aurora – Standard (bewegt)")})
-        # Seit Dez. 2026 ist „Aurora“ der einzige mitgelieferte Hintergrund;
+                           "label": tr("Jupiter – Standard (bewegt)")})
+        # Gibeon OS 5: „Jupiter“ ist Standard, „Aurora“ (Gibeon OS 4) bleibt wählbar;
         # dazu kommen die eigenen Bilder aus dem Ordner „Bilder“.
+        for name, label in _look.SCENES:
+            if name == _look.DEFAULT_SCENE:
+                continue
+            folder = _look.scene_dir(self._builtin.parent.parent, name)
+            if folder is not None:
+                images.append({"path": _look.SCENE_PREFIX + name, "url": QUrl.fromLocalFile(str(folder / "bild.svg")).toString(),
+                               "label": label + " " + tr("(bewegt)")})
         home = Path.home()
         pics = home / "Bilder"
         if not pics.exists() and not pics.is_symlink():

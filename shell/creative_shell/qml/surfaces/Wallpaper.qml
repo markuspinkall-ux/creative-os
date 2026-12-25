@@ -498,7 +498,10 @@ Item {
                         ? Math.atan2(-(ly.rx || 0) * Math.sin(t) * Math.sin(tilt) + (ly.ry || 0) * Math.cos(t) * Math.cos(tilt),
                                      -(ly.rx || 0) * Math.sin(t) * Math.cos(tilt) - (ly.ry || 0) * Math.cos(t) * Math.sin(tilt)) * 180 / Math.PI
                         : (ly.angle || 0)
-                    z: ly.kind === "occluder" ? 20 : (ly.kind === "orbit" && behind > 0 ? 10 : 30 + index)
+                    // Eigene Ebenenhöhe (z) aus ebenen.json, sonst: Planet/Verdecker 20, Monde hinten 10, vorne darüber
+                    z: ly.kind === "orbit" ? (behind > 0 ? 10 : 30 + index)
+                     : ly.z !== undefined ? ly.z
+                     : ly.kind === "occluder" || ly.kind === "planet" ? 20 : 30 + index
                     anchors.fill: parent
                     visible: ly.kind !== "static" && (ly.kind !== "occluder" || occ.behindNow)
                     QtObject {
@@ -570,10 +573,49 @@ Item {
                             }
                         }
                     }
+                    // Art „planet“ (Jolly Jupiter): Kugel im Shader, die abgewickelte Textur dreht sich.
+                    // Läuft der Shader nicht, steht das fertige Planetenbild (still) an derselben Stelle.
+                    Item {
+                        id: planetBox
+                        readonly property bool active: lay.ly.kind === "planet"
+                        visible: active
+                        readonly property real rim: lay.ly.rand || 1.25
+                        width: active ? 2 * lay.ly.r * rim * lay.sc : 0
+                        height: width
+                        x: active ? lay.ly.cx * lay.sc - width / 2 : 0
+                        y: active ? lay.ly.cy * lay.sc - height / 2 : 0
+                        Image {
+                            id: planetTex
+                            visible: false
+                            source: planetBox.active ? wallAnim.d.folder + lay.ly.file : ""
+                            asynchronous: true
+                            smooth: true
+                        }
+                        ShaderEffect {
+                            id: planetFx
+                            anchors.fill: parent
+                            visible: planetBox.active && planetTex.status === Image.Ready && status !== ShaderEffect.Error
+                            readonly property var tex: planetTex
+                            readonly property real spin: ((wallAnim.phase * (lay.ly.speed || 1) + (lay.ly.ph || 0)) % 1 + 1) % 1
+                            readonly property real tilt: (lay.ly.tilt || 0) * Math.PI / 180
+                            readonly property real rim: planetBox.rim
+                            readonly property real px: Math.max(1, lay.ly.r * lay.sc)
+                            readonly property vector4d light: lay.ly.light ? Qt.vector4d(lay.ly.light[0], lay.ly.light[1], lay.ly.light[2], 0)
+                                                                            : Qt.vector4d(-0.62, -0.5, 0.62, 0)
+                            fragmentShader: planetBox.active ? Qt.resolvedUrl("../Creative/shaders/jupiter.frag.qsb") : ""
+                        }
+                        Image {
+                            anchors.fill: parent
+                            visible: planetBox.active && !planetFx.visible
+                            source: planetBox.active && lay.ly.still ? wallAnim.d.folder + lay.ly.still : ""
+                            sourceSize: Qt.size(width, height)
+                            asynchronous: true
+                        }
+                    }
                     Image {
-                        visible: !lay.sprite && lay.ly.kind !== "waves"
+                        visible: !lay.sprite && lay.ly.kind !== "waves" && lay.ly.kind !== "planet"
                         anchors.fill: parent
-                        source: wallAnim.scene && !lay.sprite && lay.ly.kind !== "static" && lay.ly.kind !== "waves" ? wallAnim.d.folder + lay.ly.file : ""
+                        source: wallAnim.scene && !lay.sprite && lay.ly.kind !== "static" && lay.ly.kind !== "waves" && lay.ly.kind !== "planet" ? wallAnim.d.folder + lay.ly.file : ""
                         sourceSize: Qt.size(width, height)
                         asynchronous: true
                         transform: Translate {
@@ -590,9 +632,11 @@ Item {
                         x: lay.px * lay.sc - width / 2
                         y: lay.py * lay.sc - height / 2
                         // nach links fliegend: spiegeln statt auf den Kopf drehen
-                        readonly property bool goesLeft: Math.abs(lay.heading) > 90
+                        // turn: false (Monde): nicht in Flugrichtung drehen, das Licht bleibt oben links
+                        readonly property bool turns: lay.ly.turn !== false
+                        readonly property bool goesLeft: turns && Math.abs(lay.heading) > 90
                         mirror: goesLeft
-                        rotation: goesLeft ? lay.heading - (lay.heading > 0 ? 180 : -180) : lay.heading
+                        rotation: !turns ? 0 : goesLeft ? lay.heading - (lay.heading > 0 ? 180 : -180) : lay.heading
                         source: wallAnim.scene && lay.sprite ? wallAnim.d.folder + lay.ly.file : ""
                         sourceSize: Qt.size((lay.ly.w || 100) * 2, (lay.ly.h || 50) * 2)
                         smooth: true
