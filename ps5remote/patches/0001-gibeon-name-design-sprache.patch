@@ -72,10 +72,175 @@ index 141eacc..3a8d290 100644
  
      function controllerButton(name) {
          let type = "deck";
+diff --git a/gui/src/qml/MainView.qml b/gui/src/qml/MainView.qml
+index bbb4af3..640e99d 100644
+--- a/gui/src/qml/MainView.qml
++++ b/gui/src/qml/MainView.qml
+@@ -101,7 +101,7 @@ Pane {
+                 Layout.fillHeight: true
+                 Layout.preferredWidth: 350
+                 flat: true
+-                text: "Create Steam Shortcut"
++                text: qsTr("Create Steam Shortcut")
+                 focusPolicy: Qt.NoFocus
+                 onClicked: root.showSteamShortcutDialog(false)
+                 Material.roundedScale: Material.SmallScale
+@@ -123,7 +123,7 @@ Pane {
+                 Layout.fillHeight: true
+                 Layout.preferredWidth: 400
+                 flat: true
+-                text: "Refresh PSN Hosts"
++                text: qsTr("Refresh PSN Hosts")
+                 icon.source: "qrc:/icons/r1.svg"
+                 focusPolicy: Qt.NoFocus
+                 onClicked: Chiaki.refreshPsnToken();
+@@ -144,7 +144,7 @@ Pane {
+                 Layout.fillHeight: true
+                 Layout.preferredWidth: 300
+                 flat: true
+-                text: "Add Manual Host"
++                text: qsTr("Add Manual Host")
+                 focusPolicy: Qt.NoFocus
+                 onClicked: root.showManualHostDialog()
+                 Material.roundedScale: Material.SmallScale
+diff --git a/gui/src/qml/PSNLoginDialog.qml b/gui/src/qml/PSNLoginDialog.qml
+index 50a7000..412e672 100644
+--- a/gui/src/qml/PSNLoginDialog.qml
++++ b/gui/src/qml/PSNLoginDialog.qml
+@@ -90,7 +90,7 @@ DialogView {
+                         Layout.fillHeight: true
+                         Layout.preferredWidth: 350
+                         flat: true
+-                        text: "reload + clear cookies"
++                        text: qsTr("reload + clear cookies")
+                         Image {
+                             anchors {
+                                 left: parent.left
+@@ -133,7 +133,7 @@ DialogView {
+                             source: "qrc:/icons/r1.svg"
+                         }
+                         focusPolicy: Qt.NoFocus
+-                        text: "Use external browser"
++                        text: qsTr("Use external browser")
+                         onClicked: {
+                             nativeLoginForm.visible = false;
+                             psnLoginToolbar.visible = false;
+@@ -185,7 +185,7 @@ DialogView {
+                 columnSpacing: 20
+                 Label {
+                     id: nativeErrorHeader
+-                    text: "Retrieving PSN account ID failed with error: "
++                    text: qsTr("Retrieving PSN account ID failed with error: ")
+                     Layout.fillHeight: true
+                     Layout.preferredWidth: 400
+                     Layout.leftMargin: 20
+@@ -200,7 +200,7 @@ DialogView {
+ 
+                 Label {
+                     id: retryButton
+-                    text: "Retry process"
++                    text: qsTr("Retry process")
+                     Layout.fillHeight: true
+                     Layout.preferredWidth: 300
+                     Layout.leftMargin: 20
+@@ -208,7 +208,7 @@ DialogView {
+                 C.Button {
+                     firstInFocusChain: true
+                     lastInFocusChain: true
+-                    text: "Retry"
++                    text: qsTr("Retry")
+                     onClicked: {
+                         nativeErrorGrid.visible = false;
+                         nativeErrorLabel.text = "";
+@@ -289,7 +289,7 @@ DialogView {
+             Label {
+                 id: errorHeader
+                 visible: false
+-                text: "Retrieving PSN account ID failed with error"
++                text: qsTr("Retrieving PSN account ID failed with error")
+             }
+ 
+             Label {
+diff --git a/gui/src/qml/PSNTokenDialog.qml b/gui/src/qml/PSNTokenDialog.qml
+index fd46d84..f5af66b 100644
+--- a/gui/src/qml/PSNTokenDialog.qml
++++ b/gui/src/qml/PSNTokenDialog.qml
+@@ -94,7 +94,7 @@ DialogView {
+                         Layout.fillHeight: true
+                         Layout.preferredWidth: 350
+                         flat: true
+-                        text: "reload + clear cookies"
++                        text: qsTr("reload + clear cookies")
+                         Image {
+                             anchors {
+                                 left: parent.left
+@@ -137,7 +137,7 @@ DialogView {
+                             source: "qrc:/icons/r1.svg"
+                         }
+                         focusPolicy: Qt.NoFocus
+-                        text: "Use external browser"
++                        text: qsTr("Use external browser")
+                         onClicked: {
+                             nativeTokenForm.visible = false;
+                             psnTokenToolbar.visible = false;
+@@ -189,7 +189,7 @@ DialogView {
+                 columnSpacing: 20
+                 Label {
+                     id: nativeErrorHeader
+-                    text: "Retrieving PSN account ID failed with error: "
++                    text: qsTr("Retrieving PSN account ID failed with error: ")
+                     Layout.fillHeight: true
+                     Layout.preferredWidth: 400
+                     Layout.leftMargin: 20
+@@ -204,7 +204,7 @@ DialogView {
+ 
+                 Label {
+                     id: retryButton
+-                    text: "Retry process"
++                    text: qsTr("Retry process")
+                     Layout.fillHeight: true
+                     Layout.preferredWidth: 300
+                     Layout.leftMargin: 20
+@@ -212,7 +212,7 @@ DialogView {
+                 C.Button {
+                     firstInFocusChain: true
+                     lastInFocusChain: true
+-                    text: "Retry"
++                    text: qsTr("Retry")
+                     onClicked: {
+                         nativeErrorGrid.visible = false;
+                         nativeErrorLabel.text = "";
 diff --git a/gui/src/qml/SettingsDialog.qml b/gui/src/qml/SettingsDialog.qml
-index bace3ca..851f843 100644
+index bace3ca..6d99937 100644
 --- a/gui/src/qml/SettingsDialog.qml
 +++ b/gui/src/qml/SettingsDialog.qml
+@@ -2216,7 +2216,7 @@ DialogView {
+ 
+                         Button {
+                             id: resetAllKeys
+-                            text: "Reset All Keys"
++                            text: qsTr("Reset All Keys")
+                             Layout.alignment: Qt.AlignRight
+                             property bool firstInFocusChain: true
+                             property bool lastInFocusChain: false
+@@ -2550,7 +2550,7 @@ DialogView {
+                             Layout.alignment: Qt.AlignHCenter
+                             id: controllerMappingChange
+                             firstInFocusChain: true
+-                            text: "Change Controller Mapping"
++                            text: qsTr("Change Controller Mapping")
+                             onClicked: controllerMappingDialog.show({
+                                 reset: false
+                             });
+@@ -2558,7 +2558,7 @@ DialogView {
+                         C.Button {
+                             Layout.alignment: Qt.AlignHCenter
+                             id: controllerMappingReset
+-                            text: "Reset Controller Mapping"
++                            text: qsTr("Reset Controller Mapping")
+                             onClicked: controllerMappingDialog.show({
+                                 reset: true
+                             });
 @@ -3136,8 +3136,10 @@ DialogView {
                      Layout.preferredWidth: 400
                      verticalAlignment: Text.AlignTop
