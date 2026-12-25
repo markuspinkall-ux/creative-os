@@ -1,0 +1,159 @@
+diff --git a/gui/src/main.cpp b/gui/src/main.cpp
+index 77dbe8f..f2a8a9c 100644
+--- a/gui/src/main.cpp
++++ b/gui/src/main.cpp
+@@ -20,6 +20,8 @@ int main(int argc, char *argv[]) { return real_main(argc, argv); }
+ #include <discoverymanager.h>
+ #include <qmlmainwindow.h>
+ #include <QApplication>
++#include <QTranslator>
++#include <QLocale>
+ #include <QtTypes>
+ 
+ #ifdef CHIAKI_ENABLE_CLI
+@@ -73,10 +75,10 @@ int real_main(int argc, char *argv[])
+ 	qRegisterMetaType<ChiakiRegistEventType>();
+ 	qRegisterMetaType<ChiakiLogLevel>();
+ 
+-	QGuiApplication::setOrganizationName("Chiaki");
+-	QGuiApplication::setApplicationName("Chiaki");
++	QGuiApplication::setOrganizationName("Gibeon");
++	QGuiApplication::setApplicationName("PS5 Remote");
+ 	QGuiApplication::setApplicationVersion(CHIAKI_VERSION);
+-	QGuiApplication::setApplicationDisplayName("chiaki-ng");
++	QGuiApplication::setApplicationDisplayName("PS5 Remote");
+ #if defined(Q_OS_MACOS)
+ 	// Use a plain CAMetalLayer for Vulkan windows. Qt's own layer presents in step with each
+ 	// live resize, but our swapchain presents from the render thread, so every resize step
+@@ -97,7 +99,7 @@ int real_main(int argc, char *argv[])
+ 		QGuiApplication::setDesktopFileName(qEnvironmentVariable("FLATPAK_ID"));
+ 	else
+ #endif
+-		QGuiApplication::setDesktopFileName("chiaki-ng");
++		QGuiApplication::setDesktopFileName("ps5-remote");
+ 
+ 	qputenv("QTWEBENGINE_CHROMIUM_FLAGS", "--disable-gpu");
+ #if defined(Q_OS_WIN)
+@@ -143,6 +145,12 @@ int real_main(int argc, char *argv[])
+ #endif
+ 	QApplication app(argc, argv);
+ 
++	// PS5 Remote (Gibeon OS): Oberfläche in der Sprache des Systems (Übersetzungen neben dem Programm)
++	static QTranslator gibeon_translator;
++	const QString gibeon_tr_dir = QCoreApplication::applicationDirPath() + "/../share/ps5-remote/translations";
++	if(gibeon_translator.load(QLocale(), "ps5remote", "_", gibeon_tr_dir))
++		app.installTranslator(&gibeon_translator);
++
+ #ifdef Q_OS_MACOS
+ 	QGuiApplication::setWindowIcon(QIcon(":/icons/chiaking_macos.svg"));
+ #else
+@@ -204,7 +212,7 @@ int real_main(int argc, char *argv[])
+ 		settings.SetCurrentProfile(parser.value(profile_option));
+ 	Settings alt_settings(parser.isSet(profile_option) ? "" : settings.GetCurrentProfile());
+ 	if(!settings.GetCurrentProfile().isEmpty())
+-		QGuiApplication::setApplicationDisplayName(QString("chiaki-ng:%1").arg(settings.GetCurrentProfile()));
++		QGuiApplication::setApplicationDisplayName(QString("PS5 Remote: %1").arg(settings.GetCurrentProfile()));
+ 	bool use_alt_settings = false;
+ 	if(!parser.isSet(profile_option))
+ 		use_alt_settings = true;
+diff --git a/gui/src/qml/Main.qml b/gui/src/qml/Main.qml
+index 141eacc..3a8d290 100644
+--- a/gui/src/qml/Main.qml
++++ b/gui/src/qml/Main.qml
+@@ -11,8 +11,9 @@ Item {
+     property bool initialAsk: false
+     readonly property bool preferSeparateStreamSettingsWindows: Chiaki.window.runtimeRendererBackend === 1 && Chiaki.session
+     property bool useSeparateStreamSettingsWindows: false
+-    Material.theme: Material.Dark
+-    Material.accent: "#00a7ff"
++    Material.theme: Material.Light
++    Material.accent: "#4f5be3"
++    Material.primary: "#4f5be3"
+ 
+     function controllerButton(name) {
+         let type = "deck";
+diff --git a/gui/src/qml/SettingsDialog.qml b/gui/src/qml/SettingsDialog.qml
+index bace3ca..851f843 100644
+--- a/gui/src/qml/SettingsDialog.qml
++++ b/gui/src/qml/SettingsDialog.qml
+@@ -3136,8 +3136,10 @@ DialogView {
+                     Layout.preferredWidth: 400
+                     verticalAlignment: Text.AlignTop
+                     wrapMode: Text.Wrap
+-                    text: "<h1>chiaki-ng</h1> by Street Pea, version %1
++                    text: "<h1>PS5 Remote</h1> für Gibeon OS, Version %1
++                        <h2>Fork von chiaki-ng</h2> by Street Pea
+                         <h2>Fork of Chiaki</h2> by Florian Markl at version 2.1.1
++                        <p>Quelltext und Änderungen: https://github.com/markuspinkall-ux/creative-os/tree/main/ps5remote</p>
+ 
+                         <p>This program is free software: you can redistribute it and/or modify
+                         it under the terms of the GNU Affero General Public License version 3
+diff --git a/gui/src/qml/StreamMenuWindow.qml b/gui/src/qml/StreamMenuWindow.qml
+index 3a860cc..30eccd0 100644
+--- a/gui/src/qml/StreamMenuWindow.qml
++++ b/gui/src/qml/StreamMenuWindow.qml
+@@ -7,6 +7,7 @@ import QtQuick.Window
+ import org.streetpea.chiaking
+ 
+ Window {
++    Material.theme: Material.Dark      // PS5 Remote: über dem Spielbild bleibt es dunkel
+     id: streamMenuWindow
+ 
+     property bool open: false
+diff --git a/gui/src/qml/StreamView.qml b/gui/src/qml/StreamView.qml
+index 7f8f530..147ee0e 100644
+--- a/gui/src/qml/StreamView.qml
++++ b/gui/src/qml/StreamView.qml
+@@ -9,6 +9,7 @@ import org.streetpea.chiaking
+ import "controls" as C
+ 
+ Item {
++    Material.theme: Material.Dark      // PS5 Remote: über dem Spielbild bleibt es dunkel
+     id: view
+ 
+     readonly property var hostWindow: view.Window.window
+diff --git a/gui/src/qml/qtquickcontrols2.conf b/gui/src/qml/qtquickcontrols2.conf
+index 8932a6a..39a8559 100644
+--- a/gui/src/qml/qtquickcontrols2.conf
++++ b/gui/src/qml/qtquickcontrols2.conf
+@@ -2,8 +2,12 @@
+ Style=Material
+ 
+ [Material]
+-Theme=Dark
+-Accent=#00a7ff
++Theme=Light
++Accent=#4f5be3
++Primary=#4f5be3
++Background=#eef0f8
++Foreground=#1b1f3a
+ 
+ [Material\Font]
+-PixelSize=20
++Family=Inter
++PixelSize=16
+diff --git a/gui/src/qmlmainwindow.cpp b/gui/src/qmlmainwindow.cpp
+index 93e0afa..72477d4 100644
+--- a/gui/src/qmlmainwindow.cpp
++++ b/gui/src/qmlmainwindow.cpp
+@@ -167,7 +167,7 @@ public:
+         valueFont.setPixelSize(18);
+         valueFont.setBold(true);
+ 
+-        bitrateRow = makeRow(tr("Mbps"), QColor(QStringLiteral("#00a7ff")), titleFont, valueFont, bitrateValue);
++        bitrateRow = makeRow(tr("Mbps"), QColor(QStringLiteral("#7d8cff")), titleFont, valueFont, bitrateValue);
+         queueRow = makeRow(tr("queue depth avg"), QColor(QStringLiteral("#90caf9")), titleFont, valueFont, queueDepthValue);
+         pendingRow = makeRow(tr("pending frame age"), QColor(QStringLiteral("#90caf9")), titleFont, valueFont, pendingAgeValue);
+         packetLossRow = makeRow(tr("packet loss"), QColor(QStringLiteral("#ef9a9a")), titleFont, valueFont, packetLossValue);
+@@ -2881,9 +2881,9 @@ void QmlMainWindow::setSettings(Settings *new_settings)
+     QString profile = settings->GetCurrentProfile();
+     qCCritical(chiakiGui) << "Current Profile: " << profile;
+     if(profile.isEmpty())
+-        QGuiApplication::setApplicationDisplayName("chiaki-ng");
++        QGuiApplication::setApplicationDisplayName("PS5 Remote");
+     else
+-        QGuiApplication::setApplicationDisplayName(QString("chiaki-ng:%1").arg(profile));
++        QGuiApplication::setApplicationDisplayName(QString("PS5 Remote: %1").arg(profile));
+     this->setTitle(QGuiApplication::applicationDisplayName());
+ }
+ 

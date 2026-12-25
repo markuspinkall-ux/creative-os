@@ -1,0 +1,40 @@
+name: PS5 Remote prüfen
+# Baut den Gibeon-Fork von chiaki-ng schnell in einem Fedora-Container (wie die Bau-Stufe im
+# Containerfile), startet ihn ohne Bildschirm und listet die Laufzeit-Pakete.
+on:
+  push:
+    branches: ["main", "claude/**", "ps5-remote"]
+    paths: [ps5remote/**, .github/workflows/ps5remote-pruefung.yml]
+  workflow_dispatch:
+jobs:
+  bauen:
+    runs-on: ubuntu-24.04
+    container: registry.fedoraproject.org/fedora:44
+    timeout-minutes: 60
+    steps:
+      - name: Git
+        run: dnf install -y git
+      - uses: actions/checkout@v4
+      - name: Bauen
+        run: PREFIX=/opt/ps5-remote WORK=/tmp/ps5 sh ps5remote/build.sh
+      - name: Laufzeit-Pakete
+        run: |
+          ldd /opt/ps5-remote/bin/ps5-remote | tee /tmp/ldd.txt
+          ! grep -q "not found" /tmp/ldd.txt
+          awk '/=> \//{print $3}' /tmp/ldd.txt | xargs rpm -qf --qf '%{NAME}\n' | sort -u
+      - name: Starten ohne Bildschirm
+        run: |
+          dnf install -y --setopt=install_weak_deps=False xorg-x11-server-Xvfb mesa-dri-drivers mesa-vulkan-drivers ImageMagick
+          export HOME=/tmp/home XDG_RUNTIME_DIR=/tmp/rt; mkdir -p $HOME $XDG_RUNTIME_DIR; chmod 700 $XDG_RUNTIME_DIR
+          Xvfb :99 -screen 0 1280x800x24 & sleep 2
+          DISPLAY=:99 QT_QUICK_BACKEND=software /opt/ps5-remote/bin/ps5-remote > /tmp/log.txt 2>&1 & PID=$!
+          sleep 15
+          DISPLAY=:99 import -window root /tmp/ps5-remote.png || true
+          kill $PID 2>/dev/null || true
+          cat /tmp/log.txt | tail -40
+          test -s /tmp/ps5-remote.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ps5-remote
+          path: /tmp/ps5-remote.png
