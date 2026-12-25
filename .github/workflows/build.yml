@@ -70,7 +70,7 @@ jobs:
         run: python3 -m unittest tests/test_cut.py
 
       - name: PS5 Remote – Fork-Dateien, Übersetzung und Startmenü prüfen
-        run: python3 -m unittest tests/test_ps5remote.py
+        run: python3 -m unittest tests/test_ps5remote.py tests/test_browser_passkey.py
 
       - name: Lesestift – Katalog, Stift und Laden prüfen
         run: python3 -m unittest tests/test_lesestift.py
