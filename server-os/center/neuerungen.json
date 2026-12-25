@@ -1,5 +1,17 @@
 [
   {
+    "datum": "2026-12-25",
+    "titel": "Gibeon-OS-Webseite und Forum im Gibeon-Design",
+    "neu": [
+      "Neu im Shop: „Gibeon OS Webseite“ – holt die offizielle Gibeon-OS-Webseite von GitHub auf den Server, wahlweise in eine vorhandene Webseite (z. B. creaos.duckdns.org) oder als neue Webseite mit eigener Adresse und HTTPS. Neue Fassungen gleicht der Server alle 30 Minuten selbst ab; eigene Dateien, Spiele und Anwendungen in Unterordnern (z. B. /forum) bleiben dabei unangetastet."
+    ],
+    "verbessert": [
+      "Klassik Neo Forum 0.2 im Gibeon-Design: heller Aurora-Hintergrund, Glas-Leiste oben, Indigo-Akzente, runde Karten und die Schrift Inter – im Admin-Bereich unter Einstellungen → Design lässt sich das klassische Aussehen wieder wählen.",
+      "Anwendungen im Shop haben jetzt einen Knopf „Aktualisieren“: holt die neueste Fassung von GitHub, Beiträge, Mitglieder und Zugangsdaten bleiben erhalten."
+    ],
+    "behoben": []
+  },
+  {
     "datum": "2026-12-24",
     "titel": "Neues Design",
     "neu": [

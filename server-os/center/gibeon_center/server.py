@@ -124,6 +124,11 @@ def shop_installieren(h, q, b, eid):
     return {"auftrag": shop.installiere(eid, b if isinstance(b, dict) else {})}
 
 
+@route("POST", "/api/shop/([a-z0-9-]+)/aktualisieren")
+def shop_aktualisieren(h, q, b, eid):
+    return {"auftrag": shop.aktualisiere(eid)}
+
+
 @route("POST", "/api/shop/([a-z0-9-]+)/entfernen")
 def shop_entfernen(h, q, b, eid):
     return {"auftrag": shop.entferne(eid)}
