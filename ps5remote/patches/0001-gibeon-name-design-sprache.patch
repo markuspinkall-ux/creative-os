@@ -214,10 +214,10 @@ index 0000000..cab7823
 +    Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 1; color: "#e1e4f0" }
 +}
 diff --git a/gui/src/qml/Main.qml b/gui/src/qml/Main.qml
-index 141eacc..7aeaa5a 100644
+index 141eacc..4b77dce 100644
 --- a/gui/src/qml/Main.qml
 +++ b/gui/src/qml/Main.qml
-@@ -11,8 +11,14 @@ Item {
+@@ -11,8 +11,13 @@ Item {
      property bool initialAsk: false
      readonly property bool preferSeparateStreamSettingsWindows: Chiaki.window.runtimeRendererBackend === 1 && Chiaki.session
      property bool useSeparateStreamSettingsWindows: false
@@ -230,10 +230,19 @@ index 141eacc..7aeaa5a 100644
 +    Material.background: "#fbfbfe"
 +    Material.roundedScale: Material.ExtraLargeScale
 +
-+    Aurora { anchors.fill: parent; z: -1 }
  
      function controllerButton(name) {
          let type = "deck";
+@@ -249,7 +254,8 @@ Item {
+             stack.replace(stack.get(0), autoConnectViewComponent, {}, StackView.Immediate);
+     }
+ 
+-    Pane {
++    // Gibeon OS: Aurora-Hintergrund statt grauer Fläche (nicht während das Spielbild läuft)
++    Aurora {
+         anchors.fill: parent
+         visible: !Chiaki.window.hasVideo && !Chiaki.window.keepVideo
+     }
 @@ -462,7 +468,7 @@ Item {
          x: Math.round((root.width - width) / 2)
          y: Math.round((root.height - height) / 2)
@@ -253,7 +262,7 @@ index 141eacc..7aeaa5a 100644
                      Image {
                          anchors {
 diff --git a/gui/src/qml/MainView.qml b/gui/src/qml/MainView.qml
-index bbb4af3..4035017 100644
+index bbb4af3..b164bca 100644
 --- a/gui/src/qml/MainView.qml
 +++ b/gui/src/qml/MainView.qml
 @@ -8,6 +8,7 @@ import org.streetpea.chiaking
@@ -319,7 +328,7 @@ index bbb4af3..4035017 100644
                  visible: typeof Chiaki.createSteamShortcut === "function"
                  Image {
                      anchors {
-@@ -120,34 +126,26 @@ Pane {
+@@ -120,34 +126,28 @@ Pane {
              }
  
              Button {
@@ -355,6 +364,8 @@ index bbb4af3..4035017 100644
 -                flat: true
 -                text: "Add Manual Host"
 +                highlighted: true
++                leftPadding: 54
++                rightPadding: 22
 +                text: qsTr("Add Manual Host")
                  focusPolicy: Qt.NoFocus
                  onClicked: root.showManualHostDialog()
@@ -363,7 +374,7 @@ index bbb4af3..4035017 100644
                  Image {
                      anchors {
                          left: parent.left
-@@ -163,15 +161,26 @@ Pane {
+@@ -163,15 +163,26 @@ Pane {
  
              Button {
                  id: settingsButton
@@ -387,15 +398,15 @@ index bbb4af3..4035017 100644
 +                Layout.preferredHeight: 52
 +                Layout.preferredWidth: 52
 +                flat: true
-+                text: "✕"
-+                font.pixelSize: 22
++                text: "×"
++                font.pixelSize: 34
 +                focusPolicy: Qt.NoFocus
 +                onClicked: Qt.quit()
 +                Material.roundedScale: Material.FullScale
              }
          }
      }
-@@ -181,11 +190,13 @@ Pane {
+@@ -181,11 +192,13 @@ Pane {
          keyNavigationWraps: true
          anchors {
              top: toolBar.bottom
@@ -410,7 +421,7 @@ index bbb4af3..4035017 100644
          clip: true
          model: Chiaki.hosts
          onCountChanged: {
-@@ -209,8 +220,15 @@ Pane {
+@@ -209,8 +222,15 @@ Pane {
              visible: modelData.display
              id: delegate
              width: parent ? parent.width : 0
@@ -427,7 +438,7 @@ index bbb4af3..4035017 100644
              onClicked: connectToHost()
  
              function connectToHost() {
-@@ -241,12 +259,12 @@ Pane {
+@@ -241,12 +261,12 @@ Pane {
              RowLayout {
                  anchors {
                      fill: parent
@@ -445,7 +456,7 @@ index bbb4af3..4035017 100644
  
                  Image {
                      Layout.fillHeight: true
-@@ -322,7 +340,7 @@ Pane {
+@@ -322,7 +342,7 @@ Pane {
                          focusPolicy: Qt.NoFocus
                          visible: modelData.manual || (modelData.discovered && !modelData.registered)
                          onClicked: delegate.deleteHost()
@@ -454,7 +465,7 @@ index bbb4af3..4035017 100644
  
                          Image {
                              anchors {
-@@ -347,7 +365,7 @@ Pane {
+@@ -347,7 +367,7 @@ Pane {
                          visible: modelData.registered && !modelData.duid && !modelData.discovered
                          focusPolicy: Qt.NoFocus
                          onClicked: delegate.wakeUpHost()
@@ -463,7 +474,7 @@ index bbb4af3..4035017 100644
  
                          Image {
                              anchors {
-@@ -372,7 +390,7 @@ Pane {
+@@ -372,7 +392,7 @@ Pane {
                          visible: modelData.registered
                          focusPolicy: Qt.NoFocus
                          onClicked: delegate.setConsolePin()
@@ -472,7 +483,7 @@ index bbb4af3..4035017 100644
  
                          Image {
                              anchors {
-@@ -399,9 +417,9 @@ Pane {
+@@ -399,9 +419,9 @@ Pane {
              margins: 20
          }
          icon.source: "qrc:/icons/discover-" + (checked ? "" : "off-") + "24px.svg"
@@ -485,7 +496,7 @@ index bbb4af3..4035017 100644
          focusPolicy: Qt.NoFocus
          checkable: true
          checked: Chiaki.discoveryEnabled
-@@ -416,6 +434,8 @@ Pane {
+@@ -416,6 +436,8 @@ Pane {
              margins: 20
          }
          text: Qt.application.version
@@ -494,7 +505,7 @@ index bbb4af3..4035017 100644
      }
  
      Image {
-@@ -428,7 +448,7 @@ Pane {
+@@ -428,7 +450,7 @@ Pane {
              target: logoImage
              property: "opacity"
              from: 0.05
