@@ -7,7 +7,10 @@
     ],
     "verbessert": [
       "Klassik Neo Forum 0.2 im Gibeon-Design: heller Aurora-Hintergrund, Glas-Leiste oben, Indigo-Akzente, runde Karten und die Schrift Inter – im Admin-Bereich unter Einstellungen → Design lässt sich das klassische Aussehen wieder wählen.",
-      "Anwendungen im Shop haben jetzt einen Knopf „Aktualisieren“: holt die neueste Fassung von GitHub, Beiträge, Mitglieder und Zugangsdaten bleiben erhalten."
+      "Anwendungen im Shop haben jetzt einen Knopf „Aktualisieren“: holt die neueste Fassung von GitHub, Beiträge, Mitglieder und Zugangsdaten bleiben erhalten.",
+      "Gibeon-OS-Webseite: liegt in der gewählten Webseite schon das Klassik Neo Forum (z. B. /forum), wird es beim Import gleich mit aufs neue Gibeon-Design gebracht.",
+      "Klassik Neo Forum 0.2.1: Knopf „Zur Webseite“ oben links – erscheint von selbst, wenn das Forum in einem Unterordner liegt, und lässt sich im Admin-Bereich einstellen.",
+      "Das Server Center lädt sich nach einem Update von selbst neu, damit keine alten Formulare mehr erscheinen."
     ],
     "behoben": []
   },

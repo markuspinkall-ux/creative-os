@@ -136,7 +136,9 @@ def installiere(daten):
     daten = daten or {}
     if _seite():
         raise Fehler(tr("Die Gibeon-OS-Webseite ist schon installiert."))
-    vorhanden = str(daten.get("seite", "")).strip()
+    # „eltern“: ein noch offenes Server Center von vor dem Update schickt das Forum-Formular – dann
+    # einfach in die gewählte Webseite übernehmen, Forum-Angaben (Admin, Unterordner) gelten hier nicht
+    vorhanden = str(daten.get("seite") or daten.get("eltern") or "").strip()
     if vorhanden:
         s = next((x for x in sites.lade() if x["name"] == vorhanden), None)
         if not s or not sites.unterordner_moeglich(s):
@@ -181,7 +183,16 @@ def installiere(daten):
         log("\n" + tr("Fertig! Die Gibeon-OS-Webseite ist unter {v0} erreichbar ({v1} Dateien). "
                       "Neue Fassungen holt der Server ab jetzt selbst.", v0=f"{schema}://{s['adresse']}", v1=len(dateien)) + "\n")
 
-    return AUFTRAEGE.starte(tr("Gibeon OS Webseite installieren"), [laden, einrichten])
+    schritte = [laden, einrichten]
+    # Liegt in der Webseite schon das Klassik Neo Forum (z. B. /forum), kommt es gleich mit aufs neue
+    # Gibeon-Design – samt Knopf „Zur Webseite“. Beiträge, Mitglieder und Zugangsdaten bleiben.
+    if vorhanden:
+        from . import anwendungen
+        foren = [x["name"] for x in sites.lade() if x.get("eltern") == vorhanden and x.get("anwendung")
+                 and anwendungen.eintrag(x["anwendung"])]
+        for aid in {x["anwendung"] for x in sites.lade() if x["name"] in foren}:
+            schritte += anwendungen.aktualisier_schritte(aid, nur=foren)
+    return AUFTRAEGE.starte(tr("Gibeon OS Webseite installieren"), schritte)
 
 
 def aktualisiere_jetzt(log=print, erzwingen=False):

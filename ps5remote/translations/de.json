@@ -451,5 +451,15 @@
   "You have disabled video in your settings.\\nTo re-enable change Audio/Video to Audio and Video Enabled in the General tab of the settings.": "Du hast das Bild in den Einstellungen ausgeschaltet.\\nZum Einschalten unter Allgemein › Ton/Bild „Ton und Bild an“ wählen.",
   "Zero-Copy": "Ohne Kopieren",
   "Zoom": "Zoom",
-  "Zoom [adjust zoom using slider in stream menu]": "Zoom [Stärke im Spielmenü per Regler]"
+  "Zoom [adjust zoom using slider in stream menu]": "Zoom [Stärke im Spielmenü per Regler]",
+  "In rest mode": "Im Ruhemodus",
+  "Switched on": "Eingeschaltet",
+  "Found in your home network": "Im Heimnetz gefunden",
+  "Not found right now": "Gerade nicht erreichbar",
+  "Search for consoles in your home network": "Konsolen im Heimnetz suchen",
+  "In your home network": "Im Heimnetz",
+  "Wake up and play": "Aufwecken und spielen",
+  "Play": "Spielen",
+  "No console yet": "Noch keine Konsole",
+  "Switch on your PS5 or put it in rest mode – it appears here as soon as it is found in your home network. You can also add it by its address.": "Schalte deine PS5 ein oder in den Ruhemodus – sie erscheint hier, sobald sie im Heimnetz gefunden wird. Du kannst sie auch über ihre Adresse hinzufügen."
 }

@@ -170,7 +170,13 @@ def aktualisiere(aid):
     """Neueste Version von GitHub über die Installation(en) legen – Datenbank, Beiträge und Zugangsdaten
     bleiben. Neue Tabellen legt die Anwendung beim ersten Aufruf selbst an."""
     a = eintrag(aid)
-    drin = installationen(a)
+    return AUFTRAEGE.starte(tr("{v0} aktualisieren", v0=a["name"]), aktualisier_schritte(aid))
+
+
+def aktualisier_schritte(aid, nur=None):
+    """Die Schritte zum Aktualisieren – nur: nur diese Installationen (z. B. das Forum einer Webseite)."""
+    a = eintrag(aid)
+    drin = [s for s in installationen(a) if nur is None or s["name"] in nur]
     if not drin:
         raise Fehler(tr("{v0} ist nicht installiert.", v0=a["name"]))
     download = os.path.join(STATE, "downloads", aid)
@@ -211,7 +217,7 @@ def aktualisiere(aid):
         finally:
             shutil.rmtree(download, ignore_errors=True)
 
-    return AUFTRAEGE.starte(tr("{v0} aktualisieren", v0=a["name"]), [holen, drueber])
+    return [holen, drueber]
 
 
 def entferne(aid):
