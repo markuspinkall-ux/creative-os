@@ -7,7 +7,9 @@
       "Neue App PS5 Remote: die PS5 (oder PS4) übers Netzwerk auf dem PC spielen – im Heimnetz oder unterwegs über PSN, mit DualSense-Controller samt Vibration, bis 1080p mit 60 Bildern, HDR; eigener Gibeon-Fork von chiaki-ng im hellen Design und auf Deutsch, im Startmenü unter Spiele"
     ],
     "verbessert": [],
-    "behoben": []
+    "behoben": [
+      "Mini-Player: Fragt Twitch im Chat nach Cookies und Werbung, öffnet sich der Chat dafür einmal groß – die Knöpfe passten nicht in die kleine Chat-Karte, der Chat blieb deshalb unsichtbar"
+    ]
   },
   {
     "datum": "2026-12-24",
