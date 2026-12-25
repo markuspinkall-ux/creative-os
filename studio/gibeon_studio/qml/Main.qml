@@ -226,6 +226,7 @@ ApplicationWindow {
                             CButton { Layout.fillWidth: true; text: I18n.tr("+ Kamera"); onClicked: selectAt(studio.addSource("camera")) }
                             CButton { Layout.fillWidth: true; text: I18n.tr("+ Capture-Karte"); onClicked: selectAt(studio.addSource("capture")) }
                             CButton { Layout.fillWidth: true; text: I18n.tr("+ Bild"); onClicked: imagePicker.open() }
+                            CButton { Layout.fillWidth: true; Layout.columnSpan: 2; text: I18n.tr("+ Handy als Kamera (übers Heimnetz)"); onClicked: selectAt(studio.addSource("handy")) }
                             CButton { Layout.fillWidth: true; Layout.columnSpan: 2; text: I18n.tr("+ Browserquelle (Alerts, Spenden, Subs …)"); onClicked: selectAt(studio.addSource("browser")) }
                         }
                         // Elgato-Karten ohne Treiber: lieber klar sagen als still nichts zeigen
@@ -356,6 +357,68 @@ ApplicationWindow {
                                     color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11
                                 }
                                 CButton { Layout.fillWidth: true; text: I18n.tr("Seite neu laden"); onClicked: win.webReload++ }
+                            }
+                            // Handy als Kamera: QR-Code zum Verbinden, Zustand, Hoch-/Querformat
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                visible: !!win.selItem && win.selItem.kind === "handy"
+                                spacing: 8
+                                readonly property var h: win.selItem && win.selItem.kind === "handy" ? win.selItem : ({})
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 12
+                                    Rectangle {
+                                        Layout.preferredWidth: 132
+                                        Layout.preferredHeight: 132
+                                        radius: 14
+                                        color: "white"
+                                        border.color: Theme.hairline
+                                        Image {
+                                            anchors.fill: parent
+                                            anchors.margins: 6
+                                            source: parent.parent.parent.h.handyQr || ""
+                                            sourceSize.width: 240
+                                            sourceSize.height: 240
+                                            smooth: false
+                                            fillMode: Image.PreserveAspectFit
+                                        }
+                                    }
+                                    ColumnLayout {
+                                        Layout.fillWidth: true
+                                        spacing: 6
+                                        RowLayout {
+                                            spacing: 6
+                                            Rectangle { width: 9; height: 9; radius: 4.5; color: parent.parent.parent.parent.h.handyOn ? Theme.ok : Theme.textMuted }
+                                            Text {
+                                                text: parent.parent.parent.parent.h.handyOn ? I18n.tr("Handy verbunden") : I18n.tr("Wartet aufs Handy")
+                                                color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true
+                                            }
+                                        }
+                                        Text {
+                                            Layout.fillWidth: true
+                                            wrapMode: Text.WordWrap
+                                            text: I18n.tr("QR-Code mit der Handy-Kamera scannen, „Kamera starten“ tippen. Beim ersten Mal warnt der Browser vor dem Zertifikat: „Erweitert“ › „Weiter“ – die Verbindung bleibt in deinem Heimnetz.")
+                                            color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11
+                                        }
+                                    }
+                                }
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: parent.h.handyUrl || parent.h.handyFehler || ""
+                                    elide: Text.ElideMiddle
+                                    color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11
+                                }
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 6
+                                    CSwitch {
+                                        checked: !!parent.parent.h.hochkant
+                                        label: I18n.tr("Hochformat")
+                                        onToggled: (v) => studio.setItem(win.selIndex, "hochkant", v)
+                                    }
+                                    Text { text: I18n.tr("Hochformat (Handy senkrecht)"); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12; Layout.fillWidth: true }
+                                    CButton { text: I18n.tr("Neuer Link"); onClicked: studio.setItem(win.selIndex, "neuerLink", true) }
+                                }
                             }
                             RowLayout {
                                 Layout.fillWidth: true
@@ -2077,7 +2140,8 @@ ApplicationWindow {
             spacing: 4
             SvgIcon {
                 name: sr.item.kind === "screen" ? "pc" : sr.item.kind === "image" ? "image" : sr.item.kind === "capture" ? "capture"
-                      : sr.item.kind === "browser" ? "browser" : sr.item.kind === "umfrage" ? "list" : "video"
+                      : sr.item.kind === "browser" ? "browser" : sr.item.kind === "umfrage" ? "list"
+                      : sr.item.kind === "handy" ? "phone" : "video"
                 size: 16
                 opacity: sr.item.hidden ? 0.4 : 1
             }

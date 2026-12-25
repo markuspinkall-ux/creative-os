@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import re
+import secrets
 import socket
 import shutil
 import subprocess
@@ -22,7 +23,7 @@ from PySide6.QtCore import Property, QObject, QProcess, QSocketNotifier, Qt, QTi
 from PySide6.QtGui import QColor, QDesktopServices, QImage, QImageReader, QPainter
 from PySide6.QtQuick import QQuickPaintedItem
 
-from . import engine, geraete, konten, umfrage
+from . import engine, geraete, handy, konten, umfrage
 
 try:
     from .audio_routing import matching_audio
@@ -93,7 +94,7 @@ SOURCE_KEYS = ("canvas", "audio", "rec_inhalt")
 INGEST = {"twitch": "rtmp://ingest.global-contribute.live-video.net/app",
           "youtube": "rtmp://a.rtmp.youtube.com/live2"}
 KINDS = {"screen": tr("Bildschirm"), "camera": tr("Kamera"), "capture": "Capture-Karte", "image": tr("Bild"),
-         "browser": tr("Browserquelle"), "umfrage": tr("Umfrage"), "test": "Test"}
+         "browser": tr("Browserquelle"), "umfrage": tr("Umfrage"), "handy": tr("Handy-Kamera"), "test": "Test"}
 
 
 def user_dir(kind, fallback):
@@ -304,6 +305,9 @@ def item_key(item):
         return f"test:{item['id']}"
     if k == "umfrage":
         return "umfrage"
+    if k == "handy":
+        # Handy-Kamera: eigene Quelle je Ebene (jedes Handy hat seinen eigenen Link)
+        return f"handy:{item['id']}:{item.get('bw', 1280)}x{item.get('bh', 720)}"
     if k == "browser":
         # gleiche Seite in gleicher Größe = eine Quelle, auch über mehrere Szenen
         return f"web:{item.get('bw', 800)}x{item.get('bh', 600)}:{item['url']}" if item.get("url") else None
@@ -504,6 +508,12 @@ class Studio(QObject):
         self._bc_status_said = ""
         self._save_later = QTimer(self, singleShot=True, interval=600, timeout=self._save)
         self.mixer.on_frame = self._on_frame
+        # Handy als Kamera: kleiner HTTPS-Server im Heimnetz, startet mit der ersten Handy-Ebene
+        self.handy = handy.HandyServer(auf_bild=self._handy_bild, auf_video=self._handy_video)
+        self._handy_dek = {}            # Ebenen-ID → (Dekoder, Ziel-appsrc, b, h)
+        self._handy_lock = threading.Lock()
+        self._handy_ziele = {}          # Ebenen-ID → (Quellen-Schlüssel, b, h)
+        self._handy_status = {}
         self._poll = QTimer(self, interval=100, timeout=self._poll_engine)
         self._clock = QTimer(self, interval=1000, timeout=self.changed.emit)
         self.refreshDevices()
@@ -517,6 +527,7 @@ class Studio(QObject):
         if self._wants_screen():
             self._screen_wanted = True
             self._start_portal()
+        self._handy_abgleichen()
         self._check_ki()
         self._rebuild()
         for name, acc in self.accounts.items():
@@ -624,7 +635,8 @@ class Studio(QObject):
                         "keySoft": it.get("keySoft", engine.KEY_SOFT[2]),
                         "hidden": it.get("hidden", False), "ok": item_key(it) is not None,
                         "virtual": is_virtual(names.get(it.get("device"), "")),
-                        "url": it.get("url", ""), "bw": it.get("bw", 800), "bh": it.get("bh", 600)})
+                        "url": it.get("url", ""), "bw": it.get("bw", 800), "bh": it.get("bh", 600),
+                        **(self._handy_info(it) if it["kind"] == "handy" else {})})
         return out
 
     state = Property("QVariantMap", lambda self: self._state(), notify=changed)
@@ -874,7 +886,8 @@ class Studio(QObject):
         if k == "test":
             return {"key": key, "type": "test", "pattern": it.get("pattern", "smpte"), "green": bool(it.get("green")),
                     "keyTol": it.get("keyTol", engine.KEY_TOL[2]), "keySoft": it.get("keySoft", engine.KEY_SOFT[2])}
-        if k in ("browser", "umfrage"):
+        if k in ("browser", "umfrage", "handy"):
+            # Handy-Kamera: die Bilder kommen übers Heimnetz und gehen wie bei Browserquellen ins Mischpult
             return {"key": key, "type": "browser", "w": it.get("bw", 800), "h": it.get("bh", 600)}
         return None
 
@@ -952,7 +965,7 @@ class Studio(QObject):
         return layout, rounds
 
     # Spiel-Aufnahme: was in die Aufnahme darf (Rest wie Overlays, Bilder, Browser, Umfrage bleibt draußen)
-    REC_KINDS = {"spiel": {"screen", "capture"}, "kamera": {"screen", "capture", "camera"}}
+    REC_KINDS = {"spiel": {"screen", "capture"}, "kamera": {"screen", "capture", "camera", "handy"}}
 
     def _rec_layout(self, layout):
         """Anordnung nur für die Aufnahme – None, wenn sie alles wie im Bild zeigt."""
@@ -969,6 +982,7 @@ class Studio(QObject):
 
     def _structure(self):
         """Quellen haben sich geändert: neu aufbauen – oder während Stream/Aufnahme live nachladen."""
+        self._handy_abgleichen()
         if self._wants_screen() != self._screen_wanted:
             self._screen_wanted = self._wants_screen()
             if self._screen_wanted and self.screen is None:
@@ -1065,6 +1079,14 @@ class Studio(QObject):
             items.insert(0, new_item(self.cfg, "screen"))
             self._structure()
             return 0
+        if kind == "handy":
+            # Handy als Kamera: 16:9, unten rechts, abgerundet – frei verschieb- und skalierbar
+            it = new_item(self.cfg, "handy", bw=1920, bh=1080, aspect=1920 / 1080, w=0.36, round=True,
+                          token=secrets.token_urlsafe(18), name=tr("Handy-Kamera"))
+            it["x"], it["y"] = 1 - 0.36 - 0.02, 1 - 0.36 - 0.035
+            items.append(it)
+            self._structure()
+            return len(items) - 1
         if kind == "browser":
             # z. B. StreamElements/Streamlabs-Alerts: oben rechts, 800×600, Adresse trägt man danach ein
             it = new_item(self.cfg, "browser", url="", bw=800, bh=600, aspect=800 / 600, w=0.32)
@@ -1134,7 +1156,22 @@ class Studio(QObject):
     def setItem(self, index, field, value):
         it = self._item(index)
         if not it or field not in ("device", "round", "hidden", "green", "name", "url", "bw", "bh",
-                                   "opacity", "keyTol", "keySoft", "keyReset"):
+                                   "opacity", "keyTol", "keySoft", "keyReset", "hochkant", "neuerLink"):
+            return
+        if it["kind"] == "handy" and field in ("hochkant", "neuerLink"):
+            if field == "neuerLink":
+                it["token"] = secrets.token_urlsafe(18)       # alter Link gilt nicht mehr
+                self._handy_abgleichen()
+                self._save_later.start()
+                self.changed.emit()
+                return
+            quer = not bool(value)
+            # Hochformat (Handy senkrecht) oder Querformat: gleiche Höhe im Bild, Ebene passt sich an
+            hoehe = item_height(it)
+            it["bw"], it["bh"] = (1920, 1080) if quer else (1080, 1920)
+            it["aspect"] = it["bw"] / it["bh"]
+            it["w"] = max(0.05, min(1.0, hoehe * it["aspect"] / CANVAS_ASPECT))
+            self._structure()
             return
         if field == "opacity":
             it["opacity"] = round(max(0.05, min(1.0, float(value or 0))), 3)
@@ -1244,10 +1281,16 @@ class Studio(QObject):
         if self.live or self.recording:
             return
         self._dirty = False
+        # Handy-Dekoder liefern direkt ins Mischpult: vor dem Umbau anhalten (sie starten beim nächsten Bild neu)
+        with self._handy_lock:
+            for d in self._handy_dek.values():
+                d[0].schliesse()
+            self._handy_dek = {}
         sources, audio = self._sources()
         layout, rounds = self._layout()
         try:
-            self.mixer.build(self.cfg, sources, audio, layout, rounds, self._rec_layout(layout))
+            with self._handy_lock:      # keine Handy-Bilder, während das Mischpult umgebaut wird
+                self.mixer.build(self.cfg, sources, audio, layout, rounds, self._rec_layout(layout))
             self.error = ""
             if self.projector:
                 self.mixer.set_tap(self.projector["key"], self._on_projector_frame)
@@ -1468,6 +1511,91 @@ class Studio(QObject):
             fps = 30
         out = (w, h, fps)
         return None if out == engine.canvas_size(self.cfg["canvas"]) else out
+
+    # ---- Handy als Kamera ---------------------------------------------------------------------------
+    def _handy_items(self):
+        return [it for sc in self.cfg["scenes"] for it in sc["items"] if it["kind"] == "handy"]
+
+    def _handy_abgleichen(self):
+        """Server und Links mit den Handy-Ebenen abgleichen (starten, sobald es eine gibt)."""
+        items = self._handy_items()
+        if not items:
+            self._handy_ziele = {}
+            return
+        if not self.handy.httpd and not self.handy.starte():
+            self.toast.emit(self.handy.fehler)
+        ziele = {}
+        for it in items:
+            if not it.get("token"):
+                it["token"] = secrets.token_urlsafe(18)
+            self.handy.melde_an(it["id"], it["token"])
+            ziele[it["id"]] = (item_key(it), engine._even(it.get("bw", 1280)), engine._even(it.get("bh", 720)))
+        for alt in set(self.handy.ebenen) - set(ziele):
+            self.handy.entferne(alt)
+        with self._handy_lock:
+            for eb in [e for e in self._handy_dek if e not in ziele or self._handy_dek[e][2:4] != ziele[e][1:]]:
+                self._handy_dek.pop(eb)[0].schliesse()
+        self._handy_ziele = ziele                   # wird im Server-Faden gelesen: nur ganz austauschen
+
+    def _handy_info(self, it):
+        url = self.handy.adresse(it["id"])
+        st = self.handy.status(it["id"])
+        qr = ""
+        if url:
+            try:
+                qr = "data:image/svg+xml;utf8," + QUrl.toPercentEncoding(handy.qr_svg(url)).data().decode()
+            except Exception:  # noqa: BLE001 – ohne QR-Code bleibt der Link
+                qr = ""
+        return {"handyUrl": url, "handyQr": qr, "handyOn": st["verbunden"],
+                "hochkant": it.get("bh", 1080) > it.get("bw", 1920), "handyFehler": self.handy.fehler}
+
+    def _handy_video(self, ebene, daten, info):
+        """H.264 vom Handy (Server-Faden): je Ebene ein Dekoder, der direkt ins Mischpult liefert."""
+        ziel = self._handy_ziele.get(ebene)
+        if not ziel:
+            return
+        with self._handy_lock:
+            web = self.mixer.web.get(ziel[0])
+            if not web:
+                return
+            appsrc, bw, bh = web
+            alt = self._handy_dek.get(ebene)
+            # Mischpult neu gebaut, andere Größe oder neue Verbindung (startet mit Schlüsselbild): neu anlegen
+            if alt and (alt[1] != appsrc or info.get("neu") and alt[4] != info.get("neu")):
+                alt[0].schliesse()
+                alt = None
+            if not alt:
+                try:
+                    dek = handy.Dekoder(appsrc, bw, bh, engine.canvas_size(self.cfg["canvas"])[2],
+                                        info.get("codec", "avc1"), (info.get("breite", 1920), info.get("hoehe", 1080)))
+                except (RuntimeError, ValueError):
+                    return
+                alt = (dek, appsrc, bw, bh, info.get("neu"))
+                self._handy_dek[ebene] = alt
+        alt[0].schiebe(daten)
+
+    def _handy_bild(self, ebene, jpeg):
+        """Ein Bild vom Handy (Server-Faden): mittig in die Ebene einpassen und ans Mischpult geben."""
+        ziel = self._handy_ziele.get(ebene)
+        if not ziel:
+            return
+        key, bw, bh = ziel
+        img = QImage.fromData(jpeg, "JPG")
+        if img.isNull():
+            return
+        if img.width() != bw or img.height() != bh:
+            passend = img.scaled(bw, bh, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
+            leer = QImage(bw, bh, QImage.Format.Format_ARGB32)
+            leer.fill(Qt.GlobalColor.transparent)
+            p = QPainter(leer)
+            p.drawImage((bw - passend.width()) // 2, (bh - passend.height()) // 2, passend)
+            p.end()
+            img = leer
+        img = img.convertToFormat(QImage.Format.Format_ARGB32)
+        data = bytes(img.constBits())[: bw * bh * 4] if img.bytesPerLine() == bw * 4 else b"".join(
+            bytes(img.constScanLine(y))[: bw * 4] for y in range(bh))
+        with self._handy_lock:
+            self.mixer.push_web(key, data, bw, bh)
 
     # ---- Browserquellen -----------------------------------------------------------------------------
     def _web_sources(self):

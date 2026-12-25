@@ -6707,5 +6707,16 @@
  "Gibeon-OS-Webseite: liegt in der gewählten Webseite schon das Klassik Neo Forum (z. B. /forum), wird es beim Import gleich mit aufs neue Gibeon-Design gebracht.": "Gibeon OS website: if the chosen website already contains the Klassik Neo Forum (e.g. /forum), the import brings it to the new Gibeon design right away.",
  "Klassik Neo Forum 0.2.1: Knopf „Zur Webseite“ oben links – erscheint von selbst, wenn das Forum in einem Unterordner liegt, und lässt sich im Admin-Bereich einstellen.": "Klassik Neo Forum 0.2.1: “Back to website” button at the top left – appears by itself when the forum lives in a subfolder and can be set in the admin area.",
  "Das Server Center lädt sich nach einem Update von selbst neu, damit keine alten Formulare mehr erscheinen.": "The Server Center reloads itself after an update so old forms no longer appear.",
- "Klassik Neo Forum: Anmeldung klappt jetzt auch, wenn PHP seinen Standard-Ordner für Sitzungen nicht beschreiben darf – das Server Center legt dem Forum einen eigenen Sitzungsordner an (vorher: „CSRF-Prüfung fehlgeschlagen“).": "Klassik Neo Forum: signing in now works even if PHP may not write to its default session folder – the Server Center gives the forum its own session folder (before: “CSRF check failed”)."
+ "Klassik Neo Forum: Anmeldung klappt jetzt auch, wenn PHP seinen Standard-Ordner für Sitzungen nicht beschreiben darf – das Server Center legt dem Forum einen eigenen Sitzungsordner an (vorher: „CSRF-Prüfung fehlgeschlagen“).": "Klassik Neo Forum: signing in now works even if PHP may not write to its default session folder – the Server Center gives the forum its own session folder (before: “CSRF check failed”).",
+ "+ Handy als Kamera (übers Heimnetz)": "+ Phone as camera (over home network)",
+ "Handy verbunden": "Phone connected",
+ "Handy-Kamera": "Phone camera",
+ "Handy-Kamera: Server startet nicht ({v0})": "Phone camera: server won't start ({v0})",
+ "Hochformat (Handy senkrecht)": "Portrait (phone upright)",
+ "Kein H.264-Dekodierer vorhanden": "No H.264 decoder available",
+ "Kein VP8-Dekodierer vorhanden": "No VP8 decoder available",
+ "Neuer Link": "New link",
+ "QR-Code mit der Handy-Kamera scannen, „Kamera starten“ tippen. Beim ersten Mal warnt der Browser vor dem Zertifikat: „Erweitert“ › „Weiter“ – die Verbindung bleibt in deinem Heimnetz.": "Scan the QR code with your phone's camera and tap “Start camera”. The first time, the browser warns about the certificate: “Advanced” › “Proceed” – the connection stays in your home network.",
+ "Wartet aufs Handy": "Waiting for the phone",
+ "Studio Broadcaster: Handy als Kamera – „+ Handy als Kamera“ zeigt einen QR-Code; am Handy scannen, „Kamera starten“ tippen, und die Handy-Kamera (vorne oder hinten) kommt übers Heimnetz als eigene Ebene ins Bild – frei verschieb- und skalierbar, auch im Stream und in der Aufnahme. Bis 1080p mit 30 Bildern je Sekunde, kodiert von der Grafik des Handys; bei WLAN-Aussetzern hält Studio das letzte Bild, damit der Stream nicht ruckelt": "Studio Broadcaster: phone as a camera – “+ Phone as camera” shows a QR code; scan it with your phone, tap “Start camera”, and the phone camera (front or back) arrives over your home network as its own layer – freely movable and resizable, in the stream and the recording too. Up to 1080p at 30 frames per second, encoded by the phone's graphics chip; during Wi-Fi dropouts Studio holds the last frame so the stream doesn't stutter"
 }
