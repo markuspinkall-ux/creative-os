@@ -44,11 +44,10 @@ mv "$PREFIX/bin/chiaki" "$PREFIX/bin/ps5-remote"
 rm -f "$PREFIX/share/applications/chiaking.desktop" "$PREFIX/share/icons/hicolor/512x512/apps/chiaking.png" \
       "$PREFIX/share/metainfo/io.github.streetpea.Chiaki4deck.appdata.xml"
 mkdir -p "$PREFIX/share/ps5-remote/translations" "$PREFIX/share/licenses/ps5-remote"
-for ts in "$HERE"/translations/*.ts; do
-  [ -e "$ts" ] || continue
-  lrelease-qt6 -silent "$ts" -qm "$PREFIX/share/ps5-remote/translations/$(basename "${ts%.ts}").qm" \
-    || /usr/lib64/qt6/bin/lrelease -silent "$ts" -qm "$PREFIX/share/ps5-remote/translations/$(basename "${ts%.ts}").qm"
-done
+# Deutsche Oberfläche: aus translations/de.json die Qt-Übersetzung erzeugen
+python3 "$HERE/translations/make_ts.py" . /tmp/ps5remote_de.ts
+LRELEASE=$(command -v lrelease-qt6 || command -v lrelease || echo /usr/lib64/qt6/bin/lrelease)
+"$LRELEASE" -silent /tmp/ps5remote_de.ts -qm "$PREFIX/share/ps5-remote/translations/ps5remote_de.qm"
 cp COPYING "$PREFIX/share/licenses/ps5-remote/COPYING"
 cp -r LICENSES "$PREFIX/share/licenses/ps5-remote/" 2>/dev/null || true
 echo "PS5 Remote gebaut: $PREFIX/bin/ps5-remote"
