@@ -16,7 +16,7 @@ import subprocess
 
 from . import db as dbmod
 from . import sites
-from .util import AUFTRAEGE, DRY, STATE, Fehler, web_kennzeichnen
+from .util import AUFTRAEGE, DRY, ETC, STATE, Fehler, web_kennzeichnen
 
 HIER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "anwendungen")
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -30,6 +30,8 @@ KATALOG = [
      "einrichten": "klassik-neo-forum-einrichten.php",
      # beim Aktualisieren bleiben diese Dateien der Installation stehen (Zugangsdaten zur Datenbank)
      "behalten": ["config.php"],
+     # Anmelde-Sitzungen: php-fpm muss hier schreiben dürfen (sonst klappt keine Anmeldung)
+     "beschreibbar": ["app/storage/sessions"],
      "text": tr("Eigenes Forum im Stil klassischer vBulletin-Foren, mit Hell/Dunkel, Rängen, Moderatoren und Admin-Kontrollzentrum.")},
 ]
 
@@ -38,6 +40,35 @@ _NACH_ID = {e["id"]: e for e in KATALOG}
 
 def eintrag(aid):
     return _NACH_ID.get(aid)
+
+
+def php_benutzer():
+    """Unter welchem Benutzer php-fpm die Webseiten ausführt (www.conf, sonst „apache“)."""
+    try:
+        with open(os.path.join(ETC, "php-fpm.d", "www.conf"), encoding="utf-8") as f:
+            m = re.search(r"^\s*user\s*=\s*(\S+)", f.read(), re.M)
+            return m.group(1) if m else "apache"
+    except OSError:
+        return "apache"
+
+
+def php_ordner(a, ordner):
+    """Ordner, in die die Anwendung selbst schreibt (z. B. Anmelde-Sitzungen des Forums), php-fpm geben."""
+    for rel in a.get("beschreibbar", []):
+        pfad = os.path.join(ordner, rel)
+        os.makedirs(pfad, exist_ok=True)
+        if DRY:
+            continue
+        try:
+            import pwd
+            pw = pwd.getpwnam(php_benutzer())
+        except KeyError:
+            continue
+        for wurzel, unter, dateien in os.walk(pfad):
+            os.chown(wurzel, pw.pw_uid, pw.pw_gid)
+            os.chmod(wurzel, 0o700)
+            for d in dateien:
+                os.chown(os.path.join(wurzel, d), pw.pw_uid, pw.pw_gid)
 
 
 def installationen(a):
@@ -146,6 +177,7 @@ def installiere(aid, daten, php_schritte):
             except FileNotFoundError:
                 pass
             sites._besitzer(ordner)
+            php_ordner(a, ordner)
             web_kennzeichnen(ordner)
         except BaseException:
             log(tr("Fehler – die halb eingerichtete Webseite wird wieder entfernt.") + "\n")
@@ -212,6 +244,7 @@ def aktualisier_schritte(aid, nur=None):
                         os.makedirs(os.path.dirname(ziel), exist_ok=True)
                         shutil.copy2(os.path.join(wurzel, d), ziel)
                 sites._besitzer(ordner)
+                php_ordner(a, ordner)
                 web_kennzeichnen(ordner)
                 log(tr("{v0} aktualisiert ({v1}).", v0=s["adresse"], v1=version(a, s) or "?") + "\n")
         finally:

@@ -12,7 +12,9 @@
       "Klassik Neo Forum 0.2.1: Knopf „Zur Webseite“ oben links – erscheint von selbst, wenn das Forum in einem Unterordner liegt, und lässt sich im Admin-Bereich einstellen.",
       "Das Server Center lädt sich nach einem Update von selbst neu, damit keine alten Formulare mehr erscheinen."
     ],
-    "behoben": []
+    "behoben": [
+      "Klassik Neo Forum: Anmeldung klappt jetzt auch, wenn PHP seinen Standard-Ordner für Sitzungen nicht beschreiben darf – das Server Center legt dem Forum einen eigenen Sitzungsordner an (vorher: „CSRF-Prüfung fehlgeschlagen“)."
+    ]
   },
   {
     "datum": "2026-12-24",
