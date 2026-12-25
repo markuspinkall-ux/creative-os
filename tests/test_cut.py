@@ -4,7 +4,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
+import tempfile
+import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "cut"))
@@ -68,7 +69,8 @@ def test_ripple_und_luecke():
     assert b.start == 0
 
 
-def test_speichern_laden_und_rueckgaengig(tmp_path):
+def test_speichern_laden_und_rueckgaengig():
+    tmp_path = Path(tempfile.mkdtemp())
     p, v1, a, b = projekt()
     b.effects.append(EffectInst("eq", {"saettigung": 0.4}, {"helligkeit": [[0, 0], [50, 0.2]]}))
     b.title = {}
@@ -81,8 +83,12 @@ def test_speichern_laden_und_rueckgaengig(tmp_path):
     q.clips.clear()
     r, label = h.step(q, True)
     assert label == "Löschen" and len(r.clips) == 2
-    with pytest.raises(ValueError):
+    try:
         Project.from_dict({"format": 1})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("alte Projektdatei wurde angenommen")
 
 
 def test_kataloge_vollstaendig():
@@ -106,10 +112,20 @@ def test_im_system_eingebaut():
     assert "python3 -m creative_cut" in launcher
 
 
-@pytest.mark.skipif(not HAS_MLT, reason="MLT (python3-mlt) ist hier nicht installiert")
-def test_selbsttest_mit_export(tmp_path):
+@unittest.skipUnless(HAS_MLT, "MLT (python3-mlt) ist hier nicht installiert")
+def test_selbsttest_mit_export():
+    tmp_path = Path(tempfile.mkdtemp())
     env = dict(os.environ, QT_QPA_PLATFORM="offscreen", HOME=str(tmp_path), XDG_RUNTIME_DIR=str(tmp_path),
                PYTHONPATH=str(ROOT / "cut"))
     out = subprocess.run([sys.executable, "-m", "creative_cut", "--selftest"], capture_output=True, text=True,
                          env=env, timeout=300, cwd=str(ROOT / "cut"))
     assert "Selbsttest bestanden" in out.stdout, out.stderr[-3000:]
+
+
+class CutTests(unittest.TestCase):
+    """Für `python3 -m unittest` (im Build ohne pytest)."""
+
+
+for _name, _fn in list(globals().items()):
+    if _name.startswith("test_") and callable(_fn):
+        setattr(CutTests, _name, staticmethod(_fn))
