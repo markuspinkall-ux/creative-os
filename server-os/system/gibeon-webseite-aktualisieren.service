@@ -1,0 +1,11 @@
+[Unit]
+Description=Gibeon-OS-Webseite von GitHub abgleichen
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/var/lib/gibeon-server/gibeon-webseite.json
+
+[Service]
+Type=oneshot
+Environment=PYTHONPATH=/usr/lib/gibeon-center
+ExecStart=/usr/bin/python3 -m gibeon_center --webseite-aktualisieren
+Nice=10

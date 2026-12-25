@@ -368,6 +368,7 @@ async function shopAnsicht(el, nr) {
           ${x.anwendung && x.installiert
             ? `<span class="klein" style="flex:1;color:var(--gut)">Installiert${x.version ? " · " + esc(x.version) : ""}</span>
                ${x.adressen.map((a) => `<a class="knopf" href="${a.https ? "https" : "http"}://${esc(a.adresse)}" target="_blank" rel="noopener">Öffnen</a>`).join("")}
+               ${x.aktualisierbar ? `<button data-a="aktualisieren" data-id="${x.id}" title="Neueste Fassung von GitHub holen">Aktualisieren</button>` : ""}
                <button data-a="entfernen" data-id="${x.id}">Entfernen</button>`
             : x.installiert
             ? `<span class="klein" style="flex:1;color:var(--gut)">${x.grund ? "Fest im System" : "Installiert"}${x.version ? " · " + esc(x.version) : ""}</span>
@@ -383,14 +384,21 @@ async function shopAnsicht(el, nr) {
       filter: (b) => { shopFilter = b.dataset.wert; zeichne(); },
       installieren: async (b) => {
         const x = liste.find((y) => y.id === b.dataset.id);
+        if (x.webseite) { webseiteDialog(x, () => { if (aktuell(nr)) shopAnsicht(el, nr); }); return; }
         if (x.anwendung) { anwendungDialog(x, () => { if (aktuell(nr)) shopAnsicht(el, nr); }); return; }
         const r = await versuche(() => api("POST", `/api/shop/${b.dataset.id}/installieren`, {}));
         if (r) auftrag(r.auftrag, "Installation", () => { if (aktuell(nr)) shopAnsicht(el, nr); });
       },
+      aktualisieren: async (b) => {
+        const r = await versuche(() => api("POST", `/api/shop/${b.dataset.id}/aktualisieren`, {}));
+        if (r) auftrag(r.auftrag, "Aktualisieren", () => { if (aktuell(nr)) shopAnsicht(el, nr); });
+      },
       entfernen: async (b) => {
         const x = liste.find((y) => y.id === b.dataset.id);
         const spiel = x?.port;
-        const text = x?.anwendung
+        const text = x?.webseite
+          ? "Die Dateien der Gibeon-OS-Webseite werden entfernt. Eigene Dateien und Anwendungen in Unterordnern (z. B. das Forum) bleiben."
+          : x?.anwendung
           ? "Die Webseite wird mit allen Dateien gelöscht. Die Datenbank mit allen Beiträgen bleibt erhalten und lässt sich unter „Datenbanken“ löschen."
           : spiel ? "Das Spiel wird beendet und der Port geschlossen. Konten, Strecken und Grafiken bleiben auf dem Server."
           : "Die Erweiterung wird beim nächsten Neustart entfernt. Webseiten und Skripte, die sie brauchen, laufen dann nicht mehr.";
@@ -410,6 +418,42 @@ async function shopAnsicht(el, nr) {
     });
   };
   zeichne();
+}
+
+async function webseiteDialog(x, fertig) {
+  // Die Gibeon-OS-Webseite: in eine vorhandene Webseite übernehmen (z. B. creaos.duckdns.org – das Forum
+  // kommt dann in deren Unterordner /forum) oder als neue Webseite mit eigener Adresse.
+  let seiten = [];
+  try { seiten = (await api("GET", "/api/webseiten")).filter((s) => (s.art === "statisch" || s.art === "php") && !s.eltern); } catch (e) { seiten = []; }
+  const wahl = seiten.length ? "vorhanden" : "eigen";
+  oeffneDialog(`<form class="karte" style="padding:0" data-a="los"><h2>${esc(x.name)} installieren</h2>
+    <p class="leise klein" style="margin:0">Die Webseite kommt von GitHub, neue Fassungen holt der Server danach selbst (alle 30 Minuten). Eigene Dateien bleiben unangetastet.</p>
+    <div class="feld"><span class="leise klein">Wohin?</span><div class="segment">
+      <button type="button" data-a="wo" data-wert="vorhanden" aria-pressed="${wahl === "vorhanden"}" ${seiten.length ? "" : "disabled"}>In eine vorhandene Webseite</button>
+      <button type="button" data-a="wo" data-wert="eigen" aria-pressed="${wahl === "eigen"}">Neue Webseite</button></div></div>
+    <div data-teil="vorhanden" ${wahl === "vorhanden" ? "" : "hidden"}>
+      <label class="feld">Webseite<select name="seite">${seiten.map((s) => `<option value="${esc(s.name)}">${esc(s.adresse)}</option>`).join("")}</select></label>
+    </div>
+    <div data-teil="eigen" ${wahl === "eigen" ? "" : "hidden"}>
+      <label class="feld">Adresse<input type="text" name="adresse" placeholder="gibeon.duckdns.org" autocomplete="off" ${wahl === "eigen" ? "required" : ""}></label>
+      <label class="haken"><input type="checkbox" name="https" checked> HTTPS automatisch einrichten</label>
+    </div>
+    <p class="leise klein" style="margin:0">Das Forum der Webseite ist das Klassik Neo Forum: im Shop installieren und als Unterordner „forum“ dieser Webseite anlegen.</p>
+    <div class="reihe" style="justify-content:flex-end"><button type="button" data-a="schliessen">Abbrechen</button><button class="haupt" type="submit">Installieren</button></div></form>`, {
+    wo: (b) => {
+      const form = b.closest("form");
+      form.querySelectorAll("[data-a=wo]").forEach((k) => k.setAttribute("aria-pressed", String(k === b)));
+      form.querySelectorAll("[data-teil]").forEach((t) => { t.hidden = t.dataset.teil !== b.dataset.wert; });
+      form.adresse.required = b.dataset.wert === "eigen";
+    },
+    los: async (form) => {
+      const f = new FormData(form);
+      const vorhanden = form.querySelector("[data-a=wo][aria-pressed=true]")?.dataset.wert === "vorhanden";
+      const daten = vorhanden ? { seite: f.get("seite") } : { adresse: f.get("adresse").trim(), https: !!f.get("https") };
+      const r = await versuche(() => api("POST", `/api/shop/${x.id}/installieren`, daten));
+      if (r) { dialog.close(); auftrag(r.auftrag, "Installation", fertig); }
+    },
+  });
 }
 
 async function anwendungDialog(x, fertig) {

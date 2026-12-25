@@ -28,6 +28,8 @@ KATALOG = [
      # Ordner, die das Forum per .htaccess sperrt – Caddy liest keine .htaccess, also sperrt Caddy sie
      "gesperrt": ["/app/*", "/install/*", "/install.php", "/config.php", "/.git*", "/README.md"],
      "einrichten": "klassik-neo-forum-einrichten.php",
+     # beim Aktualisieren bleiben diese Dateien der Installation stehen (Zugangsdaten zur Datenbank)
+     "behalten": ["config.php"],
      "text": tr("Eigenes Forum im Stil klassischer vBulletin-Foren, mit Hell/Dunkel, Rängen, Moderatoren und Admin-Kontrollzentrum.")},
 ]
 
@@ -58,7 +60,7 @@ def liste():
         ergebnis.append({
             "id": a["id"], "name": a["name"], "kurz": a["kurz"], "art": a["art"], "text": a["text"],
             "installiert": bool(drin), "grund": False, "version": version(a, drin[0]) if drin else "",
-            "braucht": a["braucht"], "anwendung": True,
+            "braucht": a["braucht"], "anwendung": True, "aktualisierbar": True,
             "adressen": [{"adresse": s["adresse"], "https": s.get("https", True)} for s in drin],
         })
     return ergebnis
@@ -162,6 +164,54 @@ def installiere(aid, daten, php_schritte):
 
     schritte = list(php_schritte) + [holen, einrichten]
     return AUFTRAEGE.starte(tr("{v0} installieren", v0=a["name"]), schritte, paket=bool(php_schritte))
+
+
+def aktualisiere(aid):
+    """Neueste Version von GitHub über die Installation(en) legen – Datenbank, Beiträge und Zugangsdaten
+    bleiben. Neue Tabellen legt die Anwendung beim ersten Aufruf selbst an."""
+    a = eintrag(aid)
+    drin = installationen(a)
+    if not drin:
+        raise Fehler(tr("{v0} ist nicht installiert.", v0=a["name"]))
+    download = os.path.join(STATE, "downloads", aid)
+
+    def holen(log):
+        shutil.rmtree(download, ignore_errors=True)
+        os.makedirs(os.path.dirname(download), exist_ok=True)
+        log(tr("{v0} wird von GitHub geladen …", v0=a["name"]) + "\n")
+        if DRY:
+            os.makedirs(os.path.join(download, "assets"), exist_ok=True)
+            for rel in ("index.php", "install.php", "config.php", "assets/neu.css"):
+                with open(os.path.join(download, rel), "w", encoding="utf-8") as f:
+                    f.write("neu\n")
+            return
+        p = subprocess.run(["git", "clone", "--depth", "1", a["quelle"], download],
+                           capture_output=True, text=True, timeout=600)
+        if p.returncode != 0:
+            raise Fehler(tr("Download fehlgeschlagen: ") + (p.stdout + p.stderr).strip()[-400:])
+
+    def drueber(log):
+        try:
+            behalten = set(a.get("behalten", []))
+            for s in drin:
+                ordner = sites._ordner(s["name"])
+                for wurzel, ordner_liste, dateien in os.walk(download):
+                    ordner_liste[:] = [o for o in ordner_liste if o not in (".git", ".github")]
+                    rel = os.path.relpath(wurzel, download)
+                    for d in dateien:
+                        r = os.path.normpath(os.path.join(rel, d))
+                        if r in behalten or r == "install.php":
+                            continue
+                        ziel = os.path.join(ordner, r)
+                        os.makedirs(os.path.dirname(ziel), exist_ok=True)
+                        shutil.copy2(os.path.join(wurzel, d), ziel)
+                sites._besitzer(ordner)
+                web_kennzeichnen(ordner)
+                log(tr("{v0} aktualisiert ({v1}).", v0=s["adresse"], v1=version(a, s) or "?") + "\n")
+        finally:
+            shutil.rmtree(download, ignore_errors=True)
+
+    return AUFTRAEGE.starte(tr("{v0} aktualisieren", v0=a["name"]), [holen, drueber])
 
 
 def entferne(aid):

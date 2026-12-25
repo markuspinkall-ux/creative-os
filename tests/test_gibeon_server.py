@@ -21,7 +21,7 @@ os.environ.update({
 })
 sys.path.insert(0, os.path.join(ROOT, "server-os", "center"))
 
-from gibeon_center import anwendungen, auth, files, freigaben, ftpzugang, scripts, server, shop, sites  # noqa: E402
+from gibeon_center import anwendungen, auth, files, freigaben, ftpzugang, scripts, server, shop, sites, webseite  # noqa: E402
 from gibeon_center.util import AUFTRAEGE  # noqa: E402
 from gibeon_center.util import Fehler  # noqa: E402
 
@@ -291,6 +291,79 @@ class Anwendungen(unittest.TestCase):
             self.assertTrue(os.path.isfile(os.path.join(TMP, "sites", haupt["name"], "index.html")))
         finally:
             sites.loeschen(haupt["name"], dateien_loeschen=True)
+
+    def test_forum_aktualisieren_behaelt_zugangsdaten(self):
+        jid = shop.installiere("klassik-neo-forum", {"adresse": "forum2.duckdns.org", "forum": "Gibeon",
+                                                     "admin": "markus", "email": "m@example.org", "passwort": "geheim123"})
+        self.assertEqual(self._warte(jid)["status"], "fertig")
+        s = next(x for x in sites.lade() if x["adresse"] == "forum2.duckdns.org")
+        ordner = os.path.join(TMP, "sites", s["name"])
+        with open(os.path.join(ordner, "config.php"), "w", encoding="utf-8") as f:
+            f.write("<?php // Zugangsdaten\n")
+        try:
+            self.assertTrue(next(x for x in shop.liste() if x["id"] == "klassik-neo-forum")["aktualisierbar"])
+            job = self._warte(shop.aktualisiere("klassik-neo-forum"))
+            self.assertEqual(job["status"], "fertig", job["log"])
+            self.assertEqual(open(os.path.join(ordner, "config.php"), encoding="utf-8").read(), "<?php // Zugangsdaten\n")
+            self.assertEqual(open(os.path.join(ordner, "index.php"), encoding="utf-8").read(), "neu\n")
+            self.assertTrue(os.path.isfile(os.path.join(ordner, "assets", "neu.css")))
+            self.assertFalse(os.path.exists(os.path.join(ordner, "install.php")))   # Installer kommt nie zurück
+        finally:
+            self.assertEqual(self._warte(shop.entferne("klassik-neo-forum"))["status"], "fertig")
+
+    def test_gibeon_webseite_import(self):
+        """Gibeon-OS-Webseite in creaos.duckdns.org: Forum (/forum) und eigene Dateien bleiben unangetastet."""
+        haupt = sites.anlegen({"art": "statisch", "adresse": "creaos.duckdns.org", "https": True})
+        ordner = os.path.join(TMP, "sites", haupt["name"])
+        os.makedirs(os.path.join(ordner, "furchi"), exist_ok=True)
+        with open(os.path.join(ordner, "furchi", "index.html"), "w", encoding="utf-8") as f:
+            f.write("Furchi")
+        try:
+            eintrag = next(x for x in shop.liste() if x["id"] == "gibeon-webseite")
+            self.assertTrue(eintrag["webseite"] and not eintrag["installiert"])
+            jid = shop.installiere("klassik-neo-forum", {"eltern": haupt["name"], "pfad": "forum", "forum": "Gibeon",
+                                                         "admin": "markus", "email": "m@example.org", "passwort": "geheim123"})
+            self.assertEqual(self._warte(jid)["status"], "fertig")
+            job = self._warte(shop.installiere("gibeon-webseite", {"seite": haupt["name"]}))
+            self.assertEqual(job["status"], "fertig", job["log"])
+            self.assertIn("<h1>Gibeon OS</h1>", open(os.path.join(ordner, "index.html"), encoding="utf-8").read())
+            self.assertTrue(os.path.isfile(os.path.join(ordner, "en", "index.html")))
+            self.assertTrue(os.path.isfile(os.path.join(ordner, "forum", "index.php")))      # das neue Forum bleibt
+            self.assertFalse(os.path.exists(os.path.join(ordner, "forum", "index.html")))   # altes Forum nicht übernommen
+            self.assertEqual(open(os.path.join(ordner, "furchi", "index.html"), encoding="utf-8").read(), "Furchi")
+            self.assertTrue(next(x for x in shop.liste() if x["id"] == "gibeon-webseite")["installiert"])
+            with self.assertRaises(Fehler):
+                shop.installiere("gibeon-webseite", {"seite": haupt["name"]})
+            # Datei, die es in der neuen Fassung nicht mehr gibt, verschwindet beim Abgleich – eigene bleiben
+            st = webseite.stand()
+            os.makedirs(os.path.join(ordner, "alt"), exist_ok=True)
+            with open(os.path.join(ordner, "alt", "seite.html"), "w", encoding="utf-8") as f:
+                f.write("alt")
+            st["dateien"] = st["dateien"] + [os.path.join("alt", "seite.html")]
+            from gibeon_center.util import schreibe_json
+            schreibe_json(webseite.STAND, st)
+            job = self._warte(shop.aktualisiere("gibeon-webseite"))
+            self.assertEqual(job["status"], "fertig", job["log"])
+            self.assertFalse(os.path.exists(os.path.join(ordner, "alt")))
+            self.assertTrue(os.path.isfile(os.path.join(ordner, "furchi", "index.html")))
+            self.assertFalse(webseite.aktualisiere_jetzt(lambda t: None))   # nichts Neues auf GitHub
+            job = self._warte(shop.entferne("gibeon-webseite"))
+            self.assertEqual(job["status"], "fertig", job["log"])
+            self.assertFalse(os.path.exists(os.path.join(ordner, "en")))
+            self.assertTrue(os.path.isfile(os.path.join(ordner, "furchi", "index.html")))
+            self.assertTrue(os.path.isfile(os.path.join(ordner, "forum", "index.php")))
+            self.assertEqual(self._warte(shop.entferne("klassik-neo-forum"))["status"], "fertig")
+        finally:
+            sites.loeschen(haupt["name"], dateien_loeschen=True)
+
+    def test_gibeon_webseite_eigene_adresse(self):
+        job = self._warte(shop.installiere("gibeon-webseite", {"adresse": "gibeon.duckdns.org"}))
+        self.assertEqual(job["status"], "fertig", job["log"])
+        s = next(x for x in sites.lade() if x["adresse"] == "gibeon.duckdns.org")
+        self.assertEqual(s["art"], "statisch")
+        self.assertTrue(os.path.isfile(os.path.join(TMP, "sites", s["name"], "index.html")))
+        self.assertEqual(self._warte(shop.entferne("gibeon-webseite"))["status"], "fertig")
+        self.assertFalse(any(x["adresse"] == "gibeon.duckdns.org" for x in sites.lade()))
 
     def test_unterordner_nur_bei_seiten_mit_dateien(self):
         w = sites.anlegen({"art": "weiterleitung", "adresse": "weiter.duckdns.org", "ziel": "192.168.4.35:80"})

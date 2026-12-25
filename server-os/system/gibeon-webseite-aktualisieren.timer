@@ -1,0 +1,10 @@
+[Unit]
+Description=Gibeon-OS-Webseite alle 30 Minuten abgleichen
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=30min
+RandomizedDelaySec=2min
+
+[Install]
+WantedBy=timers.target

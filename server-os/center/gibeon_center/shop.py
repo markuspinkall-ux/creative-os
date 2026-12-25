@@ -13,7 +13,7 @@ import os
 import re
 import urllib.request
 
-from . import anwendungen
+from . import anwendungen, webseite
 from .util import AUFTRAEGE, DRY, ETC, SITES_ROOT, STATE, Fehler, lese_json, run, schreibe_datei, web_kennzeichnen
 
 # grund: gehört fest zum System (nicht entfernbar)
@@ -166,7 +166,7 @@ def liste():
             "braucht": e.get("braucht", ""),
             "port": e["spiel"]["port"] if e.get("spiel") else None,
         })
-    return ergebnis + anwendungen.liste()
+    return ergebnis + anwendungen.liste() + [webseite.liste_eintrag()]
 
 
 def _nach_installation(e):
@@ -288,6 +288,8 @@ def _paket_schritte(e):
 
 
 def installiere(eid, daten=None):
+    if eid == webseite.ID:
+        return webseite.installiere(daten)
     a = anwendungen.eintrag(eid)
     if a:
         # Anwendungen bringen fehlende Voraussetzungen (z. B. PHP) gleich mit
@@ -303,7 +305,18 @@ def installiere(eid, daten=None):
     return AUFTRAEGE.starte(f"{e['name']} installieren", _paket_schritte(e), paket=True)
 
 
+def aktualisiere(eid):
+    """Anwendungen und die Gibeon-OS-Webseite auf die neueste Fassung von GitHub bringen."""
+    if eid == webseite.ID:
+        return webseite.aktualisiere()
+    if anwendungen.eintrag(eid):
+        return anwendungen.aktualisiere(eid)
+    raise Fehler(tr("Das lässt sich hier nicht aktualisieren."))
+
+
 def entferne(eid):
+    if eid == webseite.ID:
+        return webseite.entferne()
     if anwendungen.eintrag(eid):
         return anwendungen.entferne(eid)
     e = eintrag(eid)
