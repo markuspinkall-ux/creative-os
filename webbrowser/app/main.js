@@ -24,7 +24,7 @@ const fs = require('fs');
 const { pathToFileURL } = require('url');
 const {
   app, BaseWindow, BrowserWindow, WebContentsView, ipcMain, session, protocol, net, clipboard, shell, nativeTheme,
-  safeStorage, Notification, Menu,
+  safeStorage, Notification, Menu, dialog,
 } = require('electron');
 const { Store, ENGINES } = require('./store');
 const { Extensions, flattenItems, STORE_URL } = require('./extensions');
@@ -263,6 +263,10 @@ function prepareSession(ses, isPrivate) {
       ses.registerPreloadScript({ type: 'frame', id: 'creative-pass', filePath: path.join(APP_DIR, 'preload-pass.js') });
     } catch (e) { console.error('Browser: Passwort-Preload:', e.message); }
   }
+  // Passkeys: Electron hat kein Auswahlfenster – siehe preload-passkey.js (auch im privaten Fenster)
+  try {
+    ses.registerPreloadScript({ type: 'frame', id: 'gibeon-passkey', filePath: path.join(APP_DIR, 'preload-passkey.js') });
+  } catch (e) { console.error('Browser: Passkey-Preload:', e.message); }
   try { ses.setSpellCheckerLanguages(['de-DE']); } catch (_) { /* Wörterbuch nicht verfügbar */ }
 
   ses.protocol.handle('creative', (req) => {
@@ -1248,6 +1252,24 @@ ipcMain.on('cmd', (e, cmd, a1, a2) => {
 });
 // Preload fragt beim Seitenstart synchron: Videowerbung hier überspringen?
 ipcMain.handle('suggest', (_e, text) => store.suggest(text));
+// Seite fragt nach einem Passkey: mit Passwort weiter oder USB-Sicherheitsschlüssel (preload-passkey.js)
+const passkeyWahl = new Map();   // pro Seite und Sitzung merken, damit nicht jedes Mal gefragt wird
+ipcMain.handle('passkey-frage', async (_e, art, host) => {
+  host = String(host || '');
+  if (passkeyWahl.has(host)) return passkeyWahl.get(host);
+  const fenster = BaseWindow.getFocusedWindow() || undefined;
+  const { response } = await dialog.showMessageBox(fenster, {
+    type: 'info',
+    title: T('Passkey'),
+    message: art === 'anlegen' ? T('Diese Seite möchte einen Passkey anlegen.') : T('Diese Seite möchte dich mit einem Passkey anmelden.'),
+    detail: T('Passkeys vom Handy oder aus einem Passwortmanager gehen im Gibeon Browser noch nicht. Melde dich mit deinem Passwort an – die Seite zeigt dir gleich ihre anderen Anmeldewege. Mit einem USB-Sicherheitsschlüssel geht es auch.'),
+    buttons: [T('Mit Passwort anmelden'), T('USB-Sicherheitsschlüssel verwenden')],
+    defaultId: 0, cancelId: 0, noLink: true,
+  });
+  const wahl = response === 1 ? 'schluessel' : 'passwort';
+  passkeyWahl.set(host, wahl);
+  return wahl;
+});
 // Passwörter: Ursprung immer aus dem Absender-Rahmen, nie aus den Angaben der Seite
 const senderOrigin = (e) => Passwords.origin((e.senderFrame && e.senderFrame.url) || e.sender.getURL());
 const isUi = (e) => [...windows].some((w) => w.ui.webContents === e.sender);

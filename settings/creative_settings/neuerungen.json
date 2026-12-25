@@ -13,7 +13,8 @@
     ],
     "behoben": [
       "Mini-Player: Fragt Twitch im Chat nach Cookies und Werbung, öffnet sich der Chat dafür einmal groß – die Knöpfe passten nicht in die kleine Chat-Karte, der Chat blieb deshalb unsichtbar",
-      "Willkommen und „Was ist neu“: Statt der alten Rakete steht dort jetzt das Gibeon-„G“ wie überall im System"
+      "Willkommen und „Was ist neu“: Statt der alten Rakete steht dort jetzt das Gibeon-„G“ wie überall im System",
+      "Browser: Fragt eine Seite nach einem Passkey (z. B. die PlayStation-Anmeldung von PS5 Remote), lädt sie nicht mehr endlos – du wählst „Mit Passwort anmelden“ oder einen USB-Sicherheitsschlüssel"
     ]
   },
   {
