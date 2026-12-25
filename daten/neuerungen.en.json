@@ -5,15 +5,20 @@
   "neu": [
    "Cut completely rebuilt – on MLT, the engine of Kdenlive and Shotcut: unlimited video and audio tracks, a large monitor with source view and in/out points, smooth preview with sound (separate process), proxy clips for 4K, keyframes for position, size, rotation and opacity, color grading with color wheels (lift/gamma/gain), LUTs, green screen, stabilization and around 30 more effects, 11 transitions, a title editor with templates and credits, speed and reverse, detach audio, razor and slip tools, snapping, markers, J/K/L, export as MP4, H.265, WebM, ProRes, MP3 or WAV",
    "New app PS5 Remote: play your PS5 (or PS4) on the PC over the network – at home or on the go via PSN, with DualSense controller including rumble, up to 1080p at 60 fps, HDR; Gibeon's own fork of chiaki-ng in the light design and in German, in the start menu under Games",
-   "New app tiptoi in the kids launcher (under Learning): pick books, games and puzzles for the tiptoi pen and load them onto the pen with one click, new versions with “Update all” – child-friendly with large tiles, without deleting; it does not appear in the normal start menu"
+   "New app tiptoi in the kids launcher (under Learning): pick books, games and puzzles for the tiptoi pen and load them onto the pen with one click, new versions with “Update all” – child-friendly with large tiles, without deleting; it does not appear in the normal start menu",
+   "Start menu editor: Ctrl + right-click in the start menu (or right-click › “Edit start menu …”) – drag apps into another category or a folder, create, rename, move and delete your own categories, create and name folders. “Reset” brings back the usual order",
+   "Settings › AI updates: shows all installed AIs – Gibeon (speech recognition and voices), AI helper Qwen, TRELLIS and TRELLIS.2 in 3D Studio, image generator, music and voice clone – and whether a newer version exists; update one by one or all at once"
   ],
   "verbessert": [
    "PS5 Remote in the Gibeon design: light Aurora background, glass bar with title at the top, rounded buttons and cards for the consoles – matching the rest of the system",
-   "Start menu: PS5 Remote and 3D Painter now have icons in the uniform Gibeon style like all other own apps; Tables gets the round shape as well"
+   "Start menu: PS5 Remote and 3D Painter now have icons in the uniform Gibeon style like all other own apps; Tables gets the round shape as well",
+   "Gibeon Forum: now opens the new forum (Klassik Neo Forum in the Gibeon design) at creaos.duckdns.org/forum – the old forum has been replaced",
+   "PS5 Remote in the new “stage” design: the selected console large in the middle with its state, “Wake up and play” and the main buttons, below it all consoles as cards and “Add console”"
   ],
   "behoben": [
    "Mini-Player: when Twitch asks about cookies and ads in the chat, the chat now opens once in a large window – the buttons did not fit into the small chat card, so the chat stayed hidden",
-   "Welcome and “What's new”: the old rocket has been replaced by the Gibeon “G”, as everywhere else in the system"
+   "Welcome and “What's new”: the old rocket has been replaced by the Gibeon “G”, as everywhere else in the system",
+   "Browser: when a site asks for a passkey (e.g. the PlayStation sign-in of PS5 Remote), it no longer loads forever – you choose “Sign in with password” or a USB security key"
   ]
  },
  {
