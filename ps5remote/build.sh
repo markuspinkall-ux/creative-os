@@ -1,12 +1,12 @@
 #!/bin/sh
 # PS5 Remote – Gibeon-Fork von chiaki-ng (AGPL-3.0). Baut die gepinnte chiaki-ng-Version mit
 # unseren Patches und Bildern. Läuft in einem Fedora-Container (Bau-Stufe im Containerfile, CI).
-#   PREFIX  Installationsziel (Vorgabe /opt/ps5-remote)
+#   PREFIX  Installationsziel (Vorgabe /usr/lib/ps5-remote)
 #   WORK    Arbeitsordner
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 read TAG COMMIT < "$HERE/UPSTREAM"
-PREFIX=${PREFIX:-/opt/ps5-remote}
+PREFIX=${PREFIX:-/usr/lib/ps5-remote}
 WORK=${WORK:-/tmp/ps5remote-build}
 FEDORA=$(rpm -E %fedora)
 
