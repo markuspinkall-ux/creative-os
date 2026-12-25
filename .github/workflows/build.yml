@@ -72,6 +72,9 @@ jobs:
       - name: PS5 Remote – Fork-Dateien, Übersetzung und Startmenü prüfen
         run: python3 -m unittest tests/test_ps5remote.py
 
+      - name: Lesestift – Katalog, Stift und Laden prüfen
+        run: python3 -m unittest tests/test_lesestift.py
+
       - name: 3D Studio – Netz-Baustein und Skelett prüfen
         run: |
           python3 -m pip install --quiet --user --break-system-packages numpy || true
