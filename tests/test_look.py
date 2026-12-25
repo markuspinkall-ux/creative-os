@@ -52,10 +52,10 @@ class LookTest(unittest.TestCase):
         self.assertEqual(look.palette({"ground": "x", "eigene": "y"}), {"ground": "#eef0f8", "eigene": "y"})
 
     def test_default_wallpaper(self):
-        """Standard ist „Aurora“ (heller Pastell-Hintergrund mit Wellen) – als Standbild."""
+        """Standard ist „Jupiter“ (Gibeon OS 5: Pastell-Planet über den Aurora-Wellen) – als Standbild."""
         qml = ROOT / "shell/creative_shell/qml"
         self.assertEqual(look.default_wallpaper(qml).relative_to(qml).as_posix(),
-                         "Creative/wallpapers-light/szenen/aurora/bild.svg")
+                         "Creative/wallpapers-light/szenen/jupiter/bild.svg")
 
     def test_kein_einfaerben(self):
         """Akzentfarbe und Tönung gibt es nicht mehr – auch alte look.conf färbt nichts mehr ein."""
@@ -77,11 +77,32 @@ class LookTest(unittest.TestCase):
         self.assertIn("readonly property real menuOpacity: 0", theme)
         self.assertNotIn("setAccentTint", seite)
 
-    def test_nur_aurora(self):
+    def test_szenen(self):
+        """Gibeon OS 5: „Jupiter“ ist Standard, „Aurora“ bleibt wählbar."""
         qml = ROOT / "shell/creative_shell/qml/Creative"
         for base in ("wallpapers", "wallpapers-light"):
-            self.assertEqual(sorted(p.name for p in (qml / base / "szenen").iterdir()), ["aurora"])
-        self.assertEqual([s for s, _ in look.SCENES], ["aurora"])
+            self.assertEqual(sorted(p.name for p in (qml / base / "szenen").iterdir() if p.is_dir()), ["aurora", "jupiter"])
+        self.assertEqual([s for s, _ in look.SCENES], ["jupiter", "aurora"])
+        self.assertEqual(look.DEFAULT_SCENE, "jupiter")
+
+    def test_jupiter(self):
+        """Planet dreht sich im Shader, Monde kreisen ohne sich zu drehen, die Runde schließt nahtlos."""
+        import json
+        for base in ("wallpapers", "wallpapers-light"):
+            d = ROOT / "shell/creative_shell/qml/Creative" / base / "szenen/jupiter"
+            data = json.loads((d / "ebenen.json").read_text())
+            arten = [l["kind"] for l in data["layers"]]
+            self.assertEqual(arten.count("planet"), 1)
+            self.assertEqual(arten.count("waves"), 2)
+            for l in data["layers"]:
+                if "file" in l:
+                    self.assertTrue((d / l["file"]).exists(), l["file"])
+                if l["kind"] in ("planet", "orbit"):
+                    self.assertEqual(l["speed"], int(l["speed"]))
+                if l["kind"] == "orbit":
+                    self.assertIs(l["turn"], False)
+            self.assertTrue((d / "planet.png").exists() and (d / "bild.svg").exists())
+        self.assertTrue((ROOT / "shell/creative_shell/qml/Creative/shaders/jupiter.frag.qsb").exists())
 
     def test_aurora_wellen(self):
         """Die Wellen bewegen sich langsam (eine Runde 90 s), Bänder mit eigenem Farbverlauf und Lichtkanten."""

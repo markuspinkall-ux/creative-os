@@ -1,13 +1,17 @@
 [
   {
     "datum": "2026-12-25",
-    "titel": "Neues Cut, PS5 Remote und tiptoi",
+    "titel": "Gibeon OS 5 „Jolly Jupiter“",
     "neu": [
+      "Gibeon OS 5 „Jolly Jupiter“: großer Versionssprung – nach Merkur, Venus, Erde und Mars fliegt die Rakete jetzt zum Jupiter",
+      "Neuer bewegter Hintergrund „Jupiter“: ein großer Pastell-Jupiter dreht sich langsam über den bekannten Aurora-Wellen – mit Licht und Schatten auf der Kugel, schimmerndem Ring und drei Monden, die hinter dem Planeten verschwinden. „Aurora“ bleibt unter Aussehen wählbar",
       "Cut komplett neu – auf MLT, der Engine von Kdenlive und Shotcut: beliebig viele Video- und Tonspuren, großer Monitor mit Quellansicht und Ein-/Auspunkten, flüssige Vorschau mit Ton (eigener Prozess), Proxy-Clips für 4K, Keyframes für Position, Größe, Drehung und Deckkraft, Farbkorrektur mit Farbrädern (Lift/Gamma/Gain), LUTs, Greenscreen, Stabilisieren und rund 30 weitere Effekte, 11 Übergänge, Titel-Editor mit Vorlagen und Abspann, Tempo und Rückwärts, Ton abtrennen, Werkzeuge Rasierklinge und Slip, Einrasten, Marker, J/K/L, Export als MP4, H.265, WebM, ProRes, MP3 oder WAV",
       "Neue App PS5 Remote: die PS5 (oder PS4) übers Netzwerk auf dem PC spielen – im Heimnetz oder unterwegs über PSN, mit DualSense-Controller samt Vibration, bis 1080p mit 60 Bildern, HDR; eigener Gibeon-Fork von chiaki-ng im hellen Design und auf Deutsch, im Startmenü unter Spiele",
       "Neue App tiptoi im Kinder-Launcher (unter Lernen): Bücher, Spiele und Puzzles für den tiptoi-Stift aussuchen und mit einem Klick auf den Stift laden, neue Versionen mit „Alles neu laden“ – kindgerecht mit großen Kacheln, ohne Löschen; im normalen Startmenü erscheint sie nicht",
       "Startmenü-Editor: Strg + Rechtsklick im Startmenü (oder Rechtsklick › „Startmenü bearbeiten …“) – Apps per Ziehen in eine andere Kategorie oder einen Ordner legen, eigene Kategorien anlegen, umbenennen, verschieben und löschen, Ordner anlegen und benennen. „Zurücksetzen“ stellt die gewohnte Ordnung wieder her",
-      "Systemsteuerung › KI-Updates: zeigt alle eingerichteten KIs – Gibeon (Spracherkennung und Stimmen), KI-Helfer Qwen, TRELLIS und TRELLIS.2 im 3D Studio, Bildgenerator, Musik und Stimmenklon – und ob es eine neuere Fassung gibt; einzeln oder alle auf einmal aktualisieren"
+      "Systemsteuerung › KI-Updates: zeigt alle eingerichteten KIs – Gibeon (Spracherkennung und Stimmen), KI-Helfer Qwen, TRELLIS und TRELLIS.2 im 3D Studio, Bildgenerator, Musik und Stimmenklon – und ob es eine neuere Fassung gibt; einzeln oder alle auf einmal aktualisieren",
+      "Studio Broadcaster: Handy als Kamera – „+ Handy als Kamera“ zeigt einen QR-Code; am Handy scannen, „Kamera starten“ tippen, und die Handy-Kamera (vorne oder hinten) kommt übers Heimnetz als eigene Ebene ins Bild – frei verschieb- und skalierbar, auch im Stream und in der Aufnahme. Bis 1080p mit 30 Bildern je Sekunde, kodiert von der Grafik des Handys; bei WLAN-Aussetzern hält Studio das letzte Bild, damit der Stream nicht ruckelt",
+      "Neue App Gibeon VM (unter Werkzeuge): virtuelle PCs mit einem Klick – Gibeon OS testen (lädt die neueste ISO selbst), eine ISO-Datei (z. B. Windows oder Linux) oder leer; nachgebildete Hardware: moderner PC, alter PC mit BIOS, Laptop, ohne 3D-Grafik, Windows 11 mit Secure Boot und TPM 2.0. Kerne und Arbeitsspeicher per Schieberegler, der PC läuft in eigenem Fenster"
     ],
     "verbessert": [
       "PS5 Remote im Gibeon-Design: heller Aurora-Hintergrund, Glas-Leiste oben mit Titel, runde Knöpfe und Karten für die Konsolen – passend zum restlichen System",

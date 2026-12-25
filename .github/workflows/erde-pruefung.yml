@@ -1,4 +1,4 @@
-name: Mellow Mars prüfen
+name: Jolly Jupiter prüfen
 # Bewegter Standard-Hintergrund „Aurora“: echte Shell ohne Bildschirm zweimal fotografieren (nach 4 s und nach 10 s)
 # – die Bilder müssen sich unterscheiden (Lichtbänder, Sterne). Alte Einstellungen (Graphit, Akzentfarben) zeigen ebenfalls Aurora.
 on:
@@ -24,7 +24,7 @@ jobs:
           python3 tools/szenen-wallpaper.py --creative >/dev/null
           git diff --stat --exit-code -- shell/creative_shell/qml/Creative browser/startpage login shell/lockscreen \
             || { echo "::error::Hintergründe weichen vom Generator ab – tools/earth-wallpaper.py und tools/szenen-wallpaper.py --creative ausführen"; exit 1; }
-          python3 -c "import json;d=json.load(open('image/version.json'));assert (d['nummer'],d['codename'],d['kurz'])==(4,'Mellow Mars','mars'),d;print('Version:',d['nummer'],d['codename'])"
+          python3 -c "import json;d=json.load(open('image/version.json'));assert (d['nummer'],d['codename'],d['kurz'])==(5,'Jolly Jupiter','jupiter'),d;print('Version:',d['nummer'],d['codename'])"
       - name: Schreibtisch bewegt sich (Standard „Aurora“)
         env:
           QT_QPA_PLATFORM: offscreen

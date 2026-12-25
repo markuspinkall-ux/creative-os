@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f7fc">
+<title>Gibeon Studio – Handy-Kamera</title>
+<style>
+  :root { --ink: #1e2233; --muted: #5a6078; --indigo: #4f5be3; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink);
+    background: radial-gradient(60% 50% at 10% 0%, #dfe3ff 0, transparent 70%),
+                radial-gradient(50% 45% at 100% 30%, #f1e2ff 0, transparent 70%), #f6f7fc;
+    display: flex; flex-direction: column; min-height: 100%; padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom); }
+  header { display: flex; align-items: center; gap: 12px; padding: 16px 4px 12px; }
+  .logo { width: 38px; height: 38px; border-radius: 12px; background: #232836; border: 1.5px solid #8fb3ff;
+    display: flex; align-items: center; justify-content: center; }
+  h1 { font-size: 18px; margin: 0; }
+  .sub { font-size: 13px; color: var(--muted); }
+  .bild { position: relative; flex: 1; min-height: 240px; border-radius: 24px; overflow: hidden; background: #1e2233; }
+  video { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .status { position: absolute; top: 12px; left: 12px; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    background: rgba(255,255,255,0.9); color: var(--muted); }
+  .status.live { color: #1d6b43; }
+  .status.live::before { content: "● "; color: #e0473d; }
+  .knoepfe { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px 0 18px; }
+  button, select { font: inherit; font-weight: 600; height: 52px; border-radius: 16px; border: 1px solid rgba(79,91,227,0.25);
+    background: #fff; color: #3a45c4; font-size: 15px; padding: 0 14px; }
+  button.haupt { grid-column: 1 / -1; border: 0; color: #fff; background: linear-gradient(135deg, #4f5be3, #7a68ee); font-size: 17px; }
+  button.stop { background: #fff; color: #c2352b; border-color: rgba(194,53,43,0.3); }
+  .hinweis { font-size: 13px; color: var(--muted); line-height: 1.5; padding: 0 4px 16px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dce6ff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h3l2-3h8l2 3h3v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+  <div><h1>Handy-Kamera</h1><div class="sub">für Gibeon Studio Broadcaster</div></div>
+</header>
+<div class="bild">
+  <video id="vor" playsinline muted autoplay></video>
+  <div id="status" class="status">Bereit</div>
+</div>
+<div class="knoepfe">
+  <button id="start" class="haupt">Kamera starten</button>
+  <button id="wechsel" type="button">Kamera wechseln</button>
+  <select id="qualitaet" aria-label="Qualität">
+    <option value="1920">1080p (empfohlen)</option>
+    <option value="1280">720p (schwächeres WLAN)</option>
+  </select>
+</div>
+<p class="hinweis">Das Bild geht nur über dein Heimnetz an Studio – mit 30 Bildern je Sekunde, kodiert von der Grafik deines Handys. Bildschirm bitte anlassen – die Seite hält ihn wach, solange die Kamera läuft. In Studio kannst du die Ebene frei verschieben und skalieren.</p>
+<canvas id="leinwand" hidden></canvas>
+<script>
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search);
+  var auth = 'e=' + encodeURIComponent(q.get('e') || '') + '&k=' + encodeURIComponent(q.get('k') || '');
+  var vor = document.getElementById('vor'), leinwand = document.getElementById('leinwand'), ctx = leinwand.getContext('2d');
+  var status = document.getElementById('status'), startKnopf = document.getElementById('start');
+  var richtung = 'environment', strom = null, laeuft = false, wachsperre = null;
+  var FPS = 30, gesendet = 0, seit = performance.now(), sitzung = 0;
+  var hatEncoder = 'VideoEncoder' in window && 'VideoFrame' in window;
+
+  function zeige(text, live) { status.textContent = text; status.className = 'status' + (live ? ' live' : ''); }
+  function messe() {
+    var jetzt = performance.now();
+    if (jetzt - seit > 1000) {
+      if (laeuft) zeige('Live · ' + Math.round(gesendet * 1000 / (jetzt - seit)) + ' Bilder/s · ' + modus, true);
+      gesendet = 0; seit = jetzt;
+    }
+  }
+  var modus = '';
+
+  async function kamera() {
+    if (strom) strom.getTracks().forEach(function (t) { t.stop(); });
+    var breite = parseInt(document.getElementById('qualitaet').value, 10);
+    strom = await navigator.mediaDevices.getUserMedia({ audio: false, video: {
+      facingMode: { ideal: richtung }, width: { ideal: breite }, height: { ideal: Math.round(breite * 9 / 16) },
+      frameRate: { ideal: FPS, max: FPS } } });
+    vor.srcObject = strom;
+    await vor.play();
+  }
+
+  async function wachHalten() {
+    try { if ('wakeLock' in navigator) wachsperre = await navigator.wakeLock.request('screen'); } catch (e) { /* egal */ }
+  }
+
+  // ---- H.264 über WebCodecs (Grafik des Handys), Pakete per WebSocket ----------------------------
+  async function laufH264(meine) {
+    var spur = strom.getVideoTracks()[0];
+    var s = spur.getSettings();
+    var b = (s.width || vor.videoWidth) & ~1, h = (s.height || vor.videoHeight) & ~1;
+    var rate = Math.max(2500000, Math.min(12000000, Math.round(b * h * FPS * 0.13)));   // 1080p30 ≈ 8 Mbit/s
+    var cfg = null;
+    // H.264 über die Grafik des Handys; sonst VP8 (können alle Chrome-Browser)
+    for (var codec of ['avc1.640028', 'avc1.4D4028', 'avc1.42E028', 'vp8']) {
+      var c = { codec: codec, width: b, height: h, bitrate: rate, bitrateMode: 'variable', framerate: FPS,
+                latencyMode: 'realtime', hardwareAcceleration: codec === 'vp8' ? 'no-preference' : 'prefer-hardware' };
+      if (codec !== 'vp8') c.avc = { format: 'annexb' };
+      try { if ((await VideoEncoder.isConfigSupported(c)).supported) { cfg = c; break; } } catch (e) { /* nächster */ }
+    }
+    if (!cfg) throw new Error('kein H.264');
+    var ws = new WebSocket('wss://' + location.host + '/ws?' + auth);
+    ws.binaryType = 'arraybuffer';
+    await new Promise(function (ok, fehler) { ws.onopen = ok; ws.onerror = fehler; });
+    ws.send(JSON.stringify({ neu: String(Date.now()) + Math.random(), breite: b, hoehe: h, codec: cfg.codec }));
+    var schluessel = true, nr = 0;
+    var enc = new VideoEncoder({
+      output: function (chunk) {
+        var buf = new ArrayBuffer(chunk.byteLength);
+        chunk.copyTo(buf);
+        if (ws.readyState === 1) ws.send(buf);
+        gesendet++; messe();
+      },
+      error: function () { /* die Schleife merkt es und baut neu auf */ }
+    });
+    enc.configure(cfg);
+    modus = (b >= 1900 || h >= 1900 ? '1080p' : (b >= 1270 || h >= 1270 ? '720p' : b + '×' + h)) + (cfg.codec === 'vp8' ? ' VP8' : ' H.264');
+    var naechster = function (frame) {
+      // Stau im WLAN: Bild auslassen, statt Verzögerung aufzubauen (das Mischpult hält das letzte Bild)
+      if (ws.bufferedAmount > 1500000 || enc.encodeQueueSize > 2) { frame.close(); schluessel = true; return; }
+      enc.encode(frame, { keyFrame: schluessel || nr % (FPS * 2) === 0 });
+      schluessel = false; nr++;
+      frame.close();
+    };
+    if ('MediaStreamTrackProcessor' in window) {
+      var leser = new MediaStreamTrackProcessor({ track: spur }).readable.getReader();
+      while (laeuft && meine === sitzung && ws.readyState === 1 && enc.state === 'configured') {
+        var r = await leser.read();
+        if (r.done) break;
+        naechster(r.value);
+      }
+      leser.cancel().catch(function () {});
+    } else {
+      leinwand.width = b; leinwand.height = h;
+      var t0 = performance.now();
+      while (laeuft && meine === sitzung && ws.readyState === 1 && enc.state === 'configured') {
+        ctx.drawImage(vor, 0, 0, b, h);
+        naechster(new VideoFrame(leinwand, { timestamp: Math.round((performance.now() - t0) * 1000) }));
+        await new Promise(function (r) { setTimeout(r, 1000 / FPS); });
+      }
+    }
+    try { enc.close(); } catch (e) { /* schon zu */ }
+    try { ws.close(); } catch (e) { /* schon zu */ }
+  }
+
+  // ---- Ersatz: JPEG-Bilder per HTTP (Browser ohne WebCodecs) -------------------------------------
+  async function laufJpeg(meine) {
+    modus = 'JPEG';
+    while (laeuft && meine === sitzung) {
+      var t0 = performance.now();
+      var w = vor.videoWidth, h = vor.videoHeight;
+      if (w && h) {
+        if (leinwand.width !== w || leinwand.height !== h) { leinwand.width = w; leinwand.height = h; }
+        ctx.drawImage(vor, 0, 0, w, h);
+        var blob = await new Promise(function (r) { leinwand.toBlob(r, 'image/jpeg', 0.82); });
+        if (blob) {
+          var r = await fetch('/bild?' + auth, { method: 'POST', body: blob, headers: { 'Content-Type': 'image/jpeg' }, cache: 'no-store' });
+          if (r.status === 403) throw new Error('abgelaufen');
+          gesendet++; messe();
+        }
+      }
+      var rest = 1000 / FPS - (performance.now() - t0);
+      if (rest > 0) await new Promise(function (r) { setTimeout(r, rest); });
+    }
+  }
+
+  async function schleife() {
+    var meine = ++sitzung;
+    while (laeuft && meine === sitzung) {
+      try {
+        if (hatEncoder) await laufH264(meine); else await laufJpeg(meine);
+      } catch (e) {
+        if (String(e && e.message) === 'abgelaufen') { stoppe(); zeige('Link abgelaufen – QR-Code in Studio neu scannen'); return; }
+        if (String(e && e.message) === 'kein H.264') { hatEncoder = false; continue; }
+      }
+      if (laeuft && meine === sitzung) { zeige('Verbindung zu Studio wird wiederhergestellt …'); await new Promise(function (r) { setTimeout(r, 1000); }); }
+    }
+  }
+
+  function stoppe() {
+    laeuft = false; sitzung++;
+    if (strom) strom.getTracks().forEach(function (t) { t.stop(); });
+    strom = null;
+    if (wachsperre) { wachsperre.release().catch(function () {}); wachsperre = null; }
+    startKnopf.textContent = 'Kamera starten';
+    startKnopf.className = 'haupt';
+    zeige('Gestoppt');
+  }
+
+  async function neuStarten() {
+    if (!laeuft) return;
+    try { await kamera(); schleife(); } catch (e) { zeige('Diese Kamera/Qualität geht nicht'); }
+  }
+
+  startKnopf.addEventListener('click', async function () {
+    if (laeuft) { stoppe(); return; }
+    if (!window.isSecureContext || !navigator.mediaDevices) {
+      zeige('Kamera braucht HTTPS – bitte den Link aus Studio benutzen'); return;
+    }
+    try {
+      zeige('Kamera wird gestartet …');
+      await kamera();
+      await wachHalten();
+      laeuft = true;
+      startKnopf.textContent = 'Stoppen';
+      startKnopf.className = 'haupt stop';
+      schleife();
+    } catch (e) {
+      zeige('Kamera nicht erlaubt – bitte in den Browser-Einstellungen freigeben');
+    }
+  });
+  document.getElementById('wechsel').addEventListener('click', function () {
+    richtung = richtung === 'environment' ? 'user' : 'environment';
+    neuStarten();
+  });
+  document.getElementById('qualitaet').addEventListener('change', neuStarten);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && laeuft) wachHalten();
+  });
+})();
+</script>
+</body>
+</html>

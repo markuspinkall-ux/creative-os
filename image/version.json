@@ -1,9 +1,8 @@
 {
-  "nummer": 4,
-  "codename": "Mellow Mars",
-  "kurz": "mars",
+  "nummer": 5,
+  "codename": "Jolly Jupiter",
+  "kurz": "jupiter",
   "naechste": [
-    "Jolly Jupiter",
     "Shining Saturn",
     "Upbeat Uranus",
     "Nimble Neptune",
@@ -17,6 +16,7 @@
   "vorherige": [
     "Mighty Mercury",
     "Vivid Venus",
-    "Emerald Earth"
+    "Emerald Earth",
+    "Mellow Mars"
   ]
 }

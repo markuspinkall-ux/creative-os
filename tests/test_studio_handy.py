@@ -1,0 +1,119 @@
+"""Studio Broadcaster: Handy als Kamera – HTTPS-Server im Heimnetz, Schlüssel, JPEG und H.264 per WebSocket."""
+import base64
+import http.client
+import os
+import socket
+import ssl
+import struct
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "studio"))
+
+
+def _frei():
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    p = s.getsockname()[1]
+    s.close()
+    return p
+
+
+@pytest.fixture
+def server(tmp_path, monkeypatch):
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    from gibeon_studio import handy
+    bilder, videos = [], []
+    srv = handy.HandyServer(auf_bild=lambda e, d: bilder.append((e, d)), port=_frei(),
+                            auf_video=lambda e, d, i: videos.append((e, d, i)))
+    if not srv.starte():
+        pytest.skip(srv.fehler)
+    srv.melde_an("q7", "geheim123")
+    yield srv, bilder, videos
+    srv.stoppe()
+
+
+def _verbindung(srv):
+    ctx = ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = ssl.CERT_NONE
+    return http.client.HTTPSConnection("127.0.0.1", srv.port, context=ctx, timeout=5)
+
+
+def test_seite_nur_mit_schluessel(server):
+    srv, _b, _v = server
+    c = _verbindung(srv)
+    c.request("GET", "/?e=q7&k=falsch")
+    r = c.getresponse()
+    assert r.status == 403 and "abgelaufen" in r.read().decode()
+    c.request("GET", "/?e=q7&k=geheim123")
+    r = c.getresponse()
+    text = r.read().decode()
+    assert r.status == 200 and "Kamera starten" in text and "VideoEncoder" in text
+    assert srv.adresse("q7").endswith(f":{srv.port}/?e=q7&k=geheim123")
+    assert srv.adresse("unbekannt") == ""
+
+
+def test_jpeg_bild(server):
+    srv, bilder, _v = server
+    c = _verbindung(srv)
+    jpeg = b"\xff\xd8\xff\xe0" + b"x" * 100
+    c.request("POST", "/bild?e=q7&k=falsch", body=jpeg)
+    assert c.getresponse().status == 403
+    c.getresponse = c.getresponse  # noqa: B018 (Verbindung weiter benutzen)
+    c = _verbindung(srv)
+    c.request("POST", "/bild?e=q7&k=geheim123", body=b"kein jpeg")
+    assert c.getresponse().status == 415
+    c = _verbindung(srv)
+    c.request("POST", "/bild?e=q7&k=geheim123", body=jpeg)
+    assert c.getresponse().status == 200
+    assert bilder == [("q7", jpeg)]
+    assert srv.status("q7")["verbunden"]
+
+
+def test_h264_per_websocket(server):
+    srv, _b, videos = server
+    ctx = ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = ssl.CERT_NONE
+    s = ctx.wrap_socket(socket.create_connection(("127.0.0.1", srv.port), timeout=5))
+    key = base64.b64encode(os.urandom(16)).decode()
+    s.sendall((f"GET /ws?e=q7&k=geheim123 HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+               f"Sec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\n\r\n").encode())
+    antwort = s.recv(1024).decode()
+    assert antwort.startswith("HTTP/1.1 101")
+
+    def schicke(op, daten):
+        maske = os.urandom(4)
+        n = len(daten)
+        kopf = bytes([0x80 | op]) + (bytes([0x80 | n]) if n < 126 else bytes([0x80 | 126]) + struct.pack(">H", n))
+        s.sendall(kopf + maske + bytes(b ^ maske[i % 4] for i, b in enumerate(daten)))
+
+    schicke(0x1, b'{"neu": "a1", "breite": 1920, "hoehe": 1080}')
+    nal = b"\x00\x00\x00\x01\x67" + b"\x42" * 300
+    schicke(0x2, nal)
+    for _ in range(50):
+        if videos:
+            break
+        time.sleep(0.05)
+    assert videos and videos[0][0] == "q7" and videos[0][1] == nal and videos[0][2]["breite"] == 1920
+    schicke(0x8, b"")
+    s.close()
+
+
+def test_qr_code():
+    from gibeon_studio import handy
+    svg = handy.qr_svg("https://192.168.1.20:8766/?e=q1&k=abc")
+    assert svg.startswith("<svg") and "<path" in svg
+
+
+def test_ebene_in_studio():
+    be = (ROOT / "studio/gibeon_studio/backend.py").read_text(encoding="utf-8")
+    assert '"handy": tr("Handy-Kamera")' in be and 'if kind == "handy":' in be
+    assert '"kamera": {"screen", "capture", "camera", "handy"}' in be       # bleibt in der Aufnahme „Spiel und Kamera“
+    qml = (ROOT / "studio/gibeon_studio/qml/Main.qml").read_text(encoding="utf-8")
+    assert 'studio.addSource("handy")' in qml and "handyQr" in qml
