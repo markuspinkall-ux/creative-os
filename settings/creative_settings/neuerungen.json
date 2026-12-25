@@ -1,9 +1,10 @@
 [
   {
     "datum": "2026-12-25",
-    "titel": "Neues Cut",
+    "titel": "Neues Cut und PS5 Remote",
     "neu": [
-      "Cut komplett neu – auf MLT, der Engine von Kdenlive und Shotcut: beliebig viele Video- und Tonspuren, großer Monitor mit Quellansicht und Ein-/Auspunkten, flüssige Vorschau mit Ton (eigener Prozess), Proxy-Clips für 4K, Keyframes für Position, Größe, Drehung und Deckkraft, Farbkorrektur mit Farbrädern (Lift/Gamma/Gain), LUTs, Greenscreen, Stabilisieren und rund 30 weitere Effekte, 11 Übergänge, Titel-Editor mit Vorlagen und Abspann, Tempo und Rückwärts, Ton abtrennen, Werkzeuge Rasierklinge und Slip, Einrasten, Marker, J/K/L, Export als MP4, H.265, WebM, ProRes, MP3 oder WAV"
+      "Cut komplett neu – auf MLT, der Engine von Kdenlive und Shotcut: beliebig viele Video- und Tonspuren, großer Monitor mit Quellansicht und Ein-/Auspunkten, flüssige Vorschau mit Ton (eigener Prozess), Proxy-Clips für 4K, Keyframes für Position, Größe, Drehung und Deckkraft, Farbkorrektur mit Farbrädern (Lift/Gamma/Gain), LUTs, Greenscreen, Stabilisieren und rund 30 weitere Effekte, 11 Übergänge, Titel-Editor mit Vorlagen und Abspann, Tempo und Rückwärts, Ton abtrennen, Werkzeuge Rasierklinge und Slip, Einrasten, Marker, J/K/L, Export als MP4, H.265, WebM, ProRes, MP3 oder WAV",
+      "Neue App PS5 Remote: die PS5 (oder PS4) übers Netzwerk auf dem PC spielen – im Heimnetz oder unterwegs über PSN, mit DualSense-Controller samt Vibration, bis 1080p mit 60 Bildern, HDR; eigener Gibeon-Fork von chiaki-ng im hellen Design und auf Deutsch, im Startmenü unter Spiele"
     ],
     "verbessert": [],
     "behoben": []

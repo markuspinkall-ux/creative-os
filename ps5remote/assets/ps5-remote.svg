@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6b76f0"/>
+      <stop offset="1" stop-color="#3b44c4"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#g)"/>
+  <!-- Funkwellen -->
+  <g fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" opacity="0.9">
+    <path d="M98 70a42 42 0 0 1 60 0"/>
+    <path d="M80 52a68 68 0 0 1 96 0" opacity="0.6"/>
+  </g>
+  <!-- Controller -->
+  <path d="M74 112c-20 0-30 14-34 34l-8 42c-3 16 4 26 16 26 10 0 16-6 22-16l10-16h96l10 16c6 10 12 16 22 16 12 0 19-10 16-26l-8-42c-4-20-14-34-34-34z"
+        fill="#ffffff"/>
+  <g fill="#3b44c4">
+    <rect x="70" y="146" width="36" height="10" rx="5"/>
+    <rect x="83" y="133" width="10" height="36" rx="5"/>
+    <circle cx="170" cy="138" r="7"/>
+    <circle cx="186" cy="152" r="7"/>
+    <circle cx="154" cy="152" r="7"/>
+    <circle cx="170" cy="166" r="7"/>
+  </g>
+</svg>

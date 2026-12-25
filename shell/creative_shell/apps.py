@@ -164,6 +164,7 @@ CATEGORY_OVERRIDE = {      # eigene Apps, wo die Freedesktop-Kategorie nicht pas
     "creative-mail.desktop": "Kommunikation",
     # Game Launcher und Steam stehen bei den Spielen (eigene Gruppe „Gamelauncher“ entfällt)
     "creative-gamelauncher.desktop": "Spiele",
+    "ps5-remote.desktop": "Spiele",             # PS5 Remote (Fork von chiaki-ng)
     # KI-Werkzeuge in einer eigenen Gruppe
     "creative-3d.desktop": "KI Tools",
     "gibeon-bildgenerator.desktop": "KI Tools",
@@ -182,7 +183,8 @@ STYLES = ("kategorien", "alphabet", "kacheln")
 OWN_PREFIXES = ("creative-", "gibeon-", "orbit-", "m3u8-grabber")
 OWN_IDS = {"discord.desktop", "creative.desktop",
            "steam.desktop", "com.valvesoftware.Steam.desktop",          # Steam kommt mit Gibeon OS
-           "org.kde.konsole.desktop"}                                   # Terminal
+           "org.kde.konsole.desktop",                                   # Terminal
+           "ps5-remote.desktop"}                                        # PS5 Remote (eigener Fork)
 def _user_app_dir():
     home = os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local" / "share")
     return os.path.join(home, "applications")

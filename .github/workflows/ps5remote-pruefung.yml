@@ -1,0 +1,55 @@
+name: PS5 Remote bauen
+# Baut den Gibeon-Fork von chiaki-ng in einem Fedora-Container (gleiche Fedora-Version wie das
+# System), startet ihn ohne Bildschirm und stellt ihn auf main als Release „ps5-remote“ bereit.
+# Das Containerfile holt sich daraus /usr/lib/ps5-remote.
+on:
+  push:
+    branches: ["main", "claude/**", "ps5-remote"]
+    paths: [ps5remote/**, .github/workflows/ps5remote-pruefung.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ps5remote-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  bauen:
+    runs-on: ubuntu-24.04
+    container: registry.fedoraproject.org/fedora:44
+    timeout-minutes: 60
+    steps:
+      - name: Git
+        run: dnf install -y git gh
+      - uses: actions/checkout@v4
+      - name: Bauen
+        run: PREFIX=/usr/lib/ps5-remote WORK=/tmp/ps5 sh ps5remote/build.sh
+      - name: Laufzeit-Pakete
+        run: |
+          ldd /usr/lib/ps5-remote/bin/ps5-remote > /tmp/ldd.txt
+          ! grep "not found" /tmp/ldd.txt
+          awk '/=> \//{print $3}' /tmp/ldd.txt | xargs rpm -qf --qf '%{NAME}\n' | sort -u | tr '\n' ' '
+          test -s /usr/lib/ps5-remote/share/ps5-remote/translations/ps5remote_de.qm
+      - name: Starten ohne Bildschirm (deutsch)
+        run: |
+          dnf install -y --setopt=install_weak_deps=False xorg-x11-server-Xvfb mesa-dri-drivers mesa-vulkan-drivers ImageMagick google-noto-sans-fonts
+          export HOME=/tmp/home XDG_RUNTIME_DIR=/tmp/rt LANG=de_DE.UTF-8; mkdir -p $HOME $XDG_RUNTIME_DIR; chmod 700 $XDG_RUNTIME_DIR
+          Xvfb :99 -screen 0 1280x800x24 & sleep 2
+          DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 QT_LOGGING_RULES="*.debug=false" /usr/lib/ps5-remote/bin/ps5-remote --opengl > /tmp/log.txt 2>&1 & PID=$!
+          sleep 25
+          kill -0 $PID && echo "PS5 Remote läuft" || echo "PS5 Remote beendet"
+          DISPLAY=:99 import -window root /tmp/ps5-remote.png
+          kill $PID 2>/dev/null || true
+          echo "--- Ausgabe ---"; tail -40 /tmp/log.txt
+          magick /tmp/ps5-remote.png -resize 960x -quality 70 /tmp/s.jpg
+          echo "BILD-ANFANG"; base64 -w0 /tmp/s.jpg; echo; echo "BILD-ENDE"
+      - name: Als Release bereitstellen
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          tar -C /usr/lib -czf ps5-remote.tar.gz ps5-remote
+          gh release view ps5-remote >/dev/null 2>&1 || gh release create ps5-remote --prerelease \
+            --title "PS5 Remote (Gibeon-Fork von chiaki-ng)" \
+            --notes "Fertig gebautes PS5 Remote für Gibeon OS. Quelltext: chiaki-ng $(cut -d' ' -f1 ps5remote/UPSTREAM) + ps5remote/patches (AGPL-3.0)."
+          gh release upload ps5-remote ps5-remote.tar.gz --clobber

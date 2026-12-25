@@ -1,0 +1,7 @@
+#!/bin/sh
+# PS5 Remote starten (Gibeon-Fork von chiaki-ng)
+if [ ! -x /usr/lib/ps5-remote/bin/ps5-remote ]; then
+    notify-send -i ps5-remote "PS5 Remote" "PS5 Remote ist in diesem Systemstand nicht enthalten – bitte ein Update einspielen." 2>/dev/null
+    exit 1
+fi
+exec /usr/lib/ps5-remote/bin/ps5-remote "$@"
