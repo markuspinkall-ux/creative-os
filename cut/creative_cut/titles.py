@@ -17,7 +17,12 @@ DEFAULTS = {
 
 def cache_dir():
     base = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "creative-cut" / "titel"
-    base.mkdir(parents=True, exist_ok=True)
+    try:
+        base.mkdir(parents=True, exist_ok=True)
+    except OSError:                       # z. B. kein beschreibbares Zuhause (Build, Gastsitzung)
+        import tempfile
+        base = Path(tempfile.gettempdir()) / f"creative-cut-{os.getuid()}" / "titel"
+        base.mkdir(parents=True, exist_ok=True)
     return base
 
 

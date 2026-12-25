@@ -27,7 +27,12 @@ FILTER = tr("Medien ({v0})", v0=" ".join("*" + e for e in sorted(VIDEO | AUDIO |
 
 def cache(sub):
     base = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "creative-cut" / sub
-    base.mkdir(parents=True, exist_ok=True)
+    try:
+        base.mkdir(parents=True, exist_ok=True)
+    except OSError:                       # z. B. kein beschreibbares Zuhause (Build, Gastsitzung)
+        import tempfile
+        base = Path(tempfile.gettempdir()) / f"creative-cut-{os.getuid()}" / sub
+        base.mkdir(parents=True, exist_ok=True)
     return base
 
 
