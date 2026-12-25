@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Patch Notes für die GitHub-Release-Seite aus settings/creative_settings/neuerungen.json.
 
-  python3 tools/release-notes.py <seit JJJJ-MM-TT> "<4 · Mellow Mars>" "<JJJJ.MM.TT>" [git-bereich]
+  python3 tools/release-notes.py <seit JJJJ-MM-TT> "<5 · Jolly Jupiter>" "<JJJJ.MM.TT>" [git-bereich]
 
 Nimmt alle Einträge aus „Neuerungen ansehen“ ab dem Datum der letzten Freigabe (einschließlich,
 weil an einem Tag mehrfach freigegeben werden kann) – erst auf Deutsch, darunter auf Englisch
