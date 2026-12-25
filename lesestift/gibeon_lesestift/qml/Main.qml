@@ -12,7 +12,7 @@ Window {
     minimumWidth: 720
     minimumHeight: 520
     visible: true
-    title: I18n.tr("Lesestift")
+    title: "tiptoi"
     color: Theme.ground
 
     property int seite: 0            // 0 = Auf dem Stift, 1 = Neu dazu

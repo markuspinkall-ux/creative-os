@@ -47,7 +47,7 @@ class PS5RemoteTests(unittest.TestCase):
         e = c["Desktop Entry"]
         self.assertEqual(e["Name"], "PS5 Remote")
         self.assertEqual(e["Exec"], "ps5-remote")
-        self.assertEqual(e["Icon"], "ps5-remote")
+        self.assertEqual(e["Icon"], "gibeon-ps5-remote")   # gibeon-*: einheitliches Startmenü-Symbol
         self.assertIn("Game", e["Categories"].split(";"))
         self.assertIn("Comment[en]", e)
 

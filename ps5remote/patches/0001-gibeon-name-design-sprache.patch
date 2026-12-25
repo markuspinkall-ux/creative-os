@@ -56,11 +56,168 @@ index 77dbe8f..f2a8a9c 100644
  	bool use_alt_settings = false;
  	if(!parser.isSet(profile_option))
  		use_alt_settings = true;
+diff --git a/gui/src/qml/Aurora.qml b/gui/src/qml/Aurora.qml
+new file mode 100644
+index 0000000..ba5766e
+--- /dev/null
++++ b/gui/src/qml/Aurora.qml
+@@ -0,0 +1,34 @@
++import QtQuick
++
++// Gibeon OS: heller Aurora-Hintergrund (Pastellwellen, ganz langsam bewegt) wie Schreibtisch und Anmeldung
++Rectangle {
++    id: aurora
++    gradient: Gradient {
++        orientation: Gradient.Horizontal
++        GradientStop { position: 0.0; color: "#fde9e1" }
++        GradientStop { position: 0.45; color: "#f1ecf8" }
++        GradientStop { position: 1.0; color: "#e4eafb" }
++    }
++    property real t: 0
++    NumberAnimation on t { from: 0; to: Math.PI * 2; duration: 60000; loops: Animation.Infinite }
++    Repeater {
++        model: [
++            { r: 1.00, g: 0.85, b: 0.78, x: 0.10, y: 0.85, s: 0.75, p: 0.0 },
++            { r: 0.85, g: 0.83, b: 0.98, x: 0.62, y: 0.92, s: 0.85, p: 2.1 },
++            { r: 0.81, g: 0.88, b: 0.98, x: 0.90, y: 0.20, s: 0.60, p: 4.0 },
++            { r: 1.00, g: 0.95, b: 0.84, x: 0.35, y: 0.10, s: 0.50, p: 1.2 }
++        ]
++        Rectangle {
++            readonly property real d: Math.max(aurora.width, aurora.height) * modelData.s
++            width: d; height: d; radius: d / 2
++            x: aurora.width * modelData.x - d / 2 + Math.sin(aurora.t + modelData.p) * aurora.width * 0.04
++            y: aurora.height * modelData.y - d / 2 + Math.cos(aurora.t + modelData.p) * aurora.height * 0.03
++            gradient: Gradient {
++                GradientStop { position: 0.0; color: Qt.rgba(modelData.r, modelData.g, modelData.b, 0.0) }
++                GradientStop { position: 0.5; color: Qt.rgba(modelData.r, modelData.g, modelData.b, 0.55) }
++                GradientStop { position: 1.0; color: Qt.rgba(modelData.r, modelData.g, modelData.b, 0.0) }
++            }
++            rotation: 25
++        }
++    }
++}
+diff --git a/gui/src/qml/ConfirmDialog.qml b/gui/src/qml/ConfirmDialog.qml
+index 8920c3a..0ec2068 100644
+--- a/gui/src/qml/ConfirmDialog.qml
++++ b/gui/src/qml/ConfirmDialog.qml
+@@ -15,7 +15,7 @@ Dialog {
+     x: Math.round((root.width - width) / 2)
+     y: Math.round((root.height - height) / 2)
+     modal: true
+-    Material.roundedScale: Material.MediumScale
++    Material.roundedScale: Material.ExtraLargeScale
+     onOpened: label.forceActiveFocus(Qt.TabFocusReason)
+     onAccepted: {
+         newDialogOpen = true;
+@@ -64,7 +64,7 @@ Dialog {
+                 flat: true
+                 leftPadding: 50
+                 onClicked: dialog.accept()
+-                Material.roundedScale: Material.SmallScale
++                Material.roundedScale: Material.FullScale
+ 
+                 Image {
+                     anchors {
+@@ -85,7 +85,7 @@ Dialog {
+                 flat: true
+                 leftPadding: 50
+                 onClicked: dialog.reject()
+-                Material.roundedScale: Material.SmallScale
++                Material.roundedScale: Material.FullScale
+ 
+                 Image {
+                     anchors {
+diff --git a/gui/src/qml/ControllerMappingDialog.qml b/gui/src/qml/ControllerMappingDialog.qml
+index 9bbb81d..3ca7f7b 100644
+--- a/gui/src/qml/ControllerMappingDialog.qml
++++ b/gui/src/qml/ControllerMappingDialog.qml
+@@ -176,7 +176,7 @@ DialogView {
+                                     break;
+                             }
+                         }
+-                        Material.roundedScale: Material.SmallScale
++                        Material.roundedScale: Material.FullScale
+                         onClicked: {
+                             buttonDialog.show({
+                                 value: modelData.buttonValue,
+@@ -263,7 +263,7 @@ DialogView {
+                                     break;
+                             }
+                         }
+-                        Material.roundedScale: Material.SmallScale
++                        Material.roundedScale: Material.FullScale
+                         onClicked: {
+                             buttonDialog.show({
+                                 value: modelData.buttonValue,
+@@ -314,7 +314,7 @@ DialogView {
+                 buttonLabel.focus = false;
+                 focus = false;
+             }
+-            Material.roundedScale: Material.MediumScale
++            Material.roundedScale: Material.ExtraLargeScale
+ 
+             function show(opts) {
+                 buttonValue = opts.value;
+diff --git a/gui/src/qml/DialogView.qml b/gui/src/qml/DialogView.qml
+index c114f4e..3b39ea4 100644
+--- a/gui/src/qml/DialogView.qml
++++ b/gui/src/qml/DialogView.qml
+@@ -49,6 +49,8 @@ Item {
+         }
+     }
+ 
++    Aurora { anchors.fill: parent }
++
+     ToolBar {
+         id: toolBar
+         anchors {
+@@ -56,7 +58,9 @@ Item {
+             left: parent.left
+             right: parent.right
+         }
+-        height: 80
++        height: 76
++        background: GlassBar {}
++        Material.foreground: "#1b1f3a"
+ 
+         RowLayout {
+             anchors {
+@@ -71,7 +75,7 @@ Item {
+                 flat: true
+                 text: "❮"
+                 focusPolicy: Qt.NoFocus
+-                Material.roundedScale: Material.SmallScale
++                Material.roundedScale: Material.FullScale
+                 onClicked: {
+                     dialog.rejected();
+                     dialog.close();
+@@ -87,7 +91,7 @@ Item {
+                 padding: 30
+                 font.pixelSize: 25
+                 focusPolicy: Qt.NoFocus
+-                Material.roundedScale: Material.SmallScale
++                Material.roundedScale: Material.FullScale
+                 onClicked: dialog.accepted()
+                 icon.source: "qrc:/icons/options.svg";
+                 icon.width: 50
+diff --git a/gui/src/qml/GlassBar.qml b/gui/src/qml/GlassBar.qml
+new file mode 100644
+index 0000000..cab7823
+--- /dev/null
++++ b/gui/src/qml/GlassBar.qml
+@@ -0,0 +1,7 @@
++import QtQuick
++
++// Helle Glas-Leiste für Kopfzeilen (wie Taskleiste und Startmenü in Gibeon OS)
++Rectangle {
++    color: Qt.rgba(1, 1, 1, 0.62)
++    Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 1; color: "#e1e4f0" }
++}
 diff --git a/gui/src/qml/Main.qml b/gui/src/qml/Main.qml
-index 141eacc..3a8d290 100644
+index 141eacc..7aeaa5a 100644
 --- a/gui/src/qml/Main.qml
 +++ b/gui/src/qml/Main.qml
-@@ -11,8 +11,9 @@ Item {
+@@ -11,8 +11,14 @@ Item {
      property bool initialAsk: false
      readonly property bool preferSeparateStreamSettingsWindows: Chiaki.window.runtimeRendererBackend === 1 && Chiaki.session
      property bool useSeparateStreamSettingsWindows: false
@@ -69,14 +226,87 @@ index 141eacc..3a8d290 100644
 +    Material.theme: Material.Light
 +    Material.accent: "#4f5be3"
 +    Material.primary: "#4f5be3"
++    Material.foreground: "#1b1f3a"
++    Material.background: "#fbfbfe"
++    Material.roundedScale: Material.ExtraLargeScale
++
++    Aurora { anchors.fill: parent; z: -1 }
  
      function controllerButton(name) {
          let type = "deck";
+@@ -462,7 +468,7 @@ Item {
+         x: Math.round((root.width - width) / 2)
+         y: Math.round((root.height - height) / 2)
+         modal: true
+-        Material.roundedScale: Material.MediumScale
++        Material.roundedScale: Material.ExtraLargeScale
+         onOpened: infoDialogLabel.forceActiveFocus(Qt.TabFocusReason)
+         onClosed: {
+             if (restoreFocusItem)
+@@ -493,7 +499,7 @@ Item {
+                     flat: true
+                     leftPadding: 50
+                     onClicked: infoDialog.close()
+-                    Material.roundedScale: Material.SmallScale
++                    Material.roundedScale: Material.FullScale
+ 
+                     Image {
+                         anchors {
 diff --git a/gui/src/qml/MainView.qml b/gui/src/qml/MainView.qml
-index bbb4af3..640e99d 100644
+index bbb4af3..4035017 100644
 --- a/gui/src/qml/MainView.qml
 +++ b/gui/src/qml/MainView.qml
-@@ -101,7 +101,7 @@ Pane {
+@@ -8,6 +8,7 @@ import org.streetpea.chiaking
+ Pane {
+     padding: 0
+     id: consolePane
++    background: Item {}
+     StackView.onActivated: {
+         forceActiveFocus(Qt.TabFocusReason);
+         if(!Chiaki.autoConnect && !root.initialAsk && !Chiaki.window.directStream)
+@@ -75,24 +76,29 @@ Pane {
+             left: parent.left
+             right: parent.right
+         }
+-        height: 80
++        height: 76
++        background: GlassBar {}
++        Material.foreground: "#1b1f3a"
+ 
+         RowLayout {
+             anchors {
+                 fill: parent
+-                leftMargin: 10
+-                rightMargin: 10
++                leftMargin: 18
++                rightMargin: 18
+             }
++            spacing: 10
+ 
+-            Button {
+-                Layout.fillHeight: true
+-                Layout.preferredWidth: 100
+-                flat: true
+-                text: "×"
+-                font.pixelSize: 60
+-                focusPolicy: Qt.NoFocus
+-                onClicked: Qt.quit()
+-                Material.roundedScale: Material.SmallScale
++            Image {
++                Layout.preferredWidth: 40
++                Layout.preferredHeight: 40
++                sourceSize: Qt.size(80, 80)
++                source: "qrc:/icons/chiaking.svg"
++            }
++            Label {
++                text: "PS5 Remote"
++                font.pixelSize: 24
++                font.weight: Font.Bold
++                color: "#1b1f3a"
+             }
+ 
+             Item { Layout.fillWidth: true }
+@@ -101,10 +107,10 @@ Pane {
                  Layout.fillHeight: true
                  Layout.preferredWidth: 350
                  flat: true
@@ -84,27 +314,197 @@ index bbb4af3..640e99d 100644
 +                text: qsTr("Create Steam Shortcut")
                  focusPolicy: Qt.NoFocus
                  onClicked: root.showSteamShortcutDialog(false)
-                 Material.roundedScale: Material.SmallScale
-@@ -123,7 +123,7 @@ Pane {
-                 Layout.fillHeight: true
-                 Layout.preferredWidth: 400
-                 flat: true
+-                Material.roundedScale: Material.SmallScale
++                Material.roundedScale: Material.FullScale
+                 visible: typeof Chiaki.createSteamShortcut === "function"
+                 Image {
+                     anchors {
+@@ -120,34 +126,26 @@ Pane {
+             }
+ 
+             Button {
+-                Layout.fillHeight: true
+-                Layout.preferredWidth: 400
+-                flat: true
 -                text: "Refresh PSN Hosts"
++                Layout.preferredHeight: 52
++                Layout.preferredWidth: 330
++                flat: false
 +                text: qsTr("Refresh PSN Hosts")
                  icon.source: "qrc:/icons/r1.svg"
                  focusPolicy: Qt.NoFocus
                  onClicked: Chiaki.refreshPsnToken();
-@@ -144,7 +144,7 @@ Pane {
-                 Layout.fillHeight: true
+-                Material.roundedScale: Material.SmallScale
++                Material.roundedScale: Material.FullScale
+                 visible: Chiaki.settings.psnAuthToken
+             }
+ 
+-            Button {
+-                Layout.fillHeight: true
+-                Layout.preferredWidth: 400
+-                flat: true
+-                focusPolicy: Qt.NoFocus
+-                Material.roundedScale: Material.SmallScale
+-                visible: !Chiaki.settings.psnAuthToken
+-            }
+ 
+             Button {
+-                Layout.fillHeight: true
++                Layout.preferredHeight: 52
                  Layout.preferredWidth: 300
-                 flat: true
+-                flat: true
 -                text: "Add Manual Host"
++                highlighted: true
 +                text: qsTr("Add Manual Host")
                  focusPolicy: Qt.NoFocus
                  onClicked: root.showManualHostDialog()
-                 Material.roundedScale: Material.SmallScale
+-                Material.roundedScale: Material.SmallScale
++                Material.roundedScale: Material.FullScale
+                 Image {
+                     anchors {
+                         left: parent.left
+@@ -163,15 +161,26 @@ Pane {
+ 
+             Button {
+                 id: settingsButton
+-                Layout.fillHeight: true
+-                Layout.preferredWidth: 100
++                Layout.preferredHeight: 52
++                Layout.preferredWidth: 52
+                 flat: true
+                 icon.source: "qrc:/icons/settings-20px.svg";
+-                icon.width: 50
+-                icon.height: 50
++                icon.width: 28
++                icon.height: 28
+                 focusPolicy: Qt.NoFocus
+                 onClicked: root.showSettingsDialog()
+-                Material.roundedScale: Material.SmallScale
++                Material.roundedScale: Material.FullScale
++            }
++
++            Button {
++                Layout.preferredHeight: 52
++                Layout.preferredWidth: 52
++                flat: true
++                text: "✕"
++                font.pixelSize: 22
++                focusPolicy: Qt.NoFocus
++                onClicked: Qt.quit()
++                Material.roundedScale: Material.FullScale
+             }
+         }
+     }
+@@ -181,11 +190,13 @@ Pane {
+         keyNavigationWraps: true
+         anchors {
+             top: toolBar.bottom
++            topMargin: 20
+             left: parent.left
+             right: parent.right
+             bottom: parent.bottom
+-            bottomMargin: 50
++            bottomMargin: 90
+         }
++        spacing: 6
+         clip: true
+         model: Chiaki.hosts
+         onCountChanged: {
+@@ -209,8 +220,15 @@ Pane {
+             visible: modelData.display
+             id: delegate
+             width: parent ? parent.width : 0
+-            height: modelData.display ? 180 : 0
++            height: modelData.display ? 196 : 0
+             highlighted: ListView.isCurrentItem
++            leftInset: 28; rightInset: 28; topInset: 8; bottomInset: 8
++            background: Rectangle {
++                radius: 24
++                color: delegate.highlighted ? Qt.rgba(1, 1, 1, 0.92) : Qt.rgba(1, 1, 1, 0.7)
++                border.color: delegate.highlighted ? "#4f5be3" : "#e3e6f1"
++                border.width: delegate.highlighted ? 2 : 1
++            }
+             onClicked: connectToHost()
+ 
+             function connectToHost() {
+@@ -241,12 +259,12 @@ Pane {
+             RowLayout {
+                 anchors {
+                     fill: parent
+-                    leftMargin: 30
+-                    rightMargin: 10
+-                    topMargin: 10
+-                    bottomMargin: 10
++                    leftMargin: 60
++                    rightMargin: 44
++                    topMargin: 18
++                    bottomMargin: 18
+                 }
+-                spacing: 50
++                spacing: 44
+ 
+                 Image {
+                     Layout.fillHeight: true
+@@ -322,7 +340,7 @@ Pane {
+                         focusPolicy: Qt.NoFocus
+                         visible: modelData.manual || (modelData.discovered && !modelData.registered)
+                         onClicked: delegate.deleteHost()
+-                        Material.roundedScale: Material.SmallScale
++                        Material.roundedScale: Material.FullScale
+ 
+                         Image {
+                             anchors {
+@@ -347,7 +365,7 @@ Pane {
+                         visible: modelData.registered && !modelData.duid && !modelData.discovered
+                         focusPolicy: Qt.NoFocus
+                         onClicked: delegate.wakeUpHost()
+-                        Material.roundedScale: Material.SmallScale
++                        Material.roundedScale: Material.FullScale
+ 
+                         Image {
+                             anchors {
+@@ -372,7 +390,7 @@ Pane {
+                         visible: modelData.registered
+                         focusPolicy: Qt.NoFocus
+                         onClicked: delegate.setConsolePin()
+-                        Material.roundedScale: Material.SmallScale
++                        Material.roundedScale: Material.FullScale
+ 
+                         Image {
+                             anchors {
+@@ -399,9 +417,9 @@ Pane {
+             margins: 20
+         }
+         icon.source: "qrc:/icons/discover-" + (checked ? "" : "off-") + "24px.svg"
+-        icon.width: 50
+-        icon.height: 50
+-        padding: 20
++        icon.width: 30
++        icon.height: 30
++        padding: 16
+         focusPolicy: Qt.NoFocus
+         checkable: true
+         checked: Chiaki.discoveryEnabled
+@@ -416,6 +434,8 @@ Pane {
+             margins: 20
+         }
+         text: Qt.application.version
++        color: "#7a7f99"
++        font.pixelSize: 14
+     }
+ 
+     Image {
+@@ -428,7 +448,7 @@ Pane {
+             target: logoImage
+             property: "opacity"
+             from: 0.05
+-            to: 0.20
++            to: 0.10
+             duration: 1000
+             easing.type: Easing.OutCubic
+             running: true
 diff --git a/gui/src/qml/PSNLoginDialog.qml b/gui/src/qml/PSNLoginDialog.qml
-index 50a7000..412e672 100644
+index 50a7000..c275fa8 100644
 --- a/gui/src/qml/PSNLoginDialog.qml
 +++ b/gui/src/qml/PSNLoginDialog.qml
 @@ -90,7 +90,7 @@ DialogView {
@@ -116,6 +516,24 @@ index 50a7000..412e672 100644
                          Image {
                              anchors {
                                  left: parent.left
+@@ -103,7 +103,7 @@ DialogView {
+                             source: "qrc:/icons/l1.svg"
+                         }
+                         onClicked: reloadTimer.start()
+-                        Material.roundedScale: Material.SmallScale
++                        Material.roundedScale: Material.FullScale
+                         focusPolicy: Qt.NoFocus
+                     }
+                     ProgressBar {
+@@ -113,7 +113,7 @@ DialogView {
+                         from: 0
+                         to: 100
+                         value: webView.web.loadProgress
+-                        Material.roundedScale: Material.SmallScale
++                        Material.roundedScale: Material.FullScale
+                         focusPolicy: Qt.NoFocus
+                     }
+                     Button {
 @@ -133,7 +133,7 @@ DialogView {
                              source: "qrc:/icons/r1.svg"
                          }
@@ -162,7 +580,7 @@ index 50a7000..412e672 100644
  
              Label {
 diff --git a/gui/src/qml/PSNTokenDialog.qml b/gui/src/qml/PSNTokenDialog.qml
-index fd46d84..f5af66b 100644
+index fd46d84..24ae8ba 100644
 --- a/gui/src/qml/PSNTokenDialog.qml
 +++ b/gui/src/qml/PSNTokenDialog.qml
 @@ -94,7 +94,7 @@ DialogView {
@@ -174,6 +592,24 @@ index fd46d84..f5af66b 100644
                          Image {
                              anchors {
                                  left: parent.left
+@@ -107,7 +107,7 @@ DialogView {
+                             source: "qrc:/icons/l1.svg"
+                         }
+                         onClicked: reloadTimer.start()
+-                        Material.roundedScale: Material.SmallScale
++                        Material.roundedScale: Material.FullScale
+                         focusPolicy: Qt.NoFocus
+                     }
+                     ProgressBar {
+@@ -117,7 +117,7 @@ DialogView {
+                         from: 0
+                         to: 100
+                         value: webView.web.loadProgress
+-                        Material.roundedScale: Material.SmallScale
++                        Material.roundedScale: Material.FullScale
+                         focusPolicy: Qt.NoFocus
+                     }
+                     Button {
 @@ -137,7 +137,7 @@ DialogView {
                              source: "qrc:/icons/r1.svg"
                          }
@@ -210,11 +646,198 @@ index fd46d84..f5af66b 100644
                      onClicked: {
                          nativeErrorGrid.visible = false;
                          nativeErrorLabel.text = "";
+@@ -382,7 +382,7 @@ DialogView {
+                 modal: true
+                 closePolicy: Popup.NoAutoClose
+                 standardButtons: Dialog.Cancel
+-                Material.roundedScale: Material.MediumScale
++                Material.roundedScale: Material.ExtraLargeScale
+                 onOpened: logArea.forceActiveFocus(Qt.TabFocusReason)
+                 onClosed: root.showMainView();
+ 
+diff --git a/gui/src/qml/PlaceboSettingsDialog.qml b/gui/src/qml/PlaceboSettingsDialog.qml
+index 0fbe0e5..b8b2d2e 100644
+--- a/gui/src/qml/PlaceboSettingsDialog.qml
++++ b/gui/src/qml/PlaceboSettingsDialog.qml
+@@ -150,7 +150,7 @@ DialogView {
+                         onClicked: {
+                             Chiaki.settings.exportPlaceboSettings();
+                         }
+-                        Material.roundedScale: Material.SmallScale
++                        Material.roundedScale: Material.FullScale
+                         KeyNavigation.down: importButton
+                         KeyNavigation.right: importButton
+                     }
+@@ -166,7 +166,7 @@ DialogView {
+                         onClicked: {
+                             Chiaki.settings.importPlaceboSettings();
+                         }
+-                        Material.roundedScale: Material.SmallScale
++                        Material.roundedScale: Material.FullScale
+                         KeyNavigation.up: exportButton
+                         KeyNavigation.left: exportButton
+                     }
+@@ -367,7 +367,7 @@ DialogView {
+                         enabled: Chiaki.settings.placeboDeinterlaceEnabled
+                         visible: Chiaki.settings.placeboDeinterlaceEnabled
+                         onToggled: Chiaki.settings.placeboDeinterlaceSkipSpatial = checked
+-                        Material.roundedScale: Material.SmallScale
++                        Material.roundedScale: Material.FullScale
+                     }
+ 
+                     Label {
+@@ -1183,7 +1183,7 @@ DialogView {
+                         text: qsTr("Open")
+                         onClicked: root.showPlaceboColorMappingDialog()
+                         visible: Chiaki.settings.placeboColorMappingEnabled && Chiaki.settings.placeboColorMappingPreset == 0
+-                        Material.roundedScale: Material.SmallScale
++                        Material.roundedScale: Material.FullScale
+                     }
+                 }
+             }
+diff --git a/gui/src/qml/PsnView.qml b/gui/src/qml/PsnView.qml
+index 961e771..95e4627 100644
+--- a/gui/src/qml/PsnView.qml
++++ b/gui/src/qml/PsnView.qml
+@@ -159,7 +159,7 @@ Rectangle {
+         }
+         onAccepted: Chiaki.enterPin(pinField.text)
+         onRejected: Chiaki.stopSession(false)
+-        Material.roundedScale: Material.MediumScale
++        Material.roundedScale: Material.ExtraLargeScale
+ 
+         TextField {
+             id: pinField
+diff --git a/gui/src/qml/RegistDialog.qml b/gui/src/qml/RegistDialog.qml
+index b67fede..ea4c8bd 100644
+--- a/gui/src/qml/RegistDialog.qml
++++ b/gui/src/qml/RegistDialog.qml
+@@ -102,7 +102,7 @@ DialogView {
+                     text: qsTr("PSN Login")
+                     onClicked: stack.push(psnLoginDialogComponent, {login: true, callback: (id) => accountId.text = id})
+                     visible: !Chiaki.settings.psnAccountId
+-                    Material.roundedScale: Material.SmallScale
++                    Material.roundedScale: Material.FullScale
+                     KeyNavigation.priority: KeyNavigation.BeforeItem
+                     KeyNavigation.up: hostField
+                     KeyNavigation.left: accountId
+@@ -121,7 +121,7 @@ DialogView {
+                     text: qsTr("Public Lookup")
+                     onClicked: stack.push(psnLoginDialogComponent, {login: false, callback: (id) => accountId.text = id})
+                     visible: !Chiaki.settings.psnAccountId
+-                    Material.roundedScale: Material.SmallScale
++                    Material.roundedScale: Material.FullScale
+                     KeyNavigation.up: hostField
+                     KeyNavigation.priority: KeyNavigation.BeforeItem
+                     KeyNavigation.left: loginButton
+@@ -213,7 +213,7 @@ DialogView {
+                 modal: true
+                 closePolicy: Popup.NoAutoClose
+                 standardButtons: Dialog.Cancel
+-                Material.roundedScale: Material.MediumScale
++                Material.roundedScale: Material.ExtraLargeScale
+                 onOpened: logArea.forceActiveFocus(Qt.TabFocusReason)
+                 onClosed: stack.pop();
+ 
+diff --git a/gui/src/qml/RemindDialog.qml b/gui/src/qml/RemindDialog.qml
+index 3623cf9..70cdb68 100644
+--- a/gui/src/qml/RemindDialog.qml
++++ b/gui/src/qml/RemindDialog.qml
+@@ -17,7 +17,7 @@ Dialog {
+     x: Math.round((root.width - width) / 2)
+     y: Math.round((root.height - height) / 2)
+     modal: true
+-    Material.roundedScale: Material.MediumScale
++    Material.roundedScale: Material.ExtraLargeScale
+     onOpened: label.forceActiveFocus(Qt.TabFocusReason)
+     onAccepted: {
+         newDialogOpen = true;
+@@ -75,7 +75,7 @@ Dialog {
+                 flat: true
+                 leftPadding: 50
+                 onClicked: dialog.accept()
+-                Material.roundedScale: Material.SmallScale
++                Material.roundedScale: Material.FullScale
+ 
+                 Image {
+                     anchors {
+@@ -96,7 +96,7 @@ Dialog {
+                 flat: true
+                 leftPadding: 50
+                 onClicked: dialog.reject()
+-                Material.roundedScale: Material.SmallScale
++                Material.roundedScale: Material.FullScale
+ 
+                 Image {
+                     anchors {
+@@ -117,7 +117,7 @@ Dialog {
+                 flat: true
+                 leftPadding: 50
+                 onClicked: dialog.close()
+-                Material.roundedScale: Material.SmallScale
++                Material.roundedScale: Material.FullScale
+ 
+                 Image {
+                     anchors {
 diff --git a/gui/src/qml/SettingsDialog.qml b/gui/src/qml/SettingsDialog.qml
-index bace3ca..6d99937 100644
+index bace3ca..59819a2 100644
 --- a/gui/src/qml/SettingsDialog.qml
 +++ b/gui/src/qml/SettingsDialog.qml
-@@ -2216,7 +2216,7 @@ DialogView {
+@@ -585,7 +585,7 @@ DialogView {
+                                 }
+                                 text: qsTr("Open")
+                                 onClicked: Qt.openUrlExternally("file://" + parent.text);
+-                                Material.roundedScale: Material.SmallScale
++                                Material.roundedScale: Material.FullScale
+                             }
+                         }
+                         Label {
+@@ -1044,7 +1044,7 @@ DialogView {
+                         id: customRendererSettings
+                         text: qsTr("Open")
+                         onClicked: root.showPlaceboSettingsDialog()
+-                        Material.roundedScale: Material.SmallScale
++                        Material.roundedScale: Material.FullScale
+                         visible: Chiaki.window.videoPreset == ChiakiWindow.VideoPreset.Custom
+                     }
+ 
+@@ -1059,7 +1059,7 @@ DialogView {
+                         id: displaySettings
+                         text: qsTr("Open")
+                         onClicked: root.showDisplaySettingsDialog()
+-                        Material.roundedScale: Material.SmallScale
++                        Material.roundedScale: Material.FullScale
+                         lastInFocusChain: true
+                     }
+ 
+@@ -1894,7 +1894,7 @@ DialogView {
+                             firstInFocusChain: true
+                             text: qsTr("Register New")
+                             onClicked: root.showRegistDialog("255.255.255.255", true)
+-                            Material.roundedScale: Material.SmallScale
++                            Material.roundedScale: Material.FullScale
+                         }
+ 
+                         Label {
+@@ -2084,7 +2084,7 @@ DialogView {
+                                     }
+                                     text: qsTr("Delete")
+                                     onClicked: root.showConfirmDialog(qsTr("Delete Console"), qsTr("Are you sure you want to delete this console?"), () => Chiaki.settings.deleteRegisteredHost(index));
+-                                    Material.roundedScale: Material.SmallScale
++                                    Material.roundedScale: Material.FullScale
+                                     Material.accent: Material.Red
+                                 }
+                             }
+@@ -2167,7 +2167,7 @@ DialogView {
+                                     }
+                                     text: qsTr("Unhide")
+                                     onClicked: root.showConfirmDialog(qsTr("Unhide Console"), qsTr("Are you sure you want to unhide this console?"), () => Chiaki.unhideHost(modelData.mac));
+-                                    Material.roundedScale: Material.SmallScale
++                                    Material.roundedScale: Material.FullScale
+                                     Material.accent: Material.Red
+                                 }
+                             }
+@@ -2216,12 +2216,12 @@ DialogView {
  
                          Button {
                              id: resetAllKeys
@@ -223,6 +846,39 @@ index bace3ca..6d99937 100644
                              Layout.alignment: Qt.AlignRight
                              property bool firstInFocusChain: true
                              property bool lastInFocusChain: false
+                             onClicked: Chiaki.settings.clearKeyMapping()
+-                            Material.roundedScale: Material.SmallScale
++                            Material.roundedScale: Material.FullScale
+                             Material.background: visualFocus ? Material.accent : undefined
+                             onActiveFocusChanged: if (activeFocus) keysFlick.ensureItemVisible(this)
+ 
+@@ -2283,7 +2283,7 @@ DialogView {
+                             Layout.alignment: Qt.AlignRight
+                             property bool firstInFocusChain: false
+                             property bool lastInFocusChain: false
+-                            Material.roundedScale: Material.SmallScale
++                            Material.roundedScale: Material.FullScale
+                             Material.background: visualFocus ? Material.accent : undefined
+                             onActiveFocusChanged: if (activeFocus) keysFlick.ensureItemVisible(this)
+ 
+@@ -2355,7 +2355,7 @@ DialogView {
+                             Layout.alignment: Qt.AlignRight
+                             property bool firstInFocusChain: false
+                             property bool lastInFocusChain: false
+-                            Material.roundedScale: Material.SmallScale
++                            Material.roundedScale: Material.FullScale
+                             Material.background: visualFocus ? Material.accent : undefined
+                             onActiveFocusChanged: if (activeFocus) keysFlick.ensureItemVisible(this)
+ 
+@@ -2427,7 +2427,7 @@ DialogView {
+                                     Layout.preferredWidth: 170
+                                     Layout.preferredHeight: 52
+                                     text: modelData.keyName
+-                                    Material.roundedScale: Material.SmallScale
++                                    Material.roundedScale: Material.FullScale
+                                     Material.background: visualFocus ? Material.accent : undefined
+                                     onActiveFocusChanged: if (activeFocus) keysFlick.ensureItemVisible(this)
+                                     Component.onDestruction: {
 @@ -2550,7 +2550,7 @@ DialogView {
                              Layout.alignment: Qt.AlignHCenter
                              id: controllerMappingChange
@@ -241,6 +897,68 @@ index bace3ca..6d99937 100644
                              onClicked: controllerMappingDialog.show({
                                  reset: true
                              });
+@@ -2878,7 +2878,7 @@ DialogView {
+                             onClicked: {
+                                 root.showPSNTokenDialog(false)
+                             }
+-                            Material.roundedScale: Material.SmallScale
++                            Material.roundedScale: Material.FullScale
+                             visible: !Chiaki.settings.psnRefreshToken || !Chiaki.settings.psnAuthToken || !Chiaki.settings.psnAuthTokenExpiry || !Chiaki.settings.psnAccountId
+                         }
+ 
+@@ -2899,7 +2899,7 @@ DialogView {
+                                 Chiaki.settings.psnAccountId = ""
+                                 openPsnLogin.forceActiveFocus(Qt.TabFocusReason);
+                             }
+-                            Material.roundedScale: Material.SmallScale
++                            Material.roundedScale: Material.FullScale
+                             visible: Chiaki.settings.psnRefreshToken && Chiaki.settings.psnAuthToken && Chiaki.settings.psnAuthTokenExpiry && Chiaki.settings.psnAccountId
+                         }
+ 
+@@ -3029,7 +3029,7 @@ DialogView {
+                             onClicked: {
+                                 root.showProfileDialog()
+                             }
+-                            Material.roundedScale: Material.SmallScale
++                            Material.roundedScale: Material.FullScale
+                         }
+ 
+                     C.Button {
+@@ -3038,7 +3038,7 @@ DialogView {
+                         onClicked: {
+                             Chiaki.settings.exportSettings();
+                         }
+-                        Material.roundedScale: Material.SmallScale
++                        Material.roundedScale: Material.FullScale
+                     }
+ 
+                     C.Button {
+@@ -3047,14 +3047,14 @@ DialogView {
+                         onClicked: {
+                             Chiaki.settings.importSettings();
+                         }
+-                        Material.roundedScale: Material.SmallScale
++                        Material.roundedScale: Material.FullScale
+                     }
+ 
+                     C.Button {
+                         id: aboutButton
+                         text: qsTr("About %1-ng").arg(Qt.application.name)
+                         onClicked: aboutDialog.open()
+-                        Material.roundedScale: Material.SmallScale
++                        Material.roundedScale: Material.FullScale
+                     }
+ 
+                     C.CheckBox {
+@@ -3116,7 +3116,7 @@ DialogView {
+             title: qsTr("About %1-ng").arg(Qt.application.name)
+             modal: true
+             standardButtons: Dialog.Ok
+-            Material.roundedScale: Material.MediumScale
++            Material.roundedScale: Material.ExtraLargeScale
+             onAboutToHide: aboutButton.forceActiveFocus(Qt.TabFocusReason)
+ 
+             RowLayout {
 @@ -3136,8 +3136,10 @@ DialogView {
                      Layout.preferredWidth: 400
                      verticalAlignment: Text.AlignTop
@@ -253,6 +971,64 @@ index bace3ca..6d99937 100644
  
                          <p>This program is free software: you can redistribute it and/or modify
                          it under the terms of the GNU Affero General Public License version 3
+@@ -3176,7 +3178,7 @@ DialogView {
+                 keyLabel.focus = false;
+                 focus = false;
+             }
+-            Material.roundedScale: Material.MediumScale
++            Material.roundedScale: Material.ExtraLargeScale
+ 
+             function show(opts) {
+                 buttonValue = opts.value;
+@@ -3231,7 +3233,7 @@ DialogView {
+                 else
+                     quitControllerMapping = true;
+             }
+-            Material.roundedScale: Material.MediumScale
++            Material.roundedScale: Material.ExtraLargeScale
+ 
+             function show(opts) {
+                 resetMapping = opts.reset;
+@@ -3263,7 +3265,7 @@ DialogView {
+                     controllerMappingChange.forceActiveFocus(Qt.TabFocusReason);
+                 focus = false;
+             }
+-            Material.roundedScale: Material.MediumScale
++            Material.roundedScale: Material.ExtraLargeScale
+ 
+             Label {
+                 id: steamLabel
+diff --git a/gui/src/qml/SteamShortcutDialog.qml b/gui/src/qml/SteamShortcutDialog.qml
+index b6d6089..4568a94 100644
+--- a/gui/src/qml/SteamShortcutDialog.qml
++++ b/gui/src/qml/SteamShortcutDialog.qml
+@@ -101,7 +101,7 @@ DialogView {
+                 onClicked: {
+                     shortcutGrid.steamBasePath = Chiaki.settings.chooseSteamBasePath();
+                 }
+-                Material.roundedScale: Material.SmallScale
++                Material.roundedScale: Material.FullScale
+             }
+         }
+ 
+@@ -115,7 +115,7 @@ DialogView {
+                 modal: true
+                 closePolicy: Popup.NoAutoClose
+                 standardButtons: Dialog.Cancel
+-                Material.roundedScale: Material.MediumScale
++                Material.roundedScale: Material.ExtraLargeScale
+                 onOpened: logArea.forceActiveFocus(Qt.TabFocusReason)
+                 onClosed: if(succeeded) { restartDialog.open(); }
+ 
+@@ -168,7 +168,7 @@ DialogView {
+             modal: true
+             closePolicy: Popup.NoAutoClose
+             standardButtons: Dialog.Close
+-            Material.roundedScale: Material.MediumScale
++            Material.roundedScale: Material.ExtraLargeScale
+             onOpened: restartArea.forceActiveFocus(Qt.TabFocusReason)
+             onClosed: dialog.close()
+ 
 diff --git a/gui/src/qml/StreamMenuWindow.qml b/gui/src/qml/StreamMenuWindow.qml
 index 3a860cc..30eccd0 100644
 --- a/gui/src/qml/StreamMenuWindow.qml
@@ -277,6 +1053,19 @@ index 7f8f530..147ee0e 100644
      id: view
  
      readonly property var hostWindow: view.Window.window
+diff --git a/gui/src/qml/qml.qrc b/gui/src/qml/qml.qrc
+index addf62e..77ffde8 100644
+--- a/gui/src/qml/qml.qrc
++++ b/gui/src/qml/qml.qrc
+@@ -2,6 +2,8 @@
+   <qresource prefix="/">
+     <file>qtquickcontrols2.conf</file>
+     <file>Main.qml</file>
++    <file>Aurora.qml</file>
++    <file>GlassBar.qml</file>
+     <file>MainView.qml</file>
+     <file>StreamView.qml</file>
+     <file>StreamMenuWindow.qml</file>
 diff --git a/gui/src/qml/qtquickcontrols2.conf b/gui/src/qml/qtquickcontrols2.conf
 index 8932a6a..39a8559 100644
 --- a/gui/src/qml/qtquickcontrols2.conf

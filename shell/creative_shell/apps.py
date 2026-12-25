@@ -96,7 +96,9 @@ ALWAYS_HIDDEN = {"creative-widgets.desktop", "creative-pictures.desktop", "creat
                  "creative-broadcast.desktop", "creative-deck.desktop", "creative-shots.desktop",
                  "creative-chatgpt.desktop", "creative-taskmanager.desktop",
                  # Forum und Fehler melden: runde Knöpfe oben rechts auf dem Schreibtisch statt im Startmenü
-                 "gibeon-forum.desktop", "gibeon-fehler-melden.desktop"}
+                 "gibeon-forum.desktop", "gibeon-fehler-melden.desktop",
+                 # tiptoi (Bücher auf den tiptoi-Stift laden) gibt es nur im Kinder-Launcher
+                 "gibeon-lesestift.desktop"}
 OLD_PREFIX = "Creative "        # alte Namen ohne „Creative“ anzeigen
 
 
@@ -165,7 +167,6 @@ CATEGORY_OVERRIDE = {      # eigene Apps, wo die Freedesktop-Kategorie nicht pas
     # Game Launcher und Steam stehen bei den Spielen (eigene Gruppe „Gamelauncher“ entfällt)
     "creative-gamelauncher.desktop": "Spiele",
     "ps5-remote.desktop": "Spiele",             # PS5 Remote (Fork von chiaki-ng)
-    "gibeon-lesestift.desktop": "Kreativ und Medien",   # Lesestift: Bücher auf den tiptoi-Stift
     # KI-Werkzeuge in einer eigenen Gruppe
     "creative-3d.desktop": "KI Tools",
     "gibeon-bildgenerator.desktop": "KI Tools",

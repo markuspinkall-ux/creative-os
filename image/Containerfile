@@ -354,7 +354,7 @@ RUN curl -fsSL --retry 3 -o /tmp/ps5-remote.tar.gz \
  || { echo "WARNUNG: PS5 Remote nicht verfügbar"; rm -rf /usr/lib/ps5-remote /tmp/ps5-remote.tar.gz; }
 COPY --chmod=755 ps5remote/ps5-remote /usr/bin/ps5-remote
 COPY ps5remote/ps5-remote.desktop /usr/share/applications/ps5-remote.desktop
-COPY ps5remote/assets/ps5-remote.svg /usr/share/icons/hicolor/scalable/apps/ps5-remote.svg
+COPY ps5remote/assets/gibeon-ps5-remote.svg /usr/share/icons/hicolor/scalable/apps/gibeon-ps5-remote.svg
 
 # Lesestift – Bücher, Spiele und Puzzles auf den tiptoi®-Stift laden (auch im Kinder-Launcher).
 COPY lesestift/gibeon_lesestift /usr/lib/gibeon-lesestift/gibeon_lesestift
