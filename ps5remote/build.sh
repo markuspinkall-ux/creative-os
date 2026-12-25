@@ -13,13 +13,13 @@ FEDORA=$(rpm -E %fedora)
 if [ "${SKIP_DEPS:-0}" != 1 ]; then
   # gleiche FFmpeg-Version wie im fertigen System (RPM Fusion)
   dnf install -y "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-${FEDORA}.noarch.rpm"
-  dnf install -y --setopt=install_weak_deps=False --allowerasing \
+  dnf install -y --setopt=install_weak_deps=False --allowerasing --skip-unavailable \
     git cmake ninja-build gcc gcc-c++ make pkgconf-pkg-config python3 python3-protobuf protobuf-compiler \
     python3-setuptools qt6-qtbase-devel qt6-qtbase-private-devel qt6-qtdeclarative-devel qt6-qtsvg-devel \
     qt6-qtwebengine-devel qt6-qttools-devel qt6-linguist ffmpeg-devel SDL2-devel opus-devel openssl-devel \
     json-c-devel miniupnpc-devel speexdsp-devel libplacebo-devel vulkan-loader-devel vulkan-headers \
     hidapi-devel libevdev-devel systemd-devel fftw-devel libevent-devel lcms2-devel libdovi-devel \
-    shaderc-devel glslang-devel librsvg2-tools libnghttp2-devel zlib-devel
+    libshaderc-devel glslang-devel librsvg2-tools libnghttp2-devel zlib-devel
 fi
 
 rm -rf "$WORK"
