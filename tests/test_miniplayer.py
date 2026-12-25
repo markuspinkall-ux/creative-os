@@ -110,3 +110,14 @@ def test_chat_in_der_widget_karte(tmp_path, monkeypatch):
     assert not link.chatAn and link.hoehe == we.MINI_H
     assert m.lade_einstellungen()["chat"] is False
     assert "w.caption" in we.kwin_miniplayer_js(0, 0, 1, 1, True)     # Anmeldefenster nicht festnageln
+
+
+def test_chat_zustimmung_gross_oeffnen():
+    """Cookie-/Werbe-Abfrage passt nicht in die Chat-Karte: Chat öffnet sich dann einmal groß in derselben
+    Sitzung (man wählt selbst, nichts wird automatisch angeklickt) und lädt danach neu."""
+    js = (Path(__file__).resolve().parents[1] / "webbrowser/app/miniplayer/main.js").read_text(encoding="utf-8")
+    assert "zustimmungPruefen(wc, 0)" in js
+    assert "partition: CHAT_SITZUNG" in js[js.index("function zustimmungFenster"):]
+    assert "zustimmungGefragt.add(chatLink)" in js
+    teil = js[js.index("const ZUSTIMMUNG_JS"):js.index("let zustimmungOffen")]
+    assert ".click()" not in teil

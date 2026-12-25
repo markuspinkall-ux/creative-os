@@ -8,7 +8,9 @@
       "Neue App Lesestift: Bücher, Spiele und Puzzles für den tiptoi-Stift aussuchen und mit einem Klick auf den Stift laden, neue Versionen mit „Alles neu laden“ – kindgerecht mit großen Kacheln, auch im Kinder-Launcher unter Lernen (dort ohne Löschen)"
     ],
     "verbessert": [],
-    "behoben": []
+    "behoben": [
+      "Mini-Player: Fragt Twitch im Chat nach Cookies und Werbung, öffnet sich der Chat dafür einmal groß – die Knöpfe passten nicht in die kleine Chat-Karte, der Chat blieb deshalb unsichtbar"
+    ]
   },
   {
     "datum": "2026-12-24",

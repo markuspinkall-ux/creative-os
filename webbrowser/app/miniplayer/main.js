@@ -93,7 +93,59 @@ function chatOeffnen() {
     // Nach der Anmeldung den Chat neu laden, damit er die Anmeldung kennt
     neu.on('closed', () => { if (chat && chatLink) chat.webContents.loadURL(chatLink); });
   });
+  // Cookie-/Werbe-Abfrage (Twitch, YouTube/Google): passt nicht in die kleine Chat-Karte, die Knöpfe
+  // liegen außerhalb. Dann öffnet sich der Chat einmal groß in derselben Sitzung – dort wählt man selbst,
+  // danach lädt der Chat neu und die Abfrage ist weg.
+  wc.on('did-finish-load', () => { zustimmungPruefen(wc, 0); });
   win.contentView.addChildView(chat);
+}
+
+// Erkennt eine sichtbare Einwilligungs-Abfrage im Chat (Knopftexte bzw. Twitch-/Google-Kennungen)
+const ZUSTIMMUNG_JS = `(() => {
+  const sichtbar = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  if ([...document.querySelectorAll('[data-a-target*="consent"],[class*="consent-banner"],[class*="ConsentBanner"],form[action*="consent"]')].some(sichtbar)) return true;
+  const wort = /^(alle\s+)?(akzeptieren|annehmen|zustimmen|ablehnen|alle ablehnen|accept( all)?|reject( all)?|agree|einstellungen verwalten|manage (options|preferences))$/i;
+  return [...document.querySelectorAll('button,[role=button]')].some((b) => sichtbar(b) && wort.test((b.innerText || '').trim()));
+})()`;
+let zustimmungOffen = null;
+const zustimmungGefragt = new Set();
+
+function zustimmungPruefen(wc, versuch) {
+  if (!chat || wc.isDestroyed() || zustimmungOffen) return;
+  wc.executeJavaScript(ZUSTIMMUNG_JS, true).then((da) => {
+    if (da) zustimmungFenster();
+    else if (versuch < 6) setTimeout(() => zustimmungPruefen(wc, versuch + 1), 1500);  // Abfrage kommt oft verzögert
+  }).catch(() => {});
+}
+
+function zustimmungFenster() {
+  if (!chatLink || zustimmungOffen || zustimmungGefragt.has(chatLink)) return;
+  zustimmungGefragt.add(chatLink);       // pro Kanal einmal – kein Fenster-Pingpong, wenn man nur schließt
+  const istTwitch = /twitch\.tv/i.test(chatLink);
+  zustimmungOffen = new BrowserWindow({
+    width: 560, height: 760, autoHideMenuBar: true,
+    title: istTwitch ? 'Twitch – Cookies und Werbung' : 'YouTube – Cookies',
+    webPreferences: { partition: CHAT_SITZUNG, contextIsolation: true, sandbox: true, nodeIntegration: false },
+  });
+  const zw = zustimmungOffen.webContents;
+  zw.setUserAgent(browserKennung(zw.getUserAgent()));
+  zw.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  zustimmungOffen.loadURL(chatLink);
+  // Nach der Wahl verschwindet die Abfrage – dann schließt das Fenster von selbst
+  const nachsehen = setInterval(() => {
+    if (!zustimmungOffen || zw.isDestroyed()) return clearInterval(nachsehen);
+    zw.executeJavaScript(ZUSTIMMUNG_JS, true).then((da) => {
+      if (!da && zustimmungOffen && zw.getURL().startsWith('https://')) {
+        zustimmungOffen.__ok = (zustimmungOffen.__ok || 0) + 1;
+        if (zustimmungOffen.__ok >= 2 && zustimmungOffen.__gesehen) zustimmungOffen.close();
+      } else if (da && zustimmungOffen) zustimmungOffen.__gesehen = true;
+    }).catch(() => {});
+  }, 1000);
+  zustimmungOffen.on('closed', () => {
+    clearInterval(nachsehen);
+    zustimmungOffen = null;
+    if (chat && chatLink) chat.webContents.loadURL(chatLink);
+  });
 }
 
 // Video oben, Chat darunter – oder nur Video (kein Chat, Vollbild)
