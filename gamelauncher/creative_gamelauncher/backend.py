@@ -524,7 +524,7 @@ class Launcher(QObject):
         except ImportError:
             return []
         out = []
-        # Lesestift (Bücher auf den tiptoi-Stift laden) steht im Kinderkonto immer bereit
+        # tiptoi (Bücher auf den tiptoi-Stift laden) steht im Kinderkonto immer bereit – nur dort, nicht im Startmenü
         for did in [d for d in IMMER_FUER_KINDER if d not in shell_apps.kinder_apps()] + shell_apps.kinder_apps():
             for d in shell_apps.application_dirs():
                 f = d / did

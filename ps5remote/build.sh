@@ -31,7 +31,7 @@ for p in "$HERE"/patches/*.patch; do git apply --whitespace=nowarn "$p"; done
 # Bilder: eigenes Symbol und Schriftzug statt der chiaki-ng-Logos
 cp "$HERE/assets/logo.svg" gui/res/chiaking-logo.svg
 cp "$HERE/assets/logo.svg" gui/res/chiaking-logo-white.svg
-cp "$HERE/assets/ps5-remote.svg" gui/res/chiaking.svg
+cp "$HERE/assets/gibeon-ps5-remote.svg" gui/res/chiaking.svg
 
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$PREFIX" \
   -DCHIAKI_ENABLE_TESTS=OFF -DCHIAKI_ENABLE_CLI=OFF -DCHIAKI_ENABLE_STEAMDECK_NATIVE=OFF \

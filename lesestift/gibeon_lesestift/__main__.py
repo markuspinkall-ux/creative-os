@@ -16,7 +16,7 @@ HERE = Path(__file__).resolve().parent
 def main():
     QQuickStyle.setStyle("Basic")
     app = QGuiApplication(sys.argv)
-    app.setApplicationName("Lesestift")
+    app.setApplicationName("tiptoi")
     app.setOrganizationName("Gibeon OS")
     app.setDesktopFileName("gibeon-lesestift")
     app.setWindowIcon(QIcon.fromTheme("gibeon-lesestift"))

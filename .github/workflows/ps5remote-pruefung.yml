@@ -31,17 +31,21 @@ jobs:
           test -s /usr/lib/ps5-remote/share/ps5-remote/translations/ps5remote_de.qm
       - name: Starten ohne Bildschirm (deutsch)
         run: |
-          dnf install -y --setopt=install_weak_deps=False xorg-x11-server-Xvfb mesa-dri-drivers mesa-vulkan-drivers ImageMagick google-noto-sans-fonts
+          dnf install -y --setopt=install_weak_deps=False xorg-x11-server-Xvfb mesa-dri-drivers mesa-vulkan-drivers ImageMagick google-noto-sans-fonts rsms-inter-fonts xdotool
           export HOME=/tmp/home XDG_RUNTIME_DIR=/tmp/rt LANG=de_DE.UTF-8; mkdir -p $HOME $XDG_RUNTIME_DIR; chmod 700 $XDG_RUNTIME_DIR
           Xvfb :99 -screen 0 1280x800x24 & sleep 2
           DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 QT_LOGGING_RULES="*.debug=false" /usr/lib/ps5-remote/bin/ps5-remote --opengl > /tmp/log.txt 2>&1 & PID=$!
           sleep 25
           kill -0 $PID && echo "PS5 Remote läuft" || echo "PS5 Remote beendet"
           DISPLAY=:99 import -window root /tmp/ps5-remote.png
+          DISPLAY=:99 xdotool key Escape; sleep 3
+          DISPLAY=:99 import -window root /tmp/ps5-remote-2.png
           kill $PID 2>/dev/null || true
           echo "--- Ausgabe ---"; tail -40 /tmp/log.txt
-          magick /tmp/ps5-remote.png -resize 960x -quality 70 /tmp/s.jpg
-          echo "BILD-ANFANG"; base64 -w0 /tmp/s.jpg; echo; echo "BILD-ENDE"
+          for b in ps5-remote ps5-remote-2; do
+            magick /tmp/$b.png -resize 960x -quality 72 /tmp/s.jpg
+            echo "BILD-ANFANG"; base64 -w0 /tmp/s.jpg; echo; echo "BILD-ENDE"
+          done
       - name: Als Release bereitstellen
         if: github.ref == 'refs/heads/main'
         env:
