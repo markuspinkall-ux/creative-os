@@ -131,7 +131,11 @@ class System(unittest.TestCase):
         self.assertIn("Categories=Education;", desk)     # Kinder-Launcher: Bereich „Lernen“
         self.assertIn("gibeon-lesestift.desktop",
                       (ROOT / "gamelauncher/creative_gamelauncher/backend.py").read_text(encoding="utf-8"))
-        self.assertIn('"gibeon-lesestift.desktop"', (ROOT / "theme/apps/creative-apps-sync").read_text(encoding="utf-8"))
+        # nur im Kinder-Launcher: im Startmenü ausgeblendet
+        self.assertIn("NoDisplay=true", desk)
+        self.assertIn("Name=tiptoi", desk)
+        self.assertNotIn('"gibeon-lesestift.desktop"', (ROOT / "theme/apps/creative-apps-sync").read_text(encoding="utf-8"))
+        self.assertIn('"gibeon-lesestift.desktop"}', (ROOT / "shell/creative_shell/apps.py").read_text(encoding="utf-8"))
 
     def test_kinder_loeschen_aus(self):
         qml = (ROOT / "lesestift/gibeon_lesestift/qml/Main.qml").read_text(encoding="utf-8")

@@ -1,13 +1,14 @@
 [Desktop Entry]
 Type=Application
-Name=Lesestift
-Name[en]=Reading Pen
+Name=tiptoi
+Name[en]=tiptoi
 GenericName=Bücher und Spiele für den tiptoi-Stift
 GenericName[en]=Books and games for the tiptoi pen
 Comment=Bücher, Spiele und Puzzles auf den tiptoi-Stift laden und aktuell halten
 Comment[en]=Load books, games and puzzles onto the tiptoi pen and keep them up to date
 Keywords=tiptoi;Stift;Lesestift;Bücher;Kinder;Hörstift;gme;
 Keywords[en]=tiptoi;pen;reading pen;books;kids;gme;
+NoDisplay=true
 Exec=gibeon-lesestift
 Icon=gibeon-lesestift
 Terminal=false
