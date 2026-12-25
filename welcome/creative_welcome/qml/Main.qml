@@ -78,8 +78,9 @@ ApplicationWindow {
                 Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: 96; height: 96; radius: 28
-                    color: Theme.accent
-                    SvgIcon { anchors.centerIn: parent; name: "rocket"; size: 60 }
+                    color: Theme.surface
+                    border.color: Theme.track; border.width: 1
+                    GibeonLogo { anchors.centerIn: parent; size: 64 }
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -256,7 +257,7 @@ ApplicationWindow {
                 Text { text: I18n.tr("So geht's"); color: Theme.text; font.pixelSize: 24; font.bold: true }
                 Repeater {
                     model: [
-                        { icon: "rocket", title: I18n.tr("Startmenü"), text: I18n.tr("Windows-Taste oder die Rakete unten links – dort findest du alle Apps und die Suche.") },
+                        { icon: "gibeon", title: I18n.tr("Startmenü"), text: I18n.tr("Windows-Taste oder das G unten links – dort findest du alle Apps und die Suche.") },
                         { icon: "files", title: I18n.tr("Dateien"), text: I18n.tr("Windows-Taste + E. Gelöschtes landet im Papierkorb unten rechts und lässt sich zurückholen.") },
                         { icon: "settings", title: I18n.tr("Systemsteuerung"), text: I18n.tr("Windows-Taste + I: WLAN, Bildschirme, Ton, Drucker, Updates und „Mein Server“.") },
                         { icon: "games", title: I18n.tr("Spielen"), text: I18n.tr("Steam ist schon dabei – einfach anmelden und loslegen.") },
@@ -266,8 +267,10 @@ ApplicationWindow {
                         spacing: 14
                         Rectangle {
                             width: 42; height: 42; radius: 12
-                            color: modelData.icon === "rocket" ? Theme.accent : Theme.tint(0.07)
-                            SvgIcon { anchors.centerIn: parent; name: modelData.icon; size: modelData.icon === "rocket" ? 26 : 20 }
+                            color: modelData.icon === "gibeon" ? Theme.surface : Theme.tint(0.07)
+                            border.color: Theme.track; border.width: modelData.icon === "gibeon" ? 1 : 0
+                            SvgIcon { anchors.centerIn: parent; visible: modelData.icon !== "gibeon"; name: modelData.icon; size: 20 }
+                            GibeonLogo { anchors.centerIn: parent; visible: modelData.icon === "gibeon"; size: 28 }
                         }
                         Column {
                             anchors.verticalCenter: parent.verticalCenter

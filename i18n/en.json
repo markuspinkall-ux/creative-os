@@ -4177,7 +4177,6 @@
  "Windows-Taste + I: WLAN, Bildschirme, Ton, Drucker, Updates und „Mein Server“.": "Windows key + I: Wi-Fi, displays, sound, printers, updates and “My Server”.",
  "Windows-Taste + Pfeil links/rechts – oder Fenster an den Rand ziehen": "Windows key + arrow left/right – or drag the window to the edge",
  "Windows-Taste + Umschalt + Pfeil links/rechts": "Windows key + Shift + arrow left/right",
- "Windows-Taste oder die Rakete unten links – dort findest du alle Apps und die Suche.": "Windows key or the rocket at the bottom left – that's where you find all apps and the search.",
  "Winkel": "Angle",
  "Winkel-Jitter": "Angle jitter",
  "Wird abgebrochen …": "Cancelling …",
@@ -6624,5 +6623,7 @@
  "„%1“ vom Stift löschen?": "Delete “%1” from the pen?",
  "✓ Drauf": "✓ On pen",
  "Neues Cut, PS5 Remote und Lesestift": "New Cut, PS5 Remote and Reading Pen",
- "Neue App Lesestift: Bücher, Spiele und Puzzles für den tiptoi-Stift aussuchen und mit einem Klick auf den Stift laden, neue Versionen mit „Alles neu laden“ – kindgerecht mit großen Kacheln, auch im Kinder-Launcher unter Lernen (dort ohne Löschen)": "New app Reading Pen: pick books, games and puzzles for the tiptoi pen and load them onto the pen with one click, new versions with “Update all” – child-friendly with large tiles, also in the kids launcher under Learning (without deleting there)"
+ "Neue App Lesestift: Bücher, Spiele und Puzzles für den tiptoi-Stift aussuchen und mit einem Klick auf den Stift laden, neue Versionen mit „Alles neu laden“ – kindgerecht mit großen Kacheln, auch im Kinder-Launcher unter Lernen (dort ohne Löschen)": "New app Reading Pen: pick books, games and puzzles for the tiptoi pen and load them onto the pen with one click, new versions with “Update all” – child-friendly with large tiles, also in the kids launcher under Learning (without deleting there)",
+ "Windows-Taste oder das G unten links – dort findest du alle Apps und die Suche.": "Windows key or the G at the bottom left – that's where you find all apps and the search.",
+ "Willkommen und „Was ist neu“: Statt der alten Rakete steht dort jetzt das Gibeon-„G“ wie überall im System": "Welcome and “What's new”: the old rocket has been replaced by the Gibeon “G”, as everywhere else in the system"
 }

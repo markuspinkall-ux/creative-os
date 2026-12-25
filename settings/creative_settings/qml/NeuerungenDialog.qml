@@ -49,7 +49,7 @@ Popup {
                 x: 26; y: 26
                 width: 48; height: 48; radius: 14
                 color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.16)
-                SvgIcon { anchors.centerIn: parent; name: "rocket"; size: 24 }
+                GibeonLogo { anchors.centerIn: parent; size: 30 }
             }
             Column {
                 x: 90; y: 26
