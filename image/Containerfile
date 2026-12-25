@@ -341,6 +341,21 @@ RUN curl -fsSL --retry 3 -o /usr/share/gibeon-tv/GibeonTV-Vorlage.apk \
         /usr/share/gibeon-tv/GibeonTV-Vorlage.apk \
  || { echo "WARNUNG: Gibeon-TV-Vorlage nicht verfügbar – Knopf meldet das"; rm -f /usr/share/gibeon-tv/GibeonTV-Vorlage.apk; }
 
+# PS5 Remote – Gibeon-Fork von chiaki-ng (AGPL-3.0): PS5/PS4 Remote Play im Heimnetz und über PSN.
+# Gebaut von .github/workflows/ps5remote-pruefung.yml aus ps5remote/ (Patches auf gepinntes chiaki-ng).
+RUN dnf install -y --skip-unavailable qt6-qtbase-gui qt6-qtdeclarative qt6-qtsvg qt6-qtwebengine \
+        qt6-qtwebchannel qt6-qtpositioning libplacebo sdl2-compat opus speexdsp json-c miniupnpc \
+        hidapi libevdev fftw-libs-double libevent lcms2 vulkan-loader \
+ && dnf clean all
+RUN curl -fsSL --retry 3 -o /tmp/ps5-remote.tar.gz \
+        "https://github.com/markuspinkall-ux/creative-os/releases/download/ps5-remote/ps5-remote.tar.gz" \
+ && tar -C /usr/lib -xzf /tmp/ps5-remote.tar.gz && rm -f /tmp/ps5-remote.tar.gz \
+ && ! ldd /usr/lib/ps5-remote/bin/ps5-remote | grep "not found" \
+ || { echo "WARNUNG: PS5 Remote nicht verfügbar"; rm -rf /usr/lib/ps5-remote /tmp/ps5-remote.tar.gz; }
+COPY --chmod=755 ps5remote/ps5-remote /usr/bin/ps5-remote
+COPY ps5remote/ps5-remote.desktop /usr/share/applications/ps5-remote.desktop
+COPY ps5remote/assets/ps5-remote.svg /usr/share/icons/hicolor/scalable/apps/ps5-remote.svg
+
 # Art – eigenständige Rasterbildbearbeitung mit Qt Widgets.
 COPY art/creative_art /usr/lib/creative-art/creative_art
 COPY art/creative-art /usr/bin/creative-art

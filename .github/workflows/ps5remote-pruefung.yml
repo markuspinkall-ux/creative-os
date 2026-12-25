@@ -34,11 +34,12 @@ jobs:
           dnf install -y --setopt=install_weak_deps=False xorg-x11-server-Xvfb mesa-dri-drivers mesa-vulkan-drivers ImageMagick google-noto-sans-fonts
           export HOME=/tmp/home XDG_RUNTIME_DIR=/tmp/rt LANG=de_DE.UTF-8; mkdir -p $HOME $XDG_RUNTIME_DIR; chmod 700 $XDG_RUNTIME_DIR
           Xvfb :99 -screen 0 1280x800x24 & sleep 2
-          DISPLAY=:99 QT_QUICK_BACKEND=software /usr/lib/ps5-remote/bin/ps5-remote > /tmp/log.txt 2>&1 & PID=$!
-          sleep 15
+          DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 QT_LOGGING_RULES="*.debug=false" /usr/lib/ps5-remote/bin/ps5-remote --opengl > /tmp/log.txt 2>&1 & PID=$!
+          sleep 25
+          kill -0 $PID && echo "PS5 Remote läuft" || echo "PS5 Remote beendet"
           DISPLAY=:99 import -window root /tmp/ps5-remote.png
           kill $PID 2>/dev/null || true
-          tail -40 /tmp/log.txt
+          echo "--- Ausgabe ---"; tail -40 /tmp/log.txt
           magick /tmp/ps5-remote.png -resize 960x -quality 70 /tmp/s.jpg
           echo "BILD-ANFANG"; base64 -w0 /tmp/s.jpg; echo; echo "BILD-ENDE"
       - name: Als Release bereitstellen

@@ -69,6 +69,9 @@ jobs:
       - name: Cut – Zeitleiste, Projektformat und Export prüfen
         run: python3 -m unittest tests/test_cut.py
 
+      - name: PS5 Remote – Fork-Dateien, Übersetzung und Startmenü prüfen
+        run: python3 -m unittest tests/test_ps5remote.py
+
       - name: 3D Studio – Netz-Baustein und Skelett prüfen
         run: |
           python3 -m pip install --quiet --user --break-system-packages numpy || true
