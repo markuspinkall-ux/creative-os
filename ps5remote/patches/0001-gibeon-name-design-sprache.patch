@@ -269,7 +269,7 @@ index 141eacc..4b77dce 100644
                      Image {
                          anchors {
 diff --git a/gui/src/qml/MainView.qml b/gui/src/qml/MainView.qml
-index bbb4af3..b164bca 100644
+index bbb4af3..a5d0ab2 100644
 --- a/gui/src/qml/MainView.qml
 +++ b/gui/src/qml/MainView.qml
 @@ -8,6 +8,7 @@ import org.streetpea.chiaking
@@ -280,25 +280,137 @@ index bbb4af3..b164bca 100644
      StackView.onActivated: {
          forceActiveFocus(Qt.TabFocusReason);
          if(!Chiaki.autoConnect && !root.initialAsk && !Chiaki.window.directStream)
-@@ -75,24 +76,29 @@ Pane {
-             left: parent.left
-             right: parent.right
+@@ -24,7 +25,7 @@ Pane {
+             }
          }
+     }
+-    Keys.onUpPressed: {
++    Keys.onLeftPressed: {
+         if(hostsView.currentItem && hostsView.currentItem.visible)
+         {
+             hostsView.decrementCurrentIndex()
+@@ -32,7 +33,7 @@ Pane {
+                 hostsView.decrementCurrentIndex()
+         }
+     }
+-    Keys.onDownPressed: {
++    Keys.onRightPressed: {
+         if(hostsView.currentItem && hostsView.currentItem.visible)
+         {
+             hostsView.incrementCurrentIndex()
+@@ -68,124 +69,320 @@ Pane {
+         }
+     }
+ 
++    // ---- Gibeon-Design „Bühne“: die gewählte Konsole groß, darunter alle Konsolen als Karten ----
++    readonly property var host: hostsView.currentItem ? hostsView.currentItem.host : null
++    readonly property int hostIndex: hostsView.currentItem ? hostsView.currentItem.hostIndex : -1
++    readonly property color ink: "#1e2233"
++    readonly property color muted: "#5a6078"
++    readonly property color indigo: "#4f5be3"
++
++    function stateText(h) {
++        if (!h) return ""
++        if (h.duid) return h.discovered ? qsTr("Automatic Registration Available") : qsTr("Remote Connection via PSN")
++        if (h.state === "standby") return qsTr("In rest mode")
++        if (h.state === "ready") return qsTr("Switched on")
++        return h.discovered ? qsTr("Found in your home network") : qsTr("Not found right now")
++    }
++    function stateColor(h) {
++        if (!h) return muted
++        if (h.duid) return indigo
++        if (h.state === "standby") return "#e59a2f"
++        if (h.state === "ready") return "#2fa36b"
++        return "#9aa0b4"
++    }
++    function detailText(h) {
++        if (!h) return ""
++        let t = []
++        if (h.address) t.push(qsTr("Address: %1").arg(Chiaki.settings.streamerMode ? "hidden" : h.address))
++        if (h.mac) t.push(h.registered ? qsTr("registered") : qsTr("unregistered"))
++        if (h.discovered && h.app) t.push(qsTr("App: %1").arg(h.app))
++        else if (!h.duid) t.push(h.discovered ? (h.manual ? qsTr("discovered + manual") : qsTr("discovered")) : qsTr("manual"))
++        return t.join("  ·  ")
++    }
++
++    component Pill: Rectangle {
++        id: pill
++        property string text
++        property color tone: consolePane.indigo
++        property color fill: "#eef0ff"
++        implicitWidth: pillText.implicitWidth + 26
++        implicitHeight: 30
++        radius: 15
++        color: fill
++        Label { id: pillText; anchors.centerIn: parent; text: pill.text; color: pill.tone; font.pixelSize: 13; font.weight: Font.DemiBold }
++    }
++
++    component GibeonButton: Button {
++        id: gb
++        property bool primary: false
++        property string hint: ""          // Controller-Taste links (cross, pyramid, box …)
++        focusPolicy: Qt.NoFocus
++        implicitHeight: primary ? 58 : 50
++        leftPadding: hint ? 52 : (primary ? 30 : 22)
++        rightPadding: primary ? 30 : 22
++        font.pixelSize: primary ? 17 : 15
++        font.weight: primary ? Font.Bold : Font.DemiBold
++        contentItem: Label {
++            text: gb.text
++            font: gb.font
++            color: gb.primary ? "#ffffff" : "#3a45c4"
++            horizontalAlignment: Text.AlignHCenter
++            verticalAlignment: Text.AlignVCenter
++        }
++        background: Rectangle {
++            radius: 18
++            gradient: gb.primary ? primGrad : null
++            color: gb.primary ? "transparent" : (gb.hovered ? "#f1f2ff" : "#ffffff")
++            border.color: gb.primary ? "transparent" : Qt.rgba(79 / 255, 91 / 255, 227 / 255, 0.28)
++            opacity: gb.enabled ? (gb.down ? 0.85 : 1) : 0.5
++            Gradient {
++                id: primGrad
++                orientation: Gradient.Horizontal
++                GradientStop { position: 0; color: "#4f5be3" }
++                GradientStop { position: 1; color: "#7a68ee" }
++            }
++        }
++        Image {
++            visible: gb.hint.length > 0
++            anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
++            width: 26; height: 26
++            sourceSize: Qt.size(width, height)
++            source: gb.hint ? (gb.hint.indexOf(":") >= 0 ? gb.hint : root.controllerButton(gb.hint)) : ""
++        }
++    }
++
+     ToolBar {
+         id: toolBar
+-        anchors {
+-            top: parent.top
+-            left: parent.left
+-            right: parent.right
+-        }
 -        height: 80
-+        height: 76
++        anchors { top: parent.top; left: parent.left; right: parent.right }
++        height: 68
 +        background: GlassBar {}
-+        Material.foreground: "#1b1f3a"
++        Material.foreground: consolePane.ink
  
          RowLayout {
-             anchors {
-                 fill: parent
+-            anchors {
+-                fill: parent
 -                leftMargin: 10
 -                rightMargin: 10
-+                leftMargin: 18
-+                rightMargin: 18
++            anchors { fill: parent; leftMargin: 24; rightMargin: 16 }
++            spacing: 12
++            Image {
++                Layout.preferredWidth: 38
++                Layout.preferredHeight: 38
++                sourceSize: Qt.size(76, 76)
++                source: "qrc:/icons/chiaking.svg"
              }
-+            spacing: 10
- 
+-
 -            Button {
 -                Layout.fillHeight: true
 -                Layout.preferredWidth: 100
@@ -308,219 +420,613 @@ index bbb4af3..b164bca 100644
 -                focusPolicy: Qt.NoFocus
 -                onClicked: Qt.quit()
 -                Material.roundedScale: Material.SmallScale
-+            Image {
-+                Layout.preferredWidth: 40
-+                Layout.preferredHeight: 40
-+                sourceSize: Qt.size(80, 80)
-+                source: "qrc:/icons/chiaking.svg"
-+            }
 +            Label {
 +                text: "PS5 Remote"
-+                font.pixelSize: 24
++                font.pixelSize: 19
 +                font.weight: Font.Bold
-+                color: "#1b1f3a"
++                color: consolePane.ink
              }
- 
+-
              Item { Layout.fillWidth: true }
-@@ -101,10 +107,10 @@ Pane {
-                 Layout.fillHeight: true
-                 Layout.preferredWidth: 350
-                 flat: true
--                text: "Create Steam Shortcut"
-+                text: qsTr("Create Steam Shortcut")
-                 focusPolicy: Qt.NoFocus
-                 onClicked: root.showSteamShortcutDialog(false)
--                Material.roundedScale: Material.SmallScale
-+                Material.roundedScale: Material.FullScale
-                 visible: typeof Chiaki.createSteamShortcut === "function"
-                 Image {
-                     anchors {
-@@ -120,34 +126,28 @@ Pane {
-             }
- 
-             Button {
--                Layout.fillHeight: true
--                Layout.preferredWidth: 400
--                flat: true
--                text: "Refresh PSN Hosts"
-+                Layout.preferredHeight: 52
-+                Layout.preferredWidth: 330
-+                flat: false
-+                text: qsTr("Refresh PSN Hosts")
-                 icon.source: "qrc:/icons/r1.svg"
-                 focusPolicy: Qt.NoFocus
-                 onClicked: Chiaki.refreshPsnToken();
--                Material.roundedScale: Material.SmallScale
-+                Material.roundedScale: Material.FullScale
-                 visible: Chiaki.settings.psnAuthToken
-             }
- 
+-
 -            Button {
 -                Layout.fillHeight: true
+-                Layout.preferredWidth: 350
++            GibeonButton {
++                text: qsTr("Refresh PSN Hosts")
++                hint: "qrc:/icons/r1.svg"
++                visible: Chiaki.settings.psnAuthToken
++                onClicked: Chiaki.refreshPsnToken()
++            }
++            Button {   // Konsolen im Heimnetz suchen an/aus
++                Layout.preferredWidth: 46
++                Layout.preferredHeight: 46
+                 flat: true
+-                text: "Create Steam Shortcut"
++                checkable: true
++                checked: Chiaki.discoveryEnabled
++                onToggled: Chiaki.discoveryEnabled = !Chiaki.discoveryEnabled
++                icon.source: "qrc:/icons/discover-" + (checked ? "" : "off-") + "24px.svg"
++                icon.color: checked ? consolePane.indigo : consolePane.muted
+                 focusPolicy: Qt.NoFocus
+-                onClicked: root.showSteamShortcutDialog(false)
+-                Material.roundedScale: Material.SmallScale
+-                visible: typeof Chiaki.createSteamShortcut === "function"
+-                Image {
+-                    anchors {
+-                        right: parent.right
+-                        verticalCenter: parent.verticalCenter
+-                        leftMargin: 12
+-                    }
+-                    width: 28
+-                    height: 28
+-                    sourceSize: Qt.size(width, height)
+-                    source: "qrc:/icons/l3.svg"
+-                }
++                Material.roundedScale: Material.FullScale
++                ToolTip.visible: hovered
++                ToolTip.text: qsTr("Search for consoles in your home network")
+             }
+-
+             Button {
+-                Layout.fillHeight: true
 -                Layout.preferredWidth: 400
--                flat: true
--                focusPolicy: Qt.NoFocus
++                id: settingsButton
++                Layout.preferredWidth: 46
++                Layout.preferredHeight: 46
+                 flat: true
+-                text: "Refresh PSN Hosts"
+-                icon.source: "qrc:/icons/r1.svg"
++                icon.source: "qrc:/icons/settings-20px.svg"
++                icon.width: 24
++                icon.height: 24
++                icon.color: consolePane.muted
+                 focusPolicy: Qt.NoFocus
+-                onClicked: Chiaki.refreshPsnToken();
+-                Material.roundedScale: Material.SmallScale
+-                visible: Chiaki.settings.psnAuthToken
++                onClicked: root.showSettingsDialog()
++                Material.roundedScale: Material.FullScale
+             }
+-
+             Button {
+-                Layout.fillHeight: true
+-                Layout.preferredWidth: 400
++                Layout.preferredWidth: 46
++                Layout.preferredHeight: 46
+                 flat: true
++                text: "×"
++                font.pixelSize: 30
+                 focusPolicy: Qt.NoFocus
 -                Material.roundedScale: Material.SmallScale
 -                visible: !Chiaki.settings.psnAuthToken
--            }
- 
-             Button {
--                Layout.fillHeight: true
-+                Layout.preferredHeight: 52
-                 Layout.preferredWidth: 300
--                flat: true
--                text: "Add Manual Host"
-+                highlighted: true
-+                leftPadding: 54
-+                rightPadding: 22
-+                text: qsTr("Add Manual Host")
-                 focusPolicy: Qt.NoFocus
-                 onClicked: root.showManualHostDialog()
--                Material.roundedScale: Material.SmallScale
-+                Material.roundedScale: Material.FullScale
-                 Image {
-                     anchors {
-                         left: parent.left
-@@ -163,15 +163,26 @@ Pane {
- 
-             Button {
-                 id: settingsButton
--                Layout.fillHeight: true
--                Layout.preferredWidth: 100
-+                Layout.preferredHeight: 52
-+                Layout.preferredWidth: 52
-                 flat: true
-                 icon.source: "qrc:/icons/settings-20px.svg";
--                icon.width: 50
--                icon.height: 50
-+                icon.width: 28
-+                icon.height: 28
-                 focusPolicy: Qt.NoFocus
-                 onClicked: root.showSettingsDialog()
--                Material.roundedScale: Material.SmallScale
-+                Material.roundedScale: Material.FullScale
-+            }
-+
-+            Button {
-+                Layout.preferredHeight: 52
-+                Layout.preferredWidth: 52
-+                flat: true
-+                text: "×"
-+                font.pixelSize: 34
-+                focusPolicy: Qt.NoFocus
 +                onClicked: Qt.quit()
 +                Material.roundedScale: Material.FullScale
              }
++        }
++    }
+ 
+-            Button {
++    // ---- Bühne: die gewählte Konsole ----------------------------------------------------
++    Rectangle {
++        id: stage
++        anchors {
++            top: toolBar.bottom; topMargin: 32
++            left: parent.left; leftMargin: 48
++            right: parent.right; rightMargin: 48
++            bottom: hostsView.top; bottomMargin: 24
++        }
++        radius: 30
++        color: Qt.rgba(1, 1, 1, 0.74)
++        border.color: Qt.rgba(1, 1, 1, 0.95)
++
++        RowLayout {
++            anchors { fill: parent; leftMargin: 48; rightMargin: 48; topMargin: 32; bottomMargin: 32 }
++            spacing: 48
++            visible: consolePane.host !== null
++
++            Item {
++                Layout.preferredWidth: Math.min(320, stage.width * 0.3)
+                 Layout.fillHeight: true
+-                Layout.preferredWidth: 300
+-                flat: true
+-                text: "Add Manual Host"
+-                focusPolicy: Qt.NoFocus
+-                onClicked: root.showManualHostDialog()
+-                Material.roundedScale: Material.SmallScale
+-                Image {
+-                    anchors {
+-                        left: parent.left
+-                        verticalCenter: parent.verticalCenter
+-                        leftMargin: 12
++                Rectangle {   // weiches Indigo-Leuchten hinter der Konsole
++                    anchors.centerIn: parent
++                    width: parent.width; height: width
++                    radius: width / 2
++                    gradient: Gradient {
++                        GradientStop { position: 0.0; color: Qt.rgba(79 / 255, 91 / 255, 227 / 255, 0.16) }
++                        GradientStop { position: 1.0; color: Qt.rgba(79 / 255, 91 / 255, 227 / 255, 0.0) }
+                     }
+-                    width: 28
+-                    height: 28
++                }
++                Image {
++                    anchors.fill: parent
++                    anchors.margins: 30
++                    fillMode: Image.PreserveAspectFit
++                    source: consolePane.host ? "image://svg/console-ps" + (consolePane.host.ps5 ? "5" : "4")
++                                               + (consolePane.host.state == "standby" ? "#light_standby" : "#light_on") : ""
+                     sourceSize: Qt.size(width, height)
+-                    source: "qrc:/icons/r3.svg"
+                 }
+             }
+ 
+-            Button {
+-                id: settingsButton
+-                Layout.fillHeight: true
+-                Layout.preferredWidth: 100
+-                flat: true
+-                icon.source: "qrc:/icons/settings-20px.svg";
+-                icon.width: 50
+-                icon.height: 50
+-                focusPolicy: Qt.NoFocus
+-                onClicked: root.showSettingsDialog()
+-                Material.roundedScale: Material.SmallScale
++            ColumnLayout {
++                Layout.fillWidth: true
++                Layout.alignment: Qt.AlignVCenter
++                spacing: 16
++                RowLayout {
++                    spacing: 10
++                    Rectangle { width: 10; height: 10; radius: 5; color: consolePane.stateColor(consolePane.host) }
++                    Label {
++                        text: consolePane.stateText(consolePane.host)
++                        color: consolePane.ink
++                        font.pixelSize: 15
++                        font.weight: Font.DemiBold
++                    }
++                }
++                Label {
++                    Layout.fillWidth: true
++                    text: consolePane.host ? (consolePane.host.name || (consolePane.host.ps5 ? "PS5" : "PS4")) : ""
++                    color: consolePane.ink
++                    font.pixelSize: 50
++                    font.weight: Font.ExtraBold
++                    font.letterSpacing: -1
++                    elide: Text.ElideRight
++                }
++                Label {
++                    Layout.fillWidth: true
++                    text: consolePane.detailText(consolePane.host)
++                    color: consolePane.muted
++                    font.pixelSize: 16
++                    wrapMode: Text.Wrap
++                }
++                Flow {
++                    Layout.fillWidth: true
++                    spacing: 8
++                    Pill { text: consolePane.host && consolePane.host.ps5 ? "PS5" : "PS4" }
++                    Pill { visible: consolePane.host && consolePane.host.registered; text: qsTr("registered") }
++                    Pill { visible: consolePane.host && !!consolePane.host.duid; text: "PSN" }
++                    Pill { visible: consolePane.host && consolePane.host.discovered; text: qsTr("In your home network"); tone: "#1d6b43"; fill: "#e7f6ee" }
++                }
++                RowLayout {
++                    Layout.topMargin: 10
++                    spacing: 12
++                    GibeonButton {
++                        primary: true
++                        hint: "cross"
++                        text: consolePane.host && consolePane.host.state == "standby" && !consolePane.host.duid
++                              ? qsTr("Wake up and play") : qsTr("Play")
++                        onClicked: if (hostsView.currentItem) hostsView.currentItem.connectToHost()
++                    }
++                    GibeonButton {
++                        hint: "pyramid"
++                        text: qsTr("Wake Up")
++                        visible: consolePane.host && consolePane.host.registered && !consolePane.host.duid && !consolePane.host.discovered
++                        onClicked: hostsView.currentItem.wakeUpHost()
++                    }
++                    GibeonButton {
++                        hint: "qrc:/icons/l1.svg"
++                        text: qsTr("Update Console Pin")
++                        visible: consolePane.host && consolePane.host.registered
++                        onClicked: hostsView.currentItem.setConsolePin()
++                    }
++                    GibeonButton {
++                        hint: "box"
++                        text: consolePane.host && consolePane.host.manual ? qsTr("Delete") : qsTr("Hide")
++                        visible: consolePane.host && (consolePane.host.manual || (consolePane.host.discovered && !consolePane.host.registered))
++                        onClicked: hostsView.currentItem.deleteHost()
++                    }
++                }
++            }
++        }
++
++        // Noch keine Konsole
++        ColumnLayout {
++            anchors.centerIn: parent
++            width: Math.min(560, parent.width - 80)
++            spacing: 14
++            visible: consolePane.host === null
++            Image {
++                Layout.alignment: Qt.AlignHCenter
++                Layout.preferredWidth: 150
++                Layout.preferredHeight: 150
++                source: "image://svg/console-ps5#light_standby"
++                sourceSize: Qt.size(150, 150)
++                opacity: 0.55
++            }
++            Label {
++                Layout.fillWidth: true
++                horizontalAlignment: Text.AlignHCenter
++                text: qsTr("No console yet")
++                color: consolePane.ink
++                font.pixelSize: 30
++                font.weight: Font.Bold
++            }
++            Label {
++                Layout.fillWidth: true
++                horizontalAlignment: Text.AlignHCenter
++                wrapMode: Text.Wrap
++                text: qsTr("Switch on your PS5 or put it in rest mode – it appears here as soon as it is found in your home network. You can also add it by its address.")
++                color: consolePane.muted
++                font.pixelSize: 16
++            }
++            GibeonButton {
++                Layout.alignment: Qt.AlignHCenter
++                Layout.topMargin: 6
++                primary: true
++                hint: "qrc:/icons/r3.svg"
++                text: qsTr("Add Manual Host")
++                onClicked: root.showManualHostDialog()
+             }
          }
      }
-@@ -181,11 +192,13 @@ Pane {
+ 
++    // ---- Alle Konsolen als Karten -------------------------------------------------------
+     ListView {
+         id: hostsView
++        orientation: ListView.Horizontal
          keyNavigationWraps: true
          anchors {
-             top: toolBar.bottom
-+            topMargin: 20
-             left: parent.left
-             right: parent.right
-             bottom: parent.bottom
+-            top: toolBar.bottom
+-            left: parent.left
+-            right: parent.right
+-            bottom: parent.bottom
 -            bottomMargin: 50
-+            bottomMargin: 90
++            left: parent.left; leftMargin: 48
++            right: parent.right; rightMargin: 48
++            bottom: parent.bottom; bottomMargin: 36
          }
-+        spacing: 6
++        height: 92
++        spacing: 16
          clip: true
          model: Chiaki.hosts
          onCountChanged: {
-@@ -209,8 +222,15 @@ Pane {
-             visible: modelData.display
+@@ -199,19 +396,27 @@ Pane {
+                 {
+                     hostsView.incrementCurrentIndex()
+                     if(hostsView.currentItem.visible)
+-                    {
+                         break;
+-                    }
+                 }
+             }
+         }
+         delegate: ItemDelegate {
+-            visible: modelData.display
              id: delegate
-             width: parent ? parent.width : 0
+-            width: parent ? parent.width : 0
 -            height: modelData.display ? 180 : 0
-+            height: modelData.display ? 196 : 0
++            readonly property var host: modelData
++            readonly property int hostIndex: index
++            visible: modelData.display
++            width: modelData.display ? 300 : 0
++            height: hostsView.height
              highlighted: ListView.isCurrentItem
-+            leftInset: 28; rightInset: 28; topInset: 8; bottomInset: 8
+-            onClicked: connectToHost()
++            padding: 0
 +            background: Rectangle {
-+                radius: 24
-+                color: delegate.highlighted ? Qt.rgba(1, 1, 1, 0.92) : Qt.rgba(1, 1, 1, 0.7)
-+                border.color: delegate.highlighted ? "#4f5be3" : "#e3e6f1"
++                radius: 22
++                color: delegate.highlighted ? "#ffffff" : Qt.rgba(1, 1, 1, 0.7)
++                border.color: delegate.highlighted ? consolePane.indigo : Qt.rgba(1, 1, 1, 0.95)
 +                border.width: delegate.highlighted ? 2 : 1
 +            }
-             onClicked: connectToHost()
++            onClicked: hostsView.currentIndex = index
++            onDoubleClicked: connectToHost()
  
              function connectToHost() {
-@@ -241,12 +261,12 @@ Pane {
-             RowLayout {
-                 anchors {
-                     fill: parent
+                 if(modelData.discovered)
+@@ -228,210 +433,105 @@ Pane {
+             function deleteHost() {
+                 if (modelData.manual)
+                     root.showConfirmDialog(qsTr("Delete Console"), qsTr("Are you sure you want to delete this console?"), () => {Chiaki.deleteHost(index)});
+-                        
+                 else if (modelData.discovered && !modelData.registered)
+                     root.showConfirmDialog(qsTr("Hide Console"), qsTr("Are you sure you want to hide this console?") + "\n\n" + qsTr("Note: You can unhide from the Consoles section of the Settings under Hidden Consoles"), () => Chiaki.hideHost(modelData.mac, modelData.name));
+-
+             }
+ 
+             function setConsolePin() {
+                 root.showConsolePinDialog(index);
+             }
+ 
+-            RowLayout {
+-                anchors {
+-                    fill: parent
 -                    leftMargin: 30
 -                    rightMargin: 10
 -                    topMargin: 10
 -                    bottomMargin: 10
-+                    leftMargin: 60
-+                    rightMargin: 44
-+                    topMargin: 18
-+                    bottomMargin: 18
-                 }
+-                }
 -                spacing: 50
-+                spacing: 44
- 
-                 Image {
-                     Layout.fillHeight: true
-@@ -322,7 +342,7 @@ Pane {
-                         focusPolicy: Qt.NoFocus
-                         visible: modelData.manual || (modelData.discovered && !modelData.registered)
-                         onClicked: delegate.deleteHost()
+-
+-                Image {
+-                    Layout.fillHeight: true
+-                    Layout.preferredWidth: 150
+-                    fillMode: Image.PreserveAspectFit
+-                    source: "image://svg/console-ps" + (modelData.ps5 ? "5" : "4") + (modelData.state == "standby" ? "#light_standby" : "#light_on")
+-                    sourceSize: Qt.size(width, height)
++            contentItem: RowLayout {
++                anchors { fill: parent; leftMargin: 18; rightMargin: 18 }
++                spacing: 14
++                Rectangle {
++                    Layout.preferredWidth: 52
++                    Layout.preferredHeight: 52
++                    radius: 16
++                    color: delegate.highlighted ? "#eef0ff" : "#eceef6"
++                    Image {
++                        anchors.fill: parent
++                        anchors.margins: 6
++                        fillMode: Image.PreserveAspectFit
++                        source: "image://svg/console-ps" + (modelData.ps5 ? "5" : "4") + (modelData.state == "standby" ? "#light_standby" : "#light_on")
++                        sourceSize: Qt.size(width, height)
++                    }
+                 }
+-
+-                Label {
+-                    Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+-                    text: {
+-                        let t = "";
+-                        if (modelData.name)
+-                            t += modelData.name + "\n";
+-                        if (modelData.address)
+-                            t += qsTr("Address: %1").arg(Chiaki.settings.streamerMode ? "hidden" : modelData.address);
+-                        if (modelData.mac)
+-                            t += "\n" + qsTr("ID: %1 (%2)").arg(Chiaki.settings.streamerMode ? "hidden" : modelData.mac).arg(modelData.registered ? qsTr("registered") : qsTr("unregistered"));
+-                        if (modelData.duid)
+-                        {
+-                            if(modelData.discovered)
+-                                t += "\n" + qsTr("Automatic Registration Available");
+-                            else
+-                                t += "\n" + qsTr("Remote Connection via PSN");
+-                        } 
+-                        else
+-                        {
+-                            t += "\n";
+-                            if(modelData.discovered)
+-                            {
+-                                if(modelData.manual)
+-                                    t += qsTr("discovered + manual")
+-                                else
+-                                    t += qsTr("discovered");
+-                            }
+-                            else
+-                                t += qsTr("manual");
++                ColumnLayout {
++                    Layout.fillWidth: true
++                    spacing: 3
++                    Label {
++                        Layout.fillWidth: true
++                        text: modelData.name || (modelData.ps5 ? "PS5" : "PS4")
++                        color: consolePane.ink
++                        font.pixelSize: 16
++                        font.weight: Font.DemiBold
++                        elide: Text.ElideRight
++                    }
++                    RowLayout {
++                        spacing: 6
++                        Rectangle { width: 8; height: 8; radius: 4; color: consolePane.stateColor(modelData) }
++                        Label {
++                            Layout.fillWidth: true
++                            text: consolePane.stateText(modelData)
++                            color: consolePane.muted
++                            font.pixelSize: 13
++                            elide: Text.ElideRight
+                         }
+-                        return t;
+                     }
+                 }
+-
+-                Label {
+-                    Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+-                    text: {
+-                        let t = "";
+-                        if(modelData.duid)
+-                            return t;
+-                        t += qsTr("State: %1").arg(modelData.state);
+-                        if(!modelData.discovered)
+-                            return t;
+-                        if (modelData.app)
+-                            t += "\n" + qsTr("App: %1").arg(modelData.app);
+-                        if (modelData.titleId)
+-                            t += "\n" + qsTr("Title ID: %1").arg(modelData.titleId);
+-                        return t;
+-                    }
++            }
++        }
++        footer: Item {
++            width: addCard.width + 16
++            height: hostsView.height
++            Button {
++                id: addCard
++                x: 16
++                width: 300
++                height: parent.height
++                focusPolicy: Qt.NoFocus
++                onClicked: root.showManualHostDialog()
++                background: Rectangle {
++                    radius: 22
++                    color: parent.hovered ? Qt.rgba(79 / 255, 91 / 255, 227 / 255, 0.06) : "transparent"
++                    border.color: Qt.rgba(79 / 255, 91 / 255, 227 / 255, 0.40)
++                    border.width: 1.5
+                 }
+-
+-                Item { Layout.fillWidth: true }
+-
+-                ColumnLayout {
+-                    Layout.fillHeight: true
+-                    spacing: 0
+-
+-                    Button {
+-                        Layout.alignment: Qt.AlignCenter
+-                        text: modelData.manual ? qsTr("Delete") : qsTr("Hide")
+-                        flat: true
+-                        padding: 20
+-                        leftPadding: delegate.highlighted ? 50 : undefined
+-                        focusPolicy: Qt.NoFocus
+-                        visible: modelData.manual || (modelData.discovered && !modelData.registered)
+-                        onClicked: delegate.deleteHost()
 -                        Material.roundedScale: Material.SmallScale
-+                        Material.roundedScale: Material.FullScale
- 
-                         Image {
-                             anchors {
-@@ -347,7 +367,7 @@ Pane {
-                         visible: modelData.registered && !modelData.duid && !modelData.discovered
-                         focusPolicy: Qt.NoFocus
-                         onClicked: delegate.wakeUpHost()
+-
+-                        Image {
+-                            anchors {
+-                                left: parent.left
+-                                verticalCenter: parent.verticalCenter
+-                                leftMargin: 12
+-                            }
+-                            width: 28
+-                            height: 28
+-                            sourceSize: Qt.size(width, height)
+-                            source: root.controllerButton("box")
+-                            visible: delegate.highlighted
+-                        }
++                contentItem: RowLayout {
++                    spacing: 14
++                    Rectangle {
++                        Layout.leftMargin: 6
++                        Layout.preferredWidth: 46
++                        Layout.preferredHeight: 46
++                        radius: 14
++                        color: Qt.rgba(79 / 255, 91 / 255, 227 / 255, 0.10)
++                        Label { anchors.centerIn: parent; text: "+"; color: consolePane.indigo; font.pixelSize: 26 }
+                     }
+-
+-                    Button {
+-                        Layout.alignment: Qt.AlignCenter
+-                        text: qsTr("Wake Up")
+-                        flat: true
+-                        padding: 20
+-                        leftPadding: delegate.highlighted ? 50 : undefined
+-                        visible: modelData.registered && !modelData.duid && !modelData.discovered
+-                        focusPolicy: Qt.NoFocus
+-                        onClicked: delegate.wakeUpHost()
 -                        Material.roundedScale: Material.SmallScale
-+                        Material.roundedScale: Material.FullScale
- 
-                         Image {
-                             anchors {
-@@ -372,7 +392,7 @@ Pane {
-                         visible: modelData.registered
-                         focusPolicy: Qt.NoFocus
-                         onClicked: delegate.setConsolePin()
+-
+-                        Image {
+-                            anchors {
+-                                left: parent.left
+-                                verticalCenter: parent.verticalCenter
+-                                leftMargin: 12
+-                            }
+-                            width: 28
+-                            height: 28
+-                            sourceSize: Qt.size(width, height)
+-                            source: root.controllerButton("pyramid")
+-                            visible: delegate.highlighted
+-                        }
++                    Label {
++                        Layout.fillWidth: true
++                        text: qsTr("Add Manual Host")
++                        color: "#3a45c4"
++                        font.pixelSize: 15
++                        font.weight: Font.DemiBold
++                        elide: Text.ElideRight
+                     }
+-
+-                    Button {
+-                        Layout.alignment: Qt.AlignCenter
+-                        text: qsTr("Update Console Pin")
+-                        flat: true
+-                        padding: 20
+-                        leftPadding: delegate.highlighted ? 50 : undefined
+-                        visible: modelData.registered
+-                        focusPolicy: Qt.NoFocus
+-                        onClicked: delegate.setConsolePin()
 -                        Material.roundedScale: Material.SmallScale
-+                        Material.roundedScale: Material.FullScale
- 
-                         Image {
-                             anchors {
-@@ -399,9 +419,9 @@ Pane {
-             margins: 20
+-
+-                        Image {
+-                            anchors {
+-                                left: parent.left
+-                                verticalCenter: parent.verticalCenter
+-                                leftMargin: 12
+-                            }
+-                            width: 28
+-                            height: 28
+-                            sourceSize: Qt.size(width, height)
+-                            source: "qrc:/icons/l1.svg"
+-                            visible: delegate.highlighted
+-                        }
++                    Image {
++                        Layout.rightMargin: 4
++                        Layout.preferredWidth: 24
++                        Layout.preferredHeight: 24
++                        sourceSize: Qt.size(24, 24)
++                        source: "qrc:/icons/r3.svg"
+                     }
+-                } 
+-            } 
+-        }
+-    }     
+-
+-    RoundButton {
+-        anchors {
+-            left: parent.left
+-            bottom: parent.bottom
+-            margins: 20
++                }
++            }
          }
-         icon.source: "qrc:/icons/discover-" + (checked ? "" : "off-") + "24px.svg"
+-        icon.source: "qrc:/icons/discover-" + (checked ? "" : "off-") + "24px.svg"
 -        icon.width: 50
 -        icon.height: 50
 -        padding: 20
-+        icon.width: 30
-+        icon.height: 30
-+        padding: 16
-         focusPolicy: Qt.NoFocus
-         checkable: true
-         checked: Chiaki.discoveryEnabled
-@@ -416,6 +436,8 @@ Pane {
-             margins: 20
-         }
-         text: Qt.application.version
-+        color: "#7a7f99"
-+        font.pixelSize: 14
+-        focusPolicy: Qt.NoFocus
+-        checkable: true
+-        checked: Chiaki.discoveryEnabled
+-        onToggled: Chiaki.discoveryEnabled = !Chiaki.discoveryEnabled
+-        Material.background: Material.accent
      }
  
-     Image {
-@@ -428,7 +450,7 @@ Pane {
-             target: logoImage
-             property: "opacity"
-             from: 0.05
+     Label {
+-        anchors {
+-            right: parent.right
+-            bottom: parent.bottom
+-            margins: 20
+-        }
++        anchors { right: parent.right; bottom: parent.bottom; rightMargin: 20; bottomMargin: 10 }
+         text: Qt.application.version
+-    }
+-
+-    Image {
+-        id: logoImage
+-        anchors.centerIn: parent
+-        source: "qrc:/icons/chiaking-logo-white.svg"
+-        sourceSize: Qt.size(Math.min(parent.width, parent.height) / 2, Math.min(parent.width, parent.height) / 2)
+-
+-        PropertyAnimation {
+-            target: logoImage
+-            property: "opacity"
+-            from: 0.05
 -            to: 0.20
-+            to: 0.10
-             duration: 1000
-             easing.type: Easing.OutCubic
-             running: true
+-            duration: 1000
+-            easing.type: Easing.OutCubic
+-            running: true
+-        }
++        color: "#9aa0b4"
++        font.pixelSize: 12
+     }
+ }
 diff --git a/gui/src/qml/PSNLoginDialog.qml b/gui/src/qml/PSNLoginDialog.qml
 index 50a7000..c275fa8 100644
 --- a/gui/src/qml/PSNLoginDialog.qml

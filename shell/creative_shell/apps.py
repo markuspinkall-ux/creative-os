@@ -31,7 +31,7 @@ from PySide6.QtCore import (
     Slot,
 )
 
-from . import config
+from . import config, startlayout
 from .runner import spawn_detached
 
 KINDER_KONTEN = Path("/var/lib/creative-os/kinderkonten")
@@ -356,6 +356,9 @@ class AppModel(QAbstractListModel):
         self._quick = start_menu_quick()
         self._category = ""          # Kachel-Ansicht: gewählte Kategorie ("" = alle)
         self._categories = []
+        self._layout = startlayout.leer()   # eigene Ordnung aus dem Startmenü-Editor
+        self._folder_kat = {}               # Ordner-ID → Kategorie (für die Überschriften)
+        self._kat_liste = list(CATEGORY_ORDER)
         self._pinned = []
         cfg = config.load()
         # None = Grundausstattung; sonst die eigene Liste (Desktop-IDs in Reihenfolge)
@@ -426,9 +429,19 @@ class AppModel(QAbstractListModel):
             self._pinned = pinned
             self.pinnedChanged.emit()
 
+    def _cat(self, e):
+        """Kategorie einer App oder eines Ordners – mit der eigenen Ordnung aus dem Startmenü-Editor."""
+        if e.members is not None and e.desktop_id in self._folder_kat:
+            return self._folder_kat[e.desktop_id]
+        return startlayout.kategorie(self._layout, e.desktop_id, category_of(e), self._kat_liste)
+
     def _apply_filter(self):
         self.beginResetModel()
-        hidden = set(e for e in config.load()['hiddenStartApps'] if isinstance(e, str))
+        cfg = config.load()
+        self._layout = startlayout.lade(cfg.get("startMenuLayout"))
+        self._kat_liste = startlayout.kategorien(self._layout, CATEGORY_ORDER)
+        self._folder_kat = {}
+        hidden = set(e for e in cfg['hiddenStartApps'] if isinstance(e, str))
         visible = [e for e in self._all if e.desktop_id not in hidden]
         terms = _plain(self._filter).split()
         if terms:
@@ -438,29 +451,47 @@ class AppModel(QAbstractListModel):
             self._shown = hits
         else:
             visible = [e for e in visible if e.desktop_id not in QUICK_IDS]
-            creative = [e for e in visible if is_creative(e)] if USE_FOLDER else []
-            present = {category_of(e) for e in visible}
-            self._categories = [c for c in CATEGORY_ORDER if c in present]
+            # eigene Ordner (Startmenü-Editor): ihre Apps stehen nur im Ordner
+            ordner, im_ordner = [], set()
+            by_id = {e.desktop_id: e for e in visible}
+            for o in self._layout["ordner"]:
+                members = sorted((by_id[d] for d in o["apps"] if d in by_id), key=lambda e: _plain(e.name))
+                if not members:
+                    continue
+                f = AppEntry(o["id"], "", o["name"], members[0].icon, f"{len(members)} Apps", "", "", False)
+                f.members = members
+                self._folder_kat[o["id"]] = o["kategorie"] if o["kategorie"] in self._kat_liste else startlayout.SONSTIGE
+                ordner.append(f)
+                im_ordner.update(m.desktop_id for m in members)
+            offen = next((f for f in ordner if f.desktop_id == self._folder), None)
+            visible = [e for e in visible if e.desktop_id not in im_ordner] + ordner
+            present = {self._cat(e) for e in visible}
+            self._categories = [c for c in self._kat_liste if c in present]
             if self._category and self._category not in present:
                 self._category = ""
-            if self._style in ("kategorien", "kacheln"):
-                order = {c: i for i, c in enumerate(CATEGORY_ORDER)}
+            if offen is not None:
+                self._shown = list(offen.members)
+            elif self._style in ("kategorien", "kacheln"):
+                order = {c: i for i, c in enumerate(self._kat_liste)}
                 pool = visible if not (self._style == "kacheln" and self._category) else \
-                    [e for e in visible if category_of(e) == self._category]
-                self._shown = sorted(pool, key=lambda e: (order[category_of(e)], _plain(e.name)))
+                    [e for e in visible if self._cat(e) == self._category]
+                self._shown = sorted(pool, key=lambda e: (order.get(self._cat(e), len(order)),
+                                                          e.members is None, _plain(e.name)))
             elif not USE_FOLDER:
                 self._shown = sorted(visible, key=lambda e: (_letter(e.name) == "#", _plain(e.name)))
-            elif self._folder:
-                self._shown = creative
-            elif len(creative) >= 2:
-                folder = AppEntry(FOLDER_ID, "", FOLDER_NAME, creative[0].icon,
-                                  f"{len(creative)} Apps", "", "", False)
-                folder.members = creative
-                rest = [e for e in visible if not is_creative(e)] + [folder]
-                rest.sort(key=lambda e: (_letter(e.name) == "#", _plain(e.name)))
-                self._shown = rest
+            elif self._folder == FOLDER_ID:
+                self._shown = [e for e in visible if is_creative(e)]
             else:
-                self._shown = visible
+                creative = [e for e in visible if is_creative(e)]
+                if len(creative) >= 2:
+                    folder = AppEntry(FOLDER_ID, "", FOLDER_NAME, creative[0].icon,
+                                      f"{len(creative)} Apps", "", "", False)
+                    folder.members = creative
+                    rest = [e for e in visible if not is_creative(e)] + [folder]
+                    rest.sort(key=lambda e: (_letter(e.name) == "#", _plain(e.name)))
+                    self._shown = rest
+                else:
+                    self._shown = visible
         self.endResetModel()
 
     # ---- Model --------------------------------------------------------------
@@ -608,7 +639,7 @@ class AppModel(QAbstractListModel):
             # Bei der Suche keine Überschriften; je nach Stil Kategorie oder Anfangsbuchstabe
             if self._filter.strip() or self._folder or self._style == "kacheln":
                 return ""
-            return category_of(e) if self._style == "kategorien" else _letter(e.name)
+            return self._cat(e) if self._style == "kategorien" else _letter(e.name)
         if role == COMMENT:
             return e.comment
         if role == IS_FOLDER:
@@ -716,6 +747,102 @@ class AppModel(QAbstractListModel):
     category = Property(str, lambda self: self._category, notify=styleChanged)
     categories = Property("QVariantList", lambda self: list(self._categories), notify=styleChanged)
 
+    # ---- Startmenü-Editor (Strg + Rechtsklick im Startmenü) ------------------------------
+    layoutChanged = Signal()
+
+    def _editor_apps(self):
+        hidden = set(e for e in config.load()["hiddenStartApps"] if isinstance(e, str))
+        return [e for e in self._all if e.desktop_id not in hidden and e.desktop_id not in QUICK_IDS]
+
+    @Slot(result="QVariantList")
+    def editorDaten(self):
+        """Alle Kategorien mit ihren Ordnern und Apps – so, wie das Startmenü sie zeigt."""
+        lay = startlayout.lade(config.load().get("startMenuLayout"))
+        liste = startlayout.kategorien(lay, CATEGORY_ORDER)
+        apps = self._editor_apps()
+        kats = {k: {"name": k, "standard": k in CATEGORY_ORDER, "fest": k == startlayout.SONSTIGE,
+                    "ordner": [], "apps": []} for k in liste}
+        ids = {e.desktop_id: e for e in apps}
+        for o in lay["ordner"]:
+            k = o["kategorie"] if o["kategorie"] in kats else startlayout.SONSTIGE
+            kats[k]["ordner"].append({"id": o["id"], "name": o["name"], "apps": [
+                self._entry_dict(ids[d]) for d in sorted((d for d in o["apps"] if d in ids),
+                                                         key=lambda d: _plain(ids[d].name))]})
+        for e in sorted(apps, key=lambda e: _plain(e.name)):
+            if startlayout.ordner_von(lay, e.desktop_id):
+                continue
+            kats[startlayout.kategorie(lay, e.desktop_id, category_of(e), liste)]["apps"].append(self._entry_dict(e))
+        return [kats[k] for k in liste]
+
+    def _editor_aendern(self, fn):
+        """Änderung ausführen und speichern. Rückgabe: Fehlermeldung oder ""."""
+        lay = startlayout.lade(config.load().get("startMenuLayout"))
+        try:
+            ergebnis = fn(lay)
+        except ValueError as fehler:
+            return tr(str(fehler))
+        config.set_value("startMenuLayout", lay)
+        self._apply_filter()
+        self.styleChanged.emit()
+        self.folderChanged.emit()
+        self.layoutChanged.emit()
+        return ergebnis if isinstance(ergebnis, str) and ergebnis.startswith("ordner-") else ""
+
+    def _effektiv(self, lay):
+        liste = startlayout.kategorien(lay, CATEGORY_ORDER)
+        return {e.desktop_id: startlayout.kategorie(lay, e.desktop_id, category_of(e), liste) for e in self._all}
+
+    @Slot(str, result=str)
+    def editorKategorieNeu(self, name):
+        return self._editor_aendern(lambda lay: startlayout.neue_kategorie(lay, CATEGORY_ORDER, name) and None)
+
+    @Slot(str, str, result=str)
+    def editorKategorieUmbenennen(self, alt, neu):
+        return self._editor_aendern(lambda lay: startlayout.kategorie_umbenennen(
+            lay, CATEGORY_ORDER, alt, neu, self._effektiv(lay)) and None)
+
+    @Slot(str, result=str)
+    def editorKategorieLoeschen(self, name):
+        return self._editor_aendern(lambda lay: startlayout.kategorie_loeschen(
+            lay, CATEGORY_ORDER, name, self._effektiv(lay)))
+
+    @Slot(str, int)
+    def editorKategorieVerschieben(self, name, schritt):
+        self._editor_aendern(lambda lay: startlayout.kategorie_verschieben(lay, CATEGORY_ORDER, name, schritt))
+
+    @Slot(str, str, str, result=str)
+    def editorAppVerschieben(self, desktop_id, kategorie, ordner_id):
+        return self._editor_aendern(lambda lay: startlayout.app_verschieben(
+            lay, CATEGORY_ORDER, desktop_id, kategorie, ordner_id))
+
+    @Slot(str, str, result=str)
+    def editorOrdnerNeu(self, kategorie, name):
+        """Rückgabe: die ID des neuen Ordners (beginnt mit „ordner-“) oder eine Fehlermeldung."""
+        return self._editor_aendern(lambda lay: startlayout.neuer_ordner(
+            lay, CATEGORY_ORDER, kategorie, name or tr("Neuer Ordner")))
+
+    @Slot(str, str, result=str)
+    def editorOrdnerUmbenennen(self, ordner_id, name):
+        return self._editor_aendern(lambda lay: startlayout.ordner_umbenennen(lay, ordner_id, name))
+
+    @Slot(str, str, result=str)
+    def editorOrdnerVerschieben(self, ordner_id, kategorie):
+        return self._editor_aendern(lambda lay: startlayout.ordner_verschieben(
+            lay, CATEGORY_ORDER, ordner_id, kategorie))
+
+    @Slot(str)
+    def editorOrdnerLoeschen(self, ordner_id):
+        self._editor_aendern(lambda lay: startlayout.ordner_loeschen(lay, ordner_id))
+
+    @Slot()
+    def editorZuruecksetzen(self):
+        """Alles wieder wie ausgeliefert: automatische Kategorien, keine eigenen Ordner."""
+        config.set_value("startMenuLayout", {})
+        self._set_folder("")
+        self._apply_filter()
+        self.styleChanged.emit()
+        self.layoutChanged.emit()
+
     # ---- Für QML ------------------------------------------------------------
     def _get_filter(self):
         return self._filter
@@ -740,7 +867,15 @@ class AppModel(QAbstractListModel):
             self.folderChanged.emit()
 
     folder = Property(str, _get_folder, _set_folder, notify=folderChanged)
-    folderName = Property(str, lambda self: FOLDER_NAME if self._folder else "", notify=folderChanged)
+    def _get_folder_name(self):
+        if not self._folder:
+            return ""
+        if self._folder == FOLDER_ID:
+            return FOLDER_NAME
+        o = startlayout.ordner(self._layout, self._folder)
+        return o["name"] if o else ""
+
+    folderName = Property(str, _get_folder_name, notify=folderChanged)
 
     @Slot()
     def closeFolder(self):
@@ -764,7 +899,7 @@ class AppModel(QAbstractListModel):
         if 0 <= row < len(self._shown):
             entry = self._shown[row]
             if entry.members is not None:
-                self._set_folder(FOLDER_ID)
+                self._set_folder(entry.desktop_id)
                 return False
             self._launch(entry)
         return True

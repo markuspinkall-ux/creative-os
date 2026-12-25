@@ -329,6 +329,7 @@ class Anwendungen(unittest.TestCase):
             self.assertIn("<h1>Gibeon OS</h1>", open(os.path.join(ordner, "index.html"), encoding="utf-8").read())
             self.assertTrue(os.path.isfile(os.path.join(ordner, "en", "index.html")))
             self.assertTrue(os.path.isfile(os.path.join(ordner, "forum", "index.php")))      # das neue Forum bleibt
+            self.assertEqual(open(os.path.join(ordner, "forum", "index.php"), encoding="utf-8").read(), "neu\n")  # Forum aktualisiert
             self.assertFalse(os.path.exists(os.path.join(ordner, "forum", "index.html")))   # altes Forum nicht übernommen
             self.assertEqual(open(os.path.join(ordner, "furchi", "index.html"), encoding="utf-8").read(), "Furchi")
             self.assertTrue(next(x for x in shop.liste() if x["id"] == "gibeon-webseite")["installiert"])

@@ -54,6 +54,12 @@ async function api(methode, pfad, daten) {
     opt.body = JSON.stringify(daten);
   }
   const r = await fetch(pfad, opt);
+  // Nach einem Server-Update: Seite neu laden, damit Formulare und Knöpfe zur neuen Version passen
+  const stand = r.headers.get("X-Gibeon-Stand");
+  if (stand) {
+    if (window.gibeonStand === undefined) window.gibeonStand = stand;
+    else if (stand !== window.gibeonStand) { location.reload(); throw new Error("Server Center wurde aktualisiert."); }
+  }
   let inhalt = {};
   try { inhalt = await r.json(); } catch (e) { inhalt = {}; }
   if (r.status === 401 && !pfad.endsWith("/anmelden")) {
@@ -457,6 +463,7 @@ async function webseiteDialog(x, fertig) {
 }
 
 async function anwendungDialog(x, fertig) {
+  if (x.webseite) return webseiteDialog(x, fertig);   // die Gibeon-OS-Webseite braucht kein Admin-Konto
   // Wohin? Eigene Adresse (z. B. forum.duckdns.org) oder ein Unterordner einer vorhandenen Webseite
   // (z. B. creaos.duckdns.org/forum) – dann braucht es keine weitere DuckDNS-Adresse.
   let seiten = [];

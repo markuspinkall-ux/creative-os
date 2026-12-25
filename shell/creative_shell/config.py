@@ -45,6 +45,7 @@ DEFAULTS = {
     "desktopShelf": True,
     "shelf": [],
     "hiddenStartApps": [],
+    "startMenuLayout": {},      # eigene Ordnung aus dem Startmenü-Editor (startlayout.py)
     # Startmenü › „Angeheftet“ (Rechtsklick › An Start anheften). Solange startPinsSet falsch ist,
     # zeigt es den Schnellstart (Dateien, Terminal …) und die Apps der Taskleiste.
     "startPins": [],

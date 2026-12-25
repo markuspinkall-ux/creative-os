@@ -102,6 +102,7 @@ Item {
         session.refreshServer()
         session.refreshAvatar()
         appMenu.visible = false
+        editor.visible = false
         list.currentIndex = -1
         list.positionViewAtBeginning()
         search.forceActiveFocus()
@@ -109,9 +110,27 @@ Item {
 
     Keys.onEscapePressed: root.back()
 
+    // Startmenü-Editor: Strg + Rechtsklick irgendwo im Startmenü
+    function openEditor() {
+        appMenu.visible = false
+        powerMenu.visible = false
+        editor.visible = true
+        editor.forceActiveFocus()
+    }
+    function wantsEditor(mouse) {
+        if (mouse.button === Qt.RightButton && (mouse.modifiers & Qt.ControlModifier)) {
+            root.openEditor()
+            return true
+        }
+        return false
+    }
+
     // Esc: erst aus dem Ordner „Gibeon OS Suite“ zurück, dann Menü schließen
     function back() {
-        if (apps.folder !== "") {
+        if (editor.visible) {
+            editor.visible = false
+            search.forceActiveFocus()
+        } else if (apps.folder !== "") {
             apps.closeFolder()
             list.currentIndex = -1
             search.forceActiveFocus()
@@ -144,6 +163,12 @@ Item {
             color: Theme.glassShine
         }
         GlassSheen { radius: menu.radius }
+        // Strg + Rechtsklick auf eine freie Stelle öffnet den Startmenü-Editor
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.RightButton
+            onClicked: (mouse) => root.wantsEditor(mouse)
+        }
         // Fluid-Glas: durchscheinend, KWin zeichnet den Hintergrund dahinter weich
         onHeightChanged: Qt.callLater(root.updateBlur)
 
@@ -264,6 +289,7 @@ Item {
                             acceptedButtons: Qt.LeftButton | Qt.RightButton
                             cursorShape: Qt.PointingHandCursor
                             onClicked: (mouse) => {
+                                if (root.wantsEditor(mouse)) return
                                 if (mouse.button === Qt.RightButton) root.openQuickMenu(qa.modelData.key, qa.modelData.name, qa, mouse)
                                 else quick.start(qa, qa.modelData.key)
                             }
@@ -308,6 +334,7 @@ Item {
                             acceptedButtons: Qt.LeftButton | Qt.RightButton
                             cursorShape: Qt.PointingHandCursor
                             onClicked: (mouse) => {
+                                if (root.wantsEditor(mouse)) return
                                 if (mouse.button === Qt.RightButton) root.openQuickMenu(qb.modelData.key, qb.modelData.name, qb, mouse)
                                 else quick.start(qb, qb.modelData.key)
                             }
@@ -353,6 +380,7 @@ Item {
                             acceptedButtons: Qt.LeftButton | Qt.RightButton
                             cursorShape: Qt.PointingHandCursor
                             onClicked: (mouse) => {
+                                if (root.wantsEditor(mouse)) return
                                 if (mouse.button === Qt.RightButton) root.openQuickMenu(qc.modelData.key, qc.modelData.name, qc, mouse)
                                 else quick.start(qc, qc.modelData.key)
                             }
@@ -520,6 +548,7 @@ Item {
                 required property string icon
                 required property string desktopId
                 required property bool foreign
+                required property bool isFolder
                 width: tiles.cellWidth
                 height: tiles.cellHeight
                 Rectangle {
@@ -527,6 +556,14 @@ Item {
                     anchors.margins: 3
                     radius: 14
                     color: tileMouse.pressed ? Theme.pressed : (tileMouse.containsMouse ? Theme.tint(Theme.light ? 0.06 : 0.10) : "transparent")
+                }
+                Rectangle {   // eigener Ordner (Startmenü-Editor): Kachel mit Rahmen
+                    visible: tile.isFolder
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: 6
+                    width: 46; height: 46; radius: 14
+                    color: Theme.raised
+                    border.color: Theme.hairline
                 }
                 Image {
                     id: tileIcon
@@ -570,7 +607,10 @@ Item {
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                     cursorShape: Qt.PointingHandCursor
                     onClicked: (mouse) => {
+                        if (root.wantsEditor(mouse)) return
                         if (mouse.button === Qt.RightButton) {
+                            if (tile.isFolder)
+                                return
                             appMenu.desktopId = tile.desktopId
                             appMenu.fromQuick = false
                             appMenu.appName = tile.name
@@ -761,6 +801,7 @@ Item {
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                     cursorShape: Qt.PointingHandCursor
                     onClicked: (mouse) => {
+                        if (root.wantsEditor(mouse)) return
                         if (mouse.button === Qt.RightButton) {
                             if (row.isFolder)
                                 return
@@ -949,6 +990,7 @@ Item {
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
                         cursorShape: Qt.PointingHandCursor
                         onClicked: (mouse) => {
+                            if (root.wantsEditor(mouse)) return
                             if (mouse.button === Qt.RightButton) {
                                 root.openAppMenu(pin.modelData.desktopId, pin.modelData.name, pin, mouse, false)
                                 return
@@ -1049,6 +1091,7 @@ Item {
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
                         cursorShape: Qt.PointingHandCursor
                         onClicked: (mouse) => {
+                            if (root.wantsEditor(mouse)) return
                             if (mouse.button === Qt.RightButton) {
                                 root.openAppMenu(rec.modelData.desktopId, rec.modelData.name, rec, mouse, false)
                                 return
@@ -1296,6 +1339,12 @@ Item {
                     }
                 }
                 MenuRow {
+                    objectName: "editorRow"
+                    icon: "rename"
+                    label: I18n.tr("Startmenü bearbeiten …")
+                    onTriggered: root.openEditor()
+                }
+                MenuRow {
                     objectName: "hideRow"
                     visible: !appMenu.fromQuick
                     label: I18n.tr("Aus Startmenü entfernen …")
@@ -1346,6 +1395,15 @@ Item {
                     }
                 }
             }
+        }
+
+        StartMenuEditor {
+            id: editor
+            visible: false
+            anchors.fill: parent
+            z: 8
+            onFertig: { visible = false; search.forceActiveFocus() }
+            Keys.onEscapePressed: root.back()
         }
 
         Rectangle {

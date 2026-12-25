@@ -426,6 +426,15 @@ def energie(h, q, b):
 
 # --- Handler -------------------------------------------------------------------
 
+
+def _web_stand():
+    """Stand der Weboberfläche (Änderungszeit von app.js): ändert er sich durch ein Update, lädt ein
+    noch offenes Server Center die Seite neu, statt mit alten Formularen weiterzuarbeiten."""
+    try:
+        return str(int(os.path.getmtime(os.path.join(WEB, "app.js"))))
+    except OSError:
+        return "0"
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "GibeonServerCenter"
     protocol_version = "HTTP/1.1"
@@ -455,6 +464,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(roh)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Gibeon-Stand", _web_stand())
         self._sicherheitskoepfe()
         neues = getattr(self, "neues_cookie", None)
         if neues is not None:
