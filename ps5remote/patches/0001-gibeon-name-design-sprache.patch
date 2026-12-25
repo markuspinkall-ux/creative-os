@@ -269,7 +269,7 @@ index 141eacc..4b77dce 100644
                      Image {
                          anchors {
 diff --git a/gui/src/qml/MainView.qml b/gui/src/qml/MainView.qml
-index bbb4af3..a5d0ab2 100644
+index bbb4af3..0f29eb3 100644
 --- a/gui/src/qml/MainView.qml
 +++ b/gui/src/qml/MainView.qml
 @@ -8,6 +8,7 @@ import org.streetpea.chiaking
@@ -526,7 +526,7 @@ index bbb4af3..a5d0ab2 100644
 +            visible: consolePane.host !== null
 +
 +            Item {
-+                Layout.preferredWidth: Math.min(320, stage.width * 0.3)
++                Layout.preferredWidth: Math.min(420, stage.width * 0.38)
                  Layout.fillHeight: true
 -                Layout.preferredWidth: 300
 -                flat: true
@@ -552,7 +552,7 @@ index bbb4af3..a5d0ab2 100644
 +                }
 +                Image {
 +                    anchors.fill: parent
-+                    anchors.margins: 30
++                    anchors.margins: 12
 +                    fillMode: Image.PreserveAspectFit
 +                    source: consolePane.host ? "image://svg/console-ps" + (consolePane.host.ps5 ? "5" : "4")
 +                                               + (consolePane.host.state == "standby" ? "#light_standby" : "#light_on") : ""
@@ -650,11 +650,11 @@ index bbb4af3..a5d0ab2 100644
 +            visible: consolePane.host === null
 +            Image {
 +                Layout.alignment: Qt.AlignHCenter
-+                Layout.preferredWidth: 150
-+                Layout.preferredHeight: 150
++                Layout.preferredWidth: 380
++                Layout.preferredHeight: 101
++                fillMode: Image.PreserveAspectFit
 +                source: "image://svg/console-ps5#light_standby"
-+                sourceSize: Qt.size(150, 150)
-+                opacity: 0.55
++                sourceSize: Qt.size(760, 202)
 +            }
 +            Label {
 +                Layout.fillWidth: true

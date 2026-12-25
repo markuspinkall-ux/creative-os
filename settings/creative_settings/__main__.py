@@ -28,6 +28,7 @@ from .iso_erstellen import IsoMaker  # noqa: E402
 from .displays import DisplayModel  # noqa: E402
 from .backup import BackupModel  # noqa: E402
 from .cleanup import CleanupModel  # noqa: E402
+from .ki_updates import KiUpdatesModel  # noqa: E402
 from .gpu import GpuModel  # noqa: E402
 from .luefter import LuefterModel  # noqa: E402
 from .nachtlicht import NachtlichtModel  # noqa: E402
@@ -54,6 +55,7 @@ PAGES = {
     "server": "server", "meinserver": "server", "mein-server": "server",
     "backup": "backup", "sicherung": "backup", "datensicherung": "backup",
     "cleanup": "cleanup", "bereinigung": "cleanup", "aufraeumen": "cleanup",
+    "ki-updates": "ki-updates", "ki": "ki-updates", "ki-update": "ki-updates",
     "gpu": "gpu", "grafikkarte": "gpu", "grafik": "gpu",
     "fans": "fans", "luefter": "fans", "lüfter": "fans", "kuehlung": "fans",
     "apps": "apps", "programme": "apps", "anwendungen": "apps",
@@ -101,6 +103,7 @@ def main():
         "gibeonServer": GibeonServerModel(),
         "backup": BackupModel(),
         "cleanup": CleanupModel(),
+        "kiUpdates": KiUpdatesModel(),
         "gpu": GpuModel(),
         "luefter": LuefterModel(),
         "nachtlicht": NachtlichtModel(),
