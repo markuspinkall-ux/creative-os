@@ -7,7 +7,10 @@
       "Neue App PS5 Remote: die PS5 (oder PS4) übers Netzwerk auf dem PC spielen – im Heimnetz oder unterwegs über PSN, mit DualSense-Controller samt Vibration, bis 1080p mit 60 Bildern, HDR; eigener Gibeon-Fork von chiaki-ng im hellen Design und auf Deutsch, im Startmenü unter Spiele",
       "Neue App tiptoi im Kinder-Launcher (unter Lernen): Bücher, Spiele und Puzzles für den tiptoi-Stift aussuchen und mit einem Klick auf den Stift laden, neue Versionen mit „Alles neu laden“ – kindgerecht mit großen Kacheln, ohne Löschen; im normalen Startmenü erscheint sie nicht"
     ],
-    "verbessert": [],
+    "verbessert": [
+      "PS5 Remote im Gibeon-Design: heller Aurora-Hintergrund, Glas-Leiste oben mit Titel, runde Knöpfe und Karten für die Konsolen – passend zum restlichen System",
+      "Startmenü: PS5 Remote und 3D Painter haben jetzt Symbole im einheitlichen Gibeon-Stil wie alle anderen eigenen Apps; Tabellen bekommt die runde Form ebenfalls"
+    ],
     "behoben": [
       "Mini-Player: Fragt Twitch im Chat nach Cookies und Werbung, öffnet sich der Chat dafür einmal groß – die Knöpfe passten nicht in die kleine Chat-Karte, der Chat blieb deshalb unsichtbar",
       "Willkommen und „Was ist neu“: Statt der alten Rakete steht dort jetzt das Gibeon-„G“ wie überall im System"

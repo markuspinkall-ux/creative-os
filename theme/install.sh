@@ -123,7 +123,8 @@ sh icons/build-icon-theme.sh "$ICONS" /usr/share/icons/Creative
 # Startmenü: alle Gibeon-App-Symbole als Graphit-Kachel (wie Art, Writer, Cut …).
 # Die Strichsymbole der Shell selbst bleiben unverändert.
 python3 icons/tile-icons.py /usr/share/icons/Creative/apps/scalable
-python3 icons/tile-icons.py --inplace /usr/share/icons/hicolor/scalable/apps/creative-*.svg
+python3 icons/tile-icons.py --inplace /usr/share/icons/hicolor/scalable/apps/creative-*.svg \
+    /usr/share/icons/hicolor/scalable/apps/gibeon-*.svg /usr/share/icons/hicolor/scalable/apps/orbit-*.svg
 # Dasselbe hell für Porzellan (helle Kachel, dunkle Striche) – Umschalten in Einstellungen → Darstellung
 # Schlicht und rund: Kachel → runde Fläche ohne Rand, Symbol in Schriftfarbe (wie Android-Apps)
 python3 icons/round-icons.py /usr/share/icons/Creative/apps/scalable/*.svg \
