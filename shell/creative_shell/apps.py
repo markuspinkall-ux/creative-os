@@ -167,6 +167,7 @@ CATEGORY_OVERRIDE = {      # eigene Apps, wo die Freedesktop-Kategorie nicht pas
     # Game Launcher und Steam stehen bei den Spielen (eigene Gruppe „Gamelauncher“ entfällt)
     "creative-gamelauncher.desktop": "Spiele",
     "ps5-remote.desktop": "Spiele",             # PS5 Remote (Fork von chiaki-ng)
+    "gibeon-vm.desktop": "Werkzeuge",           # Gibeon VM (virtuelle PCs)
     # KI-Werkzeuge in einer eigenen Gruppe
     "creative-3d.desktop": "KI Tools",
     "gibeon-bildgenerator.desktop": "KI Tools",

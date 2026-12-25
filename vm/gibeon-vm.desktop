@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Gibeon VM
+Name[en]=Gibeon VM
+GenericName=Virtuelle PCs
+GenericName[en]=Virtual PCs
+Comment=Gibeon OS, Windows oder Linux gefahrlos in einem Fenster testen – auf nachgebildeter Hardware
+Comment[en]=Safely test Gibeon OS, Windows or Linux in a window – on emulated hardware
+Keywords=VM;virtuelle Maschine;virtueller PC;QEMU;KVM;ISO;testen;Windows;Linux;Emulator;
+Keywords[en]=VM;virtual machine;virtual PC;QEMU;KVM;ISO;test;Windows;Linux;emulator;
+Exec=gibeon-vm
+Icon=gibeon-vm
+Terminal=false
+Categories=System;Emulator;
+StartupWMClass=gibeon-vm

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Startet Gibeon VM (virtuelle PCs) aus /usr/lib/gibeon-vm.
+export PYTHONPATH="/usr/lib/gibeon-vm:/usr/lib/creative-shell${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -m gibeon_vm "$@"

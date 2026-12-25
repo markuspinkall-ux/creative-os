@@ -362,6 +362,21 @@ COPY --chmod=755 lesestift/bin/gibeon-lesestift /usr/bin/gibeon-lesestift
 COPY lesestift/gibeon-lesestift.desktop /usr/share/applications/gibeon-lesestift.desktop
 COPY lesestift/gibeon-lesestift.svg /usr/share/icons/hicolor/scalable/apps/gibeon-lesestift.svg
 
+# Gibeon VM – virtuelle PCs (QEMU/KVM): Gibeon OS mit einem Klick testen, verschiedene Hardware
+# nachbilden (BIOS, UEFI, Secure Boot + TPM für Windows 11, ohne 3D-Grafik …)
+RUN dnf install -y --setopt=install_weak_deps=False --skip-unavailable \
+        qemu-system-x86-core qemu-img qemu-ui-gtk qemu-ui-opengl qemu-audio-pipewire \
+        qemu-device-display-virtio-gpu qemu-device-display-virtio-gpu-gl qemu-device-display-virtio-gpu-pci \
+        qemu-device-display-virtio-gpu-pci-gl qemu-device-display-virtio-vga qemu-device-display-virtio-vga-gl \
+        qemu-device-usb-host qemu-device-usb-redirect edk2-ovmf swtpm swtpm-tools \
+ && (command -v qemu-system-x86_64 >/dev/null && echo "Gibeon VM: QEMU da" || echo "GIBEON-VM: QEMU FEHLT") \
+ && ls /usr/share/edk2/ovmf/ | head -20 \
+ && dnf clean all
+COPY vm/gibeon_vm /usr/lib/gibeon-vm/gibeon_vm
+COPY --chmod=755 vm/bin/gibeon-vm /usr/bin/gibeon-vm
+COPY vm/gibeon-vm.desktop /usr/share/applications/gibeon-vm.desktop
+COPY vm/gibeon-vm.svg /usr/share/icons/hicolor/scalable/apps/gibeon-vm.svg
+
 # Art – eigenständige Rasterbildbearbeitung mit Qt Widgets.
 COPY art/creative_art /usr/lib/creative-art/creative_art
 COPY art/creative-art /usr/bin/creative-art
@@ -1045,6 +1060,7 @@ COPY image/qml-check.py /tmp/qml-check.py
 RUN python3 /tmp/qml-check.py \
         /usr/lib/creative-calculator/creative_calculator/qml/Main.qml \
         /usr/lib/gibeon-lesestift/gibeon_lesestift/qml/Main.qml \
+        /usr/lib/gibeon-vm/gibeon_vm/qml/Main.qml \
         /usr/lib/gibeon-solitaire/gibeon_solitaire/qml/Main.qml \
         /usr/lib/gibeon-christmas/gibeon_christmas/qml/Bildschirm.qml \
         /usr/lib/gibeon-christmas/gibeon_christmas/qml/Schnee.qml \

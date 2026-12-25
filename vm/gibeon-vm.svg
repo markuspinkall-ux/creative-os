@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="#232836" stroke="#8fb3ff" stroke-width="2"/>
+  <!-- Bildschirm mit zweitem, kleinem PC darin (virtueller PC) -->
+  <rect x="13" y="16" width="38" height="26" rx="4" fill="#dce6ff"/>
+  <rect x="22" y="22" width="20" height="13" rx="2.5" fill="#8fb3ff"/>
+  <path d="M29 38.5h6" stroke="#232836" stroke-width="2" stroke-linecap="round"/>
+  <path d="M28 42v5M36 42v5M23 48h18" stroke="#dce6ff" stroke-width="2.6" stroke-linecap="round"/>
+</svg>
