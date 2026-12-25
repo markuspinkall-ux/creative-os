@@ -107,7 +107,7 @@ def test_im_system_eingebaut():
     cf = (ROOT / "image" / "Containerfile").read_text(encoding="utf-8")
     assert "dnf install -y --skip-unavailable mlt python3-mlt frei0r-plugins" in cf
     assert "COPY cut/creative_cut /usr/lib/creative-cut/creative_cut" in cf
-    assert "/usr/bin/creative-cut --selftest" in cf
+    assert cf.count("/usr/bin/creative-cut --selftest") == 1        # nur der neue (nicht-fatale) Selbsttest
     launcher = (ROOT / "cut" / "creative-cut").read_text(encoding="utf-8")
     assert "python3 -m creative_cut" in launcher
 
