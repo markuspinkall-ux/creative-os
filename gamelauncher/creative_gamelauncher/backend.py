@@ -37,6 +37,7 @@ SITZUNG_BLEIBT = ("kwin", "plasma", "dbus", "pipewire", "wireplumber", "systemd"
 SITZUNG_BLEIBT_BEFEHL = ("creative_gamelauncher", "creative-gamelauncher", "creative-shell", "creative_shell",
                          "/usr/libexec/gibeon-", "/usr/libexec/creative-")
 MBLOCK_URL = "https://ide.mblock.cc/"
+IMMER_FUER_KINDER = ["gibeon-lesestift.desktop"]
 
 
 def bereich(kategorien):
@@ -523,7 +524,8 @@ class Launcher(QObject):
         except ImportError:
             return []
         out = []
-        for did in shell_apps.kinder_apps():
+        # Lesestift (Bücher auf den tiptoi-Stift laden) steht im Kinderkonto immer bereit
+        for did in [d for d in IMMER_FUER_KINDER if d not in shell_apps.kinder_apps()] + shell_apps.kinder_apps():
             for d in shell_apps.application_dirs():
                 f = d / did
                 if f.is_file():

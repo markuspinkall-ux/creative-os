@@ -356,6 +356,12 @@ COPY --chmod=755 ps5remote/ps5-remote /usr/bin/ps5-remote
 COPY ps5remote/ps5-remote.desktop /usr/share/applications/ps5-remote.desktop
 COPY ps5remote/assets/ps5-remote.svg /usr/share/icons/hicolor/scalable/apps/ps5-remote.svg
 
+# Lesestift – Bücher, Spiele und Puzzles auf den tiptoi®-Stift laden (auch im Kinder-Launcher).
+COPY lesestift/gibeon_lesestift /usr/lib/gibeon-lesestift/gibeon_lesestift
+COPY --chmod=755 lesestift/bin/gibeon-lesestift /usr/bin/gibeon-lesestift
+COPY lesestift/gibeon-lesestift.desktop /usr/share/applications/gibeon-lesestift.desktop
+COPY lesestift/gibeon-lesestift.svg /usr/share/icons/hicolor/scalable/apps/gibeon-lesestift.svg
+
 # Art – eigenständige Rasterbildbearbeitung mit Qt Widgets.
 COPY art/creative_art /usr/lib/creative-art/creative_art
 COPY art/creative-art /usr/bin/creative-art
@@ -1038,6 +1044,7 @@ RUN python3 -c "import ctypes; ctypes.CDLL('libKF6WindowSystem.so.6')._ZN14KWind
 COPY image/qml-check.py /tmp/qml-check.py
 RUN python3 /tmp/qml-check.py \
         /usr/lib/creative-calculator/creative_calculator/qml/Main.qml \
+        /usr/lib/gibeon-lesestift/gibeon_lesestift/qml/Main.qml \
         /usr/lib/gibeon-solitaire/gibeon_solitaire/qml/Main.qml \
         /usr/lib/gibeon-christmas/gibeon_christmas/qml/Bildschirm.qml \
         /usr/lib/gibeon-christmas/gibeon_christmas/qml/Schnee.qml \

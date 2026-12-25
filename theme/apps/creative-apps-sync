@@ -31,6 +31,7 @@ VISIBLE = {
     "creative-mail.desktop": (None, None),
     "creative-cut.desktop": (None, None),
     "ps5-remote.desktop": (None, None),
+    "gibeon-lesestift.desktop": (None, None),
     "creative-3d.desktop": (None, None),
     "gibeon-bildgenerator.desktop": (None, None),
     "creative-ki.desktop": (None, None),

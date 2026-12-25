@@ -1,0 +1,4 @@
+#!/bin/sh
+# Startet den Lesestift aus /usr/lib/gibeon-lesestift.
+export PYTHONPATH="/usr/lib/gibeon-lesestift:/usr/lib/creative-shell${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -m gibeon_lesestift "$@"
