@@ -1325,6 +1325,11 @@ async function remoteAnsicht(el, nr) {
     <div class="spalten">
       <div class="haupt">
         <section class="karte hell">
+          <div class="titel"><h2>App aufs Handy holen</h2></div>
+          <p class="leise" style="margin:0">Mit der Handy-Kamera scannen – die App kommt direkt von diesem Server. Android fragt einmal, ob der Browser Apps installieren darf.</p>
+          <div id="remote-app"></div>
+        </section>
+        <section class="karte hell">
           <div class="titel"><h2>Handy mit dem Server koppeln</h2></div>
           <p class="leise" style="margin:0">Erst den PC in Gibeon OS koppeln (Systemsteuerung › Gibeon Remote). Dann in der App unter „Unterwegs“ diesen Code scannen.</p>
           <form class="reihe" data-a="qr" style="align-items:flex-end">
@@ -1356,10 +1361,22 @@ async function remoteAnsicht(el, nr) {
       },
     });
   };
+  const app = async (adresse) => {
+    const box = el.querySelector("#remote-app");
+    if (!adresse) { box.innerHTML = `<div class="leise klein">Unten die Webadresse des Servers eintragen, dann erscheint hier der Code.</div>`; return; }
+    let r;
+    try { r = await api("POST", "/api/remote/app", { adresse }); } catch (e) { box.innerHTML = `<div class="leise klein">${esc(e.message)}</div>`; return; }
+    if (!aktuell(nr)) return;
+    box.innerHTML = `<div class="reihe" style="gap:20px;align-items:center;margin-top:8px">
+      <div style="width:180px;height:180px;background:#fff;border-radius:16px;padding:8px;box-sizing:border-box" role="img" aria-label="QR-Code zum Herunterladen der App">${r.svg}</div>
+      <div style="display:flex;flex-direction:column;gap:8px"><a class="mono klein" href="${esc(r.url)}">${esc(r.url)}</a></div></div>`;
+  };
+  app(d.adresse);
   binde(el, {
     qr: async (form) => {
-      const r = await versuche(() => api("POST", "/api/remote/qr", { adresse: new FormData(form).get("adresse") }));
-      if (r) zeige(r);
+      const adresse = new FormData(form).get("adresse");
+      const r = await versuche(() => api("POST", "/api/remote/qr", { adresse }));
+      if (r) { zeige(r); app(adresse); }
     },
   });
 }

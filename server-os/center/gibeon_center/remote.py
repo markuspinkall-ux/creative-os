@@ -6,6 +6,7 @@ weiter). Gekoppelt wird per QR-Code aus dem Server Center; jede Anfrage trägt e
 
 * POST /gibeon-remote/wecken  {"mac"}                         – Magic Packet ins Heimnetz
 * POST /gibeon-remote/status  {"adressen", "port"}            – läuft der PC (Gibeon Remote antwortet)?
+* GET  /gibeon-remote/GibeonRemote.apk                         – die App selbst (frei, ohne Anmeldung)
 * POST /gibeon-remote/weiter  {"adresse", "port", "methode", "pfad", "koepfe", "inhalt"}
                               – Befehl an den PC weiterreichen (der PC prüft seine eigene Signatur)
 """
@@ -40,6 +41,56 @@ KOEPFE = ("X-Gibeon-Remote-Geraet", "X-Gibeon-Remote-Zeit", "X-Gibeon-Remote-Sig
 
 _lock = threading.Lock()
 _gesehen = {}
+
+# Die App liegt im Server-Image; fehlt sie (ältere Installation), holt der Server sie einmal von GitHub
+APK_NAME = "GibeonRemote.apk"
+APK_PFAD = "/gibeon-remote/" + APK_NAME
+APK_IM_IMAGE = "/usr/share/gibeon-center/" + APK_NAME
+APK_QUELLE = "https://github.com/markuspinkall-ux/creative-os/releases/download/gibeon-remote/" + APK_NAME
+_apk_lock = threading.Lock()
+
+
+def apk_datei(holen=urllib.request.urlopen):
+    """Pfad der APK zum Ausliefern (Image, sonst Kopie im Zustand) – oder None."""
+    if os.path.isfile(APK_IM_IMAGE) and os.path.getsize(APK_IM_IMAGE) > 100_000:
+        return APK_IM_IMAGE
+    ziel = os.path.join(STATE, APK_NAME)
+    with _apk_lock:
+        frisch = os.path.isfile(ziel) and time.time() - os.path.getmtime(ziel) < 7 * 24 * 3600
+        if not frisch:
+            try:
+                with holen(APK_QUELLE, timeout=60) as r:
+                    roh = r.read(64 * 1024 * 1024)
+                if roh[:2] == b"PK" and len(roh) > 100_000:      # eine echte APK (ZIP), keine Fehlerseite
+                    with open(ziel + ".neu", "wb") as f:
+                        f.write(roh)
+                    os.replace(ziel + ".neu", ziel)
+            except (OSError, urllib.error.URLError):
+                pass                                            # dann die alte Kopie, falls vorhanden
+        return ziel if os.path.isfile(ziel) else None
+
+
+def qr_svg(text):
+    from .qrcodegen import QrCode
+    qr = QrCode.encode_text(text, QrCode.Ecc.MEDIUM)
+    n, rand = qr.get_size(), 3
+    teile = [f"M{x + rand},{y + rand}h1v1h-1z" for y in range(n) for x in range(n) if qr.get_module(x, y)]
+    g = n + 2 * rand
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {g} {g}" shape-rendering="crispEdges">'
+            f'<rect width="100%" height="100%" fill="#ffffff"/><path d="{" ".join(teile)}" fill="#1b1f3a"/></svg>')
+
+
+def _adresse(adresse):
+    adresse = (adresse or "").strip().rstrip("/")
+    if not re.match(r"^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?$", adresse):
+        raise Fehler(tr("Bitte eine Webadresse wie https://meinserver.duckdns.org angeben."))
+    return adresse
+
+
+def app_download(adresse):
+    """QR-Code, mit dem das Handy die App direkt vom eigenen Server lädt."""
+    url = _adresse(adresse) + APK_PFAD
+    return {"url": url, "svg": qr_svg(url)}
 
 
 def signatur(geheimnis, zeit, methode, pfad, inhalt=b""):
@@ -80,21 +131,12 @@ def schluessel(neu=False):
 
 def kopplung(adresse):
     """QR-Code (Text) für die App: Webadresse des Servers und Schlüssel."""
-    adresse = (adresse or "").strip().rstrip("/")
-    if not re.match(r"^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?$", adresse):
-        raise Fehler(tr("Bitte eine Webadresse wie https://meinserver.duckdns.org angeben."))
+    adresse = _adresse(adresse)
     s = schluessel()
     daten = {"v": 1, "typ": "server", "url": adresse + "/gibeon-remote", "id": s["id"], "geheimnis": s["geheimnis"]}
     roh = json.dumps(daten, separators=(",", ":")).encode()
     text = PRAEFIX + base64.urlsafe_b64encode(roh).decode().rstrip("=")
-    from .qrcodegen import QrCode
-    qr = QrCode.encode_text(text, QrCode.Ecc.MEDIUM)
-    n, rand = qr.get_size(), 3
-    teile = [f"M{x + rand},{y + rand}h1v1h-1z" for y in range(n) for x in range(n) if qr.get_module(x, y)]
-    g = n + 2 * rand
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {g} {g}" shape-rendering="crispEdges">'
-           f'<rect width="100%" height="100%" fill="#ffffff"/><path d="{" ".join(teile)}" fill="#1b1f3a"/></svg>')
-    return {"text": text, "svg": svg, "url": daten["url"]}
+    return {"text": text, "svg": qr_svg(text), "url": daten["url"]}
 
 
 def pruefe(koepfe, methode, pfad, inhalt, jetzt=None):

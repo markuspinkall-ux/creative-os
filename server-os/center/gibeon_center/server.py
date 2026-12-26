@@ -415,6 +415,11 @@ def remote_qr(h, q, b):
     return remote.kopplung(b.get("adresse"))
 
 
+@route("POST", "/api/remote/app")
+def remote_app(h, q, b):
+    return remote.app_download(b.get("adresse"))
+
+
 @route("POST", "/api/remote/neu")
 def remote_neu(h, q, b):
     remote.schluessel(neu=True)
@@ -536,9 +541,32 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(roh)
 
+    def _apk(self):
+        """Die Android-App direkt ausliefern: feste Größe, kein Umweg – daran bleiben Handys nicht hängen."""
+        pfad = remote.apk_datei()
+        if not pfad:
+            return self._antwort(404, {"fehler": tr("Die App ist auf dem Server noch nicht vorhanden.")})
+        groesse = os.path.getsize(pfad)
+        self.send_response(200)
+        self.send_header("Content-Type", "application/vnd.android.package-archive")
+        self.send_header("Content-Length", str(groesse))
+        self.send_header("Content-Disposition", 'attachment; filename="GibeonRemote.apk"')
+        self.send_header("Cache-Control", "no-cache")
+        self._sicherheitskoepfe()
+        self.end_headers()
+        with open(pfad, "rb") as f:
+            while True:
+                stueck = f.read(65536)
+                if not stueck:
+                    break
+                self.wfile.write(stueck)
+        return None
+
     def _bearbeite(self, methode):
         self.neues_cookie = None   # die Verbindung bleibt offen – nichts von der letzten Anfrage übernehmen
         url = urlparse(self.path)
+        if url.path == remote.APK_PFAD and methode == "GET":
+            return self._apk()
         if url.path.startswith("/gibeon-remote/"):
             # App „Gibeon Remote“ (eigene Anmeldung per Signatur, kein Cookie)
             laenge = int(self.headers.get("Content-Length") or 0)

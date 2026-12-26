@@ -186,3 +186,35 @@ def test_app_signatur_gleich_wie_pc():
     zeit, methode, pfad, inhalt = 1798300000, "post", "/aktion", b'{"was":"sperren"}'
     app_seitig = h.new(b"geheim", f"{zeit}\n{methode.upper()}\n{pfad}\n".encode() + inhalt, hashlib.sha256).hexdigest()
     assert app_seitig == kern.signatur("geheim", zeit, methode, pfad, inhalt)
+
+
+def test_server_liefert_die_app_selbst_aus(server_remote, tmp_path, monkeypatch):
+    r = server_remote
+    monkeypatch.setattr(r, "APK_IM_IMAGE", str(tmp_path / "gibt-es-nicht.apk"))
+    monkeypatch.setattr(r, "STATE", str(tmp_path))
+    apk = b"PK\x03\x04" + b"x" * 200_000
+
+    class Antwort:
+        def __init__(self, roh): self.roh = roh
+        def read(self, n): return self.roh[:n]
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+
+    holen = []
+    pfad = r.apk_datei(holen=lambda url, timeout: holen.append(url) or Antwort(apk))
+    assert holen == [r.APK_QUELLE] and open(pfad, "rb").read() == apk
+    # frische Kopie: kein zweites Mal holen; eine Fehlerseite ersetzt die gute Kopie nie
+    assert r.apk_datei(holen=lambda url, timeout: holen.append(url) or Antwort(b"<html>")) == pfad and len(holen) == 1
+    d = r.app_download("https://creaos.duckdns.org/")
+    assert d["url"] == "https://creaos.duckdns.org/gibeon-remote/GibeonRemote.apk" and d["svg"].startswith("<svg")
+    with pytest.raises(Exception):
+        r.app_download("javascript:alert(1)")
+
+
+def test_server_route_und_image():
+    s = (ROOT / "server-os/center/gibeon_center/server.py").read_text(encoding="utf-8")
+    assert 'if url.path == remote.APK_PFAD and methode == "GET":' in s
+    assert s.index("remote.APK_PFAD") < s.index('url.path.startswith("/gibeon-remote/")'), "APK ohne Signatur, vor dem Rest"
+    assert '"application/vnd.android.package-archive"' in s and '@route("POST", "/api/remote/app")' in s
+    assert "/usr/share/gibeon-center/GibeonRemote.apk" in (ROOT / "server-os/Containerfile").read_text(encoding="utf-8")
+    assert '"/api/remote/app"' in (ROOT / "server-os/center/web/app.js").read_text(encoding="utf-8")

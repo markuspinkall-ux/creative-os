@@ -5,7 +5,8 @@
     "neu": [
       "Webseiten › Bearbeiten: eigene Domains (z. B. meine-seite.de) eintragen – mit „Besucher immer auf die erste eigene Domain umleiten“ steht oben im Browser nur noch die eigene Domain, nicht die Server-Adresse; HTTPS-Zertifikate holt der Server selbst",
       "Shop › Klassik Neo Forum zeigt jetzt „Neue Version … verfügbar“, sobald es auf GitHub eine neuere Fassung gibt – „Aktualisieren“ spielt sie über das vorhandene Forum, Beiträge, Mitglieder, Profilbilder und Einstellungen bleiben",
-      "Gibeon Remote – PCs im Heimnetz von unterwegs per Handy einschalten. Im Server Center unter „Gibeon Remote“ den QR-Code für die App zeigen; der Server sendet dann das Weck-Signal und reicht Ausschalten oder Neustart an den PC weiter"
+      "Gibeon Remote – PCs im Heimnetz von unterwegs per Handy einschalten. Im Server Center unter „Gibeon Remote“ den QR-Code für die App zeigen; der Server sendet dann das Weck-Signal und reicht Ausschalten oder Neustart an den PC weiter",
+      "Gibeon Remote: Die Android-App kommt jetzt direkt vom eigenen Server – im Server Center unter „Gibeon Remote“ mit QR-Code zum Scannen"
     ]
   },
   {
