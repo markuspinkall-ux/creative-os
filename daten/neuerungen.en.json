@@ -1,5 +1,12 @@
 [
  {
+  "datum": "2026-12-26",
+  "titel": "Forum at its own address",
+  "verbessert": [
+   "The “Gibeon Forum” button on the desktop now opens the forum at www.gibeonos.de/forum"
+  ]
+ },
+ {
   "datum": "2026-12-25",
   "titel": "Gibeon OS 5 “Jolly Jupiter”",
   "neu": [
