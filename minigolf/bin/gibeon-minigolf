@@ -1,0 +1,4 @@
+#!/bin/sh
+# Startet Minigolf aus /usr/lib/gibeon-minigolf.
+export PYTHONPATH="/usr/lib/gibeon-minigolf${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -m gibeon_minigolf "$@"
