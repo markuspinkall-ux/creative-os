@@ -372,9 +372,9 @@ async function shopAnsicht(el, nr) {
         <div class="klein" style="color:var(--text-2);line-height:1.45">${esc(x.text)}</div>
         <div class="reihe" style="margin-top:auto">
           ${x.anwendung && x.installiert
-            ? `<span class="klein" style="flex:1;color:var(--gut)">Installiert${x.version ? " · " + esc(x.version) : ""}</span>
+            ? `<span class="klein" style="flex:1;color:var(--gut)">Installiert${x.version ? " · " + esc(x.version) : ""}${x.neu ? `<br><b style="color:var(--akzent,#4f5be3)">Neue Version ${esc(x.neu)} verfügbar</b>` : ""}</span>
                ${x.adressen.map((a) => `<a class="knopf" href="${a.https ? "https" : "http"}://${esc(a.adresse)}" target="_blank" rel="noopener">Öffnen</a>`).join("")}
-               ${x.aktualisierbar ? `<button data-a="aktualisieren" data-id="${x.id}" title="Neueste Fassung von GitHub holen">Aktualisieren</button>` : ""}
+               ${x.aktualisierbar ? `<button data-a="aktualisieren" data-id="${x.id}"${x.neu ? ' class="haupt"' : ""} title="Neueste Fassung von GitHub holen – Beiträge, Mitglieder und Einstellungen bleiben">Aktualisieren</button>` : ""}
                <button data-a="entfernen" data-id="${x.id}">Entfernen</button>`
             : x.installiert
             ? `<span class="klein" style="flex:1;color:var(--gut)">${x.grund ? "Fest im System" : "Installiert"}${x.version ? " · " + esc(x.version) : ""}</span>
