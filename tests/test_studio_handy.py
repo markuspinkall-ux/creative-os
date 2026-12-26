@@ -117,3 +117,23 @@ def test_ebene_in_studio():
     assert '"kamera": {"screen", "capture", "camera", "handy"}' in be       # bleibt in der Aufnahme „Spiel und Kamera“
     qml = (ROOT / "studio/gibeon_studio/qml/Main.qml").read_text(encoding="utf-8")
     assert 'studio.addSource("handy")' in qml and "handyQr" in qml
+
+
+def test_handybild_fuellt_die_ebene_ohne_verzerrung():
+    from gibeon_studio import handy as h
+    # Querformat-Bild in eine Hochformat-Ebene: links und rechts abschneiden, mittig
+    assert h.fuellend(1920, 1080, 1080, 1920) == (656, 0, 608, 1080)
+    # Hochformat-Bild in eine Querformat-Ebene: oben und unten abschneiden
+    x, y, b, hh = h.fuellend(1080, 1920, 1920, 1080)
+    assert (x, b) == (0, 1080) and abs(b / hh - 16 / 9) < 0.01 and y == (1920 - hh) // 2
+    assert h.fuellend(1280, 720, 1920, 1080) == (0, 0, 1280, 720)
+    assert h.hochkant(720, 1280) is True and h.hochkant(1280, 720) is False and h.hochkant(0, 5) is None
+    src = (ROOT / "studio/gibeon_studio/handy.py").read_text(encoding="utf-8")
+    assert "aspectratiocrop aspect-ratio=" in src
+    seite = (ROOT / "studio/gibeon_studio/handy.html").read_text(encoding="utf-8")
+    assert "gedreht = true" in seite and "return gedreht;" in seite
+
+
+def test_vorschau_ohne_lila_rahmen():
+    q = (ROOT / "studio/gibeon_studio/qml/Main.qml").read_text(encoding="utf-8")
+    assert "border.color: box.sel ? Theme.accent" not in q

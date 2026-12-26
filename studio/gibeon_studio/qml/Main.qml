@@ -628,12 +628,15 @@ ApplicationWindow {
                             width: (dragging ? lw : modelData.w) * stage.width
                             height: (dragging ? lw * ratio : modelData.h) * stage.height
 
+                            // Kein Rahmen um die Ebene (auch nicht in der Vorschau) – die Auswahl zeigen das
+                            // Namensschild und die Eckpunkte; beim Drüberfahren nur eine dezente Linie
                             Rectangle {
                                 anchors.fill: parent
                                 color: "transparent"
+                                visible: body.containsMouse && !box.sel
                                 radius: box.modelData.round ? Math.min(width, height) * 0.14 : 0
-                                border.width: box.sel ? 2 : (body.containsMouse ? 1 : 0)
-                                border.color: box.sel ? Theme.accent : Qt.rgba(1, 1, 1, 0.55)
+                                border.width: 1
+                                border.color: Qt.rgba(1, 1, 1, 0.35)
                             }
                             Rectangle {
                                 visible: box.sel

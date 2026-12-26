@@ -10,7 +10,8 @@ Ablauf
     nichts an.
   * Bild: Das Handy kodiert die Kamera selbst als H.264 (WebCodecs, über die Grafik des Handys – bis
     1080p mit 30 Bildern, rund 4–10 Mbit/s) und schickt es über eine WebSocket-Verbindung. Studio dekodiert
-    es und gibt es mittig, mit Rand, in die Ebene. Das Mischpult gibt in fester Bildrate aus und hält bei
+    es und füllt die Ebene damit (mittig zugeschnitten, nie verzerrt, keine schwarzen Balken). Dreht man
+    das Handy, startet es die Übertragung im neuen Format neu und die Ebene stellt sich auf Hoch-/Querformat um. Das Mischpult gibt in fester Bildrate aus und hält bei
     einem WLAN-Aussetzer das letzte Bild – Stream und Aufnahme ruckeln nicht.
   * Ältere Handy-Browser ohne WebCodecs schicken stattdessen JPEG-Bilder (HTTP POST).
 """
@@ -322,6 +323,24 @@ SEITE_UNGUELTIG = """<!doctype html><meta charset="utf-8"><meta name="viewport" 
 <body style="font:17px system-ui;margin:32px;color:#1e2233">Dieser Link ist abgelaufen. Bitte den QR-Code in Studio neu scannen.</body>"""
 
 
+def hochkant(breite, hoehe):
+    """Hält das Handy hochkant? (None, wenn die Größe unbekannt ist)"""
+    try:
+        b, h = int(breite), int(hoehe)
+    except (TypeError, ValueError):
+        return None
+    return None if b <= 0 or h <= 0 else h > b
+
+
+def fuellend(qb, qh, zb, zh):
+    """Ausschnitt (x, y, b, h) der Quelle, der die Ziel-Ebene unverzerrt füllt – mittig zugeschnitten."""
+    if qb * zh > qh * zb:                    # Quelle breiter als Ziel: links und rechts abschneiden
+        b = max(1, round(qh * zb / zh))
+        return (qb - b) // 2, 0, b, qh
+    h = max(1, round(qb * zh / zb))
+    return 0, (qh - h) // 2, qb, h
+
+
 def seite():
     return (HERE / "handy.html").read_text(encoding="utf-8")
 
@@ -329,7 +348,9 @@ def seite():
 class Dekoder:
     """H.264 vom Handy → gleichmäßige Bildrate in Ebenengröße (BGRA) → Mischpult.
 
-    appsrc (Annex B) ! h264parse ! Dekodierer ! videoconvert ! videoscale (mit Rand) ! appsink.
+    appsrc (Annex B) ! h264parse ! Dekodierer ! videoconvert ! aspectratiocrop ! videoscale ! appsink.
+    Bildfüllend: aspectratiocrop schneidet mittig auf das Seitenverhältnis der Ebene zu, dann wird nur noch
+    gleichmäßig skaliert – nichts wird verzerrt, es gibt keine schwarzen Balken.
     Gleichmäßig wird das Bild im Mischpult: es gibt in der festen Bildrate der Leinwand aus und hält bei
     einem WLAN-Aussetzer einfach das letzte Bild – Stream und Aufnahme laufen ohne Ruckler weiter."""
 
@@ -351,9 +372,12 @@ class Dekoder:
                 dek = "avdec_h264 max-threads=0"
             kopf = f"caps=video/x-h264,stream-format=byte-stream,alignment=au ! h264parse ! {dek}"
         raw = f"video/x-raw,format=BGRA,width={b},height={h},pixel-aspect-ratio=1/1"
+        from math import gcd
+        t = gcd(b, h) or 1
+        fuellen = f"aspectratiocrop aspect-ratio={b // t}/{h // t} ! " if gst.has("aspectratiocrop") else ""
         self.pipe = gst.launch(
             "appsrc name=rein is-live=true do-timestamp=true format=time block=false max-bytes=8000000 "
-            f"{kopf} ! videoconvert n-threads=0 ! videoscale n-threads=0 add-borders=true "
+            f"{kopf} ! videoconvert n-threads=0 ! {fuellen}videoscale n-threads=0 add-borders={'false' if fuellen else 'true'} "
             f"! {raw} ! appsink name=raus max-buffers=2 drop=true sync=false emit-signals=true")
         self.rein = gst.bin_by_name(self.pipe, b"rein")
         self.raus = gst.bin_by_name(self.pipe, b"raus")
