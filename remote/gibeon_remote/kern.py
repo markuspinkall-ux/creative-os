@@ -192,7 +192,17 @@ def wol_zustand(schnittstelle):
     return None
 
 
+# Rechnernamen aus der Zeit vor „Gibeon OS“ (und Fedora-Standard) – im Handy steht dann „Gibeon OS“
+ALTE_NAMEN = {"creative-os", "creativeos", "creative", "localhost", "localhost.localdomain", "fedora", "gibeon-os"}
+
+
 def rechnername():
+    """Anzeigename des PCs für das Handy."""
+    name = _rechnername()
+    return "Gibeon OS" if name.strip().lower() in ALTE_NAMEN else name
+
+
+def _rechnername():
     try:
         r = subprocess.run(["hostnamectl", "--pretty"], capture_output=True, text=True, timeout=3)
         if r.stdout.strip():

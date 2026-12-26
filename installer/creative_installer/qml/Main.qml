@@ -45,7 +45,7 @@ ApplicationWindow {
     property bool userEdited: false
     property string password: ""
     property string password2: ""
-    property string hostName: "creative-os"
+    property string hostName: "gibeon-os"
     property bool understood: false
     property string hint: ""
     property bool logOpen: autoMode

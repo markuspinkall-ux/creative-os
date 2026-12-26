@@ -7066,5 +7066,6 @@
  "Mit der Handy-Kamera scannen – die App kommt direkt von diesem Server. Android fragt einmal, ob der Browser Apps installieren darf.": "Scan with your phone camera – the app comes straight from this server. Android asks once whether the browser may install apps.",
  "Unten die Webadresse des Servers eintragen, dann erscheint hier der Code.": "Enter the server's web address below and the code appears here.",
  "App aufs Handy holen": "Get the app on your phone",
- "Gibeon Remote: Die Android-App kommt jetzt direkt vom eigenen Server – im Server Center unter „Gibeon Remote“ mit QR-Code zum Scannen": "Gibeon Remote: the Android app now comes straight from your own server – in the Server Center under “Gibeon Remote” with a QR code to scan"
+ "Gibeon Remote: Die Android-App kommt jetzt direkt vom eigenen Server – im Server Center unter „Gibeon Remote“ mit QR-Code zum Scannen": "Gibeon Remote: the Android app now comes straight from your own server – in the Server Center under “Gibeon Remote” with a QR code to scan",
+ "Gibeon Remote: In der App steht jetzt „Gibeon OS“ statt des alten Rechnernamens „creative-os“, und die Beschriftungen der Knöpfe stehen mittig unter den Symbolen; neue Installationen heißen im Netzwerk „gibeon-os“": "Gibeon Remote: the app now shows “Gibeon OS” instead of the old computer name “creative-os”, and button labels are centred under their icons; new installations are called “gibeon-os” on the network"
 }
