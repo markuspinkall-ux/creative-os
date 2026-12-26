@@ -30,6 +30,12 @@ if (st.dran !== 1) throw new Error('B liegt weiter weg und ist wieder dran');
 st = S.neueRunde(k1, ['A', 'B'], ['#fff', '#ff0'], 'bahn');
 S.schlagen(st, 0, 0.15); rollen(st);
 if (st.dran !== 0) throw new Error('Bahn für Bahn: A bleibt dran');
+// Allein: ein Spieler spielt die Bahn zu Ende, danach ist die Runde vorbei
+let solo = S.neueRunde(k1, ['Du'], ['#fff'], 'bahn');
+for (let i = 0; i < 12 && solo.phase !== 'bahnEnde'; i++) { S.schlagen(solo, 0, 0.12); rollen(solo); if (solo.dran !== 0) throw new Error('allein: falscher Spieler'); }
+if (solo.phase !== 'bahnEnde') throw new Error('allein: Bahn endet nicht');
+S.naechsteBahn(solo);
+if (solo.phase !== 'ende' || S.summe(solo.spieler[0]) < 1) throw new Error('allein: Runde endet nicht');
 // Höchstens 10 Schläge pro Bahn
 for (let i = 0; i < 12 && st.phase !== 'bahnEnde'; i++) { S.schlagen(st, Math.PI, 0.05); rollen(st); }
 if (!st.spieler[0].fertig || st.spieler[0].schlaege !== S.MAX_SCHLAEGE) throw new Error('Schlaggrenze fehlt');

@@ -32,11 +32,14 @@ Window {
         property int farbe1: 0
         property int farbe2: 1
         property string reihenfolge: "schlag"   // schlag | bahn
+        property int anzahl: 2                  // 1 = allein, 2 = zu zweit
         property string kurs: "garten"
         property string bestwerte: "{}"         // { kurs: niedrigste Gesamtzahl }
     }
 
     property string ansicht: "start"            // start | spiel
+    property bool neuerBestwert: false
+    readonly property bool zuZweit: { win.version; return win.st ? win.st.spieler.length > 1 : prefs.anzahl > 1 }
     property var st: null
     property int version: 0
     property real zeit: 0
@@ -79,7 +82,11 @@ Window {
     function rundeStarten() {
         var kurs = kursNach(prefs.kurs)
         var n1 = prefs.name1.trim() || I18n.tr("Spieler 1"), n2 = prefs.name2.trim() || I18n.tr("Spieler 2")
-        st = S.neueRunde(kurs, [n1, n2], [ballFarben[prefs.farbe1], ballFarben[prefs.farbe2]], prefs.reihenfolge)
+        if (prefs.anzahl === 1)
+            st = S.neueRunde(kurs, [prefs.name1.trim() || I18n.tr("Du")], [ballFarben[prefs.farbe1]], "bahn")
+        else
+            st = S.neueRunde(kurs, [n1, n2], [ballFarben[prefs.farbe1], ballFarben[prefs.farbe2]], prefs.reihenfolge)
+        neuerBestwert = false
         zielt = false
         ansicht = "spiel"
         version++
@@ -94,7 +101,8 @@ Window {
             var b = {}
             try { b = JSON.parse(prefs.bestwerte) } catch (e) {}
             var min = Math.min.apply(null, gesamt)
-            if (!b[st.kurs.id] || min < b[st.kurs.id]) { b[st.kurs.id] = min; prefs.bestwerte = JSON.stringify(b) }
+            neuerBestwert = !b[st.kurs.id] || min < b[st.kurs.id]
+            if (neuerBestwert) { b[st.kurs.id] = min; prefs.bestwerte = JSON.stringify(b) }
         }
         version++
         bahnBild.requestPaint()
@@ -189,8 +197,8 @@ Window {
 
             Column {
                 spacing: 6
-                Text { text: I18n.tr("MINIGOLF · ZU ZWEIT"); color: win.accent; font.family: win.font; font.pixelSize: 13; font.bold: true; font.letterSpacing: 1 }
-                Text { text: I18n.tr("Wo spielt ihr heute?"); color: win.ink; font.family: win.font; font.pixelSize: 40; font.bold: true }
+                Text { text: I18n.tr("MINIGOLF · ALLEIN ODER ZU ZWEIT"); color: win.accent; font.family: win.font; font.pixelSize: 13; font.bold: true; font.letterSpacing: 1 }
+                Text { text: prefs.anzahl === 1 ? I18n.tr("Wo spielst du heute?") : I18n.tr("Wo spielt ihr heute?"); color: win.ink; font.family: win.font; font.pixelSize: 40; font.bold: true }
             }
 
             Grid {
@@ -256,14 +264,39 @@ Window {
                     color: Qt.rgba(1, 1, 1, 0.92); border.color: Qt.rgba(27 / 255, 31 / 255, 58 / 255, 0.08)
                     Column {
                         x: 24; y: 22; width: parent.width - 48; spacing: 14
-                        Text { text: I18n.tr("Wer spielt mit?"); color: win.ink; font.family: win.font; font.pixelSize: 16; font.bold: true }
+                        Item {
+                            width: parent.width; height: 34
+                            Text { anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Wer spielt mit?"); color: win.ink; font.family: win.font; font.pixelSize: 16; font.bold: true }
+                            // Allein | Zu zweit
+                            Rectangle {
+                                anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                                width: wahlZeile.implicitWidth + 8; height: 34; radius: 17; color: "#eceef8"
+                                Row {
+                                    id: wahlZeile
+                                    anchors.centerIn: parent; spacing: 4
+                                    Repeater {
+                                        model: [[1, I18n.tr("Allein")], [2, I18n.tr("Zu zweit")]]
+                                        Rectangle {
+                                            readonly property bool an: prefs.anzahl === modelData[0]
+                                            width: wahlText.implicitWidth + 28; height: 26; radius: 13
+                                            color: an ? "#ffffff" : "transparent"
+                                            border.color: an ? Qt.rgba(79 / 255, 91 / 255, 227 / 255, 0.35) : "transparent"
+                                            Accessible.role: Accessible.RadioButton; Accessible.name: modelData[1]; Accessible.checked: an
+                                            Text { id: wahlText; anchors.centerIn: parent; text: modelData[1]; color: parent.an ? win.accent : win.muted
+                                                font.family: win.font; font.pixelSize: 13; font.bold: parent.an }
+                                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: prefs.anzahl = modelData[0] }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                         Row {
                             width: parent.width; spacing: 16
                             Repeater {
-                                model: 2
+                                model: prefs.anzahl
                                 Column {
                                     width: (parent.width - 16) / 2; spacing: 8
-                                    Text { text: index === 0 ? I18n.tr("Spieler 1") : I18n.tr("Spieler 2"); color: win.muted; font.family: win.font; font.pixelSize: 13 }
+                                    Text { text: prefs.anzahl === 1 ? I18n.tr("Dein Name") : index === 0 ? I18n.tr("Spieler 1") : I18n.tr("Spieler 2"); color: win.muted; font.family: win.font; font.pixelSize: 13 }
                                     Rectangle {
                                         width: parent.width; height: 48; radius: 14; color: "#ffffff"
                                         border.color: feld.activeFocus ? win.accent : Qt.rgba(27 / 255, 31 / 255, 58 / 255, 0.14); border.width: feld.activeFocus ? 2 : 1
@@ -284,7 +317,7 @@ Window {
                                             Accessible.name: index === 0 ? I18n.tr("Name von Spieler 1") : I18n.tr("Name von Spieler 2")
                                             Text {
                                                 visible: !feld.text.length
-                                                text: index === 0 ? I18n.tr("Spieler 1") : I18n.tr("Spieler 2")
+                                                text: prefs.anzahl === 1 ? I18n.tr("Du") : index === 0 ? I18n.tr("Spieler 1") : I18n.tr("Spieler 2")
                                                 color: "#9aa0b8"; font: feld.font
                                             }
                                         }
@@ -304,7 +337,7 @@ Window {
                                                     anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                                                     onClicked: {
                                                         var sp = parent.parent.parent.spieler
-                                                        if (sp === 0) { if (prefs.farbe2 !== index) prefs.farbe1 = index }
+                                                        if (sp === 0) { if (prefs.farbe2 !== index || prefs.anzahl === 1) prefs.farbe1 = index }
                                                         else { if (prefs.farbe1 !== index) prefs.farbe2 = index }
                                                     }
                                                 }
@@ -323,8 +356,16 @@ Window {
                     Column {
                         x: 24; y: 22; width: parent.width - 48; spacing: 10
                         Text { text: I18n.tr("Reihenfolge"); color: win.ink; font.family: win.font; font.pixelSize: 16; font.bold: true }
+                        Text {
+                            visible: prefs.anzahl === 1
+                            width: parent.width; height: 114; wrapMode: Text.WordWrap
+                            text: I18n.tr("Allein spielst du jede Bahn in Ruhe zu Ende. Schaffst du den Kurs unter Par? Dein Bestwert wird gespeichert.")
+                            color: win.muted; font.family: win.font; font.pixelSize: 14; lineHeight: 1.25
+                        }
                         Repeater {
-                            model: [["schlag", I18n.tr("Abwechselnd pro Schlag"), I18n.tr("Beide Bälle liegen auf der Bahn, wer weiter weg ist, schlägt")],
+                            model: prefs.anzahl === 1 ? [] : reihen
+                            readonly property var reihen:
+                                  [["schlag", I18n.tr("Abwechselnd pro Schlag"), I18n.tr("Beide Bälle liegen auf der Bahn, wer weiter weg ist, schlägt")],
                                     ["bahn", I18n.tr("Bahn für Bahn"), I18n.tr("Erst spielt einer die ganze Bahn, dann der andere")]]
                             Rectangle {
                                 readonly property bool an: prefs.reihenfolge === modelData[0]
@@ -462,7 +503,7 @@ Window {
                         }
                         Column {
                             spacing: 2; anchors.verticalCenter: parent.verticalCenter
-                            Text { text: I18n.tr("AM ZUG"); color: win.accent; font.family: win.font; font.pixelSize: 12; font.bold: true; font.letterSpacing: 0.8 }
+                            Text { text: win.zuZweit ? I18n.tr("AM ZUG") : I18n.tr("DEIN SCHLAG"); color: win.accent; font.family: win.font; font.pixelSize: 12; font.bold: true; font.letterSpacing: 0.8 }
                             Text { text: parent.parent.parent.s ? parent.parent.parent.s.name : ""; color: win.ink; font.family: win.font; font.pixelSize: 20; font.bold: true; width: 200; elide: Text.ElideRight }
                             Text {
                                 text: { var s = parent.parent.parent.s; return s ? I18n.tr("Schlag {0} auf dieser Bahn").replace("{0}", s.schlaege + 1) : "" }
@@ -482,31 +523,55 @@ Window {
                     x: 18; y: 18; width: parent.width - 36; spacing: 0
                     Text { text: { win.version; return I18n.tr("Punktekarte") + (win.st ? " · " + I18n.tr(win.st.kurs.name) : "") }
                         color: win.ink; font.family: win.font; font.pixelSize: 15; font.bold: true; bottomPadding: 10 }
-                    Punktezeile { kopf: true; bahn: I18n.tr("Bahn"); par: I18n.tr("Par"); a: win.st ? win.kurz(win.st.spieler[0].name) : ""; b: win.st ? win.kurz(win.st.spieler[1].name) : "" }
+                    Punktezeile { kopf: true; zwei: win.zuZweit; bahn: I18n.tr("Bahn"); par: I18n.tr("Par")
+                        a: win.st ? (win.zuZweit ? win.kurz(win.st.spieler[0].name) : I18n.tr("Schläge")) : ""; b: win.st && win.zuZweit ? win.kurz(win.st.spieler[1].name) : "" }
                     Repeater {
                         model: { win.version; return win.st ? win.st.kurs.bahnen.length : 0 }
                         Punktezeile {
                             readonly property var sp: { win.version; return win.st.spieler }
+                            zwei: win.zuZweit
                             aktiv: { win.version; return win.st.bahn === index && win.st.phase !== "ende" }
                             bahn: String(index + 1); par: String(win.st.kurs.bahnen[index].par)
                             a: sp[0].punkte[index] !== undefined ? String(sp[0].punkte[index]) : (aktiv && sp[0].schlaege ? "(" + sp[0].schlaege + ")" : "–")
-                            b: sp[1].punkte[index] !== undefined ? String(sp[1].punkte[index]) : (aktiv && sp[1].schlaege ? "(" + sp[1].schlaege + ")" : "–")
+                            b: !win.zuZweit ? "" : sp[1].punkte[index] !== undefined ? String(sp[1].punkte[index]) : (aktiv && sp[1].schlaege ? "(" + sp[1].schlaege + ")" : "–")
                             gutA: sp[0].punkte[index] !== undefined && sp[0].punkte[index] < win.st.kurs.bahnen[index].par
-                            gutB: sp[1].punkte[index] !== undefined && sp[1].punkte[index] < win.st.kurs.bahnen[index].par
+                            gutB: win.zuZweit && sp[1].punkte[index] !== undefined && sp[1].punkte[index] < win.st.kurs.bahnen[index].par
                         }
                     }
                     Punktezeile {
-                        summe: true; bahn: I18n.tr("Gesamt")
+                        summe: true; zwei: win.zuZweit; bahn: I18n.tr("Gesamt")
                         par: { win.version; return win.st ? String(S.parSumme(win.st.kurs)) : "" }
                         a: { win.version; return win.st ? String(S.summe(win.st.spieler[0])) : "" }
-                        b: { win.version; return win.st ? String(S.summe(win.st.spieler[1])) : "" }
+                        b: { win.version; return win.st && win.zuZweit ? String(S.summe(win.st.spieler[1])) : "" }
+                    }
+                }
+            }
+
+            // allein: Stand gegen Par und Bestwert
+            Rectangle {
+                visible: !win.zuZweit
+                width: 300; height: 64; radius: 22; color: "#232836"
+                Column {
+                    anchors.left: parent.left; anchors.leftMargin: 18; anchors.verticalCenter: parent.verticalCenter
+                    Text {
+                        text: { win.version; if (!win.st) return ""
+                            var s = win.st.spieler[0], gespielt = s.punkte.filter(function (p) { return p !== undefined }).length
+                            var d = S.summe(s) - S.parSumme(win.st.kurs, gespielt)
+                            return gespielt === 0 ? I18n.tr("Noch keine Bahn gespielt") : I18n.tr("Stand: {0}").replace("{0}", d > 0 ? "+" + d : d === 0 ? I18n.tr("Par") : String(d)) }
+                        color: "#ffffff"; font.family: win.font; font.pixelSize: 14; font.bold: true
+                    }
+                    Text {
+                        text: { win.version; if (!win.st) return ""; var bw = win.bestwert(win.st.kurs.id)
+                            return bw ? I18n.tr("Bestwert auf diesem Kurs: {0}").replace("{0}", bw) : I18n.tr("Noch kein Bestwert auf diesem Kurs") }
+                        color: Qt.rgba(220 / 255, 230 / 255, 1, 0.7); font.family: win.font; font.pixelSize: 12
                     }
                 }
             }
 
             // wer wartet
             Rectangle {
-                readonly property var s: { win.version; return win.st ? win.st.spieler[1 - win.st.dran] : null }
+                visible: win.zuZweit
+                readonly property var s: { win.version; return win.st && win.zuZweit ? win.st.spieler[1 - win.st.dran] : null }
                 width: 300; height: 64; radius: 22; color: "#232836"
                 Row {
                     anchors.left: parent.left; anchors.leftMargin: 18; anchors.verticalCenter: parent.verticalCenter; spacing: 12
@@ -570,6 +635,7 @@ Window {
                     Text {
                         width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
                         text: { win.version; if (!win.st) return ""
+                            if (!win.zuZweit) return win.neuerBestwert ? I18n.tr("Neuer Bestwert!") : I18n.tr("Kurs geschafft!")
                             var a = S.summe(win.st.spieler[0]), b = S.summe(win.st.spieler[1])
                             if (a === b) return I18n.tr("Unentschieden!")
                             return I18n.tr("{0} gewinnt!").replace("{0}", a < b ? win.st.spieler[0].name : win.st.spieler[1].name) }

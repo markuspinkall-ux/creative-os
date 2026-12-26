@@ -2,10 +2,10 @@
 Type=Application
 Name=Minigolf
 Name[en]=Mini golf
-GenericName=Minigolf zu zweit
-GenericName[en]=Mini golf for two
-Comment=Vier Kurse mit je 9 Bahnen – abwechselnd zu zweit an einem PC
-Comment[en]=Four courses with 9 holes each – two players taking turns on one PC
+GenericName=Minigolf allein oder zu zweit
+GenericName[en]=Mini golf, solo or for two
+Comment=Vier Kurse mit je 9 Bahnen – allein auf Bestwertjagd oder abwechselnd zu zweit an einem PC
+Comment[en]=Four courses with 9 holes each – chase your best score alone or take turns with two players on one PC
 Keywords=Minigolf;Golf;Putten;Bahn;Spiel;zu zweit;
 Keywords[en]=Mini golf;Golf;Putt;Course;Game;Two players;
 Exec=gibeon-minigolf
