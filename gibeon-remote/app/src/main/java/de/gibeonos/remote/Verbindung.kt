@@ -77,6 +77,11 @@ class Speicher(ctx: Context) {
         get() = prefs.getString("server", null)?.let { runCatching { Server.aus(JSONObject(it)) }.getOrNull() }
         set(v) { prefs.edit().apply { if (v == null) remove("server") else putString("server", v.json().toString()) }.apply() }
 
+    /** Handy-Ebene in Gibeon Studio (Bereich „Kamera“). */
+    var studio: String?
+        get() = prefs.getString("studio", null)
+        set(v) { prefs.edit().apply { if (v == null) remove("studio") else putString("studio", v) }.apply() }
+
     fun zuletzt(pc: String): Long = prefs.getLong("zuletzt-$pc", 0)
     fun merkeZuletzt(pc: String) { prefs.edit().putLong("zuletzt-$pc", System.currentTimeMillis()).apply() }
 

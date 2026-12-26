@@ -54,7 +54,12 @@ def test_seite_nur_mit_schluessel(server):
     r = c.getresponse()
     text = r.read().decode()
     assert r.status == 200 and "Kamera starten" in text and "VideoEncoder" in text
-    assert srv.adresse("q7").endswith(f":{srv.port}/?e=q7&k=geheim123")
+    adr = srv.adresse("q7")
+    assert f":{srv.port}/?e=q7&k=geheim123" in adr
+    # Fingerabdruck des Zertifikats: damit vertraut die App Gibeon OS genau diesem Studio
+    from gibeon_studio import handy as _h
+    f = _h.fingerabdruck()
+    assert len(f) == 64 and adr.endswith("&f=" + f)
     assert srv.adresse("unbekannt") == ""
 
 
@@ -137,3 +142,9 @@ def test_handybild_fuellt_die_ebene_ohne_verzerrung():
 def test_vorschau_ohne_lila_rahmen():
     q = (ROOT / "studio/gibeon_studio/qml/Main.qml").read_text(encoding="utf-8")
     assert "border.color: box.sel ? Theme.accent" not in q
+
+
+def test_handy_app_bild_wird_gedreht():
+    from gibeon_studio import handy as h
+    assert h.hochkant(1920, 1080, 90) is True and h.hochkant(1920, 1080, 0) is False and h.hochkant(1920, 1080, 180) is False
+    assert h.Dekoder.DREHEN[90] == "clockwise" and h.Dekoder.DREHEN[270] == "counterclockwise"

@@ -50,5 +50,7 @@ dependencies {
     implementation("com.google.zxing:core:3.5.3")
     // Gesichtserkennung / Fingerabdruck des Handys vor dem Entsperren
     implementation("androidx.biometric:biometric:1.1.0")
+    // Kamera für Studio: WebSocket mit festgelegtem Zertifikat
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("androidx.fragment:fragment-ktx:1.8.5")
 }

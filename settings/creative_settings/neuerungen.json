@@ -17,7 +17,8 @@
       "Gibeon Remote – den PC mit dem Handy einschalten (Wake-on-LAN), ausschalten, neu starten, schlafen legen, sperren und leiser oder lauter stellen. In der Systemsteuerung unter „Gibeon Remote“ das Handy per QR-Code koppeln; die Android-App gibt es dort als Download. Gibeon OS schaltet Wake-on-LAN für Kabelverbindungen selbst ein – im BIOS muss es einmal aktiviert werden",
       "Neues Programm „Datenrettung“: rettet Fotos und Videos von kaputten oder gelöschten SD-Karten und USB-Sticks. Erst wird die Karte einmal komplett und nur lesend kopiert (mit Landkarte der guten und unlesbaren Stellen), dann werden die Fotos in der Kopie gesucht und erscheinen sofort in einer Galerie – nach Aufnahmedatum sortiert und mit Datum als Dateiname gespeichert",
       "Gibeon Remote: Den PC mit Gesichtserkennung oder Fingerabdruck am Handy entsperren – einschalten unter Systemsteuerung › Gibeon Remote, geht nur im Heimnetz",
-      "Gibeon Remote: Die App hat jetzt einen Update-Knopf und holt neue Fassungen selbst von der Gibeon-OS-Webseite"
+      "Gibeon Remote: Die App hat jetzt einen Update-Knopf und holt neue Fassungen selbst von der Gibeon-OS-Webseite",
+      "Die Android-App heißt jetzt „Gibeon OS“ und hat einen eigenen Bereich „Kamera“: das Handy als Kamera für Studio Broadcaster – direkt in der App statt im Browser, bildfüllend und mit automatischem Hoch- und Querformat"
     ]
   },
   {

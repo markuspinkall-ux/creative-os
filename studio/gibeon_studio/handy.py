@@ -72,6 +72,16 @@ def zertifikat():
     return str(cert), str(key)
 
 
+def fingerabdruck():
+    """SHA-256 des Zertifikats – steht im QR-Code, damit die App Gibeon OS genau diesem Studio vertraut."""
+    try:
+        import ssl as _ssl
+        der = _ssl.PEM_cert_to_DER_cert(Path(zertifikat()[0]).read_text(encoding="ascii"))
+        return hashlib.sha256(der).hexdigest()
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return ""
+
+
 def qr_svg(text, farbe="#1e2233"):
     """QR-Code als SVG-Text (für die Anzeige in Studio)."""
     from .qrcodegen import QrCode
@@ -173,7 +183,8 @@ class HandyServer:
         v = self.ebenen.get(ebene)
         if not v:
             return ""
-        return f"https://{heimnetz_adresse()}:{self.port}/?e={ebene}&k={v.schluessel}"
+        f = fingerabdruck()
+        return f"https://{heimnetz_adresse()}:{self.port}/?e={ebene}&k={v.schluessel}" + (f"&f={f}" if f else "")
 
     # ---- Server -------------------------------------------------------------------------------
     def starte(self):
@@ -323,10 +334,13 @@ SEITE_UNGUELTIG = """<!doctype html><meta charset="utf-8"><meta name="viewport" 
 <body style="font:17px system-ui;margin:32px;color:#1e2233">Dieser Link ist abgelaufen. Bitte den QR-Code in Studio neu scannen.</body>"""
 
 
-def hochkant(breite, hoehe):
-    """Hält das Handy hochkant? (None, wenn die Größe unbekannt ist)"""
+def hochkant(breite, hoehe, drehung=0):
+    """Hält das Handy hochkant? (None, wenn die Größe unbekannt ist). drehung: so viel Grad muss das Bild
+    noch im Uhrzeigersinn gedreht werden (App Gibeon OS) – bei 90/270 sind Breite und Höhe vertauscht."""
     try:
         b, h = int(breite), int(hoehe)
+        if int(drehung or 0) % 180 == 90:
+            b, h = h, b
     except (TypeError, ValueError):
         return None
     return None if b <= 0 or h <= 0 else h > b
@@ -354,7 +368,9 @@ class Dekoder:
     Gleichmäßig wird das Bild im Mischpult: es gibt in der festen Bildrate der Leinwand aus und hält bei
     einem WLAN-Aussetzer einfach das letzte Bild – Stream und Aufnahme laufen ohne Ruckler weiter."""
 
-    def __init__(self, ziel_appsrc, b, h, fps, codec="avc1", quelle=(1920, 1080)):
+    DREHEN = {90: "clockwise", 180: "rotate-180", 270: "counterclockwise"}
+
+    def __init__(self, ziel_appsrc, b, h, fps, codec="avc1", quelle=(1920, 1080), drehung=0):
         from . import gst
         self.gst = gst
         self.ziel = ziel_appsrc
@@ -375,6 +391,13 @@ class Dekoder:
         from math import gcd
         t = gcd(b, h) or 1
         fuellen = f"aspectratiocrop aspect-ratio={b // t}/{h // t} ! " if gst.has("aspectratiocrop") else ""
+        # Die App Gibeon OS schickt das Kamerabild so, wie der Sensor es liefert, und sagt, wie es gedreht ist
+        try:
+            drehung = int(drehung) % 360
+        except (TypeError, ValueError):
+            drehung = 0
+        if drehung in self.DREHEN:
+            fuellen = f"videoflip method={self.DREHEN[drehung]} ! " + fuellen
         self.pipe = gst.launch(
             "appsrc name=rein is-live=true do-timestamp=true format=time block=false max-bytes=8000000 "
             f"{kopf} ! videoconvert n-threads=0 ! {fuellen}videoscale n-threads=0 add-borders={'false' if fuellen else 'true'} "

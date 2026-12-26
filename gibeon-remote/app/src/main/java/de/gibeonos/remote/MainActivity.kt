@@ -15,7 +15,13 @@ import android.os.Handler
 import android.os.Looper
 import android.text.TextUtils
 import android.view.Gravity
+import android.view.TextureView
 import android.view.View
+import android.view.ViewOutlineProvider
+import android.view.WindowManager
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.result.contract.ActivityResultContracts
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -74,6 +80,18 @@ class MainActivity : FragmentActivity() {
     private var neueFassung: NeueFassung? = null
     private var updateGeprueft = 0L
 
+    // Bereich „Kamera“ (Handy als Kamera für Gibeon Studio)
+    private var bereich = "pc"                 // pc | kamera
+    private var sender: KameraSender? = null
+    private var kameraVorne = false
+    private var kameraBreite = 1920
+    private var kameraZustand: TextView? = null
+    private var kameraKnopf: TextView? = null
+    private var kameraLive = false
+    private val kameraErlaubnis = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) kameraStarten() else Toast.makeText(this, R.string.kamera_erlauben, Toast.LENGTH_LONG).show()
+    }
+
     private val scanner = registerForActivityResult(ScanContract()) { r -> r.contents?.let { gescannt(it) } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -112,11 +130,12 @@ class MainActivity : FragmentActivity() {
     override fun onPause() {
         super.onPause()
         sichtbar = false
+        if (sender?.aktiv == true) kameraStoppen()        // im Hintergrund darf Android die Kamera nicht weitergeben
     }
 
     private fun takt() {
         if (!sichtbar || demo != null) return
-        pruefen()
+        if (bereich == "pc") pruefen()
         haupt.postDelayed({ takt() }, 3000)
     }
 
@@ -169,7 +188,171 @@ class MainActivity : FragmentActivity() {
 
     private fun zeige() {
         val pc = speicher.pc()
-        if (pc == null || koppelnZeigen) zeigeKoppeln(pc != null) else zeigeHaupt(pc)
+        if (bereich == "kamera") zeigeKamera()
+        else if (pc == null || koppelnZeigen) zeigeKoppeln(pc != null) else zeigeHaupt(pc)
+        leisteUnten()
+    }
+
+    /** Untere Leiste: „PC“ und „Kamera“ – im Glas-Design wie der Rest. */
+    private fun leisteUnten() {
+        val leiste = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; background = flaeche(GLAS, 26, GLAS_RAND)
+            elevation = dp(4).toFloat(); setPadding(dp(6), dp(6), dp(6), dp(6))
+        }
+        listOf(Triple("pc", R.drawable.ic_pc, R.string.tab_pc), Triple("kamera", R.drawable.ic_kamera, R.string.tab_kamera)).forEach { (id, symbol, name) ->
+            val an = bereich == id
+            val t = text(getString(name), 14f, if (an) AKZENT else LEISE, true).apply {
+                gravity = Gravity.CENTER
+                val bild = getDrawable(symbol)?.mutate()?.apply { setBounds(0, 0, dp(20), dp(20)); if (!an) setTint(LEISE) }
+                setCompoundDrawablesRelative(bild, null, null, null); compoundDrawablePadding = dp(8)
+                background = if (an) flaeche(0xffeceef8.toInt(), 20) else null
+                isClickable = true; isFocusable = true; contentDescription = getString(name)
+                setOnClickListener {
+                    if (bereich == id) return@setOnClickListener
+                    if (bereich == "kamera" && sender?.aktiv == true) kameraStoppen()
+                    bereich = id; zeige(); if (id == "pc") pruefen()
+                }
+            }
+            leiste.addView(t, LinearLayout.LayoutParams(0, dp(48), 1f))
+        }
+        inhalt.addView(leiste, lp(-1, -2, 0f, dp(14)))
+    }
+
+    // ---------------------------------------------------------------- Kamera für Studio
+
+    private fun zeigeKamera() {
+        inhalt.removeAllViews()
+        kameraZustand = null; kameraKnopf = null
+        val kopf = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        kopf.addView(chip(getString(R.string.app_name)))
+        kopf.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        val link = speicher.studio?.let { StudioLink.aus(it) }
+        if (link != null) {
+            kameraZustand = chip(getString(if (kameraLive) R.string.kamera_gekoppelt else R.string.kamera_bereit), R.drawable.ic_kamera)
+            kopf.addView(kameraZustand)
+        }
+        inhalt.addView(kopf)
+        if (link == null && demo == null) { kameraKoppeln(); return }
+
+        // Bild: so wie es nach Studio geht, bildfüllend in einer runden Glaskarte
+        val bild = FrameLayout(this).apply {
+            background = flaeche(0xff232836.toInt(), 30); clipToOutline = true; outlineProvider = ViewOutlineProvider.BACKGROUND
+            elevation = dp(6).toFloat()
+        }
+        if (demo != null) {
+            bild.addView(ImageView(this).apply { setImageResource(R.drawable.jupiter); scaleType = ImageView.ScaleType.CENTER_CROP }, FrameLayout.LayoutParams(-1, -1))
+        } else {
+            val tv = TextureView(this)
+            bild.addView(tv, FrameLayout.LayoutParams(-1, -1))
+            tv.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> sender?.anpassen() }
+            sender?.stoppe()
+            sender = KameraSender(this, tv) { z, bps -> kameraMeldung(z, bps) }
+        }
+        val live = text(if (demo != null) getString(R.string.kamera_live, 30) else getString(R.string.kamera_bereit), 12f, Color.WHITE, true).apply {
+            background = flaeche(0x99232836.toInt(), 99); setPadding(dp(12), dp(7), dp(12), dp(7))
+        }
+        bild.addView(live, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { setMargins(dp(14), dp(14), 0, 0) })
+        kameraZustandText = live
+        inhalt.addView(bild, lp(-1, 0, 1f, dp(14)))
+
+        inhalt.addView(text(getString(R.string.kamera_hinweis), 12f, LEISE).apply { gravity = Gravity.CENTER; setPadding(dp(8), 0, dp(8), 0) }, lp(-1, -2, 0f, dp(10)))
+
+        val reihe = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val knoepfe = listOf(
+            knopf(R.drawable.ic_wechseln, getString(R.string.kamera_wechseln)) { kameraVorne = !kameraVorne; if (sender?.aktiv == true) kameraStarten() },
+            knopf(R.drawable.ic_hd, if (kameraBreite >= 1920) "1080p" else "720p") {
+                kameraBreite = if (kameraBreite >= 1920) 1280 else 1920; val lief = sender?.aktiv == true; zeige(); if (lief) kameraStarten()
+            },
+            knopf(R.drawable.ic_qr, getString(R.string.kamera_neu)) { scannen() },
+        )
+        knoepfe.forEachIndexed { i, k -> reihe.addView(k, LinearLayout.LayoutParams(0, dp(74), 1f).apply { if (i > 0) marginStart = dp(10) }) }
+        inhalt.addView(reihe, lp(-1, -2, 0f, dp(12)))
+
+        kameraKnopf = text(getString(if (kameraLive || demo != null) R.string.kamera_stoppen else R.string.kamera_starten), 16f, Color.WHITE, true).apply {
+            gravity = Gravity.CENTER
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                if (kameraLive || demo != null) intArrayOf(0xff5ec9a6.toInt(), AKZENT) else intArrayOf(0xff5b67f0.toInt(), 0xff8b5cf6.toInt()))
+                .apply { cornerRadius = dp(20).toFloat() }
+            elevation = dp(4).toFloat()
+            isClickable = true; isFocusable = true
+            setOnClickListener { if (sender?.aktiv == true) kameraStoppen() else kameraStarten() }
+        }
+        inhalt.addView(kameraKnopf, lp(-1, dp(58), 0f, dp(12)))
+    }
+
+    private var kameraZustandText: TextView? = null
+
+    private fun kameraKoppeln() {
+        val dunkel = FrameLayout(this).apply { background = flaeche(0xff232836.toInt(), 28) }
+        val symbol = ImageView(this).apply { setImageResource(R.drawable.ic_kamera); imageTintList = ColorStateList.valueOf(0xff8fb3ff.toInt()) }
+        dunkel.addView(symbol, FrameLayout.LayoutParams(dp(84), dp(84), Gravity.CENTER).apply { bottomMargin = dp(40) })
+        val scan = text(getString(R.string.kamera_scannen), 16f, Color.WHITE, true).apply {
+            gravity = Gravity.CENTER
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(0xff5b67f0.toInt(), 0xff8b5cf6.toInt())).apply { cornerRadius = dp(18).toFloat() }
+            isClickable = true; isFocusable = true
+            setOnClickListener { scannen() }
+        }
+        dunkel.addView(scan, FrameLayout.LayoutParams(-1, dp(54), Gravity.BOTTOM).apply { setMargins(dp(18), 0, dp(18), dp(18)) })
+        inhalt.addView(text(getString(R.string.kamera_titel), 24f, TEXT, true), lp(-1, -2, 0f, dp(16)))
+        inhalt.addView(text(getString(R.string.kamera_koppeln_text), 14f, LEISE), lp(-1, -2, 0f, dp(6)))
+        inhalt.addView(dunkel, lp(-1, dp(240), 0f, dp(16)))
+        val schritte = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; background = flaeche(GLAS, 24, GLAS_RAND); setPadding(dp(18), dp(18), dp(18), dp(18))
+        }
+        listOf(R.string.kamera_schritt1, R.string.kamera_schritt2, R.string.kamera_schritt3).forEachIndexed { i, st ->
+            val z = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            z.addView(text("${i + 1}", 13f, AKZENT, true).apply { gravity = Gravity.CENTER; background = flaeche(0xffeceef8.toInt(), 99) },
+                LinearLayout.LayoutParams(dp(28), dp(28)).apply { marginEnd = dp(12) })
+            z.addView(text(getString(st), 14f, 0xff3a3f5a.toInt()).apply { includeFontPadding = true }, LinearLayout.LayoutParams(0, -2, 1f))
+            schritte.addView(z, lp(-1, -2, 0f, if (i > 0) dp(14) else 0))
+        }
+        inhalt.addView(schritte, lp(-1, -2, 0f, dp(16)))
+        inhalt.addView(View(this), lp(-1, 0, 1f))
+    }
+
+    private fun kameraStarten() {
+        if (demo != null) return
+        val link = speicher.studio?.let { StudioLink.aus(it) } ?: return
+        if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            kameraErlaubnis.launch(Manifest.permission.CAMERA); return
+        }
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        sender?.starte(link, kameraVorne, kameraBreite)
+        kameraLive = true
+        kameraKnopfAnzeigen()
+    }
+
+    private fun kameraStoppen() {
+        sender?.stoppe()
+        kameraLive = false
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        kameraZustandText?.text = getString(R.string.kamera_bereit)
+        kameraZustand?.text = getString(R.string.kamera_bereit)
+        kameraKnopfAnzeigen()
+    }
+
+    private fun kameraKnopfAnzeigen() {
+        val k = kameraKnopf ?: return
+        k.text = getString(if (kameraLive) R.string.kamera_stoppen else R.string.kamera_starten)
+        k.background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+            if (kameraLive) intArrayOf(0xff5ec9a6.toInt(), AKZENT) else intArrayOf(0xff5b67f0.toInt(), 0xff8b5cf6.toInt()))
+            .apply { cornerRadius = dp(20).toFloat() }
+    }
+
+    private fun kameraMeldung(zustand: String, bps: Int) {
+        val t = when (zustand) {
+            "live" -> getString(R.string.kamera_live, bps)
+            "verbindet" -> getString(R.string.kamera_verbindet)
+            "getrennt" -> getString(R.string.kamera_getrennt)
+            "abgelaufen" -> getString(R.string.kamera_abgelaufen)
+            "kodierer" -> getString(R.string.kamera_kodierer)
+            else -> getString(R.string.kamera_keine)
+        }
+        kameraZustandText?.text = t
+        kameraZustand?.text = getString(if (zustand == "live") R.string.kamera_gekoppelt else R.string.kamera_bereit)
+        if (zustand in listOf("abgelaufen", "kodierer", "keine_kamera")) {
+            Toast.makeText(this, t, Toast.LENGTH_LONG).show(); kameraStoppen()
+        }
     }
 
     private fun zeigeHaupt(pc: Pc) {
@@ -247,7 +430,7 @@ class MainActivity : FragmentActivity() {
     }
 
     private fun aktualisiere() {
-        if (!::titel.isInitialized || speicher.pc() == null) return
+        if (!::titel.isInitialized || speicher.pc() == null || bereich != "pc") return
         val jetzt = System.currentTimeMillis()
         val bild = getDrawable(if (weg == "server") R.drawable.ic_server else R.drawable.ic_wlan)?.mutate()?.apply { setBounds(0, 0, dp(16), dp(16)) }
         wegChip.setCompoundDrawablesRelative(bild, null, null, null)
@@ -556,6 +739,15 @@ class MainActivity : FragmentActivity() {
     }
 
     private fun gescannt(text: String) {
+        if (text.startsWith("https://")) {
+            val l = StudioLink.aus(text)
+            if (l == null || l.fingerabdruck.length != 64) { Toast.makeText(this, R.string.kein_studio_code, Toast.LENGTH_LONG).show(); return }
+            if (sender?.aktiv == true) kameraStoppen()
+            speicher.studio = l.text()
+            bereich = "kamera"; zeige()
+            Toast.makeText(this, R.string.kamera_gekoppelt, Toast.LENGTH_SHORT).show()
+            return
+        }
         val d = Code.lies(text)
         if (d == null) { Toast.makeText(this, R.string.kein_code, Toast.LENGTH_LONG).show(); return }
         when (d.optString("typ")) {
@@ -601,21 +793,23 @@ class MainActivity : FragmentActivity() {
         val pc = Pc("demo", "Gaming-PC", "x", listOf("192.168.4.35"), 47110, "aa:bb:cc:dd:ee:ff")
         if (speicher.pcs.none { it.id == "demo" }) speicher.speichere(pc)
         when (demo) {
-            "koppeln" -> { koppelnZeigen = true; zeigeKoppeln(true) }
+            "koppeln" -> { bereich = "pc"; koppelnZeigen = true; zeigeKoppeln(true); leisteUnten() }
             "an" -> {
                 koppelnZeigen = false; an = true; weg = "server"
                 stand = JSONObject().put("laufzeit", 7500).put("gpu_temp", 41).put("cpu", 6).put("ram_belegt", 2_400_000_000L)
-                zeigeHaupt(pc)
+                bereich = "pc"; zeigeHaupt(pc); leisteUnten()
             }
+            "kamera" -> { bereich = "kamera"; koppelnZeigen = false; zeige() }
+            "kamera-koppeln" -> { bereich = "kamera"; speicher.studio = null; demo = null; zeige(); demo = "kamera-koppeln" }
             "entsperren" -> {
                 koppelnZeigen = false; an = true; weg = "heim"
                 stand = JSONObject().put("laufzeit", 3600).put("gpu_temp", 38).put("cpu", 4).put("ram_belegt", 2_100_000_000L)
                     .put("aktionen", JSONArray(listOf("sperren", "entsperren")))
                 neueFassung = NeueFassung(999, "1.0.999", "", 0)
-                zeigeHaupt(pc)
+                bereich = "pc"; zeigeHaupt(pc); leisteUnten()
             }
-            "weckt" -> { koppelnZeigen = false; an = false; weg = "heim"; weckenBis = System.currentTimeMillis() + 600_000; zeigeHaupt(pc) }
-            else -> { koppelnZeigen = false; an = false; weg = "heim"; zeigeHaupt(pc) }
+            "weckt" -> { koppelnZeigen = false; an = false; weg = "heim"; weckenBis = System.currentTimeMillis() + 600_000; bereich = "pc"; zeigeHaupt(pc); leisteUnten() }
+            else -> { koppelnZeigen = false; an = false; weg = "heim"; bereich = "pc"; zeigeHaupt(pc); leisteUnten() }
         }
     }
 }
