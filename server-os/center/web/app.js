@@ -530,7 +530,7 @@ async function webseitenAnsicht(el, nr) {
     <div class="spalten">
       <div class="haupt">${seiten.length ? seiten.map((s) => `<article class="karte">
         <div class="reihe" style="flex-wrap:nowrap"><span class="punkt ${s.laeuft ? "gut" : "warn"}" style="width:10px;height:10px"></span>
-          <a class="mono" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:16px;color:var(--text)" href="${s.https ? "https" : "http"}://${esc(s.adresse)}" target="_blank" rel="noopener">${esc(s.adresse)}</a>
+          <a class="mono" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:16px;color:var(--text)" href="${s.https ? "https" : "http"}://${esc(s.adresse)}" target="_blank" rel="noopener">${esc(s.adresse)}</a>${s.domains && s.domains.length ? `<span class="leise klein" style="white-space:nowrap">${s.umleiten ? "sichtbar als" : "auch unter"} ${esc(s.domains.join(", "))}</span>` : ""}
           <span class="marke-klein">${s.art === "weiterleitung" ? "Weiterleitung" : "Auf dem Server"}</span></div>
         <div class="felder">
           ${s.art === "weiterleitung" ? `<div><span>Ziel</span><span class="mono">${esc(s.ziel)}</span></div>`
@@ -596,6 +596,10 @@ async function webseitenAnsicht(el, nr) {
       oeffneDialog(`<form class="karte" style="padding:0" data-a="speichern"><h2>${esc(s.adresse)}</h2>
         ${s.art === "weiterleitung" ? `<label class="feld">Ziel im Heimnetz<input type="text" name="ziel" value="${esc(s.ziel)}" class="mono"></label>` : ""}
         ${s.start ? `<label class="feld">Startbefehl<input type="text" name="start" value="${esc(s.start)}" class="mono"></label>` : ""}
+        ${s.eltern ? "" : `<label class="feld">Eigene Domains <span class="leise klein">(eine pro Zeile, z. B. meine-seite.de und www.meine-seite.de)</span>
+          <textarea name="domains" rows="2" class="mono" placeholder="meine-seite.de">${esc((s.domains || []).join("\n"))}</textarea></label>
+        <label class="haken"><input type="checkbox" name="umleiten" ${s.umleiten ? "checked" : ""}> Besucher immer auf die erste eigene Domain umleiten – oben im Browser steht dann nur sie, nicht ${esc(s.adresse)}</label>
+        <p class="leise klein" style="margin:0">Dafür muss die Domain bei deinem Anbieter direkt auf diesen Server zeigen: ein CNAME-Eintrag auf ${esc(s.adresse)} (für www) bzw. ein A-Eintrag mit deiner öffentlichen IP – keine „Weiterleitung mit Rahmen/Maskierung“. Das HTTPS-Zertifikat holt der Server dann selbst.</p>`}
         <label class="haken"><input type="checkbox" name="https" ${s.https ? "checked" : ""}> HTTPS</label>
         <label class="haken"><input type="checkbox" name="aktiv" ${s.aktiv !== false ? "checked" : ""}> Webseite eingeschaltet</label>
         <div class="reihe" style="justify-content:flex-end"><button type="button" data-a="schliessen">Abbrechen</button><button class="haupt" type="submit">Speichern</button></div></form>`, {
@@ -604,6 +608,7 @@ async function webseitenAnsicht(el, nr) {
           const daten = { https: !!f.get("https"), aktiv: !!f.get("aktiv") };
           if (f.has("ziel")) daten.ziel = f.get("ziel");
           if (f.has("start")) daten.start = f.get("start");
+          if (f.has("domains")) { daten.domains = f.get("domains"); daten.umleiten = !!f.get("umleiten"); }
           if (await versuche(() => api("POST", `/api/webseiten/${s.name}`, daten), "Gespeichert")) { dialog.close(); neuLaden(); }
         },
       });

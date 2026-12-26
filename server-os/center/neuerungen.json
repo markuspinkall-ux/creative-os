@@ -1,8 +1,9 @@
 [
   {
     "datum": "2026-12-26",
-    "titel": "Forum: neue Version im Shop sichtbar",
+    "titel": "Eigene Domains und neue Forum-Versionen",
     "neu": [
+      "Webseiten › Bearbeiten: eigene Domains (z. B. meine-seite.de) eintragen – mit „Besucher immer auf die erste eigene Domain umleiten“ steht oben im Browser nur noch die eigene Domain, nicht die Server-Adresse; HTTPS-Zertifikate holt der Server selbst",
       "Shop › Klassik Neo Forum zeigt jetzt „Neue Version … verfügbar“, sobald es auf GitHub eine neuere Fassung gibt – „Aktualisieren“ spielt sie über das vorhandene Forum, Beiträge, Mitglieder, Profilbilder und Einstellungen bleiben"
     ]
   },

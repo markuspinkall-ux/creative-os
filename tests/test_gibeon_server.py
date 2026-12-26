@@ -121,6 +121,29 @@ class Webseiten(unittest.TestCase):
         self.assertEqual(sites.lade(), [])
 
 
+class EigeneDomains(unittest.TestCase):
+    def test_domain_hoert_mit_und_leitet_um(self):
+        s = {"name": "c", "adresse": "creaos.duckdns.org", "art": "statisch", "https": True,
+             "domains": ["meine-seite.de", "www.meine-seite.de"], "umleiten": True}
+        block = sites.caddy_block(s)
+        self.assertTrue(block.startswith("creaos.duckdns.org, meine-seite.de, www.meine-seite.de {"))
+        self.assertIn("@nicht_haupt not host meine-seite.de", block)
+        self.assertIn("redir @nicht_haupt https://meine-seite.de{uri} 308", block)
+        self.assertEqual(sites.haupt_adresse(s), "meine-seite.de")
+
+    def test_ohne_umleiten_beide_adressen(self):
+        block = sites.caddy_block({"name": "c", "adresse": "c.duckdns.org", "art": "statisch", "https": True,
+                                   "domains": ["c.de"], "umleiten": False})
+        self.assertIn("c.duckdns.org, c.de {", block)
+        self.assertNotIn("redir @nicht_haupt", block)
+
+    def test_domains_pruefen(self):
+        self.assertEqual(sites._domains_ok("https://Meine-Seite.de/\nwww.meine-seite.de, meine-seite.de"),
+                         ["meine-seite.de", "www.meine-seite.de"])
+        with self.assertRaises(Fehler):
+            sites._domains_ok("kaputt..de")
+
+
 class Shop(unittest.TestCase):
     def test_katalog(self):
         ids = [e["id"] for e in shop.KATALOG]

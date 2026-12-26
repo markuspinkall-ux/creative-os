@@ -84,10 +84,43 @@ def _ziel_ok(ziel):
     return ziel.rstrip("/")
 
 
+def _domains_ok(liste):
+    """Eigene Domains einer Webseite (z. B. meine-seite.de, www.meine-seite.de) – höchstens 10."""
+    if isinstance(liste, str):
+        liste = re.split(r"[\s,;]+", liste)
+    aus = []
+    for d in liste or []:
+        d = str(d).strip().lower().rstrip(".")
+        if d.startswith(("http://", "https://")):
+            d = d.split("://", 1)[1].split("/", 1)[0]
+        if not d:
+            continue
+        d = _adresse_ok(d)
+        if d not in aus:
+            aus.append(d)
+    if len(aus) > 10:
+        raise Fehler(tr("Höchstens 10 eigene Domains pro Webseite."))
+    return aus
+
+
+def haupt_adresse(s):
+    """Die Adresse, unter der Besucher die Seite sehen: die erste eigene Domain, wenn „umleiten“ an ist."""
+    if s.get("domains") and s.get("umleiten"):
+        return s["domains"][0]
+    return s["adresse"]
+
+
 def caddy_block(s, kinder=()):
-    """Ein Abschnitt der Caddy-Einstellungen für eine Webseite (mit ihren Anwendungen in Unterordnern)."""
-    adr = s["adresse"] if s.get("https") else f"http://{s['adresse']}"
+    """Ein Abschnitt der Caddy-Einstellungen für eine Webseite (mit ihren Anwendungen in Unterordnern).
+    Eigene Domains hören mit; mit „umleiten“ landen Besucher der Server-Adresse auf der ersten eigenen
+    Domain – oben im Browser steht dann nur noch die eigene Domain."""
+    alle = [s["adresse"]] + [d for d in s.get("domains", []) if d != s["adresse"]]
+    adr = ", ".join(alle if s.get("https") else [f"http://{a}" for a in alle])
     zeilen = [f"{adr} {{", "\tencode zstd gzip"]
+    haupt = haupt_adresse(s)
+    if haupt != s["adresse"]:
+        zeilen.append(f"\t@nicht_haupt not host {haupt}")
+        zeilen.append(f"\tredir @nicht_haupt {'https' if s.get('https') else 'http'}://{haupt}{{uri}} 308")
     art = s["art"]
     if art == "weiterleitung":
         zeilen.append(f"\treverse_proxy {s['ziel']}")
@@ -355,6 +388,15 @@ def aendern(name, daten):
         s["https"] = bool(daten["https"])
     if "aktiv" in daten:
         s["aktiv"] = bool(daten["aktiv"])
+    if "domains" in daten:
+        neu = _domains_ok(daten["domains"])
+        belegt = {x["adresse"] for x in seiten if x is not s} | {d for x in seiten if x is not s for d in x.get("domains", [])}
+        doppelt = [d for d in neu if d in belegt or d == s["adresse"]]
+        if doppelt:
+            raise Fehler(tr("Die Domain {v0} gehört schon zu einer Webseite.", v0=doppelt[0]))
+        s["domains"] = neu
+    if "umleiten" in daten:
+        s["umleiten"] = bool(daten["umleiten"]) and bool(s.get("domains"))
     if "ziel" in daten and s["art"] == "weiterleitung":
         s["ziel"] = _ziel_ok(daten["ziel"])
     if "start" in daten and s["art"] in ("python", "node"):
