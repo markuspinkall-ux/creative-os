@@ -55,4 +55,18 @@
     <string name="min">%1$d Min.</string>
     <string name="std">%1$d Std. %2$d Min.</string>
     <string name="tage">%1$d Tage</string>
+    <string name="entsperren">PC entsperren</string>
+    <string name="entsperren_titel">%1$s entsperren</string>
+    <string name="entsperren_text">Mit Gesicht, Fingerabdruck oder der Handy-PIN bestätigen</string>
+    <string name="entsperrt">PC entsperrt</string>
+    <string name="entsperren_nur_heim">Entsperren geht nur im WLAN zu Hause</string>
+    <string name="keine_sperre">Richte am Handy erst eine Displaysperre mit Gesicht, Fingerabdruck oder PIN ein.</string>
+    <string name="update_da">Update</string>
+    <string name="update_suchen">Nach Updates suchen</string>
+    <string name="update_keins">Du hast die neueste Fassung (%1$s).</string>
+    <string name="update_frage">Gibeon Remote %2$s ist da (installiert: %1$s). Jetzt laden und installieren?</string>
+    <string name="update_installieren">Installieren</string>
+    <string name="update_laedt">Lädt … %1$d %%</string>
+    <string name="update_fehler">Das Update ließ sich nicht laden. Bitte später noch einmal versuchen.</string>
+    <string name="update_erlauben">Erlaube Gibeon Remote, Apps zu installieren, und tippe dann noch einmal auf „Update“.</string>
 </resources>

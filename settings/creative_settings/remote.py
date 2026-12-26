@@ -120,6 +120,13 @@ class RemoteModel(QObject):
         self._neu, self._qr = "", ""
         self.changed.emit()
 
+    entsperren = Property(bool, lambda self: kern.entsperren_erlaubt(), notify=changed)
+
+    @Slot(bool)
+    def setEntsperren(self, an):
+        kern.setze_entsperren(an)
+        self.changed.emit()
+
     @Slot(str)
     def entfernen(self, gid):
         kern.entferne_geraet(gid)

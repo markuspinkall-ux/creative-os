@@ -55,4 +55,18 @@
     <string name="min">%1$d min</string>
     <string name="std">%1$d h %2$d min</string>
     <string name="tage">%1$d days</string>
+    <string name="entsperren">Unlock PC</string>
+    <string name="entsperren_titel">Unlock %1$s</string>
+    <string name="entsperren_text">Confirm with your face, fingerprint or phone PIN</string>
+    <string name="entsperrt">PC unlocked</string>
+    <string name="entsperren_nur_heim">Unlocking only works on your home Wi-Fi</string>
+    <string name="keine_sperre">First set up a screen lock with face, fingerprint or PIN on your phone.</string>
+    <string name="update_da">Update</string>
+    <string name="update_suchen">Check for updates</string>
+    <string name="update_keins">You have the latest version (%1$s).</string>
+    <string name="update_frage">Gibeon Remote %2$s is available (installed: %1$s). Download and install now?</string>
+    <string name="update_installieren">Install</string>
+    <string name="update_laedt">Loading … %1$d %%</string>
+    <string name="update_fehler">The update could not be downloaded. Please try again later.</string>
+    <string name="update_erlauben">Allow Gibeon Remote to install apps, then tap “Update” again.</string>
 </resources>

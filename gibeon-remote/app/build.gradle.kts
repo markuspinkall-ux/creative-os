@@ -48,4 +48,7 @@ dependencies {
     // QR-Codes scannen (Kamera)
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
     implementation("com.google.zxing:core:3.5.3")
+    // Gesichtserkennung / Fingerabdruck des Handys vor dem Entsperren
+    implementation("androidx.biometric:biometric:1.1.0")
+    implementation("androidx.fragment:fragment-ktx:1.8.5")
 }
