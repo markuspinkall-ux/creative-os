@@ -26,17 +26,14 @@
   // Szenen: art "voll" = Bildschirmfoto füllt das Bild, "fenster" = schwebendes Fenster mit Text links
   var SZENEN = [
     { art: "intro", dauer: 4.2 },
-    { art: "spruch", dauer: 3.6, t: [27, 28] },
-    { art: "voll", bild: "aurora-anmeldung.jpg", dauer: 4.0, t: [0, 1, 2] },
-    { art: "voll", bild: "aurora-widgets.jpg", dauer: 4.0, t: [3, 4, 5], fokus: [0.62, 0.3] },
-    { art: "voll", bild: "aurora-gamehub.jpg", dauer: 4.2, t: [6, 7, 8], fokus: [0.5, 0.25] },
-    { art: "fenster", bild: "hell-studio.jpg", dauer: 3.8, t: [9, 10, 11] },
-    { art: "fenster", bild: "hell-writer.jpg", dauer: 3.8, t: [12, 13, 14] },
-    { art: "fenster", bild: "hell-ki.jpg", dauer: 3.8, t: [15, 16, 17] },
-    { art: "fenster", bild: "hell-software.jpg", dauer: 3.8, t: [18, 19, 20] },
-    { art: "voll", bild: "aurora-kinder.jpg", dauer: 4.0, t: [21, 22, 23], fokus: [0.3, 0.35] },
-    { art: "fenster", bild: "hell-einstellungen-updates.jpg", dauer: 3.8, t: [24, 25, 26] },
-    { art: "outro", dauer: 5.5, t: [29, 30] }
+    { art: "spruch", dauer: 3.6, t: [18, 19] },
+    { art: "voll", bild: "v5-schreibtisch.jpg", dauer: 4.6, t: [0, 1, 2], fokus: [0.55, 0.35] },
+    { art: "fenster", bild: "v5-vm.jpg", dauer: 4.0, t: [3, 4, 5] },
+    { art: "fenster", bild: "v5-cut.jpg", dauer: 4.0, t: [6, 7, 8] },
+    { art: "fenster", bild: "v5-startmenue.jpg", dauer: 3.8, t: [9, 10, 11] },
+    { art: "fenster", bild: "v5-gibeon.jpg", dauer: 4.0, t: [12, 13, 14] },
+    { art: "fenster", bild: "v5-updates.jpg", dauer: 3.8, t: [15, 16, 17] },
+    { art: "outro", dauer: 5.5, t: [20, 21] }
   ];
   var BLENDE = 0.55, t0 = 0;
   SZENEN.forEach(function (s) { s.start = t0; t0 += s.dauer - BLENDE; });
