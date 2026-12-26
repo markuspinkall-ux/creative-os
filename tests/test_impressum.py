@@ -38,3 +38,11 @@ def test_datenschutz_unter_impressum():
     assert qml.index('title: I18n.tr("Impressum")') < qml.index('title: I18n.tr("Datenschutz")')
     for dienst in ("GitHub", "Flathub", "Wikipedia", "Chrome Web Store", "Open-Meteo", "decapi.me", "BayLDA"):
         assert dienst in qml
+
+
+def test_gewaehrleistung_und_haftung():
+    """Systemsteuerung › System zeigt den Hinweis zu Gewährleistung und Haftung."""
+    qml = (ROOT / "settings" / "creative_settings" / "qml" / "pages" / "SystemPage.qml").read_text(encoding="utf-8")
+    assert 'I18n.tr("Gewährleistung und Haftung")' in qml
+    for wort in ("Vorsatz und grober Fahrlässigkeit", "Schäden an deiner Hardware", "GPL-3.0, Abschnitte 15 und 16"):
+        assert wort in qml
