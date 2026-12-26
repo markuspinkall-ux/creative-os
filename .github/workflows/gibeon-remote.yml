@@ -65,9 +65,12 @@ jobs:
           git clone --depth 1 --branch gh-pages "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" /tmp/seite
           mkdir -p /tmp/seite/download
           cp GibeonRemote.apk /tmp/seite/download/GibeonRemote.apk
+          # Versionsdatei für den Update-Knopf in der App
+          printf '{"versionCode": %s, "versionName": "1.0.%s", "apk": "https://markuspinkall-ux.github.io/creative-os/download/GibeonRemote.apk", "groesse": %s}\n' \
+            "${{ github.run_number }}" "${{ github.run_number }}" "$(stat -c %s GibeonRemote.apk)" > /tmp/seite/download/version.json
           cd /tmp/seite
           if ! git diff --quiet || git status --porcelain | grep -q .; then
-            git add download/GibeonRemote.apk
+            git add download/GibeonRemote.apk download/version.json
             git commit -m "Gibeon Remote: neue APK"
             git push origin gh-pages
           fi

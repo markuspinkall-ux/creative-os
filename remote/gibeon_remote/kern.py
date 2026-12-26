@@ -10,6 +10,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import shutil
 import socket
@@ -28,6 +29,9 @@ KOPF_ZEIT = "X-Gibeon-Remote-Zeit"
 KOPF_SIGNATUR = "X-Gibeon-Remote-Signatur"
 
 AKTIONEN = ("herunterfahren", "neustart", "schlafen", "sperren", "leiser", "lauter", "stumm")
+# Entsperren (das Handy prüft vorher Gesicht oder Fingerabdruck) – nur, wenn es in der Systemsteuerung
+# eingeschaltet ist, und nur direkt im Heimnetz (der Gibeon OS Server reicht es nicht weiter)
+ENTSPERREN = "entsperren"
 
 
 # ---- Signatur (gleich in App, PC und Server) ------------------------------------------------------
@@ -82,6 +86,38 @@ def ordner():
 
 def geraete_datei():
     return ordner() / "geraete.json"
+
+
+def einstellungen_datei():
+    return ordner() / "einstellungen.json"
+
+
+def entsperren_erlaubt():
+    try:
+        return json.loads(einstellungen_datei().read_text(encoding="utf-8")).get("entsperren") is True
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+def setze_entsperren(an):
+    datei = einstellungen_datei()
+    try:
+        d = json.loads(datei.read_text(encoding="utf-8"))
+        if not isinstance(d, dict):
+            d = {}
+    except (OSError, ValueError):
+        d = {}
+    d["entsperren"] = bool(an)
+    datei.parent.mkdir(parents=True, exist_ok=True)
+    tmp = datei.with_suffix(".neu")
+    tmp.write_text(json.dumps(d), encoding="utf-8")
+    os.chmod(tmp, 0o600)
+    tmp.replace(datei)
+
+
+def aktionen():
+    """Was das Handy gerade auslösen darf."""
+    return list(AKTIONEN) + ([ENTSPERREN] if entsperren_erlaubt() else [])
 
 
 def lade_geraete():
@@ -307,7 +343,7 @@ def zustand():
     karten = kabel_schnittstellen()
     return {"typ": "gibeon-remote", "v": VERSION, "name": rechnername(), "an": True, "laufzeit": laufzeit,
             "cpu": cpu_prozent(), "ram_belegt": belegt, "ram_gesamt": gesamt, "gpu_temp": gpu_temperatur(),
-            "mac": karten[0][1] if karten else "", "aktionen": list(AKTIONEN)}
+            "mac": karten[0][1] if karten else "", "aktionen": aktionen()}
 
 
 BEFEHLE = {
@@ -321,8 +357,29 @@ BEFEHLE = {
 }
 
 
-def fuehre_aus(was, starte=subprocess.Popen):
+def eigene_sitzung(lauf=subprocess.run):
+    """Die grafische Sitzung des Benutzers (der Dienst selbst läuft außerhalb davon)."""
+    try:
+        r = lauf(["loginctl", "show-user", str(os.getuid()), "-p", "Display", "--value"],
+                 capture_output=True, text=True, timeout=5)
+        sid = r.stdout.strip()
+        return sid if re.fullmatch(r"[A-Za-z0-9_-]{1,32}", sid) else None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def fuehre_aus(was, starte=subprocess.Popen, sitzung=eigene_sitzung):
     """Startet die Aktion (ohne auf das Ende zu warten – beim Herunterfahren kommt keine Antwort mehr)."""
+    if was in ("sperren", ENTSPERREN):
+        if was == ENTSPERREN and not entsperren_erlaubt():
+            raise PermissionError(was)
+        sid = sitzung()
+        if sid:
+            befehl = ["loginctl", "lock-session" if was == "sperren" else "unlock-session", sid]
+            starte(befehl, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+            return befehl
+        if was == ENTSPERREN:
+            raise FileNotFoundError("loginctl")
     if was not in BEFEHLE:
         raise ValueError(was)
     for befehl in BEFEHLE[was]:
