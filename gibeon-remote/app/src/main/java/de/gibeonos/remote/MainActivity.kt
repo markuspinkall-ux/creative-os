@@ -224,6 +224,8 @@ class MainActivity : ComponentActivity() {
     private fun aktualisiere() {
         if (!::titel.isInitialized || speicher.pc() == null) return
         val jetzt = System.currentTimeMillis()
+        val bild = getDrawable(if (weg == "server") R.drawable.ic_server else R.drawable.ic_wlan)?.mutate()?.apply { setBounds(0, 0, dp(16), dp(16)) }
+        wegChip.setCompoundDrawablesRelative(bild, null, null, null)
         wegChip.text = getString(when (weg) {
             "heim" -> R.string.heimnetz; "server" -> R.string.unterwegs; "keiner" -> R.string.nicht_erreichbar; else -> R.string.suche
         })
@@ -413,7 +415,8 @@ class MainActivity : ComponentActivity() {
             val z = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             z.addView(text("${i + 1}", 13f, AKZENT, true).apply { gravity = Gravity.CENTER; background = flaeche(0xffeceef8.toInt(), 99) },
                 LinearLayout.LayoutParams(dp(28), dp(28)).apply { marginEnd = dp(12) })
-            z.addView(text(getString(s), 14f, 0xff3a3f5a.toInt()).apply { setLineSpacing(0f, 1.2f) }, LinearLayout.LayoutParams(0, -2, 1f))
+            z.addView(text(getString(s), 14f, 0xff3a3f5a.toInt()).apply { includeFontPadding = true; setLineSpacing(dp(2).toFloat(), 1f) },
+                LinearLayout.LayoutParams(0, -2, 1f))
             schritte.addView(z, lp(-1, -2, 0f, if (i > 0) dp(14) else 0))
         }
         inhalt.addView(schritte, lp(-1, -2, 0f, dp(16)))
