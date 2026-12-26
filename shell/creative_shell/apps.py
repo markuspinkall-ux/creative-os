@@ -62,8 +62,8 @@ def kinder_apps():
 
 DESKTOP_NAMES = {"creative", "kde"}
 
-NAME, ICON, DESKTOP_ID, LETTER, COMMENT, IS_FOLDER, FOLDER_ICONS, FOLDER_COUNT, FOREIGN = range(
-    Qt.ItemDataRole.UserRole + 1, Qt.ItemDataRole.UserRole + 10)
+NAME, ICON, DESKTOP_ID, LETTER, COMMENT, IS_FOLDER, FOLDER_ICONS, FOLDER_COUNT, FOREIGN, KATEGORIE = range(
+    Qt.ItemDataRole.UserRole + 1, Qt.ItemDataRole.UserRole + 11)
 
 # Früher lagen die eigenen Apps im Startmenü gesammelt im Ordner „Gibeon OS Suite“. Seit
 # „Emerald Earth“ stehen alle Apps ganz normal alphabetisch im Startmenü (USE_FOLDER = False);
@@ -476,8 +476,13 @@ class AppModel(QAbstractListModel):
                 order = {c: i for i, c in enumerate(self._kat_liste)}
                 pool = visible if not (self._style == "kacheln" and self._category) else \
                     [e for e in visible if self._cat(e) == self._category]
-                self._shown = sorted(pool, key=lambda e: (order.get(self._cat(e), len(order)),
-                                                          e.members is None, _plain(e.name)))
+                def platz(e):
+                    k = self._cat(e)
+                    r = startlayout.rang(self._layout, k, e.desktop_id)
+                    # von Hand sortierte Einträge zuerst (in ihrer Reihenfolge), neue Apps dahinter
+                    return (order.get(k, len(order)), r if r is not None else 1_000_000,
+                            e.members is None, _plain(e.name))
+                self._shown = sorted(pool, key=platz)
             elif not USE_FOLDER:
                 self._shown = sorted(visible, key=lambda e: (_letter(e.name) == "#", _plain(e.name)))
             elif self._folder == FOLDER_ID:
@@ -624,6 +629,7 @@ class AppModel(QAbstractListModel):
             FOLDER_ICONS: QByteArray(b"folderIcons"),
             FOLDER_COUNT: QByteArray(b"folderCount"),
             FOREIGN: QByteArray(b"foreign"),
+            KATEGORIE: QByteArray(b"kategorie"),
         }
 
     def data(self, index, role=Qt.ItemDataRole.DisplayRole):
@@ -651,7 +657,29 @@ class AppModel(QAbstractListModel):
             return len(e.members or [])
         if role == FOREIGN:
             return is_foreign(e)
+        if role == KATEGORIE:
+            return self._cat(e)
         return None
+
+    @Slot(result=bool)
+    def kannSortieren(self):
+        """Einträge lassen sich nur in der Kategorien-Ansicht (Liste oder Kacheln) ohne Suche verschieben."""
+        return self._style in ("kategorien", "kacheln") and not self._filter.strip() and not self._folder
+
+    @Slot(str, str, bool, result=bool)
+    def einreihen(self, desktop_id, ziel_id, dahinter):
+        """Eintrag gedrückt halten und ziehen: innerhalb seiner Kategorie vor/hinter ziel_id stellen."""
+        if not self.kannSortieren():
+            return False
+        by = {e.desktop_id: e for e in self._shown}
+        if desktop_id not in by or ziel_id not in by:
+            return False
+        kat = self._cat(by[desktop_id])
+        if self._cat(by[ziel_id]) != kat:
+            return False
+        ids = [e.desktop_id for e in self._shown if self._cat(e) == kat]
+        return self._editor_aendern(lambda lay: startlayout.einreihen(
+            lay, kat, ids, desktop_id, ziel_id, dahinter)) == ""
 
     # ---- Startmenü-Startseite: Angeheftet und Zuletzt geöffnet ---------------------
     def _entry_dict(self, entry):

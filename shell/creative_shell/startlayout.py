@@ -5,7 +5,9 @@ Gespeichert in shell.json unter „startMenuLayout“:
     {"kategorien": ["Internet", …, "Meine Spiele", "Sonstige"],   # None/fehlt = Standard-Reihenfolge
      "zuordnung":  {"steam.desktop": "Meine Spiele", …},           # App → Kategorie (statt der automatischen)
      "ordner":     [{"id": "o1", "name": "Emulatoren", "kategorie": "Spiele",
-                     "apps": ["retroarch.desktop", …]}]}
+                     "apps": ["retroarch.desktop", …]}],
+     "reihenfolge": {"Spiele": ["steam.desktop", "ordner-1", …]}}  # eigene Reihenfolge in einer Kategorie
+                                                                   # (Eintrag gedrückt halten und ziehen)
 
 „Sonstige“ gibt es immer: Apps, deren Kategorie gelöscht wurde, landen dort.
 """
@@ -16,7 +18,7 @@ MAX_NAME = 40
 
 
 def leer():
-    return {"kategorien": None, "zuordnung": {}, "ordner": []}
+    return {"kategorien": None, "zuordnung": {}, "ordner": [], "reihenfolge": {}}
 
 
 def lade(roh):
@@ -34,6 +36,13 @@ def lade(roh):
     zu = roh.get("zuordnung")
     if isinstance(zu, dict):
         lay["zuordnung"] = {d: k for d, k in zu.items() if isinstance(d, str) and isinstance(k, str) and k}
+    rf = roh.get("reihenfolge")
+    if isinstance(rf, dict):
+        for k, ids in rf.items():
+            if isinstance(k, str) and isinstance(ids, list):
+                sauber = list(dict.fromkeys(i for i in ids if isinstance(i, str)))
+                if sauber:
+                    lay["reihenfolge"][k] = sauber
     gesehen = set()
     for o in roh.get("ordner") or []:
         if not isinstance(o, dict) or not isinstance(o.get("id"), str) or o["id"] in gesehen:
@@ -59,6 +68,22 @@ def kategorie(lay, desktop_id, automatisch, liste):
     o = ordner_von(lay, desktop_id)
     k = o["kategorie"] if o else lay["zuordnung"].get(desktop_id, automatisch)
     return k if k in liste else SONSTIGE
+
+
+def rang(lay, kat, desktop_id):
+    """Platz in der eigenen Reihenfolge der Kategorie – None, wenn noch nicht von Hand sortiert."""
+    ids = lay.get("reihenfolge", {}).get(kat) or []
+    return ids.index(desktop_id) if desktop_id in ids else None
+
+
+def einreihen(lay, kat, ids, desktop_id, ziel_id, dahinter=False):
+    """desktop_id vor (oder hinter) ziel_id stellen. ids: die Einträge der Kategorie, wie sie gerade stehen.
+    Gespeichert wird die ganze Reihenfolge der Kategorie, damit sie auch beim nächsten Start so bleibt."""
+    ids = [i for i in ids if i != desktop_id]
+    if desktop_id == ziel_id or ziel_id not in ids:
+        raise ValueError("Nur innerhalb derselben Kategorie verschiebbar.")
+    ids.insert(ids.index(ziel_id) + (1 if dahinter else 0), desktop_id)
+    lay.setdefault("reihenfolge", {})[kat] = ids
 
 
 def ordner_von(lay, desktop_id):
@@ -107,6 +132,9 @@ def kategorie_umbenennen(lay, standard, alt, neu, effektiv):
             o["kategorie"] = neu
     liste[liste.index(alt)] = neu
     lay["kategorien"] = liste
+    rf = lay.setdefault("reihenfolge", {})
+    if alt in rf:
+        rf[neu] = rf.pop(alt)
     return neu
 
 
