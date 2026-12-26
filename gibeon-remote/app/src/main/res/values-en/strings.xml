@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Gibeon Remote</string>
+    <string name="app_name">Gibeon OS</string>
     <string name="unterwegs">Away · via server</string>
     <string name="heimnetz">On home network</string>
     <string name="nicht_erreichbar">Not reachable</string>
@@ -64,9 +64,32 @@
     <string name="update_da">Update</string>
     <string name="update_suchen">Check for updates</string>
     <string name="update_keins">You have the latest version (%1$s).</string>
-    <string name="update_frage">Gibeon Remote %2$s is available (installed: %1$s). Download and install now?</string>
+    <string name="update_frage">Gibeon OS %2$s is available (installed: %1$s). Download and install now?</string>
     <string name="update_installieren">Install</string>
     <string name="update_laedt">Loading … %1$d %%</string>
     <string name="update_fehler">The update could not be downloaded. Please try again later.</string>
-    <string name="update_erlauben">Allow Gibeon Remote to install apps, then tap “Update” again.</string>
+    <string name="update_erlauben">Allow Gibeon OS to install apps, then tap “Update” again.</string>
+    <string name="tab_pc">PC</string>
+    <string name="tab_kamera">Camera</string>
+    <string name="kamera_titel">Camera for Studio</string>
+    <string name="kamera_koppeln_text">Use your phone as a camera in Gibeon Studio – filling the frame, portrait and landscape.</string>
+    <string name="kamera_schritt1">In Studio, add a “Phone as camera” source</string>
+    <string name="kamera_schritt2">Tap “Scan QR code” here and scan the code from Studio</string>
+    <string name="kamera_schritt3">“Start camera” – the picture appears in Studio right away</string>
+    <string name="kamera_scannen">Scan QR code</string>
+    <string name="kamera_starten">Start camera</string>
+    <string name="kamera_stoppen">Stop</string>
+    <string name="kamera_wechseln">Switch</string>
+    <string name="kamera_neu">Pair again</string>
+    <string name="kamera_bereit">Ready</string>
+    <string name="kamera_verbindet">Connecting …</string>
+    <string name="kamera_live">Live · %1$d fps</string>
+    <string name="kamera_getrennt">Connection to Studio lost – still trying</string>
+    <string name="kamera_abgelaufen">Link expired – scan the QR code in Studio again</string>
+    <string name="kamera_keine">The camera cannot be opened</string>
+    <string name="kamera_kodierer">This phone cannot encode the video</string>
+    <string name="kamera_erlauben">The app needs the camera to film.</string>
+    <string name="kamera_gekoppelt">Connected to Studio</string>
+    <string name="kamera_hinweis">Just rotate the phone – Studio switches to portrait or landscape by itself. Stays on your home network.</string>
+    <string name="kein_studio_code">This is not a code from Gibeon Studio (or an older one without fingerprint – tap “New link” in Studio).</string>
 </resources>

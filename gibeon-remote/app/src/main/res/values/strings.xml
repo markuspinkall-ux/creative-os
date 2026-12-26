@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Gibeon Remote</string>
+    <string name="app_name">Gibeon OS</string>
     <string name="unterwegs">Unterwegs · über Server</string>
     <string name="heimnetz">Im Heimnetz</string>
     <string name="nicht_erreichbar">Nicht erreichbar</string>
@@ -64,9 +64,32 @@
     <string name="update_da">Update</string>
     <string name="update_suchen">Nach Updates suchen</string>
     <string name="update_keins">Du hast die neueste Fassung (%1$s).</string>
-    <string name="update_frage">Gibeon Remote %2$s ist da (installiert: %1$s). Jetzt laden und installieren?</string>
+    <string name="update_frage">Gibeon OS %2$s ist da (installiert: %1$s). Jetzt laden und installieren?</string>
     <string name="update_installieren">Installieren</string>
     <string name="update_laedt">Lädt … %1$d %%</string>
     <string name="update_fehler">Das Update ließ sich nicht laden. Bitte später noch einmal versuchen.</string>
-    <string name="update_erlauben">Erlaube Gibeon Remote, Apps zu installieren, und tippe dann noch einmal auf „Update“.</string>
+    <string name="update_erlauben">Erlaube Gibeon OS, Apps zu installieren, und tippe dann noch einmal auf „Update“.</string>
+    <string name="tab_pc">PC</string>
+    <string name="tab_kamera">Kamera</string>
+    <string name="kamera_titel">Kamera für Studio</string>
+    <string name="kamera_koppeln_text">Dein Handy als Kamera in Gibeon Studio – bildfüllend, im Hoch- und Querformat.</string>
+    <string name="kamera_schritt1">In Studio eine Quelle „Handy als Kamera“ hinzufügen</string>
+    <string name="kamera_schritt2">Hier auf „QR-Code scannen“ tippen und den Code aus Studio scannen</string>
+    <string name="kamera_schritt3">„Kamera starten“ – das Bild erscheint sofort in Studio</string>
+    <string name="kamera_scannen">QR-Code scannen</string>
+    <string name="kamera_starten">Kamera starten</string>
+    <string name="kamera_stoppen">Stoppen</string>
+    <string name="kamera_wechseln">Wechseln</string>
+    <string name="kamera_neu">Neu koppeln</string>
+    <string name="kamera_bereit">Bereit</string>
+    <string name="kamera_verbindet">Verbindet …</string>
+    <string name="kamera_live">Live · %1$d Bilder/s</string>
+    <string name="kamera_getrennt">Verbindung zu Studio unterbrochen – versucht es weiter</string>
+    <string name="kamera_abgelaufen">Link abgelaufen – QR-Code in Studio neu scannen</string>
+    <string name="kamera_keine">Die Kamera lässt sich nicht öffnen</string>
+    <string name="kamera_kodierer">Das Handy kann das Video nicht kodieren</string>
+    <string name="kamera_erlauben">Zum Filmen braucht die App die Kamera.</string>
+    <string name="kamera_gekoppelt">Mit Studio verbunden</string>
+    <string name="kamera_hinweis">Dreh das Handy einfach – Studio stellt sich selbst auf Hoch- oder Querformat um. Bleibt im Heimnetz.</string>
+    <string name="kein_studio_code">Das ist kein Code aus Gibeon Studio (oder ein älterer ohne Fingerabdruck – in Studio „Neuer Link“ tippen).</string>
 </resources>

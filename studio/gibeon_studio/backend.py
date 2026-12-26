@@ -1564,10 +1564,10 @@ class Studio(QObject):
                     it["w"] = max(0.05, min(1.0, hoehe * it["aspect"] / CANVAS_ASPECT))
         self._structure()
 
-    def _handy_ausrichtung(self, ebene, breite, hoehe, bw, bh, sitzung=None):
+    def _handy_ausrichtung(self, ebene, breite, hoehe, bw, bh, sitzung=None, drehung=0):
         """Passt die Ebene noch zur Haltung des Handys? Sonst einmal je Wechsel umstellen lassen.
         True: dieses Bild auslassen, gleich kommt die Ebene im neuen Format."""
-        hoch = handy.hochkant(breite, hoehe)
+        hoch = handy.hochkant(breite, hoehe, drehung)
         if hoch is None or hoch == (bh > bw):
             return False
         if self._handy_dreht.get(ebene) == (sitzung, hoch):
@@ -1581,7 +1581,8 @@ class Studio(QObject):
         ziel = self._handy_ziele.get(ebene)
         if not ziel:
             return
-        if self._handy_ausrichtung(ebene, info.get("breite"), info.get("hoehe"), ziel[1], ziel[2], info.get("neu")):
+        if self._handy_ausrichtung(ebene, info.get("breite"), info.get("hoehe"), ziel[1], ziel[2], info.get("neu"),
+                                   info.get("drehung", 0)):
             return                                  # gleich kommt die Ebene im neuen Format
         with self._handy_lock:
             web = self.mixer.web.get(ziel[0])
@@ -1596,7 +1597,8 @@ class Studio(QObject):
             if not alt:
                 try:
                     dek = handy.Dekoder(appsrc, bw, bh, engine.canvas_size(self.cfg["canvas"])[2],
-                                        info.get("codec", "avc1"), (info.get("breite", 1920), info.get("hoehe", 1080)))
+                                        info.get("codec", "avc1"), (info.get("breite", 1920), info.get("hoehe", 1080)),
+                                        info.get("drehung", 0))
                 except (RuntimeError, ValueError):
                     return
                 alt = (dek, appsrc, bw, bh, info.get("neu"))

@@ -262,3 +262,13 @@ def test_app_update_und_entsperren_eingebaut():
     a = (app / "java/de/gibeonos/remote/Aktualisierung.kt").read_text(encoding="utf-8")
     assert 'NUR_VON = "https://markuspinkall-ux.github.io/creative-os/"' in a
     assert "version.json" in (ROOT / ".github/workflows/gibeon-remote.yml").read_text(encoding="utf-8")
+
+
+def test_app_heisst_gibeon_os_und_hat_kamera():
+    app = ROOT / "gibeon-remote/app/src/main"
+    assert '<string name="app_name">Gibeon OS</string>' in (app / "res/values/strings.xml").read_text(encoding="utf-8")
+    k = (app / "java/de/gibeonos/remote/Kamera.kt").read_text(encoding="utf-8")
+    assert "MessageDigest.getInstance(\"SHA-256\")" in k and "erwartet.isEmpty() || f != erwartet" in k, "nur das Studio-Zertifikat aus dem QR-Code"
+    assert '.put("drehung", drehung)' in k and "BUFFER_FLAG_CODEC_CONFIG" in k
+    m = (app / "java/de/gibeonos/remote/MainActivity.kt").read_text(encoding="utf-8")
+    assert "private fun leisteUnten()" in m and "l.fingerabdruck.length != 64" in m

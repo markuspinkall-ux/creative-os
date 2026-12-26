@@ -44,7 +44,7 @@ SettingsPage {
                 spacing: 10
                 Text {
                     width: parent.width; wrapMode: Text.WordWrap
-                    text: I18n.tr("Öffne Gibeon Remote auf dem Handy, tippe auf „PC koppeln“ und halte die Kamera auf diesen Code.")
+                    text: I18n.tr("Öffne die App Gibeon OS auf dem Handy, tippe auf „PC koppeln“ und halte die Kamera auf diesen Code.")
                     color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 14; font.bold: true
                 }
                 Text {
@@ -164,7 +164,7 @@ SettingsPage {
                 spacing: 8
                 Text {
                     width: parent.width; wrapMode: Text.WordWrap
-                    text: I18n.tr("Mit der Handy-Kamera scannen und „GibeonRemote.apk“ installieren. Android fragt einmal, ob der Browser Apps installieren darf.")
+                    text: I18n.tr("Mit der Handy-Kamera scannen und die App Gibeon OS installieren. Android fragt einmal, ob der Browser Apps installieren darf.")
                     color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13
                 }
                 CButton { text: I18n.tr("Link öffnen"); onClicked: Qt.openUrlExternally(remote.apk) }

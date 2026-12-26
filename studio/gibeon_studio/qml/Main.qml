@@ -397,7 +397,7 @@ ApplicationWindow {
                                         Text {
                                             Layout.fillWidth: true
                                             wrapMode: Text.WordWrap
-                                            text: I18n.tr("QR-Code mit der Handy-Kamera scannen, „Kamera starten“ tippen. Beim ersten Mal warnt der Browser vor dem Zertifikat: „Erweitert“ › „Weiter“ – die Verbindung bleibt in deinem Heimnetz.")
+                                            text: I18n.tr("Am besten mit der App Gibeon OS: unten „Kamera“ › „QR-Code scannen“. Oder den Code mit der Handy-Kamera scannen und im Browser „Kamera starten“ tippen – dort warnt der Browser beim ersten Mal vor dem Zertifikat: „Erweitert“ › „Weiter“. Die Verbindung bleibt in deinem Heimnetz.")
                                             color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11
                                         }
                                     }
