@@ -1,13 +1,17 @@
 [
  {
   "datum": "2026-12-25",
-  "titel": "New Cut, PS5 Remote and tiptoi",
+  "titel": "Gibeon OS 5 “Jolly Jupiter”",
   "neu": [
+   "Gibeon OS 5 “Jolly Jupiter”: a big version jump – after Mercury, Venus, Earth and Mars the rocket now flies to Jupiter",
+   "New animated wallpaper “Jupiter”: a large pastel Jupiter slowly turns above the familiar Aurora waves – with light and shadow on the sphere, a shimmering ring and three moons that disappear behind the planet. “Aurora” can still be chosen under Appearance",
    "Cut completely rebuilt – on MLT, the engine of Kdenlive and Shotcut: unlimited video and audio tracks, a large monitor with source view and in/out points, smooth preview with sound (separate process), proxy clips for 4K, keyframes for position, size, rotation and opacity, color grading with color wheels (lift/gamma/gain), LUTs, green screen, stabilization and around 30 more effects, 11 transitions, a title editor with templates and credits, speed and reverse, detach audio, razor and slip tools, snapping, markers, J/K/L, export as MP4, H.265, WebM, ProRes, MP3 or WAV",
    "New app PS5 Remote: play your PS5 (or PS4) on the PC over the network – at home or on the go via PSN, with DualSense controller including rumble, up to 1080p at 60 fps, HDR; Gibeon's own fork of chiaki-ng in the light design and in German, in the start menu under Games",
    "New app tiptoi in the kids launcher (under Learning): pick books, games and puzzles for the tiptoi pen and load them onto the pen with one click, new versions with “Update all” – child-friendly with large tiles, without deleting; it does not appear in the normal start menu",
    "Start menu editor: Ctrl + right-click in the start menu (or right-click › “Edit start menu …”) – drag apps into another category or a folder, create, rename, move and delete your own categories, create and name folders. “Reset” brings back the usual order",
-   "Settings › AI updates: shows all installed AIs – Gibeon (speech recognition and voices), AI helper Qwen, TRELLIS and TRELLIS.2 in 3D Studio, image generator, music and voice clone – and whether a newer version exists; update one by one or all at once"
+   "Settings › AI updates: shows all installed AIs – Gibeon (speech recognition and voices), AI helper Qwen, TRELLIS and TRELLIS.2 in 3D Studio, image generator, music and voice clone – and whether a newer version exists; update one by one or all at once",
+   "Studio Broadcaster: phone as a camera – “+ Phone as camera” shows a QR code; scan it with your phone, tap “Start camera”, and the phone camera (front or back) arrives over your home network as its own layer – freely movable and resizable, in the stream and the recording too. Up to 1080p at 30 frames per second, encoded by the phone's graphics chip; during Wi-Fi dropouts Studio holds the last frame so the stream doesn't stutter",
+   "New app Gibeon VM (under Tools): virtual PCs in one click – test Gibeon OS (downloads the latest ISO itself), an ISO file (e.g. Windows or Linux) or empty; emulated hardware: modern PC, old PC with BIOS, laptop, without 3D graphics, Windows 11 with Secure Boot and TPM 2.0. Cores and memory via sliders, the PC runs in its own window"
   ],
   "verbessert": [
    "PS5 Remote in the Gibeon design: light Aurora background, glass bar with title at the top, rounded buttons and cards for the consoles – matching the rest of the system",
