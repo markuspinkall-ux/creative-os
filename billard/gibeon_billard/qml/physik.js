@@ -24,6 +24,12 @@ var TASCHEN = [
 ];
 var ECKE = 30, SEITE = 22;     // halbe Breite der Öffnungen entlang der Bande
 
+// Geräusche: die Physik merkt sich nur, was passiert ist; die Oberfläche spielt es ab und leert die Liste
+function klang(st, art, staerke) {
+    if (!st.klaenge) st.klaenge = [];
+    if (st.klaenge.length < 24) st.klaenge.push({ art: art, staerke: Math.max(0, Math.min(1, staerke)) });
+}
+
 function gruppeVon(n) { return n === 0 ? "weiss" : n === 8 ? "acht" : n < 8 ? "volle" : "halbe"; }
 
 function rng(seed) {
@@ -83,6 +89,7 @@ function stossen(st, winkel, kraft, effet) {
     w.vx = Math.cos(winkel) * v; w.vy = Math.sin(winkel) * v;
     st.effet = Math.max(-1, Math.min(1, effet || 0));
     st.stossRichtung = [Math.cos(winkel), Math.sin(winkel)];
+    klang(st, "stoss", 0.3 + 0.7 * kraft);
     st.ersterKontakt = -1; st.versenkt = []; st.bandeNachKontakt = false; st.effetFrei = st.effet !== 0;
     st.phase = "rollt";
     st.zug++;
@@ -104,10 +111,10 @@ function schritt(st, dt) {
         var nv = v - (ROLL + ZAEH * v) * dt;
         if (nv < STILL) { k.vx = 0; k.vy = 0; } else { k.vx *= nv / v; k.vy *= nv / v; }
         // Banden (nicht in den Taschenöffnungen)
-        if (k.y < R && !inOeffnungX(k.x)) { k.y = R; k.vy = -k.vy * BANDE; k.vx *= 0.96; bande(st, k); }
-        if (k.y > H - R && !inOeffnungX(k.x)) { k.y = H - R; k.vy = -k.vy * BANDE; k.vx *= 0.96; bande(st, k); }
-        if (k.x < R && !inOeffnungY(k.y)) { k.x = R; k.vx = -k.vx * BANDE; k.vy *= 0.96; bande(st, k); }
-        if (k.x > W - R && !inOeffnungY(k.y)) { k.x = W - R; k.vx = -k.vx * BANDE; k.vy *= 0.96; bande(st, k); }
+        if (k.y < R && !inOeffnungX(k.x)) { k.y = R; k.vy = -k.vy * BANDE; k.vx *= 0.96; bande(st, k, k.vy); }
+        if (k.y > H - R && !inOeffnungX(k.x)) { k.y = H - R; k.vy = -k.vy * BANDE; k.vx *= 0.96; bande(st, k, k.vy); }
+        if (k.x < R && !inOeffnungY(k.y)) { k.x = R; k.vx = -k.vx * BANDE; k.vy *= 0.96; bande(st, k, k.vx); }
+        if (k.x > W - R && !inOeffnungY(k.y)) { k.x = W - R; k.vx = -k.vx * BANDE; k.vy *= 0.96; bande(st, k, k.vx); }
         // Taschen
         for (var t = 0; t < TASCHEN.length; t++) {
             var T = TASCHEN[t], dx = k.x - T.x, dy = k.y - T.y;
@@ -131,6 +138,7 @@ function schritt(st, dt) {
             if (rel <= 0) continue;
             var imp = rel * (1 + KUGEL) / 2;
             a.vx -= imp * nx; a.vy -= imp * ny; b.vx += imp * nx; b.vy += imp * ny;
+            if (rel > 25) klang(st, "kugel", rel / (VMAX * 0.55));
             var weissIst = a.n === 0 ? a : b.n === 0 ? b : null, andere = weissIst === a ? b : a;
             if (weissIst && st.ersterKontakt < 0) {
                 st.ersterKontakt = andere.n;
@@ -146,7 +154,10 @@ function schritt(st, dt) {
     if (!rollt(st) && st.phase === "rollt") auswerten(st);
 }
 
-function bande(st, k) { if (st.ersterKontakt >= 0) st.bandeNachKontakt = true; }
+function bande(st, k, v) {
+    if (st.ersterKontakt >= 0) st.bandeNachKontakt = true;
+    if (Math.abs(v || 0) > 60) klang(st, "bande", Math.abs(v) / (VMAX * 0.6));
+}
 
 function naechsteTasche(k) {
     var best = 0, bd = 1e9;
@@ -158,6 +169,7 @@ function naechsteTasche(k) {
 }
 
 function versenken(st, k, tasche) {
+    klang(st, "tasche", 0.4 + Math.min(0.6, Math.sqrt(k.vx * k.vx + k.vy * k.vy) / VMAX));
     k.drin = true; k.vx = 0; k.vy = 0; k.tasche = tasche;
     st.versenkt.push(k.n);
 }

@@ -28,6 +28,7 @@ Window {
         property string modus: "computer"       // computer | zweit | training
         property int stufe: 1                   // 0 leicht, 1 mittel, 2 schwer
         property bool hilfe: true               // Hilfslinie mit Geisterkugel
+        property bool ton: true                 // Geräusche
         property int gespielt: 0
         property int gewonnen: 0
     }
@@ -100,6 +101,8 @@ Window {
         version++
     }
 
+    Klaenge { id: klaenge; an: prefs.ton; arten: ["kugel", "bande", "stoss", "tasche"] }
+
     // Physik: mehrere kleine Schritte pro Bild, damit schnelle Kugeln nicht durcheinander „tunneln“
     FrameAnimation {
         running: win.phase === "rollt" || win.laedt
@@ -112,6 +115,7 @@ Window {
                 var dt = Math.min(frameTime, 0.05)
                 var n = Math.max(4, Math.ceil(dt * 600))
                 for (var i = 0; i < n; i++) P.schritt(win.st, dt / n)
+                klaenge.abspielen(win.st)
                 if (win.st.phase !== "rollt") { win.nachDemStoss() }
                 win.version++
             }
@@ -204,6 +208,7 @@ Window {
         Row {
             anchors.right: parent.right; anchors.rightMargin: 24; anchors.verticalCenter: parent.verticalCenter
             spacing: 10
+            KnopfHell { text: prefs.ton ? I18n.tr("Ton an") : I18n.tr("Ton aus"); onClicked: prefs.ton = !prefs.ton }
             KnopfHell { text: I18n.tr("Neues Spiel"); onClicked: win.neuesSpiel() }
             KnopfHell { text: I18n.tr("Rückgängig"); enabled: win.verlauf.length > 0 && win.phase !== "rollt"; onClicked: win.rueckgaengig() }
             KnopfHell {

@@ -23,6 +23,12 @@ var BANDE = 0.78;
 var EINLOCH_TEMPO = 340;         // schneller rollt der Ball über das Loch hinweg
 var MAX_SCHLAEGE = 10;
 
+// Geräusche: die Physik merkt sich nur, was passiert ist; die Oberfläche spielt es ab und leert die Liste
+function klang(st, art, staerke) {
+    if (!st.klaenge) st.klaenge = [];
+    if (st.klaenge.length < 24) st.klaenge.push({ art: art, staerke: Math.max(0, Math.min(1, staerke)) });
+}
+
 function abstand(ax, ay, bx, by) { return Math.sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by)); }
 
 function inEllipse(o, x, y) {
@@ -78,6 +84,7 @@ function schlagen(st, winkel, kraft) {
     var v = VMAX * Math.pow(kraft, 1.2);
     s.vx = Math.cos(winkel) * v; s.vy = Math.sin(winkel) * v;
     s.schlaege++;
+    klang(st, "schlag", 0.25 + 0.75 * kraft);
     st.phase = "rollt";
     st.rollzeit = 0;
     st.meldung = null;
@@ -101,6 +108,7 @@ function strecke(s, ax, ay, bx, by, radius, faktor, wandVx, wandVy) {
     var rvx = s.vx - (wandVx || 0), rvy = s.vy - (wandVy || 0);
     var vn = rvx * nx + rvy * ny;
     if (vn < 0) {
+        s.prall = Math.max(s.prall || 0, -vn);
         rvx -= (1 + (faktor || BANDE)) * vn * nx; rvy -= (1 + (faktor || BANDE)) * vn * ny;
         s.vx = rvx + (wandVx || 0); s.vy = rvy + (wandVy || 0);
     }
@@ -161,6 +169,7 @@ function schritt(st, dt) {
         s.x += s.vx * dt; s.y += s.vy * dt;
 
         // Bande und Hindernisse
+        s.prall = 0; s.pilzPrall = 0;
         vieleckKanten(s, b.rand);
         for (var n = 0; n < b.teile.length; n++) {
             var o = b.teile[n];
@@ -170,9 +179,11 @@ function schritt(st, dt) {
             else if (o.t === "wasser" && inEllipse(o, s.x, s.y)) { untergehen(st, s, "Ins Wasser – 1 Strafschlag"); break; }
             else if (o.t === "sog" && abstand(s.x, s.y, o.x, o.y) < o.r) { untergehen(st, s, "Vom Schwarzen Loch verschluckt – 1 Strafschlag"); break; }
             else if (o.t === "portal" && !s.portalSperre && abstand(s.x, s.y, o.x1, o.y1) < 16) {
-                s.x = o.x2; s.y = o.y2; s.portalSperre = 0.25;
+                s.x = o.x2; s.y = o.y2; s.portalSperre = 0.25; klang(st, "portal", 0.7);
             }
         }
+        if (s.prall > 35) klang(st, "wand", s.prall / (VMAX * 0.7));
+        if (s.pilzPrall > 35) klang(st, "pilz", s.pilzPrall / (VMAX * 0.7));
         if (s.portalSperre) { s.portalSperre -= dt; if (s.portalSperre <= 0) s.portalSperre = 0; }
         muehlen(st, s, b);
         // Sicherheitsnetz: Ball außerhalb der Bande (sehr schneller Ball) → zurück an die Stelle vor dem Schlag
@@ -182,7 +193,7 @@ function schritt(st, dt) {
         var dl = abstand(s.x, s.y, b.loch[0], b.loch[1]);
         if (dl < LOCH && s.sinkt === 0) {
             var vv = Math.sqrt(s.vx * s.vx + s.vy * s.vy);
-            if (vv < EINLOCH_TEMPO) { s.sinkt = 0.35; s.untergang = false; s.vx = 0; s.vy = 0; s.x = b.loch[0]; s.y = b.loch[1]; }
+            if (vv < EINLOCH_TEMPO) { klang(st, "loch", 0.8); s.sinkt = 0.35; s.untergang = false; s.vx = 0; s.vy = 0; s.x = b.loch[0]; s.y = b.loch[1]; }
             else {                                  // zu schnell: Ball springt über den Rand, leicht abgelenkt
                 var nx = (s.x - b.loch[0]) / (dl || 1), ny = (s.y - b.loch[1]) / (dl || 1);
                 s.vx += nx * vv * 0.12; s.vy += ny * vv * 0.12;
@@ -198,7 +209,7 @@ function schritt(st, dt) {
         var nx2 = dx / d, ny2 = dy / d, ueber = (2 * BALL - d) / 2;
         p.x -= nx2 * ueber; p.y -= ny2 * ueber; q.x += nx2 * ueber; q.y += ny2 * ueber;
         var rel = (p.vx - q.vx) * nx2 + (p.vy - q.vy) * ny2;
-        if (rel > 0) { var imp = rel * 0.95; p.vx -= imp * nx2; p.vy -= imp * ny2; q.vx += imp * nx2; q.vy += imp * ny2; }
+        if (rel > 0) { if (rel > 25) klang(st, "ball", rel / (VMAX * 0.6)); var imp = rel * 0.95; p.vx -= imp * nx2; p.vy -= imp * ny2; q.vx += imp * nx2; q.vy += imp * ny2; }
     }
     if (st.phase === "rollt") {
         // Sicherung: kreist ein Ball endlos (Planet, Welle, Mühle), bleibt er nach 12 s liegen
@@ -229,10 +240,11 @@ function pilz(s, x, y, r, faktor) {
     var nx = dx / d, ny = dy / d;
     s.x = x + nx * min; s.y = y + ny * min;
     var vn = s.vx * nx + s.vy * ny;
-    if (vn < 0) { s.vx -= (1 + faktor) * vn * nx; s.vy -= (1 + faktor) * vn * ny; }
+    if (vn < 0) { s.pilzPrall = Math.max(s.pilzPrall || 0, -vn); s.vx -= (1 + faktor) * vn * nx; s.vy -= (1 + faktor) * vn * ny; }
 }
 
 function untergehen(st, s, text) {
+    klang(st, text.indexOf("Wasser") >= 0 ? "wasser" : "sog", 0.8);
     s.sinkt = 0.5; s.untergang = true; s.vx = 0; s.vy = 0;
     st.meldung = { t: text, a: [] };
 }

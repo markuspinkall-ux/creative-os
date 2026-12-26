@@ -33,6 +33,7 @@ Window {
         property int farbe2: 1
         property string reihenfolge: "schlag"   // schlag | bahn
         property int anzahl: 2                  // 1 = allein, 2 = zu zweit
+        property bool ton: true                 // Geräusche
         property string kurs: "garten"
         property string bestwerte: "{}"         // { kurs: niedrigste Gesamtzahl }
     }
@@ -149,6 +150,8 @@ Window {
         bahnBild.requestPaint()
     }
 
+    Klaenge { id: klaenge; an: prefs.ton; arten: ["schlag", "wand", "ball", "pilz", "loch", "wasser", "sog", "portal"] }
+
     // Physik: mehrere kleine Schritte pro Bild; läuft auch, damit sich Windmühlen und Wellen bewegen
     FrameAnimation {
         running: win.ansicht === "spiel" && win.st !== null && win.visible
@@ -158,6 +161,7 @@ Window {
             var vorher = win.st.phase
             var n = Math.max(3, Math.ceil(dt * 360))
             for (var i = 0; i < n; i++) S.schritt(win.st, dt / n)
+            klaenge.abspielen(win.st)
             if (win.st.phase === "zielen" || vorher === "rollt" || win.st.phase === "rollt") win.version++
             if (vorher !== "bahnEnde" && win.st.phase === "bahnEnde") bahnEndeTimer.restart()
             win.kameraNachfuehren(dt)
@@ -216,6 +220,7 @@ Window {
             visible: win.ansicht === "spiel"
             anchors.right: parent.right; anchors.rightMargin: 24; anchors.verticalCenter: parent.verticalCenter
             spacing: 10
+            KnopfHell { text: prefs.ton ? I18n.tr("Ton an") : I18n.tr("Ton aus"); onClicked: prefs.ton = !prefs.ton }
             KnopfHell { text: I18n.tr("Kurs wechseln"); onClicked: { bahnEndeTimer.stop(); win.ansicht = "start" } }
             KnopfHell { text: I18n.tr("Neue Runde"); onClicked: { bahnEndeTimer.stop(); win.rundeStarten() } }
         }
@@ -496,8 +501,9 @@ Window {
                     onPositionChanged: (mouse) => { if (win.zielt) win.zugJetzt = Qt.point(mouse.x, mouse.y) }
                     onReleased: (mouse) => {
                         if (!win.zielt || mouse.button !== Qt.LeftButton) return
+                        var kraft = win.zielKraft, winkel = win.zielWinkel   // vor dem Zurücksetzen merken
                         win.zielt = false
-                        if (win.zielKraft > 0.04) { S.schlagen(win.st, win.zielWinkel, win.zielKraft); win.version++ }
+                        if (kraft > 0.04) { S.schlagen(win.st, winkel, kraft); win.version++ }
                     }
                 }
               }
