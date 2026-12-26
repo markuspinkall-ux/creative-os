@@ -32,11 +32,12 @@ class Apps(QAbstractListModel):
 
     def roleNames(self):
         return {i + 256: QByteArray(n.encode()) for i, n in enumerate(
-            ["name", "icon", "desktopId", "letter", "comment", "isFolder", "folderIcons", "folderCount", "foreign"])}
+            ["name", "icon", "desktopId", "letter", "comment", "isFolder", "folderIcons", "folderCount", "foreign", "kategorie"])}
 
     def data(self, index, role):
         n, d, ic, _p = ROWS[index.row()]
-        return {256: n, 257: ic, 258: d, 259: n[0], 260: "", 261: False, 262: [], 263: 0, 264: False}.get(role)
+        return {256: n, 257: ic, 258: d, 259: n[0], 260: "", 261: False, 262: [], 263: 0, 264: False,
+                265: "Büro"}.get(role)
 
     folder = Property(str, lambda self: "", notify=folderChanged)
     folderName = Property(str, lambda self: "", notify=folderChanged)
@@ -47,6 +48,12 @@ class Apps(QAbstractListModel):
 
     @Slot(result=bool)
     def hasKids(self): return True
+
+    @Slot(result=bool)
+    def kannSortieren(self): return False
+
+    @Slot(str, str, bool, result=bool)
+    def einreihen(self, d, ziel, dahinter): calls.append(("einreihen", d, ziel, dahinter)); return True
 
     @Slot(str, result=bool)
     def isKidApp(self, d): return False
