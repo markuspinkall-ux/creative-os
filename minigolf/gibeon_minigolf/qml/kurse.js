@@ -1,5 +1,5 @@
 .pragma library
-// Die vier Kurse mit je 9 Bahnen. Spielfeld 880 × 600, Bande als Vieleck (im Uhrzeigersinn).
+// Die Kurse mit je 9 Bahnen. Spielfeld 880 × 600 (große Bahnen: eigenes groesse: [B, H]), Bande als Vieleck.
 // Die Bahnen werden in tests/test_minigolf.py mit Probeschlägen auf Lösbarkeit geprüft.
 
 function R(x, y, w, h) { return [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]; }
@@ -125,4 +125,62 @@ var WELTRAUM = {
     ]
 };
 
-var KURSE = [GARTEN, STRAND, EIS, WELTRAUM];
+// Eine Bahn größer ziehen (für die großen Bahnen im Abenteuerpark)
+function vergroessern(b, sx, sy, groesse) {
+    function p(q) { return [80 + (q[0] - 80) * sx, 80 + (q[1] - 80) * sy]; }
+    var m = Math.min(sx, sy);
+    return { name: b.name, par: b.par + 1, groesse: groesse, rand: b.rand.map(p), abschlag: p(b.abschlag), loch: p(b.loch),
+             teile: b.teile.map(function (o) {
+                 var n = {}; for (var k in o) n[k] = o[k];
+                 if (o.x !== undefined) { var q = p([o.x, o.y]); n.x = q[0]; n.y = q[1]; }
+                 if (o.rx) { n.rx = o.rx * sx; n.ry = o.ry * sy; }
+                 if (o.r) n.r = o.r * m;
+                 if (o.l) n.l = o.l * m;
+                 if (o.punkte) n.punkte = o.punkte.map(p);
+                 return n;
+             }) };
+}
+
+var PARK = {
+    id: "park", name: "Abenteuerpark", stufe: "Riesig", reibung: 1, gross: true,
+    text: "Neun große Bahnen über mehrere Bildschirme – die Kamera folgt dem Ball",
+    farben: { rasen1: "#d6efc4", rasen2: "#ade0b2", bande: "#ffffff", grund: "#f3f2fb" },
+    bahnen: [
+        { name: "Die lange Gerade", par: 3, groesse: [1700, 700], rand: R(80, 220, 1540, 260), abschlag: [170, 350], loch: [1530, 350],
+          teile: [{ t: "pilz", x: 620, y: 300, r: 18 }, { t: "pilz", x: 920, y: 405, r: 18 }, { t: "sand", x: 1220, y: 350, rx: 80, ry: 50 }] },
+        { name: "Großes U", par: 4, groesse: [1400, 1000],
+          rand: [[80, 80], [1320, 80], [1320, 920], [80, 920], [80, 640], [1060, 640], [1060, 360], [80, 360]],
+          abschlag: [170, 220], loch: [170, 780],
+          teile: [{ t: "muehle", x: 1190, y: 500, l: 200, w: 14, tempo: 0.2 }, { t: "sand", x: 620, y: 780, rx: 100, ry: 55 },
+                  { t: "pilz", x: 620, y: 220, r: 20 }] },
+        { name: "Seenplatte", par: 4, groesse: [1800, 1000], rand: R(80, 80, 1640, 840), abschlag: [180, 500], loch: [1620, 500],
+          teile: [{ t: "wasser", x: 540, y: 500, rx: 140, ry: 220 }, { t: "wasser", x: 1000, y: 230, rx: 160, ry: 120 },
+                  { t: "wasser", x: 1000, y: 770, rx: 160, ry: 120 }, { t: "wasser", x: 1390, y: 500, rx: 100, ry: 190 },
+                  { t: "pilz", x: 1000, y: 500, r: 16 }] },
+        { name: "Mühlental", par: 4, groesse: [1800, 700], rand: R(80, 150, 1640, 400), abschlag: [170, 350], loch: [1630, 350],
+          teile: [wand(480, 150, 40, 140), wand(480, 410, 40, 140), { t: "muehle", x: 500, y: 350, l: 170, w: 14, tempo: 0.2 },
+                  wand(880, 150, 40, 140), wand(880, 410, 40, 140), { t: "muehle", x: 900, y: 350, l: 170, w: 14, tempo: -0.24 },
+                  wand(1280, 150, 40, 140), wand(1280, 410, 40, 140), { t: "muehle", x: 1300, y: 350, l: 170, w: 14, tempo: 0.28 }] },
+        { name: "Brandung", par: 4, groesse: [1600, 1000], rand: R(80, 80, 1440, 840), abschlag: [180, 830], loch: [1420, 190],
+          teile: [{ t: "welle", x: 430, y: 80, w: 300, h: 840, fx: 0, fy: 500, takt: 2.4 },
+                  { t: "welle", x: 880, y: 80, w: 260, h: 840, fx: 0, fy: -520, takt: 2.0 },
+                  { t: "sand", x: 1260, y: 620, rx: 100, ry: 60 }, { t: "pilz", x: 1250, y: 330, r: 16 }] },
+        vergroessern(GARTEN.bahnen[8], 1.75, 1.8, [1420, 1000]),
+        { name: "Portalsprung", par: 4, groesse: [1800, 1000], rand: R(80, 80, 1640, 840), abschlag: [200, 500], loch: [1600, 780],
+          teile: [wand(880, 80, 40, 840), { t: "portal", x1: 720, y1: 500, x2: 1080, y2: 500 },
+                  { t: "pilz", x: 560, y: 360, r: 16 }, { t: "pilz", x: 560, y: 640, r: 16 },
+                  { t: "wasser", x: 1360, y: 340, rx: 130, ry: 100 }, { t: "pilz", x: 1380, y: 640, r: 18 }] },
+        { name: "Sanddünen", par: 4, groesse: [1700, 900],
+          rand: [[80, 80], [1000, 80], [1000, 480], [1620, 480], [1620, 820], [80, 820]], abschlag: [180, 180], loch: [1520, 660],
+          teile: [{ t: "sand", x: 520, y: 460, rx: 200, ry: 120 }, { t: "sand", x: 1150, y: 690, rx: 110, ry: 70 },
+                  { t: "pilz", x: 820, y: 250, r: 16 }, { t: "pilz", x: 300, y: 660, r: 16 }] },
+        { name: "Großes Finale", par: 5, groesse: [2000, 1200], rand: R(80, 80, 1840, 1040), abschlag: [200, 1000], loch: [1800, 200],
+          teile: [{ t: "wasser", x: 700, y: 520, rx: 220, ry: 160 }, { t: "muehle", x: 1120, y: 300, l: 220, w: 14, tempo: 0.2 },
+                  { t: "welle", x: 1320, y: 480, w: 300, h: 380, fx: -420, fy: 0, takt: 2.2 }, { t: "sand", x: 1500, y: 960, rx: 120, ry: 60 },
+                  { t: "pilz", x: 400, y: 620, r: 22 }, { t: "pilz", x: 1000, y: 820, r: 22 }, { t: "pilz", x: 1640, y: 420, r: 18 },
+                  wand(1260, 700, 400, 40)] },
+    ]
+};
+PARK.bahnen[5].name = "Riesenschlange";
+
+var KURSE = [GARTEN, STRAND, EIS, WELTRAUM, PARK];

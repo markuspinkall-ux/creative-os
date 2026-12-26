@@ -39,6 +39,18 @@ Window {
 
     property string ansicht: "start"            // start | spiel
     property bool neuerBestwert: false
+    // Kamera für große Bahnen (Weltkoordinaten der Bildmitte)
+    readonly property var groesse: { win.version; return win.st ? (S.aktuelleBahn(win.st).groesse || [880, 600]) : [880, 600] }
+    readonly property real sichtB: bahnRahmen.width - 24
+    readonly property real sichtH: bahnRahmen.height - 76
+    readonly property real grundZoom: Math.min(sichtB / 880, sichtH / 600)
+    readonly property real ganzZoom: Math.min(sichtB / groesse[0], sichtH / groesse[1])
+    readonly property bool grosseBahn: ganzZoom < grundZoom * 0.98
+    property bool uebersicht: false
+    readonly property real zoomZiel: grosseBahn && !uebersicht ? grundZoom : ganzZoom
+    property real zoom: 1
+    property real camX: 440
+    property real camY: 300
     readonly property bool zuZweit: { win.version; return win.st ? win.st.spieler.length > 1 : prefs.anzahl > 1 }
     property var st: null
     property int version: 0
@@ -76,7 +88,32 @@ Window {
                 I18n.tr("Schwer"),
                 I18n.tr("Weltraum"),
                 I18n.tr("Planeten ziehen den Ball mit ihrer Schwerkraft an"),
+                I18n.tr("Abenteuerpark"), I18n.tr("Neun große Bahnen über mehrere Bildschirme – die Kamera folgt dem Ball"), I18n.tr("Riesig"),
                 I18n.tr("Knifflig")]
+    }
+
+    // Ziel der Kamera: rollender Ball, sonst der Ball, der dran ist
+    function kameraZiel() {
+        var b = S.aktuelleBahn(st), ziel = null
+        st.spieler.forEach(function (s) { if (s.aufBahn && !s.fertig && (s.vx !== 0 || s.vy !== 0) && !ziel) ziel = [s.x, s.y] })
+        if (!ziel) { var s0 = st.spieler[st.dran]; ziel = s0 && s0.aufBahn && !s0.fertig ? [s0.x, s0.y] : b.abschlag }
+        return ziel
+    }
+    function kameraNachfuehren(dt, sofort) {
+        if (!st) return
+        var z = kameraZiel(), f = sofort ? 1 : Math.min(1, dt * 3.2)
+        zoom += (zoomZiel - zoom) * (sofort ? 1 : Math.min(1, dt * 5))
+        // halbe Sicht in Weltkoordinaten; Kamera so begrenzen, dass die Bahn den Rahmen füllt
+        var hb = sichtB / 2 / zoom, hh = sichtH / 2 / zoom, W = groesse[0], H = groesse[1]
+        var zx = W <= 2 * hb ? W / 2 : Math.max(hb, Math.min(W - hb, z[0]))
+        var zy = H <= 2 * hh ? H / 2 : Math.max(hh, Math.min(H - hh, z[1]))
+        camX += (zx - camX) * f; camY += (zy - camY) * f
+    }
+    function bahnZeigen() {
+        // große Bahn: kurz die ganze Bahn zeigen, dann zum Ball fliegen
+        uebersicht = grosseBahn
+        zoom = ganzZoom; camX = groesse[0] / 2; camY = groesse[1] / 2
+        if (grosseBahn) vorschauTimer.restart()
     }
 
     function rundeStarten() {
@@ -87,6 +124,8 @@ Window {
         else
             st = S.neueRunde(kurs, [n1, n2], [ballFarben[prefs.farbe1], ballFarben[prefs.farbe2]], prefs.reihenfolge)
         neuerBestwert = false
+        version++
+        bahnZeigen()
         zielt = false
         ansicht = "spiel"
         version++
@@ -96,6 +135,8 @@ Window {
     function naechsteBahn() {
         bahnEndeTimer.stop()
         S.naechsteBahn(st)
+        version++
+        if (st.phase !== "ende") bahnZeigen()
         if (st.phase === "ende") {
             var gesamt = st.spieler.map(function (s) { return S.summe(s) })
             var b = {}
@@ -119,10 +160,12 @@ Window {
             for (var i = 0; i < n; i++) S.schritt(win.st, dt / n)
             if (win.st.phase === "zielen" || vorher === "rollt" || win.st.phase === "rollt") win.version++
             if (vorher !== "bahnEnde" && win.st.phase === "bahnEnde") bahnEndeTimer.restart()
+            win.kameraNachfuehren(dt)
             spielfeld.requestPaint()
         }
     }
     Timer { id: bahnEndeTimer; interval: 3200; onTriggered: win.naechsteBahn() }
+    Timer { id: vorschauTimer; interval: 1700; onTriggered: win.uebersicht = false }
 
     // ---- Hintergrund ----------------------------------------------------------------------------
     Canvas {
@@ -204,7 +247,7 @@ Window {
             Grid {
                 id: kursGitter
                 width: parent.width
-                columns: width > 1000 ? 4 : 2
+                columns: width > 1150 ? 5 : 3
                 spacing: 18
                 Repeater {
                     model: K.KURSE
@@ -230,10 +273,11 @@ Window {
                             onWidthChanged: requestPaint()
                             onPaint: {
                                 var c = getContext("2d"); c.reset()
-                                var b = modelData.bahnen[modelData.id === "garten" ? 2 : modelData.id === "strand" ? 7 : modelData.id === "eis" ? 3 : 8]
-                                var sk = Math.min(width / 880, height / 600) * 1.05
+                                var b = modelData.bahnen[modelData.id === "garten" ? 2 : modelData.id === "strand" ? 7 : modelData.id === "eis" ? 3 : modelData.id === "park" ? 1 : 8]
+                                var gw = (b.groesse || [880, 600])[0], gh = (b.groesse || [880, 600])[1]
+                                var sk = Math.min(width / gw, height / gh) * 1.05
                                 c.fillStyle = modelData.farben.grund; c.fillRect(0, 0, width, height)
-                                c.save(); c.translate((width - 880 * sk) / 2, (height - 600 * sk) / 2); c.scale(sk, sk)
+                                c.save(); c.translate((width - gw * sk) / 2, (height - gh * sk) / 2); c.scale(sk, sk)
                                 win.zeichneBahn(c, modelData, b, false)
                                 c.restore()
                             }
@@ -246,7 +290,7 @@ Window {
                             Text {
                                 text: { var bw = win.bestwert(modelData.id)
                                     return I18n.tr(modelData.stufe) + " · " + (bw ? I18n.tr("Bestwert {0}").replace("{0}", bw) : I18n.tr("noch nicht gespielt")) }
-                                color: modelData.id === "garten" ? "#1c7a52" : modelData.id === "strand" ? "#b85a1f" : modelData.id === "eis" ? "#2459d6" : "#6b3fa0"
+                                color: modelData.id === "garten" ? "#1c7a52" : modelData.id === "strand" ? "#b85a1f" : modelData.id === "eis" ? "#2459d6" : modelData.id === "park" ? "#1f6f7a" : "#6b3fa0"
                                 font.family: win.font; font.pixelSize: 12; font.bold: true
                             }
                         }
@@ -413,10 +457,18 @@ Window {
             clip: true
 
             Item {
+              id: sicht
+              width: parent.width; height: 24 + win.sichtH
+              clip: true
+              Item {
                 id: feld
-                width: 880; height: 600
-                anchors.centerIn: parent
-                scale: Math.min((bahnRahmen.width - 24) / 880, (bahnRahmen.height - 70) / 600)
+                width: win.groesse[0]; height: win.groesse[1]
+                transformOrigin: Item.TopLeft
+                scale: win.zoom
+                x: 12 + win.sichtB / 2 - win.camX * win.zoom
+                y: 12 + win.sichtH / 2 - win.camY * win.zoom
+                onWidthChanged: bahnBild.requestPaint()
+                onHeightChanged: bahnBild.requestPaint()
                 Canvas {
                     id: bahnBild
                     anchors.fill: parent
@@ -448,15 +500,63 @@ Window {
                         if (win.zielKraft > 0.04) { S.schlagen(win.st, win.zielWinkel, win.zielKraft); win.version++ }
                     }
                 }
+              }
+            }
+
+            // Zeiger zum Loch, wenn es außerhalb der Sicht liegt
+            Item {
+                id: lochZeiger
+                readonly property var loch: { win.version; return win.st ? S.aktuelleBahn(win.st).loch : [0, 0] }
+                readonly property real px: feld.x + loch[0] * win.zoom
+                readonly property real py: feld.y + loch[1] * win.zoom
+                readonly property bool aussen: px < 12 || py < 12 || px > 12 + win.sichtB || py > 12 + win.sichtH
+                readonly property real mx: 12 + win.sichtB / 2
+                readonly property real my: 12 + win.sichtH / 2
+                readonly property real winkel: Math.atan2(py - my, px - mx)
+                visible: win.ansicht === "spiel" && aussen && win.st && win.st.phase !== "ende"
+                width: 46; height: 46
+                x: Math.max(14, Math.min(12 + win.sichtB - 60, px - 23))
+                y: Math.max(14, Math.min(12 + win.sichtH - 60, py - 23))
+                Rectangle {
+                    anchors.fill: parent; radius: 23; color: "#ffffff"
+                    border.color: Qt.rgba(79 / 255, 91 / 255, 227 / 255, 0.35); border.width: 2
+                }
+                Canvas {
+                    anchors.fill: parent
+                    rotation: lochZeiger.winkel * 180 / Math.PI
+                    onPaint: {
+                        var c = getContext("2d"); c.reset()
+                        c.fillStyle = "#4f5be3"
+                        c.beginPath(); c.moveTo(40, 23); c.lineTo(31, 17); c.lineTo(31, 29); c.closePath(); c.fill()
+                    }
+                }
+                Canvas {
+                    anchors.fill: parent
+                    onPaint: {
+                        var c = getContext("2d"); c.reset()
+                        c.strokeStyle = "#1b1f3a"; c.lineWidth = 2; c.lineCap = "round"
+                        c.beginPath(); c.moveTo(19, 33); c.lineTo(19, 13); c.stroke()
+                        c.fillStyle = "#4f5be3"; c.beginPath(); c.moveTo(19, 13); c.lineTo(29, 17); c.lineTo(19, 21); c.closePath(); c.fill()
+                        c.fillStyle = "#1b1f3a"; c.beginPath(); c.ellipse(13, 31, 12, 5); c.fill()
+                    }
+                }
+                Accessible.role: Accessible.Indicator
+                Accessible.name: I18n.tr("Richtung zum Loch")
+            }
+            KnopfHell {
+                visible: win.grosseBahn
+                anchors.right: kraftAnzeige.left; anchors.rightMargin: 10; anchors.verticalCenter: kraftAnzeige.verticalCenter
+                text: win.uebersicht ? I18n.tr("Zum Ball") : I18n.tr("Ganze Bahn zeigen")
+                onClicked: { vorschauTimer.stop(); win.uebersicht = !win.uebersicht }
             }
 
             // Hinweis und Kraft
             Rectangle {
                 anchors.left: parent.left; anchors.bottom: parent.bottom; anchors.margins: 18
-                height: 40; radius: 14; width: hinweis.implicitWidth + 28
+                height: 40; radius: 14; width: Math.min(hinweis.implicitWidth + 28, bahnRahmen.width - 36 - 260 - (win.grosseBahn ? 180 : 0))
                 color: Qt.rgba(1, 1, 1, 0.9); border.color: Qt.rgba(27 / 255, 31 / 255, 58 / 255, 0.08)
                 Text {
-                    id: hinweis; anchors.centerIn: parent
+                    id: hinweis; anchors.centerIn: parent; width: Math.min(implicitWidth, parent.width - 28); elide: Text.ElideRight
                     text: { win.version
                         var m = win.st ? win.tr2(win.st.meldung) : ""
                         return m || I18n.tr("Irgendwo auf die Bahn drücken, nach hinten ziehen und loslassen – je weiter, desto fester") }
@@ -464,6 +564,7 @@ Window {
                 }
             }
             Rectangle {
+                id: kraftAnzeige
                 anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 18
                 height: 40; radius: 14; width: 250
                 color: Qt.rgba(1, 1, 1, 0.9); border.color: Qt.rgba(27 / 255, 31 / 255, 58 / 255, 0.08)
@@ -668,6 +769,7 @@ Window {
     Item {
         focus: true
         Keys.onEscapePressed: win.zielt = false
+        Keys.onSpacePressed: if (win.grosseBahn) { vorschauTimer.stop(); win.uebersicht = !win.uebersicht }
     }
 
     function kurz(name) {
@@ -693,17 +795,18 @@ Window {
 
     // Die feste Bahn (alles, was sich nicht bewegt)
     function zeichneBahn(c, kurs, b, voll) {
-        var f = kurs.farben
-        c.fillStyle = f.grund; c.fillRect(0, 0, 880, 600)
+        var f = kurs.farben, W = (b.groesse || [880, 600])[0], H = (b.groesse || [880, 600])[1]
+        var flaeche = W * H / (880 * 600)
+        c.fillStyle = f.grund; c.fillRect(0, 0, W, H)
         // Deko: zarte Kreise wie Blüten / Sterne
         if (kurs.dunkel) {
             c.fillStyle = "rgba(255,255,255,0.6)"
-            for (var s = 0; s < 70; s++) { var sx = (s * 137) % 880, sy = (s * 251) % 600; c.fillRect(sx, sy, s % 3 === 0 ? 2 : 1, s % 3 === 0 ? 2 : 1) }
+            for (var s = 0; s < 70 * flaeche; s++) { var sx = (s * 137) % W, sy = (s * 251) % H; c.fillRect(sx, sy, s % 3 === 0 ? 2 : 1, s % 3 === 0 ? 2 : 1) }
         } else {
             var deko = kurs.id === "garten" ? ["#ffd9e8", "#e8dcff", "#ffe7cf"] : kurs.id === "strand" ? ["#cdeef7", "#fff1d6", "#ffe0d2"] : ["#ffffff", "#dceaff", "#e8e3ff"]
-            for (var d = 0; d < 6; d++) {
+            for (var d = 0; d < 6 * flaeche; d++) {
                 c.fillStyle = deko[d % 3]; c.globalAlpha = 0.6
-                c.beginPath(); c.arc((d * 173 + 60) % 880, (d * 211 + 40) % 600, 22 + (d * 7) % 26, 0, Math.PI * 2); c.fill()
+                c.beginPath(); c.arc((d * 173 + 60) % W, (d * 211 + 40) % H, 22 + (d * 7) % 26, 0, Math.PI * 2); c.fill()
             }
             c.globalAlpha = 1
         }
@@ -713,13 +816,13 @@ Window {
         pfad(c, b.rand); c.lineJoin = "round"; c.lineWidth = 32; c.strokeStyle = f.bande; c.stroke()
         c.restore()
         pfad(c, b.rand)
-        var g = c.createLinearGradient(0, 0, 880, 600)
+        var g = c.createLinearGradient(0, 0, W, H)
         g.addColorStop(0, f.rasen1); g.addColorStop(1, f.rasen2)
         c.fillStyle = g; c.fill()
         // Mähstreifen
         c.save(); pfad(c, b.rand); c.clip()
         c.fillStyle = kurs.dunkel ? "rgba(255,255,255,0.035)" : "rgba(255,255,255,0.13)"
-        for (var x = -600; x < 1500; x += 60) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 30, 0); c.lineTo(x + 30 - 420, 600); c.lineTo(x - 420, 600); c.closePath(); c.fill() }
+        for (var x = -H; x < W + H; x += 60) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 30, 0); c.lineTo(x + 30 - 0.7 * H, H); c.lineTo(x - 0.7 * H, H); c.closePath(); c.fill() }
         c.restore()
         // Hindernisse (fest)
         b.teile.forEach(function (o) {
