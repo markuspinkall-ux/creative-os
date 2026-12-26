@@ -700,6 +700,11 @@ COPY billard/gibeon_billard /usr/lib/gibeon-billard/gibeon_billard
 COPY --chmod=755 billard/bin/gibeon-billard /usr/bin/gibeon-billard
 COPY billard/gibeon-billard.desktop /usr/share/applications/gibeon-billard.desktop
 COPY billard/gibeon-billard.svg /usr/share/icons/hicolor/scalable/apps/gibeon-billard.svg
+# Minigolf: vier Kurse mit je 9 Bahnen, abwechselnd zu zweit
+COPY minigolf/gibeon_minigolf /usr/lib/gibeon-minigolf/gibeon_minigolf
+COPY --chmod=755 minigolf/bin/gibeon-minigolf /usr/bin/gibeon-minigolf
+COPY minigolf/gibeon-minigolf.desktop /usr/share/applications/gibeon-minigolf.desktop
+COPY minigolf/gibeon-minigolf.svg /usr/share/icons/hicolor/scalable/apps/gibeon-minigolf.svg
 # Christmas Songs: Weihnachtslieder im Vollbild über alle Monitore. Bewusst ohne Startmenü-Eintrag
 # für alle – wer es haben will, legt es mit „gibeon-christmas --installieren“ ins eigene Startmenü.
 COPY christmas/gibeon_christmas /usr/lib/gibeon-christmas/gibeon_christmas
@@ -1075,6 +1080,7 @@ RUN python3 /tmp/qml-check.py \
         /usr/lib/gibeon-vm/gibeon_vm/qml/Main.qml \
         /usr/lib/gibeon-solitaire/gibeon_solitaire/qml/Main.qml \
         /usr/lib/gibeon-billard/gibeon_billard/qml/Main.qml \
+        /usr/lib/gibeon-minigolf/gibeon_minigolf/qml/Main.qml \
         /usr/lib/gibeon-christmas/gibeon_christmas/qml/Bildschirm.qml \
         /usr/lib/gibeon-christmas/gibeon_christmas/qml/Schnee.qml \
         /usr/lib/creative-media/creative_media/qml/Main.qml \

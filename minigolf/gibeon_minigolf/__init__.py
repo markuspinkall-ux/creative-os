@@ -1,0 +1,1 @@
+"""Minigolf für Gibeon OS."""
