@@ -1,0 +1,75 @@
+#!/usr/bin/python3
+"""Root-Teil der Gibeon Datenrettung (über pkexec): liest eine Speicherkarte EINMAL komplett mit
+GNU ddrescue in eine Datei im Ordner des Benutzers. Die Karte wird nur gelesen, nie beschrieben.
+
+  gibeon-datenrettung-kopie <gerät> <abbild.img> <abbild.map>
+"""
+import json
+import os
+import pwd
+import stat
+import subprocess
+import sys
+
+SYSTEM = {"/", "/sysroot", "/boot", "/boot/efi", "/var", "/usr", "/home", "/var/home", "/etc"}
+
+
+def fehler(text):
+    print(text, file=sys.stderr)
+    sys.exit(2)
+
+
+def main():
+    if len(sys.argv) != 4:
+        fehler("Aufruf: gibeon-datenrettung-kopie <gerät> <abbild> <mapdatei>")
+    geraet, abbild, karte = sys.argv[1:]
+    uid = int(os.environ.get("PKEXEC_UID", "-1"))
+    if uid < 1000:
+        fehler("Nur über pkexec aus einem Benutzerkonto.")
+    nutzer = pwd.getpwuid(uid)
+
+    # Gerät: nur ganze Wechseldatenträger, nie die Systemplatte
+    if not geraet.startswith("/dev/") or "/.." in geraet:
+        fehler("Ungültiges Gerät.")
+    try:
+        if not stat.S_ISBLK(os.stat(geraet).st_mode):
+            fehler("Kein Datenträger.")
+    except OSError:
+        fehler("Gerät nicht gefunden.")
+    r = subprocess.run(["lsblk", "-J", "-o", "PATH,TYPE,RM,HOTPLUG,TRAN,MOUNTPOINTS", geraet], capture_output=True, text=True)
+    try:
+        g = json.loads(r.stdout)["blockdevices"][0]
+    except (ValueError, KeyError, IndexError):
+        fehler("Gerät unbekannt.")
+    teile = [g] + list(g.get("children") or [])
+    punkte = {m for t in teile for m in (t.get("mountpoints") or []) if m}
+    if g.get("type") != "disk" or punkte & SYSTEM:
+        fehler("Das ist kein Wechseldatenträger.")
+    if not (g.get("rm") or g.get("hotplug") or (g.get("tran") or "") in ("usb", "mmc") or "mmcblk" in geraet):
+        fehler("Das ist kein Wechseldatenträger.")
+
+    # Ziel: im Ordner des Benutzers, nicht auf dem Gerät selbst
+    for pfad in (abbild, karte):
+        echt = os.path.realpath(os.path.dirname(pfad))
+        heim = os.path.realpath(nutzer.pw_dir)
+        if not (echt == heim or echt.startswith(heim + "/") or echt.startswith(("/run/media/" + nutzer.pw_name + "/",
+                                                                                 "/media/" + nutzer.pw_name + "/"))):
+            fehler("Die Kopie muss im eigenen Ordner oder auf einem eigenen Laufwerk liegen.")
+        if not os.path.isdir(echt) or os.stat(echt).st_uid != uid:
+            fehler("Zielordner fehlt oder gehört nicht dir.")
+        if os.path.lexists(pfad) and os.path.islink(pfad):
+            fehler("Ungültiges Ziel.")
+
+    # Lesen: erst alles Gute, dann einmal die schlechten Stellen nachversuchen; Mapdatei jede Sekunde
+    befehl = ["ddrescue", "-r1", "--mapfile-interval=1", geraet, abbild, karte]
+    p = subprocess.run(befehl)
+    for pfad in (abbild, karte):
+        try:
+            os.chown(pfad, uid, nutzer.pw_gid)
+        except OSError:
+            pass
+    sys.exit(p.returncode)
+
+
+if __name__ == "__main__":
+    main()

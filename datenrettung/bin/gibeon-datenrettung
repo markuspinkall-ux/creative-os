@@ -1,0 +1,4 @@
+#!/bin/sh
+# Startet die Datenrettung aus /usr/lib/gibeon-datenrettung.
+export PYTHONPATH="/usr/lib/gibeon-datenrettung${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -m gibeon_datenrettung "$@"
