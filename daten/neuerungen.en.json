@@ -1,8 +1,14 @@
 [
  {
   "datum": "2026-12-26",
-  "titel": "Forum at its own address",
+  "titel": "Billiards, mini golf, Gibeon Remote and the forum at your own address",
+  "neu": [
+   "New game “Pool” under Games: 8-ball in the Aurora design – against the computer (Easy, Medium, Hard), two players on one PC or free practice; a guide line shows where the cue ball hits the object ball and where both roll afterwards, plus a power meter, spin and undo",
+   "New game “Mini golf” under Games: five courses with 9 holes each – Blossom Garden, Beach, Ice World, Space and the Adventure Park with huge holes spanning several screens, where the camera follows the ball – with windmills, sand, water, waves, planets and portals; chase your best score alone or take turns with two players every stroke or hole by hole, with a scorecard and best scores",
+   "Gibeon Remote – switch the PC on with your phone (Wake-on-LAN), shut it down, restart it, put it to sleep, lock it and turn the volume up or down. Pair the phone by QR code in the Control Panel under “Gibeon Remote”; the Android app is available there as a download. Gibeon OS enables Wake-on-LAN for wired connections itself – it has to be enabled once in the BIOS"
+  ],
   "verbessert": [
+   "Control Panel › System: new section “Warranty and liability” – Gibeon OS is free and comes without warranty; no liability for malfunctions, data loss or damage to hardware (except for intent, gross negligence and liability mandatory by law), plus notes on hardware changes and backups",
    "The “Gibeon Forum” button on the desktop now opens the forum at www.gibeonos.de/forum"
   ]
  },

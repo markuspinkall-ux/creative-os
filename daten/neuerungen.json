@@ -1,8 +1,14 @@
 [
  {
   "datum": "2026-12-26",
-  "titel": "Forum unter der eigenen Adresse",
+  "titel": "Billard, Minigolf, Gibeon Remote und das Forum unter der eigenen Adresse",
+  "neu": [
+   "Neues Spiel „Billard“ unter Spiele: 8-Ball im Aurora-Design – gegen den Computer (Leicht, Mittel, Schwer), zu zweit an einem PC oder im freien Training; eine Hilfslinie zeigt, wo die Weiße die Kugel trifft und wohin beide danach laufen, dazu Kraftanzeige, Effet und Rückgängig",
+   "Neues Spiel „Minigolf“ unter Spiele: fünf Kurse mit je 9 Bahnen – Blütengarten, Strand, Eiswelt, Weltraum und der Abenteuerpark mit riesigen Bahnen über mehrere Bildschirme, bei denen die Kamera dem Ball folgt – mit Windmühlen, Sand, Wasser, Wellen, Planeten und Portalen; allein auf Bestwertjagd oder zu zweit abwechselnd pro Schlag oder Bahn für Bahn, mit Punktekarte und Bestwerten",
+   "Gibeon Remote – den PC mit dem Handy einschalten (Wake-on-LAN), ausschalten, neu starten, schlafen legen, sperren und leiser oder lauter stellen. In der Systemsteuerung unter „Gibeon Remote“ das Handy per QR-Code koppeln; die Android-App gibt es dort als Download. Gibeon OS schaltet Wake-on-LAN für Kabelverbindungen selbst ein – im BIOS muss es einmal aktiviert werden"
+  ],
   "verbessert": [
+   "Systemsteuerung › System: neuer Abschnitt „Gewährleistung und Haftung“ – Gibeon OS ist kostenlos und ohne Gewährleistung; keine Haftung für Fehlfunktionen, Datenverlust oder Schäden an der Hardware (außer bei Vorsatz, grober Fahrlässigkeit und gesetzlich zwingender Haftung), dazu Hinweise zu Hardware-Eingriffen und Datensicherung",
    "Der Knopf „Gibeon-Forum“ auf dem Schreibtisch öffnet das Forum jetzt unter www.gibeonos.de/forum"
   ]
  },
