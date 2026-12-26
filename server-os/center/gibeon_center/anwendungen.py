@@ -13,6 +13,8 @@ import os
 import re
 import shutil
 import subprocess
+import time
+import urllib.request
 
 from . import db as dbmod
 from . import sites
@@ -32,7 +34,9 @@ KATALOG = [
      "behalten": ["config.php"],
      # Anmelde-Sitzungen: php-fpm muss hier schreiben dürfen (sonst klappt keine Anmeldung)
      "beschreibbar": ["app/storage/sessions"],
-     "text": tr("Eigenes Forum im Stil klassischer vBulletin-Foren, mit Hell/Dunkel, Rängen, Moderatoren und Admin-Kontrollzentrum.")},
+     # neueste Version auf GitHub (für „Neue Version verfügbar“)
+     "version_url": "https://raw.githubusercontent.com/markuspinkall-ux/klassik-neo-forum/main/app/bootstrap.php",
+     "text": tr("Eigenes Forum im Look der Gibeon-OS-Webseite, mit Profilbildern, Rängen, Moderatoren, Admin-Kontrollzentrum und einem Bot, der die Neuerungen ankündigt.")},
 ]
 
 _NACH_ID = {e["id"]: e for e in KATALOG}
@@ -84,6 +88,33 @@ def version(a, s):
         return ""
 
 
+_NEUESTE = {}
+
+
+def neueste_version(a):
+    """Version auf GitHub – höchstens einmal pro Stunde nachgesehen; ohne Netz einfach leer."""
+    url = a.get("version_url")
+    if not url or DRY:
+        return ""
+    stand, wert = _NEUESTE.get(a["id"], (0, ""))
+    if time.time() - stand < 3600:
+        return wert
+    try:
+        with urllib.request.urlopen(url, timeout=4) as r:
+            m = re.search(r"APP_VERSION\s*=\s*'([^']+)'", r.read(200000).decode("utf-8", "replace"))
+        wert = m.group(1) if m else ""
+    except Exception:  # noqa: BLE001 – kein Netz/GitHub weg: dann eben ohne Hinweis
+        wert = wert or ""
+    _NEUESTE[a["id"]] = (time.time(), wert)
+    return wert
+
+
+def _neuer(v_neu, v_alt):
+    def teile(v):
+        return [int(x) for x in re.findall(r"\d+", v)]
+    return bool(v_neu and v_alt) and teile(v_neu) > teile(v_alt)
+
+
 def liste():
     ergebnis = []
     for a in KATALOG:
@@ -92,6 +123,7 @@ def liste():
             "id": a["id"], "name": a["name"], "kurz": a["kurz"], "art": a["art"], "text": a["text"],
             "installiert": bool(drin), "grund": False, "version": version(a, drin[0]) if drin else "",
             "braucht": a["braucht"], "anwendung": True, "aktualisierbar": True,
+            "neu": (lambda n: n if drin and _neuer(n, version(a, drin[0])) else "")(neueste_version(a) if drin else ""),
             "adressen": [{"adresse": s["adresse"], "https": s.get("https", True)} for s in drin],
         })
     return ergebnis
