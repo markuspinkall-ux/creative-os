@@ -135,9 +135,10 @@ const ICONS = {
   freigaben: '<path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="16" cy="14" r="1.6"/><path d="M13.2 17.5a2.8 2.8 0 0 1 5.6 0"/>',
   datenbanken: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>',
   abmelden: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  remote: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/><path d="M12 6.5v3"/><path d="M9.6 7.8a3.4 3.4 0 1 0 4.8 0"/>',
   system: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
 };
-const SEITEN = [["uebersicht", "Übersicht"], ["shop", "Shop"], ["webseiten", "Webseiten"], ["skripte", "Skripte"], ["freigaben", "Freigaben"], ["datenbanken", "Datenbanken"], ["system", "System"]];
+const SEITEN = [["uebersicht", "Übersicht"], ["shop", "Shop"], ["webseiten", "Webseiten"], ["skripte", "Skripte"], ["freigaben", "Freigaben"], ["datenbanken", "Datenbanken"], ["remote", "Gibeon Remote"], ["system", "System"]];
 const icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
 
 // ---------------------------------------------------------------- Anmeldung
@@ -1313,7 +1314,57 @@ async function protokollDialog(dienst) {
   pre.scrollTop = pre.scrollHeight;
 }
 
-const ANSICHTEN = { uebersicht, shop: shopAnsicht, webseiten: webseitenAnsicht, skripte: skripteAnsicht, freigaben: freigabenAnsicht, datenbanken: datenbankenAnsicht, system: systemAnsicht };
+// ---------------------------------------------------------------- Gibeon Remote
+
+async function remoteAnsicht(el, nr) {
+  let d;
+  try { d = await api("GET", "/api/remote"); } catch (e) { el.innerHTML = `<div class="leer">${esc(e.message)}</div>`; return; }
+  if (!aktuell(nr)) return;
+  el.innerHTML = `
+    <div class="kopf"><div><h1>Gibeon Remote</h1><div class="unter">PCs mit dem Handy einschalten – auch von unterwegs. Der Server sendet dann das Weck-Signal im Heimnetz.</div></div></div>
+    <div class="spalten">
+      <div class="haupt">
+        <section class="karte hell">
+          <div class="titel"><h2>Handy mit dem Server koppeln</h2></div>
+          <p class="leise" style="margin:0">Erst den PC in Gibeon OS koppeln (Systemsteuerung › Gibeon Remote). Dann in der App unter „Unterwegs“ diesen Code scannen.</p>
+          <form class="reihe" data-a="qr" style="align-items:flex-end">
+            <label class="feld" style="flex:1">Webadresse des Servers<input type="url" name="adresse" value="${esc(d.adresse)}" placeholder="https://meinserver.duckdns.org" required></label>
+            <button class="haupt" type="submit">QR-Code zeigen</button>
+          </form>
+          <div id="remote-qr"></div>
+        </section>
+      </div>
+      <aside class="karte seite" style="padding:16px;gap:8px;max-width:340px">
+        <div class="ueberschrift-klein">So funktioniert es</div>
+        <div class="leise klein" style="padding:0 8px">Die App schickt „PC einschalten“ an diese Adresse. Der Server weckt den PC per Wake-on-LAN – er muss dazu im selben Heimnetz hängen wie der PC (z. B. beide an der eero).</div>
+        <div class="leise klein" style="padding:0 8px">Ausschalten, Neustart und Sperren reicht der Server an den PC weiter. Das darf nur ein Handy, das auch mit dem PC gekoppelt ist.</div>
+        <div class="leise klein" style="padding:0 8px">Handy verloren? „Neuer Schlüssel“ – danach müssen alle Handys den Code neu scannen.</div>
+      </aside>
+    </div>`;
+  const zeige = (r) => {
+    const box = el.querySelector("#remote-qr");
+    box.innerHTML = `<div class="reihe" style="gap:20px;align-items:center;margin-top:8px">
+      <div style="width:220px;height:220px;background:#fff;border-radius:16px;padding:8px;box-sizing:border-box" role="img" aria-label="QR-Code für Gibeon Remote">${r.svg}</div>
+      <div style="display:flex;flex-direction:column;gap:8px"><span class="mono klein">${esc(r.url)}</span>
+        <button class="gefahr" data-a="neu">Neuer Schlüssel</button></div></div>`;
+    binde(box, {
+      neu: async () => {
+        if (!confirm("Neuen Schlüssel erzeugen? Alle gekoppelten Handys müssen den Code danach neu scannen.")) return;
+        const adresse = el.querySelector("input[name=adresse]").value;
+        const r2 = await versuche(() => api("POST", "/api/remote/neu", { adresse }), "Neuer Schlüssel erzeugt");
+        if (r2) zeige(r2);
+      },
+    });
+  };
+  binde(el, {
+    qr: async (form) => {
+      const r = await versuche(() => api("POST", "/api/remote/qr", { adresse: new FormData(form).get("adresse") }));
+      if (r) zeige(r);
+    },
+  });
+}
+
+const ANSICHTEN = { uebersicht, shop: shopAnsicht, webseiten: webseitenAnsicht, skripte: skripteAnsicht, freigaben: freigabenAnsicht, datenbanken: datenbankenAnsicht, remote: remoteAnsicht, system: systemAnsicht };
 
 // Sprache wie der Browser (Deutsch, sonst Englisch). Die Seite ist deutsch geschrieben;
 // i18n/gibeon-i18n-dom.js übersetzt alles Sichtbare – auch Meldungen des Servers.

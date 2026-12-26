@@ -8,6 +8,8 @@ import Caddyfile.d/*.caddyfile
 
 # Alles, was zu keiner Webseite passt
 :80 {
+	# App „Gibeon Remote“ im Heimnetz (ohne eigene Webseite)
+	reverse_proxy /gibeon-remote/* 127.0.0.1:8770
 	root * /usr/share/gibeon-center/standard
 	file_server
 }

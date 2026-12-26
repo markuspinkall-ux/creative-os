@@ -15,7 +15,7 @@ from http import cookies
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import auth, db, files, freigaben, ftpzugang, scripts, shop, sites, system
+from . import auth, db, files, freigaben, ftpzugang, remote, scripts, shop, sites, system
 from .util import AUFTRAEGE, SHARE, Fehler
 
 WEB = os.environ.get("GIBEON_WEB", os.path.join(SHARE, "web"))
@@ -396,6 +396,31 @@ def ssh(h, q, b):
     return {"ok": True}
 
 
+# --- Gibeon Remote (PCs per Handy wecken) -----------------------------------------------------
+
+def _remote_vorschlag():
+    for s in sites.lade():
+        if s.get("aktiv", True) and not s.get("eltern"):
+            return ("https://" if s.get("https") else "http://") + sites.haupt_adresse(s)
+    return ""
+
+
+@route("GET", "/api/remote")
+def remote_zustand(h, q, b):
+    return {"adresse": _remote_vorschlag()}
+
+
+@route("POST", "/api/remote/qr")
+def remote_qr(h, q, b):
+    return remote.kopplung(b.get("adresse"))
+
+
+@route("POST", "/api/remote/neu")
+def remote_neu(h, q, b):
+    remote.schluessel(neu=True)
+    return remote.kopplung(b.get("adresse"))
+
+
 @route("POST", "/api/system/port")
 def port(h, q, b):
     system.oeffne_port(b.get("port"), bool(b.get("an")))
@@ -514,6 +539,14 @@ class Handler(BaseHTTPRequestHandler):
     def _bearbeite(self, methode):
         self.neues_cookie = None   # die Verbindung bleibt offen – nichts von der letzten Anfrage übernehmen
         url = urlparse(self.path)
+        if url.path.startswith("/gibeon-remote/"):
+            # App „Gibeon Remote“ (eigene Anmeldung per Signatur, kein Cookie)
+            laenge = int(self.headers.get("Content-Length") or 0)
+            if laenge > 16384:
+                return self._antwort(413, {"fehler": tr("Zu groß.")})
+            roh = self.rfile.read(laenge) if laenge else b""
+            status, daten = remote.bearbeite(methode, url.path, self.headers, roh)
+            return self._antwort(status, daten)
         if not url.path.startswith("/api/"):
             if methode != "GET":
                 return self._antwort(405, {"fehler": tr("Nicht erlaubt.")})

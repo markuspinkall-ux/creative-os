@@ -116,7 +116,9 @@ def caddy_block(s, kinder=()):
     Domain – oben im Browser steht dann nur noch die eigene Domain."""
     alle = [s["adresse"]] + [d for d in s.get("domains", []) if d != s["adresse"]]
     adr = ", ".join(alle if s.get("https") else [f"http://{a}" for a in alle])
-    zeilen = [f"{adr} {{", "\tencode zstd gzip"]
+    zeilen = [f"{adr} {{", "\tencode zstd gzip",
+              "\t# App „Gibeon Remote“: PCs im Heimnetz von unterwegs wecken (Server Center)",
+              "\treverse_proxy /gibeon-remote/* 127.0.0.1:8770"]
     haupt = haupt_adresse(s)
     if haupt != s["adresse"]:
         zeilen.append(f"\t@nicht_haupt not host {haupt}")
