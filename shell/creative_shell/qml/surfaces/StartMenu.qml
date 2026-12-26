@@ -155,6 +155,54 @@ Item {
         border.color: Theme.glassEdge
         border.width: 1
 
+        // Eintrag gedrückt halten und ziehen: innerhalb seiner Kategorie verschieben (wird gespeichert)
+        property string ziehId: ""
+        property string ziehKat: ""
+        property string ziehName: ""
+        property string ziehIcon: ""
+        property string zielId: ""
+        property bool zielDahinter: false
+        property point ziehPunkt: Qt.point(0, 0)        // Mauszeiger in menu-Koordinaten
+        function ziehStart(item, mouse) {
+            if (!apps.kannSortieren()) return false
+            ziehId = item.desktopId; ziehKat = item.kategorie; ziehName = item.name; ziehIcon = item.icon
+            zielId = ""
+            ziehPunkt = item.mapToItem(menu, mouse.x, mouse.y)
+            return true
+        }
+        // view: ListView oder GridView; waagerecht: bei Kacheln entscheidet links/rechts
+        function ziehBewegen(item, mouse, view, waagerecht) {
+            if (ziehId === "") return
+            ziehPunkt = item.mapToItem(menu, mouse.x, mouse.y)
+            const p = item.mapToItem(view.contentItem, mouse.x, mouse.y)
+            const i = view.indexAt(p.x, p.y)
+            const ziel = i >= 0 ? view.itemAtIndex(i) : null
+            if (!ziel || ziel.kategorie !== ziehKat || ziel.desktopId === ziehId) { zielId = ""; return }
+            zielId = ziel.desktopId
+            zielDahinter = waagerecht ? p.x > ziel.x + ziel.width / 2 : p.y > ziel.y + ziel.height / 2
+            // am Rand automatisch weiterscrollen
+            const v = item.mapToItem(view, mouse.x, mouse.y)
+            ziehScroll.view = view
+            ziehScroll.richtung = v.y < 40 ? -1 : v.y > view.height - 40 ? 1 : 0
+        }
+        function ziehEnde() {
+            if (ziehId !== "" && zielId !== "")
+                apps.einreihen(ziehId, zielId, zielDahinter)
+            ziehId = ""; zielId = ""; ziehScroll.richtung = 0
+        }
+        Timer {
+            id: ziehScroll
+            property var view: null
+            property int richtung: 0
+            interval: 16; repeat: true
+            running: richtung !== 0 && menu.ziehId !== ""
+            onTriggered: {
+                if (!view) return
+                view.contentY = Math.max(view.originY, Math.min(view.originY + view.contentHeight - view.height,
+                                                                 view.contentY + richtung * 8))
+            }
+        }
+
         Rectangle {
             x: menu.radius
             y: 1
@@ -549,13 +597,21 @@ Item {
                 required property string desktopId
                 required property bool foreign
                 required property bool isFolder
+                required property string kategorie
                 width: tiles.cellWidth
                 height: tiles.cellHeight
+                opacity: menu.ziehId === tile.desktopId ? 0.35 : 1
                 Rectangle {
                     anchors.fill: parent
                     anchors.margins: 3
                     radius: 14
                     color: tileMouse.pressed ? Theme.pressed : (tileMouse.containsMouse ? Theme.tint(Theme.light ? 0.06 : 0.10) : "transparent")
+                }
+                Rectangle {   // Einfügemarke beim Verschieben
+                    visible: menu.zielId === tile.desktopId
+                    x: menu.zielDahinter ? parent.width - 2 : -1
+                    y: 10; width: 3; height: parent.height - 20; radius: 2
+                    color: Theme.accent
                 }
                 Rectangle {   // eigener Ordner (Startmenü-Editor): Kachel mit Rahmen
                     visible: tile.isFolder
@@ -605,7 +661,13 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
-                    cursorShape: Qt.PointingHandCursor
+                    cursorShape: menu.ziehId !== "" ? Qt.ClosedHandCursor : Qt.PointingHandCursor
+                    pressAndHoldInterval: 450
+                    preventStealing: menu.ziehId !== ""
+                    onPressAndHold: (mouse) => { if (mouse.button === Qt.LeftButton) menu.ziehStart(tile, mouse) }
+                    onPositionChanged: (mouse) => menu.ziehBewegen(tile, mouse, tiles, true)
+                    onReleased: menu.ziehEnde()
+                    onCanceled: { menu.ziehId = ""; menu.zielId = "" }
                     onClicked: (mouse) => {
                         if (root.wantsEditor(mouse)) return
                         if (mouse.button === Qt.RightButton) {
@@ -696,10 +758,19 @@ Item {
                 required property bool isFolder
                 required property var folderIcons
                 required property int folderCount
+                required property string kategorie
 
                 width: ListView.view.width
                 height: 46
                 radius: 16
+                opacity: menu.ziehId === row.desktopId ? 0.35 : 1
+                Rectangle {   // Einfügemarke beim Verschieben
+                    visible: menu.zielId === row.desktopId
+                    x: 12; width: parent.width - 24; height: 3; radius: 2
+                    y: menu.zielDahinter ? parent.height : -3
+                    z: 2
+                    color: Theme.accent
+                }
                 color: rowMouse.pressed ? Theme.pressed
                        : ((rowMouse.containsMouse || ListView.isCurrentItem) ? Theme.tint(Theme.light ? 0.06 : 0.10) : "transparent")
                 // Auswahl als leuchtende Glasfläche: Lichtkante oben
@@ -799,7 +870,13 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
-                    cursorShape: Qt.PointingHandCursor
+                    cursorShape: menu.ziehId !== "" ? Qt.ClosedHandCursor : Qt.PointingHandCursor
+                    pressAndHoldInterval: 450
+                    preventStealing: menu.ziehId !== ""
+                    onPressAndHold: (mouse) => { if (mouse.button === Qt.LeftButton) menu.ziehStart(row, mouse) }
+                    onPositionChanged: (mouse) => menu.ziehBewegen(row, mouse, list, false)
+                    onReleased: menu.ziehEnde()
+                    onCanceled: { menu.ziehId = ""; menu.zielId = "" }
                     onClicked: (mouse) => {
                         if (root.wantsEditor(mouse)) return
                         if (mouse.button === Qt.RightButton) {
@@ -1404,6 +1481,33 @@ Item {
             z: 8
             onFertig: { visible = false; search.forceActiveFocus() }
             Keys.onEscapePressed: root.back()
+        }
+
+        // Der gezogene Eintrag schwebt unter dem Mauszeiger mit
+        Rectangle {
+            visible: menu.ziehId !== ""
+            z: 50
+            x: Math.max(8, Math.min(menu.width - width - 8, menu.ziehPunkt.x - 30))
+            y: menu.ziehPunkt.y - height / 2
+            width: ghostRow.implicitWidth + 28; height: 42; radius: 14
+            color: Theme.raised
+            border.color: Theme.accent; border.width: 2
+            Row {
+                id: ghostRow
+                anchors.centerIn: parent
+                spacing: 10
+                Image {
+                    width: 22; height: 22; sourceSize.width: 44; sourceSize.height: 44
+                    fillMode: Image.PreserveAspectFit
+                    source: menu.ziehIcon !== "" ? iconFiles.flat(menu.ziehIcon) : ""
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                Text {
+                    text: menu.ziehName
+                    color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+            }
         }
 
         Rectangle {
