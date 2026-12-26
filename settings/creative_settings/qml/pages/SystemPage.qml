@@ -274,6 +274,29 @@ SettingsPage {
         }
     }
 
+    // ---- Gewährleistung und Haftung ---------------------------------------------------------------
+    Card {
+        title: I18n.tr("Gewährleistung und Haftung")
+        subtitle: I18n.tr("Bitte lesen, bevor du Gibeon OS auf deinem Rechner nutzt")
+        Repeater {
+            id: haftung
+            model: [
+                { t: I18n.tr("Ohne Gewährleistung"), d: I18n.tr("Gibeon OS ist kostenlos und wird so bereitgestellt, wie es ist – ohne Zusage, dass es fehlerfrei läuft, auf jedem Rechner funktioniert oder für einen bestimmten Zweck geeignet ist (siehe GPL-3.0, Abschnitte 15 und 16).") },
+                { t: I18n.tr("Haftung"), d: I18n.tr("Der Entwickler haftet nur bei Vorsatz und grober Fahrlässigkeit. Unberührt bleibt die gesetzlich zwingende Haftung, etwa für Schäden an Leben, Körper oder Gesundheit und nach dem Produkthaftungsgesetz. Darüber hinaus wird keine Haftung für Fehlfunktionen, Datenverlust oder Schäden an deiner Hardware übernommen.") },
+                { t: I18n.tr("Eingriffe in die Hardware"), d: I18n.tr("Lüftersteuerung, Einstellungen für Grafikkarte und Beleuchtung, Treiber und Firmware-Updates nutzt du auf eigenes Risiko. Achte auf die Vorgaben des Herstellers – manche Änderungen können die Garantie berühren.") },
+                { t: I18n.tr("Daten sichern"), d: I18n.tr("Sichere wichtige Daten vor der Installation und regelmäßig danach. Bei der Installation wird die gewählte Festplatte vollständig gelöscht.") },
+                { t: I18n.tr("Programme und Dienste anderer"), d: I18n.tr("Für mitgelieferte Programme anderer Entwickler und für Online-Dienste wie Steam, Discord oder Flathub gelten deren eigene Lizenz- und Nutzungsbedingungen.") }
+            ]
+            delegate: SettingRow {
+                required property var modelData
+                required property int index
+                label: modelData.t
+                hint: modelData.d
+                last: index === haftung.count - 1
+            }
+        }
+    }
+
     // ---- Impressum (Angaben nach § 5 DDG) – erscheint erst, wenn impressum.json vollständig ist --
     Card {
         id: impCard

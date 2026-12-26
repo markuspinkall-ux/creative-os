@@ -6913,5 +6913,18 @@
  "Riesig": "Huge",
  "Richtung zum Loch": "Direction to the hole",
  "Zum Ball": "Back to the ball",
- "Ganze Bahn zeigen": "Show whole hole"
+ "Ganze Bahn zeigen": "Show whole hole",
+ "Gewährleistung und Haftung": "Warranty and liability",
+ "Bitte lesen, bevor du Gibeon OS auf deinem Rechner nutzt": "Please read before using Gibeon OS on your computer",
+ "Ohne Gewährleistung": "No warranty",
+ "Gibeon OS ist kostenlos und wird so bereitgestellt, wie es ist – ohne Zusage, dass es fehlerfrei läuft, auf jedem Rechner funktioniert oder für einen bestimmten Zweck geeignet ist (siehe GPL-3.0, Abschnitte 15 und 16).": "Gibeon OS is free and provided as is – with no promise that it runs without errors, works on every computer or is fit for a particular purpose (see GPL-3.0, sections 15 and 16).",
+ "Haftung": "Liability",
+ "Der Entwickler haftet nur bei Vorsatz und grober Fahrlässigkeit. Unberührt bleibt die gesetzlich zwingende Haftung, etwa für Schäden an Leben, Körper oder Gesundheit und nach dem Produkthaftungsgesetz. Darüber hinaus wird keine Haftung für Fehlfunktionen, Datenverlust oder Schäden an deiner Hardware übernommen.": "The developer is only liable for intent and gross negligence. Liability that is mandatory by law remains unaffected, for example for injury to life, body or health and under product liability law. Beyond that, no liability is accepted for malfunctions, data loss or damage to your hardware.",
+ "Eingriffe in die Hardware": "Changes to your hardware",
+ "Lüftersteuerung, Einstellungen für Grafikkarte und Beleuchtung, Treiber und Firmware-Updates nutzt du auf eigenes Risiko. Achte auf die Vorgaben des Herstellers – manche Änderungen können die Garantie berühren.": "You use fan control, graphics card and lighting settings, drivers and firmware updates at your own risk. Follow the manufacturer's guidelines – some changes may affect the warranty.",
+ "Daten sichern": "Back up your data",
+ "Sichere wichtige Daten vor der Installation und regelmäßig danach. Bei der Installation wird die gewählte Festplatte vollständig gelöscht.": "Back up important data before installing and regularly afterwards. Installing erases the selected drive completely.",
+ "Programme und Dienste anderer": "Programs and services from others",
+ "Für mitgelieferte Programme anderer Entwickler und für Online-Dienste wie Steam, Discord oder Flathub gelten deren eigene Lizenz- und Nutzungsbedingungen.": "Programs from other developers included in the system and online services such as Steam, Discord or Flathub are covered by their own license and usage terms.",
+ "Systemsteuerung › System: neuer Abschnitt „Gewährleistung und Haftung“ – Gibeon OS ist kostenlos und ohne Gewährleistung; keine Haftung für Fehlfunktionen, Datenverlust oder Schäden an der Hardware (außer bei Vorsatz, grober Fahrlässigkeit und gesetzlich zwingender Haftung), dazu Hinweise zu Hardware-Eingriffen und Datensicherung": "Control Panel › System: new section “Warranty and liability” – Gibeon OS is free and comes without warranty; no liability for malfunctions, data loss or damage to hardware (except for intent, gross negligence and liability mandatory by law), plus notes on hardware changes and backups"
 }
