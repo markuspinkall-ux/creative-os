@@ -7066,5 +7066,12 @@
  "Mit der Handy-Kamera scannen – die App kommt direkt von diesem Server. Android fragt einmal, ob der Browser Apps installieren darf.": "Scan with your phone camera – the app comes straight from this server. Android asks once whether the browser may install apps.",
  "Unten die Webadresse des Servers eintragen, dann erscheint hier der Code.": "Enter the server's web address below and the code appears here.",
  "App aufs Handy holen": "Get the app on your phone",
- "Gibeon Remote: Die Android-App kommt jetzt direkt vom eigenen Server – im Server Center unter „Gibeon Remote“ mit QR-Code zum Scannen": "Gibeon Remote: the Android app now comes straight from your own server – in the Server Center under “Gibeon Remote” with a QR code to scan"
+ "Gibeon Remote: Die Android-App kommt jetzt direkt vom eigenen Server – im Server Center unter „Gibeon Remote“ mit QR-Code zum Scannen": "Gibeon Remote: the Android app now comes straight from your own server – in the Server Center under “Gibeon Remote” with a QR code to scan",
+ "Das Handy prüft dich mit seiner Gesichtserkennung oder dem Fingerabdruck – dein Gesicht verlässt das Handy nie": "Your phone checks it's you with its face recognition or fingerprint – your face never leaves the phone",
+ "Entsperren erlauben": "Allow unlocking",
+ "Entsperren geht nur im Heimnetz.": "Unlocking only works on your home network.",
+ "Mit dem Handy entsperren": "Unlock with your phone",
+ "Nur direkt im Heimnetz und nur von gekoppelten Handys. Über den Gibeon-OS-Server lässt sich der PC nie entsperren. Wer dein Handy entsperren kann, kann damit auch den PC entsperren.": "Only directly on your home network and only from paired phones. The PC can never be unlocked through the Gibeon OS Server. Anyone who can unlock your phone can also unlock the PC with it.",
+ "Gibeon Remote: Den PC mit Gesichtserkennung oder Fingerabdruck am Handy entsperren – einschalten unter Systemsteuerung › Gibeon Remote, geht nur im Heimnetz": "Gibeon Remote: unlock the PC with face recognition or fingerprint on your phone – switch it on in Settings › Gibeon Remote, home network only",
+ "Gibeon Remote: Die App hat jetzt einen Update-Knopf und holt neue Fassungen selbst von der Gibeon-OS-Webseite": "Gibeon Remote: the app now has an update button and fetches new versions itself from the Gibeon OS website"
 }

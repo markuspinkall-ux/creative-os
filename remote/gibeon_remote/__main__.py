@@ -55,7 +55,9 @@ class Dienst(BaseHTTPRequestHandler):
             return self._antwort(200, kern.zustand())
         if methode == "POST" and pfad == "/aktion":
             was = str(daten.get("was", ""))
-            if was not in kern.AKTIONEN:
+            if was == kern.ENTSPERREN and not kern.entsperren_erlaubt():
+                return self._antwort(403, {"fehler": "Entsperren ist am PC ausgeschaltet (Systemsteuerung › Gibeon Remote)"})
+            if was not in kern.AKTIONEN and was != kern.ENTSPERREN:
                 return self._antwort(400, {"fehler": "unbekannte Aktion"})
             try:
                 # kurz warten, damit die Antwort noch ankommt, bevor der PC ausgeht

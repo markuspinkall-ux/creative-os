@@ -24,4 +24,6 @@ adb shell am start -n $A --es demo an; sleep 3
 foto remote-4-an
 adb shell am start -n $A --es demo koppeln; sleep 3
 foto remote-5-koppeln
+adb shell am start -n $A --es demo entsperren; sleep 3
+foto remote-6-entsperren
 adb logcat -d -t 300 | grep -iE "gibeonos|AndroidRuntime|FATAL" > fotos/log.txt || true

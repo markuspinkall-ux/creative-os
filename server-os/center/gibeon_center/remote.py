@@ -252,6 +252,13 @@ def weiter(adresse, port, methode, pfad, koepfe, inhalt):
     roh = base64.b64decode(inhalt or "")
     if len(roh) > 4096:
         raise Fehler(tr("Zu groß."), 413)
+    if pfad == "/aktion":
+        try:
+            was = json.loads(roh or b"{}").get("was")
+        except (ValueError, AttributeError):
+            was = None
+        if was == "entsperren":   # den PC aufsperren geht nur direkt im Heimnetz, nie über den Server
+            raise Fehler(tr("Entsperren geht nur im Heimnetz."), 403)
     req = urllib.request.Request(f"http://{adresse}:{port}{pfad}", data=roh if methode == "POST" else None, method=methode)
     for k in KOEPFE:
         if (koepfe or {}).get(k):

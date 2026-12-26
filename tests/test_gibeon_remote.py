@@ -218,3 +218,39 @@ def test_server_route_und_image():
     assert '"application/vnd.android.package-archive"' in s and '@route("POST", "/api/remote/app")' in s
     assert "/usr/share/gibeon-center/GibeonRemote.apk" in (ROOT / "server-os/Containerfile").read_text(encoding="utf-8")
     assert '"/api/remote/app"' in (ROOT / "server-os/center/web/app.js").read_text(encoding="utf-8")
+
+
+def test_entsperren_nur_wenn_erlaubt(tmp_path, monkeypatch):
+    monkeypatch.setattr(kern, "ordner", lambda: tmp_path)
+    gestartet = []
+    starte = lambda b, **k: gestartet.append(b)   # noqa: E731
+    assert "entsperren" not in kern.aktionen()
+    with pytest.raises(PermissionError):
+        kern.fuehre_aus("entsperren", starte=starte, sitzung=lambda: "3")
+    kern.setze_entsperren(True)
+    assert "entsperren" in kern.aktionen()
+    assert kern.fuehre_aus("entsperren", starte=starte, sitzung=lambda: "3") == ["loginctl", "unlock-session", "3"]
+    assert kern.fuehre_aus("sperren", starte=starte, sitzung=lambda: "3") == ["loginctl", "lock-session", "3"]
+    kern.setze_entsperren(False)
+    assert not kern.entsperren_erlaubt()
+
+
+def test_server_reicht_entsperren_nie_weiter(server_remote):
+    import base64
+    inhalt = base64.b64encode(json.dumps({"was": "entsperren"}).encode()).decode()
+    with pytest.raises(Exception) as e:
+        server_remote.weiter("192.168.1.20", 47110, "POST", "/aktion", {}, inhalt)
+    assert "Heimnetz" in str(e.value.meldung if hasattr(e.value, "meldung") else e.value)
+
+
+def test_app_update_und_entsperren_eingebaut():
+    app = ROOT / "gibeon-remote/app/src/main"
+    m = (app / "AndroidManifest.xml").read_text(encoding="utf-8")
+    assert "REQUEST_INSTALL_PACKAGES" in m and "USE_BIOMETRIC" in m and "FileProvider" in m
+    k = (app / "java/de/gibeonos/remote/MainActivity.kt").read_text(encoding="utf-8")
+    assert "BiometricPrompt" in k and "Netz.direkt(pc, \"POST\", \"/aktion\", daten)" in k
+    block = k[k.index("private fun entsperrenSenden"):k.index("// ---------------------------------------------------------------- Update")]
+    assert "ueberServer" not in block, "Entsperren nie über den Server"
+    a = (app / "java/de/gibeonos/remote/Aktualisierung.kt").read_text(encoding="utf-8")
+    assert 'NUR_VON = "https://markuspinkall-ux.github.io/creative-os/"' in a
+    assert "version.json" in (ROOT / ".github/workflows/gibeon-remote.yml").read_text(encoding="utf-8")

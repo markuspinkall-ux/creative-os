@@ -22,7 +22,10 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.ComponentActivity
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.FragmentActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -33,7 +36,7 @@ import org.json.JSONObject
 import java.util.Locale
 import java.util.concurrent.Executors
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
     private val TEXT = 0xff1b1f3a.toInt()
     private val LEISE = 0xff5a5f78.toInt()
     private val AKZENT = 0xff4f5be3.toInt()
@@ -66,6 +69,10 @@ class MainActivity : ComponentActivity() {
     private lateinit var schieber: SchiebeKnopf
     private lateinit var werte: List<TextView>
     private var koppelnZeigen = false
+    private var entsperrKnopf: View? = null
+    private var updateChip: TextView? = null
+    private var neueFassung: NeueFassung? = null
+    private var updateGeprueft = 0L
 
     private val scanner = registerForActivityResult(ScanContract()) { r -> r.contents?.let { gescannt(it) } }
 
@@ -99,7 +106,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         sichtbar = true
-        if (demo == null) takt()
+        if (demo == null) { takt(); updateSuchen(still = true) }
     }
 
     override fun onPause() {
@@ -168,6 +175,11 @@ class MainActivity : ComponentActivity() {
         val kopf = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         kopf.addView(chip(getString(R.string.app_name)))
         kopf.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        updateChip = chip(getString(R.string.update_da), R.drawable.ic_update).apply {
+            setTextColor(AKZENT); visibility = if (neueFassung != null) View.VISIBLE else View.GONE
+            setOnClickListener { updateFragen() }
+        }
+        kopf.addView(updateChip, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8) })
         wegChip = chip(getString(R.string.suche), R.drawable.ic_wlan)
         kopf.addView(wegChip)
         inhalt.addView(kopf)
@@ -209,6 +221,17 @@ class MainActivity : ComponentActivity() {
         )
         knoepfe.forEachIndexed { i, k -> leiste.addView(k, LinearLayout.LayoutParams(0, dp(78), 1f).apply { if (i > 0) marginStart = dp(10) }) }
         inhalt.addView(leiste, lp(-1, -2, 0f, dp(14)))
+        // Entsperren mit Gesicht/Fingerabdruck – nur sichtbar, wenn der PC es erlaubt und das Handy im Heimnetz ist
+        entsperrKnopf = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
+            klickbar(this, 0xb8ffffff.toInt(), 22, GLAS_RAND)
+            addView(ImageView(this@MainActivity).apply { setImageResource(R.drawable.ic_gesicht) }, LinearLayout.LayoutParams(dp(22), dp(22)))
+            addView(text(getString(R.string.entsperren), 14f, TEXT, true).apply { setPadding(dp(10), 0, 0, 0) })
+            contentDescription = getString(R.string.entsperren)
+            setOnClickListener { entsperren() }
+            visibility = View.GONE
+        }
+        inhalt.addView(entsperrKnopf, lp(-1, dp(58), 0f, dp(10)))
         aktualisiere()
     }
 
@@ -253,6 +276,87 @@ class MainActivity : ComponentActivity() {
             werte[1].text = if (cpu is Number) "${cpu.toInt()} %" else "–"
             werte[2].text = if (ram >= 0) String.format(Locale.getDefault(), "%.1f GB", ram / 1e9) else "–"
         } else werte.forEach { it.text = "–" }
+        val darf = stand.optJSONArray("aktionen")?.let { a -> (0 until a.length()).any { a.optString(it) == "entsperren" } } ?: false
+        entsperrKnopf?.visibility = if (an == true && weg == "heim" && darf) View.VISIBLE else View.GONE
+        updateChip?.visibility = if (neueFassung != null) View.VISIBLE else View.GONE
+    }
+
+    // ---------------------------------------------------------------- Entsperren
+
+    private fun entsperren() {
+        val erlaubt = BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL
+        if (BiometricManager.from(this).canAuthenticate(erlaubt) != BiometricManager.BIOMETRIC_SUCCESS) {
+            Toast.makeText(this, R.string.keine_sperre, Toast.LENGTH_LONG).show(); return
+        }
+        val pc = speicher.pc() ?: return
+        val info = BiometricPrompt.PromptInfo.Builder()
+            .setTitle(getString(R.string.entsperren_titel, pc.name))
+            .setSubtitle(getString(R.string.entsperren_text))
+            .setAllowedAuthenticators(erlaubt)
+            .build()
+        BiometricPrompt(this, ContextCompat.getMainExecutor(this), object : BiometricPrompt.AuthenticationCallback() {
+            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) { entsperrenSenden() }
+            override fun onAuthenticationError(code: Int, meldung: CharSequence) {
+                if (code != BiometricPrompt.ERROR_USER_CANCELED && code != BiometricPrompt.ERROR_NEGATIVE_BUTTON && code != BiometricPrompt.ERROR_CANCELED)
+                    Toast.makeText(this@MainActivity, meldung, Toast.LENGTH_SHORT).show()
+            }
+        }).authenticate(info)
+    }
+
+    /** Nur direkt im Heimnetz – nie über den Server. */
+    private fun entsperrenSenden() {
+        val pc = speicher.pc() ?: return
+        if (!imWlan()) { Toast.makeText(this, R.string.entsperren_nur_heim, Toast.LENGTH_LONG).show(); return }
+        val daten = JSONObject().put("was", "entsperren").put("handy", Build.MODEL)
+        arbeit.execute {
+            val r = Netz.direkt(pc, "POST", "/aktion", daten).first
+            haupt.post {
+                if (r.ok) Toast.makeText(this, R.string.entsperrt, Toast.LENGTH_SHORT).show()
+                else Toast.makeText(this, getString(R.string.befehl_fehler,
+                    r.daten.optString("fehler").ifEmpty { getString(R.string.entsperren_nur_heim) }), Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- Update
+
+    private fun updateSuchen(still: Boolean) {
+        val jetzt = System.currentTimeMillis()
+        if (still && jetzt - updateGeprueft < 6 * 3600_000L) return
+        updateGeprueft = jetzt
+        arbeit.execute {
+            val neu = try { Aktualisierung.pruefe(this) } catch (e: Exception) { null }
+            haupt.post {
+                neueFassung = neu
+                aktualisiere()
+                if (!still) {
+                    if (neu != null) updateFragen()
+                    else Toast.makeText(this, getString(R.string.update_keins, Aktualisierung.eigenerName(this)), Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    private fun updateFragen() {
+        val neu = neueFassung ?: return
+        AlertDialog.Builder(this).setTitle(R.string.update_da)
+            .setMessage(getString(R.string.update_frage, Aktualisierung.eigenerName(this), neu.name))
+            .setPositiveButton(R.string.update_installieren) { _, _ -> updateLaden(neu) }
+            .setNegativeButton(R.string.abbrechen, null).show()
+    }
+
+    private fun updateLaden(neu: NeueFassung) {
+        updateChip?.text = getString(R.string.update_laedt, 0)
+        arbeit.execute {
+            val datei = try {
+                Aktualisierung.lade(this, neu) { p -> haupt.post { updateChip?.text = getString(R.string.update_laedt, p) } }
+            } catch (e: Exception) { null }
+            haupt.post {
+                updateChip?.text = getString(R.string.update_da)
+                if (datei == null) Toast.makeText(this, R.string.update_fehler, Toast.LENGTH_LONG).show()
+                else if (!Aktualisierung.installiere(this, datei)) Toast.makeText(this, R.string.update_erlauben, Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     // ---------------------------------------------------------------- Netz
@@ -368,6 +472,7 @@ class MainActivity : ComponentActivity() {
         punkte.add(getString(R.string.pc_weiterer) to { koppelnZeigen = true; zeige() })
         if (speicher.server == null) punkte.add(getString(R.string.server_koppeln) to { scannen() })
         else punkte.add(getString(R.string.server_entfernen) to { speicher.server = null; aktualisiere() })
+        punkte.add(getString(R.string.update_suchen) to { updateSuchen(still = false) })
         punkte.add(getString(R.string.pc_entfernen) to {
             AlertDialog.Builder(this).setMessage(getString(R.string.entfernen_frage, pc.name))
                 .setPositiveButton(R.string.entfernen) { _, _ -> speicher.entferne(pc.id); an = null; zeige() }
@@ -492,6 +597,13 @@ class MainActivity : ComponentActivity() {
             "an" -> {
                 koppelnZeigen = false; an = true; weg = "server"
                 stand = JSONObject().put("laufzeit", 7500).put("gpu_temp", 41).put("cpu", 6).put("ram_belegt", 2_400_000_000L)
+                zeigeHaupt(pc)
+            }
+            "entsperren" -> {
+                koppelnZeigen = false; an = true; weg = "heim"
+                stand = JSONObject().put("laufzeit", 3600).put("gpu_temp", 38).put("cpu", 4).put("ram_belegt", 2_100_000_000L)
+                    .put("aktionen", JSONArray(listOf("sperren", "entsperren")))
+                neueFassung = NeueFassung(999, "1.0.999", "", 0)
                 zeigeHaupt(pc)
             }
             "weckt" -> { koppelnZeigen = false; an = false; weg = "heim"; weckenBis = System.currentTimeMillis() + 600_000; zeigeHaupt(pc) }

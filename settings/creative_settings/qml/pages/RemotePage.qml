@@ -96,6 +96,22 @@ SettingsPage {
         }
     }
 
+    // ---- Entsperren per Handy --------------------------------------------------------------------
+    Card {
+        title: I18n.tr("Mit dem Handy entsperren")
+        subtitle: I18n.tr("Das Handy prüft dich mit seiner Gesichtserkennung oder dem Fingerabdruck – dein Gesicht verlässt das Handy nie")
+        SettingRow {
+            label: I18n.tr("Entsperren erlauben")
+            hint: I18n.tr("Nur direkt im Heimnetz und nur von gekoppelten Handys. Über den Gibeon-OS-Server lässt sich der PC nie entsperren. Wer dein Handy entsperren kann, kann damit auch den PC entsperren.")
+            last: true
+            CSwitch {
+                checked: remote.entsperren
+                label: I18n.tr("Entsperren erlauben")
+                onToggled: (v) => remote.setEntsperren(v)
+            }
+        }
+    }
+
     // ---- Einschalten per Handy -------------------------------------------------------------------
     Card {
         title: I18n.tr("Einschalten per Handy")
