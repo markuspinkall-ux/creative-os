@@ -201,12 +201,15 @@ class MainActivity : FragmentActivity() {
         }
         listOf(Triple("pc", R.drawable.ic_pc, R.string.tab_pc), Triple("kamera", R.drawable.ic_kamera, R.string.tab_kamera)).forEach { (id, symbol, name) ->
             val an = bereich == id
-            val t = text(getString(name), 14f, if (an) AKZENT else LEISE, true).apply {
-                gravity = Gravity.CENTER
-                val bild = getDrawable(symbol)?.mutate()?.apply { setBounds(0, 0, dp(20), dp(20)); if (!an) setTint(LEISE) }
-                setCompoundDrawablesRelative(bild, null, null, null); compoundDrawablePadding = dp(8)
+            // Symbol und Wort zusammen mittig (nicht das Symbol am Rand)
+            val t = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
                 background = if (an) flaeche(0xffeceef8.toInt(), 20) else null
                 isClickable = true; isFocusable = true; contentDescription = getString(name)
+                addView(ImageView(this@MainActivity).apply {
+                    setImageResource(symbol); if (!an) imageTintList = ColorStateList.valueOf(LEISE)
+                }, LinearLayout.LayoutParams(dp(20), dp(20)).apply { marginEnd = dp(8) })
+                addView(text(getString(name), 14f, if (an) AKZENT else LEISE, true))
                 setOnClickListener {
                     if (bereich == id) return@setOnClickListener
                     if (bereich == "kamera" && sender?.aktiv == true) kameraStoppen()
