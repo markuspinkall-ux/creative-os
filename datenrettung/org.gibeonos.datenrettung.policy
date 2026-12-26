@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Gibeon OS</vendor>
+  <action id="org.gibeonos.datenrettung.kopie">
+    <description>Read a memory card completely for data rescue</description>
+    <description xml:lang="de">Speicherkarte für die Datenrettung komplett lesen</description>
+    <message>Data Rescue needs your password to read the memory card. The card is only read, never written.</message>
+    <message xml:lang="de">Die Datenrettung braucht dein Passwort, um die Speicherkarte zu lesen. Die Karte wird nur gelesen, nie beschrieben.</message>
+    <icon_name>gibeon-datenrettung</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/gibeon-datenrettung-kopie</annotate>
+  </action>
+</policyconfig>

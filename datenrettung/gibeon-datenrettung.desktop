@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Datenrettung
+Name[en]=Data Rescue
+GenericName=Fotos von Speicherkarten retten
+GenericName[en]=Rescue photos from memory cards
+Comment=Fotos und Videos von kaputten oder gelöschten SD-Karten und USB-Sticks wiederherstellen
+Comment[en]=Recover photos and videos from damaged or erased SD cards and USB sticks
+Keywords=Datenrettung;Wiederherstellen;SD-Karte;Speicherkarte;Fotos;gelöscht;PhotoRec;ddrescue;
+Keywords[en]=Data recovery;Recover;SD card;Memory card;Photos;Deleted;PhotoRec;ddrescue;
+Exec=gibeon-datenrettung
+Icon=gibeon-datenrettung
+Terminal=false
+Categories=Utility;System;
+StartupWMClass=gibeon-datenrettung

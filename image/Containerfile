@@ -705,6 +705,15 @@ COPY minigolf/gibeon_minigolf /usr/lib/gibeon-minigolf/gibeon_minigolf
 COPY --chmod=755 minigolf/bin/gibeon-minigolf /usr/bin/gibeon-minigolf
 COPY minigolf/gibeon-minigolf.desktop /usr/share/applications/gibeon-minigolf.desktop
 COPY minigolf/gibeon-minigolf.svg /usr/share/icons/hicolor/scalable/apps/gibeon-minigolf.svg
+# Datenrettung: Fotos von kaputten Speicherkarten retten – sichere Kopie mit GNU ddrescue (GPL-3.0),
+# Suche mit PhotoRec aus TestDisk (GPL-2.0+); die Karte wird nur gelesen (Root-Teil über pkexec)
+RUN dnf install -y --skip-unavailable testdisk ddrescue && dnf clean all
+COPY datenrettung/gibeon_datenrettung /usr/lib/gibeon-datenrettung/gibeon_datenrettung
+COPY --chmod=755 datenrettung/bin/gibeon-datenrettung /usr/bin/gibeon-datenrettung
+COPY --chmod=755 datenrettung/bin/gibeon-datenrettung-kopie /usr/libexec/gibeon-datenrettung-kopie
+COPY datenrettung/org.gibeonos.datenrettung.policy /usr/share/polkit-1/actions/org.gibeonos.datenrettung.policy
+COPY datenrettung/gibeon-datenrettung.desktop /usr/share/applications/gibeon-datenrettung.desktop
+COPY datenrettung/gibeon-datenrettung.svg /usr/share/icons/hicolor/scalable/apps/gibeon-datenrettung.svg
 # Christmas Songs: Weihnachtslieder im Vollbild über alle Monitore. Bewusst ohne Startmenü-Eintrag
 # für alle – wer es haben will, legt es mit „gibeon-christmas --installieren“ ins eigene Startmenü.
 COPY christmas/gibeon_christmas /usr/lib/gibeon-christmas/gibeon_christmas
@@ -1088,6 +1097,7 @@ RUN python3 /tmp/qml-check.py \
         /usr/lib/gibeon-solitaire/gibeon_solitaire/qml/Main.qml \
         /usr/lib/gibeon-billard/gibeon_billard/qml/Main.qml \
         /usr/lib/gibeon-minigolf/gibeon_minigolf/qml/Main.qml \
+        /usr/lib/gibeon-datenrettung/gibeon_datenrettung/qml/Main.qml \
         /usr/lib/gibeon-christmas/gibeon_christmas/qml/Bildschirm.qml \
         /usr/lib/gibeon-christmas/gibeon_christmas/qml/Schnee.qml \
         /usr/lib/creative-media/creative_media/qml/Main.qml \
