@@ -61,7 +61,7 @@ h1 em{font-style:normal;color:var(--accent)}
 /* ---------- Bildschirm-Mockup (skaliert per Container-Einheiten) ---------- */
 .screen-frame{margin-top:56px;padding:10px;border-radius:22px;background:linear-gradient(180deg,#2a3040,#1a1e27);box-shadow:0 40px 120px rgba(0,0,0,.55),0 0 0 1px var(--line)}
 .cq{container-type:inline-size}
-.screen{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--wall) center/cover;font-size:1.25cqw;user-select:none}
+.screen{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--wall-screen,var(--wall)) center/cover;font-size:1.25cqw;user-select:none}
 .taskbar{position:absolute;left:0;right:0;bottom:0;height:3.4em;border-radius:0;background:rgba(22,26,34,.72);backdrop-filter:blur(14px);box-shadow:0 -1px 0 rgba(255,255,255,.06);display:flex;align-items:center;padding:0 .6em;gap:.3em}
 .topbar{position:absolute;left:0;right:0;top:0;height:3.2em;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .topbar .tpill{position:absolute;left:.9em;top:.6em;height:2.1em;border-radius:1.05em;padding:0 1em;display:flex;gap:.9em;align-items:center;background:rgba(22,26,34,.55);box-shadow:0 0 0 1px rgba(255,255,255,.1);color:var(--text)}
@@ -458,6 +458,7 @@ html[data-design="porzellan"]{
   --accent:#4f5be3; --accent-text:#ffffff; --flame:#d9773a; --ok:#1f9e7f; --red:#d23c45;
   --line:rgba(27,31,58,.10); --hover:rgba(27,31,58,.06); --subtle:rgba(27,31,58,.03);
   --wall:url("../bilder/wall-aurora.jpg");
+  --wall-screen:url("../bilder/wall-jupiter.jpg");
   color-scheme:light;
 }
 html[data-design="porzellan"] header.nav{background:rgba(244,246,250,.82)}
@@ -675,7 +676,7 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
 <!-- ============ HERO ============ -->
 <section class="hero">
   <div class="wrap">
-    <span class="eyebrow"><b>Version 4 · Mellow Mars</b> Nouveau : design Aurora aux vagues animées, radar de pluie, calendrier, bourse et temps d’écran pour les enfants</span>
+    <span class="eyebrow"><b>Version 5 · Jolly Jupiter</b> Nouveau : fond d’écran Jupiter animé, PC virtuels avec Gibeon VM, le téléphone comme caméra dans Studio Broadcaster et le nouveau Cut</span>
     <h1>S'utilise comme Windows.<br><em>Fonctionne sans Windows.</em></h1>
     <p class="lead">Gibeon OS est un système d'exploitation gratuit basé sur Fedora. Steam, Proton et le pilote NVIDIA sont déjà installés. Et si une mise à jour pose problème, il suffit de démarrer la version précédente.</p>
     <div class="cta">
@@ -1539,7 +1540,7 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
     <div class="dl">
       <div class="kicker">Téléchargement</div>
       <h2 style="margin-bottom:10px">Télécharger</h2>
-      <p class="sub" style="margin-bottom:6px"><b style="color:var(--accent)">Gibeon OS 4 « Mellow Mars »</b>. L'ISO d'installation récupère automatiquement la dernière version publiée pendant l'installation.</p>
+      <p class="sub" style="margin-bottom:6px"><b style="color:var(--accent)">Gibeon OS 5 « Jolly Jupiter »</b>. L'ISO d'installation récupère automatiquement la dernière version publiée pendant l'installation.</p>
       <p class="sub">Choisis l’édition qui correspond à ta carte graphique. Écris l’ISO sur une clé USB et démarre le PC dessus. Le système lui-même est téléchargé depuis Internet pendant l’installation, tu obtiens donc toujours la dernière version. Dans le menu de démarrage de la clé, choisis « Install Gibeon OS (English) » pour une installation entièrement en anglais ou « Gibeon OS installieren (Deutsch) », qui propose aussi d’autres langues.</p>
       <div class="dlgrid">
         <div class="dlc"><h3>Pour NVIDIA</h3><p>Pour les ordinateurs avec une carte graphique GeForce. Le pilote est déjà inclus.</p><a class="btn primary" href="https://github.com/markuspinkall-ux/creative-os/releases/download/installer/creative-os-nvidia.iso"><svg class="i"><use href="#down"/></svg>ISO pour NVIDIA</a></div>
