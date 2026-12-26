@@ -180,7 +180,7 @@ def validate(cfg, disks=None):
         return N_("Das Passwort muss mindestens 6 Zeichen haben.")
     if pw != cfg.get("password2", pw):
         return N_("Die Passwörter stimmen nicht überein.")
-    host = cfg.get("hostName", "creative-os")
+    host = cfg.get("hostName", "gibeon-os")
     if not HOSTNAME_RE.match(host or ""):
         return N_("Der Computername darf nur Buchstaben, Ziffern und - enthalten.")
     if cfg.get("keyboard", "Deutsch") not in KEYBOARDS:
@@ -210,7 +210,7 @@ def kickstart(cfg, password_hash, source_ref=None):
 lang {LOCALES[cfg.get("lang", "de")]}
 keyboard --vckeymap={vc} --xlayouts='{xl}'
 timezone {cfg.get("timezone", "Europe/Berlin")} --utc
-network --bootproto=dhcp --activate --hostname={cfg.get("hostName", "creative-os")}
+network --bootproto=dhcp --activate --hostname={cfg.get("hostName", "gibeon-os")}
 ignoredisk --only-use={disk}
 zerombr
 clearpart --all --initlabel --drives={disk}

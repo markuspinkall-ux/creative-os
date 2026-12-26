@@ -155,7 +155,9 @@ class MainActivity : FragmentActivity() {
         orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
         klickbar(this, 0xb8ffffff.toInt(), 22, GLAS_RAND)
         addView(ImageView(this@MainActivity).apply { setImageResource(symbol) }, LinearLayout.LayoutParams(dp(22), dp(22)))
-        addView(text(name, 12f, TEXT, true).apply { setPadding(0, dp(6), 0, 0) })
+        // Beschriftung genau unter dem Symbol (sonst wäre das Textfeld so breit wie der Knopf und linksbündig)
+        addView(text(name, 12f, TEXT, true).apply { setPadding(0, dp(6), 0, 0); gravity = Gravity.CENTER; maxLines = 1 },
+            LinearLayout.LayoutParams(-2, -2))
         contentDescription = name
         setOnClickListener { beiKlick() }
     }
@@ -399,6 +401,12 @@ class MainActivity : FragmentActivity() {
                 an = neuAn; weg = neuWeg; stand = daten; serverAdresse = adresse
                 if (an == true) {
                     speicher.merkeZuletzt(pc.id); weckenBis = 0
+                    // neuer Name am PC (z. B. „Gibeon OS“ statt des alten Rechnernamens) – übernehmen
+                    val neuName = daten.optString("name")
+                    if (neuName.isNotEmpty() && neuName != pc.name) {
+                        speicher.speichere(pc.copy(name = neuName))
+                        if (::kicker.isInitialized) kicker.text = neuName.uppercase(Locale.getDefault())
+                    }
                 }
                 if (an != true) ausBis = 0
                 if (weckenBis in 1 until System.currentTimeMillis() && an != true) {

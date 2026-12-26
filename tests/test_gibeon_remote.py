@@ -220,6 +220,14 @@ def test_server_route_und_image():
     assert '"/api/remote/app"' in (ROOT / "server-os/center/web/app.js").read_text(encoding="utf-8")
 
 
+def test_alter_rechnername_wird_gibeon_os(monkeypatch):
+    for alt in ("creative-os", "CREATIVE-OS", "localhost.localdomain"):
+        monkeypatch.setattr(kern, "_rechnername", lambda a=alt: a)
+        assert kern.rechnername() == "Gibeon OS"
+    monkeypatch.setattr(kern, "_rechnername", lambda: "Wohnzimmer-PC")
+    assert kern.rechnername() == "Wohnzimmer-PC"
+    k = (ROOT / "gibeon-remote/app/src/main/java/de/gibeonos/remote/MainActivity.kt").read_text(encoding="utf-8")
+    assert "gravity = Gravity.CENTER; maxLines = 1 },\n            LinearLayout.LayoutParams(-2, -2))" in k
 def test_entsperren_nur_wenn_erlaubt(tmp_path, monkeypatch):
     monkeypatch.setattr(kern, "ordner", lambda: tmp_path)
     gestartet = []

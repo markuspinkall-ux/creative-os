@@ -1022,8 +1022,8 @@ RUN v="$(date +%Y.%m.%d)" \
            /usr/lib/os-release \
  && (grep -q '^VERSION_CODENAME=' /usr/lib/os-release || echo "VERSION_CODENAME=${kurz}" >> /usr/lib/os-release) \
  && (grep -q '^DEFAULT_HOSTNAME=' /usr/lib/os-release \
-       && sed -i 's/^DEFAULT_HOSTNAME=.*/DEFAULT_HOSTNAME="creative-os"/' /usr/lib/os-release \
-       || echo 'DEFAULT_HOSTNAME="creative-os"' >> /usr/lib/os-release)
+       && sed -i 's/^DEFAULT_HOSTNAME=.*/DEFAULT_HOSTNAME="gibeon-os"/' /usr/lib/os-release \
+       || echo 'DEFAULT_HOSTNAME="gibeon-os"' >> /usr/lib/os-release)
 # Fedora-Logos überall durch das Gibeon-Logo ersetzen (Fedora bleibt nur der Unterbau)
 COPY image/debrand.py /tmp/debrand.py
 RUN python3 /tmp/debrand.py /usr/share/pixmaps/creative-os-logo.png \
