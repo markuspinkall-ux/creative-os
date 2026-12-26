@@ -1,0 +1,14 @@
+[Unit]
+Description=Gibeon Remote – PC per Handy steuern
+# Nur für Konten, die ein Handy gekoppelt haben (Systemsteuerung › Gibeon Remote)
+ConditionPathExists=%h/.config/gibeon-remote/geraete.json
+After=graphical-session.target
+
+[Service]
+Environment=PYTHONPATH=/usr/lib/gibeon-remote
+ExecStart=/usr/bin/python3 -m gibeon_remote
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

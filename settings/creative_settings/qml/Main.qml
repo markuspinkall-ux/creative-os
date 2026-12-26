@@ -22,6 +22,7 @@ ApplicationWindow {
         { key: "vpn", group: I18n.tr("Verbindungen"), name: "VPN", icon: "shield", file: "VpnPage.qml", words: I18n.tr("proton vpn wireguard privat anonym verschlüsselt tunnel land server") },
         { key: "gibeon-server", group: I18n.tr("Verbindungen"), name: I18n.tr("Gibeon Server"), icon: "server", file: "GibeonServerPage.qml", words: I18n.tr("server freigabe freigaben netzwerk nas imac mac heimnetz smb samba datenbank mysql mariadb") },
         { key: "server", group: I18n.tr("Verbindungen"), name: I18n.tr("Mein Server"), icon: "server", file: "ServerPage.qml", words: I18n.tr("webserver webseite homepage php caddy festplatte") },
+        { key: "remote", group: I18n.tr("Verbindungen"), name: I18n.tr("Gibeon Remote"), icon: "phone", file: "RemotePage.qml", words: I18n.tr("handy smartphone android app fernbedienung einschalten ausschalten wake on lan wol aufwecken starten herunterfahren neustart koppeln qr") },
         { key: "google-drive", group: I18n.tr("Verbindungen"), name: I18n.tr("Google Drive"), icon: "drive", file: "GoogleDrivePage.qml", words: I18n.tr("cloud google konto online speicher") },
         { key: "displays", group: I18n.tr("Geräte"), name: I18n.tr("Bildschirme"), icon: "pc", file: "DisplaysPage.qml", words: I18n.tr("monitor auflösung skalierung hz anordnen hauptbildschirm") },
         { key: "sound", group: I18n.tr("Geräte"), name: "Ton", icon: "speaker", file: "SoundPage.qml", words: I18n.tr("lautstärke lautsprecher kopfhörer mikrofon audio sound") },

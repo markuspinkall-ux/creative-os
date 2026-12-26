@@ -1,0 +1,61 @@
+name: Gibeon Remote bauen
+# Android-App: APK bauen, im Emulator fotografieren, als Download bereitstellen.
+on:
+  push:
+    branches: ["main", "claude/**", "gibeon-remote"]
+    paths: [gibeon-remote/**, .github/workflows/gibeon-remote.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: gibeon-remote-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  bauen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+      - name: APK bauen
+        working-directory: gibeon-remote
+        env:
+          GIBEON_REMOTE_VERSION_NAME: "1.0.${{ github.run_number }}"
+          GIBEON_REMOTE_VERSION_CODE: "${{ github.run_number }}"
+        run: |
+          gradle --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/GibeonRemote.apk"
+          ls -la "$GITHUB_WORKSPACE/GibeonRemote.apk"
+      - name: KVM für den Emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Im Android-Emulator fotografieren
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -skin 1080x2340
+          script: bash gibeon-remote/emulator-test.sh
+      - name: Fotos ausgeben
+        if: always()
+        run: |
+          for f in fotos/*.png; do [ -f "$f" ] || continue; n=$(basename "$f" .png); base64 -w 0 "$f" | fold -w 3000 | sed "s/^/PNG64:$n:/"; echo; done
+          cat fotos/log.txt 2>/dev/null | tail -60 || true
+      - name: Zum Herunterladen bereitstellen
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view gibeon-remote >/dev/null 2>&1 || gh release create gibeon-remote --prerelease --title "Gibeon Remote (Android)" \
+            --notes "Android-App zum Ein- und Ausschalten des PCs. Download: https://github.com/${{ github.repository }}/releases/download/gibeon-remote/GibeonRemote.apk"
+          gh release upload gibeon-remote GibeonRemote.apk --clobber
+          echo "Download: https://github.com/${{ github.repository }}/releases/download/gibeon-remote/GibeonRemote.apk"

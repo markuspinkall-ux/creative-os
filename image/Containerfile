@@ -761,6 +761,13 @@ RUN dnf install -y rclone fuse3 accountsservice mariadb mariadb-server python3-P
 COPY settings/creative-drive.service /usr/lib/systemd/user/creative-drive.service
 COPY image/audio/51-live-gamer-mini.conf /usr/share/wireplumber/wireplumber.conf.d/51-live-gamer-mini.conf
 COPY settings/creative_settings /usr/lib/creative-settings/creative_settings
+# Gibeon Remote: PC per Handy einschalten (Wake-on-LAN) und steuern – Dienst nur für Konten mit gekoppeltem Handy
+COPY remote/gibeon_remote /usr/lib/gibeon-remote/gibeon_remote
+COPY remote/system/gibeon-remote.service /usr/lib/systemd/user/gibeon-remote.service
+COPY remote/system/50-gibeon-wake-on-lan.conf /usr/lib/NetworkManager/conf.d/50-gibeon-wake-on-lan.conf
+RUN mkdir -p /usr/lib/systemd/user/default.target.wants \
+ && ln -sf ../gibeon-remote.service /usr/lib/systemd/user/default.target.wants/gibeon-remote.service \
+ && PYTHONPATH=/usr/lib/gibeon-remote python3 -m gibeon_remote --selftest
 COPY --chmod=755 settings/bin/creative-mariadb-setup /usr/libexec/creative-mariadb-setup
 COPY settings/bin/creative-settings /usr/bin/creative-settings
 COPY settings/bin/creative-backup /usr/bin/creative-backup

@@ -29,6 +29,7 @@ from .displays import DisplayModel  # noqa: E402
 from .backup import BackupModel  # noqa: E402
 from .cleanup import CleanupModel  # noqa: E402
 from .ki_updates import KiUpdatesModel  # noqa: E402
+from .remote import RemoteModel  # noqa: E402
 from .gpu import GpuModel  # noqa: E402
 from .luefter import LuefterModel  # noqa: E402
 from .nachtlicht import NachtlichtModel  # noqa: E402
@@ -42,6 +43,7 @@ from .users import UsersModel  # noqa: E402
 from .system import LookModel, PrinterListModel, SystemModel  # noqa: E402
 
 PAGES = {
+    "remote": "remote", "gibeon-remote": "remote", "handy": "remote", "wake-on-lan": "remote",
     "network": "network", "netzwerk": "network", "wlan": "network",
     "vpn": "vpn", "proton": "vpn", "protonvpn": "vpn",
     "displays": "displays", "bildschirme": "displays", "display": "displays",
@@ -104,6 +106,7 @@ def main():
         "backup": BackupModel(),
         "cleanup": CleanupModel(),
         "kiUpdates": KiUpdatesModel(),
+        "remote": RemoteModel(),
         "gpu": GpuModel(),
         "luefter": LuefterModel(),
         "nachtlicht": NachtlichtModel(),

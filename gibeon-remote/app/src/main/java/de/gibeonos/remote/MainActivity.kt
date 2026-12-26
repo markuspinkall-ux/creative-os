@@ -1,0 +1,501 @@
+package de.gibeonos.remote
+
+import android.app.AlertDialog
+import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.text.TextUtils
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.Locale
+import java.util.concurrent.Executors
+
+class MainActivity : ComponentActivity() {
+    private val TEXT = 0xff1b1f3a.toInt()
+    private val LEISE = 0xff5a5f78.toInt()
+    private val AKZENT = 0xff4f5be3.toInt()
+    private val GLAS = 0xc7ffffff.toInt()
+    private val GLAS_RAND = 0xf2ffffff.toInt()
+    private val KACHEL = 0xe6eef0f8.toInt()
+
+    private lateinit var speicher: Speicher
+    private val haupt = Handler(Looper.getMainLooper())
+    private val arbeit = Executors.newSingleThreadExecutor()
+    private var demo: String? = null
+
+    // Zustand
+    private var an: Boolean? = null
+    private var weg = "suche"            // heim | server | keiner | suche
+    private var stand = JSONObject()
+    private var serverAdresse: String? = null
+    private var weckenBis = 0L
+    private var ausBis = 0L
+    private var pruefLaeuft = false
+    private var sichtbar = false
+
+    // Ansicht
+    private lateinit var wurzel: FrameLayout
+    private lateinit var inhalt: LinearLayout
+    private lateinit var wegChip: TextView
+    private lateinit var kicker: TextView
+    private lateinit var titel: TextView
+    private lateinit var untertitel: TextView
+    private lateinit var schieber: SchiebeKnopf
+    private lateinit var werte: List<TextView>
+    private var koppelnZeigen = false
+
+    private val scanner = registerForActivityResult(ScanContract()) { r -> r.contents?.let { gescannt(it) } }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        speicher = Speicher(this)
+        demo = intent.getStringExtra("demo")
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        wurzel = FrameLayout(this)
+        wurzel.addView(ImageView(this).apply {
+            setImageResource(R.drawable.jupiter); scaleType = ImageView.ScaleType.CENTER_CROP
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, FrameLayout.LayoutParams(-1, -1))
+        inhalt = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        wurzel.addView(inhalt, FrameLayout.LayoutParams(-1, -1))
+        ViewCompat.setOnApplyWindowInsetsListener(wurzel) { _, ins ->
+            val b = ins.getInsets(WindowInsetsCompat.Type.systemBars())
+            inhalt.setPadding(dp(20), b.top + dp(14), dp(20), b.bottom + dp(20))
+            ins
+        }
+        setContentView(wurzel)
+        if (demo != null) zeigeDemo() else zeige()
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        demo = intent.getStringExtra("demo")
+        if (demo != null) zeigeDemo()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        sichtbar = true
+        if (demo == null) takt()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        sichtbar = false
+    }
+
+    private fun takt() {
+        if (!sichtbar || demo != null) return
+        pruefen()
+        haupt.postDelayed({ takt() }, 3000)
+    }
+
+    // ---------------------------------------------------------------- Bausteine
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    private fun flaeche(farbe: Int, radius: Int, rand: Int? = null) = GradientDrawable().apply {
+        setColor(farbe); cornerRadius = dp(radius).toFloat()
+        if (rand != null) setStroke(dp(1), rand)
+    }
+
+    private fun klickbar(v: View, farbe: Int, radius: Int, rand: Int?) {
+        v.background = RippleDrawable(ColorStateList.valueOf(0x224f5be3), flaeche(farbe, radius, rand), null)
+        v.isClickable = true; v.isFocusable = true
+    }
+
+    private fun text(t: String, groesse: Float, farbe: Int = TEXT, fett: Boolean = false) = TextView(this).apply {
+        text = t; textSize = groesse; setTextColor(farbe)
+        typeface = Typeface.create("sans-serif", if (fett) Typeface.BOLD else Typeface.NORMAL)
+        includeFontPadding = false
+    }
+
+    private fun chip(t: String, symbol: Int? = null) = text(t, 13f, TEXT, true).apply {
+        setPadding(dp(14), dp(9), dp(14), dp(9))
+        background = flaeche(0xb3ffffff.toInt(), 99, GLAS_RAND)
+        gravity = Gravity.CENTER_VERTICAL
+        if (symbol != null) {
+            val bild = getDrawable(symbol)?.mutate()?.apply { setBounds(0, 0, dp(16), dp(16)) }
+            setCompoundDrawablesRelative(bild, null, null, null)
+            compoundDrawablePadding = dp(6)
+        }
+    }
+
+    private fun knopf(symbol: Int, name: String, beiKlick: () -> Unit) = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+        klickbar(this, 0xb8ffffff.toInt(), 22, GLAS_RAND)
+        addView(ImageView(this@MainActivity).apply { setImageResource(symbol) }, LinearLayout.LayoutParams(dp(22), dp(22)))
+        addView(text(name, 12f, TEXT, true).apply { setPadding(0, dp(6), 0, 0) })
+        contentDescription = name
+        setOnClickListener { beiKlick() }
+    }
+
+    private fun lp(w: Int, h: Int, gewicht: Float = 0f, oben: Int = 0) =
+        LinearLayout.LayoutParams(w, h, gewicht).apply { topMargin = oben }
+
+    // ---------------------------------------------------------------- Hauptansicht
+
+    private fun zeige() {
+        val pc = speicher.pc()
+        if (pc == null || koppelnZeigen) zeigeKoppeln(pc != null) else zeigeHaupt(pc)
+    }
+
+    private fun zeigeHaupt(pc: Pc) {
+        inhalt.removeAllViews()
+        val kopf = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        kopf.addView(chip(getString(R.string.app_name)))
+        kopf.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        wegChip = chip(getString(R.string.suche), R.drawable.ic_wlan)
+        kopf.addView(wegChip)
+        inhalt.addView(kopf)
+        inhalt.addView(View(this), lp(-1, 0, 1f))
+
+        val karte = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = flaeche(GLAS, 30, GLAS_RAND)
+            elevation = dp(6).toFloat()
+            setPadding(dp(22), dp(22), dp(22), dp(22))
+        }
+        kicker = text(pc.name.uppercase(Locale.getDefault()), 13f, AKZENT, true).apply { letterSpacing = 0.08f }
+        titel = text("", 28f, TEXT, true).apply { setPadding(0, dp(6), 0, 0) }
+        untertitel = text("", 14f, LEISE).apply { setPadding(0, dp(6), 0, 0) }
+        karte.addView(kicker); karte.addView(titel); karte.addView(untertitel)
+        schieber = SchiebeKnopf(this).apply { beiFertig = { geschoben() } }
+        karte.addView(schieber, lp(-1, -2, 0f, dp(18)))
+        val zeile = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val namen = listOf(R.string.grafikkarte, R.string.prozessor, R.string.speicher)
+        werte = namen.mapIndexed { i, n ->
+            val k = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL; background = flaeche(KACHEL, 18); setPadding(dp(12), dp(12), dp(12), dp(12))
+            }
+            k.addView(text(getString(n), 11f, LEISE))
+            val w = text("–", 16f, TEXT, true).apply { setPadding(0, dp(4), 0, 0); maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
+            k.addView(w)
+            zeile.addView(k, LinearLayout.LayoutParams(0, -2, 1f).apply { if (i > 0) marginStart = dp(10) })
+            w
+        }
+        karte.addView(zeile, lp(-1, -2, 0f, dp(18)))
+        inhalt.addView(karte, lp(-1, -2))
+
+        val leiste = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val knoepfe = listOf(
+            knopf(R.drawable.ic_neustart, getString(R.string.neustart)) { aktion("neustart") },
+            knopf(R.drawable.ic_schlafen, getString(R.string.schlafen)) { aktion("schlafen") },
+            knopf(R.drawable.ic_sperren, getString(R.string.sperren)) { aktion("sperren") },
+            knopf(R.drawable.ic_mehr, getString(R.string.mehr)) { mehr() },
+        )
+        knoepfe.forEachIndexed { i, k -> leiste.addView(k, LinearLayout.LayoutParams(0, dp(78), 1f).apply { if (i > 0) marginStart = dp(10) }) }
+        inhalt.addView(leiste, lp(-1, -2, 0f, dp(14)))
+        aktualisiere()
+    }
+
+    private fun dauer(sek: Int): String {
+        val m = sek / 60
+        return when {
+            m < 60 -> getString(R.string.min, m)
+            m < 60 * 48 -> getString(R.string.std, m / 60, m % 60)
+            else -> getString(R.string.tage, m / 1440)
+        }
+    }
+
+    private fun aktualisiere() {
+        if (!::titel.isInitialized || speicher.pc() == null) return
+        val jetzt = System.currentTimeMillis()
+        val bild = getDrawable(if (weg == "server") R.drawable.ic_server else R.drawable.ic_wlan)?.mutate()?.apply { setBounds(0, 0, dp(16), dp(16)) }
+        wegChip.setCompoundDrawablesRelative(bild, null, null, null)
+        wegChip.text = getString(when (weg) {
+            "heim" -> R.string.heimnetz; "server" -> R.string.unterwegs; "keiner" -> R.string.nicht_erreichbar; else -> R.string.suche
+        })
+        val wird = weckenBis > jetzt && an != true
+        val runter = ausBis > jetzt && an == true
+        titel.text = getString(when {
+            runter -> R.string.faehrt_herunter; wird -> R.string.wird_geweckt; an == true -> R.string.laeuft; else -> R.string.aus
+        })
+        untertitel.text = when {
+            wird -> getString(R.string.wecken_text)
+            an == true && stand.has("laufzeit") -> getString(R.string.seit, dauer(stand.optInt("laufzeit")))
+            an == true -> ""
+            else -> speicher.zuletzt(speicher.pc()!!.id).takeIf { it > 0 }?.let {
+                getString(R.string.zuletzt_gesehen, android.text.format.DateUtils.getRelativeTimeSpanString(it).toString())
+            } ?: getString(R.string.aus_text)
+        }
+        schieber.text = getString(if (an == true) R.string.zum_ausschalten else R.string.zum_einschalten)
+        schieber.farben = if (an == true) intArrayOf(0xff5ec9a6.toInt(), AKZENT) else intArrayOf(0xff5b67f0.toInt(), 0xff8b5cf6.toInt())
+        schieber.isEnabled = !wird && !runter
+        schieber.alpha = if (schieber.isEnabled) 1f else 0.6f
+        if (an == true) {
+            val gpu = stand.opt("gpu_temp"); val cpu = stand.opt("cpu")
+            val ram = stand.optLong("ram_belegt", -1)
+            werte[0].text = if (gpu is Number) "${gpu.toInt()} °C" else "–"
+            werte[1].text = if (cpu is Number) "${cpu.toInt()} %" else "–"
+            werte[2].text = if (ram >= 0) String.format(Locale.getDefault(), "%.1f GB", ram / 1e9) else "–"
+        } else werte.forEach { it.text = "–" }
+    }
+
+    // ---------------------------------------------------------------- Netz
+
+    private fun imWlan(): Boolean {
+        val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
+        return caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+    }
+
+    private fun pruefen() {
+        val pc = speicher.pc() ?: return
+        if (pruefLaeuft) return
+        pruefLaeuft = true
+        val server = speicher.server
+        val wlan = imWlan()
+        arbeit.execute {
+            var neuAn: Boolean? = false
+            var neuWeg = if (wlan) "heim" else "keiner"
+            var daten = JSONObject()
+            var adresse: String? = null
+            val (r, _) = if (wlan) Netz.direkt(pc, "GET", "/status", null) else Pair(Antwort(0, JSONObject()), null)
+            if (r.ok) {
+                neuAn = true; neuWeg = "heim"; daten = r.daten
+            } else if (server != null) {
+                val s = Netz.server(server, "/status", JSONObject().put("adressen", JSONArray(pc.adressen)).put("port", pc.port))
+                if (s.ok) {
+                    neuWeg = if (wlan && r.status != 0) "heim" else "server"
+                    if (s.daten.optBoolean("an")) {
+                        adresse = s.daten.optString("adresse")
+                        val st = Netz.ueberServer(server, pc, adresse, "GET", "/status", null)
+                        neuAn = true
+                        if (st.ok) daten = st.daten
+                    }
+                } else if (!wlan) neuWeg = "keiner"
+            }
+            haupt.post {
+                pruefLaeuft = false
+                val vorher = an
+                an = neuAn; weg = neuWeg; stand = daten; serverAdresse = adresse
+                if (an == true) {
+                    speicher.merkeZuletzt(pc.id); weckenBis = 0
+                }
+                if (an != true) ausBis = 0
+                if (weckenBis in 1 until System.currentTimeMillis() && an != true) {
+                    weckenBis = 0
+                    Toast.makeText(this, R.string.nicht_aufgewacht, Toast.LENGTH_LONG).show()
+                }
+                aktualisiere()
+                if (vorher != null && vorher != an && ::titel.isInitialized && !koppelnZeigen) titel.announceForAccessibility(titel.text)
+            }
+        }
+    }
+
+    private fun geschoben() {
+        if (demo != null) { an = !(an ?: false); aktualisiere(); return }
+        if (an == true) aktion("herunterfahren") else wecken()
+    }
+
+    private fun wecken() {
+        val pc = speicher.pc() ?: return
+        val server = speicher.server
+        weckenBis = System.currentTimeMillis() + 120_000
+        aktualisiere()
+        arbeit.execute {
+            val direkt = if (imWlan()) Netz.wecken(pc) else 0
+            val ueber = server?.let { Netz.server(it, "/wecken", JSONObject().put("mac", pc.mac)).ok } ?: false
+            haupt.post {
+                if (direkt == 0 && !ueber) {
+                    weckenBis = 0; aktualisiere()
+                    Toast.makeText(this, R.string.weckt_nicht, Toast.LENGTH_LONG).show()
+                } else Toast.makeText(this, R.string.weckt, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun aktionsName(was: String) = getString(when (was) {
+        "neustart" -> R.string.neustart; "schlafen" -> R.string.schlafen; "sperren" -> R.string.sperren
+        "leiser" -> R.string.leiser; "lauter" -> R.string.lauter; "stumm" -> R.string.stumm; else -> R.string.zum_ausschalten
+    })
+
+    private fun aktion(was: String) {
+        if (demo != null) return
+        val pc = speicher.pc() ?: return
+        val server = speicher.server
+        val adresse = serverAdresse ?: pc.adressen.firstOrNull()
+        val daten = JSONObject().put("was", was).put("handy", Build.MODEL)
+        arbeit.execute {
+            var r = if (weg != "server" && imWlan()) Netz.direkt(pc, "POST", "/aktion", daten).first else Antwort(0, JSONObject())
+            if (r.status == 0 && server != null && adresse != null) r = Netz.ueberServer(server, pc, adresse, "POST", "/aktion", daten)
+            haupt.post {
+                if (r.ok) {
+                    if (was == "herunterfahren") ausBis = System.currentTimeMillis() + 60_000
+                    Toast.makeText(this, getString(R.string.befehl_gesendet, aktionsName(was)), Toast.LENGTH_SHORT).show()
+                } else {
+                    val grund = r.daten.optString("fehler").ifEmpty { getString(R.string.nicht_erreichbar) }
+                    Toast.makeText(this, getString(R.string.befehl_fehler, grund), Toast.LENGTH_LONG).show()
+                }
+                aktualisiere()
+            }
+        }
+    }
+
+    private fun mehr() {
+        val pc = speicher.pc() ?: return
+        val punkte = mutableListOf<Pair<String, () -> Unit>>(
+            getString(R.string.leiser) to { aktion("leiser") },
+            getString(R.string.lauter) to { aktion("lauter") },
+            getString(R.string.stumm) to { aktion("stumm") },
+        )
+        val andere = speicher.pcs.filter { it.id != pc.id }
+        andere.forEach { o -> punkte.add("${getString(R.string.pc_wechseln)}: ${o.name}" to { speicher.aktiv = o.id; an = null; weg = "suche"; zeige(); pruefen() }) }
+        punkte.add(getString(R.string.pc_weiterer) to { koppelnZeigen = true; zeige() })
+        if (speicher.server == null) punkte.add(getString(R.string.server_koppeln) to { scannen() })
+        else punkte.add(getString(R.string.server_entfernen) to { speicher.server = null; aktualisiere() })
+        punkte.add(getString(R.string.pc_entfernen) to {
+            AlertDialog.Builder(this).setMessage(getString(R.string.entfernen_frage, pc.name))
+                .setPositiveButton(R.string.entfernen) { _, _ -> speicher.entferne(pc.id); an = null; zeige() }
+                .setNegativeButton(R.string.abbrechen, null).show()
+        })
+        AlertDialog.Builder(this).setTitle(pc.name)
+            .setItems(punkte.map { it.first }.toTypedArray()) { _, i -> punkte[i].second() }
+            .setNegativeButton(R.string.abbrechen, null).show()
+    }
+
+    // ---------------------------------------------------------------- Koppeln
+
+    private fun zeigeKoppeln(zurueck: Boolean) {
+        inhalt.removeAllViews()
+        val kopf = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        if (zurueck) {
+            val z = ImageView(this).apply {
+                setImageResource(R.drawable.ic_zurueck); setPadding(dp(11), dp(11), dp(11), dp(11))
+                klickbar(this, 0xe6ffffff.toInt(), 14, GLAS_RAND)
+                contentDescription = getString(R.string.abbrechen)
+                setOnClickListener { koppelnZeigen = false; zeige() }
+            }
+            kopf.addView(z, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(12) })
+        }
+        kopf.addView(text(getString(R.string.koppeln_titel), 24f, TEXT, true))
+        inhalt.addView(kopf)
+
+        // Dunkle Karte mit Scan-Rahmen
+        val dunkel = FrameLayout(this).apply { background = flaeche(0xff232836.toInt(), 28) }
+        val rahmen = ImageView(this).apply { setImageResource(R.drawable.ic_qr); imageTintList = ColorStateList.valueOf(0xff8fb3ff.toInt()) }
+        dunkel.addView(rahmen, FrameLayout.LayoutParams(dp(96), dp(96), Gravity.CENTER).apply { bottomMargin = dp(40) })
+        val scan = text(getString(R.string.koppeln_scannen), 16f, Color.WHITE, true).apply {
+            gravity = Gravity.CENTER
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(0xff5b67f0.toInt(), 0xff8b5cf6.toInt())).apply { cornerRadius = dp(18).toFloat() }
+            isClickable = true; isFocusable = true
+            setOnClickListener { scannen() }
+        }
+        dunkel.addView(scan, FrameLayout.LayoutParams(-1, dp(54), Gravity.BOTTOM).apply { setMargins(dp(18), 0, dp(18), dp(18)) })
+        inhalt.addView(dunkel, lp(-1, dp(260), 0f, dp(18)))
+
+        val schritte = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; background = flaeche(GLAS, 24, GLAS_RAND); setPadding(dp(18), dp(18), dp(18), dp(18))
+        }
+        listOf(R.string.koppeln_schritt1, R.string.koppeln_schritt2, R.string.koppeln_schritt3).forEachIndexed { i, s ->
+            val z = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            z.addView(text("${i + 1}", 13f, AKZENT, true).apply { gravity = Gravity.CENTER; background = flaeche(0xffeceef8.toInt(), 99) },
+                LinearLayout.LayoutParams(dp(28), dp(28)).apply { marginEnd = dp(12) })
+            z.addView(text(getString(s), 14f, 0xff3a3f5a.toInt()).apply { includeFontPadding = true; setLineSpacing(dp(2).toFloat(), 1f) },
+                LinearLayout.LayoutParams(0, -2, 1f))
+            schritte.addView(z, lp(-1, -2, 0f, if (i > 0) dp(14) else 0))
+        }
+        inhalt.addView(schritte, lp(-1, -2, 0f, dp(16)))
+
+        val server = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; klickbar(this, GLAS, 24, GLAS_RAND); setPadding(dp(18), dp(16), dp(18), dp(16))
+            setOnClickListener { scannen() }
+        }
+        server.addView(text(getString(R.string.server_koppeln), 15f, TEXT, true))
+        server.addView(text(getString(R.string.server_koppeln_text), 12f, LEISE).apply { setPadding(0, dp(4), 0, 0) })
+        inhalt.addView(server, lp(-1, -2, 0f, dp(16)))
+
+        inhalt.addView(View(this), lp(-1, 0, 1f))
+        inhalt.addView(text(getString(R.string.nur_gekoppelt), 12f, LEISE).apply { gravity = Gravity.CENTER }, lp(-1, -2))
+    }
+
+    private fun scannen() {
+        scanner.launch(ScanOptions().apply {
+            setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+            setPrompt(getString(R.string.scan_hinweis))
+            setBeepEnabled(false)
+            setOrientationLocked(true)
+        })
+    }
+
+    private fun gescannt(text: String) {
+        val d = Code.lies(text)
+        if (d == null) { Toast.makeText(this, R.string.kein_code, Toast.LENGTH_LONG).show(); return }
+        when (d.optString("typ")) {
+            "pc" -> {
+                val pc = runCatching { Pc.aus(d) }.getOrNull() ?: return
+                arbeit.execute {
+                    val (r, _) = Netz.direkt(pc, "POST", "/hallo", JSONObject().put("handy", Build.MODEL), 3000)
+                    haupt.post {
+                        if (r.ok) {
+                            speicher.speichere(pc.copy(name = r.daten.optString("name").ifEmpty { pc.name }))
+                            koppelnZeigen = false; an = null; weg = "suche"
+                            Toast.makeText(this, getString(R.string.gekoppelt, pc.name), Toast.LENGTH_LONG).show()
+                            zeige(); pruefen()
+                        } else Toast.makeText(this, R.string.pc_nicht_erreicht, Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+            "server" -> {
+                val s = runCatching { Server.aus(d) }.getOrNull() ?: return
+                val pc = speicher.pc()
+                arbeit.execute {
+                    val r = Netz.server(s, "/status", JSONObject().put("adressen", JSONArray(pc?.adressen ?: emptyList<String>()))
+                        .put("port", pc?.port ?: 47110))
+                    haupt.post {
+                        if (r.ok) {
+                            speicher.server = s
+                            Toast.makeText(this, R.string.server_gekoppelt, Toast.LENGTH_LONG).show()
+                            aktualisiere(); pruefen()
+                        } else {
+                            val grund = r.daten.optString("fehler").ifEmpty { "HTTP ${r.status}" }
+                            Toast.makeText(this, getString(R.string.server_fehler, grund), Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+            }
+            else -> Toast.makeText(this, R.string.kein_code, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    // ---------------------------------------------------------------- Vorschau (nur für Bildschirmfotos im Build)
+
+    private fun zeigeDemo() {
+        val pc = Pc("demo", "Gaming-PC", "x", listOf("192.168.4.35"), 47110, "aa:bb:cc:dd:ee:ff")
+        if (speicher.pcs.none { it.id == "demo" }) speicher.speichere(pc)
+        when (demo) {
+            "koppeln" -> { koppelnZeigen = true; zeigeKoppeln(true) }
+            "an" -> {
+                koppelnZeigen = false; an = true; weg = "server"
+                stand = JSONObject().put("laufzeit", 7500).put("gpu_temp", 41).put("cpu", 6).put("ram_belegt", 2_400_000_000L)
+                zeigeHaupt(pc)
+            }
+            "weckt" -> { koppelnZeigen = false; an = false; weg = "heim"; weckenBis = System.currentTimeMillis() + 600_000; zeigeHaupt(pc) }
+            else -> { koppelnZeigen = false; an = false; weg = "heim"; zeigeHaupt(pc) }
+        }
+    }
+}
