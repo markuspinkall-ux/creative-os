@@ -7061,5 +7061,10 @@
  "Billard, Minigolf, Gibeon Remote, Datenrettung und das Forum unter der eigenen Adresse": "Billiards, mini golf, Gibeon Remote, Data Rescue and the forum at your own address",
  "Billard und Minigolf haben jetzt Geräusche: das Klacken der Kugeln, Bande, Tasche, Putter, Loch und Wasser – abschaltbar mit „Ton an/aus“ oben rechts": "Billiards and mini golf now have sounds: balls clicking, cushions, pockets, putter, hole and water – switch them off with “Sound on/off” at the top right",
  "Minigolf: Der Ball wurde beim Loslassen der Maus manchmal gar nicht geschlagen – jetzt rollt er zuverlässig los": "Mini golf: sometimes the ball wasn't hit at all when you released the mouse – now it reliably rolls off",
- "Startmenü: Einen Eintrag gedrückt halten und ziehen, um ihn innerhalb seiner Kategorie zu verschieben – die eigene Reihenfolge bleibt gespeichert, neue Apps kommen dahinter": "Start menu: press and hold an entry and drag it to move it within its category – your own order is saved, new apps are added after it"
+ "Startmenü: Einen Eintrag gedrückt halten und ziehen, um ihn innerhalb seiner Kategorie zu verschieben – die eigene Reihenfolge bleibt gespeichert, neue Apps kommen dahinter": "Start menu: press and hold an entry and drag it to move it within its category – your own order is saved, new apps are added after it",
+ "Die App ist auf dem Server noch nicht vorhanden.": "The app is not on the server yet.",
+ "Mit der Handy-Kamera scannen – die App kommt direkt von diesem Server. Android fragt einmal, ob der Browser Apps installieren darf.": "Scan with your phone camera – the app comes straight from this server. Android asks once whether the browser may install apps.",
+ "Unten die Webadresse des Servers eintragen, dann erscheint hier der Code.": "Enter the server's web address below and the code appears here.",
+ "App aufs Handy holen": "Get the app on your phone",
+ "Gibeon Remote: Die Android-App kommt jetzt direkt vom eigenen Server – im Server Center unter „Gibeon Remote“ mit QR-Code zum Scannen": "Gibeon Remote: the Android app now comes straight from your own server – in the Server Center under “Gibeon Remote” with a QR code to scan"
 }

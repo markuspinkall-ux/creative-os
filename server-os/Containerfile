@@ -55,6 +55,11 @@ COPY server-os/system/10-gibeon-splash.toml /usr/lib/bootc/kargs.d/10-gibeon-spl
 # 4) Gibeon Server Center
 # ---------------------------------------------------------------------------
 COPY server-os/center/gibeon_center /usr/lib/gibeon-center/gibeon_center
+# Gibeon Remote (Android-App) liegt im Image: das Handy lädt sie direkt vom eigenen Server
+RUN mkdir -p /usr/share/gibeon-center && \
+    (curl -fsSL --retry 3 -o /usr/share/gibeon-center/GibeonRemote.apk \
+       https://github.com/markuspinkall-ux/creative-os/releases/download/gibeon-remote/GibeonRemote.apk \
+     || echo "Gibeon Remote: APK gerade nicht erreichbar – der Server holt sie später selbst")
 COPY server-os/center/web /usr/share/gibeon-center/web
 # Englisch: Katalog und Übersetzer für die Web-Oberfläche, Python-Hilfe für Meldungen
 COPY i18n/en.json i18n/gibeon-i18n-dom.js /usr/share/gibeon-center/web/i18n/
