@@ -59,6 +59,7 @@ VISIBLE = {
     "org.kde.gwenview.desktop": ("Bildbetrachter", "creative-pictures"),
     "creative-calculator.desktop": ("Taschenrechner", "creative-calculator"),
     "gibeon-solitaire.desktop": (None, None),
+    "gibeon-billard.desktop": (None, None),
     "org.kde.kcalc.desktop": ("Rechner", "creative-calculator"),
     "creative-shots.desktop": ("Shots", "creative-shots"),
     "creative-broadcast.desktop": ("Broadcast", "creative-broadcast"),

@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Billard
+Name[en]=Pool
+GenericName=8-Ball-Billard
+GenericName[en]=8-ball pool
+Comment=8-Ball gegen den Computer oder zu zweit – mit Hilfslinie, wo die Kugel einschlägt
+Comment[en]=8-ball against the computer or with two players – with a guide line showing where the ball hits
+Keywords=Billard;Pool;8-Ball;Snooker;Kugel;Queue;Spiel;
+Keywords[en]=Pool;Billiards;8-ball;Snooker;Cue;Game;
+Exec=gibeon-billard
+Icon=gibeon-billard
+Terminal=false
+Categories=Game;SportsGame;
+StartupWMClass=gibeon-billard

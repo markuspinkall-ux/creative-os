@@ -1,0 +1,4 @@
+#!/bin/sh
+# Startet Billard aus /usr/lib/gibeon-billard.
+export PYTHONPATH="/usr/lib/gibeon-billard${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -m gibeon_billard "$@"
