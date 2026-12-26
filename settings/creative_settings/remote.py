@@ -19,7 +19,9 @@ for _d in (Path(__file__).resolve().parents[2] / "remote", Path("/usr/lib/gibeon
         break
 from gibeon_remote import kern  # noqa: E402
 
-APK = "https://github.com/markuspinkall-ux/creative-os/releases/download/gibeon-remote/GibeonRemote.apk"
+# direkt von der Webseite (GitHub Pages, ohne Weiterleitung) – der Release-Link über GitHub blieb auf
+# manchen Handys bei 100 % hängen
+APK = "https://markuspinkall-ux.github.io/creative-os/download/GibeonRemote.apk"
 
 
 def _dienst(*befehl):

@@ -58,4 +58,17 @@ jobs:
           gh release view gibeon-remote >/dev/null 2>&1 || gh release create gibeon-remote --prerelease --title "Gibeon Remote (Android)" \
             --notes "Android-App zum Ein- und Ausschalten des PCs. Download: https://github.com/${{ github.repository }}/releases/download/gibeon-remote/GibeonRemote.apk"
           gh release upload gibeon-remote GibeonRemote.apk --clobber
+          # zusätzlich direkt auf die Webseite: dort gibt es keine Weiterleitung, an der manche Handys hängen bleiben
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          rm -rf /tmp/seite
+          git clone --depth 1 --branch gh-pages "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" /tmp/seite
+          mkdir -p /tmp/seite/download
+          cp GibeonRemote.apk /tmp/seite/download/GibeonRemote.apk
+          cd /tmp/seite
+          if ! git diff --quiet || git status --porcelain | grep -q .; then
+            git add download/GibeonRemote.apk
+            git commit -m "Gibeon Remote: neue APK"
+            git push origin gh-pages
+          fi
           echo "Download: https://github.com/${{ github.repository }}/releases/download/gibeon-remote/GibeonRemote.apk"
