@@ -441,6 +441,7 @@ class Studio(QObject):
     levelsChanged = Signal()
     toast = Signal(str)
     loginCode = Signal(str, str, str)             # Dienst, Code, Adresse
+    _handyGedreht = Signal(str, bool)             # Ebenen-ID, hochkant (aus dem Server-Faden)
     categories = Signal(str, "QVariantList")      # Dienst, Treffer
     _async = Signal(object)                       # Ergebnis aus einem Hintergrund-Thread
     pollUpdate = Signal(str)                      # [Zustand, CSS] als JSON für die Umfrage-Einblendung
@@ -513,6 +514,8 @@ class Studio(QObject):
         self._handy_dek = {}            # Ebenen-ID → (Dekoder, Ziel-appsrc, b, h)
         self._handy_lock = threading.Lock()
         self._handy_ziele = {}          # Ebenen-ID → (Quellen-Schlüssel, b, h)
+        self._handyGedreht.connect(self._handy_drehen)
+        self._handy_dreht = {}          # Ebenen-ID → zuletzt gemeldete Haltung (nur einmal umstellen)
         self._handy_status = {}
         self._poll = QTimer(self, interval=100, timeout=self._poll_engine)
         self._clock = QTimer(self, interval=1000, timeout=self.changed.emit)
@@ -1549,11 +1552,37 @@ class Studio(QObject):
         return {"handyUrl": url, "handyQr": qr, "handyOn": st["verbunden"],
                 "hochkant": it.get("bh", 1080) > it.get("bw", 1920), "handyFehler": self.handy.fehler}
 
+    @Slot(str, bool)
+    def _handy_drehen(self, ebene, hoch):
+        """Das Handy wurde gedreht: Ebene auf Hoch- bzw. Querformat umstellen (gleiche Höhe im Bild)."""
+        for sc in self.cfg["scenes"]:
+            for i, it in enumerate(sc["items"]):
+                if it.get("kind") == "handy" and it.get("id") == ebene and (it.get("bh", 1080) > it.get("bw", 1920)) != hoch:
+                    hoehe = item_height(it)
+                    it["bw"], it["bh"] = (1080, 1920) if hoch else (1920, 1080)
+                    it["aspect"] = it["bw"] / it["bh"]
+                    it["w"] = max(0.05, min(1.0, hoehe * it["aspect"] / CANVAS_ASPECT))
+        self._structure()
+
+    def _handy_ausrichtung(self, ebene, breite, hoehe, bw, bh, sitzung=None):
+        """Passt die Ebene noch zur Haltung des Handys? Sonst einmal je Wechsel umstellen lassen.
+        True: dieses Bild auslassen, gleich kommt die Ebene im neuen Format."""
+        hoch = handy.hochkant(breite, hoehe)
+        if hoch is None or hoch == (bh > bw):
+            return False
+        if self._handy_dreht.get(ebene) == (sitzung, hoch):
+            return False                            # schon umgestellt (oder von Hand zurückgestellt): einfach füllen
+        self._handy_dreht[ebene] = (sitzung, hoch)
+        self._handyGedreht.emit(ebene, hoch)
+        return True
+
     def _handy_video(self, ebene, daten, info):
         """H.264 vom Handy (Server-Faden): je Ebene ein Dekoder, der direkt ins Mischpult liefert."""
         ziel = self._handy_ziele.get(ebene)
         if not ziel:
             return
+        if self._handy_ausrichtung(ebene, info.get("breite"), info.get("hoehe"), ziel[1], ziel[2], info.get("neu")):
+            return                                  # gleich kommt die Ebene im neuen Format
         with self._handy_lock:
             web = self.mixer.web.get(ziel[0])
             if not web:
@@ -1583,14 +1612,13 @@ class Studio(QObject):
         img = QImage.fromData(jpeg, "JPG")
         if img.isNull():
             return
+        if self._handy_ausrichtung(ebene, img.width(), img.height(), bw, bh):
+            return
         if img.width() != bw or img.height() != bh:
-            passend = img.scaled(bw, bh, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
-            leer = QImage(bw, bh, QImage.Format.Format_ARGB32)
-            leer.fill(Qt.GlobalColor.transparent)
-            p = QPainter(leer)
-            p.drawImage((bw - passend.width()) // 2, (bh - passend.height()) // 2, passend)
-            p.end()
-            img = leer
+            # bildfüllend: mittig zuschneiden, dann gleichmäßig skalieren (keine Balken, nichts verzerrt)
+            x, y, w, h = handy.fuellend(img.width(), img.height(), bw, bh)
+            img = img.copy(x, y, w, h).scaled(bw, bh, Qt.AspectRatioMode.IgnoreAspectRatio,
+                                              Qt.TransformationMode.SmoothTransformation)
         img = img.convertToFormat(QImage.Format.Format_ARGB32)
         data = bytes(img.constBits())[: bw * bh * 4] if img.bytesPerLine() == bw * 4 else b"".join(
             bytes(img.constScanLine(y))[: bw * 4] for y in range(bh))

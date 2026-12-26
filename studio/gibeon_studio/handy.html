@@ -105,7 +105,7 @@
     ws.binaryType = 'arraybuffer';
     await new Promise(function (ok, fehler) { ws.onopen = ok; ws.onerror = fehler; });
     ws.send(JSON.stringify({ neu: String(Date.now()) + Math.random(), breite: b, hoehe: h, codec: cfg.codec }));
-    var schluessel = true, nr = 0;
+    var schluessel = true, nr = 0, gedreht = false;
     var enc = new VideoEncoder({
       output: function (chunk) {
         var buf = new ArrayBuffer(chunk.byteLength);
@@ -118,6 +118,9 @@
     enc.configure(cfg);
     modus = (b >= 1900 || h >= 1900 ? '1080p' : (b >= 1270 || h >= 1270 ? '720p' : b + '×' + h)) + (cfg.codec === 'vp8' ? ' VP8' : ' H.264');
     var naechster = function (frame) {
+      // Handy gedreht: das Bild hat jetzt ein anderes Format – neu aufbauen statt es zu verzerren
+      var fb = (frame.displayWidth || frame.codedWidth) & ~1, fh = (frame.displayHeight || frame.codedHeight) & ~1;
+      if (fb && fh && (fb !== b || fh !== h)) { gedreht = true; frame.close(); return; }
       // Stau im WLAN: Bild auslassen, statt Verzögerung aufzubauen (das Mischpult hält das letzte Bild)
       if (ws.bufferedAmount > 1500000 || enc.encodeQueueSize > 2) { frame.close(); schluessel = true; return; }
       enc.encode(frame, { keyFrame: schluessel || nr % (FPS * 2) === 0 });
@@ -126,7 +129,7 @@
     };
     if ('MediaStreamTrackProcessor' in window) {
       var leser = new MediaStreamTrackProcessor({ track: spur }).readable.getReader();
-      while (laeuft && meine === sitzung && ws.readyState === 1 && enc.state === 'configured') {
+      while (laeuft && meine === sitzung && !gedreht && ws.readyState === 1 && enc.state === 'configured') {
         var r = await leser.read();
         if (r.done) break;
         naechster(r.value);
@@ -135,7 +138,8 @@
     } else {
       leinwand.width = b; leinwand.height = h;
       var t0 = performance.now();
-      while (laeuft && meine === sitzung && ws.readyState === 1 && enc.state === 'configured') {
+      while (laeuft && meine === sitzung && !gedreht && ws.readyState === 1 && enc.state === 'configured') {
+        if (vor.videoWidth && ((vor.videoWidth & ~1) !== b || (vor.videoHeight & ~1) !== h)) { gedreht = true; break; }
         ctx.drawImage(vor, 0, 0, b, h);
         naechster(new VideoFrame(leinwand, { timestamp: Math.round((performance.now() - t0) * 1000) }));
         await new Promise(function (r) { setTimeout(r, 1000 / FPS); });
@@ -143,6 +147,7 @@
     }
     try { enc.close(); } catch (e) { /* schon zu */ }
     try { ws.close(); } catch (e) { /* schon zu */ }
+    return gedreht;
   }
 
   // ---- Ersatz: JPEG-Bilder per HTTP (Browser ohne WebCodecs) -------------------------------------
@@ -170,7 +175,8 @@
     var meine = ++sitzung;
     while (laeuft && meine === sitzung) {
       try {
-        if (hatEncoder) await laufH264(meine); else await laufJpeg(meine);
+        if (hatEncoder && await laufH264(meine)) { zeige('Gedreht – neues Format …', true); continue; }
+        if (!hatEncoder) await laufJpeg(meine);
       } catch (e) {
         if (String(e && e.message) === 'abgelaufen') { stoppe(); zeige('Link abgelaufen – QR-Code in Studio neu scannen'); return; }
         if (String(e && e.message) === 'kein H.264') { hatEncoder = false; continue; }
