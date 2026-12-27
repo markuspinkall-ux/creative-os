@@ -85,6 +85,15 @@ def xdg_dir(kind, fallbacks):
     return None
 
 
+
+def _oeffne(pfad):
+    """Flatpak-Pakete immer mit der Software-Verwaltung (installieren ohne Terminal), sonst Standardprogramm."""
+    if str(pfad).lower().endswith((".flatpak", ".flatpakref")) and shutil.which("creative-software"):
+        subprocess.Popen(["creative-software", str(pfad)], start_new_session=True,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return
+    QDesktopServices.openUrl(QUrl.fromLocalFile(pfad))
+
 class FileList(QAbstractListModel):
     """Die Einträge der aktuellen Seite samt Auswahl."""
 
@@ -340,7 +349,7 @@ class FileManager(QObject):
         elif item["isDir"]:
             self.navigate(item["path"])
         else:
-            QDesktopServices.openUrl(QUrl.fromLocalFile(item["path"]))
+            _oeffne(item["path"])
 
     @Slot()
     def openSelection(self):
@@ -350,7 +359,7 @@ class FileManager(QObject):
         else:
             for item in sel:
                 if not item["isDir"]:
-                    QDesktopServices.openUrl(QUrl.fromLocalFile(item["path"]))
+                    _oeffne(item["path"])
 
     @Slot(result="QVariantList")
     def selectedFilePaths(self):

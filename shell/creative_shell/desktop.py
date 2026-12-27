@@ -432,15 +432,25 @@ class DesktopModel(QAbstractListModel):
         return "\r\n".join(QUrl.fromLocalFile(p).toString() for p in paths)
 
     # ---- Aktionen -------------------------------------------------------------
+    @staticmethod
+    def _oeffne(pfad):
+        """Flatpak-Pakete immer mit der Software-Verwaltung (installieren ohne Terminal) – unabhängig davon,
+        was eine alte Dateizuordnung im Benutzerkonto sagt; alles andere mit dem Standardprogramm."""
+        if str(pfad).lower().endswith((".flatpak", ".flatpakref")) and shutil.which("creative-software"):
+            subprocess.Popen(["creative-software", str(pfad)], start_new_session=True,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return
+        QDesktopServices.openUrl(QUrl.fromLocalFile(pfad))
+
     @Slot(int)
     def open(self, row):
         if 0 <= row < len(self._rows):
-            QDesktopServices.openUrl(QUrl.fromLocalFile(self._rows[row]["path"]))
+            self._oeffne(self._rows[row]["path"])
 
     @Slot()
     def openSelected(self):
         for r in self._selected():
-            QDesktopServices.openUrl(QUrl.fromLocalFile(r["path"]))
+            self._oeffne(r["path"])
 
     @Slot()
     def trashSelected(self):

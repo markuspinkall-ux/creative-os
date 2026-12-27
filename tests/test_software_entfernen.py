@@ -91,3 +91,10 @@ def test_flatpak_datei_per_doppelklick():
     assert "application/vnd.flatpak=creative-software.desktop" in m
     s = (root / "software/creative-software").read_text(encoding="utf-8")
     assert "def paket_art(pfad):" in s and "window.open_package(os.path.abspath(pakete[0]))" in s
+
+
+def test_desktop_und_dateien_oeffnen_flatpak_mit_software():
+    root = Path(__file__).resolve().parents[1]
+    for datei in ("shell/creative_shell/desktop.py", "files/creative_files/backend.py"):
+        s = (root / datei).read_text(encoding="utf-8")
+        assert 'endswith((".flatpak", ".flatpakref"))' in s and '["creative-software", str(pfad)]' in s, datei
