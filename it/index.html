@@ -667,6 +667,7 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
       <a href="#anforderungen">Requisiti</a>
       <a href="#neuerungen">Novità</a>
       <a href="#faq">Domande</a>
+      <a href="#projekte">Progetti</a>
       <a href="../forum/">Forum</a>
     </nav><!-- sprachen --><div class="lang-switch"><button type="button" aria-haspopup="true" aria-label="Sprache / Language"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>IT</button><div class="lang-menu"><a href="../index.html" hreflang="de" data-lang="de">Deutsch</a><a href="../en/index.html" hreflang="en" data-lang="en">English</a><a href="../fr/index.html" hreflang="fr" data-lang="fr">Français</a><a href="../es/index.html" hreflang="es" data-lang="es">Español</a><a href="../it/index.html" hreflang="it" data-lang="it" aria-current="true">Italiano</a></div></div><!-- /sprachen -->    <a class="btn primary sm" href="#download"><svg class="i"><use href="#down"/></svg>Scarica</a>
   </div>
@@ -1521,6 +1522,38 @@ html,body,header.nav,.card,.tab,.btn{transition:background-color .25s,color .25s
           <li><b>Broadcast</b><span>Rimozione del rumore e green screen su qualsiasi PC; upscaling IA solo con NVIDIA</span></li>
           <li><b>Tutto installato</b><span>con tutti gli strumenti di IA circa 125 GB, con TRELLIS.2 circa 155 GB – prevedi almeno un SSD da 250 GB (giochi esclusi)</span></li>
         </ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROJEKTE ============ -->
+<style>
+.proj{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;margin-top:28px}
+.anpfiff{display:flex;flex-direction:column;justify-content:space-between;gap:22px;min-height:300px;padding:34px;border-radius:24px;text-decoration:none;color:#fff;background:radial-gradient(90% 90% at 85% 10%,#5b25a0 0%,#2c1150 55%,#140824 100%);box-shadow:0 0 0 1px #5b2d93;transition:transform .15s}
+.anpfiff:hover{transform:translateY(-3px)}.anpfiff img{width:min(320px,80%);height:auto}
+.anpfiff b{display:block;font-size:15px;color:#c9a6f2;margin-bottom:6px}.anpfiff p{margin:0 0 16px;color:#e7dcf7;max-width:30em}
+.anpfiff .mehr{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:10px;background:#9d4edd;font-weight:700}
+.proj .liste{display:grid;gap:14px}.proj .liste a{display:block;padding:20px 22px;border-radius:18px;text-decoration:none;color:var(--text);background:var(--footer);box-shadow:inset 0 0 0 1px var(--line)}
+.proj .liste a:hover{box-shadow:inset 0 0 0 1px var(--flame)}.proj .liste b{display:block;font-size:17px;margin-bottom:4px}.proj .liste span{color:var(--muted);font-size:15px}
+@media (max-width:860px){.proj{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="projekte" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <div class="kicker">Altro da noi</div>
+      <h2>I nostri altri progetti</h2>
+      <p class="sub">Oltre a Gibeon OS realizziamo anche giochi e app.</p>
+    </div>
+    <div class="proj">
+      <a class="anpfiff" href="https://www.gibeonos.de/anpfiff/">
+        <img src="../bilder/anpfiff-logo.png" alt="Anpfiff 27" width="504" height="114">
+        <div><b>Manager di calcio per Linux e Windows</b><p>21 paesi, coppe europee, costruzione dello stadio e partite dal vivo in 3D. Tutti i club sono inventati.</p><span class="mehr">Vai alla pagina di Anpfiff →</span></div>
+      </a>
+      <div class="liste">
+        <a href="../forum/"><b>Community</b><span>Domande, idee e novità su Gibeon OS nel nostro forum.</span></a>
+        <a href="#gibeon-remote"><b>App Gibeon OS</b><span>Accendi, blocca o sblocca il PC dal telefono, e usa il telefono come fotocamera per Studio.</span></a>
+        <a href="https://github.com/markuspinkall-ux/funracer"><b>SUPA MEDDL RACER <span class="soon">in sviluppo</span></b><span>Un gioco di corse online nel browser con piloti propri e un editor di piste.</span></a>
+      </div>
     </div>
   </div>
 </section>
