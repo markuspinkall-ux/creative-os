@@ -1294,15 +1294,16 @@ class Store(QWidget):
     def details(self, app):
         AppDetails(self, self.app(app["id"])).exec()
 
-    def open_package(self):
+    def open_package(self, path=None):
         if self.preview or self.operation:
             return
-        path, _ = QFileDialog.getOpenFileName(
-            self, tr("Flatpak-Paket öffnen"), "", tr("Flatpak-Dateien (*.flatpak *.flatpakref)")
-        )
+        if not path:
+            path, _ = QFileDialog.getOpenFileName(
+                self, tr("Flatpak-Paket öffnen"), "", tr("Flatpak-Dateien (*.flatpak *.flatpakref)")
+            )
         if not path:
             return
-        flag = {"flatpak": "--bundle", "flatpakref": "--from"}.get(Path(path).suffix.lstrip(".").lower())
+        flag = paket_art(path)
         if flag:
             self.import_package(path, flag, Path(path).name)
 
@@ -1384,6 +1385,11 @@ Verwende nur Quellen, denen du vertraust."""
         self.command(args, done, self.write_progress)
 
 
+def paket_art(pfad):
+    """--bundle für .flatpak, --from für .flatpakref – sonst None."""
+    return {"flatpak": "--bundle", "flatpakref": "--from"}.get(Path(str(pfad)).suffix.lstrip(".").lower())
+
+
 def main():
     app = QApplication(sys.argv)
     app.setApplicationName("Software")
@@ -1410,6 +1416,10 @@ def main():
     if "--suche" in sys.argv:
         window.search.setText(sys.argv[sys.argv.index("--suche") + 1])
     window.show()
+    # Doppelklick auf eine heruntergeladene .flatpak-/.flatpakref-Datei: gleich fragen und installieren
+    pakete = [a for a in sys.argv[1:] if not a.startswith("--") and paket_art(a) and os.path.isfile(a)]
+    if pakete and not preview:
+        QTimer.singleShot(300, lambda: window.open_package(os.path.abspath(pakete[0])))
     if preview:
         app.processEvents()
         return 0 if window.grab().save(sys.argv[sys.argv.index("--preview") + 1]) else 1

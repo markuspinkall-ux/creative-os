@@ -5,7 +5,9 @@ GenericName=Softwareverwaltung
 GenericName[en]=Software management
 Comment=Apps von Flathub suchen, installieren und aktualisieren
 Comment[en]=Search, install and update apps from Flathub
-Exec=creative-software
+Exec=creative-software %f
 Icon=creative-store
 Terminal=false
 Categories=Settings;PackageManager;
+# Doppelklick auf eine heruntergeladene .flatpak- oder .flatpakref-Datei installiert sie (ohne Terminal)
+MimeType=application/vnd.flatpak;application/vnd.flatpak.ref;

@@ -1,5 +1,13 @@
 [
   {
+    "datum": "2026-12-27",
+    "titel": "Flatpak per Doppelklick",
+    "neu": [],
+    "verbessert": [
+      "Flatpak-Dateien (.flatpak, .flatpakref) lassen sich jetzt per Doppelklick installieren: die Software-Verwaltung öffnet sich, fragt einmal nach und installiert – ganz ohne Terminal"
+    ]
+  },
+  {
     "datum": "2026-12-26",
     "titel": "Billard, Minigolf, Gibeon Remote, Datenrettung und das Forum unter der eigenen Adresse",
     "verbessert": [

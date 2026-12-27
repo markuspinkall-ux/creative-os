@@ -81,3 +81,13 @@ def test_nichts_ausserhalb_oder_geschuetzt(tmp_path):
     assert pd(f"env A=1 {home}/spiel.sh", home) is None               # direkt im persönlichen Ordner: nur Eintrag
     assert pd(f"{home}/Spiele/Mein Spiel/bin/start", home) is None      # fremder Ordner: nicht anfassen
     assert pd(f"{home}/Apps/Spiel/bin/start", home) == home / "Apps/Spiel"
+
+
+def test_flatpak_datei_per_doppelklick():
+    root = Path(__file__).resolve().parents[1]
+    d = (root / "software/creative-software.desktop").read_text(encoding="utf-8")
+    assert "Exec=creative-software %f" in d and "MimeType=application/vnd.flatpak;application/vnd.flatpak.ref;" in d
+    m = (root / "media/mimeapps.list").read_text(encoding="utf-8")
+    assert "application/vnd.flatpak=creative-software.desktop" in m
+    s = (root / "software/creative-software").read_text(encoding="utf-8")
+    assert "def paket_art(pfad):" in s and "window.open_package(os.path.abspath(pakete[0]))" in s

@@ -1,4 +1,6 @@
 [Default Applications]
+application/vnd.flatpak=creative-software.desktop
+application/vnd.flatpak.ref=creative-software.desktop
 audio/mpeg=creative-player.desktop
 audio/mp3=creative-player.desktop
 audio/flac=creative-player.desktop
