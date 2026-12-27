@@ -15,6 +15,7 @@ import os
 import shutil
 import subprocess
 import threading
+import time
 from pathlib import Path
 
 from PySide6.QtCore import (
@@ -35,6 +36,22 @@ from PySide6.QtCore import (
 from PySide6.QtGui import QDesktopServices, QGuiApplication
 
 from . import fsops, serververbindungen
+
+
+def _groesse(n):
+    """Bytes in lesbarer Form mit deutschem Komma: 2,1 GB."""
+    for einheit, f in (("GB", 1024 ** 3), ("MB", 1024 ** 2), ("KB", 1024)):
+        if n >= f:
+            return f"{n / f:.1f} {einheit}".replace(".", ",")
+    return f"{n} B"
+
+
+def _restzeit(sek):
+    if sek < 60:
+        return tr("noch ca. {n} Sek.", n=max(1, int(round(sek / 5.0)) * 5))
+    if sek < 3600:
+        return tr("noch ca. {n} Min.", n=int(round(sek / 60.0)))
+    return tr("noch ca. {h} Std. {m} Min.", h=int(sek // 3600), m=int(sek % 3600 // 60))
 
 ROLES = ["name", "path", "isDir", "typeName", "sizeText", "dateText", "tint", "ext", "selected", "extra", "eigen"]
 ROLE_IDS = {name: Qt.ItemDataRole.UserRole + 1 + i for i, name in enumerate(ROLES)}
@@ -158,6 +175,7 @@ class FileManager(QObject):
     drivesChanged = Signal()
     busyChanged = Signal()
     workDone = Signal(object)   # aus Hintergrund-Threads
+    _fortschrittSig = Signal(float, str)   # Kopier-Fortschritt aus dem Hintergrund (0..1, Text)
     propertiesReady = Signal("QVariantMap")   # als JS-Objekt in QML (object käme dort leer an)
     cloudFolderReady = Signal(object)
     serverResult = Signal(bool, str)   # Ergebnis von „Server hinzufügen“ (ok, Fehlertext)
@@ -204,6 +222,7 @@ class FileManager(QObject):
         self._toast_timer.setInterval(8000)
         self._toast_timer.timeout.connect(self._clear_toast)
         self.workDone.connect(self._on_work_done)
+        self._fortschrittSig.connect(self._melde_taskleiste)
         self.cloudFolderReady.connect(self._show_cloud_folder)
         self._speicher = {}
         self._speicherFertig.connect(self._speicher_setzen)
@@ -691,14 +710,57 @@ class FileManager(QObject):
     def _run_bg(self, text, fn):
         self._busy, self._busy_text = True, text
         self.busyChanged.emit()
+        mit_balken = text in (tr("Kopiere …"), tr("Verschiebe …"))
+        verb = tr("Kopiere") if text == tr("Kopiere …") else tr("Verschiebe")
+        start = time.monotonic()
+        zuletzt = [0.0]
+
+        def melde(fs):
+            # höchstens 5-mal pro Sekunde melden; fertig und Anfang immer
+            jetzt = time.monotonic()
+            if jetzt - zuletzt[0] < 0.2 and fs.geschafft < fs.gesamt:
+                return
+            zuletzt[0] = jetzt
+            if fs.gesamt <= 0:
+                return
+            anteil = min(1.0, fs.geschafft / fs.gesamt)
+            teile = [tr("{verb} {n} Dateien", verb=verb, n=fs.dateien) if fs.dateien != 1
+                     else tr("{verb} „{name}“", verb=verb, name=fs.name or "…"),
+                     tr("{a} von {b}", a=_groesse(fs.geschafft), b=_groesse(fs.gesamt))]
+            dauer = jetzt - start
+            if dauer > 1.5 and fs.geschafft > 0 and anteil < 1.0:
+                rest = dauer / anteil * (1.0 - anteil)
+                teile.append(_restzeit(rest))
+            self._fortschrittSig.emit(anteil, " · ".join(teile))
 
         def runner():
             try:
-                self.workDone.emit(("ok", fn()))
+                if mit_balken:
+                    with fsops.mit_fortschritt(melde):
+                        ergebnis = fn()
+                else:
+                    ergebnis = fn()
+                self.workDone.emit(("ok", ergebnis))
             except Exception as exc:  # jede Panne landet als Hinweis, nie als Absturz
                 self.workDone.emit(("error", exc))
+            finally:
+                if mit_balken:
+                    self._fortschrittSig.emit(-1.0, "")
 
         threading.Thread(target=runner, daemon=True).start()
+
+    def _melde_taskleiste(self, anteil, text):
+        """Fortschritt an die Taskleiste (Ring um das Dateien-Symbol) und ins eigene Fenster."""
+        if anteil >= 0 and self._busy:
+            self._busy_text = f"{text} · {int(anteil * 100)} %"
+            self.busyChanged.emit()
+        try:
+            from PySide6.QtDBus import QDBusConnection, QDBusMessage
+            msg = QDBusMessage.createMethodCall("org.creativeos.Shell", "/Shell", "org.creativeos.Shell", "setProgress")
+            msg.setArguments(["creative-files", float(anteil), text])
+            QDBusConnection.sessionBus().send(msg)
+        except Exception:
+            pass   # ohne Shell (z. B. in einer anderen Sitzung) einfach ohne Ring
 
     def _on_work_done(self, result):
         self._busy = False

@@ -13,6 +13,7 @@ Item {
     property bool active: false
     property int count: 0
     property int badge: 0       // ungelesene Nachrichten (z. B. WhatsApp)
+    property real progress: -1  // 0..1: Fortschrittsring (z. B. Dateien kopieren), < 0: kein Ring
 
     signal clicked()
     signal middleClicked()
@@ -46,6 +47,39 @@ Item {
         source: root.icon.length === 0 ? iconFiles.flat(root.themeIcon) : ""
         asynchronous: true
         smooth: true
+    }
+
+    // Fortschritt: Ring in der Akzentfarbe um das Symbol (z. B. beim Kopieren in Dateien)
+    Canvas {
+        id: ring
+        anchors.fill: parent
+        visible: root.progress >= 0
+        property real wert: Math.max(0, Math.min(1, root.progress))
+        Behavior on wert { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+        onWertChanged: requestPaint()
+        onVisibleChanged: requestPaint()
+        onPaint: {
+            var ctx = getContext("2d")
+            ctx.reset()
+            var r = Math.min(width, height) / 2 - 2
+            var cx = width / 2, cy = height / 2
+            ctx.lineWidth = 2.6
+            ctx.lineCap = "round"
+            ctx.strokeStyle = Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22)
+            ctx.beginPath()
+            ctx.arc(cx, cy, r, 0, 2 * Math.PI)
+            ctx.stroke()
+            if (wert > 0) {
+                ctx.strokeStyle = Theme.accent
+                ctx.beginPath()
+                ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * wert)
+                ctx.stroke()
+            }
+        }
+        Connections {
+            target: Theme
+            function onAccentChanged() { ring.requestPaint() }
+        }
     }
 
     // Ungelesen: kleine Zahl oben rechts
@@ -116,5 +150,6 @@ Item {
     Accessible.role: Accessible.Button
     Accessible.name: label + (running ? (active ? I18n.tr(", aktiv") : I18n.tr(", geöffnet")) : "")
                      + (badge > 0 ? ", " + badge + I18n.tr(" ungelesen") : "")
+                     + (progress >= 0 ? ", " + Math.round(progress * 100) + " %" : "")
     Accessible.onPressAction: root.clicked()
 }

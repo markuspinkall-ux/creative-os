@@ -8,12 +8,15 @@ Item {
     property string screenName
     readonly property var tip: shell.taskTip
     readonly property bool mine: tip.screen === root.screenName
+    // Läuft für dieses Programm gerade etwas (z. B. Kopieren)? Dann Balken und Text unter dem Namen
+    readonly property var fort: (root.tip.key && tasks.progressMap[root.tip.key]) ? tasks.progressMap[root.tip.key] : null
 
     Rectangle {
         id: card
         visible: root.mine && !!root.tip.text
-        width: Math.min(360, row.implicitWidth + 28)
-        height: 34
+        width: root.fort ? Math.max(300, Math.min(420, Math.max(row.implicitWidth, fortText.implicitWidth) + 28))
+                         : Math.min(360, row.implicitWidth + 28)
+        height: root.fort ? 74 : 34
         radius: 11
         x: Math.max(8, Math.min(root.width - width - 8, (root.tip.x || 0) - width / 2))
         anchors.bottom: parent.bottom
@@ -41,7 +44,10 @@ Item {
 
         Row {
             id: row
-            anchors.centerIn: parent
+            anchors.horizontalCenter: root.fort ? undefined : parent.horizontalCenter
+            anchors.verticalCenter: root.fort ? undefined : parent.verticalCenter
+            x: root.fort ? 14 : (parent.width - width) / 2
+            y: root.fort ? 9 : (parent.height - height) / 2
             spacing: 8
             Text {
                 anchors.verticalCenter: parent.verticalCenter
@@ -68,6 +74,42 @@ Item {
                     font.bold: true
                 }
             }
+        }
+
+        // Fortschritt: Balken, darunter z. B. „Kopiere 312 Dateien · 2,1 GB von 4,8 GB · noch ca. 1 Min.“
+        Rectangle {
+            visible: !!root.fort
+            x: 14; y: 33
+            width: card.width - 28 - pct.implicitWidth - 8; height: 7; radius: 4
+            color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.18)
+            Rectangle {
+                height: parent.height; radius: 4
+                width: parent.width * (root.fort ? root.fort.value : 0)
+                color: Theme.accent
+                Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+            }
+        }
+        Text {
+            id: pct
+            visible: !!root.fort
+            anchors.right: parent.right; anchors.rightMargin: 14
+            y: 28
+            text: root.fort ? Math.round(root.fort.value * 100) + " %" : ""
+            color: Theme.accent
+            font.family: Theme.fontFamily
+            font.pixelSize: 12
+            font.bold: true
+        }
+        Text {
+            id: fortText
+            visible: !!root.fort
+            x: 14; y: 46
+            width: card.width - 28
+            text: root.fort ? root.fort.text : ""
+            color: Theme.textMuted
+            font.family: Theme.fontFamily
+            font.pixelSize: 12
+            elide: Text.ElideRight
         }
 
         opacity: visible ? 1 : 0

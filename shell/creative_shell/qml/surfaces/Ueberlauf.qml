@@ -65,6 +65,7 @@ Item {
                             active: !!modelData.active
                             count: modelData.count || 0
                             badge: modelData.badge || 0
+                            progress: modelData.hasProgress && tasks.progressMap[modelData.key] ? tasks.progressMap[modelData.key].value : -1
                             onClicked: {
                                 shell.closePopups()
                                 tasks.activate(root.screenName, modelData.key, modelData.desktopId)

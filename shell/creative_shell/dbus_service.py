@@ -90,6 +90,12 @@ class ShellBus(QObject):
     def setBadge(self, app, count):
         self._tasks.set_badge(app, count)
 
+    # ---- Fortschrittsring am Taskleisten-Symbol (z. B. Dateien kopieren) ----------
+    @Slot(str, float, str)
+    def setProgress(self, app, value, text):
+        """value 0..1 zeigt den Ring, value < 0 blendet ihn aus; text erscheint beim Drüberfahren."""
+        self._tasks.set_progress(app, value, text)
+
     # ---- vom KWin-Skript --------------------------------------------------------
     @Slot(str)
     def update(self, payload):

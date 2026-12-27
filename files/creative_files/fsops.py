@@ -166,24 +166,114 @@ def folder_size(path, limit_files=200000):
 # ---------------------------------------------------------------------------
 # Kopieren / Verschieben (nie überschreiben)
 # ---------------------------------------------------------------------------
+class Fortschritt:
+    """Zählt beim Kopieren die Bytes mit und meldet (geschafft, gesamt, dateien_fertig, dateien_gesamt,
+    aktueller_name) an melde(). Wird von copy_into/move_into benutzt, wenn eins gesetzt ist."""
+
+    BLOCK = 4 * 1024 * 1024
+
+    def __init__(self, melde):
+        self.melde = melde
+        self.gesamt = 0
+        self.dateien = 0
+        self.geschafft = 0
+        self.fertig = 0
+        self.name = ""
+
+    def zaehle(self, sources, same_device_ok=False, target_dir=None):
+        for src in sources:
+            src = Path(src)
+            if same_device_ok and target_dir and _same_device(src, target_dir):
+                continue   # Verschieben auf demselben Laufwerk geht sofort, nichts zu zählen
+            try:
+                if src.is_dir() and not src.is_symlink():
+                    for wurzel, _ordner, dateien in os.walk(src):
+                        for d in dateien:
+                            p = os.path.join(wurzel, d)
+                            if not os.path.islink(p):
+                                try:
+                                    self.gesamt += os.path.getsize(p)
+                                except OSError:
+                                    pass
+                                self.dateien += 1
+                elif not src.is_symlink():
+                    self.gesamt += src.stat().st_size
+                    self.dateien += 1
+            except OSError:
+                pass
+        self.melde(self)
+
+    def kopiere(self, src, dst, *, follow_symlinks=True):
+        """Ersatz für shutil.copy2, der unterwegs Fortschritt meldet."""
+        if os.path.islink(src) and not follow_symlinks:
+            return shutil.copy2(src, dst, follow_symlinks=False)
+        if os.path.isdir(dst):
+            dst = os.path.join(dst, os.path.basename(src))
+        self.name = os.path.basename(src)
+        with open(src, "rb") as fi, open(dst, "wb") as fo:
+            while True:
+                block = fi.read(self.BLOCK)
+                if not block:
+                    break
+                fo.write(block)
+                self.geschafft += len(block)
+                self.melde(self)
+        shutil.copystat(src, dst, follow_symlinks=follow_symlinks)
+        self.fertig += 1
+        self.melde(self)
+        return dst
+
+
+_fortschritt = None   # gesetzt während eines Kopiervorgangs mit Fortschrittsanzeige
+
+
+def mit_fortschritt(melde):
+    """with fsops.mit_fortschritt(cb): copy_into(...) – meldet den Fortschritt an cb."""
+    import contextlib
+
+    @contextlib.contextmanager
+    def ctx():
+        global _fortschritt
+        _fortschritt = Fortschritt(melde)
+        try:
+            yield _fortschritt
+        finally:
+            _fortschritt = None
+    return ctx()
+
+
+def _same_device(src, target_dir):
+    try:
+        return os.stat(src, follow_symlinks=False).st_dev == os.stat(target_dir).st_dev
+    except OSError:
+        return False
+
+
 def copy_into(sources, target_dir):
     """Kopiert Dateien/Ordner in target_dir. Gibt [(quelle, ziel)] zurück."""
     done = []
+    fs = _fortschritt
+    if fs is not None:
+        fs.zaehle(sources)
+    kopiere = fs.kopiere if fs is not None else shutil.copy2
     for src in sources:
         src = Path(src)
         dst = unique_path(target_dir, src.name)
         if src.is_dir() and not src.is_symlink():
             if Path(target_dir).resolve().is_relative_to(src.resolve()):
                 raise ValueError(tr("„{name}“ kann nicht in sich selbst kopiert werden.", name=src.name))
-            shutil.copytree(src, dst, symlinks=True)
+            shutil.copytree(src, dst, symlinks=True, copy_function=kopiere)
         else:
-            shutil.copy2(src, dst, follow_symlinks=False)
+            kopiere(src, dst, follow_symlinks=False)
         done.append((str(src), str(dst)))
     return done
 
 
 def move_into(sources, target_dir):
     done = []
+    fs = _fortschritt
+    if fs is not None:
+        fs.zaehle(sources, same_device_ok=True, target_dir=target_dir)
     for src in sources:
         src = Path(src)
         if src.parent.resolve() == Path(target_dir).resolve():
@@ -191,7 +281,10 @@ def move_into(sources, target_dir):
         if src.is_dir() and Path(target_dir).resolve().is_relative_to(src.resolve()):
             raise ValueError(tr("„{name}“ kann nicht in sich selbst verschoben werden.", name=src.name))
         dst = unique_path(target_dir, src.name)
-        shutil.move(str(src), str(dst))
+        if fs is not None:
+            shutil.move(str(src), str(dst), copy_function=fs.kopiere)
+        else:
+            shutil.move(str(src), str(dst))
         done.append((str(src), str(dst)))
     return done
 
