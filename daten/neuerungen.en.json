@@ -1,15 +1,24 @@
 [
  {
   "datum": "2026-12-26",
-  "titel": "Billiards, mini golf, Gibeon Remote and the forum at your own address",
+  "titel": "Billiards, mini golf, Gibeon Remote, Data Rescue and the forum at your own address",
   "neu": [
    "New game “Pool” under Games: 8-ball in the Aurora design – against the computer (Easy, Medium, Hard), two players on one PC or free practice; a guide line shows where the cue ball hits the object ball and where both roll afterwards, plus a power meter, spin and undo",
    "New game “Mini golf” under Games: five courses with 9 holes each – Blossom Garden, Beach, Ice World, Space and the Adventure Park with huge holes spanning several screens, where the camera follows the ball – with windmills, sand, water, waves, planets and portals; chase your best score alone or take turns with two players every stroke or hole by hole, with a scorecard and best scores",
-   "Gibeon Remote – switch the PC on with your phone (Wake-on-LAN), shut it down, restart it, put it to sleep, lock it and turn the volume up or down. Pair the phone by QR code in the Control Panel under “Gibeon Remote”; the Android app is available there as a download. Gibeon OS enables Wake-on-LAN for wired connections itself – it has to be enabled once in the BIOS"
+   "Gibeon Remote – switch the PC on with your phone (Wake-on-LAN), shut it down, restart it, put it to sleep, lock it and turn the volume up or down. Pair the phone by QR code in the Control Panel under “Gibeon Remote”; the Android app is available there as a download. Gibeon OS enables Wake-on-LAN for wired connections itself – it has to be enabled once in the BIOS",
+   "New program “Data Rescue”: rescues photos and videos from damaged or erased SD cards and USB sticks. First the card is copied completely once, read-only (with a map of good and unreadable spots), then the photos are searched in the copy and appear in a gallery right away – sorted by the date taken and saved with the date as the file name",
+   "Gibeon Remote: unlock the PC with face recognition or fingerprint on your phone – switch it on in Settings › Gibeon Remote, home network only",
+   "Gibeon Remote: the app now has an update button and fetches new versions itself from the Gibeon OS website",
+   "The Android app is now called “Gibeon OS” and has its own “Camera” section: your phone as a camera for Studio Broadcaster – right in the app instead of the browser, filling the frame and switching between portrait and landscape automatically"
   ],
   "verbessert": [
    "Control Panel › System: new section “Warranty and liability” – Gibeon OS is free and comes without warranty; no liability for malfunctions, data loss or damage to hardware (except for intent, gross negligence and liability mandatory by law), plus notes on hardware changes and backups",
-   "The “Gibeon Forum” button on the desktop now opens the forum at www.gibeonos.de/forum"
+   "The “Gibeon Forum” button on the desktop now opens the forum at www.gibeonos.de/forum",
+   "Billiards and mini golf now have sounds: balls clicking, cushions, pockets, putter, hole and water – switch them off with “Sound on/off” at the top right",
+   "Mini golf: sometimes the ball wasn't hit at all when you released the mouse – now it reliably rolls off",
+   "Start menu: press and hold an entry and drag it to move it within its category – your own order is saved, new apps are added after it",
+   "Gibeon Remote: the app now shows “Gibeon OS” instead of the old computer name “creative-os”, and button labels are centred under their icons; new installations are called “gibeon-os” on the network",
+   "Studio Broadcaster: the phone camera now fills its layer completely (no more black bars, nothing distorted), rotating the phone switches the layer to portrait or landscape by itself, and the purple selection frame in the preview is gone"
   ]
  },
  {
