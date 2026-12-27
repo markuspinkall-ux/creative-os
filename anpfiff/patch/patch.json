@@ -1,5 +1,13 @@
 {
- "release_revision": 67,
+ "release_revision": 68,
  "basis_revision": 67,
- "hinweis": "Noch kein Patch – aktuell ist die Vollversion 67."
+ "stand": "20261227-monitor-mitte",
+ "bytes": 293305,
+ "sha256": "239e43d4823b0a2544b9acfb4331293a3ad89c29a7d5e858e4d7b779d5abdfb0",
+ "dateien": [
+  "AGENTS.md",
+  "packaging/Update-20261227-monitor-mitte.txt",
+  "packaging/build_patch.py",
+  "src/main.py"
+ ]
 }
