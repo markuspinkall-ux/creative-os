@@ -232,6 +232,7 @@ Item {
                     active: modelData.active
                     count: modelData.count
                     badge: modelData.badge || 0
+                    progress: modelData.hasProgress && tasks.progressMap[modelData.key] ? tasks.progressMap[modelData.key].value : -1
                     onClicked: {
                         shell.closePopups()
                         tasks.activate(root.screenName, modelData.key, modelData.desktopId)
@@ -240,8 +241,8 @@ Item {
                     // Programmname beim Drüberfahren (eigene, durchlässige Fläche über der Leiste)
                     onHoveredChanged: {
                         if (hovered && root.ziehVon < 0)
-                            shell.showTaskTip(root.screenName, modelData.name || modelData.title || "",
-                                              mapToItem(null, width / 2, 0).x, modelData.count || 0)
+                            shell.showTaskTipFor(root.screenName, modelData.name || modelData.title || "",
+                                                 mapToItem(null, width / 2, 0).x, modelData.count || 0, modelData.key || "")
                         else
                             shell.hideTaskTip(root.screenName)
                     }

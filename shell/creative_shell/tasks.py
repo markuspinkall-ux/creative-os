@@ -47,6 +47,7 @@ WINDOW_ALIASES = {
 
 class TaskModel(QObject):
     revisionChanged = Signal()
+    progressChanged = Signal()
 
     def __init__(self, apps, kwin, parent=None):
         super().__init__(parent)
@@ -56,6 +57,7 @@ class TaskModel(QObject):
         self._active_output = ""
         self._revision = 0
         self._badges = {}       # App → Zahl ungelesener Nachrichten (z. B. WhatsApp)
+        self._fortschritt = {}  # App → {"value": 0..1, "text": "Kopiere 312 Dateien · …"} (Ring in der Taskleiste)
         self._reihenfolge = []  # per Ziehen gewählte Reihenfolge laufender, nicht angehefteter Apps (bis zum Abmelden)
         apps.pinnedChanged.connect(self._bump)
 
@@ -80,6 +82,23 @@ class TaskModel(QObject):
         else:
             self._badges.pop(key, None)
         self._bump()
+
+    def set_progress(self, app, value, text=""):
+        """Fortschrittsring am Taskleisten-Symbol. value < 0 blendet ihn aus."""
+        key = app_key(app)
+        if not key:
+            return
+        if value < 0:
+            if self._fortschritt.pop(key, None) is not None:
+                self.progressChanged.emit()
+                self._bump()
+            return
+        neu = {"value": max(0.0, min(1.0, float(value))), "text": str(text or "")}
+        alt = self._fortschritt.get(key)
+        self._fortschritt[key] = neu
+        self.progressChanged.emit()
+        if alt is None:
+            self._bump()   # Ring erscheint: Taskleiste neu aufbauen; danach nur noch progressMap
 
     def _bump(self):
         self._revision += 1
@@ -174,6 +193,7 @@ class TaskModel(QObject):
             item["active"] = any(w.get("active") and not w.get("minimized") for w in wins)
             item["count"] = len(wins)
             item["badge"] = self._badges.get(item["key"], 0)
+            item["hasProgress"] = item["key"] in getattr(self, "_fortschritt", {})
             item["title"] = wins[0].get("title", "") if len(wins) == 1 else item["name"]
             item["windowIds"] = [w["id"] for w in wins]
             del item["windows"]
@@ -309,3 +329,4 @@ class TaskModel(QObject):
             self._apps.launch(desktop_id)
 
     revision = Property(int, lambda self: self._revision, notify=revisionChanged)
+    progressMap = Property("QVariantMap", lambda self: {k: dict(v) for k, v in self._fortschritt.items()}, notify=progressChanged)

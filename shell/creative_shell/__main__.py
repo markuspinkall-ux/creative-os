@@ -499,7 +499,7 @@ class ShellController(QObject):
                 entry[key] = self._create(screen, "left", "GibeonBlase.qml", 620, 320, False, key)
             elif key == "tasktip":    # ganze Breite, durchlässig für die Maus
                 entry[key] = self._create(screen, "left", "TaskTip.qml", screen.geometry().width(),
-                                          64, False, key)
+                                          96, False, key)   # Platz für den Fortschrittsbalken
             elif key == "ueberlauf":  # ganze Breite: das Raster sitzt über dem „⋯“
                 entry[key] = self._create(screen, "left", "Ueberlauf.qml", screen.geometry().width(),
                                           300 + POPUP_GAP, True, key)
@@ -640,12 +640,16 @@ class ShellController(QObject):
     # ---- Name beim Drüberfahren ---------------------------------------------------
     @Slot(str, str, float, int)
     def showTaskTip(self, name, text, x, count):
+        self.showTaskTipFor(name, text, x, count, "")
+
+    @Slot(str, str, float, int, str)
+    def showTaskTipFor(self, name, text, x, count, key):
         """Maus über einem Programm in der Taskleiste: kurz warten, dann den Namen zeigen.
         Zwischen zwei Symbolen wandert der Name sofort mit."""
         if not text or any(self._open.values()):
             return
         self._tip_hide_timer.stop()
-        self._task_tip = {"screen": name, "text": text, "x": float(x), "count": int(count)}
+        self._task_tip = {"screen": name, "text": text, "x": float(x), "count": int(count), "key": key}
         self.taskTipChanged.emit()
         if self._tip_shown_on == name:
             return
