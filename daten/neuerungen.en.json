@@ -1,8 +1,10 @@
 [
  {
   "datum": "2026-12-27",
-  "titel": "Flatpak with a double-click",
-  "neu": [],
+  "titel": "Flatpak with a double-click, copy progress",
+  "neu": [
+   "Copying and moving in Files now shows progress: a ring in the accent colour around the Files icon in the taskbar, and on hover a bar with percentage, size and time remaining"
+  ],
   "verbessert": [
    "Flatpak files (.flatpak, .flatpakref) can now be installed with a double-click: Software opens, asks once and installs – no terminal needed",
    "Flatpak files on the desktop and in Files now always open with Software – even if an old file association is still set in the user account"

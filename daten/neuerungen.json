@@ -1,8 +1,10 @@
 [
  {
   "datum": "2026-12-27",
-  "titel": "Flatpak per Doppelklick",
-  "neu": [],
+  "titel": "Flatpak per Doppelklick, Kopier-Fortschritt",
+  "neu": [
+   "Kopieren und Verschieben in Dateien zeigen jetzt den Fortschritt: ein Ring in der Akzentfarbe um das Dateien-Symbol in der Taskleiste, beim Drüberfahren mit Balken, Prozent, Größe und Restzeit"
+  ],
   "verbessert": [
    "Flatpak-Dateien (.flatpak, .flatpakref) lassen sich jetzt per Doppelklick installieren: die Software-Verwaltung öffnet sich, fragt einmal nach und installiert – ganz ohne Terminal",
    "Flatpak-Dateien auf dem Desktop und in Dateien öffnen sich jetzt immer mit der Software-Verwaltung – auch wenn im Benutzerkonto noch eine alte Dateizuordnung steht"
