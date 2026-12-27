@@ -1,9 +1,9 @@
 {
- "release_revision": 73,
+ "release_revision": 74,
  "basis_revision": 67,
- "stand": "20261227-menue-aufgeraeumt",
- "bytes": 56211202,
- "sha256": "e958cad39e48d7deae37c4d6af169c81faf79f1bb169954fa7af80d4ea3baedc",
+ "stand": "20261227-strassen-vorplatz",
+ "bytes": 56212373,
+ "sha256": "a99334ec2961d620fe534ec61d9a7caa4c61dda5b3a3188c22610f9c0f3c7dc3",
  "dateien": [
   "AGENTS.md",
   "assets/stadium3d/anpfiff_godot_v6.exe",
@@ -13,6 +13,7 @@
   "packaging/Update-20261227-schreibschutz.txt",
   "packaging/Update-20261227-stadion-grafik.txt",
   "packaging/Update-20261227-stadion3d-vorne.txt",
+  "packaging/Update-20261227-strassen-vorplatz.txt",
   "packaging/Update-20261227-vereinsgelaende-3d.txt",
   "packaging/build_full_update.py",
   "packaging/build_patch.py",
