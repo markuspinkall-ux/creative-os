@@ -157,13 +157,11 @@ class Shop(unittest.TestCase):
                 self.assertIn(e["braucht"], ids)
 
     def test_eigene_spiele(self):
-        fr = shop.eintrag("funracer")                                   # fest im Katalog
-        self.assertEqual(fr["spiel"]["port"], 3000)
         self.assertEqual(shop.eigene_spiele(), [])
         os.makedirs(os.path.dirname(shop.EIGENE_SPIELE), exist_ok=True)
         with open(shop.EIGENE_SPIELE, "w") as f:
             json.dump({"meinspiel": {"name": "Mein Spiel", "repo": "konto/meinspiel", "port": 3000},
-                       "funracer": {"repo": "a/b", "port": 3005},
+                       "caddy": {"repo": "a/b", "port": 3005},              # steht schon fest im Katalog
                        "boese": {"repo": "a/b; rm -rf /", "port": 3001},
                        "../x": {"repo": "a/b", "port": 3002},
                        "center": {"repo": "a/b", "port": 8770}}, f)
