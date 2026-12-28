@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hijacked Ship: Piraten-Überlebensspiel für Windows und Linux</title>
+<meta name="description" content="Gestrandet auf einer Insel, allein oder mit bis zu 6 Leuten im Bündnis. Haus und Schiff bauen, Inseln erkunden, Seegefechte überstehen. Kostenlos für Windows und Linux.">
+<meta property="og:title" content="Hijacked Ship">
+<meta property="og:description" content="Piraten-Überlebensspiel in der Ich-Perspektive. Kostenlos für Windows und Linux.">
+<meta property="og:image" content="https://creaos.duckdns.org/spiele/hijacked-ship/bilder/vorschau.jpg">
+<link rel="icon" type="image/png" href="bilder/symbol.png">
+<style>
+@font-face{font-family:"Fell";src:url("schrift/im-fell-dw-pica-latin-400-normal.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"Alegreya Sans";src:url("schrift/alegreya-sans-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Alegreya Sans";src:url("schrift/alegreya-sans-latin-700-normal.woff2") format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:light;--sand:#f2dfb2;--tinte:#22303a;--lagune:#0d6a80;--tief:#07283c;--gold:#f2b632;--dunkel:#1d1503;--schaum:#eefaf8}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--sand);color:var(--tinte);font:20px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fell,Georgia,serif;font-weight:400;line-height:1.04;margin:0;text-wrap:balance}
+h2{font-size:clamp(38px,5.4vw,68px)}
+h3{font-size:24px;line-height:1.2;margin:0 0 4px}
+p{margin:0;max-width:34em}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+.wrap{width:min(1200px,calc(100% - 40px));margin:0 auto}
+.knopf{display:inline-flex;flex-direction:column;justify-content:center;min-height:62px;padding:8px 26px;border-radius:8px;background:var(--gold);color:var(--dunkel);font-weight:700;font-size:21px;line-height:1.15;text-decoration:none;transition:background .15s}
+.knopf small{font-size:15px;font-weight:400}
+.knopf:hover{background:#ffcb57}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.held .knopf:focus-visible,.laden .knopf:focus-visible{outline-color:#fff}
+
+.held{position:relative;min-height:min(860px,94vh);display:flex;flex-direction:column;color:#fff;background:#0b4f86 url("bilder/seegefecht.webp") 62% 40%/cover}
+.held::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,30,52,.86) 0%,rgba(4,30,52,.62) 36%,rgba(4,30,52,0) 66%)}
+.held>*{position:relative;z-index:1}
+.zurueck{padding:20px 0;font-size:17px}
+.zurueck a{text-underline-offset:4px}
+.held .inhalt{margin-top:auto;margin-bottom:auto;padding:10px 0 110px}
+.held .logo{width:min(300px,62vw);margin:0 0 18px -8px}
+.held h1{font-size:clamp(44px,6.2vw,82px)}
+.held p{font-size:22px;margin:18px 0 28px;max-width:25em}
+.knoepfe{display:flex;flex-wrap:wrap;gap:12px}
+
+.brandung{display:block;width:100%;height:clamp(40px,6vw,90px)}
+.held .brandung{position:absolute;left:0;right:0;bottom:-1px}
+
+.strand{padding:70px 0 90px}
+.paar{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:center}
+.paar.um{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.paar p{margin-top:18px}
+.foto{border-radius:6px;width:100%;object-fit:cover;aspect-ratio:16/9}
+.reihe{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:76px}
+.reihe img{border-radius:6px;aspect-ratio:3/2;object-fit:cover;width:100%;margin-bottom:14px}
+
+.lagune{background:linear-gradient(180deg,var(--lagune),#0a4c66 45%,var(--tief));color:var(--schaum);padding:50px 0 100px}
+.material{display:flex;flex-wrap:wrap;gap:14px 40px;margin:28px 0 0;padding:0;list-style:none}
+.material b{display:block;font:400 56px/1 Fell,Georgia,serif;color:var(--gold)}
+.lagune .paar+.paar{margin-top:110px}
+.lagune .reihe{margin-top:110px}
+
+.crew{background:var(--tief);color:var(--schaum);padding:20px 0 100px}
+.figuren{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.figuren img{border-radius:6px;width:100%;aspect-ratio:4/5;object-fit:cover}
+
+.laden{background:var(--gold);color:var(--dunkel);padding:84px 0 90px}
+.laden .wahl{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-top:36px}
+.laden .knopf{background:var(--tief);color:#fff}
+.laden .knopf:hover{background:#0d4260}
+.laden ol{margin:22px 0 0;padding-left:1.2em}
+.laden li{margin:6px 0}
+.laden code{font:16px/1.4 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.laden .hinweis{margin-top:40px}
+.fuss{background:var(--tief);color:#bcd3dd;padding:30px 0 44px;font-size:17px}
+.fuss .wrap{display:flex;flex-wrap:wrap;gap:10px 28px}
+.fuss span{flex:1 1 320px}
+
+@media (max-width:860px){
+  .held{background-position:58% 0}
+  .held::after{background:linear-gradient(180deg,rgba(4,30,52,.1) 0%,rgba(4,30,52,.62) 38%,rgba(4,30,52,.88) 100%)}
+  .held .inhalt{margin-bottom:0;padding-bottom:80px}
+  .held .logo{width:190px}
+  .paar,.paar.um,.reihe,.laden .wahl{grid-template-columns:minmax(0,1fr)}
+  .paar{gap:28px}.paar.um .foto{order:2}
+  .reihe{margin-top:56px}
+  .lagune .paar+.paar,.lagune .reihe{margin-top:72px}
+}
+@media (max-width:480px){.knoepfe .knopf{flex:1 1 100%}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="held">
+  <div class="wrap zurueck"><a href="../../">Zu Gibeon OS</a></div>
+  <div class="wrap inhalt">
+    <img class="logo" src="bilder/logo.webp" alt="Hijacked Ship" width="720" height="707">
+    <h1>Gestrandet.<br>Bau ein Schiff<br>und verschwinde.</h1>
+    <p>Ein Piraten-Überlebensspiel in der Ich-Perspektive, allein oder mit Freunden. Kostenlos.</p>
+    <div class="knoepfe">
+      <a class="knopf" href="https://github.com/markuspinkall-ux/voxelklon/releases/latest/download/hijacked-ship-windows.zip">Für Windows laden<small>ZIP, rund 350 MB</small></a>
+      <a class="knopf" href="https://github.com/markuspinkall-ux/voxelklon/releases/latest/download/hijacked-ship-linux.tar.gz">Für Linux laden<small>tar.gz, rund 340 MB</small></a>
+    </div>
+  </div>
+  <svg class="brandung" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" fill-opacity=".55" d="M0 52C160 8 300 14 470 42s330 34 480 2 190-24 250-8v54H0z"/><path fill="#f2dfb2" d="M0 66C170 26 310 30 480 56s330 30 480 4 180-16 240-4v34H0z"/></svg>
+</header>
+
+<main>
+<section class="strand">
+  <div class="wrap">
+    <div class="paar">
+      <div>
+        <h2>Eine Pistole. Eine Kugel.</h2>
+        <p>Mehr hast du nicht, dazu die Blaupause für einen Einmaster. Alles andere erntest, jagst und baust du selbst: Seil aus Gras, Speer aus Bambus, Feuer aus Holz und Feuerstein.</p>
+        <p>Die Liste im Rucksack zeigt immer, was du hast und was noch fehlt.</p>
+      </div>
+      <img class="foto" src="bilder/strandhaus.webp" alt="Holzhaus zwischen Palmen am Strand" width="1600" height="900">
+    </div>
+    <div class="reihe">
+      <div><img src="bilder/haus.webp" alt="Haus mit Holzwänden und gemauertem Sockel" width="1600" height="900" loading="lazy"><h3>Haus bauen</h3><p>Boden, Wände, Fenster, Treppen und Dach. Mit Stein oder Lehm wird es fester.</p></div>
+      <div><img src="bilder/stollen.webp" alt="Alter Stollen mit Schienen und Holzstützen" width="1600" height="900" loading="lazy"><h3>Im Stollen graben</h3><p>Tief im Hügel steckt Schwarzpulver. Das brauchst du später für deine Kanonen.</p></div>
+      <div><img src="bilder/krokodil.webp" alt="Nilkrokodil mit offenem Maul am Strand" width="1600" height="900" loading="lazy"><h3>Nicht gefressen werden</h3><p>Schlangen im Gras, auf manchen Inseln ein Krokodil, im Wasser Haie und ein Krake.</p></div>
+    </div>
+  </div>
+</section>
+
+<svg class="brandung" style="background:#0d6a80;margin-top:-1px" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" fill-opacity=".6" d="M0 0h1200v44c-150 34-280 38-450 12S400 30 250 56 60 74 0 60z"/><path fill="#f2dfb2" d="M0 0h1200v26c-150 34-280 38-450 12S400 12 250 38 60 56 0 42z"/></svg>
+
+<section class="lagune">
+  <div class="wrap">
+    <div class="paar um">
+      <img class="foto" src="bilder/einmaster.webp" alt="Fertiger Einmaster mit gesetztem Segel vor der Insel" width="960" height="540" loading="lazy">
+      <div>
+        <h2>Dein Schiff baust du selbst</h2>
+        <p>Der Einmaster ist die große Aufgabe. Ist er fertig, stehst du am Steuer und segelst zu 30 unbewohnten Inseln.</p>
+        <ul class="material"><li><b>104</b>Holz</li><li><b>36</b>Seile</li><li><b>30</b>Palmblätter</li></ul>
+      </div>
+    </div>
+    <div class="paar">
+      <div>
+        <h2>Schwarze Segel am Horizont</h2>
+        <p>Auf offener See greifen Piraten Schiffe mit Kanonen an. Lade nach, feuere und flicke die Lecks, bevor der Laderaum vollläuft.</p>
+        <p>Sinkt das Schiff, sind Kanonen und Ladung weg. Du wachst in deiner Hängematte auf, und die Blaupause hast du noch.</p>
+      </div>
+      <img class="foto" src="bilder/kanone.webp" alt="Kanone an der Schussluke unter Deck" width="1600" height="900" loading="lazy">
+    </div>
+    <div class="reihe">
+      <div><img src="bilder/deck.webp" alt="Blick vom Steuerrad über das Deck" width="1600" height="900" loading="lazy"><h3>Frei an Bord</h3><p>Lauf während der Fahrt übers Deck, in die Koje oder hinauf in den Ausguck.</p></div>
+      <div><img src="bilder/krake.webp" alt="Krake am Meeresgrund" width="1600" height="900" loading="lazy"><h3>Unter Wasser</h3><p>35 Sekunden Luft, Fische für den Speer und im tiefen Wasser ein Krake.</p></div>
+      <div><img src="bilder/gewitter.webp" alt="Blitz über dem Meer bei Regen" width="1600" height="900" loading="lazy"><h3>Wetter</h3><p>Sonne, Wolken, Regen und Gewitter wechseln sich ab.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="crew">
+  <div class="wrap paar">
+    <div>
+      <h2>Bis zu 6 Leute, eine Insel</h2>
+      <p>Auf dem Server gründest du ein Bündnis oder schließt dich einem an. Jedes Bündnis hat seine eigene Insel, und die Welt bleibt gespeichert.</p>
+      <p>Auf fremden Inseln darf geklaut werden. Auch, wenn dort gerade niemand spielt.</p>
+      <p>Lieber allein? Das Solospiel braucht keine Mitspieler.</p>
+    </div>
+    <div class="figuren">
+      <img src="bilder/seebaer.webp" alt="Spielfigur mit Säbel, Weste und Totenkopfhut" width="790" height="865" loading="lazy">
+      <img src="bilder/kapitaen.webp" alt="Spielfigur Kapitän mit langem grünem Mantel" width="790" height="865" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<section class="laden" id="laden">
+  <div class="wrap">
+    <h2>An Bord kommen</h2>
+    <div class="wahl">
+      <div>
+        <a class="knopf" href="https://github.com/markuspinkall-ux/voxelklon/releases/latest/download/hijacked-ship-windows.zip">Für Windows laden<small>ZIP, rund 350 MB</small></a>
+        <ol><li>ZIP in einen festen Ordner entpacken.</li><li><code>HijackedShip.exe</code> starten.</li><li>Warnt Windows vor einer unbekannten App: „Weitere Informationen“, dann „Trotzdem ausführen“.</li></ol>
+      </div>
+      <div>
+        <a class="knopf" href="https://github.com/markuspinkall-ux/voxelklon/releases/latest/download/hijacked-ship-linux.tar.gz">Für Linux laden<small>tar.gz, rund 340 MB</small></a>
+        <ol><li>Paket in einen festen Ordner entpacken.</li><li><code>HijackedShip.x86_64</code> starten.</li></ol>
+      </div>
+    </div>
+    <p class="hinweis">Beim ersten Start trägt sich das Spiel ins Startmenü ein. Neue Versionen meldet es selbst, deine Spielstände bleiben dabei erhalten.</p>
+  </div>
+</section>
+</main>
+
+<footer class="fuss">
+  <div class="wrap">
+    <span>Alle Bilder stammen aus dem Spiel. Modelle und Klänge: <a href="https://github.com/markuspinkall-ux/voxelklon/blob/main/ui/lizenzen.txt">Urheber und Lizenzen</a></span>
+    <a href="../../">Gibeon OS</a><a href="../../impressum.html">Impressum</a><a href="../../datenschutz.html">Datenschutz</a>
+  </div>
+</footer>
+</body>
+</html>
